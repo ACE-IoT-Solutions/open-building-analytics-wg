@@ -2,9 +2,10 @@
 Fault hierarchy rollup logic to prevent alarm overwhelming.
 
 Aggregates individual fault detections into equipment-level and system-level summaries.
+Implements cross-system suppression for water-side → air-side fault cascades.
 """
 
-from typing import List, Dict
+from typing import List, Dict, Set
 from .models import FaultCondition, FaultHierarchy, SystemFaultSummary
 
 
@@ -164,15 +165,112 @@ def rollup_system_faults(equipment_faults: List[FaultHierarchy]) -> SystemFaultS
     )
 
 
+def identify_suppressible_faults_by_metadata(
+    equipment_faults: List[FaultHierarchy],
+    fault_metadata_registry: Dict[str, Dict] = None,
+) -> Set[str]:
+    """
+    Identify which fault codes should be suppressed based on rule metadata.
+
+    Uses the 'can_suppress' lists from fault metadata to determine which downstream
+    faults should be hidden when upstream faults are active.
+
+    Parameters:
+    -----------
+    equipment_faults : List[FaultHierarchy]
+        List of fault hierarchies for all equipment
+    fault_metadata_registry : Dict[str, Dict], optional
+        Registry mapping rule names to their fault metadata
+        e.g., {"Cooling Tower Fan Failure": {"fault_code": "COOLING_TOWER_FAN_FAILURE",
+                                              "can_suppress": ["CHILLER_HIGH_CONDENSER_PRESSURE", ...]}}
+
+    Returns:
+    --------
+    Set[str]
+        Set of fault codes (rule names) that should be suppressed
+    """
+    if fault_metadata_registry is None:
+        return set()
+
+    suppressible_fault_codes = set()
+
+    # Identify active faults that can suppress others
+    for eq in equipment_faults:
+        for fault in eq.faults:
+            if fault.severity in ["critical", "high"]:
+                # Look up this fault's metadata
+                fault_meta = fault_metadata_registry.get(fault.rule_name)
+                if fault_meta and "can_suppress" in fault_meta:
+                    # Add all fault codes this fault can suppress
+                    suppressible_fault_codes.update(fault_meta["can_suppress"])
+
+    return suppressible_fault_codes
+
+
+def identify_thermal_chain_suppressions(
+    equipment_faults: List[FaultHierarchy],
+    thermal_dependency_chains: Dict[str, List[str]] = None,
+) -> Set[str]:
+    """
+    Identify equipment IDs that should be suppressed due to thermal dependency chains.
+
+    Water-side faults create cascading failures through thermal chains:
+    Cooling_Tower → Chiller → CHW_Pump → AHU_Cooling_Coil → VAV
+
+    Parameters:
+    -----------
+    equipment_faults : List[FaultHierarchy]
+        List of fault hierarchies for all equipment
+    thermal_dependency_chains : Dict[str, List[str]], optional
+        Dictionary mapping equipment IDs to their thermal dependency chain
+        e.g., {"CT-1": ["CHILLER-1", "AHU-1", "AHU-2", "VAV-101", "VAV-102", ...]}
+
+    Returns:
+    --------
+    Set[str]
+        Set of equipment IDs that should be suppressed due to upstream thermal faults
+    """
+    if thermal_dependency_chains is None:
+        return set()
+
+    suppressed_equipment_ids = set()
+
+    # Identify water-side equipment with critical/high faults
+    waterside_equipment_types = {"Cooling_Tower", "Chiller", "Pump", "Boiler"}
+
+    for eq in equipment_faults:
+        # Check if this is water-side equipment with significant faults
+        if eq.equipment_type in waterside_equipment_types and (
+            eq.critical_count > 0 or eq.high_count > 0
+        ):
+            # Suppress all equipment in this thermal chain
+            if eq.equipment_id in thermal_dependency_chains:
+                suppressed_equipment_ids.update(
+                    thermal_dependency_chains[eq.equipment_id]
+                )
+
+    return suppressed_equipment_ids
+
+
 def identify_root_cause_faults(
     equipment_faults: List[FaultHierarchy],
     equipment_relationships: Dict[str, List[str]] = None,
+    thermal_dependency_chains: Dict[str, List[str]] = None,
+    fault_metadata_registry: Dict[str, Dict] = None,
 ) -> List[FaultCondition]:
     """
     Identify root cause faults to prevent alarm overwhelming.
 
+    Implements three suppression strategies:
+    1. Direct equipment relationships (AHU → VAVs)
+    2. Thermal dependency chains (Cooling Tower → Chiller → AHUs → VAVs)
+    3. Metadata-driven suppression (fault-specific can_suppress lists)
+
     For example, if an AHU has low static pressure and all downstream VAVs
     report low airflow, only report the AHU fault (root cause).
+
+    More critically, if a cooling tower fan fails, this can suppress 200+
+    downstream air-side alarms (chiller, AHUs, VAVs).
 
     Parameters:
     -----------
@@ -181,14 +279,23 @@ def identify_root_cause_faults(
     equipment_relationships : Dict[str, List[str]], optional
         Dictionary mapping equipment IDs to their downstream equipment
         e.g., {"AHU-1": ["VAV-101", "VAV-102", "VAV-103"]}
+    thermal_dependency_chains : Dict[str, List[str]], optional
+        Dictionary mapping equipment IDs to thermal dependency chains
+        e.g., {"CT-1": ["CHILLER-1", "AHU-1", "VAV-101", ...]}
+    fault_metadata_registry : Dict[str, Dict], optional
+        Registry of fault metadata with can_suppress lists
 
     Returns:
     --------
     List[FaultCondition]
         Filtered list of root cause faults
     """
-    if equipment_relationships is None:
-        # Without relationship data, return all faults
+    if (
+        equipment_relationships is None
+        and thermal_dependency_chains is None
+        and fault_metadata_registry is None
+    ):
+        # Without any suppression data, return all faults
         all_faults = []
         for eq in equipment_faults:
             all_faults.extend(eq.faults)
@@ -196,28 +303,48 @@ def identify_root_cause_faults(
 
     root_cause_faults = []
     suppressed_equipment = set()
+    suppressed_fault_codes = set()
 
-    # First pass: identify equipment with critical/high severity faults
-    upstream_equipment_with_faults = {}
+    # Strategy 1: Thermal chain suppression (water-side → air-side)
+    # This is the HIGHEST priority suppression (prevents 200+ cascading alarms)
+    if thermal_dependency_chains:
+        thermal_suppressed = identify_thermal_chain_suppressions(
+            equipment_faults, thermal_dependency_chains
+        )
+        suppressed_equipment.update(thermal_suppressed)
+
+    # Strategy 2: Metadata-driven suppression (fault-specific can_suppress lists)
+    if fault_metadata_registry:
+        code_suppressed = identify_suppressible_faults_by_metadata(
+            equipment_faults, fault_metadata_registry
+        )
+        suppressed_fault_codes.update(code_suppressed)
+
+    # Strategy 3: Direct equipment relationship suppression (classic hierarchy)
+    if equipment_relationships:
+        # First pass: identify equipment with critical/high severity faults
+        upstream_equipment_with_faults = {}
+        for eq in equipment_faults:
+            if eq.critical_count > 0 or eq.high_count > 0:
+                upstream_equipment_with_faults[eq.equipment_id] = eq
+
+        # Second pass: suppress downstream faults if upstream has faults
+        for eq_id, downstream_list in equipment_relationships.items():
+            if eq_id in upstream_equipment_with_faults:
+                # This equipment has faults, suppress its downstream equipment
+                suppressed_equipment.update(downstream_list)
+
+    # Build final list of root cause faults
     for eq in equipment_faults:
-        if eq.critical_count > 0 or eq.high_count > 0:
-            upstream_equipment_with_faults[eq.equipment_id] = eq
+        # Skip if equipment is suppressed by thermal chain or direct relationship
+        if eq.equipment_id in suppressed_equipment:
+            continue
 
-    # Second pass: suppress downstream faults if upstream has faults
-    for eq_id, downstream_list in equipment_relationships.items():
-        if eq_id in upstream_equipment_with_faults:
-            # This equipment has faults, suppress its downstream equipment
-            suppressed_equipment.update(downstream_list)
-            # Add this equipment's faults as root causes
-            root_cause_faults.extend(upstream_equipment_with_faults[eq_id].faults)
-
-    # Third pass: add faults from non-suppressed equipment
-    for eq in equipment_faults:
-        if (
-            eq.equipment_id not in suppressed_equipment
-            and eq.equipment_id not in upstream_equipment_with_faults
-        ):
-            root_cause_faults.extend(eq.faults)
+        # Add faults, but filter out those suppressed by metadata
+        for fault in eq.faults:
+            # Check if this specific fault code is suppressed
+            if fault.rule_name not in suppressed_fault_codes:
+                root_cause_faults.append(fault)
 
     return root_cause_faults
 

@@ -156,7 +156,7 @@ Each fault detection rule specifies:
 
 # Implemented Fault Detection Rules
 
-This repository includes **13 production-ready fault detection rules** covering common air-side HVAC faults:
+This repository includes **17 production-ready fault detection rules** covering air-side and water-side HVAC faults:
 
 ## AHU Fault Detection Rules (8 rules)
 
@@ -181,7 +181,35 @@ This repository includes **13 production-ready fault detection rules** covering 
 | **Failed Airflow Sensor** | HIGH | Severe comfort impact | `rules.vav.failed_airflow_sensor` |
 | **Zone Temp Sensor Bias** | MEDIUM | Chronic discomfort | `rules.vav.zone_temp_sensor_bias` |
 
-### Usage Example
+## Water-Side Fault Detection Rules (4 rules)
+
+Water-side faults are **critical for cross-system alarm suppression**. A single water-side fault can cascade into hundreds of air-side symptoms. For example, a cooling tower fan failure can create 200+ downstream alarms across chillers, AHUs, and VAVs.
+
+| Rule | Criticality | Economic Impact | Cross-System Impact | Module |
+|------|-------------|-----------------|---------------------|---------|
+| **Cooling Tower Fan Failure** | HIGH | $5,000-$15,000/year | Suppresses 200+ downstream air-side alarms | `rules.waterside.cooling_tower_fan_failure` |
+| **Chiller Condenser Fouling** | HIGH | $5,000-$15,000/year (10-30% efficiency loss) | Marginal cooling capacity issues at peak load | `rules.waterside.chiller_condenser_fouling` |
+| **Pump Cavitation** | HIGH | $10K-$50K impeller damage + $50K+ downtime | Flow instability creates control hunting downstream | `rules.waterside.pump_cavitation` |
+| **Boiler Short Cycling** | HIGH | $50,000-$123,000/year (15-50% efficiency loss) | Hot water temperature instability cascades to AHUs/VAVs | `rules.waterside.boiler_short_cycling` |
+
+### Cross-System Fault Suppression
+
+Water-side faults implement thermal dependency chains to suppress downstream air-side symptoms:
+
+```
+Cooling Tower Fan Failure (1 fault) →
+  Chiller Inefficiency (1 symptom) →
+    20 AHUs Unable to Cool (20 symptoms) →
+      200 VAVs Zone Temp Not Met (200 symptoms)
+= 223 Total Alarms
+
+With Cross-System Suppression: 1 actionable alarm
+Alarm Reduction: 99.6%
+```
+
+For detailed documentation on water-side to air-side fault interconnections, see [WATER_AIR_FAULT_INTERCONNECTIONS.md](./WATER_AIR_FAULT_INTERCONNECTIONS.md).
+
+### Usage Example: Air-Side Fault Detection
 
 ```python
 from open_building_analytics_wg.rules.ahu import fan_motor_failure
@@ -204,6 +232,42 @@ result = fan_motor_failure.run_analysis(
 # Check for faults
 if result['fan_failure_fault'].sum() > 0:
     print("🔴 CRITICAL: Fan motor failure detected!")
+```
+
+### Usage Example: Water-Side Fault Detection with Cross-System Suppression
+
+```python
+from open_building_analytics_wg.rules.waterside import cooling_tower_fan_failure
+from open_building_analytics_wg.fault_rollup import identify_root_cause_faults
+import pandas as pd
+
+# Detect cooling tower fan failure
+ct_data = pd.DataFrame({
+    'fan_power_or_current': [5.0] * 100,  # Low current (normally 18A)
+    'leaving_water_temp': [92.0] * 100,   # High LWT
+    'wet_bulb_temp': [75.0] * 100         # Approach = 17°F (excessive)
+})
+
+ct_result = cooling_tower_fan_failure.run_analysis(
+    data_df=ct_data,
+    params={'expected_fan_current': 18.0},
+    output_col='ct_fan_fault'
+)
+
+# This single water-side fault can suppress 200+ downstream air-side alarms
+# Use thermal_dependency_chains to map CT-1 → downstream equipment
+thermal_chains = {
+    "CT-1": ["CHILLER-1", "AHU-1", "AHU-2", "VAV-101", "VAV-102", ...]
+}
+
+# Identify root causes with cross-system suppression
+root_causes = identify_root_cause_faults(
+    equipment_faults=[...],
+    thermal_dependency_chains=thermal_chains
+)
+
+# Result: 1 actionable alarm instead of 223!
+print(f"Alarms reduced from 223 to {len(root_causes)}")  # → 1
 ```
 
 For complete documentation on fault rollup and alarm suppression, see [FAULT_ROLLUP_GUIDE.md](./FAULT_ROLLUP_GUIDE.md).
