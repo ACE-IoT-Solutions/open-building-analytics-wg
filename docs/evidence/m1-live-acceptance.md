@@ -28,7 +28,7 @@ The tiny SQL fixture portability step took about 12 seconds after collecting tem
 statistics, compared with 7m47s in the first CI run. The SQL itself and normal optimizer/JIT
 settings were unchanged. See [the planner profile](postgres-planner-profile.md).
 
-## M1 is not yet accepted by this receipt alone
+## Why the first receipt was insufficient
 
 W3's complete slider-to-chart frame budget needs separate evidence. The first actual 2,000-sample
 UI measurement was 23.70 ms median / 28.70 ms p95, above the 16.7 ms target despite fast worker
@@ -60,4 +60,36 @@ The next optimization caches immutable parsed inputs and exact display geometry,
 invalidation for shifted timer timestamps and gap-limit changes. A bounded Rust timer schedule
 also removes per-interval event-buffer allocation without changing event semantics. Native Rust
 passes all 71 cases and 13 tests; the definitive local web gate passes 15 browser tests with
-complete-chart p95 4.10/4.30 ms and worker p95 3.50 ms. The CI retry remains pending.
+complete-chart p95 4.10/4.30 ms and worker p95 3.50 ms. Remote results follow below.
+
+## Follow-up remote CI
+
+[PR4](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/pull/4) was squash-merged
+as `cd88a0b8c1b659c471db80bf22317985905b4814` after
+[all seven CI jobs passed](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49144188581).
+The unchanged full-chart budget passed at p95 6.80/6.00 ms, and worker p95 was 3.80 ms.
+[All seven main-branch jobs also passed](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49144413280):
+chart p95 9.40/5.50 ms, worker p95 3.20 ms. Both runs passed all 15 browser checks.
+Raw PR cohorts and artifact provenance are retained in the latency receipt.
+
+## Deployment worker-budget failure
+
+[The follow-up deployment](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49144441888)
+blocked publication of `cd88a0b` because the unchanged worker gate measured median3.60ms/p955.70ms,
+above5ms. Full-chart p95 passed at9.40/9.30ms; the other14 browser checks and preceding native gates
+passed. The public site therefore remains on `7619ed1`. Passing PR and main CI did not provide
+enough worker performance margin. A further native allocation optimization, fresh CI/deployment
+and actual public-URL checks remain necessary before accepting M1.
+
+## Native allocation follow-up: local verification
+
+The [allocation diagnostic](native-worker-allocations.md) records the shared compact-row fold,
+compiled role/settings bindings, direct diagnostic buffers, consuming batch finalization and
+checked WASM typed-array conversion. Public streaming APIs and handwritten predicates are unchanged.
+All16 Rust tests, clippy, Rust1.85 and native/compiled-WASM71-case checks pass.
+
+The definitive production-browser gate passes all15 tests, including full Python diagnostic parity,
+cache invalidation and exact gap geometry. The unchanged worker cohort measured median0.20ms/p950.50ms;
+full-chart p95 was2.20ms constant and2.10ms alternating. The [raw local cohorts](native-worker-browser-local.json)
+retain all25 worker samples and15 samples per chart pattern, source digest and receipt hashes.
+This supplies headroom for the next Linux CI/deployment attempt; it does not pre-accept that attempt.

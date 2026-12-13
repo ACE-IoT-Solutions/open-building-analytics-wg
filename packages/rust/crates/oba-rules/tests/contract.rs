@@ -273,3 +273,44 @@ fn streaming_missing_scalar_remains_unknown_instead_of_a_shape_error() {
         Some("no_coverage")
     );
 }
+
+#[test]
+fn snapshots_remain_owned_and_streaming_can_continue_after_finish() {
+    let params = Params::from([
+        ("windowSeconds".into(), 60.),
+        ("confirmationSeconds".into(), 0.),
+    ]);
+    let inputs = input(vec![0., 60., 120.], vec![Some(1.); 3]);
+    let mut state = State::new("oba.sensor.flatline", &params).unwrap();
+    for index in 0..2 {
+        state
+            .step(Sample {
+                timestamp: inputs.timestamps[index],
+                values: inputs
+                    .columns
+                    .iter()
+                    .map(|(name, values)| (name.clone(), values[index]))
+                    .collect(),
+            })
+            .unwrap();
+    }
+    let snapshot = state.finish();
+    assert_eq!(snapshot.raw, vec![None, Some(true)]);
+    state
+        .step(Sample {
+            timestamp: 120.,
+            values: inputs
+                .columns
+                .iter()
+                .map(|(name, values)| (name.clone(), values[2]))
+                .collect(),
+        })
+        .unwrap();
+    assert_eq!(snapshot.raw, vec![None, Some(true)]);
+    assert_eq!(snapshot.summary.fault_seconds, 0.);
+    assert_eq!(
+        state.finish(),
+        evaluate("oba.sensor.flatline", &inputs, &params).unwrap()
+    );
+    assert_eq!(state.finish().summary.fault_seconds, 60.);
+}

@@ -10,6 +10,7 @@ import {
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
+import { retainWorkerBenchmark } from "./benchmark-receipt";
 
 function pythonDiagnostics(): {
   ruleId: string;
@@ -141,7 +142,7 @@ test("native vector admission excludes missing Rust and retains declared impleme
 
 test("actual browser worker matches every independent vector and meets warm performance budget", async ({
   page,
-}) => {
+}, testInfo) => {
   let workerUrl = "";
   page.on("request", (request) => {
     if (/engine\.worker.*\.js/.test(request.url())) workerUrl = request.url();
@@ -236,8 +237,9 @@ test("actual browser worker matches every independent vector and meets warm perf
         if (iteration >= 5) times.push(performance.now() - start);
       }
       worker.terminate();
+      const measured = [...times];
       times.sort((a, b) => a - b);
-      return { outputs, median: times[12], p95: times[23] };
+      return { outputs, measured, median: times[12], p95: times[23] };
     },
     { url: workerUrl, cases: vectors },
   );
@@ -262,6 +264,11 @@ test("actual browser worker matches every independent vector and meets warm perf
   console.log(
     `Browser worker: ${vectors.length} vectors; 2000 samples median ${evidence.median.toFixed(2)}ms p95 ${evidence.p95.toFixed(2)}ms`,
   );
+  await retainWorkerBenchmark(testInfo, {
+    measured: evidence.measured,
+    median: evidence.median,
+    p95: evidence.p95,
+  });
   expect(evidence.p95).toBeLessThan(5);
 });
 

@@ -98,21 +98,9 @@ impl Rule for Kernel {
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
     let mut state = core::State::new(id, params)?;
-    state.validate_columns(inputs)?;
-    for col in inputs.columns.values() {
-        if col.len() != inputs.timestamps.len() {
-            return Err("Unequal column lengths".into());
-        }
+    let columns = state.bind_columns(inputs)?;
+    for (index, timestamp) in inputs.timestamps.iter().enumerate() {
+        state.step_column(&columns, *timestamp, index)?;
     }
-    for (i, timestamp) in inputs.timestamps.iter().enumerate() {
-        state.step(Sample {
-            timestamp: *timestamp,
-            values: inputs
-                .columns
-                .iter()
-                .map(|(key, col)| (key.clone(), col[i]))
-                .collect(),
-        })?;
-    }
-    Ok(state.finish())
+    Ok(state.into_output())
 }
