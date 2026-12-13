@@ -32,6 +32,16 @@ performance failure, not an accepted exception; local results alone do not close
 The follow-up targets repeated transport preparation and chart geometry computation while
 preserving the test cohorts, exact intervals and acceptance thresholds.
 
+## Linux CI acceptance after caching
+
+[The next CI run](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49144188581)
+at `28f97d4a3abc0575c89e1db9cd82557f88d964b1` passed all seven jobs. All15 browser checks
+passed: constant full-chart median4.80ms/p956.80ms; alternating median4.60ms/p956.00ms;
+worker median3.00ms/p953.80ms. Both original budgets and measurement cohorts are unchanged.
+The raw15-sample cohorts were downloaded from artifact16689002731 and retained under `linuxCi`
+in the JSON receipt, with its artifact digest and head commit. Exact geometry, shifted timer
+events, gap invalidation and all71 independent WASM vectors passed in the same build.
+
 ## Immutable input and geometry caches
 
 The follow-up removes repeated main-thread preparation identified in source review: every slider

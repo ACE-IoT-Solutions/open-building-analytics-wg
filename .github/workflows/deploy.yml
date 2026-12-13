@@ -33,6 +33,12 @@ jobs:
       - run: uv sync --locked
       - run: cd web && npm ci && npx playwright install --with-deps chromium
       - run: make lint cards test conformance web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: web/test-results/
+          if-no-files-found: ignore
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: {path: web/dist}

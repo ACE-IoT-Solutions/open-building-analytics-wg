@@ -29,7 +29,12 @@ Streaming `State::step(Sample)` treats an absent scalar role as unknown, preserv
 between one missing observation and a malformed batch table.
 
 The private window history stores only `(timestamp, scalar)` observations for these three rules;
-it does not clone an owned role map for every measurement. The complete previous sample is kept
-for exact held-input timer events. Window retention is bounded by elapsed window width; output
+it does not clone an owned role map for every measurement. The normalized previous scalar row is kept
+for exact held-input timer events. Batch evaluation binds borrowed column slices once and feeds
+the same private fold as the public streaming adapter; parameters are compiled once per run.
+Batch output consumes its buffers, while public finalization keeps independent snapshots.
+The fixed seven scalar slots and fan-proof threshold implement only the current three-rule slice;
+unknown role or parameter bindings return errors. Additional rules require explicit bindings and
+any required history generalization. Window retention is bounded by elapsed window width; output
 series/timeline arrays still grow with the number of observations, so this is not an allocation-free
 streaming API claim.

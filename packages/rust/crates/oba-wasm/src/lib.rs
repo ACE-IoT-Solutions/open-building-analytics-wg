@@ -44,10 +44,9 @@ pub fn run(
             .as_string()
             .ok_or_else(|| error("Column name must be a string"))?;
         let value = Reflect::get(columns, &key)?;
-        if !value.is_instance_of::<Float64Array>() {
-            return Err(error("Every role column must be Float64Array"));
-        }
-        let values = Float64Array::new(&value)
+        let values = value
+            .dyn_into::<Float64Array>()
+            .map_err(|_| error("Every role column must be Float64Array"))?
             .to_vec()
             .into_iter()
             .map(|x| x.is_finite().then_some(x))
