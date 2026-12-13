@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, toRaw } from "vue";
 const props = defineProps<{
   rows: Record<string, string>[];
   roles: string[];
@@ -9,78 +9,118 @@ const props = defineProps<{
 }>();
 const role = ref(props.roles[0]);
 const times = computed(() =>
-  props.rows.map((row) => Date.parse(row.timestamp_utc) / 1000),
+  toRaw(props.rows).map((row) => Date.parse(row.timestamp_utc) / 1000),
 );
 const duration = computed(() => times.value.at(-1)! - times.value[0] || 1);
-const values = computed(() =>
-  props.rows.map((row) =>
-    row[role.value] === "" ? NaN : Number(row[role.value]),
-  ),
-);
+const values = computed(() => {
+  const name = role.value;
+  return toRaw(props.rows).map((row) =>
+    row[name] === "" ? NaN : Number(row[name]),
+  );
+});
 const extent = computed(() => {
   const finite = values.value.filter(Number.isFinite);
   return finite.length ? [Math.min(...finite), Math.max(...finite)] : [0, 1];
 });
-const bandX = (timestamp: number) =>
-  80 + (690 * (timestamp - times.value[0])) / duration.value;
 const x = (index: number) =>
   80 + (690 * (times.value[index] - times.value[0])) / duration.value;
-const y = (value: number) =>
-  165 -
-  ((value - extent.value[0]) / (extent.value[1] - extent.value[0] || 1)) * 130;
-const path = computed(() =>
-  values.value
+// Cache the signal path independently of native verdict updates.
+const signal = computed(() => {
+  const timestamps = times.value,
+    samples = values.value;
+  const [min, max] = extent.value;
+  const span = duration.value,
+    origin = timestamps[0],
+    gap = props.maxGap;
+  const px = (index: number) =>
+    80 + (690 * (timestamps[index] - origin)) / span;
+  const py = (value: number) => 165 - ((value - min) / (max - min || 1)) * 130;
+  return samples
     .map((value, index) => {
       if (!Number.isFinite(value)) return "";
-      if (
-        !index ||
-        !Number.isFinite(values.value[index - 1]) ||
-        times.value[index] - times.value[index - 1] > props.maxGap
-      )
-        return `M${x(index)},${y(value)}`;
-      return `H${x(index)} V${y(value)}`;
+      return !index ||
+        !Number.isFinite(samples[index - 1]) ||
+        timestamps[index] - timestamps[index - 1] > gap
+        ? `M${px(index)},${py(value)}`
+        : `H${px(index)} V${py(value)}`;
     })
-    .join(" "),
-);
+    .join(" ");
+});
 interface Band {
   start: number;
   end: number;
-  fill: "#777" | "#4a9470" | "#f6511d";
   gap: boolean;
+  upper: string;
+  lower: string;
 }
-// Keep one display record per native interval, including explicit gaps.
-// Group only SVG nodes by color: no intervals, times or verdicts are downsampled.
-function bands(values: Int8Array): Band[] {
-  const result: Band[] = [];
-  const timestamps = props.timeline.timestamps;
+let geometryCache:
+  | {
+      timestamps: Float64Array;
+      origin: number;
+      span: number;
+      gap: number;
+      bands: Band[];
+    }
+  | undefined;
+const geometry = computed(() => {
+  const timestamps = toRaw(props.timeline).timestamps;
+  const origin = times.value[0],
+    span = duration.value,
+    gap = props.maxGap;
+  if (
+    geometryCache &&
+    geometryCache.origin === origin &&
+    geometryCache.span === span &&
+    geometryCache.gap === gap &&
+    timestamps.length === geometryCache.timestamps.length &&
+    timestamps.every((time, index) => time === geometryCache!.timestamps[index])
+  )
+    return geometryCache.bands;
+  const bands: Band[] = [];
   for (let index = 0; index + 1 < timestamps.length; index++) {
-    const start = timestamps[index];
-    const end = timestamps[index + 1];
-    const gap = end - start > props.maxGap;
-    const fill =
-      gap || values[index] < 0 ? "#777" : values[index] ? "#f6511d" : "#4a9470";
-    result.push({ start, end, fill, gap });
+    const start = timestamps[index],
+      end = timestamps[index + 1];
+    const x = 80 + (690 * (start - origin)) / span;
+    const width = 80 + (690 * (end - origin)) / span - x;
+    const tail = `h${width}v25h${-width}Z`;
+    // One exact display record per native interval, including explicit gaps.
+    bands.push({
+      start,
+      end,
+      gap: end - start > gap,
+      upper: `M${x},200${tail}`,
+      lower: `M${x},240${tail}`,
+    });
   }
-  return result;
-}
-function paths(values: Int8Array, y: number) {
-  const geometry: Record<Band["fill"], string[]> = {
-    "#777": [],
-    "#4a9470": [],
-    "#f6511d": [],
+  geometryCache = { timestamps, origin, span, gap, bands };
+  return bands;
+});
+const bandPaths = computed(() => {
+  const { raw, confirmed } = toRaw(props.timeline);
+  const intervals = geometry.value;
+  const rawCommands: string[][] = [[], [], []],
+    confirmedCommands: string[][] = [[], [], []];
+  for (let index = 0; index < intervals.length; index++) {
+    const band = intervals[index];
+    rawCommands[band.gap || raw[index] < 0 ? 0 : raw[index] ? 2 : 1].push(
+      band.upper,
+    );
+    confirmedCommands[
+      band.gap || confirmed[index] < 0 ? 0 : confirmed[index] ? 2 : 1
+    ].push(band.lower);
+  }
+  const fills = ["#777", "#4a9470", "#f6511d"];
+  return {
+    upper: fills.map((fill, index) => ({
+      fill,
+      d: rawCommands[index].join(""),
+    })),
+    lower: fills.map((fill, index) => ({
+      fill,
+      d: confirmedCommands[index].join(""),
+    })),
   };
-  for (const band of bands(values)) {
-    const x = bandX(band.start);
-    const width = bandX(band.end) - x;
-    geometry[band.fill].push(`M${x},${y}h${width}v25h${-width}Z`);
-  }
-  return Object.entries(geometry).map(([fill, commands]) => ({
-    fill,
-    d: commands.join(""),
-  }));
-}
-const rawPaths = computed(() => paths(props.timeline.raw, 200));
-const confirmedPaths = computed(() => paths(props.timeline.confirmed, 240));
+});
 </script>
 <template>
   <figure>
@@ -103,7 +143,7 @@ const confirmedPaths = computed(() => paths(props.timeline.confirmed, 240));
         {{ extent[0] }}
       </text>
       <path
-        :d="path"
+        :d="signal"
         fill="none"
         stroke="var(--oba-brand-orange)"
         stroke-width="2"
@@ -117,7 +157,7 @@ const confirmedPaths = computed(() => paths(props.timeline.confirmed, 240));
       <text x="0" y="260" fill="currentColor" font-size="12">Confirmed</text>
       <g>
         <path
-          v-for="band in rawPaths"
+          v-for="band in bandPaths.upper"
           :key="band.fill"
           data-band="raw"
           :d="band.d"
@@ -126,7 +166,7 @@ const confirmedPaths = computed(() => paths(props.timeline.confirmed, 240));
       </g>
       <g>
         <path
-          v-for="band in confirmedPaths"
+          v-for="band in bandPaths.lower"
           :key="band.fill"
           data-band="confirmed"
           :d="band.d"

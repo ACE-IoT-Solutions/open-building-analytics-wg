@@ -126,6 +126,12 @@ jobs:
       - run: cargo install wasm-pack --version 0.15.1 --locked
       - run: cd web && npm ci && npx playwright install --with-deps chromium
       - run: make web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: web/test-results/
+          if-no-files-found: ignore
   conformance:
     runs-on: ubuntu-latest
     services:

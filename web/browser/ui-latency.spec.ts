@@ -301,3 +301,54 @@ test("color-grouped paths retain exact oversized-gap boundaries", async ({
     expect(gaps).toBeGreaterThan(0);
   }
 });
+
+test("band geometry invalidates on equal-length shifted control events and changed gap limits", async ({
+  page,
+}) => {
+  await page.goto("/#rules/g36.mzvav.fc01");
+  await page
+    .getByRole("combobox", { name: "Example", exact: true })
+    .selectOption("sparse-mode-expiry");
+  const chart = page.getByRole("img", {
+    name: /held-forward trend and raw and confirmed fault bands/,
+  });
+  const geometry = () =>
+    chart
+      .locator("path[data-band]")
+      .evaluateAll((paths) =>
+        paths
+          .flatMap((path) =>
+            Array.from(
+              path
+                .getAttribute("d")!
+                .matchAll(
+                  /M([-\d.e+]+),([-\d.e+]+)h([-\d.e+]+)v25h([-\d.e+]+)Z/g,
+                ),
+              (segment) => ({
+                x: Number(Number(segment[1]).toFixed(6)),
+                y: Number(segment[2]),
+                width: Number(Number(segment[3]).toFixed(6)),
+                fill: path.getAttribute("fill"),
+              }),
+            ),
+          )
+          .sort((a, b) => a.y - b.y || a.x - b.x),
+      );
+  const expected = (grayWidth: number) =>
+    [200, 240].flatMap((y) => [
+      { x: 80, y, width: grayWidth, fill: "#777" },
+      { x: 80 + grayWidth, y, width: 690 - grayWidth, fill: "#f6511d" },
+    ]);
+  await expect(page.getByRole("status")).toContainText("180 fault seconds");
+  await expect.poll(geometry).toEqual(expected(276));
+  // Both timelines contain three timestamps, but the interior event shifts120 ->60.
+  await page.locator("#modeDelaySeconds").fill("120");
+  await expect(page.getByRole("status")).toContainText("240 fault seconds");
+  await expect.poll(geometry).toEqual(expected(138));
+  // A300-second original gap now exceeds100s: no synthetic event may cross it.
+  await page.locator("#maxGapSeconds").fill("100");
+  await expect(page.getByRole("status")).toContainText("0 fault seconds");
+  await expect
+    .poll(geometry)
+    .toEqual([200, 240].map((y) => ({ x: 80, y, width: 690, fill: "#777" })));
+});

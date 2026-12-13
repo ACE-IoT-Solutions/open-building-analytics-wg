@@ -54,3 +54,10 @@ data and 4.80 ms for alternating faults, with all 3998 interval subpaths verifie
 Worker-only p95 was 1.90 ms. These local results supplement the retained raw cohorts in
 [the latency receipt](ui-slider-latency.md); remote CI and the follow-up deployment still
 need their own acceptance evidence.
+
+The first follow-up Linux run failed full-chart p95 at 19.00 ms; its other six jobs passed.
+The next optimization caches immutable parsed inputs and exact display geometry, with explicit
+invalidation for shifted timer timestamps and gap-limit changes. A bounded Rust timer schedule
+also removes per-interval event-buffer allocation without changing event semantics. Native Rust
+passes all 71 cases and 13 tests; the definitive local web gate passes 15 browser tests with
+complete-chart p95 4.10/4.30 ms and worker p95 3.50 ms. The CI retry remains pending.

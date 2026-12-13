@@ -21,3 +21,51 @@ There was one cohort per pattern per renderer; the final full-suite run repeated
 The final display model retains every native interval, including explicit oversized-gap records. Rendering groups closed rectangular subpaths into at most three native colors per band, totaling six SVG nodes. It does not merge, sample or round interval geometry, classify faults, or alter native verdicts. Both fixture patterns validate3998 exact rectangular subpaths, matching colors independently for all1999 slots in each band, and690 total elapsed-time width per band. The real sparse-timer vectors verify confirmed fault width against expected fault seconds. All three rules' gap vectors verify each oversized gap's exact start and elapsed width in both bands, including gray gaps beside other gray intervals.
 
 Verification: production build, ESLint, formatting and all14 browser tests passed. The unchanged browser worker gate also passed all71 native vectors, median1.60ms/p952.00ms. Local measurements provide evidence for this environment; CI and deployed-browser performance require their own executions.
+
+## Linux CI finding
+
+[PR4's first CI run](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49143238536)
+at `40932e9b3fe62f67e06e086c15d551b4fa912133` failed the unchanged full-chart budget:
+constant median12.80ms/p9519.00ms; alternating median12.80ms/p9515.60ms. The worker gate
+passed all71 cases with median2.90ms/p954.80ms. The other six jobs passed. This is a real
+performance failure, not an accepted exception; local results alone do not close W3.
+The follow-up targets repeated transport preparation and chart geometry computation while
+preserving the test cohorts, exact intervals and acceptance thresholds.
+
+## Immutable input and geometry caches
+
+The follow-up removes repeated main-thread preparation identified in source review: every slider
+change previously reparsed2000 timestamps and converted10000 role values through deep reactive
+rows. Inputs are now computed once per immutable selected example; worker requests still clone
+those arrays, so cached buffers remain attached. Native results use shallow snapshots. The chart
+reads immutable rows without per-cell reactive tracking, keeps stable role names, caches signal
+geometry separately, and reuses exact interval commands only when every timestamp, origin, span
+and gap limit matches. Changed native verdicts still regroup all3998 subpaths by their colors.
+No evaluator logic is added to TypeScript. This is a code-path diagnosis supported by measured
+end-to-end improvement, not a claim of a sampled CPU profile.
+
+| Follow-up local cohort | Median ms | p95 ms |
+| --- | ---: | ---: |
+| Input/geometry caches; constant, first fresh build |2.20|2.30|
+| Input/geometry caches; alternating, first fresh build |2.20|2.30|
+| Final `make web`; constant |2.30|4.10|
+| Final `make web`; alternating |2.60|4.30|
+
+An intermediate unchanged14-test regression suite also passed (constant p952.40ms, alternating
+p952.30ms). The definitive final gate rebuilt the frozen native binding with its stack-backed timer
+events, then passed all15 browser tests. Its worker-only71-vector check measured median1.70ms /
+p953.50ms. First and definitive final cache cohorts are retained as new nested objects in the raw
+JSON; the earlier renderer cohorts remain unchanged. A test command issued before a successful
+rebuild used the old distribution and is excluded from evidence for the cache change.
+
+The additional regression uses the existing FC1 `sparse-mode-expiry` vector. Changing mode delay
+180→120 shifts the interior native timestamp120→60 while timeline length remains3: each band
+must change gray276/orange414 plot units to gray138/orange552. Setting maxGapSeconds100 then
+removes the synthetic event across the300-second gap and renders one exact gray690-unit interval
+per band. This verifies both same-length timestamp invalidation and gap-limit invalidation.
+
+There were **zero changes** to the latency fixtures, five warmups, fifteen timed changes, p95
+calculation or16.7ms/5ms thresholds. Production build, type/schema/domain checks, unit tests,
+ESLint and formatting passed through `make web`. The exact interval/gap assertions remain active.
+The Linux retry is pending; the earlier19ms CI failure remains part of this receipt and is not
+superseded by a claim of remote success.

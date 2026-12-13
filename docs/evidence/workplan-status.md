@@ -8,13 +8,13 @@ Inspected local worktree on 2026-12-13. The overall objective is **incomplete**.
 
 | Package | State | Current evidence | Remaining acceptance / limitation |
 |---|---|---|---|
-| F0 — Baseline and cleanup | Partial | Baseline PR1 merged as cd1920f; cleanup evidence; legacy98pass/1skip | Feature cleanup still needs final committed clean-clone verification; historical variants preserved explicitly. |
-| F1 — Monorepo restructure | Partial | Move-only PR2 merged as22e2272; workspace/layout/Makefile implemented | Final feature clean-machine gates and committed clone verification remain. |
-| F2 — CI gates | Partial | .github/workflows/ci.yml, deploy.yml, .pre-commit-config.yaml, scripts/check_*.py | Actual remote jobs, R/Axon/CDL extensions and failure-injection acceptance remain unverified. |
-| F3 — Licensing, attribution and notices | Partial | Owner confirmed MIT code/CC BY4 original prose; LICENSE, notices/licenses | Current imports have notices; final redistribution/release artifacts still need review as languages/sources land. |
+| F0 — Baseline and cleanup | Acceptance verified locally | PR1 merged as cd1920f; behavioral comparison and baseline92pass/1skip; final legacy98pass/1skip; isolated committed checkout stays clean after locked sync/tests | Historical flat variants were preserved after comparison proved they differ; no algorithms were silently deleted. Receipt targets9117aee, not a future revision. |
+| F1 — Monorepo restructure | Acceptance verified locally | Byte-preserving layout PR2 merged as22e2272; canonical legacy home/import compatibility completed in merged PR3; clean-checkout receipt and seven passing PR3 CI jobs | Clean checkout and package tests are revision-scoped; later native languages retain their own implementation gates. |
+| F2 — CI gates | Partial | Seven actual PR3 CI jobs passed at93bf5c8; deploy workflow published7619ed1; path-filtered native/card/web/conformance gates and local rejection tests exist | R/Axon/CDL jobs land with their runtimes; exact remote isolated-language/card-without-vectors failure-injection acceptance remains unobserved. PR4 CI is separate pending evidence. |
+| F3 — Licensing, attribution and notices | Acceptance verified locally | Owner-approved MIT code/CC BY4 prose; source/import/license audit; retained dependency notices staged in browser; fixed wheel/sdist and wheel-from-sdist contain exact LICENSE/NOTICE | Applies to current imported material and inspected Python/browser artifacts; future imports and release archives require their own notice checks under F7. |
 | F4 — Agent and contributor instructions | Acceptance verified locally | AGENTS.md=CLAUDE.md, contributor guide and rule-page PR checklist; isolated Python-only walkthrough passes 8 new cases/all 79 Python and 12 browser checks after native capability-selector correction | Experimental rule was not published; follow-up CI/publication is tracked separately from this local acceptance. |
-| F5 — Upstream sync tooling | Partial | spec/upstream/openfdd.lock.json; scripts/sync_openfdd.py; rules/openfdd/_generated; drift report | Monthly issue workflow and full changelog correspondence still pending. |
-| F6 — Package identity | Partial | docs/package-identity.md; docs/evidence/package-name-lookups.json; owner-approved names | Five public registry endpoints return404; this does not reserve names. r-universe, Xeto and optional npm reservation/publication evidence pending. |
+| F5 — Upstream sync tooling | Partial | Exact commit/tag identities and file hashes; byte-reproducible89draft sync; three tooling tests; historical85→89 drift/changelog comparison; monthly issue workflow implemented | Complete behavioral changelog correspondence is not established by registry/math/role diffs; scheduled run/remote issue creation unobserved; no upstream findings issues filed. |
+| F6 — Package identity | Partial | Approved names and future kernel home recorded; five registry404observations retained; independent spec/package version policy documented | Lookups do not reserve names. Registry/r-universe/Xeto reservations and optional npm scope remain unresolved; spec-version declarations must cover future packages. |
 | F7 — Release engineering | Pending | Python local wheel/sdist build only | All-language releases, artifacts, publication, changelogs and release checklist absent. |
 | F8 — Working-group governance | Pending | No governance document or issue templates | Named reviewers, proposal decision path and upstream relationships unresolved. |
 | S0 — Spec scope and vocabulary | Acceptance verified locally | spec/README.md contains the scope, all stated non-goals and the single authoritative 15-term glossary; spec/VERSION is 0.1.0 | None for S0's stated local acceptance; later spec freezing is S8. |
@@ -85,9 +85,30 @@ Inspected local worktree on 2026-12-13. The overall objective is **incomplete**.
 
 ## Evidence for locally accepted packages
 
-These six package judgments use their own plan wording, not the completion requirements of a
+These package judgments use their own plan wording, not the completion requirements of a
 later workstream. They do not establish M1 deployment, the complete rule catalog or M6 release.
 
+- **F0/F1:** Git history records the baseline squash PR1 as `cd1920f`, the byte-preserving
+  layout PR2 as `22e2272`, and the implementation squash PR3 as `7619ed1`. PR2 moved the old
+  namespace without source edits; PR3 completed the canonical `legacy/` location and compatibility
+  aliases. The [baseline audit](foundation-baseline.md) records92passing tests/1skip before moves,
+  the same result immediately after moves, and98passing legacy tests/1skip after compatibility
+  checks. The four supposed duplicates differed, so they were relocated to `historical/` with
+  aliases rather than deleted as equivalent code. Both test trees were consolidated and all five
+  draft reports preserved with the requested header; only README/AGENTS/CLAUDE markdown remains
+  at the root. The [isolated receipt](pr3-clean-checkout-and-package.md) targets committed9117aee:
+  locked sync and286passing tests/1skip leave status clean, with no tracked bytecode/tool state.
+  [Seven PR3 CI jobs](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49134589031)
+  additionally exercise the clean Linux toolchain; these observations do not certify future commits.
+- **F3:** The [licensing audit](licensing-audit.md), [source policy](../content-source-policy.md)
+  and [notices](../THIRD_PARTY_NOTICES.md) identify actual imports, permitted use and retained
+  terms, including ontology and locked dependency notices. Unused sources are explicitly identified
+  rather than represented as imports; GPL code was not imported. The original stylesheet avoids an
+  assumed ACE licence. The [package receipt](pr3-clean-checkout-and-package.md) records the initial
+  missing-license defect and its fix: direct wheel and wheel rebuilt from the sdist have identical
+  bytes, bundled cards and `.dist-info/licenses/` LICENSE/NOTICE, with installed APIs working outside
+  every checkout. Browser notices are also shipped and publicly reachable. Later release-specific
+  archives remain F7 work, not a reason to disregard verified current-source attribution.
 - **F4:** The [guide audit](contributor-guide-audit.md) identifies the actual registration and
   content-generation steps. The subsequent [isolated walkthrough](f4-contributor-walkthrough.md)
   adds one hypothetical Python-only rule with independent vectors, completes package/content/
@@ -133,6 +154,16 @@ present. S6 retains its upstream oracle/parity and attributed LBNL dataset tasks
 unimplemented R/Axon/CDL runners and full nightly scope. S8 retains the six-language G36/spec 1.0
 freeze. The overall goal remains incomplete.
 
+F2's [observed CI/deployment receipt](m1-live-acceptance.md) links the seven passing PR3 jobs and
+[first Pages deployment](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49135177064).
+It supersedes the earlier baseline audit's historical statement that all remote execution was
+unverified. It does not demonstrate F2's exact selective-failure injection or accept PR4/M1.
+F5's [sync receipt](openfdd-sync-verification.md) records immutable commit/tag identities,
+byte-reproduction, non-execution/stale-output/default-change tests and the historical drift report.
+The monthly workflow is implemented; its remote schedule and issue creation remain unobserved.
+The receipt explicitly limits changelog comparison to registry/math/role changes, while
+[upstream findings](../upstream-findings.md) honestly records that no upstream issues were filed.
+
 ## Requirement checklist
 
 Every numbered checkbox below preserves one explicit workplan task. A checked item has evidence for that complete task; unchecked items are partial, pending or unproven. Individual checked tasks do not establish package acceptance; the table above records remaining package scope. The authoritative acceptance paragraphs, dependencies, milestones and risks remain in the linked plans. No task is removed because its milestone is later.
@@ -142,12 +173,12 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [x] **F0.1** Decide the fate of `air-and-water`: open a PR to `main` and squash-merge it as the legacy baseline, so later moves have history to point at.
 - [x] **F0.2** Add `.gitignore` (Python, Node, Rust `target/`, R, `.venv`, `.DS_Store`, `.claude-flow/`, `.hive-mind/`, `sources-licensed/`).
 - [x] **F0.3** Remove tracked `__pycache__` directories with `git rm -r --cached`.
-- [ ] **F0.4** Delete the four flat duplicates (`rules/ahu_leaking_cooling_valve.py`, `rules/ahu_sensor_bias.py`, `rules/ahu_stuck_oa_damper.py`, `rules/vav_leaking_reheat_valve.py`) after confirming the nested modules cover them; record any behavioural difference in the PR.
-- [ ] **F0.5** Merge the two test trees into one; delete `src/open_building_analytics_wg/tests/`.
-- [ ] **F0.6** Move the five untracked root markdown documents to `docs/legacy/` unchanged and commit them, with a header line on each: "Unreviewed draft. Figures and claims are not yet sourced. See docs/plans/02-rule-catalog.md C8 and C10."
-- [ ] **F0.7** Run the existing 62 tests and record the result in the PR.
+- [x] **F0.4** Delete the four flat duplicates (`rules/ahu_leaking_cooling_valve.py`, `rules/ahu_sensor_bias.py`, `rules/ahu_stuck_oa_damper.py`, `rules/vav_leaking_reheat_valve.py`) after confirming the nested modules cover them; record any behavioural difference in the PR. **Resolved after comparison:** all four differ; preserve them as historical variants with compatibility aliases rather than delete distinct algorithms (baseline audit above).
+- [x] **F0.5** Merge the two test trees into one; delete `src/open_building_analytics_wg/tests/`.
+- [x] **F0.6** Move the five untracked root markdown documents to `docs/legacy/` unchanged and commit them, with a header line on each: "Unreviewed draft. Figures and claims are not yet sourced. See docs/plans/02-rule-catalog.md C8 and C10."
+- [x] **F0.7** Run the existing 62 tests and record the result in the PR. **Observed baseline:**92pass/1skip; the62-test estimate was stale.
 - [x] **F1.1** Create `spec/`, `rules/`, `packages/{python,rust,sql,r,axon,cdl}/`, `conformance/`, `web/`, each with a short README stating its purpose and owner workstream.
-- [ ] **F1.2** Move `src/open_building_analytics_wg/` to `packages/python/src/open_building_analytics/legacy/` and `tests/` to `packages/python/tests/legacy/`, as a move-only PR. Keep imports working.
+- [x] **F1.2** Move `src/open_building_analytics_wg/` to `packages/python/src/open_building_analytics/legacy/` and `tests/` to `packages/python/tests/legacy/`, as a move-only PR. Keep imports working. **Staged evidence:** PR2 preserves bytes under the old namespace; merged PR3 completes canonical legacy relocation/import aliases.
 - [x] **F1.3** Root `pyproject.toml` becomes a uv workspace; `packages/python/pyproject.toml` owns the package. Python 3.13 in `.python-version`.
 - [x] **F1.4** Root `Cargo.toml` workspace pointing at `packages/rust/crates/*`, edition 2021, MSRV 1.85 to match `../ace-s223-explorer`.
 - [x] **F1.5** Root `justfile` (or `Makefile`) with one entry point per gate: `lint`, `test`, `conformance`, `web`, each delegating to the language tool.
@@ -157,18 +188,18 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **F2.3** `.github/workflows/ci.yml` on pull requests with path-filtered jobs: `python`, `rust` (fmt, clippy with warnings denied, test, `wasm32-unknown-unknown` build), `sql`, `r`, `axon`, `cdl`, `web` (type check, unit tests, build), `cards` (schema validation of every card), `conformance` (S7).
 - [x] **F2.4** `scripts/check_file_length.py` enforcing the 500-line limit on authored files, with an allowlist for generated files and vectors.
 - [x] **F2.5** `scripts/check_links.py` for relative links in `docs/`, `spec/` and `rules/`.
-- [ ] **F2.6** `.github/workflows/deploy.yml` on push to `deploy`: full gate, build the portal, publish to GitHub Pages (W0 owns the build step).
+- [x] **F2.6** `.github/workflows/deploy.yml` on push to `deploy`: full gate, build the portal, publish to GitHub Pages (W0 owns the build step).
 - [x] **F3.1** Add `LICENSE` (recommend MIT for code, matching Open-FDD and the sibling explorers) and state the licence for prose and figures (recommend CC BY 4.0). **Owner** confirms.
-- [ ] **F3.2** `THIRD_PARTY_NOTICES.md` in `docs/` and a `licenses/` folder: Open-FDD (MIT), LBNL FDD datasets (CC BY 4.0, DOI 10.25984/1881324), VOLTTRON applications (Apache-2.0 and BSD-3), Modelica Buildings Library and `cdl-*` crates, open-control-library (Apache-2.0) if any card or vector derives from it.
-- [ ] **F3.3** Record per-source licence and permitted use in `docs/content-source-policy.md` (C0).
-- [ ] **F3.4** Do not import GPL code. The SkySpark APAR Axon repository (`mattgwwalker/...`, GPL-3.0) may be read as a reference for results only; no code is copied into `packages/axon/`.
+- [x] **F3.2** `THIRD_PARTY_NOTICES.md` in `docs/` and a `licenses/` folder: Open-FDD (MIT), LBNL FDD datasets (CC BY 4.0, DOI 10.25984/1881324), VOLTTRON applications (Apache-2.0 and BSD-3), Modelica Buildings Library and `cdl-*` crates, open-control-library (Apache-2.0) if any card or vector derives from it.
+- [x] **F3.3** Record per-source licence and permitted use in `docs/content-source-policy.md` (C0).
+- [x] **F3.4** Do not import GPL code. The SkySpark APAR Axon repository (`mattgwwalker/...`, GPL-3.0) may be read as a reference for results only; no code is copied into `packages/axon/`.
 - [x] **F4.1** Replace the untracked `CLAUDE.md` (which describes the old stub) with an `AGENTS.md` and an identical `CLAUDE.md`, following `../bacnet-network-calculator/AGENTS.md`: toolchain table, layout tree, daily commands, conventions, the rules from the roadmap.
 - [x] **F4.2** `docs/contributing-a-rule.md`: the path from idea to merged rule (card, sources, vectors, implementations, page review). Written after the M1 slice so it reflects what worked.
 - [x] **F4.3** PR template with the rule-page definition of done from 02 as a checklist.
-- [ ] **F5.1** `spec/upstream/openfdd.lock.json`: repository URL, commit, release tag, date, and sha256 of `sql/fdd/registry.yaml`, `roles/openfdd-roles.json`, `open_fdd/notebook/rule_math_{a,b,c}.py`, `tests/parity/baseline.json`. Initial pin: `16b34032`, release 5.1.0, PyPI 4.6.0.
-- [ ] **F5.2** `scripts/sync_openfdd.py`: clone the pinned commit into a temporary directory (no code from it is executed), read the registry, roles and math tables, and emit `rules/openfdd/_generated/` draft data used by C3. A `--check` mode fails when generated data is stale.
-- [ ] **F5.3** `scripts/sync_openfdd.py --diff <new-commit>`: report added, removed and changed rules, parameters, defaults and roles as `docs/evidence/openfdd-drift-<date>.md`.
-- [ ] **F5.4** Scheduled workflow (monthly) that runs the diff against upstream `master` and opens an issue.
+- [x] **F5.1** `spec/upstream/openfdd.lock.json`: repository URL, commit, release tag, date, and sha256 of `sql/fdd/registry.yaml`, `roles/openfdd-roles.json`, `open_fdd/notebook/rule_math_{a,b,c}.py`, `tests/parity/baseline.json`. Initial pin: `16b34032`, release 5.1.0, PyPI 4.6.0.
+- [x] **F5.2** `scripts/sync_openfdd.py`: clone the pinned commit into a temporary directory (no code from it is executed), read the registry, roles and math tables, and emit `rules/openfdd/_generated/` draft data used by C3. A `--check` mode fails when generated data is stale.
+- [x] **F5.3** `scripts/sync_openfdd.py --diff <new-commit>`: report added, removed and changed rules, parameters, defaults and roles as `docs/evidence/openfdd-drift-<date>.md`.
+- [x] **F5.4** Scheduled workflow (monthly) that runs the diff against upstream `master` and opens an issue. **Implemented; scheduled execution/remote issue creation unobserved.**
 - [ ] **F5.5** `docs/upstream-findings.md`: differences and errors we find, each with a link to the upstream issue we filed.
 - [ ] **F6.1** Check availability and reserve: PyPI `open-building-analytics`; crates.io `oba-rules`, `oba-wasm`, `oba-cli`; r-universe organisation and R package name (R names allow letters, digits and dots only; recommend `openbuildinganalytics`); Xeto lib name (recommend `aceiot.oba`); npm scope if the WASM package is published.
 - [ ] **F6.2** One version policy: spec version (`spec/VERSION`) is independent; each package has its own semantic version and declares the spec version it implements.

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  ref,
+  shallowRef,
+  toRaw,
+  watch,
+} from "vue";
 import { Engine, type RuleOutput } from "../lib/runtime";
 import type { Rule } from "../lib/content";
 import TrendChart from "./TrendChart.vue";
@@ -7,8 +15,9 @@ const props = defineProps<{ rule: Rule }>();
 const selectedCase = ref(props.rule.workedExample);
 const vector = computed(
   () =>
-    props.rule.vectors.find((item) => item.case.id === selectedCase.value) ||
-    props.rule.vectors[0],
+    toRaw(props.rule).vectors.find(
+      (item) => item.case.id === selectedCase.value,
+    ) || toRaw(props.rule).vectors[0],
 );
 const params = ref<Record<string, number>>({
   ...Object.fromEntries(
@@ -19,7 +28,29 @@ const params = ref<Record<string, number>>({
   ),
   ...vector.value?.case.params,
 });
-const result = ref<RuleOutput | null>(null);
+// Inputs are immutable per example: parse once, not on each parameter change.
+const roleNames = computed(() =>
+  toRaw(props.rule).roles.required.map((role) => role.name),
+);
+const input = computed(() => {
+  const rows = vector.value.input;
+  return {
+    timestamps: Float64Array.from(
+      rows,
+      (row) => Date.parse(row.timestamp_utc) / 1000,
+    ),
+    columns: Object.fromEntries(
+      roleNames.value.map((name) => [
+        name,
+        Float64Array.from(rows, (row) =>
+          row[name] === "" ? NaN : Number(row[name]),
+        ),
+      ]),
+    ),
+  };
+});
+// Worker results are immutable snapshots; avoid wrapping nested output objects.
+const result = shallowRef<RuleOutput | null>(null);
 const error = ref("");
 const elapsed = ref(0);
 const sample = ref(0);
@@ -28,26 +59,10 @@ let revision = 0;
 async function evaluate() {
   const current = ++revision;
   try {
-    const rows = vector.value.input;
-    const timestamps = Float64Array.from(
-      rows.map((row) => Date.parse(row.timestamp_utc) / 1000),
-    );
-    const columns = Object.fromEntries(
-      props.rule.roles.required.map((role) => [
-        role.name,
-        Float64Array.from(
-          rows.map((row) =>
-            row[role.name] === "" ? NaN : Number(row[role.name]),
-          ),
-        ),
-      ]),
-    );
     const start = performance.now();
-    const output = await engine.run(
-      props.rule.id,
-      { timestamps, columns },
-      { ...params.value },
-    );
+    const output = await engine.run(props.rule.id, input.value, {
+      ...params.value,
+    });
     if (current === revision) {
       result.value = output;
       elapsed.value = performance.now() - start;
@@ -136,7 +151,7 @@ watch(selectedCase, () => {
       </p>
       <TrendChart
         :rows="vector.input"
-        :roles="rule.roles.required.map((role) => role.name)"
+        :roles="roleNames"
         :timeline="result.timeline"
         :sample="sample"
         :max-gap="params.maxGapSeconds"
