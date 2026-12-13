@@ -45,6 +45,8 @@ def main():
         card = json.loads(path.read_text())
         if not fnmatch.fnmatchcase(card["id"], args.rules):
             continue
+        if card["implementations"]["python"]["status"] == "not_implemented":
+            continue
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
             case = json.loads(case_path.read_text())
             expected = json.loads((case_path.parent / "expected.json").read_text())

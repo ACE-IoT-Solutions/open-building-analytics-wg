@@ -6,7 +6,9 @@ expected output. It must never generate expected output from itself.
 
 Each runner accepts `--rules <id-glob>` and `--out <results.json>`. Exit 0 means at least one case
 ran and every selected case passed. Nonzero means a failure, unsupported selected implementation,
-invalid input or no selected cases. The report follows `results.schema.json`: language, optional
+invalid input or no implemented selected cases. The Python runner skips only cards whose declared
+Python status is `not_implemented`; an unknown kernel that claims `implemented` or `verified` is
+still attempted and must fail, rather than disappearing from evidence. The report follows `results.schema.json`: language, optional
 engine, exact corpusDigest and a result per rule/case with level, pass, differences, implementation
 version and runtime version. A failed case has human-readable difference detail. Cases are isolated;
 state cannot leak between them.
@@ -46,6 +48,10 @@ report. It rejects duplicate case rows and a passing result with differences. Mi
 missing cases, unknown cases, stale corpus digests, wrong levels and failed cases cannot verify a
 language cell. Regression-basis vectors never establish conformance. A language cell describes
 vector behavior; overall card review status remains independently `draft`, `reviewed` or `verified`.
+
+The matrix CLI writes both artifacts even when cells fail, then exits 1 if any cell is `failing`.
+Legitimate `not implemented` and `not expressible` gaps do not fail the command. Thus missing,
+stale or failed evidence for a claimed implementation cannot leave `make conformance` green.
 
 Generated `web/public/conformance.json` is the portal artifact. `conformance/matrix.md` is a compact
 review artifact; both are rebuilt from the same evidence, never edited manually.

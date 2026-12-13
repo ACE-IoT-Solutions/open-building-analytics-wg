@@ -69,6 +69,7 @@ jobs:
       - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests scripts conformance
       - run: uv run python scripts/check_types.py
       - run: make python
+      - run: uv run pytest conformance/tests
   rust:
     needs: changes
     if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
@@ -125,6 +126,12 @@ jobs:
       - run: cargo install wasm-pack --version 0.15.1 --locked
       - run: cd web && npm ci && npx playwright install --with-deps chromium
       - run: make web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: web/test-results/
+          if-no-files-found: ignore
   conformance:
     runs-on: ubuntu-latest
     services:

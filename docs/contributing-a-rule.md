@@ -7,7 +7,9 @@ one implemented language does not qualify a card for overall `verified` status.
 The current evaluator supports three handwritten kernels, not arbitrary execution of a card's
 logic tree. This guide describes the actual registration points. It uses a **hypothetical**
 `oba.ahu.pressure-above-limit` Python contribution; that rule is not an existing catalog entry.
-It screens pressure above an author-chosen limit and makes no ASHRAE claim.
+It screens pressure above an author-chosen limit and makes no ASHRAE claim. Use Python 3.13,
+uv, Rust through rustup, and Node.js 22 or later. Complete the [portal setup](../web/README.md#setup)
+for the pinned wasm-pack tool, WASM target, npm dependencies and Chromium before the full web gate.
 
 ## 1. Propose and establish the witness
 
@@ -212,7 +214,9 @@ gaps, and use existing `web/browser/` tests when changing capability handling.
 
 For a Python-only addition, leave Rust's compiled card list and SQL's `RULES` unchanged. Their
 runners continue to test the implementations they actually provide; the new rule's cells remain
-`not implemented`. Rust does not discover arbitrary new cards automatically.
+`not implemented`. Rust does not discover arbitrary new cards automatically. The browser native-vector
+selector uses the same Rust path/status admission rule; it excludes absent implementations, but a
+card claiming Rust is still evaluated and fails if its kernel was not compiled or gives wrong results.
 
 ## 6. Validate, regenerate and review
 
@@ -228,6 +232,7 @@ uv run python scripts/validate_roles.py
 uv run python scripts/check_sources.py
 uv run python -m open_building_analytics.conformance --rules 'oba.ahu.pressure-above-limit' --out /tmp/oba-new-rule-python.json
 uv run pytest packages/python/tests/core
+uv run ruff format packages/python/src/open_building_analytics/engine.py packages/python/src/open_building_analytics/rules/oba/ahu/pressure_above_limit.py scripts/vectors/mutants.py
 ```
 
 After the rule works, regenerate the **complete** reports. Adding or changing any card or vector
@@ -241,7 +246,9 @@ docker run --rm -d --name oba-rule-postgres -p 127.0.0.1:55432:5432 \
 docker exec oba-rule-postgres pg_isready -U oba -d oba
 ```
 
-Wait until the readiness command reports that connections are accepted, then run:
+Wait until the readiness command reports that connections are accepted, then run the commands below.
+This DSN matches the optional container's role, database and port. If reusing another disposable
+service, substitute the role/database/port that actually exist rather than assuming an `oba` role:
 
 ```sh
 export OBA_POSTGRES_DSN=postgresql://oba:oba@localhost:55432/oba
@@ -255,11 +262,15 @@ A system PostgreSQL installation is also suitable; use its own disposable databa
 
 `make conformance` runs Python, native Rust, DuckDB and the PostgreSQL portability check, then builds
 [conformance.json](../web/public/conformance.json) and [the matrix](../conformance/matrix.md).
-It does not fabricate adapters for missing languages. For targeted package commands, see
+It does not fabricate adapters for missing languages. The matrix artifacts are written before
+failure: any `failing` cell gives a nonzero exit, while honest missing/inexpressible language gaps
+remain successful. The Python runner skips declared `not_implemented` cards but does not skip an
+unknown id that claims an implementation. For targeted package commands, see
 [conformance/README.md](../conformance/README.md). If schema changes were necessary, run
 `npm --prefix web run types:generate` before the web gate; generated types are checked read-only in CI.
 For Rust API changes, run `uv run python scripts/check_rust_types.py` to update Rust-generated
-TypeScript before its `--check` gate.
+TypeScript before its `--check` gate. A standalone web typecheck in a fresh checkout also needs
+`web/pkg/`; `make web` generates that WASM package before typechecking.
 
 Inspect the new page at `#rules/oba.ahu.pressure-above-limit`: source and review badges, SI/display
 units, symbol highlights, diagrams, readable notes, worked example, downloads, native code and honest

@@ -1,6 +1,7 @@
 //! Stateful elapsed-time stages shared by the handwritten native predicates.
 use crate::{metadata_ref, rules, Params, RuleOutput, Sample, SampleOutput, Summary, Timeline};
 use std::collections::BTreeMap;
+mod events;
 
 // Every current rule windows one required scalar. Keep owned public Sample maps only for
 // the previous input/timer hold; history needs no role names or per-observation map allocations.
@@ -185,27 +186,20 @@ impl State {
                 return Err("Timestamps must strictly increase".into());
             }
             if elapsed <= self.p("maxGapSeconds") {
-                let mut events = vec![];
-                if let Some(start) = self
-                    .params
-                    .get("testModeStartedAt")
-                    .filter(|start| **start >= 0.)
-                {
-                    events.extend([*start, *start + self.p("testModeDurationSeconds")]);
-                }
-                if let Some(role) = &self.mode_role {
-                    if let Some(changed) =
-                        Self::value(previous, role).filter(|changed| *changed <= previous.timestamp)
-                    {
-                        events.push(changed + self.p("modeDelaySeconds"));
-                    }
-                }
-                events.retain(|event| *event > previous.timestamp && *event < sample.timestamp);
-                events.sort_by(f64::total_cmp);
-                events.dedup();
-                if !events.is_empty() {
+                let changed_at = self
+                    .mode_role
+                    .as_deref()
+                    .and_then(|role| Self::value(previous, role))
+                    .filter(|changed| *changed <= previous.timestamp);
+                let (events, count) = events::between(
+                    previous.timestamp,
+                    sample.timestamp,
+                    &self.params,
+                    changed_at,
+                );
+                if count > 0 {
                     let values = previous.values.clone();
-                    for timestamp in events {
+                    for &timestamp in &events[..count] {
                         self.advance(
                             Sample {
                                 timestamp,

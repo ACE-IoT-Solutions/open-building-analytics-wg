@@ -21,16 +21,21 @@ Production assets at this measurement:
 | Worker script | 3,412 | included when engine loads |
 
 Rule data loads in separate per-rule chunks. KaTeX HTML and Shiki syntax highlighting are
-generated during the build. Font assets are local; the upstream visual-system remote font
-import is removed with that transformation recorded in the vendor manifest.
+generated during the build. Font assets are local. The visual-system manifest enforces the
+owner's decision to distribute original styles only; no upstream stylesheet is vendored.
 
 The current slice includes the equipment schematic, processed-operand scrubber, symbol highlighting
 and full control-event trend bands. Browser diagnostics and sparse-band evidence are recorded in
-browser-diagnostics.md. Deployment, wider-family diagrams and cross-browser verification remain
-open; these measurements do not establish later catalog or general-playground acceptance.
+browser-diagnostics.md. Public deployment is documented in m1-live-acceptance.md. Wider-family
+diagrams and cross-browser verification remain open; these measurements do not establish later
+catalog or general-playground acceptance.
 
 The final stylesheet is original OBA work; no ACE stylesheet is distributed. The final optimized
 worker uses compact scalar histories and avoids unneeded per-row column copies. A prior 5.00 ms p95
 boundary failure prompted that actual optimization; the unchanged 5 ms gate now passes at 2.20 ms p95.
-All 10 Chromium acceptance tests pass with one worker after native compilation. Both-theme captures
+The follow-up expands Chromium coverage to 15 checks, all passing with one worker, including exact
+gap geometry and full slider-to-chart DOM updates for two 2,000-sample patterns. Their latest local
+p95 values were 4.10 ms and 4.30 ms against a separate 16.7 ms budget; see ui-slider-latency.md
+for the initial Linux CI failure, the subsequent input/geometry caching and exact cache invalidation.
+Both-theme captures
 from an actual 1440×1000 browser context are available under /tmp/oba-screenshots.

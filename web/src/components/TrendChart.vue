@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, toRaw } from "vue";
 const props = defineProps<{
   rows: Record<string, string>[];
   roles: string[];
@@ -9,47 +9,118 @@ const props = defineProps<{
 }>();
 const role = ref(props.roles[0]);
 const times = computed(() =>
-  props.rows.map((row) => Date.parse(row.timestamp_utc) / 1000),
+  toRaw(props.rows).map((row) => Date.parse(row.timestamp_utc) / 1000),
 );
 const duration = computed(() => times.value.at(-1)! - times.value[0] || 1);
-const values = computed(() =>
-  props.rows.map((row) =>
-    row[role.value] === "" ? NaN : Number(row[role.value]),
-  ),
-);
+const values = computed(() => {
+  const name = role.value;
+  return toRaw(props.rows).map((row) =>
+    row[name] === "" ? NaN : Number(row[name]),
+  );
+});
 const extent = computed(() => {
   const finite = values.value.filter(Number.isFinite);
   return finite.length ? [Math.min(...finite), Math.max(...finite)] : [0, 1];
 });
-const bandX = (index: number) =>
-  80 +
-  (690 * (props.timeline.timestamps[index] - times.value[0])) / duration.value;
 const x = (index: number) =>
   80 + (690 * (times.value[index] - times.value[0])) / duration.value;
-const y = (value: number) =>
-  165 -
-  ((value - extent.value[0]) / (extent.value[1] - extent.value[0] || 1)) * 130;
-const path = computed(() =>
-  values.value
+// Cache the signal path independently of native verdict updates.
+const signal = computed(() => {
+  const timestamps = times.value,
+    samples = values.value;
+  const [min, max] = extent.value;
+  const span = duration.value,
+    origin = timestamps[0],
+    gap = props.maxGap;
+  const px = (index: number) =>
+    80 + (690 * (timestamps[index] - origin)) / span;
+  const py = (value: number) => 165 - ((value - min) / (max - min || 1)) * 130;
+  return samples
     .map((value, index) => {
       if (!Number.isFinite(value)) return "";
-      if (
-        !index ||
-        !Number.isFinite(values.value[index - 1]) ||
-        times.value[index] - times.value[index - 1] > props.maxGap
-      )
-        return `M${x(index)},${y(value)}`;
-      return `H${x(index)} V${y(value)}`;
+      return !index ||
+        !Number.isFinite(samples[index - 1]) ||
+        timestamps[index] - timestamps[index - 1] > gap
+        ? `M${px(index)},${py(value)}`
+        : `H${px(index)} V${py(value)}`;
     })
-    .join(" "),
-);
-const color = (value: number, index: number) =>
-  props.timeline.timestamps[index + 1] - props.timeline.timestamps[index] >
-    props.maxGap || value < 0
-    ? "#777"
-    : value
-      ? "#f6511d"
-      : "#4a9470";
+    .join(" ");
+});
+interface Band {
+  start: number;
+  end: number;
+  gap: boolean;
+  upper: string;
+  lower: string;
+}
+let geometryCache:
+  | {
+      timestamps: Float64Array;
+      origin: number;
+      span: number;
+      gap: number;
+      bands: Band[];
+    }
+  | undefined;
+const geometry = computed(() => {
+  const timestamps = toRaw(props.timeline).timestamps;
+  const origin = times.value[0],
+    span = duration.value,
+    gap = props.maxGap;
+  if (
+    geometryCache &&
+    geometryCache.origin === origin &&
+    geometryCache.span === span &&
+    geometryCache.gap === gap &&
+    timestamps.length === geometryCache.timestamps.length &&
+    timestamps.every((time, index) => time === geometryCache!.timestamps[index])
+  )
+    return geometryCache.bands;
+  const bands: Band[] = [];
+  for (let index = 0; index + 1 < timestamps.length; index++) {
+    const start = timestamps[index],
+      end = timestamps[index + 1];
+    const x = 80 + (690 * (start - origin)) / span;
+    const width = 80 + (690 * (end - origin)) / span - x;
+    const tail = `h${width}v25h${-width}Z`;
+    // One exact display record per native interval, including explicit gaps.
+    bands.push({
+      start,
+      end,
+      gap: end - start > gap,
+      upper: `M${x},200${tail}`,
+      lower: `M${x},240${tail}`,
+    });
+  }
+  geometryCache = { timestamps, origin, span, gap, bands };
+  return bands;
+});
+const bandPaths = computed(() => {
+  const { raw, confirmed } = toRaw(props.timeline);
+  const intervals = geometry.value;
+  const rawCommands: string[][] = [[], [], []],
+    confirmedCommands: string[][] = [[], [], []];
+  for (let index = 0; index < intervals.length; index++) {
+    const band = intervals[index];
+    rawCommands[band.gap || raw[index] < 0 ? 0 : raw[index] ? 2 : 1].push(
+      band.upper,
+    );
+    confirmedCommands[
+      band.gap || confirmed[index] < 0 ? 0 : confirmed[index] ? 2 : 1
+    ].push(band.lower);
+  }
+  const fills = ["#777", "#4a9470", "#f6511d"];
+  return {
+    upper: fills.map((fill, index) => ({
+      fill,
+      d: rawCommands[index].join(""),
+    })),
+    lower: fills.map((fill, index) => ({
+      fill,
+      d: confirmedCommands[index].join(""),
+    })),
+  };
+});
 </script>
 <template>
   <figure>
@@ -72,7 +143,7 @@ const color = (value: number, index: number) =>
         {{ extent[0] }}
       </text>
       <path
-        :d="path"
+        :d="signal"
         fill="none"
         stroke="var(--oba-brand-orange)"
         stroke-width="2"
@@ -84,20 +155,22 @@ const color = (value: number, index: number) =>
       />
       <text x="0" y="220" fill="currentColor" font-size="12">Raw</text>
       <text x="0" y="260" fill="currentColor" font-size="12">Confirmed</text>
-      <g v-for="(_, index) in timeline.timestamps.slice(0, -1)" :key="index">
-        <rect
-          :x="bandX(index)"
-          y="200"
-          :width="bandX(index + 1) - bandX(index)"
-          height="25"
-          :fill="color(timeline.raw[index], index)"
+      <g>
+        <path
+          v-for="band in bandPaths.upper"
+          :key="band.fill"
+          data-band="raw"
+          :d="band.d"
+          :fill="band.fill"
         />
-        <rect
-          :x="bandX(index)"
-          y="240"
-          :width="bandX(index + 1) - bandX(index)"
-          height="25"
-          :fill="color(timeline.confirmed[index], index)"
+      </g>
+      <g>
+        <path
+          v-for="band in bandPaths.lower"
+          :key="band.fill"
+          data-band="confirmed"
+          :d="band.d"
+          :fill="band.fill"
         />
       </g>
       <text x="80" y="290" fill="currentColor" font-size="10">
