@@ -1,0 +1,31 @@
+{
+  "id": "independent-measurement-hole",
+  "contractVersion": "g36-state-gate-1",
+  "allowedStates": [
+    1
+  ],
+  "smoothingWindows": [
+    {
+      "role": "temperature_a",
+      "seconds": 120
+    },
+    {
+      "role": "temperature_b",
+      "seconds": 120
+    }
+  ],
+  "confirmationSeconds": 0,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature_a > 0 AND processed_temperature_b > 0",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "Only B is missing at60. A averages at120/180/240/300 remain15/25/35/45. The B hole60..120 makes its120/180 windows unknown; at240 its complete120..240 window averages(30+40)/2=35. Both averages are positive at240, adding60fault/covered seconds through300. All300seconds are active."
+  },
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  }
+}

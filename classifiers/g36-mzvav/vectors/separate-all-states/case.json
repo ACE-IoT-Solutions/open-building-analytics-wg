@@ -1,0 +1,33 @@
+{
+  "id": "separate-all-states",
+  "contractVersion": "g36-mzvav-state-1",
+  "category": "healthy",
+  "binding": {
+    "contractVersion": "g36-mzvav-state-1",
+    "mode": "derived",
+    "fanProof": {
+      "source": "status",
+      "column": "fan",
+      "threshold": 0.05
+    },
+    "topology": "relief_separate_minimum",
+    "heatingCoil": {
+      "installed": true,
+      "commandColumn": "heat"
+    },
+    "coolingCoil": {
+      "installed": true,
+      "commandColumn": "cool"
+    },
+    "damperColumn": "damper"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "sources": [
+      "g36-2018-u",
+      "g36-2018-s",
+      "oba-original"
+    ],
+    "derivation": "relief_separate_minimum: minimum-OA endpoint 0%, full-economizer endpoint 100%. The first four rows uniquely match states1,2,3,4. Simultaneous coils and the four following unmatched endpoint/valve combinations each give known residual5."
+  }
+}

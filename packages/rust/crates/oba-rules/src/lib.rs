@@ -1,8 +1,10 @@
 //! Native, SI-only educational screening rules with elapsed-time semantics.
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
+pub mod classifier;
 pub mod core;
 pub mod rules;
+pub use classifier::{classify_operating_state, ClassifierError, StateRow};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::OnceLock};
 /// Parameter overrides keyed by declared card name.

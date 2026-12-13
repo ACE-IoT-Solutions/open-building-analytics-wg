@@ -3,6 +3,7 @@
 __version__ = "0.1.0"
 
 from .cards import describe, list_rules
+from .core.operating_state import classify_operating_state
 from .engine import run
 
-__all__ = ["describe", "list_rules", "run"]
+__all__ = ["classify_operating_state", "describe", "list_rules", "run"]

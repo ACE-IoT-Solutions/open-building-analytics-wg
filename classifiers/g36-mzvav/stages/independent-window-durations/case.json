@@ -1,0 +1,31 @@
+{
+  "id": "independent-window-durations",
+  "contractVersion": "g36-state-gate-1",
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  },
+  "allowedStates": [
+    1
+  ],
+  "smoothingWindows": [
+    {
+      "role": "temperature_a",
+      "seconds": 120
+    },
+    {
+      "role": "temperature_b",
+      "seconds": 60
+    }
+  ],
+  "confirmationSeconds": 0,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature_a > 0 AND processed_temperature_b > 0",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "At60 B has its full60-second mean10, while A is still warming. At120 A averages(10+20)/2=15 and B uses only60..120, mean20. At180 the independent means are25 and30. Both are positive during120..180: covered/fault60 of180active seconds."
+  }
+}

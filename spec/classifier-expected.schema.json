@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 5
+              },
+              "assessment": {
+                "enum": [
+                  "classified",
+                  "equipment_off",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  null,
+                  "run_proof_false",
+                  "run_proof_unknown",
+                  "missing_input",
+                  "invalid_input",
+                  "invalid_state",
+                  "ambiguous_state"
+                ]
+              },
+              "input": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "assessment",
+              "reason",
+              "input"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "assessment": {
+                      "const": "classified"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "state": {
+                      "type": "integer"
+                    },
+                    "reason": {
+                      "const": null
+                    },
+                    "input": {
+                      "const": null
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "state": {
+                      "const": null
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assessment": {
+                      "const": "equipment_off"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "reason": {
+                      "const": "run_proof_false"
+                    },
+                    "input": {
+                      "const": null
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assessment": {
+                      "const": "unknown"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "reason": {
+                      "enum": [
+                        "run_proof_unknown",
+                        "missing_input",
+                        "invalid_input",
+                        "invalid_state",
+                        "ambiguous_state"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assessment": {
+                      "const": "unknown"
+                    },
+                    "reason": {
+                      "const": "ambiguous_state"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "input": {
+                      "const": null
+                    }
+                  }
+                },
+                "else": {
+                  "if": {
+                    "properties": {
+                      "assessment": {
+                        "const": "unknown"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "input": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_configuration",
+                "missing_column",
+                "invalid_timestamp",
+                "invalid_input_shape"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/(?:[^~]|~[01])*$"
+            }
+          },
+          "required": [
+            "code",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

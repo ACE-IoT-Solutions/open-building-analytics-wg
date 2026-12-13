@@ -5,6 +5,7 @@ import rules from "./data/generated/rules.json";
 import RulePage from "./components/RulePage.vue";
 import RuleStatusBadge from "./components/RuleStatusBadge.vue";
 import ConformancePage from "./components/ConformancePage.vue";
+import specVersion from "../../spec/VERSION?raw";
 const route = useRoute();
 const search = ref("");
 const theme = ref(localStorage.getItem("oba-theme") || "dark");
@@ -52,7 +53,7 @@ watch(units, (value) => localStorage.setItem("oba-units", value));
       :imperial="units === 'Imperial'"
     />
     <section v-else-if="route.page === 'rules'">
-      <p class="eyebrow">Reference library · spec 0.1.0</p>
+      <p class="eyebrow">Reference library · spec {{ specVersion.trim() }}</p>
       <h1>From a signal to a question worth asking</h1>
       <p>
         These rules show how measurements, time and thresholds become screening

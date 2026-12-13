@@ -1,4 +1,4 @@
-# Evaluation semantics 0.1.0
+# Evaluation semantics 0.2.0
 
 ## Input and numerics
 
@@ -181,3 +181,12 @@ with LBNL Buildings as a control-structure/operator witness. Startup holdoff is 
 zero independently of the sourced zone-group mode-change suppression stage. That distinct
 stage and the bounded commissioning override are implemented as specified above. Their binding
 and sparse-event behavior is explicit OBA semantics, not an assertion of universal guideline compliance.
+
+## Opt-in diagnostic-state applicability
+
+Cards without operatingStateGate retain the complete0.1 behavior above. New gated cards follow
+[operating-state.md](operating-state.md): independent continuous measurement windows, distinct
+current required-input validity, explicit unknown/unsupported/off handling and eligible active-time
+summary rules. Commissioning never bypasses this gate. The original39 classifier and18 stage
+examples were independently reviewed before native code; subsequent edge cases have literal hand
+derivations and are listed in the separate fixture corpus.
