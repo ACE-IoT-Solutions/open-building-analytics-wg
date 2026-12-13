@@ -1,4 +1,4 @@
-# M1 live deployment and remaining acceptance work
+# M1 live deployment and acceptance
 
 The first slice was deployed from commit `7619ed1a4982c819dbd7775760f93c4e19cd0a48`.
 PR3's seven CI jobs passed at `93bf5c8`; the squash commit has the same source tree.
@@ -93,3 +93,46 @@ cache invalidation and exact gap geometry. The unchanged worker cohort measured 
 full-chart p95 was2.20ms constant and2.10ms alternating. The [raw local cohorts](native-worker-browser-local.json)
 retain all25 worker samples and15 samples per chart pattern, source digest and receipt hashes.
 This supplies headroom for the next Linux CI/deployment attempt; it does not pre-accept that attempt.
+
+## Native allocation follow-up: Linux PR acceptance
+
+[PR5](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/pull/5) was merged as
+`20253be61100e20afaf641cf15a630e8cb5e2b68` after
+[all seven CI jobs passed](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49146298403).
+Worker median0.70ms/p951.30ms meets the unchanged5ms gate; chart p95 was9.70/6.70ms against16.7ms.
+All15 browser checks passed. The [raw Linux cohorts](native-worker-browser-ci.json) retain all25 worker
+samples and15 samples per chart pattern with artifact16690106374's digest and source revisions.
+Successful deployment and public-URL checks are still required to close M1.
+
+## Successful optimized deployment and public worker
+
+[The optimized deployment](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49146551052)
+published `20253be61100e20afaf641cf15a630e8cb5e2b68` after its full gate passed:
+298 pytest tests/one preserved skip, native checks and all15 browser checks. Its worker p95 was1.30ms;
+chart p95 was4.90/3.60ms.
+[All seven main-branch CI jobs also passed](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49146531817)
+at this revision.
+
+The [new public-URL receipt](m1-live-acceptance-20253be.json) confirms the deployed commit, all three
+cold deep links, exact71-case worker outputs, pressure-boundary interaction, nine green native cells,
+three byte-exact CSV downloads, accessible license and no page errors. The public worker's unchanged
+2,000-sample cohort (five warmups/25 timed calls) measured median0.30ms/p950.40ms, with exact expected
+elapsed-time summary. Cold page timings include network/initialization and are separately retained.
+The [public chart receipt](m1-public-ui-20253be.json) records four passing checks against that exact
+deployed commit. Both2,000-sample chart cohorts measured median1.90ms/p952.30ms under the unchanged
+five-warmup/15-timed-change16.7ms gate. Every native interval, all three rules' oversized gaps,
+same-length shifted timer events and gap-limit invalidation passed.
+
+The public test copy changes only three navigation prefixes and disables the local preview server;
+fixture data, native implementation, viewport, timing cohorts and assertions are unchanged. The
+receipt preserves the reversible source/copy hashes, raw samples and protocol. An initial runner
+setup error executed no tests and no browser cohort; the project-pinned CLI then ran once successfully.
+
+## M1 accepted; broader work continues
+
+M1 is accepted at `20253be61100e20afaf641cf15a630e8cb5e2b68`: the three pages are deployed,
+Python/Rust/SQL matrix cells are green, all71 independent cases pass, numeric diagnostics agree,
+and worker/full-chart budgets pass locally, in Linux CI/deployment and on the public site. Earlier
+failed gates remain recorded above. M2's remaining13 G36 conditions, other native languages, catalog
+families, lessons, playground, oracle datasets and releases remain incomplete. This milestone does
+not close the overall workplans.
