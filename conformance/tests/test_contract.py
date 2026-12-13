@@ -158,3 +158,79 @@ def test_source_mutation_invalidates_exactly_its_language(corpus):
     for row in matrix["rules"]:
         assert row["languages"]["python"]["status"] == "failing"
         assert row["languages"]["rust"]["status"] == "verified"
+
+
+@pytest.mark.parametrize(
+    "scenario, expected_code",
+    [
+        ("fresh", 0),
+        ("not-expressible", 0),
+        ("no-reports", 1),
+        ("missing-case", 1),
+        ("stale", 1),
+        ("failed", 1),
+        ("claimed-without-report", 1),
+    ],
+)
+def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+    """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+    import shutil
+    import subprocess
+
+    for name in ["build_matrix.py", "provenance.py"]:
+        shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+    if scenario in {"not-expressible", "claimed-without-report"}:
+        path = corpus / "rules/oba/first/card.yaml"
+        card = json.loads(path.read_text())
+        if scenario == "not-expressible":
+            card["implementations"]["cdl"].update(
+                expressible=False, reason="Procedural test fixture is outside the CDL subset."
+            )
+        else:
+            (corpus / "packages/rust").mkdir()
+            (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+            card["implementations"]["rust"].update(
+                path="packages/rust/kernel.rs", status="implemented"
+            )
+        path.write_text(json.dumps(card))
+    data = report(corpus)
+    if scenario == "missing-case":
+        data["results"].pop(0)
+    elif scenario == "stale":
+        data["corpusDigest"] = "0" * 64
+    elif scenario == "failed":
+        data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+    arguments = []
+    if scenario != "no-reports":
+        path = corpus / "report.json"
+        path.write_text(json.dumps(data))
+        arguments.append(str(path))
+    out = corpus / "matrix.json"
+    markdown_path = corpus / "matrix.md"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(corpus / "conformance/build_matrix.py"),
+            *arguments,
+            "--out",
+            str(out),
+            "--markdown",
+            str(markdown_path),
+        ],
+        cwd=corpus,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == expected_code, result.stdout + result.stderr
+    assert out.is_file() and markdown_path.is_file()
+    matrix = json.loads(out.read_text())
+    failing = [
+        cell
+        for row in matrix["rules"]
+        for cell in row["languages"].values()
+        if cell["status"] == "failing"
+    ]
+    assert bool(failing) is bool(expected_code)
+    if scenario == "not-expressible":
+        assert matrix["rules"][0]["languages"]["cdl"]["status"] == "not expressible"

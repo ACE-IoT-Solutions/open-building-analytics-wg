@@ -31,7 +31,7 @@ an outside contributor to add one rule in one language. The revised
 - Ran `uv run python scripts/check_links.py`; all relative Markdown links resolve.
 - Kept the guide below the authored 500-line limit.
 
-A temporary-checkout walkthrough adding this hypothetical rule has **not** been executed.
-Therefore the F4 acceptance that an outside contributor can complete the process independently
-is not claimed proved by this documentation audit. No runtime or browser gate was rerun here
-while final performance work was active.
+The subsequent [isolated walkthrough](f4-contributor-walkthrough.md) executed the hypothetical
+Python-only contribution in a temporary checkout and proved its technical path, including the
+browser admission gap found and corrected. That receipt distinguishes the local evidence from
+publication or deployment. The initial read-only audit itself did not claim an executed walkthrough.

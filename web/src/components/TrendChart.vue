@@ -21,9 +21,8 @@ const extent = computed(() => {
   const finite = values.value.filter(Number.isFinite);
   return finite.length ? [Math.min(...finite), Math.max(...finite)] : [0, 1];
 });
-const bandX = (index: number) =>
-  80 +
-  (690 * (props.timeline.timestamps[index] - times.value[0])) / duration.value;
+const bandX = (timestamp: number) =>
+  80 + (690 * (timestamp - times.value[0])) / duration.value;
 const x = (index: number) =>
   80 + (690 * (times.value[index] - times.value[0])) / duration.value;
 const y = (value: number) =>
@@ -43,13 +42,45 @@ const path = computed(() =>
     })
     .join(" "),
 );
-const color = (value: number, index: number) =>
-  props.timeline.timestamps[index + 1] - props.timeline.timestamps[index] >
-    props.maxGap || value < 0
-    ? "#777"
-    : value
-      ? "#f6511d"
-      : "#4a9470";
+interface Band {
+  start: number;
+  end: number;
+  fill: "#777" | "#4a9470" | "#f6511d";
+  gap: boolean;
+}
+// Keep one display record per native interval, including explicit gaps.
+// Group only SVG nodes by color: no intervals, times or verdicts are downsampled.
+function bands(values: Int8Array): Band[] {
+  const result: Band[] = [];
+  const timestamps = props.timeline.timestamps;
+  for (let index = 0; index + 1 < timestamps.length; index++) {
+    const start = timestamps[index];
+    const end = timestamps[index + 1];
+    const gap = end - start > props.maxGap;
+    const fill =
+      gap || values[index] < 0 ? "#777" : values[index] ? "#f6511d" : "#4a9470";
+    result.push({ start, end, fill, gap });
+  }
+  return result;
+}
+function paths(values: Int8Array, y: number) {
+  const geometry: Record<Band["fill"], string[]> = {
+    "#777": [],
+    "#4a9470": [],
+    "#f6511d": [],
+  };
+  for (const band of bands(values)) {
+    const x = bandX(band.start);
+    const width = bandX(band.end) - x;
+    geometry[band.fill].push(`M${x},${y}h${width}v25h${-width}Z`);
+  }
+  return Object.entries(geometry).map(([fill, commands]) => ({
+    fill,
+    d: commands.join(""),
+  }));
+}
+const rawPaths = computed(() => paths(props.timeline.raw, 200));
+const confirmedPaths = computed(() => paths(props.timeline.confirmed, 240));
 </script>
 <template>
   <figure>
@@ -84,20 +115,22 @@ const color = (value: number, index: number) =>
       />
       <text x="0" y="220" fill="currentColor" font-size="12">Raw</text>
       <text x="0" y="260" fill="currentColor" font-size="12">Confirmed</text>
-      <g v-for="(_, index) in timeline.timestamps.slice(0, -1)" :key="index">
-        <rect
-          :x="bandX(index)"
-          y="200"
-          :width="bandX(index + 1) - bandX(index)"
-          height="25"
-          :fill="color(timeline.raw[index], index)"
+      <g>
+        <path
+          v-for="band in rawPaths"
+          :key="band.fill"
+          data-band="raw"
+          :d="band.d"
+          :fill="band.fill"
         />
-        <rect
-          :x="bandX(index)"
-          y="240"
-          :width="bandX(index + 1) - bandX(index)"
-          height="25"
-          :fill="color(timeline.confirmed[index], index)"
+      </g>
+      <g>
+        <path
+          v-for="band in confirmedPaths"
+          :key="band.fill"
+          data-band="confirmed"
+          :d="band.d"
+          :fill="band.fill"
         />
       </g>
       <text x="80" y="290" fill="currentColor" font-size="10">

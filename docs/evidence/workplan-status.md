@@ -12,7 +12,7 @@ Inspected local worktree on 2026-12-13. The overall objective is **incomplete**.
 | F1 — Monorepo restructure | Partial | Move-only PR2 merged as22e2272; workspace/layout/Makefile implemented | Final feature clean-machine gates and committed clone verification remain. |
 | F2 — CI gates | Partial | .github/workflows/ci.yml, deploy.yml, .pre-commit-config.yaml, scripts/check_*.py | Actual remote jobs, R/Axon/CDL extensions and failure-injection acceptance remain unverified. |
 | F3 — Licensing, attribution and notices | Partial | Owner confirmed MIT code/CC BY4 original prose; LICENSE, notices/licenses | Current imports have notices; final redistribution/release artifacts still need review as languages/sources land. |
-| F4 — Agent and contributor instructions | Partial | AGENTS.md=CLAUDE.md, docs/contributing-a-rule.md, .github/pull_request_template.md | Post-M1 contributor walkthrough/review remains pending. |
+| F4 — Agent and contributor instructions | Acceptance verified locally | AGENTS.md=CLAUDE.md, contributor guide and rule-page PR checklist; isolated Python-only walkthrough passes 8 new cases/all 79 Python and 12 browser checks after native capability-selector correction | Experimental rule was not published; follow-up CI/publication is tracked separately from this local acceptance. |
 | F5 — Upstream sync tooling | Partial | spec/upstream/openfdd.lock.json; scripts/sync_openfdd.py; rules/openfdd/_generated; drift report | Monthly issue workflow and full changelog correspondence still pending. |
 | F6 — Package identity | Partial | docs/package-identity.md; docs/evidence/package-name-lookups.json; owner-approved names | Five public registry endpoints return404; this does not reserve names. r-universe, Xeto and optional npm reservation/publication evidence pending. |
 | F7 — Release engineering | Pending | Python local wheel/sdist build only | All-language releases, artifacts, publication, changelogs and release checklist absent. |
@@ -24,7 +24,7 @@ Inspected local worktree on 2026-12-13. The overall objective is **incomplete**.
 | S4 — Logic model | Partial | spec/logic.md, logic.schema.json, scripts/logic_tools.py | Only slice expressions authored; all15 G36 and at least one procedural card pending. |
 | S5 — Golden vector format | Acceptance verified locally | Vector documentation/schemas, explicit levels/tolerances,71 readable cases across three cards with all seven kinds; schema rejection tests cover required fields, nulls and fractional durations | None for S5's slice-format acceptance; source-oracle datasets remain S6. |
 | S6 — Vector authoring and oracles | Partial | Hand derivations,7killed predicate mutants, independent named agent arithmetic/source review | Pinned upstream oracle/parity tools and attributed LBNL extract still pending. |
-| S7 — Conformance runner and matrix | Partial | 71case native reports; per-language digests; matrix mutation/rejection contract tests | Failure-injection local evidence covers missing/stale/duplicate/contradictory/affected-language cases; remote nightly and later languages remain. |
+| S7 — Conformance runner and matrix | Partial | 71-case native reports; per-language digests; matrix mutation/rejection and actual CLI exit tests | Failure injection covers missing/stale/duplicate/contradictory/affected-language cases; CLI now rejects red cells after writing artifacts. Remote nightly and later languages remain. |
 | S8 — Versioning and review states | Partial | Three reviewed cards with named independent agent review; revisions maintained | Two-language verification evidence exists; full six-language G36 gate and spec 1.0freeze remain. |
 | C0 — Source policy and source register | Partial | Public addenda, accepted pinned Open-FDD witness,7hashed LBNL sources and independent audit | No licensed-copy prerequisite imposed; remaining-family source claims/defaults/applicability still require witnesses. |
 | C1 — Family and id scheme | Acceptance verified locally | spec/README.md defines stable lowercase dotted ids/families; generated rules/index.yaml matches cards and inventory targets; CI cards job runs its read-only check | None for C1. Meeting future family counts belongs to C2–C8, not the id/index scheme. |
@@ -85,9 +85,16 @@ Inspected local worktree on 2026-12-13. The overall objective is **incomplete**.
 
 ## Evidence for locally accepted packages
 
-These five package judgments use their own plan wording, not the completion requirements of a
+These six package judgments use their own plan wording, not the completion requirements of a
 later workstream. They do not establish M1 deployment, the complete rule catalog or M6 release.
 
+- **F4:** The [guide audit](contributor-guide-audit.md) identifies the actual registration and
+  content-generation steps. The subsequent [isolated walkthrough](f4-contributor-walkthrough.md)
+  adds one hypothetical Python-only rule with independent vectors, completes package/content/
+  browser gates and demonstrates truthful language gaps. Its discovered browser capability
+  selector correction and regression are included in the follow-up worktree; no experimental
+  catalog rule is published. AGENTS.md and CLAUDE.md remain identical and the PR checklist covers
+  the full rule-page definition of done.
 - **S0:** [spec/README.md](../../spec/README.md) contains the requested scope and non-goals and
   defines rule, family, variant, role, binding, parameter, gate, holdoff, confirmation, raw fault,
   confirmed fault, coverage, status, vector and conformance level in its vocabulary table.
@@ -156,7 +163,7 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **F3.3** Record per-source licence and permitted use in `docs/content-source-policy.md` (C0).
 - [ ] **F3.4** Do not import GPL code. The SkySpark APAR Axon repository (`mattgwwalker/...`, GPL-3.0) may be read as a reference for results only; no code is copied into `packages/axon/`.
 - [x] **F4.1** Replace the untracked `CLAUDE.md` (which describes the old stub) with an `AGENTS.md` and an identical `CLAUDE.md`, following `../bacnet-network-calculator/AGENTS.md`: toolchain table, layout tree, daily commands, conventions, the rules from the roadmap.
-- [ ] **F4.2** `docs/contributing-a-rule.md`: the path from idea to merged rule (card, sources, vectors, implementations, page review). Written after the M1 slice so it reflects what worked.
+- [x] **F4.2** `docs/contributing-a-rule.md`: the path from idea to merged rule (card, sources, vectors, implementations, page review). Written after the M1 slice so it reflects what worked.
 - [x] **F4.3** PR template with the rule-page definition of done from 02 as a checklist.
 - [ ] **F5.1** `spec/upstream/openfdd.lock.json`: repository URL, commit, release tag, date, and sha256 of `sql/fdd/registry.yaml`, `roles/openfdd-roles.json`, `open_fdd/notebook/rule_math_{a,b,c}.py`, `tests/parity/baseline.json`. Initial pin: `16b34032`, release 5.1.0, PyPI 4.6.0.
 - [ ] **F5.2** `scripts/sync_openfdd.py`: clone the pinned commit into a temporary directory (no code from it is executed), read the registry, roles and math tables, and emit `rules/openfdd/_generated/` draft data used by C3. A `--check` mode fails when generated data is stale.

@@ -1,5 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { readdirSync, readFileSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  readdirSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+  mkdirSync,
+  writeFileSync,
+} from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
@@ -33,8 +40,14 @@ function pythonDiagnostics(): {
   }
 }
 
-function vectorCases() {
-  const root = resolve("..", "rules");
+function hasRustImplementation(card: {
+  implementations: { rust: { path: string | null; status: string } };
+}) {
+  const rust = card.implementations.rust;
+  return Boolean(rust.path) && rust.status !== "not_implemented";
+}
+
+function vectorCases(root = resolve("..", "rules")) {
   const result: {
     ruleId: string;
     id: string;
@@ -48,6 +61,7 @@ function vectorCases() {
       if (entry.isDirectory()) visit(path);
       else if (entry.name === "card.yaml") {
         const card = JSON.parse(readFileSync(path, "utf8"));
+        if (!hasRustImplementation(card)) continue;
         for (const name of readdirSync(resolve(directory, "vectors"))) {
           const folder = resolve(directory, "vectors", name);
           const info = JSON.parse(
@@ -87,6 +101,43 @@ function vectorCases() {
   visit(root);
   return result;
 }
+
+test("native vector admission excludes missing Rust and retains declared implementations", () => {
+  const root = mkdtempSync(join(tmpdir(), "oba-native-admission-"));
+  const fixtures: [string, string | null, string][] = [
+    ["absent", null, "not_implemented"],
+    ["pending", "kernel.rs", "not_implemented"],
+    ["claimed", "kernel.rs", "implemented"],
+    ["verified", "kernel.rs", "verified"],
+  ];
+  try {
+    // Discovery-only fixtures, not conformance oracles or catalog entries.
+    for (const [id, path, status] of fixtures) {
+      const folder = resolve(root, id, "vectors", "case");
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(
+        resolve(root, id, "card.yaml"),
+        JSON.stringify({
+          id,
+          implementations: { rust: { path, status } },
+        }),
+      );
+      writeFileSync(join(folder, "case.json"), '{"id":"case","params":{}}');
+      writeFileSync(
+        join(folder, "input.csv"),
+        "timestamp_utc,x\n2026-01-01T00:00:00Z,1\n",
+      );
+      writeFileSync(join(folder, "expected.json"), "{}");
+    }
+    expect(
+      vectorCases(root)
+        .map((item) => item.ruleId)
+        .sort(),
+    ).toEqual(["claimed", "verified"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("actual browser worker matches every independent vector and meets warm performance budget", async ({
   page,
@@ -268,10 +319,16 @@ test("sparse timer examples draw the full elapsed confirmed fault band", async (
     });
     // Test display geometry only: the fixed690-unit horizontal plot spans the original time extent.
     const faultWidth = await chart
-      .locator('rect[y="240"][fill="#f6511d"]')
-      .evaluateAll((rectangles) =>
-        rectangles.reduce(
-          (total, rectangle) => total + Number(rectangle.getAttribute("width")),
+      .locator('path[data-band="confirmed"][fill="#f6511d"]')
+      .evaluateAll((paths) =>
+        paths.reduce(
+          (total, path) =>
+            total +
+            Array.from(
+              path
+                .getAttribute("d")!
+                .matchAll(/M([-\d.e+]+),240h([-\d.e+]+)v25h([-\d.e+]+)Z/g),
+            ).reduce((sum, segment) => sum + Number(segment[2]), 0),
           0,
         ),
       );

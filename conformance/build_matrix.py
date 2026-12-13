@@ -154,7 +154,7 @@ def markdown(matrix):
     return "\n".join(lines)
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="*", type=Path)
     parser.add_argument("--out", type=Path, default=ROOT / "web/public/conformance.json")
@@ -169,7 +169,16 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
     print(f"Matrix: {len(matrix['rules'])} rules, {len(paths)} reports")
+    failures = [
+        f"{rule['id']}/{language}: {cell['reason']}"
+        for rule in matrix["rules"]
+        for language, cell in rule["languages"].items()
+        if cell["status"] == "failing"
+    ]
+    for failure in failures:
+        print(failure)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
