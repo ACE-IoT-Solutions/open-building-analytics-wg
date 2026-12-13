@@ -1,0 +1,72 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\big\\lvert T_{oa}(t)-T_{oa}(t^-)\\big\\rvert>L\\cdot\\max\\!\\Big(1,\\ \\frac{t-t^-}{300\\,\\mathrm{s}}\\Big)",
+    "where": [
+      [
+        "T_{oa}(t^-)",
+        "the previous outdoor air temperature sample, degC"
+      ],
+      [
+        "t-t^-",
+        "time since that sample, s"
+      ],
+      [
+        "L",
+        "spike limit per 5 min step",
+        "spike_limit"
+      ]
+    ],
+    "why": "Outdoor temperature cannot jump by many kelvin between samples. A jump means a bad weather feed, a sensor glitch or a wiring problem; the limit scales with the time between samples so a gap in the data does not trigger it."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "OA temperature spike",
+    "equipment_kinds": [
+      "weather"
+    ],
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "spike_limit": {
+        "default": 8.888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Spike limit",
+        "max": 22.222222,
+        "min": 2.222222,
+        "sql_placeholder": "SPIKE_LIMIT",
+        "step": 0.555556,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "WX-1",
+    "run_proof_note": "weather-source sanity; no running equipment is judged",
+    "sql_file": "wx1_oa_spike.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

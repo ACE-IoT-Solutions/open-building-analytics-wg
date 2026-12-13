@@ -1,0 +1,369 @@
+{
+  "id": "g36.mzvav.fc04",
+  "family": "g36.mzvav",
+  "title": "Frequent AHU operating-state transitions",
+  "revision": 6,
+  "status": "reviewed",
+  "specVersion": "0.1.0",
+  "sources": [
+    {
+      "id": "g36-2018-u",
+      "locator": "\u00a75.16.14.6; Tables5.16.14.7\u20138; amended \u00a75.16.14.11(b), .14 and .15 (mode suppression, alarm persistence, bounded test mode)",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "docs/rules/defaults-g36.md; registry FC1/FC4 and corresponding rule_math_a/b/c entries at pinned commit; representative source, variants retained",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "lbnl-buildings-13.0.1",
+      "locator": "MultiZone/VAV/Controller.mo, SetPoints/SupplyFan.mo; CDL Reals/MovingAverage.mo and Logical/TrueDelay.mo; structure/operator witness, not an FC predicate",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/semantics.md; held-forward intervals, complete-window coverage, missing-data resets and zero startup holdoff are explicit educational choices",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "openfdd.fc4"
+  ],
+  "licenceNote": "Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.",
+  "equipment": [
+    "multi-zone-vav-ahu"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "requiredGates": [
+      "supply_fan_operating_status > 0.05",
+      "latest served-zone-group mode change is at least modeDelaySeconds old, except during bounded test mode"
+    ],
+    "limitations": "Normal changes in weather or occupancy can create transitions. State values must be derived consistently; no state inference occurs inside this rule. Public-addendum and representative-code basis; a trailing hour is distinct from Open-FDD clock-hour grouping. Nonmember state codes, including fractional codes, are missing evidence."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "operating_state",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "zone_group_mode_last_changed_at",
+        "quantityKind": "time",
+        "unit": "s"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "windowSeconds",
+      "label": "Transition counting window",
+      "description": "Trailing elapsed-time event window; left endpoint excluded.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "maxTransitions",
+      "label": "Allowed state transitions",
+      "description": "Maximum transitions allowed in the preceding window.",
+      "unit": "1",
+      "default": 7,
+      "min": 0,
+      "max": 1000,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirmation delay",
+      "description": "Uninterrupted raw-fault duration before confirmation; counts only subsequent time.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Educational slice startup suppression; guideline mode-change handling remains unverified.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum covered sample gap",
+      "description": "Larger forward intervals are uncovered and reset state.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum active-time coverage",
+      "description": "Minimum covered-to-active fraction for assessment.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Zone-group mode-change suppression",
+      "description": "Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Commissioning test start",
+      "description": "UTC Unix seconds at test start; -1 disables the bounded commissioning override.",
+      "unit": "s",
+      "default": -1,
+      "min": -1,
+      "max": 4102444800,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Commissioning test duration",
+      "description": "Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2018-u"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "op": "countTransitions",
+          "args": [
+            {
+              "role": "operating_state"
+            },
+            {
+              "parameter": "windowSeconds"
+            }
+          ]
+        },
+        {
+          "parameter": "maxTransitions"
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "N_{changes}((t-W,t])>N_{max}",
+    "symbols": [
+      {
+        "symbol": "N_{changes}",
+        "meaning": "Number of transitions between consecutive known operating_state observations",
+        "unit": "1",
+        "role": "operating_state"
+      },
+      {
+        "symbol": "t",
+        "meaning": "Current UTC elapsed time",
+        "unit": "s"
+      },
+      {
+        "symbol": "W",
+        "meaning": "windowSeconds trailing interval width",
+        "unit": "s",
+        "parameter": "windowSeconds"
+      },
+      {
+        "symbol": "N_{max}",
+        "meaning": "maxTransitions allowed transitions before fault",
+        "unit": "1",
+        "parameter": "maxTransitions"
+      }
+    ]
+  },
+  "pipeline": {
+    "runProof": {
+      "statusRole": "supply_fan_operating_status",
+      "threshold": 0.05
+    },
+    "holdoff": {
+      "secondsParameter": "holdoffSeconds"
+    },
+    "smoothing": {
+      "roles": [],
+      "secondsParameter": null
+    },
+    "confirmation": {
+      "secondsParameter": "confirmationSeconds"
+    },
+    "coverageFloor": {
+      "fractionParameter": "coverageFloor"
+    },
+    "maxGap": {
+      "secondsParameter": "maxGapSeconds"
+    },
+    "modeChangeSuppression": {
+      "lastChangedRole": "zone_group_mode_last_changed_at",
+      "secondsParameter": "modeDelaySeconds"
+    },
+    "testMode": {
+      "startedAtParameter": "testModeStartedAt",
+      "durationParameter": "testModeDurationSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "boolean-or-null"
+      },
+      {
+        "name": "confirmed",
+        "unit": "boolean-or-null"
+      }
+    ],
+    "summary": [
+      {
+        "name": "status",
+        "unit": "enum"
+      },
+      {
+        "name": "reason",
+        "unit": "code-or-null"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "This rule detects repeated changes between known AHU operating states. Frequent switching can indicate unstable control or noisy state determination rather than a single failed component.",
+  "whyItMatters": "Repeated mode switching can cause unstable delivered conditions and unnecessary actuator movement. The count is an investigation signal; expected load or schedule transitions may be legitimate.",
+  "likelyCauses": [
+    "State-classification noise",
+    "Control loops cycling around a boundary",
+    "Changing load or conflicting commands"
+  ],
+  "falsePositiveNotes": [
+    "Normal changes in weather or occupancy can create transitions.",
+    "State values must be derived consistently; no state inference occurs inside this rule.",
+    "The trailing-hour count differs from Open-FDD clock-hour grouping; this is a declared variant."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "vectors/fault/expected.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/g36/mzvav/fc04.py",
+      "status": "implemented",
+      "notes": "Native implementation; run conformance to establish current vector coverage.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc04.rs",
+      "status": "implemented",
+      "notes": "Handwritten native predicate; shared elapsed-time stages in src/core/mod.rs. Conformance status comes from the current corpus-bound matrix.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": "packages/sql/rules/g36/mzvav/fc04.sql",
+      "status": "implemented",
+      "notes": "Native implementation; run conformance to establish current vector coverage.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Codex agent /root/sources",
+      "date": "2026-12-13",
+      "scope": "Independent agent source/content review: public addendum equations/defaults and mode/confirmation/test locators where applicable; representative pinned Open-FDD variant comparison; LBNL structure/operator scope; original prose, matching math/logic/types, SI inputs, all final timer and coverage-floor hand derivations. Not human or full licensed-guideline approval."
+    }
+  ],
+  "nextChecks": [
+    "Trend the valve and damper commands used to classify state and verify that the same classifier is used throughout the period.",
+    "Check whether reported transitions coincide with real load, schedule or occupancy changes.",
+    "Inspect interacting control loops, deadbands and sensor noise before increasing the permitted transition count."
+  ]
+}

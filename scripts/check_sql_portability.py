@@ -1,0 +1,53 @@
+"""Reject dialect-specific syntax and execute the same vectors on both engines."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+DENIED = {
+    "QUALIFY": "use a subquery for portable window filtering",
+    "IFF": "use CASE",
+    "DATE_DIFF": "subtract extracted UTC epoch seconds",
+    "TIMESTAMPDIFF": "subtract extracted UTC epoch seconds",
+    "ASOF": "use an explicit interval join",
+}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
+    args = parser.parse_args()
+    errors = []
+    for path in (ROOT / "packages/sql").rglob("*.sql"):
+        sql = re.sub(r"--[^\n]*", "", path.read_text())
+        for token, reason in DENIED.items():
+            if re.search(rf"\b{token}\b", sql, re.I):
+                errors.append(f"{path.relative_to(ROOT)}: {token}: {reason}")
+    if errors:
+        print("\n".join(errors))
+        return 1
+    if not args.dsn:
+        parser.error("both-engine verification requires --dsn or OBA_POSTGRES_DSN")
+    for engine in ("duckdb", "postgres"):
+        command = [
+            sys.executable,
+            "packages/sql/harness/run.py",
+            "--engine",
+            engine,
+            "--out",
+            f"conformance/results/sql-{engine}.json",
+        ]
+        if engine == "postgres":
+            command += ["--dsn", args.dsn]
+        result = subprocess.run(command, cwd=ROOT)
+        if result.returncode:
+            return result.returncode
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

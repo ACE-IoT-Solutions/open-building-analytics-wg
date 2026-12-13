@@ -1,0 +1,97 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{wx}(t)>T_{max}\\ \\land\\ \\big(s_{pump}(t)>0.05\\ \\lor\\ T_{hws}(t)>T_{on}\\big)",
+    "where": [
+      [
+        "T_{wx}",
+        "web outdoor dry-bulb (equipment weather column, else the site weather table within 25 min), degC"
+      ],
+      [
+        "s_{pump}",
+        "hot-water pump status, 0/1"
+      ],
+      [
+        "T_{hws}",
+        "hot-water supply temperature, degC"
+      ],
+      [
+        "T_{max}",
+        "outdoor cutoff",
+        "hw_oat_min"
+      ],
+      [
+        "T_{on}",
+        "supply temperature that proves the plant is on",
+        "hw_on_min"
+      ]
+    ],
+    "why": "A hot-water plant should be off when it is warm outside. Heating that runs above the outdoor-temperature cutoff wastes fuel and often hides a missing lockout."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Hot-water plant proven on above 18.3 \u00b0C web OAT",
+    "equipment_kinds": [
+      "boiler"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "pump_operating_status",
+      "supply_hot_water_temperature"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "hw_oat1_compute",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "hw_oat_min": {
+        "default": 18.333333,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "HW lockout OAT",
+        "max": 23.888889,
+        "min": 12.777778,
+        "sql_placeholder": "HW_OAT_MIN",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "hw_on_min": {
+        "default": 43.333333,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "HW supply running cut",
+        "max": 60.0,
+        "min": 32.222222,
+        "sql_placeholder": "HW_ON_MIN",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "weather_service_air_temperature"
+    ],
+    "rule_id": "HW-OAT-1",
+    "run_proof_note": "carries its own proven-on proof (hot-water pump status or supply temperature) and must see warm samples while that proof is off",
+    "sql_file": "hw_oat_1.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

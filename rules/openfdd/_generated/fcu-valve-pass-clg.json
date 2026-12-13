@@ -1,0 +1,77 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=F\\ \\land\\ h\\le 5\\ \\land\\ k\\le 5\\ \\land\\ T_z-T_{sa}>\\Delta",
+    "where": [
+      [
+        "T_{sa}, T_z",
+        "discharge and zone air temperature, degC"
+      ],
+      [
+        "h, k",
+        "heating and cooling valve commands, % (shut means at most 5 %)"
+      ],
+      [
+        "F",
+        "fan on"
+      ],
+      [
+        "\\Delta",
+        "pass-through temperature difference",
+        "pass_delta"
+      ]
+    ],
+    "why": "With both valves commanded shut the discharge air should be at about the zone temperature. Discharge much colder than the zone means the cooling valve is passing chilled water."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Cooling valve passing with both commands shut",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "damper_position_command",
+      "damper_position",
+      "zone_air_co2",
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_valve_pass_clg",
+    "parameters": {
+      "pass_delta": {
+        "default": 3.0,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Passing temperature drop",
+        "max": 11.111111111,
+        "min": 0.555555556,
+        "sql_placeholder": "PASS_DELTA",
+        "step": 0.277777778,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "discharge_air_temperature",
+      "zone_air_temperature",
+      "heating_valve_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "FCU-VALVE-PASS-CLG",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_valve_pass_clg.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

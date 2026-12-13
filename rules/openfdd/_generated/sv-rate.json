@@ -1,0 +1,115 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c_s(t)=\\frac{\\lvert x_s(t)-x_s(t^-)\\rvert}{t-t^-}>r\\,\\frac{S}{100}\\ \\ \\text{at}\\ t\\ \\text{and at}\\ t^-",
+    "note": "The rate must be exceeded on two consecutive intervals.",
+    "where": [
+      [
+        "x_s",
+        "reading of sensor s; 5 air-temperature roles are checked (outdoor, mixed, return, discharge and zone air), degC"
+      ],
+      [
+        "t-t^-",
+        "time between samples, h (a gap over 1 h is not tested)"
+      ],
+      [
+        "r",
+        "rate limit",
+        "steady_fault_per_hour"
+      ],
+      [
+        "S",
+        "sensor span scale",
+        "sensor_span"
+      ]
+    ],
+    "why": "A sensor that keeps changing faster than the process can follow is suspect even when no single jump is large."
+  },
+  "registry": {
+    "aliases": [
+      "SV-SLEW"
+    ],
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Context-aware sensor rate of change",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "chiller",
+      "boiler",
+      "weather",
+      "zone_other",
+      "heatpump"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "outdoor_air_intake_temperature",
+      "mixed_air_temperature",
+      "zone_air_temperature",
+      "return_air_temperature",
+      "discharge_air_temperature",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "series_id",
+      "sensor_role",
+      "fault_hours",
+      "covered_hours"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "sensor_span": {
+        "default": 100.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Sensor span",
+        "max": 500.0,
+        "min": 1.0,
+        "sql_placeholder": "SENSOR_SPAN",
+        "step": 1.0,
+        "unit": "unit"
+      },
+      "steady_fault_per_hour": {
+        "default": 3.333333,
+        "frontend_control": "slider",
+        "kind": "temperature_rate",
+        "label": "Steady-state slew limit",
+        "max": 33.333333,
+        "min": 0.555556,
+        "sql_placeholder": "STEADY_FAULT_PER_HOUR",
+        "step": 0.277778,
+        "unit": "K-PER-HR"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SV-RATE",
+    "sql_file": "sv_rate.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

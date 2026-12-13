@@ -1,0 +1,85 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=m(t)\\ne 0\\ \\land\\ N_{chg}(t)\\ge N_{min},\\qquad m=\\begin{cases}-1 & k>v_{mode}\\\\ +1 & h>v_{mode}\\\\ 0 & \\text{otherwise}\\end{cases}",
+    "piecewise": true,
+    "where": [
+      [
+        "m",
+        "mode: cooling -1, heating +1, idle 0 (cooling wins when both are open)"
+      ],
+      [
+        "N_{chg}(t)",
+        "cumulative heating-to-cooling or cooling-to-heating changes up to t, idle samples skipped"
+      ],
+      [
+        "h, k",
+        "heating and cooling valve commands, %"
+      ],
+      [
+        "v_{mode}",
+        "valve open threshold",
+        "mode_valve_min"
+      ],
+      [
+        "N_{min}",
+        "mode changes that trigger the fault",
+        "mode_changes"
+      ]
+    ],
+    "why": "A unit that keeps changing between heating and cooling wastes energy. The rule counts mode changes (heating valve vs cooling valve open) across the window and flags the time after the count reaches the limit."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Four or more heat/cool valve mode changes in window",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_mode_cycle",
+    "parameters": {
+      "mode_changes": {
+        "default": 4,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Mode changes",
+        "max": 20,
+        "min": 1,
+        "sql_placeholder": "MODE_CHANGES",
+        "step": 1,
+        "unit": "NUM"
+      },
+      "mode_valve_min": {
+        "default": 10.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Active valve threshold",
+        "max": 50.0,
+        "min": 0,
+        "sql_placeholder": "MODE_VALVE_MIN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "heating_valve_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "FCU-MODE-CYCLE",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_mode_cycle.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

@@ -1,0 +1,57 @@
+"""Bind result evidence to the exact specification, cards and golden-vector corpus."""
+
+import hashlib
+from pathlib import Path
+
+
+def corpus_digest(root: Path, language: str | None = None) -> str:
+    """Hash stable relative paths and bytes, excluding outputs and generated indexes.
+
+    A partial --rules run still identifies the complete corpus but cannot verify unrun cases.
+    Card revisions, expected outputs, source register or semantics changes invalidate old reports.
+    """
+    paths = list((root / "spec").rglob("*"))
+    for card in (root / "rules").rglob("card.yaml"):
+        paths.append(card)
+        paths.extend((card.parent / "vectors").rglob("*"))
+    suffixes = {".py", ".sql", ".rs", ".R", ".r", ".axon", ".fan", ".xeto", ".mo", ".cxf", ".toml"}
+    excluded = {
+        "target",
+        "node_modules",
+        "__pycache__",
+        ".venv",
+        "build",
+        "dist",
+        ".Rcheck",
+        "pkg",
+        "data",
+    }
+    paths.extend(
+        root / name
+        for name in ["conformance/provenance.py", "conformance/results.schema.json"]
+        if (root / name).exists()
+    )
+    if language is not None:
+        package = root / "packages" / language
+        for path in package.rglob("*"):
+            if (
+                path.is_file()
+                and path.suffix in suffixes
+                and not excluded.intersection(path.relative_to(root).parts)
+            ):
+                paths.append(path)
+        manifests = {
+            "python": ["pyproject.toml", "uv.lock"],
+            "sql": ["pyproject.toml", "uv.lock"],
+            "rust": ["Cargo.toml", "Cargo.lock"],
+        }.get(language, [])
+        paths.extend(root / name for name in manifests if (root / name).exists())
+    digest = hashlib.sha256()
+    for path in sorted(p for p in paths if p.is_file()):
+        if "__pycache__" in path.parts:
+            continue
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()

@@ -1,0 +1,108 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=u_{pump}(t)\\ge 0.5\\ \\land\\ \\Delta P(t)<\\Delta P_{sp}(t)-m",
+    "where": [
+      [
+        "\\Delta P, \\Delta P_{sp}",
+        "chilled-water differential pressure and its setpoint, Pa"
+      ],
+      [
+        "u_{pump}",
+        "chilled-water pump command, 0-1; 0.5 is the fixed 'pump at maximum' limit of the SQL"
+      ],
+      [
+        "m",
+        "pressure margin",
+        "dp_margin"
+      ]
+    ],
+    "why": "When the chilled-water pumps run at maximum speed the differential pressure should reach its setpoint. A shortfall means the plant cannot deliver the flow the building asks for: undersized pump, strainer fouling or a failed pump."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "DP below SP at max pump speed",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": []
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "dp_margin": {
+        "default": 15168.465,
+        "frontend_control": "slider",
+        "kind": "hydronic_pressure",
+        "label": "DP margin",
+        "max": 41368.542,
+        "min": 3447.379,
+        "sql_placeholder": "DP_MARGIN",
+        "step": 689.476,
+        "unit": "PA"
+      },
+      "pump_hi": {
+        "default": 0.87,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Pump high-speed threshold",
+        "max": 1.0,
+        "min": 0.5,
+        "sql_placeholder": "PUMP_HI",
+        "step": 0.01,
+        "unit": "frac"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "chilled_water_pressure_delta",
+      "chilled_water_pressure_delta_setpoint",
+      "chilled_water_pump_command"
+    ],
+    "rule_id": "CHW-2",
+    "sql_file": "chw2_dp_low.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

@@ -1,0 +1,76 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=U(t)\\ \\land\\ T_z(t)>T_{sb}",
+    "where": [
+      [
+        "T_z",
+        "zone air temperature, degC"
+      ],
+      [
+        "U",
+        "unoccupied: occupancy label (unoccupied, off, night, setback, ...) or numeric value at most 0.05"
+      ],
+      [
+        "T_{sb}",
+        "setback limit",
+        "setback_hi"
+      ]
+    ],
+    "why": "At night the zone should drop to its heating setback. A zone that stays warm while unoccupied wastes heating energy or reveals a stuck damper or reheat valve."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Night setback miss \u2014 unoccupied zone above heating setback",
+    "equipment_kinds": [
+      "vav",
+      "zone_other",
+      "heatpump",
+      "baseboard"
+    ],
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "vav2",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "setback_hi": {
+        "default": 20.0,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Setback high",
+        "max": 22.222222222,
+        "min": 12.777777778,
+        "sql_placeholder": "SETBACK_HI",
+        "step": 0.277777778,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "zone_air_temperature",
+      "occupancy_status"
+    ],
+    "rule_id": "VAV-2",
+    "run_proof_note": "night setback runs while the air handler is off by design",
+    "sql_file": "vav2_night_setback.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

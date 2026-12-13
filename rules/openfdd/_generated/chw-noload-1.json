@@ -1,0 +1,72 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=R(t)\\ \\land\\ S(t)>0.5",
+    "note": "Without either load-satisfaction point the rule reports not assessed.",
+    "where": [
+      [
+        "R",
+        "plant running: chiller status, chiller command, chilled-water pump status or chilled-water pump command above 0.05 (any one; unbound points count as off; with none of them bound the sample does not count)"
+      ],
+      [
+        "S",
+        "load satisfied: `zone_load_satisfied_status` when bound, else `air_handling_unit_load_satisfied_status`, 0/1"
+      ]
+    ],
+    "why": "A chiller that is running while the building is already satisfied wastes energy. The rule needs a proof that the chiller plant runs and a signal that the zones or the air handlers have no remaining load."
+  },
+  "registry": {
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "Chiller running with no building load",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "load_sat_hi"
+      ]
+    },
+    "operating_status": "exempt",
+    "optional_roles": [
+      "chiller_operating_status",
+      "chiller_command",
+      "chilled_water_pump_operating_status",
+      "chilled_water_pump_command",
+      "zone_load_satisfied_status",
+      "air_handling_unit_load_satisfied_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "status"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "CHW-NOLOAD-1",
+    "run_proof_note": "no-load detection with its own mechanical-cooling proof and a 30 min confirmation that must see off samples",
+    "sql_file": "chw_noload_1.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

@@ -1,0 +1,198 @@
+"""Validate cards, linked evidence and vector fixtures without running an implementation."""
+
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+from typing import Any, cast
+
+import jsonschema
+import referencing
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.logic_tools import analyse
+
+ROOT = Path(__file__).resolve().parents[1]
+MINIMUM_KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate_off", "irregular"}
+
+
+def validator(name, root=ROOT):
+    schema = json.loads((root / "spec" / name).read_text())
+    logic = json.loads((root / "spec/logic.schema.json").read_text())
+    resource = referencing.Resource.from_contents(logic)
+    registry = referencing.Registry().with_resources(
+        [
+            (logic["$id"], resource),
+            ("logic.schema.json", resource),
+        ]
+    )
+    validator_class = jsonschema.validators.validator_for(schema)
+    return cast(Any, validator_class)(schema, registry=registry)
+
+
+def validate(root=ROOT):
+    errors, ids = [], set()
+    verified_claims = []
+    sources = {s["id"] for s in json.loads((root / "spec/sources.json").read_text())["sources"]}
+    role_file = root / "spec/roles/oba-roles.json"
+    role_definitions = (
+        {r["name"]: r for r in json.loads(role_file.read_text())["roles"]}
+        if role_file.exists()
+        else {}
+    )
+    roles = set(role_definitions)
+    card_validator = validator("rule-card.schema.json", root=root)
+    case_validator = validator("vector-case.schema.json", root=root)
+    expected_validator = validator("vector-expected.schema.json", root=root)
+
+    def schema_errors(v, value, label):
+        for error in v.iter_errors(value):
+            location = ".".join(map(str, error.absolute_path))
+            errors.append(f"{label}:{location}: {error.message}")
+
+    cards = sorted((root / "rules").glob("*/*/card.yaml"))
+    for path in cards:
+        card = yaml.safe_load(path.read_text())
+        label = str(path.relative_to(root))
+        before = len(errors)
+        schema_errors(card_validator, card, label)
+        if len(errors) > before:
+            continue
+        if card["id"] in ids:
+            errors.append(f"{label}: duplicate id {card['id']}")
+        ids.add(card["id"])
+        if card["specVersion"] != (root / "spec/VERSION").read_text().strip():
+            errors.append(f"{label}: specVersion differs from spec/VERSION")
+        for source in card["sources"]:
+            if source["id"] not in sources:
+                errors.append(f"{label}: unknown source {source['id']}")
+        for parameter in card["parameters"]:
+            if parameter["defaultSource"] not in sources:
+                errors.append(f"{label}: unknown defaultSource {parameter['defaultSource']}")
+            if not parameter["min"] <= parameter["default"] <= parameter["max"]:
+                errors.append(f"{label}: parameter {parameter['name']} default outside bounds")
+        for role in card["roles"]["required"] + card["roles"]["optional"]:
+            if role["name"] not in roles:
+                errors.append(f"{label}: unregistered role {role['name']}")
+            else:
+                canonical = role_definitions[role["name"]]
+                if role["unit"] != canonical["unit"]:
+                    errors.append(f"{label}: role {role['name']} unit differs from registry")
+                if role.get("allowedValues") != canonical.get("allowedValues"):
+                    errors.append(
+                        f"{label}: role {role['name']} allowedValues differ from registry"
+                    )
+        errors.extend(f"{label}: logic: {error}" for error in analyse(card)["errors"])
+        if card["status"] != "draft" and not card["reviewers"]:
+            errors.append(f"{label}: {card['status']} requires named reviewer evidence")
+        if card["status"] == "verified":
+            verified_claims.append(card["id"])
+
+        for figure in card["figures"]:
+            if not (path.parent / figure["path"]).is_file():
+                errors.append(f"{label}: missing figure {figure['path']}")
+        parameter_names = [p["name"] for p in card["parameters"]]
+        if len(parameter_names) != len(set(parameter_names)):
+            errors.append(f"{label}: duplicate parameter names")
+        role_names = [r["name"] for r in card["roles"]["required"] + card["roles"]["optional"]]
+        if len(role_names) != len(set(role_names)):
+            errors.append(f"{label}: duplicate role names")
+        for symbol in card["math"]["symbols"]:
+            if symbol.get("role") is not None and symbol["role"] not in role_names:
+                errors.append(f"{label}: undeclared symbol role {symbol['role']}")
+            if symbol.get("parameter") is not None and symbol["parameter"] not in parameter_names:
+                errors.append(f"{label}: undeclared symbol parameter {symbol['parameter']}")
+        for stage in card["pipeline"].values():
+            for field, value in stage.items():
+                if (
+                    field.endswith("Parameter")
+                    and value is not None
+                    and value not in parameter_names
+                ):
+                    errors.append(f"{label}: undeclared pipeline parameter {value}")
+                if field.endswith("Role") and value not in role_names:
+                    errors.append(f"{label}: undeclared pipeline role {value}")
+                if (
+                    field == "roles"
+                    and isinstance(value, list)
+                    and not set(value).issubset(role_names)
+                ):
+                    errors.append(f"{label}: undeclared pipeline smoothing roles")
+        kinds, case_ids = set(), set()
+        for case_path in sorted((path.parent / "vectors").glob("*/case.json")):
+            case = json.loads(case_path.read_text())
+            expected = json.loads((case_path.parent / "expected.json").read_text())
+            before = len(errors)
+            schema_errors(case_validator, case, str(case_path.relative_to(root)))
+            schema_errors(expected_validator, expected, str(case_path.relative_to(root)))
+            if len(errors) > before:
+                continue
+            if case["basis"]["kind"] != "regression":
+                kinds.add(case["kind"])
+            if case["basis"]["source"] is not None and case["basis"]["source"] not in sources:
+                errors.append(f"{case_path}: unknown vector basis source")
+            summary = expected["summary"]
+            if not summary["faultSeconds"] <= summary["coveredSeconds"] <= summary["activeSeconds"]:
+                errors.append(f"{case_path}: fault/covered/active durations violate ordering")
+            if any(
+                confirmed is True and raw is not True
+                for raw, confirmed in zip(expected["raw"], expected["confirmed"])
+            ):
+                errors.append(f"{case_path}: confirmed true requires raw true")
+            if case["id"] in case_ids:
+                errors.append(f"{label}: duplicate vector id {case['id']}")
+            case_ids.add(case["id"])
+            if case["id"] != case_path.parent.name:
+                errors.append(f"{case_path}: case id does not match directory")
+            with (case_path.parent / "input.csv").open() as stream:
+                reader = csv.DictReader(stream)
+                rows = list(reader)
+                required = {r["name"] for r in card["roles"]["required"]}
+                if not required.issubset(reader.fieldnames or []):
+                    errors.append(f"{case_path}: required CSV role columns missing")
+            if len(expected["raw"]) != len(rows) or len(expected["confirmed"]) != len(rows):
+                errors.append(f"{case_path}: expected series lengths differ from input")
+            parameters = {p["name"]: p for p in card["parameters"]}
+            for key, value in case["params"].items():
+                if key not in parameters:
+                    errors.append(f"{case_path}: unknown parameter override {key}")
+                elif not parameters[key]["min"] <= value <= parameters[key]["max"]:
+                    errors.append(f"{case_path}: parameter override {key} outside bounds")
+        missing = MINIMUM_KINDS - kinds
+        if missing:
+            errors.append(f"{label}: missing vector kinds {sorted(missing)}")
+        if card["workedExample"] not in case_ids:
+            errors.append(f"{label}: workedExample does not resolve")
+    if verified_claims:
+        from conformance.build_matrix import build_matrix, load_reports
+
+        try:
+            reports = load_reports(sorted((root / "conformance/results").glob("*.json")), root=root)
+            matrix = build_matrix(reports, root=root)
+            by_id = {row["id"]: row for row in matrix["rules"]}
+            for rule_id in verified_claims:
+                passing = sum(
+                    cell["status"] == "verified" for cell in by_id[rule_id]["languages"].values()
+                )
+                if passing < 2:
+                    errors.append(
+                        f"{rule_id}: verified card requires at least two fresh passing native language cells; got {passing}"
+                    )
+        except (ValueError, KeyError, OSError, jsonschema.ValidationError) as error:
+            errors.append(f"Verified-card evidence invalid: {error}")
+    return cards, errors
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    args = parser.parse_args()
+    cards, errors = validate(args.root)
+    print("\n".join(errors) if errors else f"{len(cards)} cards and all vector fixtures valid")
+    raise SystemExit(bool(errors))
+
+
+if __name__ == "__main__":
+    main()

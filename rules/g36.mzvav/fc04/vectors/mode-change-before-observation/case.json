@@ -1,0 +1,20 @@
+{
+  "id": "mode-change-before-observation",
+  "title": "Mode change before observation",
+  "kind": "gate_off",
+  "params": {
+    "windowSeconds": 60,
+    "maxTransitions": 0,
+    "confirmationSeconds": 0,
+    "modeDelaySeconds": 120
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The latest actual change across all served groups is at t=\u221260. Its 120 s suppression expires at 60, coinciding with the first complete state window. Each subsequent 60 s window contains one transition, exceeding the configured limit of zero. Covered and fault time are [60, 180): 120 s each.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

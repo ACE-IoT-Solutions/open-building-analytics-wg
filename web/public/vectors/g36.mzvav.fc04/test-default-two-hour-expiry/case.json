@@ -1,0 +1,19 @@
+{
+  "id": "test-default-two-hour-expiry",
+  "title": "Test default two hour expiry",
+  "kind": "boundary",
+  "params": {
+    "windowSeconds": 60,
+    "maxTransitions": 0,
+    "testModeStartedAt": 1767225600
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The default 7200 s commissioning period bypasses mode suppression only before 7200. Window warmup makes [0, 60) unknown. Every minute change from 60 through 7140 yields raw true and immediate confirmation. The mode change at 7140 is still recent when commissioning expires, so 7200 and 7260 are unknown. Covered and fault time are 7200\u221260=7140 s; active time is 7260 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

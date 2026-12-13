@@ -1,0 +1,5233 @@
+{
+  "$schema": "./openfdd-roles.schema.json",
+  "ambiguous_legacy_names": {
+    "cooling_valve_position": "Canonical feedback role. The unreleased rules bundle used it for the command; values stored under it from a cmd point belong to cooling_valve_position_command.",
+    "heating_valve_position": "Canonical feedback role. The unreleased rules bundle used it for the command; values stored under it from a cmd point belong to heating_valve_position_command.",
+    "outside_air_damper_position": "Older vocabularies used this for the command (rules bundle, UI contract, edge) and for the feedback (functional test). Resolve by the point's function marker: cmd -> outdoor_air_intake_damper_position_command, sensor -> outdoor_air_intake_damper_position."
+  },
+  "derivation": {
+    "aspect_order": [
+      "s223:Binary-Position",
+      "ext:Speed",
+      "s223:Aspect-Delta",
+      "s223:Aspect-Maximum",
+      "s223:Aspect-Minimum",
+      "s223:Aspect-LowLimit",
+      "s223:Aspect-OperatingMode",
+      "s223:Aspect-OperatingStatus",
+      "s223:Aspect-Alarm",
+      "s223:Aspect-Setpoint"
+    ],
+    "rule": "role = '_'.join(tokens), where tokens are the lexicon tokens of the s223 basis fields in slot order, then the suffix; empty tokens are dropped, and a token is dropped when all of its words already occur in the token kept just before it.",
+    "slot_notes": {
+      "aspects": "s223:hasAspect values other than roles, in aspect_order.",
+      "connection_point": "Used only when roles is empty: the s223 connection point class.",
+      "constituent": "s223:ofConstituent or s223:ofSubstance.",
+      "enumeration_kind": "s223:hasEnumerationKind.",
+      "equipment": "The s223 equipment class that has the property (s223:hasProperty), for equipment properties such as status, command and position.",
+      "equipment_medium": "s223:hasMedium of that equipment's connection points, when the pattern constrains it.",
+      "equipment_role": "s223:hasRole on the equipment that has the property.",
+      "medium": "s223:ofMedium.",
+      "qualifier": "Extension terms only (ext:*). Empty for pure 223P roles.",
+      "quantity_kind": "qudt:hasQuantityKind. For an enumerated alarm status, the quantity kind of the quantifiable property it is linked to with s223:hasAlarmStatus.",
+      "roles": "s223:Role-* of the connection point where the property is observed, or set on the property with s223:hasAspect; flow roles first, then function roles.",
+      "scope": "Containing equipment, space or external source the pattern is pinned to (s223:contains / s223:hasProperty on a Zone). Omitted when the pattern applies to the equipment the consumer is assessing."
+    },
+    "slots": [
+      "scope",
+      "equipment_role",
+      "equipment_medium",
+      "equipment",
+      "roles",
+      "connection_point",
+      "medium",
+      "constituent",
+      "qualifier",
+      "quantity_kind",
+      "enumeration_kind",
+      "aspects"
+    ],
+    "suffix": {
+      "s223:EnumeratedActuatableProperty": "command",
+      "s223:EnumeratedObservableProperty": "status",
+      "s223:QuantifiableActuatableProperty": "command",
+      "s223:QuantifiableObservableProperty": ""
+    },
+    "suffix_exception": "A QuantifiableActuatableProperty with s223:Aspect-Setpoint, s223:Aspect-Maximum or s223:Aspect-Minimum takes no suffix: the aspect already says it is a configured value."
+  },
+  "description": "Canonical point-role vocabulary shared by Open-FDD, open-hvac-edge and nf-hvac-functional-test. Every role is an ASHRAE 223P property pattern with a QUDT unit and one Haystack 4 binding. See README.md.",
+  "haystack": {
+    "binding_rules": [
+      "Read NF's class attr and its markers attr (one comma-separated string); split markers on commas and trim. Also accept a tags array and marker-valued attrs.",
+      "A point carries exactly one function marker: sensor, sp or cmd. A role whose markers include one of them never binds a point that carries another; a role whose markers include none forbids the two it does not accept.",
+      "A point binds a role when its NF class is in haystack.classes, or when it carries every marker in haystack.markers (or every marker of one haystack.alt_markers set) and custom_markers; in both cases it must carry none of haystack.forbid.",
+      "binding_scope says which point is meant: own = a point of the equipment being assessed; fed_by_air_handling_unit = a point of the air handler named by the equipment's airRef; aggregate = a point of the equipment that sums its terminal units; weather = a point of the site weather equipment; derived = computed by the consumer, never bound from tags.",
+      "haystack.equip_markers, when present, must be carried by the parent equipment (equipRef). haystack.equip_forbid, when present, must be absent from that parent. Equipment markers never flow down to points. A shared NF class is a binding collision when those parent constraints can both hold.",
+      "haystack.optional never decides whether a point binds. When several points of one equipment bind the same role, the point carrying the most optional markers wins; a remaining tie leaves the role unbound and reported.",
+      "If a point still matches several roles, the role whose markers are a strict superset wins; any remaining tie leaves the point unbound and reported. List order never decides.",
+      "An unknown label never becomes a role. An unbound required input makes the consumer's rule or step not applicable."
+    ],
+    "custom_markers": {
+      "mode": "Haystack 4 has no generic mode marker (hvacMode is the current HVAC mode, not a command). Marks site mode commands.",
+      "preheat": "Haystack 4 has no preheat marker. Marks points of the first heating coil in the air stream.",
+      "request": "Haystack 4 has no request marker. Marks Guideline 36 reset-request counts.",
+      "satisfied": "Haystack 4 has no satisfied marker. Marks the derived load-satisfied flags.",
+      "smoke": "Haystack 4 has no smoke marker. Required with alarm and sensor on a duct smoke detector point.",
+      "test": "Haystack 4 has no test marker. Marks the operating-mode command that puts an air handler in functional-test mode."
+    },
+    "function_markers": [
+      "sensor",
+      "sp",
+      "cmd"
+    ],
+    "markers": [
+      "ahu",
+      "air",
+      "airTerminalUnit",
+      "alarm",
+      "boiler",
+      "bypass",
+      "chilled",
+      "chiller",
+      "cmd",
+      "co2",
+      "compressor",
+      "concentration",
+      "condenser",
+      "cool",
+      "cooling",
+      "coolingTower",
+      "current",
+      "damper",
+      "delta",
+      "dewPoint",
+      "discharge",
+      "economizer",
+      "effective",
+      "elec",
+      "enable",
+      "energy",
+      "entering",
+      "exhaust",
+      "fan",
+      "filter",
+      "flow",
+      "freezeStat",
+      "heat",
+      "heating",
+      "hot",
+      "humidity",
+      "inlet",
+      "leaving",
+      "load",
+      "max",
+      "min",
+      "mixed",
+      "occ",
+      "occupied",
+      "outside",
+      "power",
+      "pressure",
+      "pump",
+      "purge",
+      "reheat",
+      "return",
+      "run",
+      "sensor",
+      "sp",
+      "speed",
+      "standby",
+      "temp",
+      "total",
+      "unocc",
+      "valve",
+      "vfd",
+      "water",
+      "weather",
+      "wetBulb",
+      "zone"
+    ],
+    "version": "4.0.0"
+  },
+  "ingest_conversions": [
+    {
+      "from": "\u00b0F",
+      "multiplier": 0.5555555555555556,
+      "offset": -17.77777777777778,
+      "to": "unit:DEG_C"
+    },
+    {
+      "from": "K",
+      "multiplier": 1.0,
+      "offset": -273.15,
+      "to": "unit:DEG_C"
+    },
+    {
+      "from": "inH\u2082O",
+      "multiplier": 249.0889,
+      "offset": 0,
+      "to": "unit:PA"
+    },
+    {
+      "from": "psi",
+      "multiplier": 6894.757293168,
+      "offset": 0,
+      "to": "unit:PA"
+    },
+    {
+      "from": "kPa",
+      "multiplier": 1000.0,
+      "offset": 0,
+      "to": "unit:PA"
+    },
+    {
+      "from": "cfm",
+      "multiplier": 0.4719474432,
+      "offset": 0,
+      "to": "unit:L-PER-SEC"
+    },
+    {
+      "from": "m\u00b3/s",
+      "multiplier": 1000.0,
+      "offset": 0,
+      "to": "unit:L-PER-SEC"
+    },
+    {
+      "from": "L/min",
+      "multiplier": 0.016666666666666666,
+      "offset": 0,
+      "to": "unit:L-PER-SEC"
+    },
+    {
+      "from": "gal/min",
+      "multiplier": 0.0630901964,
+      "offset": 0,
+      "to": "unit:L-PER-SEC"
+    },
+    {
+      "from": "W",
+      "multiplier": 0.001,
+      "offset": 0,
+      "to": "unit:KiloW"
+    },
+    {
+      "from": "J",
+      "multiplier": 2.7777777777777776e-07,
+      "offset": 0,
+      "to": "unit:KiloW-HR"
+    },
+    {
+      "from": "Wh",
+      "multiplier": 0.001,
+      "offset": 0,
+      "to": "unit:KiloW-HR"
+    },
+    {
+      "from": "fraction",
+      "multiplier": 100.0,
+      "note": "A source that reports a ratio as 0-1 (unit:FRACTION or unit:UNITLESS) is scaled to percent at ingest.",
+      "offset": 0,
+      "to": "unit:PERCENT"
+    }
+  ],
+  "lexicon": {
+    "ext:LoadSatisfied": {
+      "closest": "s223:Function hasOutput (s223:Binary-Logical)",
+      "extension": true,
+      "token": "load_satisfied",
+      "why": "A building-level aggregate computed by the rules; 223P has no term for it."
+    },
+    "ext:Mixed": {
+      "closest": "s223:OutletConnectionPoint of the s223:Junction where outdoor-air-intake and return air streams merge",
+      "extension": true,
+      "token": "mixed",
+      "why": "223P has no role for the mixed-air plenum; Haystack 4 uses the duct section marker mixed."
+    },
+    "ext:Mode-MaximumCooling": {
+      "closest": "s223:Aspect-OperatingMode",
+      "extension": true,
+      "token": "maximum_cooling",
+      "why": "223P has no HVAC operating-mode value set; drives served terminal units to their cooling maximum airflow."
+    },
+    "ext:Mode-Purge": {
+      "closest": "s223:Aspect-OperatingMode",
+      "extension": true,
+      "token": "purge",
+      "why": "223P has no HVAC operating-mode value set; purge (flush) opens terminal units to flush the space. Haystack 4 defines the marker purge."
+    },
+    "ext:Mode-Test": {
+      "closest": "s223:Aspect-OperatingMode",
+      "extension": true,
+      "token": "test",
+      "why": "223P has no HVAC operating-mode value set; the functional-test mode values are site-defined."
+    },
+    "ext:Preheat": {
+      "closest": "s223:HeatingCoil (first coil in the air stream) with s223:Role-Heating",
+      "extension": true,
+      "token": "preheat",
+      "why": "223P has no role that orders coils in the air stream; preheat separates the first heating coil from the main one."
+    },
+    "ext:ResetRequest": {
+      "closest": "s223:Function hasOutput (quantitykind:Count)",
+      "extension": true,
+      "token": "reset_request",
+      "why": "Guideline 36 reset requests are a control-sequence count; 223P has no term for them."
+    },
+    "ext:SatisfiedFraction": {
+      "closest": "s223:Function hasOutput (quantitykind:DimensionlessRatio)",
+      "extension": true,
+      "token": "satisfied_fraction",
+      "why": "A site aggregate computed by the FDD hook (share of VAV zones inside the zone band); 223P has no term for it."
+    },
+    "ext:Speed": {
+      "closest": "g36:FanWithVFD speed command (s223:QuantifiableActuatableProperty, quantitykind:DimensionlessRatio)",
+      "extension": true,
+      "token": "speed",
+      "why": "The g36 shape defines the speed command without a distinguishing term; the open223 example models use a draft EnumerationKind-Speed aspect that is not in the published ontology."
+    },
+    "ext:StaticPressureResetRequest": {
+      "closest": "s223:Function hasOutput (quantitykind:Count)",
+      "extension": true,
+      "token": "static_pressure_reset_request",
+      "why": "Guideline 36 static-pressure reset requests from terminal units; 223P has no term for them."
+    },
+    "ext:Total": {
+      "closest": "s223:Function hasOutput summing terminal-unit s223:QuantifiableObservableProperty values",
+      "extension": true,
+      "token": "total",
+      "why": "An aggregate across terminal units; 223P has no aggregation term."
+    },
+    "ext:WeatherService": {
+      "closest": "s223:hasExternalReference on a property of s223:Fluid-Air outside the building",
+      "extension": true,
+      "token": "weather_service",
+      "why": "A weather-service value is not a site sensor; 223P has no class for an external weather source."
+    },
+    "quantitykind:Count": {
+      "token": "count"
+    },
+    "quantitykind:DewPointTemperature": {
+      "token": "dew_point_temperature"
+    },
+    "quantitykind:DimensionlessRatio": {
+      "token": "",
+      "why": "A dimensionless ratio names no physical quantity; the aspect (Binary-Position) or constituent (CO2) names it."
+    },
+    "quantitykind:ElectricCurrent": {
+      "token": "electric_current"
+    },
+    "quantitykind:ElectricEnergy": {
+      "token": "electric_energy"
+    },
+    "quantitykind:ElectricPower": {
+      "token": "electric_power"
+    },
+    "quantitykind:Pressure": {
+      "token": "pressure"
+    },
+    "quantitykind:RelativeHumidity": {
+      "token": "relative_humidity"
+    },
+    "quantitykind:StaticPressure": {
+      "token": "static_pressure"
+    },
+    "quantitykind:Temperature": {
+      "token": "temperature"
+    },
+    "quantitykind:VolumeFlowRate": {
+      "token": "volume_flow_rate"
+    },
+    "quantitykind:WetBulbTemperature": {
+      "token": "wet_bulb_temperature"
+    },
+    "s223:AirHandlingUnit": {
+      "token": "air_handling_unit"
+    },
+    "s223:Aspect-Alarm": {
+      "token": "alarm"
+    },
+    "s223:Aspect-Delta": {
+      "token": "delta"
+    },
+    "s223:Aspect-LowLimit": {
+      "token": "low_limit"
+    },
+    "s223:Aspect-Maximum": {
+      "token": "maximum"
+    },
+    "s223:Aspect-Minimum": {
+      "token": "minimum"
+    },
+    "s223:Aspect-OperatingMode": {
+      "token": "operating_mode"
+    },
+    "s223:Aspect-OperatingStatus": {
+      "token": "operating_status"
+    },
+    "s223:Aspect-Setpoint": {
+      "token": "setpoint"
+    },
+    "s223:Binary-Logical": {
+      "token": "",
+      "why": "Binary kinds give the value shape (On/Off, Open/Closed, True/False), not the subject."
+    },
+    "s223:Binary-OnOff": {
+      "token": "",
+      "why": "Binary kinds give the value shape (On/Off, Open/Closed, True/False), not the subject."
+    },
+    "s223:Binary-Position": {
+      "token": "position"
+    },
+    "s223:Boiler": {
+      "token": "boiler"
+    },
+    "s223:Chiller": {
+      "token": "chiller"
+    },
+    "s223:Compressor": {
+      "token": "compressor"
+    },
+    "s223:Constituent-CO2": {
+      "token": "co2"
+    },
+    "s223:CoolingCoil": {
+      "token": "cooling_coil"
+    },
+    "s223:CoolingTower": {
+      "token": "cooling_tower"
+    },
+    "s223:Damper": {
+      "token": "damper"
+    },
+    "s223:Electricity-AC": {
+      "token": "",
+      "why": "The QUDT quantity kinds ElectricCurrent, ElectricPower and ElectricEnergy already name the medium."
+    },
+    "s223:EnumerationKind-Occupancy": {
+      "token": "occupancy"
+    },
+    "s223:Fan": {
+      "token": "fan"
+    },
+    "s223:Filter": {
+      "token": "filter"
+    },
+    "s223:Fluid-Air": {
+      "token": "air"
+    },
+    "s223:Fluid-Water": {
+      "token": "water"
+    },
+    "s223:HeatingCoil": {
+      "token": "heating_coil"
+    },
+    "s223:InletConnectionPoint": {
+      "token": "inlet"
+    },
+    "s223:OutletConnectionPoint": {
+      "token": "outlet"
+    },
+    "s223:Particulate-Smoke": {
+      "token": "smoke"
+    },
+    "s223:Pump": {
+      "token": "pump"
+    },
+    "s223:Role-Condenser": {
+      "token": "condenser"
+    },
+    "s223:Role-Cooling": {
+      "token": "cooling"
+    },
+    "s223:Role-Discharge": {
+      "token": "discharge"
+    },
+    "s223:Role-Heating": {
+      "token": "heating"
+    },
+    "s223:Role-OutdoorAirIntake": {
+      "token": "outdoor_air_intake"
+    },
+    "s223:Role-Return": {
+      "token": "return"
+    },
+    "s223:Role-Supply": {
+      "token": "supply"
+    },
+    "s223:TerminalUnit": {
+      "token": "terminal_unit"
+    },
+    "s223:Valve": {
+      "token": "valve"
+    },
+    "s223:Water-ChilledWater": {
+      "token": "chilled_water"
+    },
+    "s223:Water-HotWater": {
+      "token": "hot_water"
+    },
+    "s223:Zone": {
+      "token": "zone"
+    }
+  },
+  "openfdd_release": "5.0.22",
+  "quantity_kind_broader": {
+    "Count": [],
+    "DewPointTemperature": [
+      "Temperature"
+    ],
+    "DimensionlessRatio": [
+      "Dimensionless"
+    ],
+    "ElectricCurrent": [],
+    "ElectricEnergy": [
+      "Energy"
+    ],
+    "ElectricPower": [
+      "Power"
+    ],
+    "Pressure": [
+      "ForcePerArea"
+    ],
+    "RelativeHumidity": [
+      "RelativePartialPressure",
+      "PressureRatio",
+      "DimensionlessRatio",
+      "Dimensionless"
+    ],
+    "StaticPressure": [
+      "Pressure",
+      "ForcePerArea"
+    ],
+    "Temperature": [],
+    "VolumeFlowRate": [
+      "VolumePerTime"
+    ],
+    "WetBulbTemperature": [
+      "Temperature"
+    ]
+  },
+  "ratio_unit": "unit:PERCENT",
+  "roles": [
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "fed_by_air_handling_unit",
+        "classes": [
+          "discharge-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "equip_markers": [
+          "ahu"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "discharge",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "ahu_sat"
+      ],
+      "range": null,
+      "role": "air_handling_unit_discharge_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Discharge"
+        ],
+        "scope": "s223:AirHandlingUnit"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "building_air_handling_unit_load_satisfied"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": true,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "derived",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "satisfied"
+        ],
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "ahu",
+          "load",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "building_ahu_load_satisfied"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "air_handling_unit_load_satisfied_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "enumeration_kind": "s223:Binary-Logical",
+        "property_class": "s223:EnumeratedObservableProperty",
+        "qualifier": "ext:LoadSatisfied",
+        "scope": "s223:AirHandlingUnit"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "smoke_alarm_status"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "smoke"
+        ],
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "alarm",
+          "sensor"
+        ],
+        "note": "NF class alarm-sensor is generic, so this role binds on markers only.",
+        "unit": null
+      },
+      "legacy_keys": [],
+      "range": [
+        0,
+        1
+      ],
+      "role": "air_smoke_alarm_status",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-Alarm"
+        ],
+        "constituent": "s223:Particulate-Smoke",
+        "enumeration_kind": "s223:Binary-Logical",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "freeze_protection_status"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "freezeStat-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "freezeStat",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [],
+      "note": "Freeze stat: an air-temperature low-limit alarm, linked to the air temperature with s223:hasAlarmStatus.",
+      "range": [
+        0,
+        1
+      ],
+      "role": "air_temperature_low_limit_alarm_status",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-LowLimit",
+          "s223:Aspect-Alarm"
+        ],
+        "enumeration_kind": "s223:Binary-Logical",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:EnumeratedObservableProperty",
+        "quantity_kind": "quantitykind:Temperature"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "boiler_run_status"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "boiler",
+          "run",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "boiler_status"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "boiler_operating_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Boiler"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingStatus"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Boiler",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chilled_water_differential_pressure"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "chilled-water-delta-pressure"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "chilled",
+          "water",
+          "delta",
+          "pressure",
+          "sensor"
+        ],
+        "unit": "Pa"
+      },
+      "legacy_keys": [
+        "chw_dp"
+      ],
+      "range": null,
+      "role": "chilled_water_pressure_delta",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Pump",
+          "s223:Chiller"
+        ],
+        "aspects": [
+          "s223:Aspect-Delta"
+        ],
+        "medium": "s223:Water-ChilledWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Pressure"
+      },
+      "unit": "unit:PA",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chilled_water_differential_pressure_setpoint"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "chilled",
+          "water",
+          "delta",
+          "pressure",
+          "sp"
+        ],
+        "unit": "Pa"
+      },
+      "legacy_keys": [
+        "chw_dp_sp"
+      ],
+      "range": null,
+      "role": "chilled_water_pressure_delta_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Pump"
+        ],
+        "aspects": [
+          "s223:Aspect-Delta",
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Water-ChilledWater",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:Pressure"
+      },
+      "unit": "unit:PA",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "chilled",
+          "water",
+          "pump",
+          "run",
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "chw_pump_cmd"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "chilled_water_pump_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Pump"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Pump",
+        "equipment_medium": "s223:Water-ChilledWater",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chilled_water_pump_run_status"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "chilled",
+          "water",
+          "pump",
+          "run",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "chw_pump_status"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "chilled_water_pump_operating_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Pump"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingStatus"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Pump",
+        "equipment_medium": "s223:Water-ChilledWater",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": true,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "derived",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "request"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "chilled",
+          "water",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "chw_reset_request_sum"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "chilled_water_reset_request_count",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "medium": "s223:Water-ChilledWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "qualifier": "ext:ResetRequest",
+        "quantity_kind": "quantitykind:Count"
+      },
+      "unit": "unit:NUM",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chilled_water_flow"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "chilled-water-delta-flow-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "chilled",
+          "water",
+          "flow",
+          "sensor"
+        ],
+        "unit": "L/s"
+      },
+      "legacy_keys": [
+        "chw_flow"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "chilled_water_volume_flow_rate",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "medium": "s223:Water-ChilledWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:VolumeFlowRate"
+      },
+      "unit": "unit:L-PER-SEC",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "chiller",
+          "run",
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "chiller_cmd"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "chiller_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Chiller",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chiller_electric_current_magnitude"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "avg-ac-elec-current-magnitude-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "elec",
+          "current",
+          "sensor"
+        ],
+        "unit": "A"
+      },
+      "legacy_keys": [
+        "chiller_amps",
+        "chiller_current"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "chiller_electric_current",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "equipment": "s223:Chiller",
+        "medium": "s223:Electricity-AC",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:ElectricCurrent"
+      },
+      "unit": "unit:A",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "total-active-ac-elec-power-sensor"
+        ],
+        "conformance": "standard",
+        "equip_markers": [
+          "chiller"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "elec",
+          "power",
+          "sensor"
+        ],
+        "unit": "kW"
+      },
+      "legacy_keys": [
+        "chiller_power"
+      ],
+      "range": null,
+      "role": "chiller_electric_power",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "equipment": "s223:Chiller",
+        "medium": "s223:Electricity-AC",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:ElectricPower"
+      },
+      "unit": "unit:KiloW",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chiller_run_status"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "chiller",
+          "run",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "chiller_status"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "chiller_operating_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingStatus"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Chiller",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "compressor_run_status"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "compressor",
+          "run",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "compressor_status"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "compressor_operating_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Compressor"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingStatus"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Compressor",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "condenser",
+          "water",
+          "pump",
+          "run",
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "cw_pump_cmd"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "condenser_water_pump_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Pump"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Pump",
+        "equipment_medium": "s223:Fluid-Water",
+        "equipment_role": "s223:Role-Condenser",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "cooling_coil_entering_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "nonstandard",
+        "forbid": [
+          "preheat",
+          "water"
+        ],
+        "kind": "Number",
+        "markers": [
+          "cool",
+          "entering",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "note": "Haystack 4 defines entering and leaving as pipe sections and has no coil-level air temperature proto; NF sites tag coil air temperatures this way.",
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "cooling_coil_entering_temp"
+      ],
+      "range": null,
+      "role": "cooling_coil_inlet_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "connection_point": "s223:InletConnectionPoint",
+        "equipment": "s223:CoolingCoil",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "cooling_coil_leaving_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "nonstandard",
+        "forbid": [
+          "preheat",
+          "water"
+        ],
+        "kind": "Number",
+        "markers": [
+          "cool",
+          "leaving",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "note": "Haystack 4 defines entering and leaving as pipe sections and has no coil-level air temperature proto; NF sites tag coil air temperatures this way.",
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "cooling_coil_leaving_temp"
+      ],
+      "range": null,
+      "role": "cooling_coil_outlet_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "connection_point": "s223:OutletConnectionPoint",
+        "equipment": "s223:CoolingCoil",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "cooling_available"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "cool",
+          "enable",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "clg_available"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "cooling_operating_mode_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:TerminalUnit",
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingMode"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "property_class": "s223:EnumeratedObservableProperty",
+        "roles": [
+          "s223:Role-Cooling"
+        ]
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "equip_markers": [
+          "coolingTower"
+        ],
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "fan",
+          "run",
+          "cmd"
+        ],
+        "note": "coolingTower is an equipment marker; it is matched on the parent equipment, not on the point.",
+        "unit": null
+      },
+      "legacy_keys": [
+        "tower_fan_cmd"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "cooling_tower_fan_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:CoolingTower"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Fan",
+        "property_class": "s223:EnumeratedActuatableProperty",
+        "scope": "s223:CoolingTower"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "cool",
+          "valve",
+          "sensor"
+        ],
+        "note": "NF class valve-sensor carries no cool/heat, so this role binds on markers only.",
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "range": [
+        0,
+        100
+      ],
+      "role": "cooling_valve_position",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit",
+          "g36:ChilledWaterValve"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Valve",
+        "equipment_role": "s223:Role-Cooling",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "accepts_fallback": [
+        "cooling_valve_position"
+      ],
+      "aliases": [
+        "cooling_valve_command"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "write",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "chilled-water-cool-valve-cmd",
+          "discharge-chilled-water-cool-valve-cmd"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "cool",
+          "valve",
+          "cmd"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [
+        "clg_valve_pct"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "cooling_valve_position_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit",
+          "g36:ChilledWaterValve"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Valve",
+        "equipment_role": "s223:Role-Cooling",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "model"
+    },
+    {
+      "accepts_fallback": [
+        "damper_position_command"
+      ],
+      "aliases": [
+        "discharge_air_damper_position"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "damper-sensor",
+          "discharge-damper-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "outside",
+          "return",
+          "exhaust",
+          "economizer",
+          "bypass"
+        ],
+        "kind": "Number",
+        "markers": [
+          "damper",
+          "sensor"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [
+        "damper_pct"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "damper_position",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Damper",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "damper_command"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "damper-cmd",
+          "discharge-damper-cmd"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "outside",
+          "return",
+          "exhaust",
+          "economizer",
+          "bypass"
+        ],
+        "kind": "Number",
+        "markers": [
+          "damper",
+          "cmd"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [
+        "damper_cmd"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "damper_position_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Damper",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "supply_air_relative_humidity"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-humidity-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "discharge",
+          "air",
+          "humidity",
+          "sensor"
+        ],
+        "unit": "%RH"
+      },
+      "legacy_keys": [
+        "sa_h"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "discharge_air_relative_humidity",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:RelativeHumidity",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:PERCENT_RH",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "duct_static_pressure"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-pressure-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "discharge",
+          "air",
+          "pressure",
+          "sensor"
+        ],
+        "note": "Haystack 4 duct static pressure is discharge air pressure; duct, static and ductStatic are not Haystack 4 markers.",
+        "unit": "Pa"
+      },
+      "legacy_keys": [
+        "duct_static"
+      ],
+      "range": null,
+      "role": "discharge_air_static_pressure",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:StaticPressure",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:PA",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "duct_static_pressure_reset_request_count"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": true,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "derived",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "request"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "pressure",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "static_reset_request"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "discharge_air_static_pressure_reset_request_count",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "qualifier": "ext:StaticPressureResetRequest",
+        "quantity_kind": "quantitykind:Count",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:NUM",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "duct_static_pressure_setpoint"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-pressure-sp"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "discharge",
+          "air",
+          "pressure",
+          "sp"
+        ],
+        "unit": "Pa"
+      },
+      "legacy_keys": [
+        "duct_static_sp"
+      ],
+      "range": null,
+      "role": "discharge_air_static_pressure_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:StaticPressure",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:PA",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "equip_forbid": [
+          "airTerminalUnit"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "discharge",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "note": "Terminal-unit discharge air temperature is terminal_unit_discharge_air_temperature. This role binds an air handler or fan coil whose parent is not an air terminal.",
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "sat"
+      ],
+      "range": null,
+      "role": "discharge_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-temp-sp"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "discharge",
+          "air",
+          "temp",
+          "sp"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "sat_sp"
+      ],
+      "range": null,
+      "role": "discharge_air_temperature_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "zone_airflow",
+        "discharge_air_flow",
+        "discharge_air_volumetric_flow",
+        "zone_air_volumetric_flow"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-flow-sensor",
+          "air-flow-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min",
+          "total"
+        ],
+        "kind": "Number",
+        "markers": [
+          "air",
+          "flow",
+          "sensor"
+        ],
+        "optional": [
+          "discharge"
+        ],
+        "unit": "L/s"
+      },
+      "legacy_keys": [
+        "zone_flow"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "discharge_air_volume_flow_rate",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:VolumeFlowRate",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:L-PER-SEC",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "cooling_air_flow_maximum"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "max",
+          "air",
+          "flow",
+          "sp"
+        ],
+        "optional": [
+          "discharge"
+        ],
+        "unit": "L/s"
+      },
+      "legacy_keys": [],
+      "note": "Read as a limit that caps any airflow write; never written.",
+      "range": [
+        0,
+        null
+      ],
+      "role": "discharge_air_volume_flow_rate_maximum",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "aspects": [
+          "s223:Aspect-Maximum"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:VolumeFlowRate",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:L-PER-SEC",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "minimum_airflow_setpoint"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [
+          "max"
+        ],
+        "kind": "Number",
+        "markers": [
+          "min",
+          "air",
+          "flow",
+          "sp"
+        ],
+        "optional": [
+          "discharge"
+        ],
+        "unit": "L/s"
+      },
+      "legacy_keys": [
+        "min_flow_sp"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "discharge_air_volume_flow_rate_minimum",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "aspects": [
+          "s223:Aspect-Minimum"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:VolumeFlowRate",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:L-PER-SEC",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "zone_airflow_setpoint",
+        "cooling_air_flow_setpoint"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "readwrite",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-flow-sp",
+          "air-flow-sp"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min",
+          "total"
+        ],
+        "kind": "Number",
+        "markers": [
+          "air",
+          "flow",
+          "sp"
+        ],
+        "optional": [
+          "discharge"
+        ],
+        "unit": "L/s"
+      },
+      "legacy_keys": [
+        "zone_airflow_sp"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "discharge_air_volume_flow_rate_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:VolumeFlowRate",
+        "roles": [
+          "s223:Role-Discharge"
+        ]
+      },
+      "unit": "unit:L-PER-SEC",
+      "value_type": "number",
+      "writable": "model"
+    },
+    {
+      "aliases": [
+        "utility_electric_energy"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "total-net-ac-elec-active-energy-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "elec",
+          "energy",
+          "sensor"
+        ],
+        "unit": "kWh"
+      },
+      "legacy_keys": [
+        "electric_kwh",
+        "kwh"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "electric_energy",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:ElectricityMeter"
+        ],
+        "medium": "s223:Electricity-AC",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:ElectricEnergy"
+      },
+      "unit": "unit:KiloW-HR",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "total-active-ac-elec-power-sensor"
+        ],
+        "conformance": "standard",
+        "equip_forbid": [
+          "chiller"
+        ],
+        "forbid": [
+          "chiller",
+          "fan"
+        ],
+        "kind": "Number",
+        "markers": [
+          "elec",
+          "power",
+          "sensor"
+        ],
+        "unit": "kW"
+      },
+      "legacy_keys": [
+        "electric_kw"
+      ],
+      "range": null,
+      "role": "electric_power",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:ElectricityMeter"
+        ],
+        "medium": "s223:Electricity-AC",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:ElectricPower"
+      },
+      "unit": "unit:KiloW",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "filter_differential_pressure",
+        "filter_diff_pressure"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "nonstandard",
+        "forbid": [
+          "water"
+        ],
+        "kind": "Number",
+        "markers": [
+          "filter",
+          "air",
+          "delta",
+          "pressure",
+          "sensor"
+        ],
+        "note": "Haystack 4 has the filter, air, delta and pressure markers and no filter differential-pressure point prototype.",
+        "unit": "Pa"
+      },
+      "legacy_keys": [
+        "filter_dp"
+      ],
+      "range": null,
+      "role": "filter_air_pressure_delta",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-Delta"
+        ],
+        "equipment": "s223:Filter",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Pressure"
+      },
+      "unit": "unit:PA",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "heating_coil_entering_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "nonstandard",
+        "forbid": [
+          "preheat",
+          "water"
+        ],
+        "kind": "Number",
+        "markers": [
+          "heat",
+          "entering",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "note": "Haystack 4 defines entering and leaving as pipe sections and has no coil-level air temperature proto; NF sites tag coil air temperatures this way.",
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "heating_coil_entering_temp"
+      ],
+      "range": null,
+      "role": "heating_coil_inlet_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "connection_point": "s223:InletConnectionPoint",
+        "equipment": "s223:HeatingCoil",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "heating_coil_leaving_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "nonstandard",
+        "forbid": [
+          "preheat",
+          "water"
+        ],
+        "kind": "Number",
+        "markers": [
+          "heat",
+          "leaving",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "note": "Haystack 4 defines entering and leaving as pipe sections and has no coil-level air temperature proto; NF sites tag coil air temperatures this way.",
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "heating_coil_leaving_temp"
+      ],
+      "range": null,
+      "role": "heating_coil_outlet_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "connection_point": "s223:OutletConnectionPoint",
+        "equipment": "s223:HeatingCoil",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [
+          "reheat"
+        ],
+        "kind": "Number",
+        "markers": [
+          "heat",
+          "valve",
+          "sensor"
+        ],
+        "note": "NF class valve-sensor carries no cool/heat, so this role binds on markers only.",
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "range": [
+        0,
+        100
+      ],
+      "role": "heating_valve_position",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit",
+          "g36:HotWaterValve"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Valve",
+        "equipment_role": "s223:Role-Heating",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "accepts_fallback": [
+        "heating_valve_position"
+      ],
+      "aliases": [
+        "heating_valve_command"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "write",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "hot-water-heat-valve-cmd",
+          "discharge-hot-water-heat-valve-cmd",
+          "discharge-steam-heat-valve-cmd"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "reheat"
+        ],
+        "kind": "Number",
+        "markers": [
+          "heat",
+          "valve",
+          "cmd"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [
+        "htg_valve_pct"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "heating_valve_position_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit",
+          "g36:HotWaterValve"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Valve",
+        "equipment_role": "s223:Role-Heating",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "model"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": true,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "derived",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "request"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "hot",
+          "water",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "hw_reset_request_sum"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "hot_water_reset_request_count",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Boiler"
+        ],
+        "medium": "s223:Water-HotWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "qualifier": "ext:ResetRequest",
+        "quantity_kind": "quantitykind:Count"
+      },
+      "unit": "unit:NUM",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "vav_max_cooling_mode_command"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "write"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "mode"
+        ],
+        "forbid": [
+          "sp",
+          "air",
+          "flow"
+        ],
+        "kind": "Bool",
+        "markers": [
+          "max",
+          "cool",
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [],
+      "note": "One controller point that drives every served terminal unit to its cooling maximum airflow. Canonical value is boolean: true enters the mode and false leaves it.",
+      "range": [
+        0,
+        1
+      ],
+      "role": "maximum_cooling_operating_mode_command",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:TerminalUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingMode"
+        ],
+        "enumeration_kind": "ext:Mode-MaximumCooling",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "model"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "mixed-air-humidity-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "mixed",
+          "air",
+          "humidity",
+          "sensor"
+        ],
+        "unit": "%RH"
+      },
+      "legacy_keys": [
+        "ma_h"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "mixed_air_relative_humidity",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:RelativeHumidity",
+        "roles": [
+          "ext:Mixed"
+        ]
+      },
+      "unit": "unit:PERCENT_RH",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "mixed-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "mixed",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "mat"
+      ],
+      "range": null,
+      "role": "mixed_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "ext:Mixed"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "occupancy_mode"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "occupied-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "sp",
+          "cmd"
+        ],
+        "kind": "Bool",
+        "markers": [
+          "occupied"
+        ],
+        "optional": [
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "occ_mode"
+      ],
+      "note": "Canonical value is boolean. A Haystack occupied sensor is true when the zone is occupied and false when it is unoccupied.",
+      "range": [
+        0,
+        1
+      ],
+      "role": "occupancy_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Zone",
+          "s223:AirHandlingUnit",
+          "s223:TerminalUnit"
+        ],
+        "enumeration_kind": "s223:EnumerationKind-Occupancy",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {},
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "enable-cmd"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "cool",
+          "heat"
+        ],
+        "kind": "Bool",
+        "markers": [
+          "enable",
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [],
+      "note": "Fallback for operating_mode_status. Open-FDD binds enable-cmd to the status role today.",
+      "range": [
+        0,
+        1
+      ],
+      "role": "operating_mode_command",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:TerminalUnit",
+          "s223:Chiller"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingMode"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "accepts_fallback": [
+        "operating_mode_command"
+      ],
+      "aliases": [
+        "control_loop_enabled"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "enable-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "cool",
+          "heat"
+        ],
+        "kind": "Bool",
+        "markers": [
+          "enable",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "loop_enabled"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "operating_mode_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:TerminalUnit",
+          "s223:Chiller"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingMode"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "equipment_run_proof",
+        "run_status"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": true,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "derived",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [],
+        "unit": null
+      },
+      "legacy_keys": [
+        "run_proof"
+      ],
+      "note": "Run proof: derived from the equipment's own status or command, or the equipment feeding it (sql/fdd/run_proof.json).",
+      "range": [
+        0,
+        1
+      ],
+      "role": "operating_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:TerminalUnit",
+          "s223:Chiller",
+          "s223:Pump"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingStatus"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "outside-damper-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "outside",
+          "damper",
+          "sensor"
+        ],
+        "optional": [
+          "air"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "range": [
+        0,
+        100
+      ],
+      "role": "outdoor_air_intake_damper_position",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Damper",
+        "equipment_role": "s223:Role-OutdoorAirIntake",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "accepts_fallback": [
+        "outdoor_air_intake_damper_position"
+      ],
+      "aliases": [
+        "outside_air_damper_command"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "write",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "outside-damper-cmd"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "outside",
+          "damper",
+          "cmd"
+        ],
+        "optional": [
+          "air"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [
+        "oa_damper_pct"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "outdoor_air_intake_damper_position_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Damper",
+        "equipment_role": "s223:Role-OutdoorAirIntake",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "model"
+    },
+    {
+      "aliases": [
+        "minimum_outside_air_fraction",
+        "outdoor_air_fraction_minimum"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "nonstandard",
+        "explicit_only": true,
+        "forbid": [],
+        "kind": "Number",
+        "markers": [],
+        "optional": [],
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "note": "The AHU's minimum outdoor-air fraction, PERCENT 0-100 (10 = 10 %), never written. Optional on ECON-4 and OA-1: a sample's fault threshold is this minimum less oa_min_margin_pct, else the rule default. Where ventilation is reset (CO2 DCV) bind the effective current minimum if the controller publishes it; a static design value alarms legitimate resets. Not the damper minimum position. A bound minimum at or below the margin (5 points) floors the threshold at 0, so the rule never faults. Explicit-only: never auto-bound by markers (a min outside air sp point is usually a damper position or a flow). Bind it with the NF ofddRole attribute or a SPARQL ?role column.",
+      "range": [
+        0,
+        100
+      ],
+      "role": "outdoor_air_intake_minimum",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-Minimum"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio",
+        "roles": [
+          "s223:Role-OutdoorAirIntake"
+        ]
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "outside_air_relative_humidity",
+        "outside_air_humidity"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "outside-air-humidity-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "weather"
+        ],
+        "kind": "Number",
+        "markers": [
+          "outside",
+          "air",
+          "humidity",
+          "sensor"
+        ],
+        "unit": "%RH"
+      },
+      "legacy_keys": [
+        "oa_h"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "outdoor_air_intake_relative_humidity",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:RelativeHumidity",
+        "roles": [
+          "s223:Role-OutdoorAirIntake"
+        ]
+      },
+      "unit": "unit:PERCENT_RH",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "outside_air_temperature"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "outside-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "weather"
+        ],
+        "kind": "Number",
+        "markers": [
+          "outside",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "oa_t"
+      ],
+      "range": null,
+      "role": "outdoor_air_intake_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-OutdoorAirIntake"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "preheat_leaving_air_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "preheat"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "leaving",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "note": "preheat is a custom marker; leaving is a Haystack 4 pipe section used here as NF sites do.",
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "preheat_leave_t"
+      ],
+      "range": null,
+      "role": "preheat_heating_coil_outlet_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "connection_point": "s223:OutletConnectionPoint",
+        "equipment": "s223:HeatingCoil",
+        "equipment_role": "ext:Preheat",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "pump_run_status"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "pump",
+          "run",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "pump_status"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "pump_operating_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Pump"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingStatus"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Pump",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "flush_mode_command"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "write"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [
+          "water"
+        ],
+        "kind": "Bool",
+        "markers": [
+          "purge",
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [],
+      "note": "Canonical value is boolean: true enters purge and false leaves it.",
+      "range": [
+        0,
+        1
+      ],
+      "role": "purge_operating_mode_command",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:TerminalUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingMode"
+        ],
+        "enumeration_kind": "ext:Mode-Purge",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "model"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "return-air-humidity-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "return",
+          "air",
+          "humidity",
+          "sensor"
+        ],
+        "unit": "%RH"
+      },
+      "legacy_keys": [
+        "ra_h"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "return_air_relative_humidity",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:RelativeHumidity",
+        "roles": [
+          "s223:Role-Return"
+        ]
+      },
+      "unit": "unit:PERCENT_RH",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "return-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "return",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "rat"
+      ],
+      "range": null,
+      "role": "return_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Return"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chilled_water_return_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "chilled",
+          "water",
+          "entering",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "chw_return_t"
+      ],
+      "range": null,
+      "role": "return_chilled_water_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller",
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Water-ChilledWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Return"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "condenser_water_return_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "condenser",
+          "water",
+          "entering",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "cw_return_t"
+      ],
+      "range": null,
+      "role": "return_condenser_water_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller",
+          "s223:CoolingTower"
+        ],
+        "medium": "s223:Fluid-Water",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Return",
+          "s223:Role-Condenser"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "return_air_damper_position"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "return-damper-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "return",
+          "damper",
+          "sensor"
+        ],
+        "optional": [
+          "air"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "range": [
+        0,
+        100
+      ],
+      "role": "return_damper_position",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Damper",
+        "equipment_role": "s223:Role-Return",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "return_air_damper_command"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "write"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "return-damper-cmd"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "return",
+          "damper",
+          "cmd"
+        ],
+        "optional": [
+          "air"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "range": [
+        0,
+        100
+      ],
+      "role": "return_damper_position_command",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Damper",
+        "equipment_role": "s223:Role-Return",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "model"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "return-run-cmd"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "return",
+          "fan",
+          "run",
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "return_fan"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "return_fan_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Fan",
+        "equipment_role": "s223:Role-Return",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "hot_water_return_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "hot",
+          "water",
+          "entering",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "hw_return_t"
+      ],
+      "range": null,
+      "role": "return_hot_water_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Boiler",
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Water-HotWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Return"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chilled_water_supply_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "chilled",
+          "water",
+          "leaving",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "chw_supply_t"
+      ],
+      "range": null,
+      "role": "supply_chilled_water_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller",
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Water-ChilledWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Supply"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "chilled_water_supply_temperature_setpoint"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "chilled",
+          "water",
+          "leaving",
+          "temp",
+          "sp"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "chw_supply_sp"
+      ],
+      "range": null,
+      "role": "supply_chilled_water_temperature_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Water-ChilledWater",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Supply"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "condenser_water_supply_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "condenser",
+          "water",
+          "leaving",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "cw_supply_t"
+      ],
+      "range": null,
+      "role": "supply_condenser_water_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller",
+          "s223:CoolingTower"
+        ],
+        "medium": "s223:Fluid-Water",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Supply",
+          "s223:Role-Condenser"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-run-cmd",
+          "run-cmd"
+        ],
+        "conformance": "standard",
+        "equip_forbid": [
+          "coolingTower"
+        ],
+        "forbid": [
+          "return",
+          "exhaust",
+          "pump"
+        ],
+        "kind": "Bool",
+        "markers": [
+          "fan",
+          "run",
+          "cmd"
+        ],
+        "optional": [
+          "discharge"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "fan_cmd"
+      ],
+      "note": "g36:Fan start/stop command. Speed is supply_fan_speed_command.",
+      "range": [
+        0,
+        1
+      ],
+      "role": "supply_fan_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit",
+          "s223:FanPoweredTerminal"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Fan",
+        "equipment_role": "s223:Role-Supply",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "fan_elec_power",
+        "supply_fan_power"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "equip_forbid": [
+          "chiller",
+          "coolingTower"
+        ],
+        "forbid": [
+          "return",
+          "exhaust",
+          "pump",
+          "chiller"
+        ],
+        "kind": "Number",
+        "markers": [
+          "fan",
+          "elec",
+          "power",
+          "sensor"
+        ],
+        "note": "Haystack 4 has no supply marker; the supply fan is the fan that is not return or exhaust.",
+        "optional": [
+          "discharge"
+        ],
+        "unit": "kW"
+      },
+      "legacy_keys": [
+        "fan_power"
+      ],
+      "range": null,
+      "role": "supply_fan_electric_power",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit"
+        ],
+        "equipment": "s223:Fan",
+        "equipment_role": "s223:Role-Supply",
+        "medium": "s223:Electricity-AC",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:ElectricPower"
+      },
+      "unit": "unit:KiloW",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "supply_fan_run_status"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-run-sensor",
+          "run-sensor"
+        ],
+        "conformance": "standard",
+        "equip_forbid": [
+          "coolingTower",
+          "boiler",
+          "chiller"
+        ],
+        "forbid": [
+          "return",
+          "exhaust",
+          "pump"
+        ],
+        "kind": "Bool",
+        "markers": [
+          "fan",
+          "run",
+          "sensor"
+        ],
+        "note": "Haystack 4 has no supply marker; the supply fan is the discharge fan. A boiler run sensor is boiler_operating_status.",
+        "optional": [
+          "discharge"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "fan_status"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "supply_fan_operating_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit",
+          "s223:FanPoweredTerminal"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingStatus"
+        ],
+        "enumeration_kind": "s223:Binary-OnOff",
+        "equipment": "s223:Fan",
+        "equipment_role": "s223:Role-Supply",
+        "property_class": "s223:EnumeratedObservableProperty"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {},
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-vfd-speed-cmd",
+          "vfd-speed-cmd"
+        ],
+        "conformance": "standard",
+        "equip_forbid": [
+          "coolingTower"
+        ],
+        "forbid": [
+          "return",
+          "exhaust",
+          "pump"
+        ],
+        "kind": "Number",
+        "markers": [
+          "vfd",
+          "speed",
+          "cmd"
+        ],
+        "optional": [
+          "discharge",
+          "fan"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "note": "g36:FanWithVFD speed command. Proposed input for rules that test fan speed (FC1 reads the start/stop command today).",
+      "range": [
+        0,
+        100
+      ],
+      "role": "supply_fan_speed_command",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "ext:Speed"
+        ],
+        "equipment": "s223:Fan",
+        "equipment_role": "s223:Role-Supply",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "hot_water_supply_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "hot",
+          "water",
+          "leaving",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "hw_supply_t"
+      ],
+      "range": null,
+      "role": "supply_hot_water_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Boiler",
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Water-HotWater",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Supply"
+        ]
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "discharge-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "equip_markers": [
+          "airTerminalUnit"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "discharge",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "vav_discharge_t"
+      ],
+      "range": null,
+      "role": "terminal_unit_discharge_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Discharge"
+        ],
+        "scope": "s223:TerminalUnit"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "terminal_units_total_airflow"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "aggregate",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "total",
+          "air",
+          "flow",
+          "sensor"
+        ],
+        "unit": "L/s"
+      },
+      "legacy_keys": [
+        "vav_total_flow"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "role": "terminal_unit_discharge_air_total_volume_flow_rate",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "qualifier": "ext:Total",
+        "quantity_kind": "quantitykind:VolumeFlowRate",
+        "roles": [
+          "s223:Role-Discharge"
+        ],
+        "scope": "s223:TerminalUnit"
+      },
+      "unit": "unit:L-PER-SEC",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "reheat_valve_position",
+        "reheat_valve_command"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "reheat-cmd"
+        ],
+        "conformance": "standard",
+        "equip_markers": [
+          "airTerminalUnit"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "reheat",
+          "cmd"
+        ],
+        "unit": "%"
+      },
+      "legacy_keys": [
+        "reheat_valve_pct"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "terminal_unit_heating_valve_position_command",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "g36:HotWaterValve"
+        ],
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "equipment": "s223:Valve",
+        "equipment_role": "s223:Role-Heating",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio",
+        "scope": "s223:TerminalUnit"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "alt_markers": [
+          [
+            "entering",
+            "air",
+            "temp",
+            "sensor"
+          ]
+        ],
+        "binding_scope": "own",
+        "classes": [
+          "inlet-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "equip_markers": [
+          "airTerminalUnit"
+        ],
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "inlet",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "note": "Haystack 4 names the entering duct section inlet; entering is a pipe section. The alt set keeps sites tagged the older way.",
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "vav_inlet_t"
+      ],
+      "range": null,
+      "role": "terminal_unit_inlet_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:SingleDuctTerminal",
+          "s223:FanPoweredTerminal"
+        ],
+        "connection_point": "s223:InletConnectionPoint",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "scope": "s223:TerminalUnit"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "ahu_test_mode_command"
+      ],
+      "consumers": {
+        "nf-hvac-functional-test": "write"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "test",
+          "mode"
+        ],
+        "forbid": [],
+        "kind": "Str",
+        "markers": [
+          "cmd"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [],
+      "note": "Allowed values are site-defined in the functional-test config.",
+      "range": null,
+      "role": "test_operating_mode_command",
+      "rule_input": false,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ],
+        "aspects": [
+          "s223:Aspect-OperatingMode"
+        ],
+        "enumeration_kind": "ext:Mode-Test",
+        "property_class": "s223:EnumeratedActuatableProperty"
+      },
+      "unit": null,
+      "value_type": "enumeration",
+      "writable": "model"
+    },
+    {
+      "aliases": [
+        "weather_service_outside_air_dewpoint_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "weather",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "weather",
+          "outside",
+          "air",
+          "dewPoint",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "web_oa_dp"
+      ],
+      "range": null,
+      "role": "weather_service_air_dew_point_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:DewPointTemperature",
+        "scope": "ext:WeatherService"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "weather_service_outside_air_relative_humidity"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "weather",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "weather",
+          "outside",
+          "air",
+          "humidity",
+          "sensor"
+        ],
+        "unit": "%RH"
+      },
+      "legacy_keys": [
+        "web_oa_h"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "weather_service_air_relative_humidity",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:RelativeHumidity",
+        "scope": "ext:WeatherService"
+      },
+      "unit": "unit:PERCENT_RH",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "weather_service_outside_air_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "weather",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "weather",
+          "outside",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "web_oa_t"
+      ],
+      "range": null,
+      "role": "weather_service_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "scope": "ext:WeatherService"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "weather_service_outside_air_wetbulb_temperature"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "weather",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "weather",
+          "outside",
+          "air",
+          "wetBulb",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "web_wb_t"
+      ],
+      "range": null,
+      "role": "weather_service_air_wet_bulb_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:WetBulbTemperature",
+        "scope": "ext:WeatherService"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "zone_air_co2_concentration"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "air-co2-concentration-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "zone",
+          "air",
+          "co2",
+          "sensor"
+        ],
+        "optional": [
+          "concentration"
+        ],
+        "unit": "ppm"
+      },
+      "legacy_keys": [
+        "zone_co2"
+      ],
+      "note": "g36:Zone CO2 shape: quantitykind:DimensionlessRatio with s223:ofConstituent s223:Constituent-CO2. Concentrations use unit:PPM.",
+      "range": [
+        0,
+        null
+      ],
+      "role": "zone_air_co2",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Zone",
+          "g36:Zone"
+        ],
+        "constituent": "s223:Constituent-CO2",
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:DimensionlessRatio",
+        "scope": "s223:Zone"
+      },
+      "unit": "unit:PPM",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "zone-air-humidity-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "zone",
+          "air",
+          "humidity",
+          "sensor"
+        ],
+        "unit": "%RH"
+      },
+      "legacy_keys": [
+        "zone_rh"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "role": "zone_air_relative_humidity",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Zone"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:RelativeHumidity",
+        "scope": "s223:Zone"
+      },
+      "unit": "unit:PERCENT_RH",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "zone-air-temp-sensor"
+        ],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [
+          "zone",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "zone_t"
+      ],
+      "range": null,
+      "role": "zone_air_temperature",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Zone",
+          "s223:DomainSpace"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableObservableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "scope": "s223:Zone"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "nf-hvac-functional-test": "read",
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "zone-air-temp-effective-sp"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "cooling",
+          "heating",
+          "occ",
+          "unocc",
+          "standby",
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "zone",
+          "air",
+          "temp",
+          "sp"
+        ],
+        "optional": [
+          "effective"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "zone_air_temp_sp"
+      ],
+      "range": null,
+      "role": "zone_air_temperature_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Zone"
+        ],
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "scope": "s223:Zone"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "cooling_temperature_setpoint"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "zone-air-temp-occ-cooling-sp"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "heating",
+          "unocc",
+          "standby",
+          "effective",
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "zone",
+          "air",
+          "temp",
+          "cooling",
+          "sp"
+        ],
+        "optional": [
+          "occ"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "cooling_sp"
+      ],
+      "range": null,
+      "role": "zone_cooling_air_temperature_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Zone"
+        ],
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Cooling"
+        ],
+        "scope": "s223:Zone"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [
+        "heating_temperature_setpoint"
+      ],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": false,
+      "grounding": "s223",
+      "haystack": {
+        "binding_scope": "own",
+        "classes": [
+          "zone-air-temp-occ-heating-sp"
+        ],
+        "conformance": "standard",
+        "forbid": [
+          "cooling",
+          "unocc",
+          "standby",
+          "effective",
+          "max",
+          "min"
+        ],
+        "kind": "Number",
+        "markers": [
+          "zone",
+          "air",
+          "temp",
+          "heating",
+          "sp"
+        ],
+        "optional": [
+          "occ"
+        ],
+        "unit": "\u00b0C"
+      },
+      "legacy_keys": [
+        "heating_sp"
+      ],
+      "range": null,
+      "role": "zone_heating_air_temperature_setpoint",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Zone"
+        ],
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "medium": "s223:Fluid-Air",
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "quantity_kind": "quantitykind:Temperature",
+        "roles": [
+          "s223:Role-Heating"
+        ],
+        "scope": "s223:Zone"
+      },
+      "unit": "unit:DEG_C",
+      "value_type": "number",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read",
+        "open-hvac-edge": "read"
+      },
+      "derived": true,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "derived",
+        "classes": [],
+        "conformance": "custom",
+        "custom_markers": [
+          "satisfied"
+        ],
+        "forbid": [],
+        "kind": "Bool",
+        "markers": [
+          "zone",
+          "load",
+          "sensor"
+        ],
+        "unit": null
+      },
+      "legacy_keys": [
+        "building_zone_load_satisfied"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "role": "zone_load_satisfied_status",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:Chiller"
+        ],
+        "enumeration_kind": "s223:Binary-Logical",
+        "property_class": "s223:EnumeratedObservableProperty",
+        "qualifier": "ext:LoadSatisfied",
+        "scope": "s223:Zone"
+      },
+      "unit": null,
+      "value_type": "boolean",
+      "writable": "never"
+    },
+    {
+      "aliases": [],
+      "consumers": {
+        "open-fdd": "read"
+      },
+      "derived": true,
+      "grounding": "extension",
+      "haystack": {
+        "binding_scope": "derived",
+        "classes": [],
+        "conformance": "standard",
+        "forbid": [],
+        "kind": "Number",
+        "markers": [],
+        "unit": "%"
+      },
+      "legacy_keys": [],
+      "note": "Site aggregate, never bound to a point: the FDD hook computes it per timestamp as the share of the site's VAV zones whose zone_air_temperature is inside the zone band (sql/analytics/zone_satisfied_fraction.sql), as a percent 0-100 like every ratio role (the SQL rules divide by 100).",
+      "range": [
+        0,
+        100
+      ],
+      "role": "zone_satisfied_fraction",
+      "rule_input": true,
+      "s223": {
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:Chiller"
+        ],
+        "property_class": "s223:QuantifiableObservableProperty",
+        "qualifier": "ext:SatisfiedFraction",
+        "quantity_kind": "quantitykind:DimensionlessRatio",
+        "scope": "s223:Zone"
+      },
+      "unit": "unit:PERCENT",
+      "value_type": "number",
+      "writable": "never"
+    }
+  ],
+  "sources": [
+    {
+      "file": "223p-6fdc11c.ttl",
+      "name": "s223",
+      "sha256": "08f80bd6e15052f28cdfd354bdf46ff96e5e1afdba36a4dbed5186fc1ea51c41",
+      "url": "https://raw.githubusercontent.com/open223/models.open223.info/3a47c5eb980eb6d87728eb10cefb38ad6bc83f13/ontologies/223p.ttl",
+      "version": "git:master@6fdc11c 2026-10-06",
+      "vocabulary": "ASHRAE 223P"
+    },
+    {
+      "file": "haystack-defs-4.0.0.ttl",
+      "name": "haystack",
+      "sha256": "d1d634e9d9d5191f30b9e4a92cc8a555801242665d6b8f79a29ce0bccfb18678",
+      "url": "https://www.project-haystack.org/download/defs.ttl",
+      "version": "4.0.0",
+      "vocabulary": "Project Haystack defs"
+    },
+    {
+      "file": "haystack-units-4.0.0.txt",
+      "name": "haystack-units",
+      "sha256": "2207877845d42fb67263f09b06bb7a403fc7540cdcba3d3593b9bbe79ee35424",
+      "url": "https://project-haystack.org/download/units.txt",
+      "version": "4.0.0",
+      "vocabulary": "Project Haystack units"
+    },
+    {
+      "archive_path": "vocab/unit/VOCAB_QUDT-UNITS-ALL.ttl",
+      "file": "qudt-units.ttl",
+      "name": "qudt-units",
+      "sha256": "ad9b76adb7e1b106f7a74c699ebeea17c2479c20fc67f6de9363bb2538134ba8",
+      "url": "https://github.com/qudt/qudt-public-repo/releases/download/v3.4.0/qudt-public-repo-3.4.0.zip",
+      "version": "3.4.0 (imported by the 223P snapshot)",
+      "vocabulary": "QUDT units"
+    },
+    {
+      "archive_path": "vocab/quantitykinds/VOCAB_QUDT-QUANTITY-KINDS-ALL.ttl",
+      "file": "qudt-quantitykinds.ttl",
+      "name": "qudt-quantitykinds",
+      "sha256": "b50cdec5596f04dc3ac3ff7cc62f9961869084b4046c7c1ea0a4bfeb3fc6e403",
+      "url": "https://github.com/qudt/qudt-public-repo/releases/download/v3.4.0/qudt-public-repo-3.4.0.zip",
+      "version": "3.4.0 (imported by the 223P snapshot)",
+      "vocabulary": "QUDT quantity kinds"
+    }
+  ],
+  "status": "draft",
+  "units": {
+    "unit:A": {
+      "haystack": "A",
+      "quantity_kinds": [
+        "ElectricCurrent"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "wire": "A"
+    },
+    "unit:DEG_C": {
+      "haystack": "\u00b0C",
+      "quantity_kinds": [
+        "Temperature"
+      ],
+      "range": null,
+      "wire": "DEG_C"
+    },
+    "unit:KiloW": {
+      "haystack": "kW",
+      "quantity_kinds": [
+        "ElectricPower",
+        "Power"
+      ],
+      "range": null,
+      "wire": "KiloW"
+    },
+    "unit:KiloW-HR": {
+      "haystack": "kWh",
+      "quantity_kinds": [
+        "ElectricEnergy",
+        "Energy"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "wire": "KiloW-HR"
+    },
+    "unit:L-PER-SEC": {
+      "haystack": "L/s",
+      "quantity_kinds": [
+        "VolumeFlowRate",
+        "VolumePerTime"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "wire": "L-PER-SEC"
+    },
+    "unit:NUM": {
+      "haystack": null,
+      "quantity_kinds": [
+        "Count"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "wire": "NUM"
+    },
+    "unit:PA": {
+      "haystack": "Pa",
+      "quantity_kinds": [
+        "ForcePerArea",
+        "ModulusOfElasticity"
+      ],
+      "range": null,
+      "wire": "PA"
+    },
+    "unit:PERCENT": {
+      "haystack": "%",
+      "quantity_kinds": [
+        "DimensionlessRatio",
+        "OpeningRatio",
+        "SpeedRatio"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "wire": "PERCENT"
+    },
+    "unit:PERCENT_RH": {
+      "haystack": "%RH",
+      "quantity_kinds": [
+        "RelativeHumidity"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "wire": "PERCENT_RH"
+    },
+    "unit:PPM": {
+      "haystack": "ppm",
+      "quantity_kinds": [
+        "DimensionlessRatio",
+        "MoleFraction"
+      ],
+      "range": [
+        0,
+        null
+      ],
+      "wire": "PPM"
+    }
+  },
+  "version": "1.1.0-draft.1",
+  "vocabulary": "openfdd-roles",
+  "writable_policy": "writable is a ceiling, never a grant. A consumer may write a point only when the role says model, the site model marks the point writable, and the consumer's own runtime confirmation passes. never means no consumer writes it to a field point. Open-FDD writes only its own result points and the weather_service_* points it creates."
+}

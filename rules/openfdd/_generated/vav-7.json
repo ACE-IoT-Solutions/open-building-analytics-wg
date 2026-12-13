@@ -1,0 +1,138 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\underbrace{\\dot V<\\dot V_{min,sp}}_{\\text{below minimum}}\\ \\lor\\ \\underbrace{\\sigma<\\sigma_{max}\\land\\mu>\\mu_{min}}_{\\text{fixed high flow}}\\ \\lor\\ \\underbrace{\\dot V_{min,sp}>\\dot V_{hi}\\land\\sigma<\\sigma_{max}}_{\\text{minimum set too high}}",
+    "note": "The below-minimum test has no airflow floor: a box starved below its minimum is the fault. The two stuck-flow branches need air moving (airflow above `flow_on_min`).",
+    "piecewise": true,
+    "where": [
+      [
+        "\\dot V",
+        "box airflow, L/s"
+      ],
+      [
+        "\\dot V_{min,sp}",
+        "airflow minimum setpoint, L/s (when mapped)"
+      ],
+      [
+        "\\sigma, \\mu",
+        "standard deviation and mean of the airflow over the trailing hour (at least 6 samples)"
+      ],
+      [
+        "\\sigma_{max}",
+        "flat-flow standard deviation",
+        "fixed_flow_max_std"
+      ],
+      [
+        "\\mu_{min}",
+        "high-flow mean",
+        "fixed_flow_min_mean"
+      ],
+      [
+        "\\dot V_{hi}",
+        "excessive minimum setpoint",
+        "high_min_flow_sp"
+      ]
+    ],
+    "why": "VAV boxes should modulate between their minimum and maximum airflow. Airflow that is below its minimum setpoint, or that stays flat at a high value, means the minimum is set too high, the damper does not modulate or the flow sensor is wrong."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Min airflow / fixed high flow",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "discharge_air_volume_flow_rate_minimum",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "fixed_flow_hours": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Fixed-flow rolling window",
+        "max": 6.0,
+        "min": 0.25,
+        "sql_placeholder": "FIXED_FLOW_HOURS",
+        "step": 0.25,
+        "unit": "HR"
+      },
+      "fixed_flow_max_std": {
+        "default": 7.079205,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Fixed-flow max std",
+        "max": 37.75576,
+        "min": 0.471947,
+        "sql_placeholder": "FIXED_FLOW_MAX_STD",
+        "step": 0.471947,
+        "unit": "L-PER-SEC"
+      },
+      "fixed_flow_min_mean": {
+        "default": 94.3894,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Fixed-flow min mean",
+        "max": 943.894,
+        "min": 23.59735,
+        "sql_placeholder": "FIXED_FLOW_MIN_MEAN",
+        "step": 4.71947,
+        "unit": "L-PER-SEC"
+      },
+      "flow_on_min": {
+        "default": 11.798675,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow-on min",
+        "max": 94.3894,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_ON_MIN",
+        "step": 2.359735,
+        "unit": "L-PER-SEC"
+      },
+      "high_min_flow_sp": {
+        "default": 117.98675,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "High min-flow SP",
+        "max": 943.894,
+        "min": 23.59735,
+        "sql_placeholder": "HIGH_MIN_FLOW_SP",
+        "step": 4.71947,
+        "unit": "L-PER-SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_volume_flow_rate"
+    ],
+    "rule_id": "VAV-7",
+    "sql_file": "vav7_min_airflow.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

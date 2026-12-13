@@ -1,0 +1,107 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=k\\le 5\\ \\land\\ \\big(T_{sa}<T_{sp}-\\varepsilon\\ \\lor\\ T_{sa}<T_{ma}-\\delta\\big)",
+    "where": [
+      [
+        "T_{sa}, T_{sp}, T_{ma}",
+        "supply air temperature, its setpoint and the mixed air temperature, degC"
+      ],
+      [
+        "k",
+        "cooling valve command, % (closed means at most 5 %)"
+      ],
+      [
+        "\\varepsilon",
+        "supply error",
+        "sat_err"
+      ],
+      [
+        "\\delta",
+        "leak delta against mixed air",
+        "mat_leak_delta"
+      ]
+    ],
+    "why": "A cooling valve commanded closed should leave the supply air unchanged. Supply air that is colder than its setpoint or than the mixed air means the valve is leaking chilled water."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Cooling valve leakage",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "mat_leak_delta": {
+        "default": 1.111111,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "SAT vs MAT leak \u0394T",
+        "max": 6.666667,
+        "min": 0.277778,
+        "sql_placeholder": "MAT_LEAK_DELTA",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "sat_err": {
+        "default": 1.111111,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "SAT vs SP leak \u0394T",
+        "max": 4.444444,
+        "min": 0.277778,
+        "sql_placeholder": "SAT_ERR",
+        "step": 0.277778,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "cooling_valve_position_command",
+      "discharge_air_temperature",
+      "discharge_air_temperature_setpoint",
+      "mixed_air_temperature"
+    ],
+    "rule_id": "VLV-1",
+    "sql_file": "vlv1_clg_valve_leak.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

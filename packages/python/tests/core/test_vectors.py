@@ -1,0 +1,32 @@
+"""Golden vectors are independent evidence, not evaluator-generated snapshots."""
+
+import json
+
+import pandas as pd
+import pytest
+
+from open_building_analytics import run
+from open_building_analytics.cards import repository_root
+from open_building_analytics.conformance import compare
+
+ROOT = repository_root()
+CASES = sorted((ROOT / "rules").glob("**/vectors/*/case.json"))
+
+
+@pytest.mark.parametrize("path", CASES, ids=lambda path: str(path.relative_to(ROOT / "rules")))
+def test_golden_vector(path):
+    card = json.loads((path.parents[2] / "card.yaml").read_text())
+    case = json.loads(path.read_text())
+    expected = json.loads((path.parent / "expected.json").read_text())
+    frame = pd.read_csv(path.parent / "input.csv")
+    frame.index = pd.DatetimeIndex(pd.to_datetime(frame.pop("timestamp_utc"), utc=True))
+    actual = run(card["id"], frame, case.get("params")).as_dict()
+    assert not compare(actual, expected, 0)
+
+
+@pytest.mark.parametrize(
+    "params", [{"pressureError": True}, {"pressureError": "25"}, {"oops": 1}, {"pressureError": -1}]
+)
+def test_invalid_parameter_types_and_bounds(params):
+    with pytest.raises(ValueError):
+        run("g36.mzvav.fc01", pd.DataFrame(index=pd.DatetimeIndex([], tz="UTC")), params)

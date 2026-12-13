@@ -1,0 +1,141 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{ma}+\\varepsilon_{m}<\\begin{cases}T_{ra}-\\varepsilon_{r} & T_{ra}<T_{oa}\\\\ T_{oa}-\\varepsilon_{o} & \\text{otherwise}\\end{cases}",
+    "note": {
+      "sourceExpression": "'The colder of the return and outdoor readings is chosen first, then its own error is subtracted. ' + unused('mix_tol')"
+    },
+    "piecewise": true,
+    "where": [
+      [
+        "T_{ma}, T_{ra}, T_{oa}",
+        "mixed, return and outdoor air temperature, degC"
+      ],
+      [
+        "\\varepsilon_{m}",
+        "mixed-air sensor error",
+        "eps_mat"
+      ],
+      [
+        "\\varepsilon_{r}",
+        "return-air sensor error",
+        "eps_rat"
+      ],
+      [
+        "\\varepsilon_{o}",
+        "outdoor-air sensor error",
+        "eps_oat"
+      ]
+    ],
+    "why": "Guideline 36 fault 2. Mixed air cannot be colder than both the return air and the outdoor air. If it is, the mixed-air sensor, a damper or the mixing box has a problem."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Mixed air below envelope",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fc2",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "eps_mat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "MAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_MAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "eps_oat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "OAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_OAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "eps_rat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "RAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_RAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "mix_tol": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Legacy master sensor tolerance (sets all eps values)",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "MIX_TOL",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "mixed_air_temperature",
+      "outdoor_air_intake_temperature",
+      "return_air_temperature",
+      "supply_fan_command"
+    ],
+    "rule_id": "FC2",
+    "sql_file": "fc2_mat_low.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "faultIdea": "Sensor value remains unchanged",
+    "cards": [
+      "oba.sensor.flatline"
+    ],
+    "externalVariants": [
+      {
+        "id": "openfdd.sv-flatline",
+        "url": "https://github.com/bbartling/open-fdd/blob/16b34032255f76fc4ff527c094c1b63f6f7085bd/sql/fdd/postgres/rules/sv_flatline.sql",
+        "source": "openfdd-5.1.0",
+        "differences": [
+          "This card is one normalized educational signal with a300s default window and zero range allowance; pinned Open-FDD examines named temperature/humidity roles with a3600s default window.",
+          "Pinned Open-FDD temperature flatline tolerance defaults to0.055556degC; this dimensionless zero tolerance has no temperature-unit equivalence.",
+          "This card excludes the current zero-duration reading from the held-forward range and treats incomplete window evidence as unknown; shared conformance is not claimed for the upstream variant."
+        ],
+        "cardAvailable": false
+      }
+    ],
+    "openControlLibrary": null,
+    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted."
+  },
+  {
+    "faultIdea": "Frequent AHU operating-state transitions",
+    "cards": [
+      "g36.mzvav.fc04"
+    ],
+    "externalVariants": [
+      {
+        "id": "openfdd.fc4",
+        "url": "https://github.com/bbartling/open-fdd/blob/16b34032255f76fc4ff527c094c1b63f6f7085bd/sql/fdd/postgres/rules/fc4_os_hunting.sql",
+        "source": "openfdd-5.1.0",
+        "differences": [
+          "This card counts all state transitions in a trailing3600s window; pinned Open-FDD counts entries into each classified state by clock hour and uses the maximum per-state count.",
+          "This card receives validated state1\u20135; upstream derives four running states from damper/heating/cooling commands and applies upstream run-proof/mode gates.",
+          "The default allowed count is7 here versus5 upstream. Confirmation is1800s here versus3600s upstream. The resulting verdicts are intentionally different."
+        ],
+        "cardAvailable": false
+      }
+    ],
+    "openControlLibrary": null,
+    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted."
+  },
+  {
+    "faultIdea": "Duct pressure below target at full fan command",
+    "cards": [
+      "g36.mzvav.fc01"
+    ],
+    "externalVariants": [
+      {
+        "id": "openfdd.fc1",
+        "url": "https://github.com/bbartling/open-fdd/blob/16b34032255f76fc4ff527c094c1b63f6f7085bd/sql/fdd/postgres/rules/fc1_duct_static_low.sql",
+        "source": "openfdd-5.1.0",
+        "differences": [
+          "This card uses a five-minute trailing pressure mean; pinned Open-FDD compares the current pressure sample.",
+          "This card uses pressure allowance25Pa and fan threshold99-5=94%; pinned Open-FDD uses29.8608Pa and100-13=87%.",
+          "This card defaults to1800s confirmation; pinned Open-FDD FC1 uses300s and additional upstream run-proof/operational gates."
+        ],
+        "cardAvailable": false
+      }
+    ],
+    "openControlLibrary": null,
+    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted."
+  }
+]

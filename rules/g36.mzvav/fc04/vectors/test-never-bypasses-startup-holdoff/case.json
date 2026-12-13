@@ -1,0 +1,23 @@
+{
+  "id": "test-never-bypasses-startup-holdoff",
+  "title": "Test never bypasses startup holdoff",
+  "kind": "gate_off",
+  "params": {
+    "confirmationSeconds": 60,
+    "holdoffSeconds": 120,
+    "modeDelaySeconds": 1800,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 180,
+    "windowSeconds": 60,
+    "maxTransitions": 0
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Commissioning bypasses mode suppression and confirmation only. The independent 120 s startup holdoff still suppresses t=0 and t=60. At 120 the predicate is assessable and immediately confirmed. Expiry at 180 restores the remaining mode delay. Only [120, 180) contributes covered and fault time: 60 s each. Active time is 240 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

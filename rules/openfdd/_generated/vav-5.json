@@ -1,0 +1,105 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\dot V(t)>\\dot V_{bias}\\ \\land\\ d(t)<d_{closed}",
+    "where": [
+      [
+        "\\dot V",
+        "box airflow, L/s"
+      ],
+      [
+        "d",
+        "damper position, %"
+      ],
+      [
+        "\\dot V_{bias}",
+        "implausible flow",
+        "flow_bias"
+      ],
+      [
+        "d_{closed}",
+        "damper treated as closed",
+        "damper_closed_max"
+      ]
+    ],
+    "why": "A closed damper should pass almost no air. Flow well above that while the damper is nearly shut means the airflow sensor reads high (biased) or the damper position feedback is wrong."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Airflow sensor bias",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "damper_closed_max": {
+        "default": 10.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Damper closed maximum",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "DAMPER_CLOSED_MAX",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "flow_bias": {
+        "default": 23.59735,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow bias threshold",
+        "max": 94.3894,
+        "min": 4.71947,
+        "sql_placeholder": "FLOW_BIAS",
+        "step": 2.359735,
+        "unit": "L-PER-SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_volume_flow_rate",
+      "damper_position"
+    ],
+    "rule_id": "VAV-5",
+    "sql_file": "vav5_airflow_bias.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

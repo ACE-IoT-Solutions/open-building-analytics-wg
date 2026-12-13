@@ -1,0 +1,63 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c=\\frac{1}{n}\\sum_{i=1}^{n}\\big\\lvert E_{bas,i}-E_{util,i}\\big\\rvert>\\mathrm{MAE}_{max}",
+    "kind": "metric",
+    "note": "A single window-level check: a fault reports 720 h (one month) of fault time. SQL only (no pandas twin).",
+    "where": [
+      [
+        "E_{bas,i}, E_{util,i}",
+        "BAS and utility energy for interval i, kWh (BAS power is integrated when no energy point exists)"
+      ],
+      [
+        "\\mathrm{MAE}_{max}",
+        "mean absolute error limit",
+        "util_interval_mae"
+      ]
+    ],
+    "why": "The building automation system's energy for each interval should match the utility meter. A mean absolute difference above the limit means a mapping, scaling or timing error on the BAS meter."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "BAS 15m vs utility interval (MAE threshold)",
+    "equipment_kinds": [
+      "meter",
+      "ahu",
+      "heatpump"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "electric_energy",
+      "electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "util_interval_mae": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "interval_energy",
+        "label": "Interval MAE threshold",
+        "max": 100.0,
+        "min": 0.5,
+        "sql_placeholder": "UTIL_INTERVAL_MAE",
+        "step": 0.5,
+        "unit": "KiloW-HR"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "UTIL-INTERVAL",
+    "run_proof_note": "utility meter data, no running equipment",
+    "sql_file": "util_interval_fault.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

@@ -1,0 +1,41 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "H_{fan}=\\frac{1}{3600}\\sum_i \\Delta t_i\\cdot\\mathbb{1}\\big[u_i>0.05\\big]",
+    "kind": "metric",
+    "where": [
+      [
+        "u_i",
+        "supply fan command at sample i, 0-1"
+      ],
+      [
+        "\\Delta t_i",
+        "time to the next sample, s (zero after a gap over 1 h)"
+      ]
+    ],
+    "why": "A summary, not a fault: how many hours the supply fan was commanded on. Each sample holds the time until the next one; a gap longer than one hour counts as unknown."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Fan running hours where supply_fan_command is above 0.05 (on)",
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fan_runtime_hours",
+      "total_hours"
+    ],
+    "pandas_function": null,
+    "parameters": {},
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_fan_command"
+    ],
+    "rule_id": "FAN-RUNTIME-HOURS",
+    "run_proof_note": "measures the equipment runtime itself",
+    "sql_file": "fan_runtime_hours.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

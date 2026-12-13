@@ -1,0 +1,20 @@
+{
+  "id": "test-expiry-preserves-streak",
+  "title": "Test expiry preserves streak",
+  "kind": "boundary",
+  "params": {
+    "smoothingSeconds": 0,
+    "confirmationSeconds": 180,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 120
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "An uninterrupted raw-true streak starts at t=0. Commissioning ends at 120; the 120 s streak is younger than the normal 180 s confirmation delay, so confirmed becomes false. At 180 it becomes true without restarting the streak. Fault time is [0, 120) plus [180, 240): 180 s. All 240 s are covered.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

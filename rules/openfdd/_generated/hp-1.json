@@ -1,0 +1,106 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=F(t)\\ \\land\\ T_z(t)<T_{cold}\\ \\land\\ T_{sa}(t)<T_{min}",
+    "where": [
+      [
+        "T_z, T_{sa}",
+        "zone and discharge air temperature, degC"
+      ],
+      [
+        "F",
+        "fan on"
+      ],
+      [
+        "T_{cold}",
+        "zone cold limit",
+        "zone_cold"
+      ],
+      [
+        "T_{min}",
+        "minimum discharge temperature",
+        "min_sat"
+      ]
+    ],
+    "why": "In heating mode the heat pump should blow warm air. Cold discharge while the zone is cold and the fan runs means a failed compressor, refrigerant problem or reversing valve fault."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Discharge cold when heating",
+    "equipment_kinds": [
+      "heatpump"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "compressor_operating_status",
+      "supply_fan_operating_status",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "min_sat": {
+        "default": 29.444444,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Min discharge SAT",
+        "max": 43.333333,
+        "min": 21.111111,
+        "sql_placeholder": "MIN_SAT",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "zone_cold": {
+        "default": 20.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone cold threshold",
+        "max": 22.222222,
+        "min": 15.555556,
+        "sql_placeholder": "ZONE_COLD",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_temperature",
+      "zone_air_temperature",
+      "supply_fan_command"
+    ],
+    "rule_id": "HP-1",
+    "sql_file": "hp1_discharge_cold.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

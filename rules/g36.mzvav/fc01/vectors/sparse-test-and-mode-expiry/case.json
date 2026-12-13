@@ -1,0 +1,21 @@
+{
+  "id": "sparse-test-and-mode-expiry",
+  "title": "Sparse test and mode expiry",
+  "kind": "irregular",
+  "params": {
+    "smoothingSeconds": 0,
+    "confirmationSeconds": 60,
+    "modeDelaySeconds": 180,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 90
+  },
+  "pollSeconds": 300,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Commissioning expiry at t=90 restores mode suppression until 180. The virtual mode expiry at 180 starts a new raw-true streak, but the 60 s confirmation delay is evaluated only at the next observation, 300. Fault time is [0, 90): 90 s. Covered time is 90+(300\u2212180)=210 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

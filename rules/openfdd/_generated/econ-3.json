@@ -1,0 +1,160 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{lo}\\le T_{wx}(t)<T_{hi}\\ \\land\\ T_{dp}(t)<T_{dp,max}\\ \\land\\ k(t)>k_{min}\\ \\land\\ d_{oa}(t)<d_{int}",
+    "note": "Weather comes from the web weather points: the equipment's own weather column, else the site weather table (the latest value at or before the sample, at most 25 min old). There is no fallback to the building outdoor sensor.",
+    "where": [
+      [
+        "T_{wx}, T_{dp}",
+        "web weather dry-bulb and dew point, degC"
+      ],
+      [
+        "k",
+        "cooling valve command, %"
+      ],
+      [
+        "d_{oa}",
+        "outdoor-air damper command, %"
+      ],
+      [
+        "T_{lo}",
+        "free-cool dry-bulb minimum",
+        "econ3_db_min"
+      ],
+      [
+        "T_{hi}",
+        "free-cool dry-bulb maximum",
+        "econ3_db_max"
+      ],
+      [
+        "T_{dp,max}",
+        "free-cool dew point maximum",
+        "econ3_dp_max"
+      ],
+      [
+        "k_{min}",
+        "cooling valve open minimum",
+        "clg_open_min"
+      ],
+      [
+        "d_{int}",
+        "integrated-economizer damper",
+        "econ3_damper_hi"
+      ]
+    ],
+    "why": "In mild, dry weather the cooling coil should not run while the economizer is only partly open. This rule flags mechanical cooling during free-cooling weather when the outdoor-air damper is below the integrated-economizer threshold."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Mech cooling without integrated economizer",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "weather_service_air_temperature",
+      "weather_service_air_dew_point_temperature",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "clg_open_min": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Cooling valve open minimum",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "CLG_OPEN_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "econ3_damper_hi": {
+        "default": 90.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Integrated economizer damper",
+        "max": 100.0,
+        "min": 50.0,
+        "sql_placeholder": "ECON3_DAMPER_HI",
+        "step": 2.0,
+        "unit": "PERCENT"
+      },
+      "econ3_db_max": {
+        "default": 22.222222,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Free-cool OA dry-bulb max",
+        "max": 26.666667,
+        "min": 18.333333,
+        "sql_placeholder": "ECON3_DB_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "econ3_db_min": {
+        "default": 15.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Free-cool OA dry-bulb min",
+        "max": 20.0,
+        "min": 10.0,
+        "sql_placeholder": "ECON3_DB_MIN",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "econ3_dp_max": {
+        "default": 15.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Free-cool OA dew point max",
+        "max": 20.0,
+        "min": 7.222222,
+        "sql_placeholder": "ECON3_DP_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "ECON-3",
+    "sql_file": "econ3_mech_without_econ.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

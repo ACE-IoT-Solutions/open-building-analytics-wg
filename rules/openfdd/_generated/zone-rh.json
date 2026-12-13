@@ -1,0 +1,113 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=O(t)\\ \\land\\ J(t)\\ \\land\\ \\big(\\phi(t)<\\phi_{lo}\\ \\lor\\ \\phi(t)>\\phi_{hi}\\big)",
+    "note": "A sample with no humidity reading is unknown, never a fault. With `require_occupied` set to 0 the occupancy test is skipped.",
+    "where": [
+      [
+        "\\phi",
+        "relative humidity, %RH: the zone humidity when bound, else the return-air humidity of an air handler"
+      ],
+      [
+        "O",
+        "occupied: true unless the occupancy point says unoccupied (an unoccupied label such as unoccupied, off, night or setback, or a numeric value of 0.05 or less); an unknown occupancy sample counts as occupied; with no occupancy point bound the equipment is not assessed"
+      ],
+      [
+        "J",
+        "judged: always for a zone humidity sample; for a return-air sample only while the supply fan is on (status above 0.05, else command above 0.5; no fan point means not on)"
+      ],
+      [
+        "\\phi_{lo}",
+        "humidity low",
+        "rh_lo"
+      ],
+      [
+        "\\phi_{hi}",
+        "humidity high",
+        "rh_hi"
+      ]
+    ],
+    "why": "Relative humidity outside a band in an occupied space risks comfort, mold (too high) and static or dry air (too low). 30 to 60 %RH is a commonly used range; healthcare spaces follow ASHRAE 170 and differ, so tune the band per site."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Relative humidity outside 30 to 60 %RH while occupied (a common band, tunable; ASHRAE 170 spaces differ). Zones use zone RH, air handlers return-air RH while the supply fan runs (an air handler with no fan point is not assessed). No occupancy source is NOT_ASSESSED_NO_OCCUPANCY",
+    "equipment_kinds": [
+      "vav",
+      "zone_other",
+      "heatpump",
+      "baseboard",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "zone_air_relative_humidity",
+      "return_air_relative_humidity",
+      "occupancy_status",
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "zone_rh",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "require_occupied": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require occupied",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_OCCUPIED",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "rh_hi": {
+        "default": 60,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Humidity high",
+        "max": 90,
+        "min": 50,
+        "sql_placeholder": "RH_HI",
+        "step": 1,
+        "unit": "PERCENT_RH"
+      },
+      "rh_lo": {
+        "default": 30,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Humidity low",
+        "max": 45,
+        "min": 10,
+        "sql_placeholder": "RH_LO",
+        "step": 1,
+        "unit": "PERCENT_RH"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "ZONE-RH",
+    "run_proof_note": "a zone is judged on its own humidity sensor; an air handler is judged on return-air humidity only while its supply fan is proven running (status above 0.05, else command above 0.05)",
+    "sql_file": "zone_rh.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

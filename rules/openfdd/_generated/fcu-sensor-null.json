@@ -1,0 +1,67 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\mathbb{1}\\big[T_z(t)\\ \\text{missing}\\big]\\cdot\\mathbb{1}\\Big[100\\,\\frac{T_{null}}{T_{sp}}\\ge n\\Big]",
+    "note": "A window-level rule: no confirmation delay.",
+    "where": [
+      [
+        "T_{sp}",
+        "time with a zone setpoint present, s"
+      ],
+      [
+        "T_{null}",
+        "time within T_{sp} with no zone temperature, s"
+      ],
+      [
+        "n",
+        "null share that triggers the fault, %",
+        "null_fraction"
+      ]
+    ],
+    "why": "A zone setpoint with a zone temperature that is almost always missing means the zone sensor is unbound, offline or failed, and the unit controls blind."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Own zone setpoint present but zone temperature null for at least 90% of window",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "zone_air_temperature"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_sensor_null",
+    "parameters": {
+      "null_fraction": {
+        "default": 90.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Null percent",
+        "max": 100,
+        "min": 50.0,
+        "sql_placeholder": "NULL_FRACTION",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "zone_air_temperature_setpoint"
+    ],
+    "rule_id": "FCU-SENSOR-NULL",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_sensor_null.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

@@ -1,0 +1,189 @@
+# Open-FDD drift
+
+From `5bb452fcd1e62cf53214744a3a3ad423383eeeaa` to `16b34032255f76fc4ff527c094c1b63f6f7085bd`.
+
+## Rules
+
+- Changed `AHU-DUCTHI`: output_columns, run_proof_note
+- Changed `AHU-SATDEV`: output_columns
+- Changed `AHU-SIMUL`: output_columns
+- Changed `AVG-ZONE-TEMP`: legacy_parameters, parameters
+  - Parameter `zone_t_hi`: `{"default": 24.444444444, "frontend_control": "slider", "kind": "absolute_temperature", "label": "Zone comfort high (reference)", "max": 29.444444444, "min": 22.222222222, "sql_placeholder": "ZONE_T_HI", "step": 0.277777778, "unit": "DEG_C"}` → `null`
+  - Parameter `zone_t_lo`: `{"default": 20.0, "frontend_control": "slider", "kind": "absolute_temperature", "label": "Zone comfort low (reference)", "max": 22.222222222, "min": 15.555555556, "sql_placeholder": "ZONE_T_LO", "step": 0.277777778, "unit": "DEG_C"}` → `null`
+- Changed `CHW-1`: output_columns
+- Changed `CHW-2`: legacy_parameters, output_columns, parameters
+  - Parameter `pump_hi`: `null` → `{"default": 0.87, "frontend_control": "slider", "kind": "fraction", "label": "Pump high-speed threshold", "max": 1.0, "min": 0.5, "sql_placeholder": "PUMP_HI", "step": 0.01, "unit": "frac"}`
+- Changed `CHW-3`: output_columns
+- Changed `CHW-4`: legacy_parameters, output_columns, parameters
+  - Parameter `pump_hi`: `null` → `{"default": 0.87, "frontend_control": "slider", "kind": "fraction", "label": "Pump high-speed threshold", "max": 1.0, "min": 0.5, "sql_placeholder": "PUMP_HI", "step": 0.01, "unit": "frac"}`
+- Changed `CHW-NOLOAD-1`: output_columns
+- Changed `CMD-1`: output_columns
+- Changed `CW-APR-1`: output_columns
+- Changed `CW-FAN-1`: output_columns
+- Changed `CW-OPT-1`: output_columns
+- Changed `DMP-1`: output_columns
+- Changed `ECON-1`: output_columns
+- Changed `ECON-2`: output_columns
+- Changed `ECON-3`: output_columns
+- Changed `ECON-4`: optional_roles, output_columns, parameters, required_roles
+  - Parameter `oa_min_margin_pct`: `null` → `{"default": 5.0, "frontend_control": "slider", "kind": "percent", "label": "Margin below the bound minimum OA (percentage points)", "max": 20.0, "min": 0.0, "sql_placeholder": "OA_MIN_MARGIN_PCT", "step": 1.0, "unit": "PERCENT"}`
+- Changed `ECON-5`: output_columns
+- Changed `ECON-6`: output_columns
+- Changed `ECON-7`: output_columns
+- Changed `FAN-RUNTIME-HOURS`: description
+- Changed `FAULT-ELAPSED-HOURS`: output_columns
+- Changed `FC1`: output_columns
+- Changed `FC10`: output_columns
+- Changed `FC11`: output_columns
+- Changed `FC12`: output_columns
+- Changed `FC13-SAT-HIGH`: output_columns, parameters
+  - Parameter `oa_damper_econ_low`: `{"default": 5.0, "frontend_control": "slider", "kind": "percent", "label": "OA damper economizer low", "max": 50.0, "min": 0.0, "sql_placeholder": "OA_DAMPER_ECON_LOW", "step": 1.0, "unit": "PERCENT"}` → `null`
+- Changed `FC14`: legacy_parameters, optional_roles, output_columns, parameters, required_roles
+  - Parameter `clg_inactive_max`: `{"default": 1.0, "frontend_control": "slider", "kind": "percent", "label": "Cooling inactive max", "max": 50.0, "min": 0.0, "sql_placeholder": "CLG_INACTIVE_MAX", "step": 1.0, "unit": "PERCENT"}` → `{"default": 10.0, "frontend_control": "slider", "kind": "percent", "label": "Cooling inactive max", "max": 50.0, "min": 0.0, "sql_placeholder": "CLG_INACTIVE_MAX", "step": 1.0, "unit": "PERCENT"}`
+  - Parameter `clg_on_min`: `{"default": 1.0, "frontend_control": "slider", "kind": "percent", "label": "Cooling on min", "max": 100.0, "min": 0.0, "sql_placeholder": "CLG_ON_MIN", "step": 1.0, "unit": "PERCENT"}` → `null`
+- Changed `FC15`: optional_roles, output_columns, parameters, required_roles
+  - Parameter `clg_inactive_max`: `{"default": 1.0, "frontend_control": "slider", "kind": "percent", "label": "Cooling inactive max", "max": 50.0, "min": 0.0, "sql_placeholder": "CLG_INACTIVE_MAX", "step": 1.0, "unit": "PERCENT"}` → `{"default": 10.0, "frontend_control": "slider", "kind": "percent", "label": "Cooling inactive max", "max": 50.0, "min": 0.0, "sql_placeholder": "CLG_INACTIVE_MAX", "step": 1.0, "unit": "PERCENT"}`
+- Changed `FC2`: output_columns
+- Changed `FC3`: output_columns
+- Changed `FC4`: optional_roles, output_columns
+- Changed `FC5`: output_columns
+- Changed `FC6`: output_columns
+- Changed `FC7`: output_columns
+- Changed `FC8`: output_columns
+- Changed `FC9`: output_columns
+- Changed `FCU-CLG-COIL`: output_columns
+- Changed `FCU-CO2-DAMPER`: output_columns
+- Changed `FCU-DAMPER-POS`: output_columns
+- Changed `FCU-DEADBAND`: output_columns
+- Changed `FCU-HTG-COIL`: output_columns
+- Changed `FCU-MODE-CYCLE`: output_columns
+- Changed `FCU-SENSOR-NULL`: output_columns
+- Changed `FCU-VALVE-PASS-CLG`: output_columns
+- Changed `FCU-VALVE-PASS-HTG`: output_columns
+- Changed `HP-1`: output_columns
+- Changed `MECH-OAT-1`: output_columns
+- Changed `OA-1`: optional_roles, output_columns, parameters, required_roles
+  - Parameter `oa_min_margin_pct`: `null` → `{"default": 5.0, "frontend_control": "slider", "kind": "percent", "label": "Margin below the bound minimum OA (percentage points)", "max": 20.0, "min": 0.0, "sql_placeholder": "OA_MIN_MARGIN_PCT", "step": 1.0, "unit": "PERCENT"}`
+- Changed `OAT-METEO`: output_columns
+- Changed `PID-HUNT-1`: optional_roles, output_columns
+- Changed `RESET-1`: output_columns
+- Changed `SCHED-1`: output_columns
+- Changed `TRIM-1`: optional_roles, output_columns, required_roles
+- Changed `TRIM-3`: output_columns
+- Changed `TRIM-4`: output_columns
+- Changed `UTIL-INTERVAL`: output_columns
+- Changed `UTIL-MONTHLY`: output_columns
+- Changed `VAV-1`: output_columns
+- Changed `VAV-2`: output_columns
+- Changed `VAV-3`: output_columns
+- Changed `VAV-4`: optional_roles, output_columns
+- Changed `VAV-5`: output_columns
+- Changed `VAV-6`: output_columns
+- Changed `VAV-7`: output_columns
+- Changed `VAV-AHU-LEAVE`: output_columns
+- Changed `VAV-REHEAT`: output_columns
+- Added `VAV-REHEAT-LEAK`
+- Changed `VLV-1`: output_columns
+- Changed `WX-1`: output_columns
+- Changed `XS-COPY`: optional_roles, parameters
+  - Parameter `coil_open_min`: `null` → `{"default": 5.0, "frontend_control": "slider", "kind": "percent", "label": "Coil valve open minimum for the discharge pairs", "max": 50.0, "min": 0.0, "sql_placeholder": "COIL_OPEN_MIN", "step": 1.0, "unit": "PERCENT"}`
+  - Parameter `oa_dmp_min`: `null` → `{"default": 5.0, "frontend_control": "slider", "kind": "percent", "label": "OA damper minimum for the MAT/RAT pair", "max": 50.0, "min": 0.0, "sql_placeholder": "OA_DMP_MIN", "step": 1.0, "unit": "PERCENT"}`
+  - Parameter `rat_oat_min`: `null` → `{"default": 1.222222, "frontend_control": "slider", "kind": "temperature_difference", "label": "Minimum RAT to OAT difference for the MAT/RAT pair", "max": 5.555556, "min": 0.277778, "sql_placeholder": "RAT_OAT_MIN", "step": 0.138889, "unit": "DEG_C"}`
+- Added `ZONE-CO2-HI`
+- Added `ZONE-RH`
+- Added `ZONE-TEMP-SP`
+## Math
+
+- Added `AHU-DUCTHI`
+- Added `AHU-SATDEV`
+- Added `AHU-SIMUL`
+- Added `AVG-ZONE-TEMP`
+- Added `CHW-1`
+- Added `CHW-2`
+- Added `CHW-3`
+- Added `CHW-4`
+- Added `CHW-NOLOAD-1`
+- Added `CMD-1`
+- Added `COIL-PERF`
+- Added `CW-APR-1`
+- Added `CW-FAN-1`
+- Added `CW-OPT-1`
+- Added `DMP-1`
+- Added `ECON-1`
+- Added `ECON-2`
+- Added `ECON-3`
+- Added `ECON-4`
+- Added `ECON-5`
+- Added `ECON-6`
+- Added `ECON-7`
+- Added `FAN-RUNTIME-HOURS`
+- Added `FAULT-ELAPSED-HOURS`
+- Added `FC1`
+- Added `FC10`
+- Added `FC11`
+- Added `FC12`
+- Added `FC13-SAT-HIGH`
+- Added `FC14`
+- Added `FC15`
+- Added `FC2`
+- Added `FC3`
+- Added `FC4`
+- Added `FC5`
+- Added `FC6`
+- Added `FC7`
+- Added `FC8`
+- Added `FC9`
+- Added `FCU-CLG-COIL`
+- Added `FCU-CO2-DAMPER`
+- Added `FCU-DAMPER-POS`
+- Added `FCU-DEADBAND`
+- Added `FCU-HTG-COIL`
+- Added `FCU-MODE-CYCLE`
+- Added `FCU-SENSOR-NULL`
+- Added `FCU-VALVE-PASS-CLG`
+- Added `FCU-VALVE-PASS-HTG`
+- Added `FILTER-LOAD`
+- Added `HP-1`
+- Added `HW-OAT-1`
+- Added `MECH-OAT-1`
+- Added `OA-1`
+- Added `OAT-METEO`
+- Added `PID-HUNT-1`
+- Added `RESET-1`
+- Added `SCHED-1`
+- Added `SCHED-247`
+- Added `SCHED-MOTOR-OFFHRS`
+- Added `SHORT-CYCLE`
+- Added `SV-FLATLINE`
+- Added `SV-RANGE`
+- Added `SV-RATE`
+- Added `SV-SPIKE`
+- Added `SV-STALE`
+- Added `TRIM-1`
+- Added `TRIM-3`
+- Added `TRIM-4`
+- Added `UTIL-INTERVAL`
+- Added `UTIL-MONTHLY`
+- Added `VAV-1`
+- Added `VAV-2`
+- Added `VAV-3`
+- Added `VAV-4`
+- Added `VAV-5`
+- Added `VAV-6`
+- Added `VAV-7`
+- Added `VAV-AHU-LEAVE`
+- Added `VAV-REHEAT`
+- Added `VAV-REHEAT-LEAK`
+- Added `VLV-1`
+- Added `WX-1`
+- Added `XS-CLIP`
+- Added `XS-COPY`
+- Added `XS-MIX`
+- Added `ZONE-CO2-HI`
+- Added `ZONE-COMFORT-PCT`
+- Added `ZONE-RH`
+- Added `ZONE-TEMP-SP`
+
+## Roles
+
+- Added `outdoor_air_intake_minimum`

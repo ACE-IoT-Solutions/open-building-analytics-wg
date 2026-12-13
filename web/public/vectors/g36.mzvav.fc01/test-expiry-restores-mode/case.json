@@ -1,0 +1,21 @@
+{
+  "id": "test-expiry-restores-mode",
+  "title": "Test expiry restores mode",
+  "kind": "boundary",
+  "params": {
+    "smoothingSeconds": 0,
+    "confirmationSeconds": 180,
+    "modeDelaySeconds": 180,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 120
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Commissioning is active on [0, 120), bypassing mode suppression and confirmation. At the exact expiry t=120, mode age is still below the normal 180 s delay, so evaluation is suppressed until 180. The new raw-true streak at 180 confirms at 360, the last row. Fault time is 120 s; covered time is 120+(360\u2212180)=300 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\dot V(t)>q_{on}\\ \\land\\ T_{oa}(t)>T_{hot}\\ \\land\\ h(t)>h_{max}",
+    "where": [
+      [
+        "\\dot V",
+        "box airflow, L/s"
+      ],
+      [
+        "T_{oa}",
+        "outdoor air temperature, degC"
+      ],
+      [
+        "h",
+        "reheat valve command, %"
+      ],
+      [
+        "q_{on}",
+        "air-flowing limit (the airflow point must be bound)",
+        "flow_on_min"
+      ],
+      [
+        "T_{hot}",
+        "warm-weather outdoor limit",
+        "reheat_oat"
+      ],
+      [
+        "h_{max}",
+        "reheat valve limit",
+        "reheat_pct"
+      ]
+    ],
+    "why": "Reheating the supply air on a hot day is wasted energy: it points to an overcooled supply, a bad zone setpoint or a leaking reheat valve."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Excessive reheat during warm weather",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "flow_on_min": {
+        "default": 11.798675,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow-on min",
+        "max": 94.3894,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_ON_MIN",
+        "step": 2.359735,
+        "unit": "L-PER-SEC"
+      },
+      "reheat_oat": {
+        "default": 25.555555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Warm OAT",
+        "max": 32.222222222,
+        "min": 18.333333333,
+        "sql_placeholder": "REHEAT_OAT",
+        "step": 0.555555556,
+        "unit": "DEG_C"
+      },
+      "reheat_pct": {
+        "default": 52.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Reheat frac",
+        "max": 100.0,
+        "min": 10.0,
+        "sql_placeholder": "REHEAT_PCT",
+        "step": 2.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature",
+      "terminal_unit_heating_valve_position_command",
+      "discharge_air_volume_flow_rate"
+    ],
+    "rule_id": "VAV-3",
+    "sql_file": "vav3_excessive_reheat.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

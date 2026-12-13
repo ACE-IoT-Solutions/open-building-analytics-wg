@@ -1,0 +1,50 @@
+# Open Building Analytics specification
+
+Version: see `VERSION`. Workstream S owns this specification.
+
+This specification describes rule identity, provenance, role-based inputs, SI parameters,
+evaluation, outputs and independent conformance vectors. Data transport, storage, scheduling,
+alarm routing and root-cause ranking are outside its scope. Reference implementations are
+educational screening tools; they are not commissioned controls or compliance determinations.
+
+## Vocabulary
+
+| Term | Meaning |
+|---|---|
+| rule | One precisely defined diagnostic algorithm, with one stable id. |
+| family | A set of rules sharing an authoritative origin. |
+| variant | A different rule addressing a related physical condition. |
+| role | The physical meaning of an input, independent of its database name. |
+| binding | A mapping from a role to an ontology term or site point. |
+| parameter | A configurable constant with a unit and declared bounds. |
+| gate | Evidence that evaluation applies at a sample. |
+| holdoff | An elapsed period during which evaluation is suppressed after activation. |
+| confirmation | An elapsed uninterrupted raw-fault duration required before reporting. |
+| raw fault | A three-valued predicate result after applicability and preprocessing. |
+| confirmed fault | A raw fault that has satisfied confirmation. |
+| coverage | The elapsed active interval with an assessable raw result. |
+| status | Summary classification: fault, pass, not_assessed or not_applicable. |
+| vector | Input and independently justified expected output for one case. |
+| conformance level | Level 1 compares summaries; Level 2 additionally compares series. |
+
+## Identity and families
+
+Ids are stable, lowercase, dot separated, and never reused. A family has one provenance and one
+set of semantics; differences are linked variants rather than hidden modes. Families are
+`g36.mzvav` (15), `g36.szvav` (count pending public-source audit), `g36.fcu` (5), `openfdd`
+(89 at the roadmap pin), `apar` (28), `vpacc` (3), `aircx` (17) and `oba` (original rules).
+Directories are `rules/<family>/<local-name>/card.yaml`. The authoritative id is inside the card.
+The slice is `g36.mzvav.fc01`, `g36.mzvav.fc04`, `oba.sensor.flatline`.
+
+## Review and versions
+
+`draft` means first authored or generated. `reviewed` requires a second named reviewer to check
+provenance, equations, defaults and independently recompute the example. `verified` additionally
+requires at least two native language implementations to pass all conformance cases. Passing
+vectors alone does not establish source review. Cards record reviewer names and dates when known;
+no reviewer may be invented. Review state is distinct from a matrix language cell.
+
+Increment `revision` whenever logic, defaults, parameters or vectors change. Retain ids through
+revisions. Spec semantic versions are independent of package versions. Record spec changes in
+`CHANGELOG.md`; a breaking spec change requires every result file and the matrix to be rebuilt.
+Spec 1.0 remains unfrozen until the M6 gate proves the G36 set in all six languages.

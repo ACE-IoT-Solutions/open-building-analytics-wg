@@ -1,0 +1,105 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{oa}(t)>T_{hi}\\ \\land\\ d_{oa}(t)>d_{hi}",
+    "where": [
+      [
+        "T_{oa}",
+        "outdoor air temperature, degC"
+      ],
+      [
+        "d_{oa}",
+        "outdoor-air damper command, %"
+      ],
+      [
+        "T_{hi}",
+        "high cutoff",
+        "econ2_oat_hi"
+      ],
+      [
+        "d_{hi}",
+        "damper open threshold",
+        "econ2_damper"
+      ]
+    ],
+    "why": "Economizing when the outdoor air is warm brings in air that must then be cooled mechanically. It costs energy and humidity control; it often means a failed lockout or a drifting outdoor sensor."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Economizing when outdoor air unfavorable",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "econ2",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "econ2_damper": {
+        "default": 42.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Damper open frac",
+        "max": 90.0,
+        "min": 20.0,
+        "sql_placeholder": "ECON2_DAMPER",
+        "step": 2.0,
+        "unit": "PERCENT"
+      },
+      "econ2_oat_hi": {
+        "default": 17.222222,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "OAT high cutoff",
+        "max": 26.666667,
+        "min": 12.777778,
+        "sql_placeholder": "ECON2_OAT_HI",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature",
+      "outdoor_air_intake_damper_position_command"
+    ],
+    "rule_id": "ECON-2",
+    "sql_file": "economizer_fault.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

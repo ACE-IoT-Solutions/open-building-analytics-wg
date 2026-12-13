@@ -1,0 +1,63 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c_m=\\mathbb{1}\\Big[100\\,\\frac{\\lvert E_{bas,m}-E_{util,m}\\rvert}{E_{util,m}}>e_{max}\\Big]\\quad(E_{util,m}>0),\\qquad \\text{fault hours}=720\\sum_m c_m",
+    "kind": "metric",
+    "note": "Each bad month counts as 720 h. SQL only (no pandas twin).",
+    "where": [
+      [
+        "E_{bas,m}, E_{util,m}",
+        "BAS and utility energy for billing month m, kWh"
+      ],
+      [
+        "e_{max}",
+        "allowed deviation, %",
+        "util_pct_err"
+      ]
+    ],
+    "why": "The building automation system's monthly energy should agree with the utility bill. A large deviation points to missing BAS data, wrong scaling or an unmetered load."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "BAS monthly kWh vs utility monthly bills (% deviation)",
+    "equipment_kinds": [
+      "meter",
+      "ahu",
+      "heatpump"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "electric_energy",
+      "electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "util_pct_err": {
+        "default": 10.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Monthly kWh deviation",
+        "max": 50.0,
+        "min": 2.0,
+        "sql_placeholder": "UTIL_PCT_ERR",
+        "step": 1.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "UTIL-MONTHLY",
+    "run_proof_note": "utility meter data, no running equipment",
+    "sql_file": "util_monthly_fault.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}
