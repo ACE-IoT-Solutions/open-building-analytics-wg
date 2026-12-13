@@ -1,0 +1,23 @@
+{
+  "id": "irregular-weighted-mean",
+  "contractVersion": "g36-state-gate-1",
+  "allowedStates": [
+    1
+  ],
+  "smoothedRole": "temperature",
+  "windowSeconds": 120,
+  "confirmationSeconds": 0,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature > 0",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "At120 mean=(10*30+20*90)/120=17.5. At180 window60..180 contains20 for60seconds and30 for60seconds, mean25. Warmup lasts through120;120..180 gives60covered/fault seconds of180active."
+  },
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  }
+}

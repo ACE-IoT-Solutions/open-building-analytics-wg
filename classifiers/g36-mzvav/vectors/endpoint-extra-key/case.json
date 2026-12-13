@@ -1,0 +1,35 @@
+{
+  "id": "endpoint-extra-key",
+  "contractVersion": "g36-mzvav-state-1",
+  "category": "configuration",
+  "binding": {
+    "contractVersion": "g36-mzvav-state-1",
+    "mode": "derived",
+    "fanProof": {
+      "source": "status",
+      "column": "fan",
+      "threshold": 0.05
+    },
+    "topology": "relief_common",
+    "heatingCoil": {
+      "installed": true,
+      "commandColumn": "heat"
+    },
+    "coolingCoil": {
+      "installed": true,
+      "commandColumn": "cool"
+    },
+    "damperColumn": "damper",
+    "minimumOutdoorAirPosition": {
+      "column": "minimum",
+      "extra": 1
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "sources": [
+      "oba-original"
+    ],
+    "derivation": "An endpoint is one exact source union. A valid column plus an extra key invalidates the entire endpoint binding, so report the parent pointer."
+  }
+}

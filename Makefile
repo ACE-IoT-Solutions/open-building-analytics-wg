@@ -22,6 +22,7 @@ sql:
 
 cards:
 	uv run python scripts/validate_cards.py
+	uv run python scripts/validate_classifier_fixtures.py
 	uv run python scripts/validate_roles.py
 	uv run python scripts/check_sources.py
 	uv run python scripts/build_rule_index.py --check

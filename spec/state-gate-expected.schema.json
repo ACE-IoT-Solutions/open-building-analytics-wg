@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "raw": {
+      "type": "array",
+      "items": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "confirmed": {
+      "type": "array",
+      "items": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "fault",
+            "pass",
+            "not_assessed",
+            "not_applicable"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "faultSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coveredSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "activeSeconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "faultSeconds",
+        "coveredSeconds",
+        "activeSeconds"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "minItems": 0
+      }
+    }
+  },
+  "required": [
+    "raw",
+    "confirmed",
+    "summary"
+  ],
+  "additionalProperties": false
+}

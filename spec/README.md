@@ -48,3 +48,7 @@ Increment `revision` whenever logic, defaults, parameters or vectors change. Ret
 revisions. Spec semantic versions are independent of package versions. Record spec changes in
 `CHANGELOG.md`; a breaking spec change requires every result file and the matrix to be rebuilt.
 Spec 1.0 remains unfrozen until the M6 gate proves the G36 set in all six languages.
+
+The [G36 operating-state contract](operating-state.md) defines explicit input binding and the
+opt-in state applicability stage introduced in0.2.0. Its independent examples live under
+[classifiers/g36-mzvav](../classifiers/g36-mzvav/README.md), outside catalog cards.

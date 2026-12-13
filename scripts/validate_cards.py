@@ -120,6 +120,38 @@ def validate(root=ROOT):
                     and not set(value).issubset(role_names)
                 ):
                     errors.append(f"{label}: undeclared pipeline smoothing roles")
+        state_gate = card["pipeline"].get("operatingStateGate")
+        if state_gate:
+            gate_role = state_gate["role"]
+            required_roles = {item["name"]: item for item in card["roles"]["required"]}
+            if gate_role not in required_roles:
+                errors.append(f"{label}: operatingStateGate role must be required")
+            elif required_roles[gate_role].get("allowedValues") != [1, 2, 3, 4, 5]:
+                errors.append(f"{label}: operatingStateGate role must declare domain 1..5")
+            if set(map(str, state_gate["allowedStates"])) != set(
+                card["applicability"]["operatingStates"]
+            ):
+                errors.append(
+                    f"{label}: operatingStateGate differs from applicability operatingStates"
+                )
+            windows = card["pipeline"]["smoothing"]["windows"]
+            window_roles = [item["role"] for item in windows]
+            if len(window_roles) != len(set(window_roles)):
+                errors.append(f"{label}: duplicate independent smoothing roles")
+            for window in windows:
+                if window["role"] not in required_roles:
+                    errors.append(f"{label}: undeclared pipeline smoothing role {window['role']}")
+                parameter = next(
+                    (p for p in card["parameters"] if p["name"] == window["secondsParameter"]), None
+                )
+                if parameter is None:
+                    errors.append(
+                        f"{label}: undeclared pipeline parameter {window['secondsParameter']}"
+                    )
+                elif parameter["unit"] != "s" or parameter["min"] < 0:
+                    errors.append(
+                        f"{label}: smoothing window parameter must be nonnegative seconds"
+                    )
         kinds, case_ids = set(), set()
         for case_path in sorted((path.parent / "vectors").glob("*/case.json")):
             case = json.loads(case_path.read_text())

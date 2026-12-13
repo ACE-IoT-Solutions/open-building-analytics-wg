@@ -1,0 +1,26 @@
+{
+  "id": "missing-current-target-retains-mean",
+  "contractVersion": "g36-state-gate-1",
+  "allowedStates": [
+    1
+  ],
+  "smoothedRole": "temperature",
+  "currentRequiredRoles": [
+    "target"
+  ],
+  "windowSeconds": 120,
+  "confirmationSeconds": 0,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature > target",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "At120 mean15 is known but current nonsmoothed target is null, so raw is unknown. Target recovers at180 and mean25 is immediately available;180..240 contributes60 fault/covered seconds out of240 active. No temperature history was discarded."
+  },
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  }
+}
