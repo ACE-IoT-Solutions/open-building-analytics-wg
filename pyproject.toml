@@ -1,35 +1,36 @@
 [project]
-name = "open-building-analytics-wg"
+name = "oba-workspace"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-authors = [
-    { name = "Andrew Rodgers", email = "andrew@aceiotsolutions.com" }
-]
+description = "Open Building Analytics development workspace"
 requires-python = ">=3.13"
-dependencies = [
-    "pandas>=2.2.0",
-    "pydantic>=2.12.2",
-    "rdflib>=7.2.1",
-]
+dependencies = ["open-building-analytics"]
 
-[project.scripts]
-open-building-analytics-wg = "open_building_analytics_wg:main"
+[tool.uv.workspace]
+members = ["packages/python"]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[tool.uv.sources]
+open-building-analytics = { workspace = true }
 
 [dependency-groups]
 dev = [
-    "ipykernel>=7.0.1",
-    "pyrefly>=0.37.0",
     "pytest>=8.4.2",
     "ruff>=0.14.0",
+    "pyrefly>=0.37.0",
+    "jsonschema>=4.23",
+    "pyyaml>=6.0",
+    "duckdb>=1.4",
+    "psycopg[binary]>=3.2",
 ]
 
-[tool.hatch.build.targets.wheel]
-packages = ["packages/python/src/open_building_analytics_wg"]
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
 
 [tool.pytest.ini_options]
-pythonpath = ["packages/python/src"]
+testpaths = ["packages/python/tests", "packages/sql/tests", "conformance/tests"]
+
+[tool.pyrefly]
+project-includes = ["packages/python/src/**/*.py", "scripts/**/*.py", "conformance/**/*.py"]
+project-excludes = ["packages/python/src/open_building_analytics/legacy", "packages/python/src/open_building_analytics_wg"]

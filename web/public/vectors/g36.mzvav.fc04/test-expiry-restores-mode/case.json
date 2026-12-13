@@ -1,0 +1,22 @@
+{
+  "id": "test-expiry-restores-mode",
+  "title": "Test expiry restores mode",
+  "kind": "boundary",
+  "params": {
+    "windowSeconds": 60,
+    "maxTransitions": 0,
+    "confirmationSeconds": 180,
+    "modeDelaySeconds": 180,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 120
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Commissioning does not bypass window warmup: t=0 is unknown, while t=60 is raw true and immediately confirmed. Expiry at 120 restores mode suppression until 180. A new raw-true streak then starts and confirms at 360, the final row. Fault time is [60, 120): 60 s. Covered time is 60+(360\u2212180)=240 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=k>k_{on}\\ \\land\\ d_{oa}>d_{full}\\ \\land\\ \\lvert T_{ma}-T_{oa}\\rvert>\\sqrt{\\varepsilon_{m}^{2}+\\varepsilon_{o}^{2}}",
+    "note": {
+      "sourceExpression": "unused('mix_tol')"
+    },
+    "where": [
+      [
+        "T_{ma}, T_{oa}",
+        "mixed and outdoor air temperature, degC"
+      ],
+      [
+        "k, d_{oa}",
+        "cooling valve and outdoor-air damper commands, %"
+      ],
+      [
+        "k_{on}",
+        "cooling-on minimum",
+        "clg_on_min"
+      ],
+      [
+        "d_{full}",
+        "damper fully open",
+        "econ_full_open"
+      ],
+      [
+        "\\varepsilon_{m}",
+        "mixed sensor error",
+        "eps_mat"
+      ],
+      [
+        "\\varepsilon_{o}",
+        "outdoor sensor error",
+        "eps_oat"
+      ]
+    ],
+    "why": "Guideline 36 fault 10. With the damper fully open and the cooling valve on, mixed air should equal outdoor air. A difference means a sensor error or a damper that is not really open."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "MAT-OAT delta while cooling and economizing",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fc10",
+    "parameters": {
+      "clg_on_min": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Cooling valve ON minimum (percent)",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "CLG_ON_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 600,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "econ_full_open": {
+        "default": 90.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Econ damper full-open",
+        "max": 100.0,
+        "min": 50.0,
+        "sql_placeholder": "ECON_FULL_OPEN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "eps_mat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "MAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_MAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "eps_oat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "OAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_OAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "mix_tol": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Legacy master sensor tolerance (sets all eps values)",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "MIX_TOL",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "mixed_air_temperature",
+      "outdoor_air_intake_temperature",
+      "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "FC10",
+    "sql_file": "fc10_mat_oa_clg.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

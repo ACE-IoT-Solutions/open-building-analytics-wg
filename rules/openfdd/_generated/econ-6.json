@@ -1,0 +1,105 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{wx}(t)<T_{max}\\ \\land\\ d_{oa}(t)>d_{max}",
+    "where": [
+      [
+        "T_{wx}",
+        "web outdoor dry-bulb temperature (equipment weather column, else the site weather table within 25 min), degC"
+      ],
+      [
+        "d_{oa}",
+        "outdoor-air damper command, %"
+      ],
+      [
+        "T_{max}",
+        "winter outdoor temperature ceiling",
+        "econ6_oat_max"
+      ],
+      [
+        "d_{max}",
+        "winter minimum-OA damper ceiling",
+        "econ6_damper_max"
+      ]
+    ],
+    "why": "In freezing weather the outdoor-air damper should stay at its minimum position. Economizing above that risks frozen coils and cold complaints."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Economizing in freezing weather",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "weather_service_air_temperature",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "econ6_damper_max": {
+        "default": 25.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Winter min-OA damper",
+        "max": 50.0,
+        "min": 5.0,
+        "sql_placeholder": "ECON6_DAMPER_MAX",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "econ6_oat_max": {
+        "default": -3.888889,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Winter OAT ceiling",
+        "max": 4.444444,
+        "min": -9.444444,
+        "sql_placeholder": "ECON6_OAT_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_damper_position_command"
+    ],
+    "rule_id": "ECON-6",
+    "sql_file": "econ6_econ_freezing.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

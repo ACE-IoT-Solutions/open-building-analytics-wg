@@ -1,0 +1,100 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=U(t)\\ \\land\\ s(t)>0.05\\ \\land\\ \\big(T_z\\ \\text{unknown}\\ \\lor\\ T_{lo}\\le T_z(t)\\le T_{hi}\\big)",
+    "where": [
+      [
+        "U",
+        "unoccupied: occupancy label (unoccupied, off, night, setback, ...) or numeric value at most 0.05"
+      ],
+      [
+        "s",
+        "supply fan status, 0/1"
+      ],
+      [
+        "T_z",
+        "zone air temperature, degC"
+      ],
+      [
+        "T_{lo}",
+        "comfort low",
+        "comfort_low"
+      ],
+      [
+        "T_{hi}",
+        "comfort high",
+        "comfort_high"
+      ]
+    ],
+    "why": "A fan running while the building is unoccupied and the zone is already comfortable is wasted runtime: the schedule or optimal start is set too early. Without a zone temperature the rule flags any unoccupied fan runtime."
+  },
+  "registry": {
+    "aliases": [
+      "excess_runtime"
+    ],
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "Excess / wasted unoccupied fan runtime when the zone is already in the comfort band (optimal-start / schedule misconfig signal). Without zone_air_temperature, falls back to unoccupied + fan_on (pandas sched1 base).",
+    "equipment_kinds": [
+      "ahu",
+      "zone_other"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "zone_air_temperature"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "sched1",
+    "parameters": {
+      "comfort_high": {
+        "default": 23.888889,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort high",
+        "max": 32.222222,
+        "min": 12.777778,
+        "sql_placeholder": "ZONE_T_HI",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "comfort_low": {
+        "default": 20.5555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort low",
+        "max": 26.666667,
+        "min": 10.0,
+        "sql_placeholder": "ZONE_T_LO",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "occupancy_status",
+      "supply_fan_operating_status"
+    ],
+    "rule_id": "SCHED-1",
+    "run_proof_note": "runtime outside the schedule: the proof is the signal",
+    "sql_file": "sched1_unoccupied_runtime.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

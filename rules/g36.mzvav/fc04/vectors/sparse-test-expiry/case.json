@@ -1,0 +1,22 @@
+{
+  "id": "sparse-test-expiry",
+  "title": "Sparse test expiry",
+  "kind": "irregular",
+  "params": {
+    "windowSeconds": 120,
+    "maxTransitions": 0,
+    "confirmationSeconds": 180,
+    "modeDelaySeconds": 0,
+    "testModeStartedAt": 1767225720,
+    "testModeDurationSeconds": 90
+  },
+  "pollSeconds": null,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Window warmup ends at t=120 and commissioning confirms immediately. At the virtual expiry t=210, the transition at 120 is still inside (90, 210], so raw remains true, but its 90 s streak is younger than the normal 180 s confirmation delay. The next original row at 420 confirms. Fault time is [120, 210): 90 s; covered time is 420\u2212120=300 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

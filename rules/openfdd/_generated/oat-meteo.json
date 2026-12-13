@@ -1,0 +1,75 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\big\\lvert T_{oa}(t)-T_{wx}(\\tau(t))\\big\\rvert>\\varepsilon",
+    "where": [
+      [
+        "T_{oa}",
+        "building outdoor-air sensor, degC"
+      ],
+      [
+        "T_{wx}(\\tau)",
+        "latest web dry-bulb temperature at or before t, within the weather cadence (20 min) plus a 5 min margin"
+      ],
+      [
+        "\\varepsilon",
+        "allowed difference",
+        "oat_err"
+      ]
+    ],
+    "why": "The building's outdoor-air sensor should read about the same as the weather service. A large difference means a sensor in the sun or a draft, a wrong mapping or a stale weather feed."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Equipment OAT vs weather-staged wx OAT",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "weather_service_air_temperature"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "oat_vs_meteo",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "oat_err": {
+        "default": 2.777778,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "OAT vs meteo tolerance",
+        "max": 11.111111,
+        "min": 1.111111,
+        "sql_placeholder": "OAT_ERR",
+        "step": 0.277778,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "OAT-METEO",
+    "run_proof_note": "compares two outside-air sources; no running equipment is judged",
+    "sql_file": "oat_meteo_fault.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

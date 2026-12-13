@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "language",
+    "corpusDigest",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "language": {
+      "enum": [
+        "python",
+        "rust",
+        "sql",
+        "r",
+        "axon",
+        "cdl"
+      ]
+    },
+    "engine": {
+      "type": "string"
+    },
+    "corpusDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ruleId",
+          "caseId",
+          "level",
+          "pass",
+          "differences",
+          "implementationVersion",
+          "runtimeVersion"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "implementationVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "runtimeVersion": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

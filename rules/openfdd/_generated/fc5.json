@@ -1,0 +1,160 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=h(t)>h_{on}\\ \\land\\ T_{sa}+\\varepsilon_{s}\\le T_{ma}-\\varepsilon_{m}+\\Delta T_{f}",
+    "note": {
+      "sourceExpression": "unused('mix_tol')"
+    },
+    "where": [
+      [
+        "T_{sa}, T_{ma}",
+        "supply and mixed air temperature, degC"
+      ],
+      [
+        "h",
+        "heating valve command, %"
+      ],
+      [
+        "h_{on}",
+        "heating-on threshold",
+        "htg_on_min"
+      ],
+      [
+        "\\varepsilon_{s}",
+        "supply sensor error",
+        "eps_sat"
+      ],
+      [
+        "\\varepsilon_{m}",
+        "mixed sensor error",
+        "eps_mat"
+      ],
+      [
+        "\\Delta T_{f}",
+        "temperature rise across the supply fan",
+        "delta_supply_fan"
+      ]
+    ],
+    "why": "Guideline 36 fault 5. With the heating valve open, the supply air should be warmer than the mixed air. If it is not, the heating coil, valve, or hot water supply is not delivering."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "SAT cold when heating commanded (GL36 D)",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "delta_supply_fan": {
+        "default": 0.305555556,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Supply-fan delta (\u0394\u00b0C)",
+        "max": 2.777777778,
+        "min": 0.0,
+        "sql_placeholder": "DELTA_SUPPLY_FAN",
+        "step": 0.027777778,
+        "unit": "K"
+      },
+      "eps_mat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "MAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_MAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "eps_sat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "SAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_SAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "htg_on_min": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Heating-command ON threshold",
+        "max": 25.0,
+        "min": 0.0,
+        "sql_placeholder": "HTG_ON_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "mix_tol": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Legacy master sensor tolerance (sets all eps values)",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "MIX_TOL",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_temperature",
+      "mixed_air_temperature",
+      "heating_valve_position_command",
+      "supply_fan_command"
+    ],
+    "rule_id": "FC5",
+    "sql_file": "fc5_sat_cold_heating.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

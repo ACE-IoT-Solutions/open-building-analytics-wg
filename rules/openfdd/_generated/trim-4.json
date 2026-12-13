@@ -1,0 +1,108 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{chws}(t)<T_{lo}\\ \\land\\ \\Sigma_{req}(t)\\le r_{lo}",
+    "where": [
+      [
+        "T_{chws}",
+        "chilled-water supply temperature, degC"
+      ],
+      [
+        "\\Sigma_{req}",
+        "chilled-water reset request count from the zones (must be bound)"
+      ],
+      [
+        "T_{lo}",
+        "cold supply limit",
+        "chw_lo"
+      ],
+      [
+        "r_{lo}",
+        "request limit",
+        "request_lo"
+      ]
+    ],
+    "why": "In a trim-and-respond plant the supply setpoint should rise when few zones ask for more cooling. A cold supply with almost no requests means the reset is not working and the chillers run harder than needed. The rule is an advisory."
+  },
+  "registry": {
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "CHW plant reset advisory",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "chilled_water_pump_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "chw_lo": {
+        "default": 7.222222,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "CHWS low",
+        "max": 12.777778,
+        "min": 1.666667,
+        "sql_placeholder": "CHW_LO",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "request_lo": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Request sum low",
+        "max": 10.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUEST_LO",
+        "step": 0.5,
+        "unit": "NUM"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_chilled_water_temperature",
+      "chilled_water_reset_request_count"
+    ],
+    "rule_id": "TRIM-4",
+    "sql_file": "trim4_chw_reset.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

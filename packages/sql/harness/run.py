@@ -1,0 +1,248 @@
+"""Execute native SQL against golden vectors; contains transport and comparison only."""
+
+import argparse
+import csv
+from datetime import datetime, timezone
+import fnmatch
+import json
+import math
+import os
+from pathlib import Path
+import sys
+from typing import Any, cast
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from conformance.provenance import corpus_digest  # noqa: E402
+
+SQL = ROOT / "packages/sql"
+RULES = {
+    "g36.mzvav.fc01": "g36/mzvav/fc01",
+    "g36.mzvav.fc04": "g36/mzvav/fc04",
+    "oba.sensor.flatline": "oba/sensor/flatline",
+}
+ROLES = [
+    "supply_fan_operating_status",
+    "discharge_air_static_pressure",
+    "discharge_air_static_pressure_setpoint",
+    "supply_fan_speed_command",
+    "operating_state",
+    "sensor_value",
+    "zone_group_mode_last_changed_at",
+]
+PARAMETERS = [
+    "maxGapSeconds",
+    "holdoffSeconds",
+    "confirmationSeconds",
+    "coverageFloor",
+    "smoothingSeconds",
+    "pressureError",
+    "fullLoadThreshold",
+    "fanSpeedError",
+    "windowSeconds",
+    "maxTransitions",
+    "rangeTolerance",
+    "modeDelaySeconds",
+    "testModeStartedAt",
+    "testModeDurationSeconds",
+]
+
+
+def finite(cell):
+    if cell is None or cell == "":
+        return None
+    value = float(cell)
+    return value if math.isfinite(value) else None
+
+
+def load_rows(path: Path, card: dict) -> list[tuple]:
+    with path.open() as stream:
+        reader = csv.DictReader(stream)
+        required = {role["name"] for role in card["roles"]["required"]}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError("missing required role columns")
+        rows = []
+        previous = None
+        for row in reader:
+            stamp = datetime.fromisoformat(row["timestamp_utc"].replace("Z", "+00:00"))
+            offset = stamp.utcoffset()
+            if offset is None or offset.total_seconds() != 0:
+                raise ValueError("timestamp must be UTC")
+            if previous is not None and stamp <= previous:
+                raise ValueError("timestamps must strictly increase")
+            previous = stamp
+            rows.append(
+                (
+                    "equipment",
+                    stamp.astimezone(timezone.utc),
+                    *(finite(row.get(role)) for role in ROLES),
+                )
+            )
+        return rows
+
+
+def evaluate(card: dict, rows: list[tuple], overrides: dict, engine="duckdb", dsn=None) -> dict:
+    definitions = {item["name"]: item for item in card["parameters"]}
+    parameters = {name: item["default"] for name, item in definitions.items()}
+    for name, value in overrides.items():
+        if name not in definitions:
+            raise ValueError(f"unknown parameter: {name}")
+        if isinstance(value, bool) or finite(value) is None:
+            raise ValueError(f"invalid parameter: {name}")
+        if not definitions[name]["min"] <= value <= definitions[name]["max"]:
+            raise ValueError(f"parameter out of range: {name}")
+        parameters[name] = value
+    # DB-API implementations have incompatible nominal cursor types.
+    cursor: Any
+    connection: Any
+    if engine == "postgres":
+        if not dsn:
+            raise ValueError("PostgreSQL DSN required")
+        import psycopg
+
+        connection = psycopg.connect(dsn)
+        connection.execute("SET client_encoding TO 'UTF8'")
+        cursor = cast(Any, connection.cursor())
+        placeholder = "%s"
+    else:
+        connection = duckdb.connect()
+        cursor = cast(Any, connection.cursor())
+        placeholder = "?"
+    try:
+        cursor.execute(
+            "CREATE TEMP TABLE history (equipment_id VARCHAR, "
+            "timestamp_utc TIMESTAMP WITH TIME ZONE, "
+            + ", ".join(f'"{role}" DOUBLE PRECISION' for role in ROLES)
+            + ")"
+        )
+        cursor.execute(
+            "CREATE TEMP TABLE params ("
+            + ", ".join(f'"{name}" DOUBLE PRECISION' for name in PARAMETERS)
+            + ")"
+        )
+        if rows:
+            cursor.executemany(
+                "INSERT INTO history VALUES (" + ",".join([placeholder] * (len(ROLES) + 2)) + ")",
+                rows,
+            )
+        cursor.execute(
+            "INSERT INTO params VALUES (" + ",".join([placeholder] * len(PARAMETERS)) + ")",
+            [parameters.get(name, 0) for name in PARAMETERS],
+        )
+        # These fresh temporary tables have no planner statistics. In PostgreSQL, default
+        # cardinalities can inflate tiny-vector plans above JIT compilation thresholds.
+        # Gather real statistics on both engines; keep their normal optimizer/JIT settings.
+        cursor.execute("ANALYZE history")
+        cursor.execute("ANALYZE params")
+        stem = SQL / "rules" / RULES[card["id"]]
+        files = [
+            stem.with_suffix(".inputs.sql"),
+            SQL / "lib/timebase.sql",
+            SQL / "lib/history.sql",
+            stem.with_suffix(".sql"),
+            SQL / "lib/confirmation.sql",
+            SQL / "lib/summary.sql",
+        ]
+        for path in files:
+            cursor.execute(path.read_text())
+        cursor.execute("SELECT raw, confirmed FROM series ORDER BY sample_index")
+        series = cursor.fetchall()
+        cursor.execute(
+            'SELECT status, reason, "faultSeconds", "coveredSeconds", "activeSeconds" FROM summary'
+        )
+        summary = cursor.fetchone()
+        if summary is None:
+            raise RuntimeError("SQL summary returned no row")
+        return {
+            "raw": [row[0] for row in series],
+            "confirmed": [row[1] for row in series],
+            "summary": dict(
+                zip(
+                    ["status", "reason", "faultSeconds", "coveredSeconds", "activeSeconds"], summary
+                )
+            ),
+        }
+    finally:
+        connection.close()
+
+
+def compare(actual: dict, expected: dict, tolerance: float) -> list[str]:
+    errors = []
+    for field in ("raw", "confirmed"):
+        if actual[field] != expected[field]:
+            errors.append(f"{field}: expected {expected[field]}, got {actual[field]}")
+    for field, value in expected["summary"].items():
+        observed = actual["summary"][field]
+        equal = observed == value
+        if field.endswith("Seconds"):
+            equal = abs(float(observed) - value) <= tolerance
+        if not equal:
+            errors.append(f"{field}: expected {value}, got {observed}")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rules", default="*")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--engine", choices=["duckdb", "postgres"], default="duckdb")
+    parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
+    args = parser.parse_args()
+    if args.engine == "postgres" and not args.dsn:
+        parser.error("PostgreSQL requires --dsn or OBA_POSTGRES_DSN")
+    runtime_version = f"DuckDB {duckdb.__version__}"
+    if args.engine == "postgres":
+        import psycopg
+
+        with psycopg.connect(args.dsn) as database:
+            version = database.info.server_version
+            runtime_version = f"PostgreSQL {version // 10000}.{version % 10000}"
+    results = []
+    for path in sorted((ROOT / "rules").rglob("card.yaml")):
+        card = json.loads(path.read_text())
+        if not fnmatch.fnmatchcase(card["id"], args.rules) or card["id"] not in RULES:
+            continue
+        for case_path in sorted(path.parent.glob("vectors/*/case.json")):
+            case = json.loads(case_path.read_text())
+            expected = json.loads((case_path.parent / "expected.json").read_text())
+            try:
+                rows = load_rows(case_path.parent / "input.csv", card)
+                actual = evaluate(card, rows, case.get("params", {}), args.engine, args.dsn)
+                errors = compare(actual, expected, case["tolerance"]["absoluteSeconds"])
+            except Exception as error:
+                errors = [f"{type(error).__name__}: {error}"]
+            results.append(
+                {
+                    "ruleId": card["id"],
+                    "caseId": case["id"],
+                    "level": 2,
+                    "pass": not errors,
+                    "differences": errors,
+                    "implementationVersion": "0.1.0",
+                    "runtimeVersion": runtime_version,
+                }
+            )
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(
+        json.dumps(
+            {
+                "language": "sql",
+                "engine": args.engine,
+                "corpusDigest": corpus_digest(ROOT, "sql"),
+                "results": results,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    failed = [result for result in results if not result["pass"]]
+    for result in failed:
+        print(f"{result['ruleId']} / {result['caseId']}: {result['differences']}")
+    print(f"SQL ({args.engine}): {len(results) - len(failed)}/{len(results)} passed")
+    return bool(failed) or not results
+
+
+if __name__ == "__main__":
+    sys.exit(main())

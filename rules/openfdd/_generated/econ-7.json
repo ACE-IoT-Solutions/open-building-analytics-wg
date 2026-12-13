@@ -1,0 +1,167 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{lo}\\le T_{wx}<T_{hi}\\ \\land\\ T_{dp}<T_{dp,max}\\ \\land\\ D(t)\\ \\land\\ d_{oa}<d_{econ},\\qquad D=k>k_{min}\\ \\lor\\ M(t)",
+    "where": [
+      [
+        "T_{wx}, T_{dp}",
+        "web dry-bulb and dew point (equipment weather column, else the site weather table within 25 min), degC"
+      ],
+      [
+        "d_{oa}",
+        "outdoor-air damper command, %"
+      ],
+      [
+        "k",
+        "cooling valve command, %"
+      ],
+      [
+        "M",
+        "mechanical cooling proven. One proof is chosen per equipment: the first of compressor status (above 0.05), chiller status (above 0.05), chiller current (above 5 A) and chiller power (above 1 kW) that is ever on in the window, else the first one bound"
+      ],
+      [
+        "T_{lo}",
+        "freeze-guard floor",
+        "econ7_db_min"
+      ],
+      [
+        "T_{hi}",
+        "dry-bulb maximum",
+        "econ7_db_max"
+      ],
+      [
+        "T_{dp,max}",
+        "dew point maximum",
+        "econ7_dp_max"
+      ],
+      [
+        "d_{econ}",
+        "economizing damper threshold",
+        "econ7_damper_min"
+      ],
+      [
+        "k_{min}",
+        "cooling valve open minimum",
+        "clg_open_min"
+      ]
+    ],
+    "why": "When outdoor air is cool and dry enough for free cooling and the unit calls for cooling, the economizer damper should be open. A damper that stays low wastes free cooling and leaves the load on the chiller or DX (direct-expansion) coil."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Economizer OK but not economizing",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "weather_service_air_temperature",
+      "weather_service_air_dew_point_temperature",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status",
+      "compressor_operating_status",
+      "chiller_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "clg_open_min": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Cooling valve open minimum",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "CLG_OPEN_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "econ7_damper_min": {
+        "default": 50.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Economizing damper threshold",
+        "max": 90.0,
+        "min": 20.0,
+        "sql_placeholder": "ECON7_DAMPER_MIN",
+        "step": 2.0,
+        "unit": "PERCENT"
+      },
+      "econ7_db_max": {
+        "default": 22.222222,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Econ-OK dry-bulb max",
+        "max": 26.666667,
+        "min": 18.333333,
+        "sql_placeholder": "ECON7_DB_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "econ7_db_min": {
+        "default": 1.666667,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Econ-OK dry-bulb floor (freeze guard)",
+        "max": 10.0,
+        "min": -6.666667,
+        "sql_placeholder": "ECON7_DB_MIN",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "econ7_dp_max": {
+        "default": 15.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Econ-OK dew point max",
+        "max": 20.0,
+        "min": 7.222222,
+        "sql_placeholder": "ECON7_DP_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "ECON-7",
+    "sql_file": "econ7_ok_not_economizing.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

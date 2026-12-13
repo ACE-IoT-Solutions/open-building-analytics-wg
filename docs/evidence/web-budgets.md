@@ -1,0 +1,36 @@
+# Browser slice verification
+
+Measured locally on 2026-12-13 with the production Vite build and Playwright Chromium.
+
+`cd web && npx playwright test` exercises actual Rust/WASM execution in a Web Worker,
+deep links for all three cards, both themes, serious/critical axe checks, and absence of
+third-party requests during example evaluation. The engine test independently reads the
+canonical CSV inputs and expected JSON: all 71 vectors agree exactly, including summaries.
+
+The 2,000-sample FC1 worker benchmark runs five warmup evaluations followed by 25 timed
+evaluations. Median 1.80 ms; p95 2.20 ms including round-trip worker transfer, below the
+5 ms budget on this machine. The browser test enforces p95 below 5 ms; CI hardware may differ.
+This is a slice benchmark, not the 100,000-row / 20-rule playground acceptance test.
+
+Production assets at this measurement:
+
+| Asset | gzip bytes (approximate) | Budget |
+|---|---:|---:|
+| WASM | 96,043 | 2 MiB |
+| Initial application script | 42,083 | 300 KiB |
+| Worker script | 3,412 | included when engine loads |
+
+Rule data loads in separate per-rule chunks. KaTeX HTML and Shiki syntax highlighting are
+generated during the build. Font assets are local; the upstream visual-system remote font
+import is removed with that transformation recorded in the vendor manifest.
+
+The current slice includes the equipment schematic, processed-operand scrubber, symbol highlighting
+and full control-event trend bands. Browser diagnostics and sparse-band evidence are recorded in
+browser-diagnostics.md. Deployment, wider-family diagrams and cross-browser verification remain
+open; these measurements do not establish later catalog or general-playground acceptance.
+
+The final stylesheet is original OBA work; no ACE stylesheet is distributed. The final optimized
+worker uses compact scalar histories and avoids unneeded per-row column copies. A prior 5.00 ms p95
+boundary failure prompted that actual optimization; the unchanged 5 ms gate now passes at 2.20 ms p95.
+All 10 Chromium acceptance tests pass with one worker after native compilation. Both-theme captures
+from an actual 1440×1000 browser context are available under /tmp/oba-screenshots.

@@ -1,0 +1,146 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\big\\lvert T_a(t)-T_b(t)\\big\\rvert\\le\\varepsilon\\ \\ \\text{for a run of samples in which}\\ \\max T_a-\\min T_a\\ge\\delta",
+    "note": "Discharge air equals mixed air with both coils closed, so pairs with discharge air are assessed only when a valve is open; both valves unbound means not assessed. Mixed and return air are equal by physics with the outdoor-air damper closed (full recirculation), so that pair is assessed only when d_oa is above the minimum and |T_ra - T_oa| is at least rho. An unbound damper or outdoor temperature means the pair is not assessed.",
+    "piecewise": true,
+    "where": [
+      [
+        "T_a, T_b",
+        "one of five pairs: return and discharge air, mixed and discharge air, mixed and return air, zone and discharge air, zone and terminal-unit discharge air, degC"
+      ],
+      [
+        "\\varepsilon",
+        "copy tolerance",
+        "copy_tol"
+      ],
+      [
+        "\\delta",
+        "minimum change over the run",
+        "change_min"
+      ],
+      [
+        "d_{oa}",
+        "outdoor-air damper command, %; the mixed and return pair counts only when it is above the minimum",
+        "oa_dmp_min"
+      ],
+      [
+        "\\rho",
+        "minimum return to outdoor air difference for the mixed and return pair, degC; below it the two are indistinguishable",
+        "rat_oat_min"
+      ],
+      [
+        "v",
+        "heating or cooling valve command, %; a pair with discharge air counts only when one is above the minimum",
+        "coil_open_min"
+      ]
+    ],
+    "why": "Two different temperatures that match to within a tiny tolerance while they move are probably one signal bound twice (a copied point or a wrong mapping)."
+  },
+  "registry": {
+    "confirm_seconds": 7200,
+    "delete_python_candidate": false,
+    "description": "Two temperature roles identical while changing (copied or wrongly bound signal)",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "return_air_temperature",
+      "discharge_air_temperature",
+      "mixed_air_temperature",
+      "zone_air_temperature",
+      "terminal_unit_discharge_air_temperature",
+      "outdoor_air_intake_temperature",
+      "outdoor_air_intake_damper_position_command",
+      "heating_valve_position_command",
+      "cooling_valve_position_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "xs_copy",
+    "parameters": {
+      "change_min": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum change over the run",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "CHANGE_MIN",
+        "step": 0.138889,
+        "unit": "DEG_C"
+      },
+      "coil_open_min": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Coil valve open minimum for the discharge pairs",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "COIL_OPEN_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 7200.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 43200.0,
+        "min": 1800.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 1800.0,
+        "unit": "SEC"
+      },
+      "copy_tol": {
+        "default": 0.02,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Copy tolerance",
+        "max": 0.5,
+        "min": 0.0,
+        "sql_placeholder": "COPY_TOL",
+        "step": 0.01,
+        "unit": "DEG_C"
+      },
+      "oa_dmp_min": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "OA damper minimum for the MAT/RAT pair",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "OA_DMP_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "rat_oat_min": {
+        "default": 1.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum RAT to OAT difference for the MAT/RAT pair",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "RAT_OAT_MIN",
+        "step": 0.138889,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "XS-COPY",
+    "run_proof_note": "a copied or wrongly bound signal is a mapping fault whether or not the unit runs",
+    "sql_file": "xs_copy.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

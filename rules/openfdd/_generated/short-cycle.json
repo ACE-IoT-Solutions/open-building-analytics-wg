@@ -1,0 +1,107 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=N_{start}(t)>N_{max}\\ \\lor\\ N_{short}(t)\\ge N_{min}",
+    "note": "A trailing hour that contains a sample interval longer than 15 min cannot resolve cycles: it is not counted as covered unless it already faults. Equipment with none of the proof points is reported not assessed.",
+    "where": [
+      [
+        "v",
+        "run proof, chosen per equipment: the first of boiler, compressor and chiller status, chiller current above 5 A and chiller power above 1 kW that is ever above 0.05 in the window, else the first one bound; at most 0.05 is off, at least 0.95 is on"
+      ],
+      [
+        "N_{start}",
+        "starts in the trailing hour (t - 1 h, t]"
+      ],
+      [
+        "N_{short}",
+        "completed on-periods in the trailing hour whose on-time is below the minimum"
+      ],
+      [
+        "N_{max}",
+        "allowed starts per hour",
+        "max_starts_per_hour"
+      ],
+      [
+        "N_{min}",
+        "short cycles that trigger the fault",
+        "min_short_cycles"
+      ],
+      [
+        "t_{on}",
+        "minimum on-time that separates a short cycle",
+        "min_on_seconds"
+      ]
+    ],
+    "why": "Equipment that starts too often, or runs only briefly each time, wears out and wastes energy. The rule counts starts from the run proof over the trailing hour."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Too many starts per hour, or short on-times",
+    "equipment_kinds": [
+      "boiler",
+      "chiller",
+      "heatpump",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "boiler_operating_status",
+      "compressor_operating_status",
+      "chiller_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "short_cycle",
+    "parameters": {
+      "max_starts_per_hour": {
+        "default": 6.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Max starts per hour",
+        "max": 20.0,
+        "min": 2.0,
+        "sql_placeholder": "MAX_STARTS_PER_HOUR",
+        "step": 1.0,
+        "unit": "NUM"
+      },
+      "min_on_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Minimum on-time",
+        "max": 1800.0,
+        "min": 60.0,
+        "sql_placeholder": "MIN_ON_SECONDS",
+        "step": 60.0,
+        "unit": "SEC"
+      },
+      "min_short_cycles": {
+        "default": 3.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Short cycles per hour",
+        "max": 10.0,
+        "min": 1.0,
+        "sql_placeholder": "MIN_SHORT_CYCLES",
+        "step": 1.0,
+        "unit": "NUM"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "SHORT-CYCLE",
+    "run_proof_note": "the run status is the signal: starts and on-times are counted from it",
+    "sql_file": "short_cycle.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

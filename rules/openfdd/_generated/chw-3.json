@@ -1,0 +1,88 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\lvert T_{chws}(t)-T_{chws,sp}(t)\\rvert>b",
+    "where": [
+      [
+        "T_{chws}, T_{chws,sp}",
+        "chilled-water supply temperature and setpoint, degC"
+      ],
+      [
+        "b",
+        "setpoint band",
+        "sp_band"
+      ]
+    ],
+    "why": "The chilled-water supply temperature should stay within a band around its setpoint. Drifting outside it means the chillers are not holding the plant setpoint, or the sensor is wrong."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Plant supply temp outside deadband",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "sp_band": {
+        "default": 1.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "SP band",
+        "max": 3.333333,
+        "min": 0.277778,
+        "sql_placeholder": "SP_BAND",
+        "step": 0.055556,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_chilled_water_temperature",
+      "supply_chilled_water_temperature_setpoint",
+      "chilled_water_pump_command"
+    ],
+    "rule_id": "CHW-3",
+    "sql_file": "chw3_supply_band.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

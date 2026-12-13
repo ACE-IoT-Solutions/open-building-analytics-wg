@@ -1,0 +1,87 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\mathbb{1}\\big[x(t)=1\\big]\\cdot\\mathbb{1}\\Big[100\\,\\frac{T_{on}}{T_{on}+T_{off}}\\ge p\\Big]",
+    "note": "Assessed only when the known on and off time covers at least 90 % of the larger of the window and 24 h; otherwise the rule reports not assessed.",
+    "where": [
+      [
+        "x",
+        "running bit: the first bound of supply fan, pump, chilled-water pump, chiller and compressor status and chiller current (above 0.05), else tower fan command (above 0.5), supply fan command (above 0.05) and chilled-water pump command (above 0.5)"
+      ],
+      [
+        "T_{on}, T_{off}",
+        "on and off time over the window, s (each sample holds until the next, at most 1 h)"
+      ],
+      [
+        "p",
+        "always-on share",
+        "always_on_pct"
+      ]
+    ],
+    "why": "Fans and pumps that run nearly all of the time, without any off period, usually have lost their schedule. The rule looks at the whole window, not at single samples."
+  },
+  "registry": {
+    "confirm_seconds": 3600,
+    "delete_python_candidate": false,
+    "description": "Always-on fan or pump runtime",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other",
+      "chiller",
+      "boiler",
+      "heatpump"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "pump_operating_status",
+      "chiller_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "window_hours",
+      "proven_on_hours",
+      "proven_off_hours",
+      "unknown_hours",
+      "assessment"
+    ],
+    "pandas_function": "_sched247",
+    "parameters": {
+      "always_on_pct": {
+        "default": 95.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Always-on percent",
+        "max": 100.0,
+        "min": 80.0,
+        "sql_placeholder": "ALWAYS_ON_PCT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 3600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SCHED-247",
+    "run_proof_note": "always-on detection: the proof is the signal and off samples must be seen",
+    "sql_file": "sched247_always_on.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

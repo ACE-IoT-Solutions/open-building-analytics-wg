@@ -1,0 +1,19 @@
+{
+  "id": "mode-change-clears-streak",
+  "title": "Mode change clears streak",
+  "kind": "gate_off",
+  "params": {
+    "smoothingSeconds": 0,
+    "confirmationSeconds": 60,
+    "modeDelaySeconds": 120
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "A known mode change at t=120 clears confirmation. The first fault interval [60, 120) contributes 60 s. Suppression lasts through [120, 240), then a new raw-true streak starts at 240 and confirms at 300. The second fault interval [300, 360) contributes 60 s. Total fault time is 120 s; covered time is 120+120=240 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

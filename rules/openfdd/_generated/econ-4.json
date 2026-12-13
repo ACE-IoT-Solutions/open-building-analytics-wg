@@ -1,0 +1,118 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\lvert T_{ra}-T_{oa}\\rvert>\\Delta T_{min}\\ \\land\\ f(t)<f_{min},\\qquad f=100\\,\\frac{T_{ma}-T_{ra}}{T_{oa}-T_{ra}}",
+    "where": [
+      [
+        "T_{ma}, T_{ra}, T_{oa}",
+        "mixed, return and outdoor air temperature, degC"
+      ],
+      [
+        "f",
+        "estimated outdoor-air fraction, %"
+      ],
+      [
+        "f_{min}",
+        "minimum outdoor-air percent",
+        "oa_min_pct"
+      ],
+      [
+        "\\Delta T_{min}",
+        "minimum |return - outdoor| for a valid estimate",
+        "oat_rat_delta_min"
+      ]
+    ],
+    "why": "The outdoor-air fraction can be estimated from the three air temperatures. If it is far below the ventilation minimum, the building is under-ventilated even though the damper may be commanded open."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Low estimated OA fraction",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status",
+      "outdoor_air_intake_minimum"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "econ4",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "oa_min_margin_pct": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Margin below the bound minimum OA (percentage points)",
+        "max": 20.0,
+        "min": 0.0,
+        "sql_placeholder": "OA_MIN_MARGIN_PCT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "oa_min_pct": {
+        "default": 21.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Min OA percent",
+        "max": 40.0,
+        "min": 5.0,
+        "sql_placeholder": "OA_MIN_PCT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "oat_rat_delta_min": {
+        "default": 1.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Min |RAT\u2212OAT| for OA-fraction estimate (\u0394\u00b0C)",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "OAT_RAT_DELTA_MIN",
+        "step": 0.055556,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "mixed_air_temperature",
+      "return_air_temperature",
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "ECON-4",
+    "sql_file": "econ4_low_oa_frac.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

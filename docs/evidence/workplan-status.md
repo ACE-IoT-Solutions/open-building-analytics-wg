@@ -1,0 +1,400 @@
+# Full workplan status audit
+
+Inspected local worktree on 2026-12-13. The overall objective is **incomplete**. M1 has local slice evidence but is not accepted until its deployed pages and complete page/runner gates are verified. M2–M6 are not complete. Package acceptance is assessed against that package's own stated tasks and gate; later catalog breadth or spec 1.0 requirements are not added to earlier packages.
+
+“Acceptance verified locally” means the package's stated local artifacts and acceptance are evidenced below; it does not complete unrelated packages or imply remote publication. “Local evidence” records checks without closing the package's remaining tasks. “Partial” means an explicit task remains incomplete. “Pending” means the main deliverables or authoritative evidence are absent. Reports must match the current corpus digest; edits invalidate older reports. Concurrent work can make this audit stale, so re-inspect before closing any requirement.
+
+## Package evidence and remaining acceptance
+
+| Package | State | Current evidence | Remaining acceptance / limitation |
+|---|---|---|---|
+| F0 — Baseline and cleanup | Partial | Baseline PR1 merged as cd1920f; cleanup evidence; legacy98pass/1skip | Feature cleanup still needs final committed clean-clone verification; historical variants preserved explicitly. |
+| F1 — Monorepo restructure | Partial | Move-only PR2 merged as22e2272; workspace/layout/Makefile implemented | Final feature clean-machine gates and committed clone verification remain. |
+| F2 — CI gates | Partial | .github/workflows/ci.yml, deploy.yml, .pre-commit-config.yaml, scripts/check_*.py | Actual remote jobs, R/Axon/CDL extensions and failure-injection acceptance remain unverified. |
+| F3 — Licensing, attribution and notices | Partial | Owner confirmed MIT code/CC BY4 original prose; LICENSE, notices/licenses | Current imports have notices; final redistribution/release artifacts still need review as languages/sources land. |
+| F4 — Agent and contributor instructions | Partial | AGENTS.md=CLAUDE.md, docs/contributing-a-rule.md, .github/pull_request_template.md | Post-M1 contributor walkthrough/review remains pending. |
+| F5 — Upstream sync tooling | Partial | spec/upstream/openfdd.lock.json; scripts/sync_openfdd.py; rules/openfdd/_generated; drift report | Monthly issue workflow and full changelog correspondence still pending. |
+| F6 — Package identity | Partial | docs/package-identity.md; docs/evidence/package-name-lookups.json; owner-approved names | Five public registry endpoints return404; this does not reserve names. r-universe, Xeto and optional npm reservation/publication evidence pending. |
+| F7 — Release engineering | Pending | Python local wheel/sdist build only | All-language releases, artifacts, publication, changelogs and release checklist absent. |
+| F8 — Working-group governance | Pending | No governance document or issue templates | Named reviewers, proposal decision path and upstream relationships unresolved. |
+| S0 — Spec scope and vocabulary | Acceptance verified locally | spec/README.md contains the scope, all stated non-goals and the single authoritative 15-term glossary; spec/VERSION is 0.1.0 | None for S0's stated local acceptance; later spec freezing is S8. |
+| S1 — Rule card schema | Acceptance verified locally | JSON Schema 2020-12, reviewed FC01 example and notes, validator checks; conformance/tests/test_schemas.py rejects every required field with its name and invalid references | None for S1's stated local acceptance; later-family additions and spec 1.0 are not prerequisites to this example/schema gate. |
+| S2 — Roles, units and bindings | Partial | spec/roles, spec/ontologies/lock.json, spec/units.md; scripts/validate_roles.py | Bindings verified only for slice roles; further families and upstream extension contributions pending. |
+| S3 — Evaluation semantics | Acceptance verified locally | spec/semantics.md covers all eight requested sections and numeric examples; independently authored Python/Rust implementations pass the same 71 cases; Rust CLI also compares batch/streaming outputs | None for S3's M1 slice acceptance. Future rule-family implementation remains in its own packages. |
+| S4 — Logic model | Partial | spec/logic.md, logic.schema.json, scripts/logic_tools.py | Only slice expressions authored; all15 G36 and at least one procedural card pending. |
+| S5 — Golden vector format | Acceptance verified locally | Vector documentation/schemas, explicit levels/tolerances,71 readable cases across three cards with all seven kinds; schema rejection tests cover required fields, nulls and fractional durations | None for S5's slice-format acceptance; source-oracle datasets remain S6. |
+| S6 — Vector authoring and oracles | Partial | Hand derivations,7killed predicate mutants, independent named agent arithmetic/source review | Pinned upstream oracle/parity tools and attributed LBNL extract still pending. |
+| S7 — Conformance runner and matrix | Partial | 71case native reports; per-language digests; matrix mutation/rejection contract tests | Failure-injection local evidence covers missing/stale/duplicate/contradictory/affected-language cases; remote nightly and later languages remain. |
+| S8 — Versioning and review states | Partial | Three reviewed cards with named independent agent review; revisions maintained | Two-language verification evidence exists; full six-language G36 gate and spec 1.0freeze remain. |
+| C0 — Source policy and source register | Partial | Public addenda, accepted pinned Open-FDD witness,7hashed LBNL sources and independent audit | No licensed-copy prerequisite imposed; remaining-family source claims/defaults/applicability still require witnesses. |
+| C1 — Family and id scheme | Acceptance verified locally | spec/README.md defines stable lowercase dotted ids/families; generated rules/index.yaml matches cards and inventory targets; CI cards job runs its read-only check | None for C1. Meeting future family counts belongs to C2–C8, not the id/index scheme. |
+| C2 — Guideline 36 multi-zone AHU fault conditions | Partial | FC01/FC04 reviewed cards, notes, vectors, figures | Remaining13 conditions, guideline review, all page criteria and LBNL worked examples pending. |
+| C3 — Open-FDD catalog | Pending | 89 imported registry draft records in rules/openfdd/_generated | Generated import data are not89 completed cards/pages; native coverage and differential evidence absent. |
+| C4 — NIST APAR | Pending | No completed family artifacts | 28 APAR cards/pages, mode lesson and cross-reference map pending. |
+| C5 — NIST VPACC | Pending | No completed family artifacts | 3 VPACC cards/pages, CUSUM lesson/vectors and LBNL illustration pending. |
+| C6 — PNNL AIRCx | Pending | No completed family artifacts | 17 AIRCx cards/pages, defaults/flowcharts and code-required fault mapping pending. |
+| C7 — Guideline 36 single-zone AHU and fan-coil conditions | Pending | No completed family artifacts | 5 fan-coil cards and source-confirmed single-zone list pending. |
+| C8 — Legacy rules in this repo | Partial | Legacy algorithms preserved with baseline evidence | 17-rule reconciliation, SI cards/vectors and claim sourcing/removal not completed; legacy remains nonempty. |
+| C9 — Generic and cross-referenced rules | Pending | Portal crosswalk generated as slice data only | Full family fault crosswalk/open-control-library map and added gap rules pending. |
+| C10 — Fault relationships and alarm rollup content | Pending | Historical rollup docs/code preserved | Sourced causal lesson, relationship data and package decision absent. |
+| C11 — Review workflow | Pending | Draft/reviewed/verified policy in spec | Named source reviewers, review_table.py and tone gate absent. |
+| W0 — Scaffold, build and deploy | Partial | web/package.json/configs, scripts/build-wasm.sh, deploy workflow | Actual deploy-branch publication and remote failure behavior unverified. |
+| W1 — Design system and shell | Owner-adjusted partial | Owner selected original theme.scss instead of external ACE CSS; shell/components implemented | Theme/accessibility visual verification in progress; later routes/content still pending. |
+| W2 — Content pipeline | Partial | scripts/build_content.py, enrich-content.mjs; web/src/data/generated | Schema-to-TS generation/read-only drift rejection now verified; full content reference-drift/safe notes/render audit remains. |
+| W3 — Rule page | Partial | RulePage.vue and InteractiveExample.vue for three cards | Numeric scrubber diagnostics match fresh Python results;71 worker vectors and9functional UI checks pass; optimized worker p952.20ms passes strict5ms gate; all10browser tests pass. Actual deployment remains unverified. |
+| W4 — Diagrams | Partial | Slice figure data and portal SVG components | Full equipment coverage,15-page diagram reuse, state applicability diagram and data-derived text alternatives remain to be verified. |
+| W5 — Lessons | Pending | No complete authored lesson collection | All lessons, examples, tone/source review and interactive components pending. |
+| W6 — Rule library and browse | Partial | Portal rule list and generated index | Full browse facets/search/accessibility and catalog breadth unverified. |
+| W7 — Playground | Pending | Three worked examples are not general playground | CSV mapping, unit validation, selection, performance and exports pending. |
+| W8 — Conformance page | Partial | web/public/conformance.json and conformance page | Rendered matrix reasons, spec version, upstream pin and build commit require current browser inspection. |
+| W9 — Glossary and quiz | Pending | GlossaryLink component alone | Full glossary, quiz question bank/review/feedback/local progress pending. |
+| W10 — Agent-facing files | Pending | Contributor AGENTS file is not public agent catalog | Public llms files and machine-readable endpoint/link audit pending. |
+| W11 — Accessibility, performance and browser tests | Partial | Chromium71-case suite10/10; diagnostics, tabs, copies/downloads, symbols and W8 metadata pass; docs/evidence/browser-diagnostics.md | Keyboard/reduced-motion coverage and remaining browser/budget acceptance remain. |
+| PY0 — Package skeleton and core | Partial | packages/python/src/open_building_analytics/core, cards.py, API; wheel hook | Status handling embedded in engine rather than status.py; complete-stage/property audit pending. |
+| PY1 — Slice rules and conformance runner | Local evidence | Native slice predicates;71/71 current conformance and diagnostics | Full slice runner exercised locally; actual remote gates remain to be observed. |
+| PY2 — G36 AHU set | Pending | Two slice conditions only | All15 conditions and separately tested operating-state classifier absent. |
+| PY3 — Open-FDD family and differential test | Pending | Upstream lock and draft imports only | 83 pandas-twin differential cases,6 SQL-only oracle cases and known-difference ledger absent. |
+| PY4 — Compatibility interface and legacy migration | Partial | Legacy namespace shim/historical variants | Card-generated compat module and migration/retirement of all legacy rules absent. |
+| PY5 — Remaining families | Pending | No completed family artifacts | APAR/VPACC/AIRCx/single-zone/fan-coil/original SI implementations pending. |
+| RS0 — Reuse decision and crate layout | Partial | Three crates; docs/evidence/s223-fdd-comparison.md | Owner selected oba-rules as future kernel home; final crate/model and comparison audit remains. |
+| RS1 — Kernel and slice rules | Local evidence | Native slice kernels/core;71vector CLI checks plus batch/streaming equality | Broader catalogs and actual remote gates remain outside this slice evidence. |
+| RS2 — WASM binding and worker contract | Local evidence | WASMworker71golden cases and fresh Python diagnostics; typedtransfer contract | Original-style Chromium71-case suite7/7 and current compressed-size budgets pass; no wider-catalog claim. |
+| RS3 — G36 AHU set | Pending | Two slice conditions only | All15 G36 kernels and operating-state selector absent. |
+| RS4 — CLI, streaming API and remaining families | Partial | oba-cli implemented for shared vectors | General CLI, streaming API and remaining families pending. |
+| SQL0 — Dialect, input contract and harness | Local evidence | SQL contracts, shared views, harness, portability script; dual-engine fragment22/22 | Remote service CI and full parameter/input negative-case audit pending. |
+| SQL1 — Slice rules | Local evidence | Native SQL71/71 on DuckDB2.0.1 and PostgreSQL17.12;22fragment tests | Both engines locally verified at current reviewed-card digest; actual service CI remains unobserved. |
+| SQL2 — G36 AHU set | Pending | Two slice conditions only | All15 G36 conditions and shared operating-state view absent. |
+| SQL3 — Open-FDD family alignment | Pending | Upstream lock only | 89-rule teaching SQL/oracle differential and complete difference ledger absent. |
+| SQL4 — Remaining families | Pending | No completed family artifacts | Native remaining family queries and portable VPACC stateful formulation pending. |
+| R0 — Package skeleton and core | Pending | packages/r/README.md scaffold | Native package/core/API/cards/stage tests and two-release R CMD check absent. |
+| R1 — Slice rules and conformance runner | Pending | No native R slice sources | Three native rules and R conformance runner absent. |
+| R2 — G36 AHU set | Pending | No native R implementations | All15 conditions and operating-state determination absent. |
+| R3 — Remaining families and distribution | Pending | No R distribution | Remaining families, LBNL vignette, r-universe install and clean package check absent. |
+| AX0 — Runtime, harness and container | Pending | packages/axon/README.md scaffold | Pinned runtime/container digest, harness/data shape/unit validation and threshold spike absent. |
+| AX1 — Lib structure and core functions | Pending | No Xeto rule library | Native core functions, generated metadata and stage harness absent. |
+| AX2 — Slice rules and G36 AHU set | Pending | No native Axon rules | Slice/all15 conditions and Haxall use guide absent. |
+| AX3 — Fantom pod | Pending | No Fantom pod | Packaging decision, year-history benchmark and justified kernels absent. |
+| AX4 — Coldxall conformance | Pending | No second Axon runtime evidence | Coldxall harness/results/issues and owner public-naming decision absent. |
+| AX5 — Remaining families | Pending | No Axon family catalog | Open-FDD/APAR/VPACC/AIRCx functions absent. |
+| CDL0 — Scope, reuse and expressibility rules | Pending | packages/cdl/README.md scaffold | Prior-art/source-content audit, connectors/sample convention, crate integration and15-card expressibility review absent. |
+| CDL1 — Hand-built slice rules as CXF | Pending | No CXF slice artifacts | Three hand-built standard-block graphs and cdl validate execution absent. |
+| CDL2 — Generator from the logic tree | Pending | Logic tree exists only as input foundation | Native graph generator/mapping/layout and15-rule equivalence absent. |
+| CDL3 — Verification by execution | Pending | No CDL execution evidence | Resampling/validity/skip reasons, graph execution runner and verified matrix column absent. |
+| CDL4 — Modelica output and Buildings library check | Pending | No Modelica artifacts | Generated.mo output, Buildings translation and structural round-trip gate absent. |
+| CDL5 — Remaining expressible rules | Pending | No CDL wider catalog | All expressible remaining families and public inexpressible list absent. |
+
+## Evidence for locally accepted packages
+
+These five package judgments use their own plan wording, not the completion requirements of a
+later workstream. They do not establish M1 deployment, the complete rule catalog or M6 release.
+
+- **S0:** [spec/README.md](../../spec/README.md) contains the requested scope and non-goals and
+  defines rule, family, variant, role, binding, parameter, gate, holdoff, confirmation, raw fault,
+  confirmed fault, coverage, status, vector and conformance level in its vocabulary table.
+  It is the authoritative glossary; the other spec documents elaborate operational behavior.
+  [VERSION](../../spec/VERSION) remains 0.1.0 as requested.
+- **S1:** [The schema](../../spec/rule-card.schema.json) declares JSON Schema 2020-12 and the card
+  groups named in S1. Long-form teaching material is in each rule's notes. FC01 has an independent
+  catalog-agent review recorded in its card. The current card validator succeeds.
+  [Schema tests](../../conformance/tests/test_schemas.py) parameterize every actual root required
+  field and require a rejection message naming it; temporary-corpus tests reject unresolved logic,
+  role, pipeline and math-symbol references. The schema/contract acceptance suite passed 73 tests.
+  Later-family feedback is normal maintenance; the 1.0 freeze belongs to S8, not S1's acceptance.
+- **S3:** [Semantics](../../spec/semantics.md) explicitly covers input errors, missing evidence,
+  elapsed intervals/gaps, ordered stages, outputs/status, numerics, the streaming fold and known
+  alternatives, with numeric examples. Ambiguities found during implementation—missing-input
+  holdoff, all-served-group mode history, bounded commissioning and sparse control events—are
+  resolved there. Python and Rust were implemented by different agents under the requested
+  multi-agent workflow; their native runners pass the same 71 independently derived vectors.
+  The Rust CLI additionally compares batch and streaming output for every case. These prove the
+  stated M1 slice acceptance, not the later-family kernels.
+- **S5:** [Vectors](../../spec/vectors.md) and both vector schemas define the CSV/case/expected
+  layout, Level 1/Level 2 comparison and exact-series/declared-duration tolerance rules. Each of
+  the three slice rules has healthy, fault, boundary, missing, gap, gate_off and irregular cases.
+  Current counts are 34 FC01, 26 FC04 and 11 flatline cases; the largest input has 122 rows.
+  Case metadata contains readable hand arithmetic and expected values are directly inspectable.
+  Schema tests accept boolean/null series and fractional seconds and reject wrong types, missing
+  fields and negative durations. Oracle tooling and measured datasets are separate S6 tasks.
+- **C1:** [The family/id scheme](../../spec/README.md) and [generated index](../../rules/index.yaml)
+  distinguish stable ids, authored cards and planned source-family totals.
+  `scripts/build_rule_index.py --check` succeeds and is called by `make cards` in CI. Its generator
+  rejects an unknown family or an id without its family prefix. C1 asks for this scheme and index
+  consistency, not delivery of the later catalog's planned number of rules.
+
+S4 remains partial because fifteen G36 expressions and a procedural catalog card are not yet
+present. S6 retains its upstream oracle/parity and attributed LBNL dataset tasks. S7 retains the
+unimplemented R/Axon/CDL runners and full nightly scope. S8 retains the six-language G36/spec 1.0
+freeze. The overall goal remains incomplete.
+
+## Requirement checklist
+
+Every numbered checkbox below preserves one explicit workplan task. A checked item has evidence for that complete task; unchecked items are partial, pending or unproven. Individual checked tasks do not establish package acceptance; the table above records remaining package scope. The authoritative acceptance paragraphs, dependencies, milestones and risks remain in the linked plans. No task is removed because its milestone is later.
+
+Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and-conformance.md), [catalog](../plans/02-rule-catalog.md), [portal](../plans/03-learning-portal.md), [Python/Rust/SQL](../plans/04-python-rust-sql.md), [R/Axon/CDL](../plans/05-r-axon-cdl.md).
+
+- [x] **F0.1** Decide the fate of `air-and-water`: open a PR to `main` and squash-merge it as the legacy baseline, so later moves have history to point at.
+- [x] **F0.2** Add `.gitignore` (Python, Node, Rust `target/`, R, `.venv`, `.DS_Store`, `.claude-flow/`, `.hive-mind/`, `sources-licensed/`).
+- [x] **F0.3** Remove tracked `__pycache__` directories with `git rm -r --cached`.
+- [ ] **F0.4** Delete the four flat duplicates (`rules/ahu_leaking_cooling_valve.py`, `rules/ahu_sensor_bias.py`, `rules/ahu_stuck_oa_damper.py`, `rules/vav_leaking_reheat_valve.py`) after confirming the nested modules cover them; record any behavioural difference in the PR.
+- [ ] **F0.5** Merge the two test trees into one; delete `src/open_building_analytics_wg/tests/`.
+- [ ] **F0.6** Move the five untracked root markdown documents to `docs/legacy/` unchanged and commit them, with a header line on each: "Unreviewed draft. Figures and claims are not yet sourced. See docs/plans/02-rule-catalog.md C8 and C10."
+- [ ] **F0.7** Run the existing 62 tests and record the result in the PR.
+- [x] **F1.1** Create `spec/`, `rules/`, `packages/{python,rust,sql,r,axon,cdl}/`, `conformance/`, `web/`, each with a short README stating its purpose and owner workstream.
+- [ ] **F1.2** Move `src/open_building_analytics_wg/` to `packages/python/src/open_building_analytics/legacy/` and `tests/` to `packages/python/tests/legacy/`, as a move-only PR. Keep imports working.
+- [x] **F1.3** Root `pyproject.toml` becomes a uv workspace; `packages/python/pyproject.toml` owns the package. Python 3.13 in `.python-version`.
+- [x] **F1.4** Root `Cargo.toml` workspace pointing at `packages/rust/crates/*`, edition 2021, MSRV 1.85 to match `../ace-s223-explorer`.
+- [x] **F1.5** Root `justfile` (or `Makefile`) with one entry point per gate: `lint`, `test`, `conformance`, `web`, each delegating to the language tool.
+- [x] **F1.6** Rewrite the root README: what the project is now, link to the portal, the six packages, how to contribute a rule. Move the interface straw-man text to `docs/legacy/interface-v0.md`.
+- [x] **F2.1** `.pre-commit-config.yaml`: ruff (lint and format, `--fix --exit-non-zero-on-fix`), pyrefly (blocking), trailing-whitespace, end-of-file-fixer, check-yaml, check-toml.
+- [x] **F2.2** `[tool.ruff]` line length 100; `[tool.pyrefly]` configuration.
+- [ ] **F2.3** `.github/workflows/ci.yml` on pull requests with path-filtered jobs: `python`, `rust` (fmt, clippy with warnings denied, test, `wasm32-unknown-unknown` build), `sql`, `r`, `axon`, `cdl`, `web` (type check, unit tests, build), `cards` (schema validation of every card), `conformance` (S7).
+- [x] **F2.4** `scripts/check_file_length.py` enforcing the 500-line limit on authored files, with an allowlist for generated files and vectors.
+- [x] **F2.5** `scripts/check_links.py` for relative links in `docs/`, `spec/` and `rules/`.
+- [ ] **F2.6** `.github/workflows/deploy.yml` on push to `deploy`: full gate, build the portal, publish to GitHub Pages (W0 owns the build step).
+- [x] **F3.1** Add `LICENSE` (recommend MIT for code, matching Open-FDD and the sibling explorers) and state the licence for prose and figures (recommend CC BY 4.0). **Owner** confirms.
+- [ ] **F3.2** `THIRD_PARTY_NOTICES.md` in `docs/` and a `licenses/` folder: Open-FDD (MIT), LBNL FDD datasets (CC BY 4.0, DOI 10.25984/1881324), VOLTTRON applications (Apache-2.0 and BSD-3), Modelica Buildings Library and `cdl-*` crates, open-control-library (Apache-2.0) if any card or vector derives from it.
+- [ ] **F3.3** Record per-source licence and permitted use in `docs/content-source-policy.md` (C0).
+- [ ] **F3.4** Do not import GPL code. The SkySpark APAR Axon repository (`mattgwwalker/...`, GPL-3.0) may be read as a reference for results only; no code is copied into `packages/axon/`.
+- [x] **F4.1** Replace the untracked `CLAUDE.md` (which describes the old stub) with an `AGENTS.md` and an identical `CLAUDE.md`, following `../bacnet-network-calculator/AGENTS.md`: toolchain table, layout tree, daily commands, conventions, the rules from the roadmap.
+- [ ] **F4.2** `docs/contributing-a-rule.md`: the path from idea to merged rule (card, sources, vectors, implementations, page review). Written after the M1 slice so it reflects what worked.
+- [x] **F4.3** PR template with the rule-page definition of done from 02 as a checklist.
+- [ ] **F5.1** `spec/upstream/openfdd.lock.json`: repository URL, commit, release tag, date, and sha256 of `sql/fdd/registry.yaml`, `roles/openfdd-roles.json`, `open_fdd/notebook/rule_math_{a,b,c}.py`, `tests/parity/baseline.json`. Initial pin: `16b34032`, release 5.1.0, PyPI 4.6.0.
+- [ ] **F5.2** `scripts/sync_openfdd.py`: clone the pinned commit into a temporary directory (no code from it is executed), read the registry, roles and math tables, and emit `rules/openfdd/_generated/` draft data used by C3. A `--check` mode fails when generated data is stale.
+- [ ] **F5.3** `scripts/sync_openfdd.py --diff <new-commit>`: report added, removed and changed rules, parameters, defaults and roles as `docs/evidence/openfdd-drift-<date>.md`.
+- [ ] **F5.4** Scheduled workflow (monthly) that runs the diff against upstream `master` and opens an issue.
+- [ ] **F5.5** `docs/upstream-findings.md`: differences and errors we find, each with a link to the upstream issue we filed.
+- [ ] **F6.1** Check availability and reserve: PyPI `open-building-analytics`; crates.io `oba-rules`, `oba-wasm`, `oba-cli`; r-universe organisation and R package name (R names allow letters, digits and dots only; recommend `openbuildinganalytics`); Xeto lib name (recommend `aceiot.oba`); npm scope if the WASM package is published.
+- [ ] **F6.2** One version policy: spec version (`spec/VERSION`) is independent; each package has its own semantic version and declares the spec version it implements.
+- [x] **F6.3** Record the outcome in `docs/package-identity.md`.
+- [ ] **F7.1** Tag-driven release workflows: PyPI via trusted publishing (`uv build`, `uv publish`); crates.io; r-universe registration (CRAN submission is a later, separate decision); a Xeto lib zip and Fantom pod attached to the GitHub release; SQL and CDL artifacts as release archives.
+- [ ] **F7.2** Each release attaches `conformance.json` for that version.
+- [ ] **F7.3** `CHANGELOG.md` per package under `packages/<lang>/`, plus `spec/CHANGELOG.md`.
+- [ ] **F7.4** Release checklist in `docs/release-checklist.md`: gates green, matrix regenerated, upstream lock noted, notices current, portal deployed from the same commit.
+- [ ] **F8.1** `docs/governance.md`: who may approve rule content, the review states a rule passes through (`draft`, `reviewed`, `verified`; defined in S8), and how disagreements about a rule's definition are recorded (as variants, per D5, not by overwriting).
+- [ ] **F8.2** Issue templates: propose a rule, report an error in a rule, report a conformance difference.
+- [ ] **F8.3** Decide and document the relationship to Open-FDD and open-control-library (cross-links, shared vectors, where to file issues).
+- [x] **S0.1** `spec/README.md`: scope (rule definition, inputs, evaluation, outputs, vectors), non-goals (data transport, storage, scheduling, alarm routing, root-cause ranking), and a glossary: rule, family, variant, role, binding, parameter, gate, holdoff, confirmation, raw fault, confirmed fault, coverage, status, vector, conformance level.
+- [x] **S0.2** `spec/VERSION` starting at `0.1.0`.
+- [x] **S1.1** Write the schema; keep teaching prose in the card short and move long-form text to `rules/<family>/<id>/notes.md`.
+- [x] **S1.2** `scripts/validate_cards.py` (schema validation, id uniqueness, source ids resolve, every parameter used in `logic` is declared, every role exists in S2).
+- [x] **S1.3** Example card for `g36.mzvav.fc01`, reviewed by the catalog workstream before the schema is called v0.
+- [x] **S2.1** Vendor upstream `roles/openfdd-roles.json` and its schema at the pinned commit into `spec/roles/upstream/` (unchanged, with sha256 in the lock file from F5).
+- [ ] **S2.2** `spec/roles/oba-roles.json`: our view over it. For each role: name, quantity kind, canonical SI unit (QUDT identifier), value type, the upstream 223 basis, the Haystack binding, and a Brick class binding that we add (upstream has none; start from the old `open_fdd_to_schemas.csv` mapping in the stale fork and verify each class against a pinned Brick release).
+- [ ] **S2.3** Extension process: roles needed by non-Open-FDD families (for example energy recovery temperatures for a restored FC16, VPACC's airflow setpoint) are added under an `oba:` grounding with the same fields, and offered upstream.
+- [ ] **S2.4** `spec/units.md`: canonical units; temperature differences in kelvin; positions, speeds and commands as percent 0–100; statuses as 0/1; the display-conversion table the portal uses. Implementations never convert units inside a rule.
+- [ ] **S2.5** `scripts/validate_roles.py`: unit identifiers exist, Brick and Haystack terms resolve against pinned ontology files in `spec/ontologies/`.
+- [x] **S3.1** **Input model.** One equipment at a time; rows of `timestamp_utc` plus one column per role; strictly increasing timestamps (define handling of duplicates and out-of-order rows as input errors, not silent fixes).
+- [x] **S3.2** **Missing data.** A null input makes the raw result unknown for that sample unless the rule card states otherwise. Unknown is never counted as fault or as pass.
+- [x] **S3.3** **Elapsed time.** Each sample holds forward to the next sample. A gap longer than `maxGapSeconds` (default 3600) contributes no covered time and breaks any persistence streak. The last sample has no forward interval.
+- [x] **S3.4** **Stages**, each optional and selected per card: `runProof` (equipment proven on by status, else command, above 0.05), `holdoff` (ignore a period after start or mode change), `smoothing` (none, or a trailing time-window mean; needed for G36 averaged values), `predicate` (the rule's raw fault test), `confirmation` (raw fault must hold for an elapsed duration; define whether the whole streak or only the part after confirmation counts, and state it), `coverageFloor` (minimum active coverage before any fault time is reported).
+- [x] **S3.5** **Outputs.** Series: `raw` and `confirmed`, each true, false or null. Summary: `status` (`fault`, `pass`, `not_assessed` with a reason code, `not_applicable`), `faultSeconds`, `coveredSeconds`, `activeSeconds`.
+- [x] **S3.6** **Numerics.** IEEE double; comparisons are exactly those written in the card (strict or non-strict); NaN and infinities are treated as missing.
+- [x] **S3.7** **Batch and streaming.** Define the streaming form as a fold over samples with explicit state, and state that batch and streaming must agree on every vector. This is what lets CDL and Axon streaming implementations be tested against the same cases.
+- [x] **S3.8** **Known alternatives.** Document where Open-FDD (instantaneous values, clock-hour counting), G36 (averaged values, alarm delay) and APAR (mode selection, exponentially weighted averages) differ, so that cards choose stages deliberately.
+- [ ] **S4.1** `spec/logic.md` and `spec/logic.schema.json`: a small typed expression tree. Leaves are roles, parameters and constants. Operators: arithmetic, `abs`, `min`, `max`, `sqrt`, comparisons, `and`, `or`, `not`, and `isNull`.
+- [ ] **S4.2** Named stateful operators with defined semantics in S3: `countTransitions(window)`, `rollingRange(window)`, `rollingMean(window)`, `rollingStd(window)`, `delta`, `rateOfChange`, `cusum(k, h)`, `startsPerWindow(window)`, `heldFor(duration)`.
+- [ ] **S4.3** Rules that do not fit (quantile baselines such as Open-FDD FILTER-LOAD, monthly utility comparisons) set `logic.kind: procedural`, give the algorithm in numbered prose, and are excluded from generated diagrams and from CDL.
+- [ ] **S4.4** `scripts/logic_tools.py`: type-check a logic tree against the card's roles and parameters; render it to LaTeX and compare with the hand-written `math.latex` (report, not block); render it to a graph description consumed by the portal's logic diagram (W4).
+- [ ] **S4.5** Implementations in each language are hand-written and idiomatic (D6). The logic tree is the reference for reviewers and tools, not a code generator for the six packages. The exception is CDL, where generation from the tree is the plan (CDL2).
+- [x] **S5.1** Write the schemas `spec/vector-case.schema.json` and `spec/vector-expected.schema.json`.
+- [x] **S5.2** Define two conformance levels: **Level 1** compares summaries (required of every language); **Level 2** compares per-sample series (required where the language returns a series; SQL may be Level 1 only for a rule if a per-sample form is impractical, with the reason recorded).
+- [x] **S5.3** Define tolerances: series compare exactly; durations compare within one sample interval or an absolute tolerance stated in the case.
+- [x] **S5.4** Keep vectors small (tens to hundreds of rows) and human-readable; larger datasets go in `conformance/datasets/` and are referenced, not copied per rule.
+- [ ] **S6.1** Evidence policy in `spec/vectors.md`: a vector's `basis` is one of `hand-derived` (the arithmetic is shown in `case.json` or `notes.md`), `source-example` (a worked example in a cited public document), or `oracle` (an independent implementation at a pinned version, named). Vectors whose expected values were produced by our own implementation are marked `regression` and do not count toward conformance status.
+- [ ] **S6.2** `scripts/vectors/from_openfdd.py`: generate cases for `openfdd.*` cards by running the pinned upstream pandas package as an oracle on inputs we author. Upstream is a development-only dependency installed in an isolated environment.
+- [ ] **S6.3** `scripts/vectors/from_parity_dataset.py`: reuse upstream's deterministic generator (`open_fdd/parity/dataset.py`, profiles `basic`, `inject`, `edge`) to build the larger `conformance/datasets/openfdd-parity/` set with upstream's pinned verdicts as expected summaries.
+- [ ] **S6.4** `conformance/datasets/lbnl/`: a small curated extract of the LBNL FDD datasets (CC BY 4.0) converted to SI and role names, with a script that reproduces it from the published files and the attribution text. Used for worked examples and for false-positive checks on fault-free data, not as ground truth for rule equations.
+- [ ] **S6.5** Mutation check `scripts/vectors/mutants.py`: for each rule, apply small mutations to the reference implementation (flip a comparison, drop a tolerance term, swap min and max) and require that at least one vector fails for each. A surviving mutant means a missing vector.
+- [ ] **S6.6** Hand-authored boundary cases reviewed by a second person.
+- [ ] **S7.1** `conformance/README.md`: the runner contract. Each language package provides a command that takes `--rules <glob>` and `--out results.json`, discovers vectors under `rules/`, runs them and writes results in `conformance/results.schema.json` (rule id, case id, level, pass or fail, difference detail, implementation version, runtime version).
+- [ ] **S7.2** `conformance/build_matrix.py`: merge the six result files with card metadata into `web/public/conformance.json` (rule by language: `verified`, `failing`, `not implemented`, `not expressible` with reason) and a markdown summary for PR comments.
+- [ ] **S7.3** CI job `conformance` runs the runners for languages touched by the PR and all of them nightly.
+- [ ] **S7.4** A rule's language cell is `verified` only when all non-regression vectors pass at the required level.
+- [ ] **S8.1** Card `revision` increments on any change to logic, parameters, defaults or vectors; ids are never reused.
+- [ ] **S8.2** Card `status`: `draft` (generated or first written), `reviewed` (content checked against sources by a second person), `verified` (reviewed, and at least two languages pass conformance). The portal shows the status on every rule page.
+- [ ] **S8.3** Spec changes follow semantic versioning; `spec/CHANGELOG.md` records them; a breaking change requires regenerating the matrix.
+- [ ] **S8.4** Spec 1.0 is frozen at M6, after all six languages have implemented the G36 set.
+- [ ] **C0.1** `docs/content-source-policy.md`, modelled on `../ace-s223-explorer/docs/content-source-policy.md` and `../ace-hmi-primer/docs/content-maintenance.md`: original prose only; no reproduced tables or clause text from ASHRAE documents; short marked quotations with a locator only where needed; basis labels (`published-standard`, `public-addendum`, `government-report`, `open-source-code`, `engineering-practice`, `oba-original`); licensed PDFs kept in a gitignored `sources-licensed/`.
+- [ ] **C0.2** `spec/sources.json`: id, citation, URL, licence, access date, sha256 of the pinned file for free documents. Initial entries: NISTIR 6964, 6994 and 7365; PNNL-27338 and PNNL-19104; the public G36 addenda (u to 2018; p to 2021; e, h and k to 2024); Open-FDD at the pinned commit; LBNL FDD datasets and the Scientific Data paper; Title 24 JA6.3; the OBC CDL specification; VOLTTRON economizer and airside applications; open-control-library.
+- [ ] **C0.3** Resolve the unverified items from the roadmap: G36 section numbers for each equipment type, the operating-state applicability of each fault condition, and the published default values, using a licensed copy of Guideline 36-2024 (owner decision 8) or, failing that, only what the public addenda state. Record the result in `docs/evidence/g36-traceability.md`.
+- [ ] **C0.4** `scripts/check_sources.py`: every card source id resolves; pinned hashes match; links respond.
+- [x] **C1.1** Write the scheme into `spec/README.md`; ids are lower case, dot separated, stable.
+- [x] **C1.2** `rules/index.yaml` generated from cards; `rule-inventory.md` is checked against it in CI once cards exist.
+- [ ] **C2.1** Shared lesson material (also used by W5): the AHU schematic and its sensors; the operating states and how they are determined; why each equation carries sensor-error and fan-heat terms (error propagation, including the root-sum-square form); averaging and alarm delay.
+- [ ] **C2.2** One card and notes file per fault condition under `rules/g36.mzvav/fc01` … `fc15`. Parameters use the guideline's published SI defaults with `defaultSource` set; the card states where Open-FDD's defaults differ and links the `openfdd.*` variant.
+- [ ] **C2.3** Math: write LaTeX from the logic tree and check it against upstream's `rule_math_a.py` entries. Do not copy the old `latex_generator.py` strings from the stale fork; they contain sign and min/max errors (FC2, FC3, FC13).
+- [ ] **C2.4** Decide and document, per fault condition, the evaluation stages (S3): averaged inputs, the operating-state gate, mode-change suppression and alarm delay.
+- [ ] **C2.5** Figures: one base AHU schematic with per-rule highlight data (W4 renders it); timing diagram data taken from the worked-example vector.
+- [ ] **C2.6** Worked examples from hand-derived vectors; one additional illustrative example per rule from the LBNL single-duct AHU dataset where a matching injected fault exists.
+- [ ] **C2.7** Restore the energy-recovery rule (old FC16) only as `oba.ahu.erv-effectiveness` under C8; it is not a guideline condition and not in Open-FDD today.
+- [ ] **C3.1** `scripts/sync_openfdd.py` (F5) generates draft cards into `rules/openfdd/<id>/card.yaml` from the registry (ids, roles, parameters, defaults, confirm times, gating) and the math tables. Generated fields are marked; hand-written teaching fields live in `notes.md` and are never overwritten.
+- [ ] **C3.2** Hand-write the logic tree for each rule from the upstream SQL predicate and pandas twin, and record any disagreement between the two in `docs/upstream-findings.md`.
+- [ ] **C3.3** Work in batches matching the inventory groups: AHU fault conditions (15, as variants of C2), other AHU and economizer (21), schedule and runtime (4), VAV and zone (13), fan-coil (9), plant (12), sensor validation and control loops (8), SQL-only summaries (6) and the remainder.
+- [ ] **C3.4** Carry upstream's own caveats onto the pages: screening rules, known pandas and SQL divergences (SV-RATE), rules with high false-positive hours on fault-free data (#1998–#2003), near duplicates (ECON-4 and OA-1).
+- [ ] **C3.5** For each of the 15 fault-condition variants, a comparison table against the `g36.mzvav` card: thresholds, averaging, full-load test, state logic.
+- [ ] **C4.1** Cards `apar.r01` … `apar.r28` from NISTIR 6964 Table 3.1, grouped by mode (heating, cooling with outdoor air, mechanical cooling at 100 % outdoor air, mechanical cooling at minimum outdoor air, unknown, all occupied).
+- [ ] **C4.2** A lesson on mode determination and on which rules drop out without a mixed-air sensor.
+- [ ] **C4.3** Start from `../ace-s223-explorer/crates/s223-fdd/src/apar/catalog.rs`, which already encodes the expressions, modes and required signals; verify each against the NIST report.
+- [ ] **C4.4** Cross-reference table: APAR rule to the G36 fault condition with the same physical idea.
+- [ ] **C5.1** Cards `vpacc.airflow`, `vpacc.zone-temperature`, `vpacc.reheat-differential` from NISTIR 6964 section 4.
+- [ ] **C5.2** A lesson on CUSUM control charts: normalisation, slack `k`, alarm limit `h`, reset when unoccupied, skipping the first occupied hour. An interactive CUSUM chart is the worked example.
+- [ ] **C5.3** No public VPACC dataset was found; build vectors by hand and illustrate with the LBNL fan-powered terminal data.
+- [ ] **C6.1** Cards for the five economizer diagnostics and seven airside diagnostics from PNNL-27338, with the report's defaults and flow charts re-expressed as logic trees.
+- [ ] **C6.2** Extract the hot-water loop diagnostics (five) and their thresholds from the report; these were not extracted during planning.
+- [ ] **C6.3** Note where the VOLTTRON agent documentation gives different defaults from the report.
+- [ ] **C6.4** A page mapping the five code-required economizer faults (California Title 24 JA6.3, IECC C403.5.5) to the rules in every family that detect them. The codes state requirements, not algorithms, so they get a mapping page, not rule cards.
+- [ ] **C7.1** `g36.fcu.fc01` … `fc05` from the public Addendum e to Guideline 36-2024 (operating states heating, deadband, cooling, other). Note the addendum's own wording slip on FC5 and state the physical meaning.
+- [ ] **C7.2** `g36.szvav.*`: which conditions apply and with what changes, including the corrections in Addendum p to the 2021 edition. Count to be confirmed from the source.
+- [ ] **C8.1** For each legacy rule, decide: `superseded-by` an existing card (for example leaking cooling valve and `openfdd.vlv-1`; reheat valve leak and `openfdd.vav-reheat-leak`; mixed-air sensor checks and `openfdd.xs-mix`), or keep as `oba.<equipment>.<name>`.
+- [ ] **C8.2** Kept rules are converted to SI and role names, given cards and vectors, and labelled with basis `oba-original`. Candidates with no sourced equivalent: fan belt slippage, pump cavitation, boiler short cycling detail, chiller condenser fouling, cooling tower fan failure.
+- [ ] **C8.3** Remove or cite every dollar figure, percentage and the "production-ready" label from the old README text and the legacy documents.
+- [ ] **C9.1** `rules/crosswalk.yaml`: for each physical fault idea, the cards in each family that address it, plus the matching open-control-library fault code. Drives the "variants" section and a portal browse-by-fault view.
+- [ ] **C9.2** Identify well-known rules with no card in any family (for example chiller kW per ton degradation, evaporator and condenser approach, rogue-zone census, optimal-start checks) and add them as `oba.*` cards with cited definitions.
+- [ ] **C9.3** Do not re-implement the 137 open-control-library rules wholesale; link to them.
+- [ ] **C10.1** Turn `docs/legacy/FAULT_ROLLUP_GUIDE.md` and `WATER_AIR_FAULT_INTERCONNECTIONS.md` into a sourced lesson on masking, causal chains and suppression. Every reduction percentage and cost range is cited or removed.
+- [ ] **C10.2** Express relationships as data in cards (`masks`, `maskedBy`, `mayCause`), used by the portal.
+- [ ] **C10.3** The rollup code itself (`fault_hierarchy.py`, `fault_rollup.py`) is out of scope for the rule library 1.0; decide in F8 whether it becomes a separate package.
+- [ ] **C11.1** `docs/rule-review.md`: reviewer steps for moving a card from `draft` to `reviewed`: check each equation against the source, recompute the worked example by hand, check defaults and units, check that prose is original.
+- [ ] **C11.2** `scripts/review_table.py` generates an HTML and CSV review table of all cards, as the sibling quiz-review scripts do.
+- [ ] **C11.3** Tone check for lesson text following `../ace-s223-explorer/scripts/check-learning-tone.mjs`.
+- [ ] **W0.1** `web/` with `package.json`, `vite.config.ts`, `tsconfig.json`, ESLint and Prettier configs. Scripts: `dev`, `build` (`vue-tsc --noEmit && vite build`), `test`, `lint`, `format:check`.
+- [ ] **W0.2** Match sibling tool versions at start (Vue 3.5, TypeScript 5.9, Vite 7, `tsx --test`, Playwright); record them in `AGENTS.md`.
+- [ ] **W0.3** `scripts/build-wasm.sh` following the S223 explorer: `wasm-pack build packages/rust/crates/oba-wasm --target web --out-dir ../../../../web/pkg`.
+- [ ] **W0.4** `deploy.yml` builds WASM, content and the site, runs tests, then publishes to Pages.
+- [ ] **W0.5** A placeholder home page deployed to `https://ace-iot-solutions.github.io/open-building-analytics-wg/` (path follows the repo name decision).
+- [x] **W1.1** Owner-adjusted requirement: original OBA stylesheet replaces the planned third-party vendor import. Original plan reference: Vendor `../ace-visual-system` into `web/src/vendor/ace/` with `manifest.json` (upstream revision and sha256 per file) and `scripts/check-ace-vendor.mjs` in the build, as the S223 explorer does. Host SCSS holds layout only.
+- [ ] **W1.2** App shell: header, tab navigation, light and dark themes via `data-ace-theme`, hash router composable with deep links, a units toggle (SI or imperial display) stored locally.
+- [ ] **W1.3** Shared components: `RuleStatusBadge`, `SourceBasisBadge`, `UnitValue` (formats a quantity in the chosen display unit from the SI value), `GlossaryLink`.
+- [ ] **W2.1** `scripts/build_content.py` reads `rules/**/card.yaml`, `notes.md`, vectors and the conformance matrix and writes `web/src/data/generated/`: `rules.json` (index), one `rule-<id>.json` per rule, `sources.json`, `roles.json`, `crosswalk.json`. A `--check` mode fails on drift.
+- [x] **W2.2** TypeScript types for the generated data are produced from the JSON Schemas (`web/src/lib/generated/`), with a drift check.
+- [ ] **W2.3** Math: render LaTeX with KaTeX at build time to HTML strings stored in the generated data, so the runtime ships only the KaTeX stylesheet and fonts. Keep the LaTeX source for copy buttons and screen-reader text.
+- [ ] **W2.4** Code: for each rule and language, extract the implementation file named in the card and highlight it at build time with Shiki. Add grammars for Axon and Modelica if Shiki lacks them.
+- [ ] **W2.5** Notes markdown is converted at build time with a fixed, safe subset (headings, paragraphs, lists, links, inline math); no raw HTML.
+- [ ] **W3.1** Header: title, id, family, status badge, equipment, sources.
+- [ ] **W3.2** What it detects and why it matters.
+- [ ] **W3.3** Schematic with the rule's points highlighted (W4).
+- [ ] **W3.4** Math block with symbol table; hovering a symbol highlights the point on the schematic and the parameter in the table.
+- [ ] **W3.5** Logic diagram and timing diagram (W4).
+- [ ] **W3.6** **Interactive example**: the worked-example vector plotted as trends (custom SVG, following the siblings' `TrendChart` components) with the raw and confirmed fault bands underneath; parameter sliders re-run the rule in the WASM worker and update the bands live; a scrubber shows the numeric evaluation of the expression at the selected sample.
+- [ ] **W3.7** Parameters table with defaults, ranges, default source and display-unit conversion.
+- [ ] **W3.8** False positives, likely causes, next checks.
+- [ ] **W3.9** Variants table (from the crosswalk) with differences.
+- [ ] **W3.10** Implementations: tabs for Python, Rust, SQL, R, Axon, CDL, each with highlighted code, a copy button, a link to the file in the repository and its conformance status. A missing or inexpressible implementation shows the reason, not an empty tab.
+- [ ] **W3.11** Vectors: list with download links.
+- [ ] **W4.1** Equipment schematics as Vue SVG components driven by data: multi-zone AHU first, then VAV terminal, fan-coil, chilled-water plant, hot-water plant, cooling tower. Each role in `spec/roles` has an anchor id on the schematic so any rule can highlight its points. Start from the artwork approach in `../ace-hmi-primer` (`AnimatedAhu.vue`) and the S223 explorer; all artwork is original.
+- [ ] **W4.2** Logic diagram rendered from the S4 graph description: comparison and boolean blocks with inputs on the left and the fault output on the right. Reuse layout ideas from `../ace-cdl-explorer/web/src/lib/graphRouting.ts`.
+- [ ] **W4.3** Timing diagram component: raw fault, holdoff window, confirmation delay, confirmed fault, and gaps, drawn from a vector.
+- [ ] **W4.4** Operating-state diagram for the G36 AHU set, showing which fault conditions are active in which state.
+- [ ] **W4.5** Every diagram has a text alternative generated from the same data.
+- [ ] **W5.1** `web/src/data/lessons/*.json` and `contracts/content.md` in this repo.
+- [ ] **W5.2** Lesson outline: 1. What rule-based fault detection is, and what it is not. 2. Reading an air handler: sensors, actuators and operating states. 3. Anatomy of a rule: inputs, thresholds, tolerances, gates, persistence. 4. Sensor error and why the equations carry tolerance terms. 5. Guideline 36 fault conditions as a system. 6. Time: sampling, gaps, averaging, confirmation, batch and streaming. 7. Economizers and their faults. 8. Terminal units and zones; control charts. 9. Plants: chilled water, condenser water, hot water. 10. Sensor validation: range, flatline, spike, stale. 11. From data model to rule: roles, Brick, Haystack and 223 bindings. 12. Alarm fatigue: masking, causal chains and rollup. 13. One rule in six languages: what changes and what must not. 14. Tuning, false positives and measuring rule quality.
+- [ ] **W5.3** Each lesson embeds at least one live demo that reuses the rule-page interactive component.
+- [ ] **W6.1** `#rules`: searchable, filterable list (family, equipment, category, required roles, status, language availability).
+- [ ] **W6.2** Browse by fault idea using the crosswalk, and "rules I can run": pick the points you have and see which rules become available.
+- [ ] **W6.3** Family landing pages with the source, scope and limits of each family.
+- [ ] **W7.1** Upload a CSV (processed locally in the browser, never uploaded), choose equipment type, map columns to roles with unit selection and conversion to SI, choose rules, run in the worker.
+- [ ] **W7.2** Results: per-rule status and fault hours, trend view with fault bands, export of results as CSV and of the mapping as JSON.
+- [ ] **W7.3** Bundled sample datasets: the conformance worked examples and the curated LBNL extract.
+- [ ] **W7.4** Clear statement that results are educational screening output.
+- [ ] **W8.1** `#conformance`: the rule-by-language matrix from `conformance.json`, with reasons for gaps, the spec version, the upstream Open-FDD pin and the build commit.
+- [ ] **W9.1** `web/src/data/glossary.ts` with typed entries and inline `GlossaryLink` on first use.
+- [ ] **W9.2** Quiz bank JSON with schema, revisions, source ids and lesson links; review-table generation and `quiz:review:check`, following the siblings.
+- [ ] **W9.3** Results receiver only if the owner chooses it (decision 7); if adopted, copy the Apps Script receiver and its permission rules from `../ace-s223-explorer/AGENTS.md` unchanged.
+- [ ] **W10.1** `web/public/llms.txt` as a task index, `capabilities.json`, `agent-guide.html`, `schemas/` (rule card, vector, results), `sitemap.xml`, `robots.txt`, `site.webmanifest`.
+- [ ] **W10.2** A stable machine-readable catalog: `rules.json` and per-rule JSON at fixed paths, documented in `llms.txt`, so tools can fetch rule definitions without scraping.
+- [ ] **W11.1** Playwright tests for navigation, the rule page and the playground, with `@axe-core/playwright` checks as in the S223 explorer.
+- [ ] **W11.2** Keyboard operation of sliders, tabs and the scrubber; reduced-motion support.
+- [ ] **W11.3** Budgets: compressed WASM under 2 MiB, initial script under 300 KiB compressed, rule data loaded per page. Record measurements in `docs/evidence/web-budgets.md`.
+- [ ] **PY0.1** `src/open_building_analytics/core/`: `timebase.py` (held intervals, gaps), `gates.py`, `confirm.py`, `smoothing.py`, `result.py` (`RuleResult` with series and summary), `status.py`.
+- [ ] **PY0.2** `src/open_building_analytics/cards.py`: pydantic models for the card, loaded from packaged card data (cards are copied into the wheel at build time by a hatch build hook).
+- [x] **PY0.3** Public API: `run(rule_id, frame, params=None) -> RuleResult`, `list_rules()`, `describe(rule_id)`. Input frame is indexed by UTC timestamp with role-named columns.
+- [ ] **PY0.4** Unit tests for each pipeline stage against the numeric examples in `spec/semantics.md`.
+- [ ] **PY1.1** `rules/g36/mzvav/fc01.py`, `fc04.py`, and the sensor flatline rule.
+- [ ] **PY1.2** `python -m open_building_analytics.conformance --rules <glob> --out results.json`.
+- [ ] **PY1.3** pytest parametrised over vectors so failures name the rule and case.
+- [ ] **PY2.1** FC1–FC15 with averaged inputs, operating-state determination in `core/operating_state.py`, and tests for the state logic on its own.
+- [ ] **PY3.1** Implement `openfdd.*` rules natively against the spec semantics chosen in each card.
+- [ ] **PY3.2** `tests/differential/test_against_openfdd.py`: install upstream `open-fdd[oracle]` at the pinned version in an isolated environment (a separate uv group, never a runtime dependency) and compare summaries on the upstream parity dataset and on our vectors.
+- [ ] **PY3.3** `tests/differential/known_differences.json`: each accepted difference with rule, cause and upstream issue link. An unexplained difference fails the test.
+- [ ] **PY4.1** `open_building_analytics.compat`: `run_analysis(data_df, params, output_col)` and `generate_sample_config()` for every rule, generated from the card, so the original working-group interface keeps working. Document the mapping to the new API.
+- [ ] **PY4.2** Migrate or retire legacy rule modules as C8 decides each one.
+- [ ] **PY5.1** APAR, VPACC (with `core/cusum.py`), AIRCx, G36 single-zone and fan-coil, `oba.*`.
+- [ ] **RS0.1** Read `../ace-s223-explorer/crates/s223-fdd` (`apar/`, `guideline36/`, about 3,000 lines) and decide per the owner (decision 3): port its kernels into `oba-rules` and have the S223 explorer depend on the published crate later (recommended), or keep them separate and only share vectors.
+- [ ] **RS0.2** Record the decision and a comparison of its G36 semantics against `spec/semantics.md` in `docs/evidence/s223-fdd-comparison.md`. That crate binds by graph query and returns applicable, not applicable or unknown; the three-valued result maps directly to our spec.
+- [ ] **RS0.3** Data model: rule kernels take slices of `f64` timestamps and `Option<f64>` (or NaN-coded) columns, not a dataframe type. Polars is not a dependency of `oba-rules`; its crate has frequent breaking releases and no supported browser build. An optional `oba-polars` adapter can come later.
+- [ ] **RS1.1** `oba-rules/src/core/` mirroring the Python stage modules; a `Rule` trait with `evaluate(&Inputs, &Params) -> RuleOutput` (batch) and a `State` type with `step(sample) -> SampleOutput` (streaming). Batch is defined as a fold of `step`, which gives the batch and streaming agreement the spec requires.
+- [ ] **RS1.2** Slice rules in `oba-rules/src/rules/g36/mzvav/fc01.rs`, `fc04.rs`, and the flatline rule.
+- [ ] **RS1.3** Card metadata compiled in from generated Rust (`build.rs` reads cards), with a drift check.
+- [ ] **RS1.4** `oba-cli conformance --rules <glob> --out results.json`.
+- [ ] **RS2.1** `oba-wasm`: `cdylib` and `rlib`, `wasm-bindgen`, functions `list_rules()`, `describe(rule_id)`, `run(rule_id, inputs, params)`. Inputs cross as typed arrays (one `Float64Array` per role with NaN for missing); outputs as typed arrays plus a small JSON summary. Avoid large JSON strings for series.
+- [ ] **RS2.2** TypeScript types via ts-rs into `web/src/lib/generated/`, with a `--check` drift gate.
+- [ ] **RS2.3** `web/src/workers/engine.worker.ts` and a typed client; the worker contract is documented in `contracts/runtime-api.md`.
+- [ ] **RS2.4** `wasm-pack` pinned to the version used in the S223 explorer.
+- [ ] **RS3.1** FC1–FC15, by port or new code per RS0, verified against vectors.
+- [ ] **RS4.1** `oba-cli run --rule <id> --input data.csv --map mapping.json`.
+- [ ] **RS4.2** Open-FDD family, APAR, VPACC, AIRCx and the rest; publish `oba-rules` to crates.io at M4.
+- [ ] **RS4.3** Document the streaming API for edge use (no allocation per step after initialisation).
+- [x] **SQL0.1** `packages/sql/README.md`: the input contract (a relation `history(equipment_id, timestamp_utc, <role columns>)` in SI), the output contract, and the parameter mechanism. Parameters are supplied as a one-row `params` relation joined into the query, not by string templating, so rule files are plain SQL that can be read and run as-is.
+- [x] **SQL0.2** Output forms: every rule provides a **series** query (one row per sample with `raw` and `confirmed`) for teaching and Level 2 conformance, and a **summary** query built on it.
+- [x] **SQL0.3** Shared fragments as views or macros under `packages/sql/lib/`: held seconds and gap flags, streak identification (gaps and islands), elapsed-time confirmation, trailing time-window mean.
+- [x] **SQL0.4** Harness `packages/sql/harness/run.py`: loads a vector into DuckDB in process, runs the rule, writes conformance results. A PostgreSQL job runs the same files against a service container in CI. The harness is Python but contains no rule logic.
+- [x] **SQL0.5** `scripts/check_sql_portability.py`: every rule file executes on both engines; a denylist of non-portable functions (upstream hit this with `BOOL_OR` on SQLite, issue #1896).
+- [x] **SQL1.1** `rules/g36/mzvav/fc01.sql`, `fc04.sql`, and the flatline rule, each with series and summary forms.
+- [ ] **SQL2.1** FC1–FC15. Operating state derived in a shared view.
+- [ ] **SQL3.1** For each `openfdd.*` rule, our file is a readable teaching form (series and summary) written to our contracts. The rule page links upstream's production SQL at the pinned commit.
+- [ ] **SQL3.2** Differential test: run upstream's rendered SQL (via its `render_rule.py`, executed in an isolated environment at the pinned version) and ours on the parity dataset in DuckDB; compare summaries; list accepted differences with causes.
+- [ ] **SQL3.3** Track upstream issue #1943 (named SQL blocks). If upstream's blocks converge with our fragments, propose sharing them.
+- [ ] **SQL4.1** APAR, VPACC (CUSUM as a recursive or windowed form; if neither is portable, mark Level 1 with the reason), AIRCx, the rest.
+- [ ] **SQL4.2** Optional: a dbt package layout, only if a user asks for it.
+- [ ] **R0.1** Standard package layout (`DESCRIPTION`, `NAMESPACE` via roxygen2, `R/`, `tests/testthat/`, `inst/cards/`). testthat 3rd edition. Lint with `lintr`, format with `styler` or `air`.
+- [ ] **R0.2** Decide the data idiom and record it in `packages/r/README.md`. Recommendation: `data.table` for the core (`rleid` for streaks, `frollmean` for windows, `shift` for lags), because elapsed-time confirmation is a run-length problem; accept data frames and tibbles at the public boundary and return a data frame. Use `slider::slide_index_*` only where a true time-indexed window is needed.
+- [ ] **R0.3** `R/core-*.R` mirroring the stage names in `spec/semantics.md`.
+- [ ] **R0.4** Public API: `oba_run(rule_id, data, params = list())`, `oba_rules()`, `oba_describe(rule_id)`. Timestamps are `POSIXct` in UTC.
+- [ ] **R0.5** Card data copied into `inst/cards/` at build time with a drift check.
+- [ ] **R0.6** CI job: `R CMD check` with no warnings on the current release and the previous one.
+- [ ] **R1.1** `R/rule-g36-mzvav-fc01.R`, `fc04`, and the flatline rule.
+- [ ] **R1.2** `Rscript packages/r/conformance/run.R --rules <glob> --out results.json`.
+- [ ] **R2.1** FC1–FC15 and operating-state determination.
+- [ ] **R3.1** Open-FDD family, APAR, VPACC, AIRCx.
+- [ ] **R3.2** A vignette that walks one rule end to end with the LBNL extract and base or ggplot2 graphics.
+- [ ] **R3.3** Publish through r-universe; treat CRAN submission as a later owner decision.
+- [ ] **AX0.1** `packages/axon/container/Containerfile`: Haxall at a pinned release on a pinned Java base, built with Podman. Record the image digest. Cache it in CI.
+- [ ] **AX0.2** Harness `packages/axon/harness/`: load a vector as a grid (Zinc or CSV), evaluate the rule function through `axonsh` (or the Haxall evaluation API from a small Fantom script), read the result grid, write conformance results. Decide between scripted `axonsh` and Fantom `HxTest` classes after a spike; record the choice.
+- [ ] **AX0.3** Define the data shape in `packages/axon/README.md`: input is a history grid with a `ts` column and one column per role; numbers carry units; missing values are null; output is a grid with `ts`, `raw`, `confirmed`, plus a summary dict in grid meta.
+- [ ] **AX0.4** Unit handling: Axon numbers carry units. Inputs are validated to be in the canonical SI unit for each role; the rule does not convert.
+- [ ] **AX1.1** A Xeto lib (name per F6, recommended `aceiot.oba`) declaring each rule as a `Func` spec with its Axon source, parameter metadata from the card and documentation text.
+- [ ] **AX1.2** Core Axon functions for the stages: held intervals and gaps, streak detection, elapsed-time confirmation, trailing mean. Write them as folds over rows so they are streaming-friendly.
+- [ ] **AX1.3** Generate the lib's metadata (function docs, parameter defaults) from cards with a drift check; the Axon bodies are hand-written.
+- [ ] **AX2.1** The three slice rules, then FC1–FC15, one Axon function per rule.
+- [ ] **AX2.2** A short guide `packages/axon/docs/using-with-haxall.md`: reading history with `hisRead`, mapping points to roles by tags using the Haystack bindings from `spec/roles`, running a rule, writing results as a history or a derived point.
+- [ ] **AX3.1** Decision recorded in the README: the Fantom pod provides (a) the packaging and binding of the lib, and (b) native Fantom implementations only of stage kernels that are too slow in Axon on long histories, exposed as Axon functions. Rule predicates stay in Axon so the rule page shows one readable implementation.
+- [ ] **AX3.2** Benchmark Axon stage functions on a one-year, one-minute history before writing any Fantom kernel; write Fantom only where the benchmark justifies it.
+- [ ] **AX4.1** Run the same Axon sources and vectors on Coldxall through a second harness target; publish results as a separate matrix column.
+- [ ] **AX4.2** Any Axon construct Coldxall does not yet support is reported to that project, not worked around in rule code, unless the workaround is also idiomatic on Haxall.
+- [ ] **AX4.3** Offer the rule library's vectors to Coldxall's Axon conformance suite as real-world cases.
+- [ ] **AX4.4** Portal wording about Coldxall follows owner decision 4 while its repository is private.
+- [ ] **AX5.1** Open-FDD family, APAR, VPACC, AIRCx. The GPL-licensed 2016 SkySpark APAR repository is not a code source (F3).
+- [ ] **CDL0.1** Evaluate `jscott3201/open-control-library` (137 fault rules as CXF with vectors, Apache-2.0, early access) and its Rust engine: which of our rules it already covers, block vocabulary, vector format. Decide per rule family whether to link, to contribute, or to author our own. Record in `docs/evidence/cdl-prior-art.md`. Contact the maintainer (owner decision 6).
+- [ ] **CDL0.2** Confirm by reading file contents that the Modelica Buildings Library has no Guideline 36 fault condition blocks (planning found only alarm blocks, by path). If any exist, use them as the reference.
+- [ ] **CDL0.3** `packages/cdl/README.md`: the expressibility rules above, the input and output connector convention (one real input per role in SI, one boolean valid input per role, parameters as CDL parameters with card defaults, boolean outputs `raw` and `confirmed`), and the fixed sample period assumption.
+- [ ] **CDL0.4** Depend on the published `cdl-model`, `cdl-cxf`, `cdl-blocks` and `cdl-exec` crates (0.2.0) from `../ace-cdl-explorer` for parsing, CXF import and export, and execution.
+- [ ] **CDL1.1** Author FC1 and the flatline rule as CDL composites by hand; export CXF to `packages/cdl/rules/<id>.jsonld`. FC4 (state-change counting in a trailing hour) is the test of the counter and timer blocks.
+- [ ] **CDL1.2** Validate each against the bundled CXF core vocabulary with `cdl validate`.
+- [ ] **CDL2.1** `packages/cdl/generator/` (Rust, using `cdl-model`): translate an S4 logic tree and the card's pipeline stages into a CDL composite. Mapping table from each S4 operator to elementary blocks lives in `packages/cdl/docs/operator-mapping.md`.
+- [ ] **CDL2.2** Generated output for the slice rules must be equivalent to the hand-built versions under execution (CDL3).
+- [ ] **CDL2.3** Layout hints so the generated diagram is readable in `../ace-cdl-explorer`'s editor.
+- [ ] **CDL3.1** Conformance runner: resample each vector to the fixed period, execute the CXF graph with `cdl-exec` (`cdl run graph.jsonld --inputs x.csv --dt <period> --trace`), and compare the boolean outputs with the expected series. Vectors with irregular sampling or gaps are run only where the valid inputs can represent them; skipped cases are reported as skipped, with reason.
+- [ ] **CDL3.2** Results feed the matrix as the CDL column.
+- [ ] **CDL4.1** Emit `.mo` for each rule using the approach in `../ace-s223-explorer/crates/cdl-modelica` (`Buildings.Controls.OBC.CDL.Interfaces` connectors, units, a `uses(Buildings(...))` annotation).
+- [ ] **CDL4.2** CI check that generated Modelica translates with `modelica-json` (v2.0.0 at planning time) to CXF, and that the result is structurally equal to ours.
+- [ ] **CDL5.1** Open-FDD family where expressible, APAR, VPACC (CUSUM), AIRCx.
+- [ ] **CDL5.2** Publish the list of inexpressible rules with reasons on the conformance page.
+
+## Cross-cutting closure gates
+
+- [ ] Preserve M1-before-breadth dependency gate and accept all milestone outcomes M0–M6 against the roadmap.
+- [ ] Verify every inventory count, every fourteen-item rule-page definition of done and all named per-package acceptance paragraphs; three slice rules cannot establish broad catalog coverage.
+- [ ] Preserve recorded owner approvals of repo/package names and future S223 kernel home; obtain remaining private-runtime wording/governance/outreach/quiz receiver decisions and standard-text access where required. Confirmations are distinct from registry reservations.
+- [ ] Verify clean-clone gates, genuine independent boundary review, per-language result schemas/current corpus digests, mutation/failure-injection behavior and complete matrix evidence.
+- [ ] Complete required branch/PR/squash review, actual Pages publication, package reservations/releases and published installability; local builds are insufficient.
+- [ ] Re-run this requirement audit after all edits and only mark the goal complete when every explicit requirement has current authoritative evidence.

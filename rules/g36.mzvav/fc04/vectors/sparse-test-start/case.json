@@ -1,0 +1,22 @@
+{
+  "id": "sparse-test-start",
+  "title": "Sparse test start",
+  "kind": "irregular",
+  "params": {
+    "windowSeconds": 120,
+    "maxTransitions": 0,
+    "confirmationSeconds": 240,
+    "modeDelaySeconds": 0,
+    "testModeStartedAt": 1767225780,
+    "testModeDurationSeconds": 120
+  },
+  "pollSeconds": null,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "At t=120 raw becomes true while confirmation remains false. The virtual commissioning start at 180 still sees the transition at 120 inside (60, 180], and confirms. At expiry 300 the trailing window contains no transitions, so raw becomes false. The original row at 420 introduces a transition and starts a fresh, unconfirmed streak. Fault time is [180, 300): 120 s, despite no original confirmed value being true. Covered time is 420\u2212120=300 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

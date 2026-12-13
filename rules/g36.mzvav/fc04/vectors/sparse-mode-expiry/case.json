@@ -1,0 +1,20 @@
+{
+  "id": "sparse-mode-expiry",
+  "title": "Sparse mode expiry",
+  "kind": "irregular",
+  "params": {
+    "windowSeconds": 120,
+    "maxTransitions": 0,
+    "confirmationSeconds": 0,
+    "modeDelaySeconds": 60
+  },
+  "pollSeconds": null,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "A mode change at t=120 suppresses that row. Its virtual expiry at 180 uses retained history and the transition at 120 inside (60, 180], making raw true. With zero confirmation delay, the held result covers [180, 420): 240 s of covered and fault time. Per-sample arrays retain only original rows.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

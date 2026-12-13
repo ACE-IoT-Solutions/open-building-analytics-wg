@@ -1,0 +1,3836 @@
+{
+  "id": "g36.mzvav.fc04",
+  "family": "g36.mzvav",
+  "title": "Frequent AHU operating-state transitions",
+  "revision": 6,
+  "status": "reviewed",
+  "specVersion": "0.1.0",
+  "sources": [
+    {
+      "id": "g36-2018-u",
+      "locator": "§5.16.14.6; Tables5.16.14.7–8; amended §5.16.14.11(b), .14 and .15 (mode suppression, alarm persistence, bounded test mode)",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "docs/rules/defaults-g36.md; registry FC1/FC4 and corresponding rule_math_a/b/c entries at pinned commit; representative source, variants retained",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "lbnl-buildings-13.0.1",
+      "locator": "MultiZone/VAV/Controller.mo, SetPoints/SupplyFan.mo; CDL Reals/MovingAverage.mo and Logical/TrueDelay.mo; structure/operator witness, not an FC predicate",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/semantics.md; held-forward intervals, complete-window coverage, missing-data resets and zero startup holdoff are explicit educational choices",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "openfdd.fc4"
+  ],
+  "licenceNote": "Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.",
+  "equipment": [
+    "multi-zone-vav-ahu"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "requiredGates": [
+      "supply_fan_operating_status > 0.05",
+      "latest served-zone-group mode change is at least modeDelaySeconds old, except during bounded test mode"
+    ],
+    "limitations": "Normal changes in weather or occupancy can create transitions. State values must be derived consistently; no state inference occurs inside this rule. Public-addendum and representative-code basis; a trailing hour is distinct from Open-FDD clock-hour grouping. Nonmember state codes, including fractional codes, are missing evidence."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "operating_state",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "zone_group_mode_last_changed_at",
+        "quantityKind": "time",
+        "unit": "s"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "windowSeconds",
+      "label": "Transition counting window",
+      "description": "Trailing elapsed-time event window; left endpoint excluded.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "maxTransitions",
+      "label": "Allowed state transitions",
+      "description": "Maximum transitions allowed in the preceding window.",
+      "unit": "1",
+      "default": 7,
+      "min": 0,
+      "max": 1000,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirmation delay",
+      "description": "Uninterrupted raw-fault duration before confirmation; counts only subsequent time.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Educational slice startup suppression; guideline mode-change handling remains unverified.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum covered sample gap",
+      "description": "Larger forward intervals are uncovered and reset state.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum active-time coverage",
+      "description": "Minimum covered-to-active fraction for assessment.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Zone-group mode-change suppression",
+      "description": "Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Commissioning test start",
+      "description": "UTC Unix seconds at test start; -1 disables the bounded commissioning override.",
+      "unit": "s",
+      "default": -1,
+      "min": -1,
+      "max": 4102444800,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Commissioning test duration",
+      "description": "Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2018-u"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "op": "countTransitions",
+          "args": [
+            {
+              "role": "operating_state"
+            },
+            {
+              "parameter": "windowSeconds"
+            }
+          ]
+        },
+        {
+          "parameter": "maxTransitions"
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "N_{changes}((t-W,t])>N_{max}",
+    "symbols": [
+      {
+        "symbol": "N_{changes}",
+        "meaning": "Number of transitions between consecutive known operating_state observations",
+        "unit": "1",
+        "role": "operating_state"
+      },
+      {
+        "symbol": "t",
+        "meaning": "Current UTC elapsed time",
+        "unit": "s"
+      },
+      {
+        "symbol": "W",
+        "meaning": "windowSeconds trailing interval width",
+        "unit": "s",
+        "parameter": "windowSeconds"
+      },
+      {
+        "symbol": "N_{max}",
+        "meaning": "maxTransitions allowed transitions before fault",
+        "unit": "1",
+        "parameter": "maxTransitions"
+      }
+    ]
+  },
+  "pipeline": {
+    "runProof": {
+      "statusRole": "supply_fan_operating_status",
+      "threshold": 0.05
+    },
+    "holdoff": {
+      "secondsParameter": "holdoffSeconds"
+    },
+    "smoothing": {
+      "roles": [],
+      "secondsParameter": null
+    },
+    "confirmation": {
+      "secondsParameter": "confirmationSeconds"
+    },
+    "coverageFloor": {
+      "fractionParameter": "coverageFloor"
+    },
+    "maxGap": {
+      "secondsParameter": "maxGapSeconds"
+    },
+    "modeChangeSuppression": {
+      "lastChangedRole": "zone_group_mode_last_changed_at",
+      "secondsParameter": "modeDelaySeconds"
+    },
+    "testMode": {
+      "startedAtParameter": "testModeStartedAt",
+      "durationParameter": "testModeDurationSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "boolean-or-null"
+      },
+      {
+        "name": "confirmed",
+        "unit": "boolean-or-null"
+      }
+    ],
+    "summary": [
+      {
+        "name": "status",
+        "unit": "enum"
+      },
+      {
+        "name": "reason",
+        "unit": "code-or-null"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "This rule detects repeated changes between known AHU operating states. Frequent switching can indicate unstable control or noisy state determination rather than a single failed component.",
+  "whyItMatters": "Repeated mode switching can cause unstable delivered conditions and unnecessary actuator movement. The count is an investigation signal; expected load or schedule transitions may be legitimate.",
+  "likelyCauses": [
+    "State-classification noise",
+    "Control loops cycling around a boundary",
+    "Changing load or conflicting commands"
+  ],
+  "falsePositiveNotes": [
+    "Normal changes in weather or occupancy can create transitions.",
+    "State values must be derived consistently; no state inference occurs inside this rule.",
+    "The trailing-hour count differs from Open-FDD clock-hour grouping; this is a declared variant."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "vectors/fault/expected.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/g36/mzvav/fc04.py",
+      "status": "implemented",
+      "notes": "Native implementation; run conformance to establish current vector coverage.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc04.rs",
+      "status": "implemented",
+      "notes": "Handwritten native predicate; shared elapsed-time stages in src/core/mod.rs. Conformance status comes from the current corpus-bound matrix.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": "packages/sql/rules/g36/mzvav/fc04.sql",
+      "status": "implemented",
+      "notes": "Native implementation; run conformance to establish current vector coverage.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Codex agent /root/sources",
+      "date": "2026-12-13",
+      "scope": "Independent agent source/content review: public addendum equations/defaults and mode/confirmation/test locators where applicable; representative pinned Open-FDD variant comparison; LBNL structure/operator scope; original prose, matching math/logic/types, SI inputs, all final timer and coverage-floor hand derivations. Not human or full licensed-guideline approval."
+    }
+  ],
+  "nextChecks": [
+    "Trend the valve and damper commands used to classify state and verify that the same classifier is used throughout the period.",
+    "Check whether reported transitions coincide with real load, schedule or occupancy changes.",
+    "Inspect interacting control loops, deadbands and sensor noise before increasing the permitted transition count."
+  ],
+  "vectors": [
+    {
+      "case": {
+        "id": "boundary-count",
+        "title": "Boundary count",
+        "kind": "boundary",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "At each full window only 2 events fall in(t-120,t];2>2 is false. Transition at left endpoint is excluded.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          false,
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 180,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "coverage-floor-above",
+        "title": "Coverage fraction just below required floor",
+        "kind": "boundary",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0,
+          "coverageFloor": 0.61
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known running proof gives 300 s of active time. Full-window warmup removes the first 120 s from coverage. The coverage fraction is 180/300=0.6. With zero confirmation delay, all covered intervals are faults. The floor of 0.61 exceeds this fraction: assessment is rejected and reported fault time becomes zero, while series, covered time and active time remain unchanged.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "insufficient_coverage",
+          "faultSeconds": 0,
+          "coveredSeconds": 180,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "coverage-floor-exact",
+        "title": "Coverage fraction equals required floor",
+        "kind": "boundary",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0,
+          "coverageFloor": 0.6
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known running proof gives 300 s of active time. Full-window warmup removes the first 120 s from coverage. The coverage fraction is 180/300=0.6. With zero confirmation delay, all covered intervals are faults. The floor of 0.6 equals the fraction exactly, so assessment succeeds and faultSeconds=180.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 180,
+          "coveredSeconds": 180,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "default-timing",
+        "title": "Default timing",
+        "kind": "fault",
+        "params": {},
+        "pollSeconds": 300,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Default 3600 s history first complete 3600 with 12 changes>7. Confirmation 1800 reaches 5400. Fault 5400..6000=600 s; covered 3600..6000=2400 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:25:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:30:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:35:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:40:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:45:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:50:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:55:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:10:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:15:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:20:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:25:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:30:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:35:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:40:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 2400,
+          "activeSeconds": 6000
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "fault",
+        "title": "Fault",
+        "kind": "fault",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": 30,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Every 30 s state changes. At 120 transitions 30, 60, 90, 120:4>2. Full window first at 120; confirmation 60 reaches 180. Fault[180, 270)=90 s; covered[120, 270)=150 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 90,
+          "coveredSeconds": 150,
+          "activeSeconds": 270
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap",
+        "title": "Gap",
+        "kind": "gap",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "First warmup 0..120 gives 30 covered seconds[120, 150); gap[150, 4000) contributes 0. New full window at 4120, confirmed 4180. New covered 4120..4210=90 s; fault 4180..4210=30 s. Active 150+210=360 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:06:40Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:07:10Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:07:40Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:08:10Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:08:40Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:09:10Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:09:40Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:10:10Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          false,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 30,
+          "coveredSeconds": 120,
+          "activeSeconds": 360
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gate-off",
+        "title": "Gate off",
+        "kind": "gate_off",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known equipment off; all raw and confirmed null.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "0",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "0",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "0",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "0",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "0",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "0",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_applicable",
+          "reason": "equipment_off",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "healthy",
+        "title": "Healthy",
+        "kind": "healthy",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Full 120 s history first exists t=120. Constant state has 0 transitions;0>2 false. Covered 120..300=180 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          false,
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 180,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "invalid-state-0",
+        "title": "Invalid state code clears history without coercion",
+        "kind": "missing",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "State 0 at t=120 is outside the exact allowed set {1, 2, 3, 4, 5}. Earlier incomplete history is discarded, and new history starts at 180. At 300 the full window contains events at 240 and 300: two transitions exceed the limit of one. Confirmation is immediate. Original outputs are null before 300 and true at 300 and 360. Covered and fault time are [300, 360): 60 s; active time is 360 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "0",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 60,
+          "activeSeconds": 360
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "invalid-state-1-5",
+        "title": "Invalid state code clears history without coercion",
+        "kind": "missing",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "State 1.5 at t=120 is outside the exact allowed set {1, 2, 3, 4, 5}. Earlier incomplete history is discarded, and new history starts at 180. At 300 the full window contains events at 240 and 300: two transitions exceed the limit of one. Confirmation is immediate. Original outputs are null before 300 and true at 300 and 360. Covered and fault time are [300, 360): 60 s; active time is 360 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1.5",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 60,
+          "activeSeconds": 360
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "invalid-state-6",
+        "title": "Invalid state code clears history without coercion",
+        "kind": "missing",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "State 6 at t=120 is outside the exact allowed set {1, 2, 3, 4, 5}. Earlier incomplete history is discarded, and new history starts at 180. At 300 the full window contains events at 240 and 300: two transitions exceed the limit of one. Confirmation is immediate. Original outputs are null before 300 and true at 300 and 360. Covered and fault time are [300, 360): 60 s; active time is 360 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "6",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 60,
+          "activeSeconds": 360
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "irregular",
+        "title": "Irregular",
+        "kind": "irregular",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "At 120 events 20, 50, 120 count 3>2; at 170 only 120, 170 count 2 (50 is excluded), clearing streak before 60 s. At 240 events 170, 240 count 2. Coverage 120..300=180 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:20Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:50Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:50Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          true,
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 180,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-mode-future",
+        "title": "Missing mode future",
+        "kind": "missing",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The invalid mode-change claim at t=60 clears state history. Complete history starts again at 120. At 240 the first full 120 s window contains two transitions, exceeding the limit of one. With zero confirmation delay, [240, 300) contributes 60 s of covered and fault time.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225720"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 60,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-mode-null",
+        "title": "Missing mode null",
+        "kind": "missing",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The invalid mode-change claim at t=60 clears state history. Complete history starts again at 120. At 240 the first full 120 s window contains two transitions, exceeding the limit of one. With zero confirmation delay, [240, 300) contributes 60 s of covered and fault time.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 60,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-operating_state",
+        "title": "Missing operating_state",
+        "kind": "missing",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing 60 clears full-window history. Restart 120, first full 120 s at 240. Only[240, 300) covered 60; missing proof removes 60 active seconds.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 60,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-supply_fan_operating_status",
+        "title": "Missing supply_fan_operating_status",
+        "kind": "missing",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 2,
+          "confirmationSeconds": 60
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing 60 clears full-window history. Restart 120, first full 120 s at 240. Only[240, 300) covered 60; missing proof removes 60 active seconds.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 60,
+          "activeSeconds": 240
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "mode-boundary",
+        "title": "Mode boundary",
+        "kind": "boundary",
+        "params": {
+          "windowSeconds": 60,
+          "maxTransitions": 1,
+          "confirmationSeconds": 60,
+          "modeDelaySeconds": 120
+        },
+        "pollSeconds": 30,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The complete 60 s state window contains two transitions from t=60 onward, exceeding the limit of one. Mode suppression nevertheless lasts until 120, including observations at 60 and 90. The raw-true streak starts at 120 and confirms after 60 s, at 180. Fault time is 210−180=30 s; covered time is 210−120=90 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          false,
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 30,
+          "coveredSeconds": 90,
+          "activeSeconds": 210
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "mode-change-before-observation",
+        "title": "Mode change before observation",
+        "kind": "gate_off",
+        "params": {
+          "windowSeconds": 60,
+          "maxTransitions": 0,
+          "confirmationSeconds": 0,
+          "modeDelaySeconds": 120
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The latest actual change across all served groups is at t=−60. Its 120 s suppression expires at 60, coinciding with the first complete state window. Each subsequent 60 s window contains one transition, exceeding the configured limit of zero. Covered and fault time are [60, 180): 120 s each.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225540"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225540"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225540"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225540"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 120,
+          "coveredSeconds": 120,
+          "activeSeconds": 180
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "mode-history-retained",
+        "title": "Mode history retained",
+        "kind": "gate_off",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 1,
+          "confirmationSeconds": 0,
+          "modeDelaySeconds": 60
+        },
+        "pollSeconds": 30,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "State history from t=0 is retained across the mode change at 60 and suppression through 120. At t=120 the complete 120 s window contains four transitions, exceeding the limit of one. Confirmation is immediate; [120, 180) contributes 60 s of covered and fault time.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225660"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225660"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225660"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:30Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225660"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225660"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 60,
+          "activeSeconds": 180
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "sparse-mode-expiry",
+        "title": "Sparse mode expiry",
+        "kind": "irregular",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 0,
+          "confirmationSeconds": 0,
+          "modeDelaySeconds": 60
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "A mode change at t=120 suppresses that row. Its virtual expiry at 180 uses retained history and the transition at 120 inside (60, 180], making raw true. With zero confirmation delay, the held result covers [180, 420): 240 s of covered and fault time. Per-sample arrays retain only original rows.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225720"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225720"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 240,
+          "coveredSeconds": 240,
+          "activeSeconds": 420
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "sparse-test-expiry",
+        "title": "Sparse test expiry",
+        "kind": "irregular",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 0,
+          "confirmationSeconds": 180,
+          "modeDelaySeconds": 0,
+          "testModeStartedAt": 1767225720,
+          "testModeDurationSeconds": 90
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Window warmup ends at t=120 and commissioning confirms immediately. At the virtual expiry t=210, the transition at 120 is still inside (90, 210], so raw remains true, but its 90 s streak is younger than the normal 180 s confirmation delay. The next original row at 420 confirms. Fault time is [120, 210): 90 s; covered time is 420−120=300 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 90,
+          "coveredSeconds": 300,
+          "activeSeconds": 420
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "sparse-test-start",
+        "title": "Sparse test start",
+        "kind": "irregular",
+        "params": {
+          "windowSeconds": 120,
+          "maxTransitions": 0,
+          "confirmationSeconds": 240,
+          "modeDelaySeconds": 0,
+          "testModeStartedAt": 1767225780,
+          "testModeDurationSeconds": 120
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "At t=120 raw becomes true while confirmation remains false. The virtual commissioning start at 180 still sees the transition at 120 inside (60, 180], and confirms. At expiry 300 the trailing window contains no transitions, so raw becomes false. The original row at 420 introduces a transition and starts a fresh, unconfirmed streak. Fault time is [180, 300): 120 s, despite no original confirmed value being true. Covered time is 420−120=300 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 120,
+          "coveredSeconds": 300,
+          "activeSeconds": 420
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "test-default-two-hour-expiry",
+        "title": "Test default two hour expiry",
+        "kind": "boundary",
+        "params": {
+          "windowSeconds": 60,
+          "maxTransitions": 0,
+          "testModeStartedAt": 1767225600
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The default 7200 s commissioning period bypasses mode suppression only before 7200. Window warmup makes [0, 60) unknown. Every minute change from 60 through 7140 yields raw true and immediate confirmation. The mode change at 7140 is still recent when commissioning expires, so 7200 and 7260 are unknown. Covered and fault time are 7200−60=7140 s; active time is 7260 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:08:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:09:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:11:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:12:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:14:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:16:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:17:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:18:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:19:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:21:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:22:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:23:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:24:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:25:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:26:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:27:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:28:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:29:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:30:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:31:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:32:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:33:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:34:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:35:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:36:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:37:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:38:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:39:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:40:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:41:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:42:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:43:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:44:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:45:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:46:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:47:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:48:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:49:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:50:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:51:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:52:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:53:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:54:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:55:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:56:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:57:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:58:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:59:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:06:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:07:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:08:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:09:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:10:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:11:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:12:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:13:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:14:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:15:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:16:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:17:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:18:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:19:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:20:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:21:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:22:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:23:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:24:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:25:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:26:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:27:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:28:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:29:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:30:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:31:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:32:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:33:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:34:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:35:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:36:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:37:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:38:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:39:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:40:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:41:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:42:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:43:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:44:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:45:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:46:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:47:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:48:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:49:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:50:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:51:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:52:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:53:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:54:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:55:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:56:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:57:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:58:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:59:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767232740"
+        },
+        {
+          "timestamp_utc": "2026-01-01T02:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767232740"
+        },
+        {
+          "timestamp_utc": "2026-01-01T02:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767232740"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 7140,
+          "coveredSeconds": 7140,
+          "activeSeconds": 7260
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "test-expiry-preserves-streak",
+        "title": "Test expiry preserves streak",
+        "kind": "boundary",
+        "params": {
+          "windowSeconds": 60,
+          "maxTransitions": 0,
+          "confirmationSeconds": 180,
+          "testModeStartedAt": 1767225600,
+          "testModeDurationSeconds": 120
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The raw-true streak begins at 60 after window warmup; commissioning confirms it immediately. At expiry t=120 the streak is only 60 s old, below the normal 180 s delay. At t=240 its age reaches 180 s and confirmation resumes without a reset. Fault time is [60, 120) plus [240, 300): 120 s; covered time is 300−60=240 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "0"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 120,
+          "coveredSeconds": 240,
+          "activeSeconds": 300
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "test-expiry-restores-mode",
+        "title": "Test expiry restores mode",
+        "kind": "boundary",
+        "params": {
+          "windowSeconds": 60,
+          "maxTransitions": 0,
+          "confirmationSeconds": 180,
+          "modeDelaySeconds": 180,
+          "testModeStartedAt": 1767225600,
+          "testModeDurationSeconds": 120
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Commissioning does not bypass window warmup: t=0 is unknown, while t=60 is raw true and immediately confirmed. Expiry at 120 restores mode suppression until 180. A new raw-true streak then starts and confirms at 360, the final row. Fault time is [60, 120): 60 s. Covered time is 60+(360−180)=240 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          true,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          true,
+          null,
+          false,
+          false,
+          false,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 240,
+          "activeSeconds": 360
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "test-never-bypasses-startup-holdoff",
+        "title": "Test never bypasses startup holdoff",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 60,
+          "holdoffSeconds": 120,
+          "modeDelaySeconds": 1800,
+          "testModeStartedAt": 1767225600,
+          "testModeDurationSeconds": 180,
+          "windowSeconds": 60,
+          "maxTransitions": 0
+        },
+        "pollSeconds": 60,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Commissioning bypasses mode suppression and confirmation only. The independent 120 s startup holdoff still suppresses t=0 and t=60. At 120 the predicate is assessable and immediately confirmed. Expiry at 180 restores the remaining mode delay. Only [120, 180) contributes covered and fault time: 60 s each. Active time is 240 s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "operating_state": "2",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "operating_state": "1",
+          "supply_fan_operating_status": "1",
+          "zone_group_mode_last_changed_at": "1767225600"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          true,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          true,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 60,
+          "activeSeconds": 240
+        }
+      }
+    }
+  ],
+  "figureData": {
+    "equipment": {
+      "kind": "ahu",
+      "highlightRoles": [
+        "operating_state",
+        "supply_fan_operating_status"
+      ],
+      "nodes": [
+        {
+          "id": "operating_state",
+          "label": "operating_state",
+          "unit": "1"
+        },
+        {
+          "id": "supply_fan_operating_status",
+          "label": "supply_fan_operating_status",
+          "unit": "1"
+        }
+      ],
+      "edges": [
+        {
+          "from": "supply_fan_operating_status",
+          "to": "operating_state"
+        }
+      ]
+    },
+    "logic": {
+      "expressible": true,
+      "errors": [],
+      "latex": "(\\operatorname{countTransitions}(operating\\_state,windowSeconds) > maxTransitions)",
+      "latexMatches": false,
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "gt"
+          },
+          {
+            "id": "n1",
+            "label": "countTransitions"
+          },
+          {
+            "id": "n2",
+            "label": "operating_state"
+          },
+          {
+            "id": "n3",
+            "label": "windowSeconds"
+          },
+          {
+            "id": "n4",
+            "label": "maxTransitions"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n2",
+            "to": "n1"
+          },
+          {
+            "from": "n3",
+            "to": "n1"
+          },
+          {
+            "from": "n1",
+            "to": "n0"
+          },
+          {
+            "from": "n4",
+            "to": "n0"
+          }
+        ]
+      }
+    },
+    "timing": {
+      "raw": [
+        null,
+        null,
+        null,
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "confirmed": [
+        null,
+        null,
+        null,
+        null,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "summary": {
+        "status": "fault",
+        "reason": null,
+        "faultSeconds": 90,
+        "coveredSeconds": 150,
+        "activeSeconds": 270
+      }
+    }
+  },
+  "code": {
+    "python": "\"\"\"Excessive operating-state transitions in a trailing hour.\"\"\"\n\n\ndef predicate(values, params):\n    return values[\"transition_count\"] > params[\"maxTransitions\"]\n",
+    "rust": "//! Excessive operating-state changes in a trailing elapsed-time window.\n/// Strictly exceed the allowed transition count.\npub fn predicate(count: usize, maximum: f64) -> bool {\n    count as f64 > maximum\n}\n",
+    "sql": "-- Count events in (t-W,t], retaining the value preceding the left endpoint.\nCREATE TEMP VIEW predicates AS\nSELECT a.*,\n       CASE WHEN mode_suppressed OR NOT COALESCE(valid, FALSE) OR t - started < \"holdoffSeconds\"\n                 OR t - history_started < \"windowSeconds\" THEN CAST(NULL AS BOOLEAN)\n       ELSE (SELECT COUNT(*) FROM windows b\n             WHERE b.equipment_id = a.equipment_id AND b.segment = a.segment\n               AND b.t > a.t - a.\"windowSeconds\" AND b.t <= a.t\n               AND b.signal_value <> b.prior_signal) > \"maxTransitions\"\n       END AS raw\nFROM windows a;\n"
+  },
+  "notes": "# Frequent AHU operating-state transitions\n\nStatus: reviewed (independent agent source/content review, 2026-12-13). Educational screening reference, not commissioned controls or a compliance claim.\n\n## What this detects\n\nThis rule detects repeated changes between known AHU operating states. Frequent switching can indicate unstable control or noisy state determination rather than a single failed component.\n\nRepeated mode switching can cause unstable delivered conditions and unnecessary actuator movement. The count is an investigation signal; expected load or schedule transitions may be legitimate.\n\n## Applicability and inputs\n\nUse on a running multi-zone VAV air handler whose operating-state classifier is supplied by the caller. Only integer state values 1, 2, 3, 4, 5 are assessed. A 0, 6 or fractional value is unknown evidence, not an extra mode to count. No optional input is inferred and this rule does not derive state from valve/damper commands.\n\n| Required role | Unit |\n| --- | --- |\n| `operating_state` | 1 |\n| `supply_fan_operating_status` | 1 |\n| `zone_group_mode_last_changed_at` | s |\n\nAll inputs use the canonical units shown. Empty/nonfinite values are unknown. A known-off fan makes the row inactive; unknown run proof cannot be replaced by a high fan command. Neither case supplies healthy predicate evidence.\n\n## Equation and boundaries\n\n`N_{changes}((t-W,t])>N_{max}`\n\nA transition is a change between consecutive complete known observations, stamped at the later timestamp. The initial observation is not a transition. At time t, count only events after t−W and up to and including t. The raw predicate is strictly count>maximum; equality at 7 transitions with the default maximum 7 is healthy evidence.\n\nComplete state history must span the entire window. Missing/invalid state values, a fan-off/unknown gate or an excessive data gap break the counting history; the next valid window starts anew. Do not treat each AHU operating-state transition as a zone-group mode change: these are different inputs. FC4 still obeys the separate actual zone-group suppression stage. Consistent classification and a sensible interval are prerequisites.\n\n| Symbol | Meaning | Unit |\n| --- | --- | --- |\n| `N_{changes}` | Number of transitions between consecutive known operating_state observations | 1 |\n| `t` | Current UTC elapsed time | s |\n| `W` | windowSeconds trailing interval width | s |\n| `N_{max}` | maxTransitions allowed transitions before fault | 1 |\n\n## Parameters and timing\n\nDefaults and allowed API ranges below come from the card. A range is an API validation bound, not a standard-prescribed tuning range. Durations use elapsed UTC seconds.\n\n| Parameter | Default | Allowed range | Unit | Default witness |\n| --- | ---: | --- | --- | --- |\n| `windowSeconds` | 3600 | 1–86400 | s | `g36-2018-u` |\n| `maxTransitions` | 7 | 0–1000 | 1 | `g36-2018-u` |\n| `confirmationSeconds` | 1800 | 0–86400 | s | `g36-2018-u` |\n| `holdoffSeconds` | 0 | 0–86400 | s | `oba-original` |\n| `maxGapSeconds` | 3600 | 1–86400 | s | `oba-original` |\n| `coverageFloor` | 0 | 0–1 | 1 | `oba-original` |\n| `modeDelaySeconds` | 1800 | 0–86400 | s | `g36-2018-u` |\n| `testModeStartedAt` | -1 | -1–4102444800 | s | `oba-original` |\n| `testModeDurationSeconds` | 7200 | 1–7200 | s | `g36-2018-u` |\n\nRun proof precedes startup holdoff and window processing. The separate zone-group-mode stage suppresses raw evaluation while the most recent actual mode change is younger than modeDelaySeconds. Complete window history continues to accumulate during this suppression, but confirmation is cleared. The supplied zone_group_mode_last_changed_at is the latest Unix UTC timestamp across **all** served zone groups, not a timestamp inferred from each AHU operating-state transition. Missing, nonfinite or future change timestamps are unknown evidence; invalid original observations stay unknown when held forward.\n\nA testModeStartedAt of −1 disables commissioning test mode. A nonnegative start enables it on [start, start+duration), with testModeDurationSeconds defaulting to 7200 and capped at 7200. Active test mode bypasses only zone-group-mode suppression and confirmation delay. It does not bypass fan proof, missing inputs, complete windows, startup holdoff or gap/coverage rules. The raw-true streak and historical mode-change time are preserved: expiry restores the normal mode/confirmation tests using that history rather than inventing a fresh start.\n\nKnown test starts, test expiries and zone-group suppression expiries inside a covered held interval are evaluated at their exact timestamps, even when no new measurement arrives. The expanded timeline drives duration totals and timing bands; ordinary per-sample series retain only original observations. No such events are synthesized across a gap longer than maxGapSeconds. Ordinary confirmation deadlines alone do not create an evaluation event. Only intervals whose confirmed outcome is true count toward fault time. The final sample has zero forward duration.\n\nThe default-timing vector changes state every 300 s. At 3600 s there are 12 transitions in(0, 3600], exceeding 7. After 1800 s of continuous raw truth, confirmation begins at 5400 s. The final timestamp is 6000 s, so fault time is 600 s; known predicate time is 6000−3600=2400 s.\n\n## Worked example: fault\n\nThese expectations are hand-derived; no implementation produced the expected arrays. Timing parameters are shortened in this example to show each stage with a few rows. The separate default-timing case exercises card defaults.\n\nEvery 30 s state changes. At 120 transitions 30, 60, 90, 120:4>2. Full window first at 120; confirmation 60 reaches 180. Fault[180, 270)=90 s; covered[120, 270)=150 s.\n\nThe zone-group mode-change timestamp is 0 (historical Unix UTC) in every row of this short worked example, so the default mode delay has already expired. Test mode is disabled.\n\nParameter overrides: `{\"confirmationSeconds\": 60, \"maxTransitions\": 2, \"windowSeconds\": 120}`.\n\n| UTC timestamp | Inputs | Raw | Confirmed |\n|---|---|---|---|\n| 2026-01-01T00:00:00Z | operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | unknown | unknown |\n| 2026-01-01T00:00:30Z | operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | unknown | unknown |\n| 2026-01-01T00:01:00Z | operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | unknown | unknown |\n| 2026-01-01T00:01:30Z | operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | unknown | unknown |\n| 2026-01-01T00:02:00Z | operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | true | false |\n| 2026-01-01T00:02:30Z | operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | true | false |\n| 2026-01-01T00:03:00Z | operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | true | true |\n| 2026-01-01T00:03:30Z | operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | true | true |\n| 2026-01-01T00:04:00Z | operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | true | true |\n| 2026-01-01T00:04:30Z | operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0 | true | true |\n\nExpected summary: `{\"activeSeconds\": 270, \"coveredSeconds\": 150, \"faultSeconds\": 90, \"reason\": null, \"status\": \"fault\"}`.\n\n## Schematics, logic and timing\n\nOperating state is controller information, drawn near the controller rather than as a temperature sensor in the duct. Fan status is the independent run gate. The base AHU drawing supplies context; the rule does not require the depicted coil, filter or damper signals individually.\n\nThe logic diagram is generated from this card’s expression tree; it shows the predicate separately from the gate/window/confirmation pipeline. Timing arrays come from the worked vector above. Grey/unknown means insufficient evidence, not false. Startup holdoff is zero in this example; the holdoff-missing vector on FC1 separately exercises nonzero startup suppression.\n\n## Likely causes and next checks\n\n- State-classification noise.\n- Control loops cycling around a boundary.\n- Changing load or conflicting commands.\n\n1. Trend the valve and damper commands used to classify state and verify that the same classifier is used throughout the period.\n2. Check whether reported transitions coincide with real load, schedule or occupancy changes.\n3. Inspect interacting control loops, deadbands and sensor noise before increasing the permitted transition count.\n\n## False positives and tuning\n\n- Normal changes in weather or occupancy can create transitions.\n- State values must be derived consistently; no state inference occurs inside this rule.\n- The trailing-hour count differs from Open-FDD clock-hour grouping; this is a declared variant.\n\nBefore changing thresholds, inspect units, timestamps, point bindings and an independently understood healthy period. A longer confirmation delay rejects brief events and can hide intermittent problems. Increasing an allowed error or range makes the screen less sensitive.\n\n## Variants\n\n[openfdd.fc4: pinned upstream implementation](https://github.com/bbartling/open-fdd/blob/16b34032255f76fc4ff527c094c1b63f6f7085bd/sql/fdd/postgres/rules/fc4_os_hunting.sql). This external variant is not yet a delivered card in this catalog.\n\n- This card counts all state transitions in a trailing 3600 s window; pinned Open-FDD counts entries into each classified state by clock hour and uses the maximum per-state count.\n- This card receives validated state 1–5; upstream derives four running states from damper/heating/cooling commands and applies upstream run-proof/mode gates.\n- The default allowed count is 7 here versus 5 upstream. Confirmation is 1800 s here versus 3600 s upstream. The resulting verdicts are intentionally different.\n\nNo equivalent open-control-library rule has been reviewed for this slice. The crosswalk leaves that mapping empty rather than implying equivalence.\n\n## Provenance and implementation status\n\n- `g36-2018-u`: §5.16.14.6; Tables 5.16.14.7–8; amended §5.16.14.11(b), .14 and .15 for mode suppression, persistence and bounded test mode (public-addendum).\n- `openfdd-5.1.0`: docs/rules/defaults-g 36.md; registry FC1/FC4 and corresponding rule_math_a/b/c entries at pinned commit; representative source, variants retained (open-source-code).\n- `lbnl-buildings-13.0.1`: MultiZone/VAV/Controller.mo, SetPoints/SupplyFan.mo; CDL Reals/MovingAverage.mo and Logical/TrueDelay.mo; structure/operator witness, not an FC predicate (open-source-code).\n- `oba-original`: spec/semantics.md; held-forward intervals, complete-window coverage, missing-data resets and zero startup holdoff are explicit educational choices (oba-original).\n\nPublic addenda support selected G36 locators and defaults. Open-FDD is an accepted representative implementation witness; LBNL Buildings is structural/operator context and is not an FC1/FC4 predicate oracle. The card records this public-source basis and its declared variant semantics.\n\nOriginal explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.\n\nPython, Rust and SQL implementations are present. Read the generated conformance matrix for the current corpus-bound verdict; a source path alone is not conformance evidence. R, Axon and CDL are not implemented at M1.\n\nAll downloadable cases live under vectors/ as input.csv, case.json and expected.json. Their case metadata states hand-derived arithmetic; no evaluator generated the expected values. A measured LBNL dataset illustration is a later catalog deliverable, not ground truth for the predicate.\n\n## Mode and commissioning examples\n\nThe additional mode-boundary/mode-event cases exercise a recent zone-group mode change and its suppression boundary. The test-expiry cases exercise immediate confirmation during test mode and restoration of normal timing. Sparse-start/expiry cases deliberately place a control event between measurements; their duration totals follow the expanded event timeline, not a rectangular extension of the last original output. The no-timer-events-across-gap case verifies that an excessive observation gap remains unknown. Each case.json contains the hand-derived interval arithmetic.\n\nReview scope: Codex agent /root/sources independently checked public-source locators, parameter defaults, predicate math/types, mode/test timing, coverage-floor boundary arithmetic and final worked examples on 2026-12-13. This is agent review, not human or full licensed-guideline approval. Vector verification remains a separate current-report claim.\n",
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>N</mi><mrow><mi>c</mi><mi>h</mi><mi>a</mi><mi>n</mi><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mi>t</mi><mo>−</mo><mi>W</mi><mo separator=\"true\">,</mo><mi>t</mi><mo stretchy=\"false\">]</mo><mo stretchy=\"false\">)</mo><mo>&gt;</mo><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">N_{changes}((t-W,t])&gt;N_{max}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1.0361em;vertical-align:-0.2861em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">c</span><span class=\"mord mathnormal mtight\">han</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0359em;\">g</span><span class=\"mord mathnormal mtight\">es</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span><span class=\"mopen\">((</span><span class=\"mord mathnormal\">t</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">W</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord mathnormal\">t</span><span class=\"mclose\">])</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span><span class=\"mord mathnormal mtight\">x</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+  "symbolHtml": {
+    "N_{changes}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>N</mi><mrow><mi>c</mi><mi>h</mi><mi>a</mi><mi>n</mi><mi>g</mi><mi>e</mi><mi>s</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">N_{changes}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.9694em;vertical-align:-0.2861em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">c</span><span class=\"mord mathnormal mtight\">han</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0359em;\">g</span><span class=\"mord mathnormal mtight\">es</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "t": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi></mrow><annotation encoding=\"application/x-tex\">t</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6151em;\"></span><span class=\"mord mathnormal\">t</span></span></span></span>",
+    "W": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>W</mi></mrow><annotation encoding=\"application/x-tex\">W</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">W</span></span></span></span>",
+    "N_{max}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">N_{max}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span><span class=\"mord mathnormal mtight\">x</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Frequent AHU operating-state transitions</h1>\n<p>Status: reviewed (independent agent source/content review, 2026-12-13). Educational screening reference, not commissioned controls or a compliance claim.</p>\n<h2>What this detects</h2>\n<p>This rule detects repeated changes between known AHU operating states. Frequent switching can indicate unstable control or noisy state determination rather than a single failed component.</p>\n<p>Repeated mode switching can cause unstable delivered conditions and unnecessary actuator movement. The count is an investigation signal; expected load or schedule transitions may be legitimate.</p>\n<h2>Applicability and inputs</h2>\n<p>Use on a running multi-zone VAV air handler whose operating-state classifier is supplied by the caller. Only integer state values 1, 2, 3, 4, 5 are assessed. A 0, 6 or fractional value is unknown evidence, not an extra mode to count. No optional input is inferred and this rule does not derive state from valve/damper commands.</p>\n<table>\n<thead>\n<tr>\n<th>Required role</th>\n<th>Unit</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>operating_state</code></td>\n<td>1</td>\n</tr>\n<tr>\n<td><code>supply_fan_operating_status</code></td>\n<td>1</td>\n</tr>\n<tr>\n<td><code>zone_group_mode_last_changed_at</code></td>\n<td>s</td>\n</tr>\n</tbody>\n</table>\n<p>All inputs use the canonical units shown. Empty/nonfinite values are unknown. A known-off fan makes the row inactive; unknown run proof cannot be replaced by a high fan command. Neither case supplies healthy predicate evidence.</p>\n<h2>Equation and boundaries</h2>\n<p><code>N_{changes}((t-W,t])&gt;N_{max}</code></p>\n<p>A transition is a change between consecutive complete known observations, stamped at the later timestamp. The initial observation is not a transition. At time t, count only events after t−W and up to and including t. The raw predicate is strictly count&gt;maximum; equality at 7 transitions with the default maximum 7 is healthy evidence.</p>\n<p>Complete state history must span the entire window. Missing/invalid state values, a fan-off/unknown gate or an excessive data gap break the counting history; the next valid window starts anew. Do not treat each AHU operating-state transition as a zone-group mode change: these are different inputs. FC4 still obeys the separate actual zone-group suppression stage. Consistent classification and a sensible interval are prerequisites.</p>\n<table>\n<thead>\n<tr>\n<th>Symbol</th>\n<th>Meaning</th>\n<th>Unit</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>N_{changes}</code></td>\n<td>Number of transitions between consecutive known operating_state observations</td>\n<td>1</td>\n</tr>\n<tr>\n<td><code>t</code></td>\n<td>Current UTC elapsed time</td>\n<td>s</td>\n</tr>\n<tr>\n<td><code>W</code></td>\n<td>windowSeconds trailing interval width</td>\n<td>s</td>\n</tr>\n<tr>\n<td><code>N_{max}</code></td>\n<td>maxTransitions allowed transitions before fault</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n<h2>Parameters and timing</h2>\n<p>Defaults and allowed API ranges below come from the card. A range is an API validation bound, not a standard-prescribed tuning range. Durations use elapsed UTC seconds.</p>\n<table>\n<thead>\n<tr>\n<th>Parameter</th>\n<th style=\"text-align:right\">Default</th>\n<th>Allowed range</th>\n<th>Unit</th>\n<th>Default witness</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>windowSeconds</code></td>\n<td style=\"text-align:right\">3600</td>\n<td>1–86400</td>\n<td>s</td>\n<td><code>g36-2018-u</code></td>\n</tr>\n<tr>\n<td><code>maxTransitions</code></td>\n<td style=\"text-align:right\">7</td>\n<td>0–1000</td>\n<td>1</td>\n<td><code>g36-2018-u</code></td>\n</tr>\n<tr>\n<td><code>confirmationSeconds</code></td>\n<td style=\"text-align:right\">1800</td>\n<td>0–86400</td>\n<td>s</td>\n<td><code>g36-2018-u</code></td>\n</tr>\n<tr>\n<td><code>holdoffSeconds</code></td>\n<td style=\"text-align:right\">0</td>\n<td>0–86400</td>\n<td>s</td>\n<td><code>oba-original</code></td>\n</tr>\n<tr>\n<td><code>maxGapSeconds</code></td>\n<td style=\"text-align:right\">3600</td>\n<td>1–86400</td>\n<td>s</td>\n<td><code>oba-original</code></td>\n</tr>\n<tr>\n<td><code>coverageFloor</code></td>\n<td style=\"text-align:right\">0</td>\n<td>0–1</td>\n<td>1</td>\n<td><code>oba-original</code></td>\n</tr>\n<tr>\n<td><code>modeDelaySeconds</code></td>\n<td style=\"text-align:right\">1800</td>\n<td>0–86400</td>\n<td>s</td>\n<td><code>g36-2018-u</code></td>\n</tr>\n<tr>\n<td><code>testModeStartedAt</code></td>\n<td style=\"text-align:right\">-1</td>\n<td>-1–4102444800</td>\n<td>s</td>\n<td><code>oba-original</code></td>\n</tr>\n<tr>\n<td><code>testModeDurationSeconds</code></td>\n<td style=\"text-align:right\">7200</td>\n<td>1–7200</td>\n<td>s</td>\n<td><code>g36-2018-u</code></td>\n</tr>\n</tbody>\n</table>\n<p>Run proof precedes startup holdoff and window processing. The separate zone-group-mode stage suppresses raw evaluation while the most recent actual mode change is younger than modeDelaySeconds. Complete window history continues to accumulate during this suppression, but confirmation is cleared. The supplied zone_group_mode_last_changed_at is the latest Unix UTC timestamp across <strong>all</strong> served zone groups, not a timestamp inferred from each AHU operating-state transition. Missing, nonfinite or future change timestamps are unknown evidence; invalid original observations stay unknown when held forward.</p>\n<p>A testModeStartedAt of −1 disables commissioning test mode. A nonnegative start enables it on [start, start+duration), with testModeDurationSeconds defaulting to 7200 and capped at 7200. Active test mode bypasses only zone-group-mode suppression and confirmation delay. It does not bypass fan proof, missing inputs, complete windows, startup holdoff or gap/coverage rules. The raw-true streak and historical mode-change time are preserved: expiry restores the normal mode/confirmation tests using that history rather than inventing a fresh start.</p>\n<p>Known test starts, test expiries and zone-group suppression expiries inside a covered held interval are evaluated at their exact timestamps, even when no new measurement arrives. The expanded timeline drives duration totals and timing bands; ordinary per-sample series retain only original observations. No such events are synthesized across a gap longer than maxGapSeconds. Ordinary confirmation deadlines alone do not create an evaluation event. Only intervals whose confirmed outcome is true count toward fault time. The final sample has zero forward duration.</p>\n<p>The default-timing vector changes state every 300 s. At 3600 s there are 12 transitions in(0, 3600], exceeding 7. After 1800 s of continuous raw truth, confirmation begins at 5400 s. The final timestamp is 6000 s, so fault time is 600 s; known predicate time is 6000−3600=2400 s.</p>\n<h2>Worked example: fault</h2>\n<p>These expectations are hand-derived; no implementation produced the expected arrays. Timing parameters are shortened in this example to show each stage with a few rows. The separate default-timing case exercises card defaults.</p>\n<p>Every 30 s state changes. At 120 transitions 30, 60, 90, 120:4&gt;2. Full window first at 120; confirmation 60 reaches 180. Fault[180, 270)=90 s; covered[120, 270)=150 s.</p>\n<p>The zone-group mode-change timestamp is 0 (historical Unix UTC) in every row of this short worked example, so the default mode delay has already expired. Test mode is disabled.</p>\n<p>Parameter overrides: <code>{&quot;confirmationSeconds&quot;: 60, &quot;maxTransitions&quot;: 2, &quot;windowSeconds&quot;: 120}</code>.</p>\n<table>\n<thead>\n<tr>\n<th>UTC timestamp</th>\n<th>Inputs</th>\n<th>Raw</th>\n<th>Confirmed</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>2026-01-01T00:00:00Z</td>\n<td>operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>unknown</td>\n<td>unknown</td>\n</tr>\n<tr>\n<td>2026-01-01T00:00:30Z</td>\n<td>operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>unknown</td>\n<td>unknown</td>\n</tr>\n<tr>\n<td>2026-01-01T00:01:00Z</td>\n<td>operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>unknown</td>\n<td>unknown</td>\n</tr>\n<tr>\n<td>2026-01-01T00:01:30Z</td>\n<td>operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>unknown</td>\n<td>unknown</td>\n</tr>\n<tr>\n<td>2026-01-01T00:02:00Z</td>\n<td>operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>true</td>\n<td>false</td>\n</tr>\n<tr>\n<td>2026-01-01T00:02:30Z</td>\n<td>operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>true</td>\n<td>false</td>\n</tr>\n<tr>\n<td>2026-01-01T00:03:00Z</td>\n<td>operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>true</td>\n<td>true</td>\n</tr>\n<tr>\n<td>2026-01-01T00:03:30Z</td>\n<td>operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>true</td>\n<td>true</td>\n</tr>\n<tr>\n<td>2026-01-01T00:04:00Z</td>\n<td>operating_state=1, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>true</td>\n<td>true</td>\n</tr>\n<tr>\n<td>2026-01-01T00:04:30Z</td>\n<td>operating_state=2, supply_fan_operating_status=1, zone_group_mode_last_changed_at=0</td>\n<td>true</td>\n<td>true</td>\n</tr>\n</tbody>\n</table>\n<p>Expected summary: <code>{&quot;activeSeconds&quot;: 270, &quot;coveredSeconds&quot;: 150, &quot;faultSeconds&quot;: 90, &quot;reason&quot;: null, &quot;status&quot;: &quot;fault&quot;}</code>.</p>\n<h2>Schematics, logic and timing</h2>\n<p>Operating state is controller information, drawn near the controller rather than as a temperature sensor in the duct. Fan status is the independent run gate. The base AHU drawing supplies context; the rule does not require the depicted coil, filter or damper signals individually.</p>\n<p>The logic diagram is generated from this card’s expression tree; it shows the predicate separately from the gate/window/confirmation pipeline. Timing arrays come from the worked vector above. Grey/unknown means insufficient evidence, not false. Startup holdoff is zero in this example; the holdoff-missing vector on FC1 separately exercises nonzero startup suppression.</p>\n<h2>Likely causes and next checks</h2>\n<ul>\n<li>State-classification noise.</li>\n<li>Control loops cycling around a boundary.</li>\n<li>Changing load or conflicting commands.</li>\n</ul>\n<ol>\n<li>Trend the valve and damper commands used to classify state and verify that the same classifier is used throughout the period.</li>\n<li>Check whether reported transitions coincide with real load, schedule or occupancy changes.</li>\n<li>Inspect interacting control loops, deadbands and sensor noise before increasing the permitted transition count.</li>\n</ol>\n<h2>False positives and tuning</h2>\n<ul>\n<li>Normal changes in weather or occupancy can create transitions.</li>\n<li>State values must be derived consistently; no state inference occurs inside this rule.</li>\n<li>The trailing-hour count differs from Open-FDD clock-hour grouping; this is a declared variant.</li>\n</ul>\n<p>Before changing thresholds, inspect units, timestamps, point bindings and an independently understood healthy period. A longer confirmation delay rejects brief events and can hide intermittent problems. Increasing an allowed error or range makes the screen less sensitive.</p>\n<h2>Variants</h2>\n<p><a href=\"https://github.com/bbartling/open-fdd/blob/16b34032255f76fc4ff527c094c1b63f6f7085bd/sql/fdd/postgres/rules/fc4_os_hunting.sql\">openfdd.fc4: pinned upstream implementation</a>. This external variant is not yet a delivered card in this catalog.</p>\n<ul>\n<li>This card counts all state transitions in a trailing 3600 s window; pinned Open-FDD counts entries into each classified state by clock hour and uses the maximum per-state count.</li>\n<li>This card receives validated state 1–5; upstream derives four running states from damper/heating/cooling commands and applies upstream run-proof/mode gates.</li>\n<li>The default allowed count is 7 here versus 5 upstream. Confirmation is 1800 s here versus 3600 s upstream. The resulting verdicts are intentionally different.</li>\n</ul>\n<p>No equivalent open-control-library rule has been reviewed for this slice. The crosswalk leaves that mapping empty rather than implying equivalence.</p>\n<h2>Provenance and implementation status</h2>\n<ul>\n<li><code>g36-2018-u</code>: §5.16.14.6; Tables 5.16.14.7–8; amended §5.16.14.11(b), .14 and .15 for mode suppression, persistence and bounded test mode (public-addendum).</li>\n<li><code>openfdd-5.1.0</code>: docs/rules/defaults-g 36.md; registry FC1/FC4 and corresponding rule_math_a/b/c entries at pinned commit; representative source, variants retained (open-source-code).</li>\n<li><code>lbnl-buildings-13.0.1</code>: MultiZone/VAV/Controller.mo, SetPoints/SupplyFan.mo; CDL Reals/MovingAverage.mo and Logical/TrueDelay.mo; structure/operator witness, not an FC predicate (open-source-code).</li>\n<li><code>oba-original</code>: spec/semantics.md; held-forward intervals, complete-window coverage, missing-data resets and zero startup holdoff are explicit educational choices (oba-original).</li>\n</ul>\n<p>Public addenda support selected G36 locators and defaults. Open-FDD is an accepted representative implementation witness; LBNL Buildings is structural/operator context and is not an FC1/FC4 predicate oracle. The card records this public-source basis and its declared variant semantics.</p>\n<p>Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.</p>\n<p>Python, Rust and SQL implementations are present. Read the generated conformance matrix for the current corpus-bound verdict; a source path alone is not conformance evidence. R, Axon and CDL are not implemented at M1.</p>\n<p>All downloadable cases live under vectors/ as input.csv, case.json and expected.json. Their case metadata states hand-derived arithmetic; no evaluator generated the expected values. A measured LBNL dataset illustration is a later catalog deliverable, not ground truth for the predicate.</p>\n<h2>Mode and commissioning examples</h2>\n<p>The additional mode-boundary/mode-event cases exercise a recent zone-group mode change and its suppression boundary. The test-expiry cases exercise immediate confirmation during test mode and restoration of normal timing. Sparse-start/expiry cases deliberately place a control event between measurements; their duration totals follow the expanded event timeline, not a rectangular extension of the last original output. The no-timer-events-across-gap case verifies that an excessive observation gap remains unknown. Each case.json contains the hand-derived interval arithmetic.</p>\n<p>Review scope: Codex agent /root/sources independently checked public-source locators, parameter defaults, predicate math/types, mode/test timing, coverage-floor boundary arithmetic and final worked examples on 2026-12-13. This is agent review, not human or full licensed-guideline approval. Vector verification remains a separate current-report claim.</p>\n",
+  "codeHtml": {
+    "python": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"\"\"Excessive operating-state transitions in a trailing hour.\"\"\"</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">def</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> predicate</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(values, params):</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> values[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"transition_count\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">></span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> params[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"maxTransitions\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span></span>\n<span class=\"line\"></span></code></pre>",
+    "rust": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">//! Excessive operating-state changes in a trailing elapsed-time window.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Strictly exceed the allowed transition count.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> predicate</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(count</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> usize</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, maximum</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> f64</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> bool</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    count </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">as</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> f64</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> ></span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> maximum</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"></span></code></pre>",
+    "sql": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">-- Count events in (t-W,t], retaining the value preceding the left endpoint.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">CREATE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> TEMP VIEW predicates </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">SELECT</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a.</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">       CASE</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> WHEN</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> mode_suppressed </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">OR</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> NOT</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> COALESCE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(valid, FALSE) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">OR</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> t </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> started</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x3C;</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"holdoffSeconds\"</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">                 OR</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> t </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> history_started </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x3C;</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"windowSeconds\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> THEN</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> CAST</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">NULL</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> BOOLEAN</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">       ELSE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">SELECT</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> COUNT</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">FROM</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> windows</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">             WHERE</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">equipment_id</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">equipment_id</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AND</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">segment</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">segment</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">               AND</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">t</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> ></span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">t</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> -</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a.</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"windowSeconds\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AND</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">t</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x3C;=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">t</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">               AND</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">signal_value</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x3C;></span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">prior_signal</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">></span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"maxTransitions\"</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">       END</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> raw</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">FROM</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> windows</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a;</span></span>\n<span class=\"line\"></span></code></pre>"
+  },
+  "presentationDigest": "d0014166952a6b9fe5b369b866e29f2aa91c8b9a4845ab2c7490d556cfd98908"
+}

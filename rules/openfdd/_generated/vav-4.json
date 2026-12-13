@@ -1,0 +1,111 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\dot V(t)>q_{on}\\ \\land\\ d(t)>d_{open}\\quad\\text{held without interruption for}\\ H",
+    "where": [
+      [
+        "d",
+        "VAV damper position, %"
+      ],
+      [
+        "\\dot V",
+        "box airflow, L/s (an unbound airflow counts as 0)"
+      ],
+      [
+        "q_{on}",
+        "air-flowing limit",
+        "flow_on_min"
+      ],
+      [
+        "d_{open}",
+        "fully open threshold",
+        "full_open_pct"
+      ],
+      [
+        "H",
+        "sustain time before the condition counts",
+        "sustain_hours"
+      ]
+    ],
+    "why": "A damper that never leaves the fully open position cannot control the zone. Stuck-open dampers over-ventilate or waste fan energy and are reported only after the damper has stayed open for a long time."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Damper stuck at full open",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "operating_mode_status",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "flow_on_min": {
+        "default": 11.798675,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow-on min",
+        "max": 94.3894,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_ON_MIN",
+        "step": 2.359735,
+        "unit": "L-PER-SEC"
+      },
+      "full_open_pct": {
+        "default": 97.5,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Full open frac",
+        "max": 100.0,
+        "min": 80.0,
+        "sql_placeholder": "FULL_OPEN_PCT",
+        "step": 0.5,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "sustain_hours": {
+        "default": 1.5,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Sustain window",
+        "max": 6.0,
+        "min": 0.5,
+        "sql_placeholder": "SUSTAIN_HOURS",
+        "step": 0.5,
+        "unit": "HR"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "damper_position",
+      "discharge_air_volume_flow_rate"
+    ],
+    "rule_id": "VAV-4",
+    "sql_file": "vav4_damper_full_open.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

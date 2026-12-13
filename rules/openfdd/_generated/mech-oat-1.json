@@ -1,0 +1,80 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{wx}(t)<T_{max}\\ \\land\\ M(t)",
+    "where": [
+      [
+        "T_{wx}",
+        "web outdoor dry-bulb (equipment weather column, else the site weather table within 25 min), degC"
+      ],
+      [
+        "M",
+        "mechanical cooling proven. One proof is chosen per equipment: the first of compressor status (above 0.05), chiller status (above 0.05), chiller current (above 5 A) and chiller power (above 1 kW) that is ever on in the window, else the first one bound"
+      ],
+      [
+        "T_{max}",
+        "outdoor limit",
+        "mech_oat_max"
+      ]
+    ],
+    "why": "Below about 15.6 degC outdoors, free cooling should do the work. Proven compressor or chiller cooling at those temperatures is outside the intended operating band."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Mechanical cooling below 15.6 \u00b0C web OAT",
+    "equipment_kinds": [
+      "ahu",
+      "chiller",
+      "heatpump"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "compressor_operating_status",
+      "chiller_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "mech_oat_max": {
+        "default": 15.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Mech-cool OAT ceiling",
+        "max": 18.333333,
+        "min": 7.222222,
+        "sql_placeholder": "MECH_OAT_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "weather_service_air_temperature"
+    ],
+    "rule_id": "MECH-OAT-1",
+    "run_proof_note": "needs cold-weather samples even when proof drops; carries its own mechanical-cooling proof",
+    "sql_file": "mech_oat_1.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

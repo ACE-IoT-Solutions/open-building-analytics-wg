@@ -1,0 +1,172 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=S(t)\\ge S_{min}\\ \\land\\ TV(t)\\ge TV_{min}\\ \\land\\ \\frac{TV(t)}{2S(t)}\\ge n_{min}\\ \\land\\ N_{rev}(t)\\ge N_{rev,min}",
+    "note": "At least 10 of the 12 window samples (80 %) must be present. A sample is a fault when any one bound output is hunting.",
+    "where": [
+      [
+        "y",
+        "one control output, scored on its own: the outdoor-air damper command, the cooling valve command, the heating valve command or the damper position, %. Each bound output is tested separately and the results are ORed"
+      ],
+      [
+        "S",
+        "span (maximum minus minimum) of y over the trailing window, %"
+      ],
+      [
+        "TV",
+        "total variation: sum of absolute sample changes of y (changes below the 1 % deadband are ignored), %"
+      ],
+      [
+        "N_{rev}",
+        "direction reversals of y in the window"
+      ],
+      [
+        "S_{min}",
+        "minimum span",
+        "minimum_span_pct"
+      ],
+      [
+        "TV_{min}",
+        "minimum total variation",
+        "total_variation_fault_pct"
+      ],
+      [
+        "n_{min}",
+        "minimum equivalent cycles",
+        "minimum_equivalent_cycles"
+      ],
+      [
+        "N_{rev,min}",
+        "minimum reversals",
+        "minimum_reversals"
+      ],
+      [
+        "W",
+        "window length (12 samples at 5-minute data)",
+        "window_hours"
+      ]
+    ],
+    "why": "A control output (damper or valve, 0-100 %) that swings back and forth repeatedly indicates a hunting control loop. It wears actuators and wastes energy; it is a suspicion, not proof that the tuning is wrong."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Suspected control-output hunting",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other",
+      "chiller",
+      "boiler",
+      "heatpump"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command",
+      "heating_valve_position_command",
+      "damper_position",
+      "terminal_unit_heating_valve_position_command",
+      "damper_position_command",
+      "supply_fan_speed_command",
+      "operating_mode_status",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "change_deadband_pct": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Ignore changes below",
+        "max": 10.0,
+        "min": 0.0,
+        "sql_placeholder": "CHANGE_DEADBAND_PCT",
+        "step": 0.5,
+        "unit": "PERCENT"
+      },
+      "minimum_equivalent_cycles": {
+        "default": 2.5,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Min equivalent cycles",
+        "max": 10.0,
+        "min": 0.5,
+        "sql_placeholder": "MINIMUM_EQUIVALENT_CYCLES",
+        "step": 0.5,
+        "unit": "NUM"
+      },
+      "minimum_reversals": {
+        "default": 4.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Min direction reversals",
+        "max": 20.0,
+        "min": 1.0,
+        "sql_placeholder": "MINIMUM_REVERSALS",
+        "step": 1.0,
+        "unit": "NUM"
+      },
+      "minimum_span_pct": {
+        "default": 20.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Minimum observed span",
+        "max": 100.0,
+        "min": 5.0,
+        "sql_placeholder": "MINIMUM_SPAN_PCT",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "total_variation_fault_pct": {
+        "default": 500.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Total variation fault threshold",
+        "max": 2000.0,
+        "min": 50.0,
+        "sql_placeholder": "TOTAL_VARIATION_FAULT_PCT",
+        "step": 50.0,
+        "unit": "PERCENT"
+      },
+      "window_hours": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Hunting lookback window",
+        "max": 4.0,
+        "min": 0.25,
+        "sql_placeholder": "WINDOW_HOURS",
+        "step": 0.25,
+        "unit": "HR"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "PID-HUNT-1",
+    "sql_file": "pid_hunt_1.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

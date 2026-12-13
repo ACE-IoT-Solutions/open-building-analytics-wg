@@ -1,0 +1,58 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\big(u_{cmd}(t)>0.05\\big)\\ \\ne\\ \\big(s(t)>0.05\\big)",
+    "note": "Needs both points. The fan-on gate is not applied: the mismatch itself is the signal.",
+    "where": [
+      [
+        "u_{cmd}",
+        "supply fan command, 0-1"
+      ],
+      [
+        "s",
+        "supply fan operating status, 0-1"
+      ]
+    ],
+    "why": "The supply fan command and the proven fan status should agree. A command with no running fan (failed drive, tripped breaker) or a running fan with no command (hand mode, wrong point) is a controls fault."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Fan cmd/status mismatch",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_fan_command",
+      "supply_fan_operating_status"
+    ],
+    "rule_id": "CMD-1",
+    "run_proof_note": "command versus status mismatch: the proof is the signal",
+    "sql_file": "cmd1_fan_mismatch.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

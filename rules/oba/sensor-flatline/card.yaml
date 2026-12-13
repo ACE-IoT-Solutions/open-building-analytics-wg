@@ -1,0 +1,304 @@
+{
+  "id": "oba.sensor.flatline",
+  "family": "oba",
+  "title": "Sensor value remains unchanged",
+  "revision": 4,
+  "status": "reviewed",
+  "specVersion": "0.1.0",
+  "sources": [
+    {
+      "id": "oba-original",
+      "locator": "spec/semantics.md; trailing-range original example",
+      "basis": "oba-original"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "sql/fdd/postgres/rules/sv_flatline.sql and registry SV-FLATLINE at pinned commit; comparison only, not semantic equivalence",
+      "basis": "open-source-code"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "openfdd.sv-flatline"
+  ],
+  "licenceNote": "Original explanatory prose and independently authored logic. No ASHRAE table or clause text reproduced. Original normalized screening interpretation; independent agent review recorded below.",
+  "equipment": [
+    "running-equipment"
+  ],
+  "category": "sensor",
+  "applicability": {
+    "operatingStates": [
+      "all-known"
+    ],
+    "requiredGates": [
+      "supply_fan_operating_status > 0.05"
+    ],
+    "limitations": "A stable process is a normal source of flat data. Quantization can hide small changes; choose the tolerance in the declared signal unit. This original normalized example must be given a physical role and unit before site use."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "sensor_value",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "windowSeconds",
+      "label": "Flatline observation window",
+      "description": "Complete trailing measurement interval required before assessment.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "rangeTolerance",
+      "label": "Maximum flat range",
+      "description": "Maximum range considered flat in this normalized educational example.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1000,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirmation delay",
+      "description": "Uninterrupted raw-fault duration before confirmation; counts only subsequent time.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Educational slice startup suppression; guideline mode-change handling remains unverified.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum covered sample gap",
+      "description": "Larger forward intervals are uncovered and reset state.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum active-time coverage",
+      "description": "Minimum covered-to-active fraction for assessment.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "lte",
+      "args": [
+        {
+          "op": "rollingRange",
+          "args": [
+            {
+              "role": "sensor_value"
+            },
+            {
+              "parameter": "windowSeconds"
+            }
+          ]
+        },
+        {
+          "parameter": "rangeTolerance"
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "\\max_{[t-W,t)}x-\\min_{[t-W,t)}x\\le\\epsilon_x",
+    "symbols": [
+      {
+        "symbol": "x",
+        "meaning": "sensor_value, a normalized dimensionless educational signal",
+        "unit": "1",
+        "role": "sensor_value"
+      },
+      {
+        "symbol": "t",
+        "meaning": "Current UTC elapsed time",
+        "unit": "s"
+      },
+      {
+        "symbol": "W",
+        "meaning": "windowSeconds trailing interval width",
+        "unit": "s",
+        "parameter": "windowSeconds"
+      },
+      {
+        "symbol": "\\epsilon_x",
+        "meaning": "rangeTolerance maximum flat range",
+        "unit": "1",
+        "parameter": "rangeTolerance"
+      }
+    ]
+  },
+  "pipeline": {
+    "runProof": {
+      "statusRole": "supply_fan_operating_status",
+      "threshold": 0.05
+    },
+    "holdoff": {
+      "secondsParameter": "holdoffSeconds"
+    },
+    "smoothing": {
+      "roles": [],
+      "secondsParameter": null
+    },
+    "confirmation": {
+      "secondsParameter": "confirmationSeconds"
+    },
+    "coverageFloor": {
+      "fractionParameter": "coverageFloor"
+    },
+    "maxGap": {
+      "secondsParameter": "maxGapSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "boolean-or-null"
+      },
+      {
+        "name": "confirmed",
+        "unit": "boolean-or-null"
+      }
+    ],
+    "summary": [
+      {
+        "name": "status",
+        "unit": "enum"
+      },
+      {
+        "name": "reason",
+        "unit": "code-or-null"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "This rule finds an input that has stopped changing while the monitored equipment is running. It is an educational normalized-signal example, not a universal test of sensor health.",
+  "whyItMatters": "Frozen telemetry can hide a changing physical process. A constant reading may also be correct, so this screen prompts a telemetry and operating-context check rather than proving sensor failure.",
+  "likelyCauses": [
+    "Frozen telemetry",
+    "Disconnected or failed sensor",
+    "A genuinely steady process"
+  ],
+  "falsePositiveNotes": [
+    "A stable process is a normal source of flat data.",
+    "Quantization can hide small changes; choose the tolerance in the declared signal unit.",
+    "This original normalized example must be given a physical role and unit before site use."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "vectors/fault/expected.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/oba/sensor/flatline.py",
+      "status": "implemented",
+      "notes": "Native implementation; run conformance to establish current vector coverage.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/rules/flatline.rs",
+      "status": "implemented",
+      "notes": "Handwritten native predicate; shared elapsed-time stages in src/core/mod.rs. Conformance status comes from the current corpus-bound matrix.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": "packages/sql/rules/oba/sensor/flatline.sql",
+      "status": "implemented",
+      "notes": "Native implementation; run conformance to establish current vector coverage.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Awaiting native implementation and independent conformance run.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Codex agent /root/sources",
+      "date": "2026-12-13",
+      "scope": "Independent agent source/content review: public addendum equations/defaults and mode/confirmation/test locators where applicable; representative pinned Open-FDD variant comparison; LBNL structure/operator scope; original prose, matching math/logic/types, SI inputs, all final timer and coverage-floor hand derivations. Not human or full licensed-guideline approval."
+    }
+  ],
+  "nextChecks": [
+    "Check whether the point is a measurement rather than a fixed setpoint or command.",
+    "Compare the trend with local display or independent measurement and verify that new samples are actually arriving.",
+    "Check normal stable-operation periods, sensor resolution and change-of-value reporting before choosing the window and tolerance."
+  ]
+}

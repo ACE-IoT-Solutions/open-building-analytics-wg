@@ -1,0 +1,114 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{sa}<T_{sp}-\\varepsilon_{s}\\ \\land\\ h(t)\\ge h_{full}",
+    "where": [
+      [
+        "T_{sa}, T_{sp}",
+        "supply air temperature and setpoint, degC"
+      ],
+      [
+        "h",
+        "heating valve command, %"
+      ],
+      [
+        "\\varepsilon_{s}",
+        "supply sensor error",
+        "eps_sat"
+      ],
+      [
+        "h_{full}",
+        "full-heating threshold",
+        "htg_full_min"
+      ]
+    ],
+    "why": "Guideline 36 fault 7. With the heating valve fully open the supply air should reach its setpoint. A shortfall means the heating coil, its valve or the hot water supply is undersized or failed."
+  },
+  "registry": {
+    "blocker": "heating_valve_position_command missing on some AHUs \u2014 Python and SQL both skip",
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "SAT low while heating at full",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fc7",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "eps_sat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "SAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_SAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "htg_full_min": {
+        "default": 90.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Full-heating threshold (percent)",
+        "max": 100.0,
+        "min": 50.0,
+        "sql_placeholder": "HTG_FULL_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_temperature",
+      "discharge_air_temperature_setpoint",
+      "heating_valve_position_command"
+    ],
+    "rule_id": "FC7",
+    "sql_file": "fc7_sat_low_heating.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

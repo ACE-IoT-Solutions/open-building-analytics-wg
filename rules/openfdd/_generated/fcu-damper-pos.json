@@ -1,0 +1,89 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=F\\ \\land\\ d_{cmd}\\ge c_{min}\\ \\land\\ d_{cmd}-d_{pos}>e",
+    "where": [
+      [
+        "d_{cmd}, d_{pos}",
+        "damper command and position feedback, %"
+      ],
+      [
+        "F",
+        "fan on"
+      ],
+      [
+        "c_{min}",
+        "commands below this are ignored",
+        "command_min"
+      ],
+      [
+        "e",
+        "allowed position error",
+        "position_error"
+      ]
+    ],
+    "why": "The outdoor-air damper position feedback should follow its command. A damper that sits far below the command is stuck, disconnected or its feedback is wrong."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Damper feedback more than 15 points below command",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "discharge_air_temperature",
+      "zone_air_temperature",
+      "heating_valve_position_command",
+      "cooling_valve_position_command",
+      "zone_air_co2",
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_damper_pos",
+    "parameters": {
+      "command_min": {
+        "default": 15.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Minimum command",
+        "max": 100,
+        "min": 0,
+        "sql_placeholder": "COMMAND_MIN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "position_error": {
+        "default": 15.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Position error",
+        "max": 50.0,
+        "min": 5.0,
+        "sql_placeholder": "POSITION_ERROR",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "damper_position_command",
+      "damper_position"
+    ],
+    "rule_id": "FCU-DAMPER-POS",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_damper_pos.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

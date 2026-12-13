@@ -1,0 +1,11 @@
+//! Handwritten predicates; metadata is compiled independently from cards.
+/// G36 multi-zone AHU predicates.
+pub mod g36 {
+    /// Multi-zone variable-air-volume AHU conditions.
+    pub mod mzvav {
+        pub mod fc01;
+        pub mod fc04;
+    }
+}
+/// Normalized sensor flatline screening.
+pub mod flatline;

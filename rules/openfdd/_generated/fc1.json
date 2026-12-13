@@ -1,0 +1,113 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=P(t)<P_{sp}(t)-\\varepsilon_{P}\\ \\land\\ u(t)\\ge 100-\\varepsilon_{u}",
+    "where": [
+      [
+        "P, P_{sp}",
+        "duct static pressure and its setpoint, Pa"
+      ],
+      [
+        "u",
+        "supply fan speed command, %"
+      ],
+      [
+        "\\varepsilon_{P}",
+        "duct static error",
+        "eps_dsp"
+      ],
+      [
+        "\\varepsilon_{u}",
+        "VFD speed error",
+        "eps_vfd_spd"
+      ]
+    ],
+    "why": "ASHRAE Guideline 36 fault condition 1. The duct static pressure is below its setpoint even though the supply fan is at (nearly) full speed: the fan cannot build the pressure, which means a fan, belt, damper or leakage problem."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Duct static below SP at full fan",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fc1",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "eps_dsp": {
+        "default": 29.8608,
+        "frontend_control": "slider",
+        "kind": "air_pressure",
+        "label": "Duct-static error epsDSP (Pa)",
+        "max": 124.42,
+        "min": 0.0,
+        "sql_placeholder": "EPS_DSP",
+        "step": 2.4884,
+        "unit": "PA"
+      },
+      "eps_vfd_spd": {
+        "default": 13.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "VFD speed error epsVFDSPD (percent; G36-2018 lists 0.05)",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "EPS_VFD_SPD",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_static_pressure",
+      "discharge_air_static_pressure_setpoint",
+      "supply_fan_speed_command"
+    ],
+    "rule_id": "FC1",
+    "sql_file": "fc1_duct_static_low.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

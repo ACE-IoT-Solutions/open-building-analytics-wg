@@ -1,0 +1,95 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\begin{cases}0 & F(t)=0\\\\ P(t)>P_{sp}(t)+m & F(t)=1\\\\ \\lvert P(t)\\rvert>P_{on}\\ \\land\\ P(t)>P_{sp}(t)+m & F(t)\\text{ unknown}\\end{cases}",
+    "piecewise": true,
+    "where": [
+      [
+        "P, P_{sp}",
+        "duct static pressure and its setpoint (`discharge_air_static_pressure`), Pa"
+      ],
+      [
+        "F",
+        "supply fan proven on (status, else command)"
+      ],
+      [
+        "m",
+        "high margin",
+        "duct_high_margin"
+      ],
+      [
+        "P_{on}",
+        "pressure that proves the fan is on when no fan signal exists",
+        "pressure_on_min"
+      ]
+    ],
+    "why": "Duct static pressure that stays well above its setpoint over-works the supply fan and can burst or rattle ductwork. Where neither fan point has a sample, the pressure itself shows the fan is running; a proven-off fan is never overridden."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Duct static pressure high",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "duct_high_margin": {
+        "default": 62.21,
+        "frontend_control": "slider",
+        "kind": "air_pressure",
+        "label": "High margin",
+        "max": 248.84,
+        "min": 12.442,
+        "sql_placeholder": "DUCT_HIGH_MARGIN",
+        "step": 12.442,
+        "unit": "PA"
+      },
+      "pressure_on_min": {
+        "default": 49.768,
+        "frontend_control": "slider",
+        "kind": "air_pressure",
+        "label": "Pressure-on evidence",
+        "max": 248.84,
+        "min": 12.442,
+        "sql_placeholder": "PRESSURE_ON_MIN",
+        "step": 12.442,
+        "unit": "PA"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_static_pressure",
+      "discharge_air_static_pressure_setpoint",
+      "supply_fan_command"
+    ],
+    "rule_id": "AHU-DUCTHI",
+    "run_proof_note": "evaluates on its own fan test (status, else command, per sample); the duct static itself stands in only where neither fan point has a sample",
+    "sql_file": "ahu_ducthi.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

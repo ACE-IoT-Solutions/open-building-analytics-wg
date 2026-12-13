@@ -1,0 +1,137 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\begin{cases}0\\le\\Delta P_f\\le 2500\\ \\land\\ \\Delta P_f>\\Delta P_{dirty}\\ \\land\\ \\big(\\dot V\\ge q\\,\\dot V_{ref}\\ \\text{or no airflow point}\\big) & \\text{filter pressure drop bound}\\\\ \\dot V\\ge q\\,\\dot V_{ref}\\ \\land\\ e(t)>r\\,e_{base}(b) & \\text{otherwise: fan effort } e=P_{fan}/\\dot V\\end{cases}",
+    "note": "The path is chosen per equipment: the pressure-drop path whenever a filter pressure drop is ever reported, else the fan-effort path when both fan power and airflow are bound; with neither the rule reports not assessed. On the effort path a bin is judged only with at least 1 h of samples, and the judged bins need 4 h in total, otherwise the rule reports not assessed.",
+    "piecewise": true,
+    "where": [
+      [
+        "\\Delta P_f",
+        "filter pressure drop, Pa (readings outside 0 to 2500 Pa are never a filter fault)"
+      ],
+      [
+        "\\dot V, \\dot V_{ref}",
+        "supply airflow and its reference, the 90th percentile of the fan-on airflow, L/s"
+      ],
+      [
+        "\\Delta P_{dirty}",
+        "dirty-filter pressure drop",
+        "dp_dirty"
+      ],
+      [
+        "q",
+        "airflow fraction below which the sample is ignored",
+        "flow_frac"
+      ],
+      [
+        "P_{fan}",
+        "supply fan electric power, kW"
+      ],
+      [
+        "b",
+        "airflow bin: the sample's airflow in steps of 0.1 times the reference (1.2 and above is one bin)"
+      ],
+      [
+        "e, e_{base}(b)",
+        "fan effort, kW per L/s, and the 10th percentile effort of bin b"
+      ],
+      [
+        "r",
+        "effort ratio",
+        "effort_ratio"
+      ]
+    ],
+    "why": "A dirty filter raises the pressure drop across it and makes the fan work harder for the same airflow. Either path flags a filter that needs changing."
+  },
+  "registry": {
+    "confirm_seconds": 1200,
+    "delete_python_candidate": false,
+    "description": "Filter pressure drop or fan effort too high",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "filter_air_pressure_delta",
+      "supply_fan_electric_power",
+      "discharge_air_volume_flow_rate",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct",
+      "assessment",
+      "filter_path"
+    ],
+    "pandas_function": "filter_load",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 1200.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "sec"
+      },
+      "dp_dirty": {
+        "default": 248.84,
+        "frontend_control": "slider",
+        "kind": "air_pressure",
+        "label": "Dirty filter pressure drop",
+        "max": 995.36,
+        "min": 49.768,
+        "sql_placeholder": "DP_DIRTY",
+        "step": 12.442,
+        "unit": "Pa"
+      },
+      "effort_ratio": {
+        "default": 1.3,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Fan effort ratio",
+        "max": 3.0,
+        "min": 1.05,
+        "sql_placeholder": "EFFORT_RATIO",
+        "step": 0.05,
+        "unit": "x"
+      },
+      "flow_frac": {
+        "default": 0.5,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Minimum airflow fraction",
+        "max": 0.9,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_FRAC",
+        "step": 0.05,
+        "unit": "frac"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "bool"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P2",
+    "required_roles": [],
+    "rule_id": "FILTER-LOAD",
+    "sql_file": "filter_load.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

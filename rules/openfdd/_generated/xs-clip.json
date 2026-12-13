@@ -1,0 +1,120 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c_s(t)=x_s(t)=x_{top}(s)\\ \\land\\ x_{top}\\in\\text{round steps}\\ \\land\\ 100\\,\\frac{n_{top}}{n}\\ge p\\ \\land\\ x_{min}<x_{top}",
+    "note": "Checked per role (CO2, duct static, airflow).",
+    "where": [
+      [
+        "x_{top}",
+        "highest value of the role in the window; it must be a multiple of the round step"
+      ],
+      [
+        "n_{top}, n",
+        "samples at the top and all valid samples"
+      ],
+      [
+        "p",
+        "clip share, %",
+        "clip_share"
+      ],
+      [
+        "\\text{step}",
+        "round step for CO2 (100 ppm), static pressure (25 Pa) and flow (50 L/s)",
+        "co2_round"
+      ]
+    ],
+    "why": "A transmitter that reaches its full scale saturates there, and the values pile up at a round number (for example 2000 ppm CO2). If that top value holds a noticeable share of the samples, the sensor is clipped."
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Sensor value piled up at a round transmitter full scale (clipped)",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "zone_air_co2",
+      "discharge_air_static_pressure",
+      "discharge_air_volume_flow_rate",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "xs_clip",
+    "parameters": {
+      "clip_share": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Share of samples at the limit",
+        "max": 50.0,
+        "min": 1.0,
+        "sql_placeholder": "CLIP_SHARE",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "co2_round": {
+        "default": 100.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "CO2 full-scale step",
+        "max": 1000.0,
+        "min": 50.0,
+        "sql_placeholder": "CO2_ROUND",
+        "step": 50.0,
+        "unit": "PPM"
+      },
+      "confirm_seconds": {
+        "default": 0.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "flow_round": {
+        "default": 50.0,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow full-scale step",
+        "max": 500.0,
+        "min": 5.0,
+        "sql_placeholder": "FLOW_ROUND",
+        "step": 5.0,
+        "unit": "L-PER-SEC"
+      },
+      "static_round": {
+        "default": 25.0,
+        "frontend_control": "slider",
+        "kind": "air_pressure",
+        "label": "Duct static full-scale step",
+        "max": 250.0,
+        "min": 5.0,
+        "sql_placeholder": "STATIC_ROUND",
+        "step": 5.0,
+        "unit": "PA"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "XS-CLIP",
+    "run_proof_note": "CO2 is judged on every sample; fan-dependent roles count only their own fan-on samples",
+    "sql_file": "xs_clip.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

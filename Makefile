@@ -1,0 +1,50 @@
+.PHONY: lint test conformance web wasm python rust sql cards
+
+lint:
+	uv run ruff check packages/python packages/sql/harness packages/sql/tests scripts conformance
+	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests scripts conformance
+	uv run python scripts/check_types.py
+	uv run python scripts/check_file_length.py
+	uv run python scripts/check_links.py
+
+python:
+	uv run pytest packages/python/tests
+	uv run python scripts/vectors/mutants.py
+
+rust:
+	cargo fmt --all -- --check
+	cargo clippy --workspace --all-targets -- -D warnings
+	cargo test --workspace
+
+sql:
+	uv run pytest packages/sql/tests
+	uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
+
+cards:
+	uv run python scripts/validate_cards.py
+	uv run python scripts/validate_roles.py
+	uv run python scripts/check_sources.py
+	uv run python scripts/build_rule_index.py --check
+	uv run python scripts/check_lbnl_sources.py
+
+test:
+	uv run python scripts/vectors/mutants.py
+	uv run pytest
+	$(MAKE) rust
+
+conformance:
+	uv run python -m open_building_analytics.conformance --rules '*' --out conformance/results/python.json
+	uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
+	uv run python scripts/check_sql_portability.py
+	cargo run -p oba-cli -- conformance --out conformance/results/rust.json
+	uv run python conformance/build_matrix.py
+
+wasm:
+	bash scripts/build-wasm.sh
+
+web:
+	cd web && npm ci
+	uv run python scripts/check_rust_types.py --check
+	$(MAKE) wasm
+	cd web && npm run content && npm run typecheck && npm test && npm run lint && npm run format:check && npm run build
+	cd web && npx playwright test --workers=1

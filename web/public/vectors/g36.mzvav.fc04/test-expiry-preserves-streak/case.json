@@ -1,0 +1,21 @@
+{
+  "id": "test-expiry-preserves-streak",
+  "title": "Test expiry preserves streak",
+  "kind": "boundary",
+  "params": {
+    "windowSeconds": 60,
+    "maxTransitions": 0,
+    "confirmationSeconds": 180,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 120
+  },
+  "pollSeconds": 60,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The raw-true streak begins at 60 after window warmup; commissioning confirms it immediately. At expiry t=120 the streak is only 60 s old, below the normal 180 s delay. At t=240 its age reaches 180 s and confirmation resumes without a reset. Fault time is [60, 120) plus [240, 300): 120 s; covered time is 300\u221260=240 s.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=O(t)\\ \\land\\ \\mathrm{CO_2}(t)>C_{hi}",
+    "note": "A sample with no CO2 reading is unknown: it is neither a fault nor covered time. With `require_occupied` set to 0 the occupancy test is skipped.",
+    "where": [
+      [
+        "\\mathrm{CO_2}",
+        "zone carbon dioxide, ppm"
+      ],
+      [
+        "O",
+        "occupied: true unless the occupancy point says unoccupied (an unoccupied label such as unoccupied, off, night or setback, or a numeric value of 0.05 or less); an unknown occupancy sample counts as occupied; with no occupancy point bound the equipment is not assessed"
+      ],
+      [
+        "C_{hi}",
+        "high CO2 limit",
+        "co2_high_ppm"
+      ]
+    ],
+    "why": "Carbon dioxide that stays high in an occupied zone is a common sign of too little ventilation per person. The default level is an indicator in the spirit of ASHRAE 62.1 practice (about 700 ppm above a typical outdoor level), not a 62.1 limit; set it per site."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Zone CO2 above 1000 ppm while occupied, about 600 ppm over a 400 ppm outdoor level (an indicator, not an ASHRAE 62.1 limit; tunable). No occupancy source is NOT_ASSESSED_NO_OCCUPANCY",
+    "equipment_kinds": [
+      "vav",
+      "zone_other",
+      "heatpump",
+      "baseboard"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "occupancy_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "zone_co2_hi",
+    "parameters": {
+      "co2_high_ppm": {
+        "default": 1000,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "High CO2",
+        "max": 2000,
+        "min": 600,
+        "sql_placeholder": "CO2_HIGH_PPM",
+        "step": 50,
+        "unit": "PPM"
+      },
+      "confirm_seconds": {
+        "default": 900,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "require_occupied": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require occupied",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_OCCUPIED",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "zone_air_co2"
+    ],
+    "rule_id": "ZONE-CO2-HI",
+    "run_proof_note": "zone air quality while occupied; independent of the air handler running",
+    "sql_file": "zone_co2_hi.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

@@ -1,0 +1,150 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=k\\ge k_{full}\\ \\land\\ T_{sa}>T_{sp}+\\varepsilon_{s}\\ \\land\\ \\big(d_{oa}\\le d_{low}\\ \\lor\\ d_{oa}>d_{full}\\big)",
+    "note": "A valve held exactly at the threshold counts as fully open in both the SQL and the pandas twin.",
+    "where": [
+      [
+        "T_{sa}, T_{sp}",
+        "supply air temperature and setpoint, degC"
+      ],
+      [
+        "k, d_{oa}",
+        "cooling valve and outdoor-air damper commands, %"
+      ],
+      [
+        "k_{full}",
+        "full-cooling threshold",
+        "clg_full_min"
+      ],
+      [
+        "\\varepsilon_{s}",
+        "supply sensor error",
+        "eps_sat"
+      ],
+      [
+        "d_{low}",
+        "economizer low damper position",
+        "econ_min_pos"
+      ],
+      [
+        "d_{full}",
+        "damper fully open",
+        "econ_full_open"
+      ]
+    ],
+    "why": "Guideline 36 fault 13. With the cooling valve (almost) fully open the supply air should reach its setpoint. If it stays above, the coil, chilled water supply or valve is not delivering."
+  },
+  "registry": {
+    "aliases": [
+      "FC13"
+    ],
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "SAT above setpoint at full cooling",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fc13",
+    "parameters": {
+      "clg_full_min": {
+        "default": 90.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Cooling valve full min",
+        "max": 100.0,
+        "min": 50.0,
+        "sql_placeholder": "CLG_FULL_MIN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 600,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "econ_full_open": {
+        "default": 90.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Econ damper full-open",
+        "max": 100.0,
+        "min": 50.0,
+        "sql_placeholder": "ECON_FULL_OPEN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "econ_min_pos": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Econ damper min pos",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "ECON_MIN_POS",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "eps_sat": {
+        "default": 0.638888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "SAT sensor eps",
+        "max": 5.555555556,
+        "min": 0.0,
+        "sql_placeholder": "EPS_SAT",
+        "step": 0.138888889,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_temperature",
+      "discharge_air_temperature_setpoint",
+      "cooling_valve_position_command",
+      "outdoor_air_intake_damper_position_command"
+    ],
+    "rule_id": "FC13-SAT-HIGH",
+    "sql_file": "sat_high_fault.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

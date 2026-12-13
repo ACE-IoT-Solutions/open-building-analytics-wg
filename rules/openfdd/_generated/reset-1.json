@@ -1,0 +1,137 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\Big\\lvert T_{sp}(t)-\\big[T_{ref}+s\\,(T_{oa}(t)-T_{oa,ref})\\big]\\Big\\rvert>\\varepsilon",
+    "where": [
+      [
+        "T_{sp}",
+        "supply air temperature setpoint, degC"
+      ],
+      [
+        "T_{oa}",
+        "outdoor air temperature, degC"
+      ],
+      [
+        "T_{ref}",
+        "supply setpoint at the reference outdoor temperature",
+        "reset_sat_at_ref"
+      ],
+      [
+        "T_{oa,ref}",
+        "reference outdoor temperature",
+        "reset_oat_ref"
+      ],
+      [
+        "s",
+        "reset slope, K per K (the parameter is in %)",
+        "reset_slope"
+      ],
+      [
+        "\\varepsilon",
+        "allowed error",
+        "reset_err"
+      ]
+    ],
+    "why": "A supply-air-temperature reset moves the setpoint with the outdoor temperature. This rule compares the setpoint with a straight reset line (the reference supply setpoint plus the slope times the outdoor deviation from the reference) and flags a setpoint that does not follow it."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "SAT reset not tracking outdoor air",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "reset1",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "reset_err": {
+        "default": 1.666667,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Reset error",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "RESET_ERR",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "reset_oat_ref": {
+        "default": 18.333333,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Reset OAT ref",
+        "max": 26.666667,
+        "min": 10.0,
+        "sql_placeholder": "RESET_OAT_REF",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "reset_sat_at_ref": {
+        "default": 11.111111,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "SAT SP at the reset OAT reference",
+        "max": 18.333333,
+        "min": 7.222222,
+        "sql_placeholder": "RESET_SAT_AT_REF",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "reset_slope": {
+        "default": 25.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Reset slope",
+        "max": 100.0,
+        "min": 5.0,
+        "sql_placeholder": "RESET_SLOPE",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_temperature_setpoint",
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "RESET-1",
+    "sql_file": "reset1_sat_oa_reset.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

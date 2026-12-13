@@ -1,0 +1,88 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=U(t)\\ \\land\\ x(t)=1\\ \\land\\ z(t)\\ge 100\\,f_{min}",
+    "where": [
+      [
+        "U",
+        "unoccupied: occupancy label (unoccupied, off, night, setback, ...) or numeric value at most 0.05"
+      ],
+      [
+        "x",
+        "motor on: the first bound of supply fan, pump, chilled-water pump, chiller and compressor status (above 0.05), else supply fan command (above 0.05), then chilled-water pump, condenser-water pump and tower fan command (above 0.5)"
+      ],
+      [
+        "z",
+        "share of zones satisfied, %"
+      ],
+      [
+        "f_{min}",
+        "required satisfied fraction, 0-1",
+        "zone_sat_fraction"
+      ]
+    ],
+    "why": "A motor that runs while the building is unoccupied and the zones are already satisfied is wasted runtime. The zone-satisfied share is supplied by the FDD hook from the zone temperatures."
+  },
+  "registry": {
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "Motor on while unoccupied and zones satisfied.",
+    "equipment_kinds": [
+      "ahu",
+      "chiller"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "occupancy_status",
+      "zone_satisfied_fraction",
+      "supply_fan_operating_status",
+      "pump_operating_status",
+      "chilled_water_pump_operating_status",
+      "chiller_operating_status",
+      "compressor_operating_status",
+      "supply_fan_command",
+      "chilled_water_pump_command",
+      "condenser_water_pump_command",
+      "cooling_tower_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "sched_motor_offhrs",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "zone_sat_fraction": {
+        "default": 0.5,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Zones satisfied fraction",
+        "max": 1.0,
+        "min": 0.1,
+        "sql_placeholder": "ZONE_SAT_FRACTION",
+        "step": 0.05,
+        "unit": "frac"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SCHED-MOTOR-OFFHRS",
+    "run_proof_note": "runtime outside the schedule: the proof is the signal",
+    "sql_file": "sched_motor_offhrs.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

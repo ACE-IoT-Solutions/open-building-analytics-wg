@@ -1,0 +1,85 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=h(t)>v_{on}\\ \\land\\ k(t)>v_{on}",
+    "where": [
+      [
+        "h, k",
+        "heating and cooling valve commands, %"
+      ],
+      [
+        "v_{on}",
+        "valve open threshold",
+        "valve_open_pct"
+      ]
+    ],
+    "why": "Heating and cooling valves open at the same time waste energy: the coils fight each other. It usually points to a leaking valve or a control sequence overlap."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Heating and cooling simultaneous",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "valve_open_pct": {
+        "default": 10.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Valve open threshold",
+        "max": 50.0,
+        "min": 5.0,
+        "sql_placeholder": "VALVE_OPEN_PCT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "heating_valve_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "AHU-SIMUL",
+    "sql_file": "ahu_simul.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

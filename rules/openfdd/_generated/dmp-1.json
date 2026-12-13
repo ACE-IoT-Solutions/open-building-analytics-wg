@@ -1,0 +1,90 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=d_{oa}(t)\\le 5\\ \\land\\ \\lvert T_{ma}(t)-T_{oa}(t)\\rvert<\\delta",
+    "where": [
+      [
+        "d_{oa}",
+        "outdoor-air damper command, % (closed means at most 5 %)"
+      ],
+      [
+        "T_{ma}, T_{oa}",
+        "mixed and outdoor air temperature, degC"
+      ],
+      [
+        "\\delta",
+        "leak temperature difference",
+        "leak_delta"
+      ]
+    ],
+    "why": "A damper commanded closed should block outdoor air. If the mixed air still tracks the outdoor air closely, the damper or its seals leak and the unit takes in uncontrolled outdoor air."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "OA damper leakage",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "leak_delta": {
+        "default": 1.111111,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Leak \u0394T",
+        "max": 3.333333,
+        "min": 0.277778,
+        "sql_placeholder": "LEAK_DELTA",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_damper_position_command",
+      "outdoor_air_intake_temperature",
+      "mixed_air_temperature"
+    ],
+    "rule_id": "DMP-1",
+    "sql_file": "dmp1_oa_damper_leak.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

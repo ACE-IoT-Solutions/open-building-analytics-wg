@@ -1,0 +1,108 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=C(t)\\ \\land\\ T_{oa}(t)<T_{fc}\\ \\land\\ h(t)>h_{max}",
+    "where": [
+      [
+        "T_{oa}",
+        "outdoor air temperature, degC"
+      ],
+      [
+        "h",
+        "terminal reheat valve command, %"
+      ],
+      [
+        "C",
+        "cooling mode (`cooling_operating_mode_status` above 0.05; assumed true when unbound)"
+      ],
+      [
+        "T_{fc}",
+        "free-cooling outdoor temperature",
+        "free_cool_oat"
+      ],
+      [
+        "h_{max}",
+        "reheat valve limit",
+        "reheat_pct"
+      ]
+    ],
+    "why": "When it is cool outside the air handler can supply cool air, so reheat should not be open. Reheat while free cooling is available wastes heating and cooling energy."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Reheat when cooling available",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "cooling_operating_mode_status",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "vav6",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "free_cool_oat": {
+        "default": 18.333333333,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Free-cool OAT",
+        "max": 23.888888889,
+        "min": 7.222222222,
+        "sql_placeholder": "FREE_COOL_OAT",
+        "step": 0.555555556,
+        "unit": "DEG_C"
+      },
+      "reheat_pct": {
+        "default": 25.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Reheat frac",
+        "max": 100.0,
+        "min": 5.0,
+        "sql_placeholder": "REHEAT_PCT",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature",
+      "terminal_unit_heating_valve_position_command"
+    ],
+    "rule_id": "VAV-6",
+    "sql_file": "vav6_reheat_free_cool.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

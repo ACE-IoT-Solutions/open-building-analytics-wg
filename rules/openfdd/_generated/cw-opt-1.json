@@ -1,0 +1,109 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=T_{cws}(t)<T_{wb}(t)+a-s",
+    "where": [
+      [
+        "T_{cws}",
+        "condenser-water supply temperature, degC"
+      ],
+      [
+        "T_{wb}",
+        "web wet-bulb temperature, degC"
+      ],
+      [
+        "a",
+        "design approach",
+        "cw_approach"
+      ],
+      [
+        "s",
+        "slack below target",
+        "cw_slack"
+      ]
+    ],
+    "why": "A cooling tower cannot cool water below the wet-bulb temperature plus its approach. Condenser water that is much colder means the tower is over-cooled (wasted fan energy) or the temperature or weather inputs are off."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Condenser water not optimized vs wet-bulb",
+    "equipment_kinds": [
+      "chiller",
+      "cooling_tower",
+      "chwPlant"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "chilled_water_pump_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "cw_approach": {
+        "default": 3.888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Design approach",
+        "max": 8.333333,
+        "min": 1.666667,
+        "sql_placeholder": "CW_APPROACH",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "cw_slack": {
+        "default": 1.111111,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Slack below target",
+        "max": 3.333333,
+        "min": 0.277778,
+        "sql_placeholder": "CW_SLACK",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_condenser_water_temperature",
+      "weather_service_air_wet_bulb_temperature"
+    ],
+    "rule_id": "CW-OPT-1",
+    "sql_file": "cw_opt_1.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

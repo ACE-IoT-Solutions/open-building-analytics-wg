@@ -1,0 +1,115 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=h(t)>h_{min}\\ \\land\\ \\Big[\\big(T_{oa}>T_{sp}\\land T_{ph}-T_{oa}>\\Delta_{over}\\big)\\ \\lor\\ \\big(T_{oa}<T_{sp}\\land T_{ph}-T_{sp}>\\Delta_{over}\\big)\\Big]",
+    "where": [
+      [
+        "T_{ph}",
+        "preheat coil leaving air temperature, degC"
+      ],
+      [
+        "T_{sp}",
+        "supply air temperature setpoint, degC"
+      ],
+      [
+        "T_{oa}",
+        "outdoor air temperature, degC"
+      ],
+      [
+        "h",
+        "heating valve command, %"
+      ],
+      [
+        "h_{min}",
+        "heating valve open minimum",
+        "htg_open_min"
+      ],
+      [
+        "\\Delta_{over}",
+        "preheat over-temperature",
+        "preheat_over"
+      ]
+    ],
+    "why": "A preheat coil should only lift the air to where the supply setpoint needs it. Leaving air hotter than that is over-conditioning: wasted heat that the cooling coil may then remove."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Preheat over-conditioning",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "htg_open_min": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Heating valve open minimum",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "HTG_OPEN_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "preheat_over": {
+        "default": 1.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Preheat over \u0394T",
+        "max": 4.444444,
+        "min": 0.277778,
+        "sql_placeholder": "PREHEAT_OVER",
+        "step": 0.055556,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "preheat_heating_coil_outlet_air_temperature",
+      "discharge_air_temperature_setpoint",
+      "outdoor_air_intake_temperature",
+      "heating_valve_position_command"
+    ],
+    "rule_id": "ECON-5",
+    "sql_file": "econ5_preheat_over.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

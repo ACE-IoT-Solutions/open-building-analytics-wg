@@ -1,0 +1,104 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\max_{s\\in\\{1,2,3,4\\}}N_s\\big(\\lfloor t\\rfloor_{1\\,\\mathrm{h}}\\big)>N_{max},\\qquad s(t)=\\begin{cases}0 & \\text{fan off (never counted)}\\\\ 3 & k>0.1\\\\ 2 & d_{oa}>0.5\\\\ 4 & h>0\\\\ 1 & \\text{otherwise}\\end{cases}",
+    "note": "Every sample of an hour with too many entries is a fault sample, and the confirmation time is one hour. The SQL and the pandas twin both count heating as its own operating state, so a unit that toggles heating on and off is flagged by both.",
+    "piecewise": true,
+    "where": [
+      [
+        "s",
+        "operating state: 1 minimum outdoor air, 2 economizer, 3 mechanical cooling, 4 heating; tested in the order 3, 2, 4, 1"
+      ],
+      [
+        "k, d_{oa}, h",
+        "cooling valve, outdoor-air damper and heating valve commands, % (fixed limits 0.1 %, 0.5 % and above 0 %)"
+      ],
+      [
+        "N_s(h)",
+        "number of entries into state s during clock hour h: a change into s from the previous run-proven sample"
+      ],
+      [
+        "N_{max}",
+        "allowed entries per hour",
+        "delta_os_max"
+      ]
+    ],
+    "why": "Guideline 36 fault 4. A well-tuned air handler does not keep switching between operating states. Many entries into one state within a clock hour mean the control loops are hunting."
+  },
+  "registry": {
+    "confirm_seconds": 3600,
+    "delete_python_candidate": false,
+    "description": "PID hunting (operating-state oscillation)",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "heating_valve_position_command",
+      "operating_mode_status",
+      "supply_fan_operating_status",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 3600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "delta_os_max": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Max operating-state entries per hour",
+        "max": 30.0,
+        "min": 1.0,
+        "sql_placeholder": "DELTA_OS_MAX",
+        "step": 1.0,
+        "unit": "NUM"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command",
+      "supply_fan_command"
+    ],
+    "rule_id": "FC4",
+    "sql_file": "fc4_os_hunting.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

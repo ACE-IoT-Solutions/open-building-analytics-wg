@@ -1,0 +1,131 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=\\lvert T_{ra}-T_{oa}\\rvert\\ge\\Delta T_{min}\\ \\land\\ 100\\,\\Big\\lvert f(t)-\\frac{\\dot V_{oa,min}}{\\dot V_{tu}(t)}\\Big\\rvert>\\varepsilon_{F},\\qquad f=\\frac{T_{ma}-T_{ra}}{T_{oa}-T_{ra}}",
+    "where": [
+      [
+        "T_{ma}, T_{ra}, T_{oa}",
+        "mixed, return, outdoor air temperature, degC"
+      ],
+      [
+        "\\dot V_{tu}",
+        "total terminal-unit airflow, L/s (must be above 0)"
+      ],
+      [
+        "\\dot V_{oa,min}",
+        "design minimum outdoor airflow, L/s",
+        "min_flow_design"
+      ],
+      [
+        "\\Delta T_{min}",
+        "minimum |return - outdoor|",
+        "oat_rat_delta_min"
+      ],
+      [
+        "\\varepsilon_{F}",
+        "airflow error",
+        "eps_airflow"
+      ]
+    ],
+    "why": "Guideline 36 fault 6. The outdoor-air fraction estimated from temperatures should match the design minimum outdoor air divided by the total supply airflow. A large difference means too little or too much outside air."
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Estimated OA fraction mismatch",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "fan_on_min"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "eps_airflow": {
+        "default": 15.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Airflow percent eps",
+        "max": 100.0,
+        "min": 5.0,
+        "sql_placeholder": "EPS_AIRFLOW",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "min_flow_design": {
+        "default": 2359.735,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Design minimum outdoor airflow",
+        "max": 94389.4,
+        "min": 0.0,
+        "sql_placeholder": "MIN_FLOW_DESIGN",
+        "step": 47.1947,
+        "unit": "L-PER-SEC"
+      },
+      "oat_rat_delta_min": {
+        "default": 2.777777778,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Min |OAT-RAT|",
+        "max": 16.666666667,
+        "min": 0.0,
+        "sql_placeholder": "OAT_RAT_DELTA_MIN",
+        "step": 0.277777778,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "mixed_air_temperature",
+      "return_air_temperature",
+      "outdoor_air_intake_temperature",
+      "supply_fan_command",
+      "terminal_unit_discharge_air_total_volume_flow_rate"
+    ],
+    "rule_id": "FC6",
+    "sql_file": "fc6_oa_frac_mismatch.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

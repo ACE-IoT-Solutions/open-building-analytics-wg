@@ -1,0 +1,106 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=u_{pump}(t)\\ge 0.5\\ \\land\\ \\dot V(t)>\\dot V_{hi}",
+    "where": [
+      [
+        "\\dot V",
+        "chilled-water volume flow, L/s"
+      ],
+      [
+        "u_{pump}",
+        "chilled-water pump command, 0-1; 0.5 is the fixed 'pump at maximum' limit of the SQL"
+      ],
+      [
+        "\\dot V_{hi}",
+        "high flow limit",
+        "flow_hi"
+      ]
+    ],
+    "why": "High flow while the pumps run at maximum means the plant is pushed beyond its design flow, typically from open bypass or valves stuck open."
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Flow high at max pump",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": []
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "flow_hi": {
+        "default": 69.39922,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Flow high",
+        "max": 189.2706,
+        "min": 12.61804,
+        "sql_placeholder": "FLOW_HI",
+        "step": 3.15451,
+        "unit": "L-PER-SEC"
+      },
+      "pump_hi": {
+        "default": 0.87,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Pump high-speed threshold",
+        "max": 1.0,
+        "min": 0.5,
+        "sql_placeholder": "PUMP_HI",
+        "step": 0.01,
+        "unit": "frac"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "chilled_water_volume_flow_rate",
+      "chilled_water_pump_command"
+    ],
+    "rule_id": "CHW-4",
+    "sql_file": "chw4_flow_high.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}
