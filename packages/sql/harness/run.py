@@ -131,6 +131,11 @@ def evaluate(card: dict, rows: list[tuple], overrides: dict, engine="duckdb", ds
             "INSERT INTO params VALUES (" + ",".join([placeholder] * len(PARAMETERS)) + ")",
             [parameters.get(name, 0) for name in PARAMETERS],
         )
+        # These fresh temporary tables have no planner statistics. In PostgreSQL, default
+        # cardinalities can inflate tiny-vector plans above JIT compilation thresholds.
+        # Gather real statistics on both engines; keep their normal optimizer/JIT settings.
+        cursor.execute("ANALYZE history")
+        cursor.execute("ANALYZE params")
         stem = SQL / "rules" / RULES[card["id"]]
         files = [
             stem.with_suffix(".inputs.sql"),

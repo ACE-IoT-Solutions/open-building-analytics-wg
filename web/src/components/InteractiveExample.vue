@@ -122,7 +122,18 @@ watch(selectedCase, () => {
         {{ result.summary.status }} · {{ result.summary.faultSeconds }} fault
         seconds · {{ elapsed.toFixed(2) }} ms including worker transfer
       </p>
-      <p>Covered {{ result.summary.coveredSeconds }} of {{ result.summary.activeSeconds }} running seconds.<span v-if="result.summary.reason"> Assessment reason: {{ result.summary.reason.replaceAll('_', ' ') }}.</span><span v-if="result.summary.reason === 'insufficient_coverage'"> The coverage floor withholds summary fault time while preserving the sample bands.</span></p>
+      <p>
+        Covered {{ result.summary.coveredSeconds }} of
+        {{ result.summary.activeSeconds }} running seconds.<span
+          v-if="result.summary.reason"
+        >
+          Assessment reason:
+          {{ result.summary.reason.replaceAll("_", " ") }}.</span
+        ><span v-if="result.summary.reason === 'insufficient_coverage'">
+          The coverage floor withholds summary fault time while preserving the
+          sample bands.</span
+        >
+      </p>
       <TrendChart
         :rows="vector.input"
         :roles="rule.roles.required.map((role) => role.name)"

@@ -9,6 +9,9 @@ class CustomBuildHook(BuildHookInterface):
     def initialize(self, version: str, build_data: dict) -> None:
         package = Path(self.root)
         repository = package.parents[1]
+        if (repository / "spec/VERSION").exists():
+            if (package / "LICENSE").read_bytes() != (repository / "LICENSE").read_bytes():
+                raise RuntimeError("Python LICENSE differs from the canonical root MIT license")
         rules = repository / "rules"
         if not rules.exists():
             # Source distributions include the same cards under bundled-cards.
