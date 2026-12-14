@@ -17,6 +17,7 @@ def main() -> int:
         "packages/python/src/open_building_analytics",
         "packages/sql/harness",
         "packages/sql/tests",
+        "packages/sql/openfdd_profile",
         "packages/axon",
         "packages/cdl",
         "scripts",
@@ -27,6 +28,9 @@ def main() -> int:
             if relative.is_relative_to("packages/axon/build") or any(
                 relative.is_relative_to(f"packages/cdl/{folder}") for folder in ["build", "target"]
             ):
+                continue
+            # Preserve the audited upstream renderer/SQL bundle verbatim; check OBA transport.
+            if relative.is_relative_to("packages/sql/openfdd_profile/upstream"):
                 continue
             if "legacy" not in relative.parts:
                 paths.append(str(path.relative_to(ROOT)))

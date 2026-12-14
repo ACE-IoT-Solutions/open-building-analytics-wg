@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 for (const id of ["openfdd.fc1", "openfdd.fc4", "openfdd.fc6"]) {
-  test(`${id}: inspect source semantics without substitute browser math`, async ({
+  test(`${id}: inspect source semantics with actual native batch capture`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -15,14 +15,14 @@ for (const id of ["openfdd.fc1", "openfdd.fc4", "openfdd.fc6"]) {
       name: "Source-profile definition and limits",
     });
     await expect(definition).toContainText("openfdd-postgres-16b34032-v1");
-    await expect(definition).toContainText(
-      "Native Rust evaluation of this source profile is not implemented",
-    );
+    await expect(
+      page.getByRole("region", { name: "Actual native Source execution" }),
+    ).toBeVisible();
     await expect(definition).toContainText("finite numeric binary64");
     await expect(
       page.getByRole("img", { name: "Air handler signal locations" }),
     ).toHaveCount(0);
-    await expect(page.getByLabel("Example")).toHaveCount(0);
+    await expect(page.getByLabel(/^Example/)).toBeVisible();
     await expect(page.locator(".katex-error")).toHaveCount(0);
     await expect(
       page.getByText("Exact source summary decimals and nulls", {
@@ -52,8 +52,8 @@ for (const id of ["openfdd.fc1", "openfdd.fc4", "openfdd.fc6"]) {
       await page.request.get(`/rules/${id}.json`)
     ).json();
     expect(downloaded.pipeline.profile.id).toBe("openfdd-postgres-16b34032-v1");
-    expect(downloaded.implementations.rust.status).toBe("not_implemented");
-    expect(workerCalls).toEqual([]);
+    expect(downloaded.implementations.rust.status).toBe("implemented");
+    expect(workerCalls.length).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 }

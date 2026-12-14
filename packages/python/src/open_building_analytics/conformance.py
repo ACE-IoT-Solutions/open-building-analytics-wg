@@ -21,10 +21,17 @@ def compare(actual, expected, tolerance):
     for key, value in expected["summary"].items():
         observed = actual["summary"].get(key)
         equal = observed == value
-        if key.endswith("Seconds") and isinstance(observed, (int, float)):
+        if (
+            "profileId" not in expected
+            and key.endswith("Seconds")
+            and isinstance(observed, (int, float))
+        ):
             equal = abs(observed - value) <= tolerance
         if not equal:
             errors.append(f"summary.{key}: expected {value!r}, got {observed!r}")
+    for key in ("profileId", "sourceSummary"):
+        if key in expected and actual.get(key) != expected[key]:
+            errors.append(f"{key}: expected {expected[key]!r}, got {actual.get(key)!r}")
     return errors
 
 
@@ -51,14 +58,27 @@ def main():
             expected = json.loads((case_path.parent / "expected.json").read_text())
             errors = []
             try:
-                frame = read_numeric_csv(case_path.parent / "input.csv")
-                frame.index = utc_index(frame.pop("timestamp_utc"))
-                actual = run(card["id"], frame, case.get("params")).as_dict()
+                if "profile" in card["pipeline"]:
+                    from .source_profile import read_source_csv
+
+                    frame = read_source_csv(case_path.parent / "input.csv")
+                else:
+                    frame = read_numeric_csv(case_path.parent / "input.csv")
+                    frame.index = utc_index(frame.pop("timestamp_utc"))
+                parameters = dict(case.get("params", {}))
+                if "profile" in card["pipeline"] and case.get("pollSeconds") is not None:
+                    parameters["pollSeconds"] = case["pollSeconds"]
+                actual = run(card["id"], frame, parameters).as_dict()
                 diagnostics.append(
                     {
                         "ruleId": card["id"],
                         "caseId": case["id"],
                         "diagnostics": actual["diagnostics"],
+                        **(
+                            {"sourceExecution": actual["sourceExecution"]}
+                            if "sourceExecution" in actual
+                            else {}
+                        ),
                     }
                 )
                 tolerance = case.get("tolerance", 0)

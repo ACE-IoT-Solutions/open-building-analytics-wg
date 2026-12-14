@@ -15,6 +15,11 @@ pub enum RuleState {
 impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
+        if crate::describe(id)?["pipeline"].get("profile").is_some() {
+            return Err(
+                "batch_only: Source profiles require retrospective batch evaluation".into(),
+            );
+        }
         crate::require_native(id)?;
         if matches!(id, "g36.mzvav.fc02" | "g36.mzvav.fc03") {
             Ok(Self::MixedAir(Box::new(MixedAirState::new(id, params)?)))

@@ -2,9 +2,14 @@
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 pub mod classifier;
+// Preserve the reviewed primitive implementation; production entry points are documented below.
 pub mod core;
 mod independent;
+#[allow(missing_docs)]
+/// Reviewed immutable Source batch implementation and primitive evidence APIs.
+pub mod openfdd_profile;
 pub mod rules;
+pub mod source_profile;
 pub mod stages;
 mod state;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
@@ -76,6 +81,25 @@ pub struct RuleOutput {
     pub diagnostics: BTreeMap<String, Vec<Option<f64>>>,
     /// Finalized duration accounting.
     pub summary: Summary,
+    /// Present only for an explicitly selected Source batch profile.
+    #[serde(rename = "profileId", skip_serializing_if = "Option::is_none", default)]
+    pub profile_id: Option<String>,
+    /// Exact source decimal strings or JSON null; omitted for canonical outputs.
+    #[serde(
+        rename = "sourceSummary",
+        skip_serializing_if = "Option::is_none",
+        default
+    )]
+    #[ts(type = "unknown")]
+    pub source_summary: Option<serde_json::Value>,
+    /// Versioned execution evidence, separate from numeric series.
+    #[serde(
+        rename = "sourceExecution",
+        skip_serializing_if = "Option::is_none",
+        default
+    )]
+    #[ts(type = "unknown")]
+    pub source_execution: Option<serde_json::Value>,
 }
 /// Compiled card metadata; rebuilding detects card changes automatically.
 pub fn metadata() -> Vec<serde_json::Value> {
@@ -95,9 +119,7 @@ pub fn require_native(id: &str) -> Result<(), String> {
         .iter()
         .find(|card| card["id"] == id)
         .ok_or_else(|| format!("Unknown rule: {id}"))?;
-    if card["implementations"]["rust"]["status"] == "not_implemented"
-        || card["pipeline"].get("profile").is_some()
-    {
+    if card["implementations"]["rust"]["status"] == "not_implemented" {
         return Err(format!("not_implemented: no native Rust kernel for {id}"));
     }
     Ok(())
@@ -125,5 +147,8 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    if describe(id)?["pipeline"].get("profile").is_some() {
+        return source_profile::evaluate_f64(id, inputs, params);
+    }
     RuleState::new(id, params)?.evaluate(inputs)
 }

@@ -26,8 +26,16 @@ def test_golden_vector(path):
     case = json.loads(path.read_text())
     expected = json.loads((path.parent / "expected.json").read_text())
     frame = pd.read_csv(path.parent / "input.csv", float_precision="round_trip")
-    frame.index = pd.DatetimeIndex(pd.to_datetime(frame.pop("timestamp_utc"), utc=True))
-    actual = run(card["id"], frame, case.get("params")).as_dict()
+    clock = frame.pop("timestamp_utc")
+    frame.index = (
+        clock
+        if "profile" in card["pipeline"]
+        else pd.DatetimeIndex(pd.to_datetime(clock, utc=True))
+    )
+    parameters = dict(case.get("params", {}))
+    if "profile" in card["pipeline"] and case.get("pollSeconds") is not None:
+        parameters["pollSeconds"] = case["pollSeconds"]
+    actual = run(card["id"], frame, parameters).as_dict()
     assert not compare(actual, expected, 0)
 
 

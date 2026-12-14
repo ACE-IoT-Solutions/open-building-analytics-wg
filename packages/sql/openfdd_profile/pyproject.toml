@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oba-openfdd-postgres-profile"
+version = "0.1.0"
+description = "Internal standalone PostgreSQL 17 Open-FDD source-profile target"
+requires-python = ">=3.13"
+dependencies = ["psycopg[binary]>=3.2"]
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "NOTICE", "upstream/LICENSE"]
+
+[project.scripts]
+oba-openfdd-sql = "oba_openfdd_sql.__main__:main"
+
+[tool.setuptools]
+packages = ["oba_openfdd_sql", "oba_openfdd_sql.codec"]
+package-dir = {"oba_openfdd_sql" = "."}
+
+[tool.setuptools.package-data]
+oba_openfdd_sql = ["LICENSE", "NOTICE", "registry.json", "projection.sql", "upstream/**/*", "tests/*.py"]

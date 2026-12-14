@@ -11,5 +11,13 @@ class RuleResult:
     diagnostics: dict[str, list[float | None]] = field(default_factory=dict)
     timeline: dict[str, list] = field(default_factory=dict)
 
+    profileId: str | None = None
+    sourceSummary: dict | None = None
+    sourceExecution: dict | None = None
+
     def as_dict(self) -> dict:
-        return asdict(self)
+        result = asdict(self)
+        if self.profileId is None:
+            for key in ("profileId", "sourceSummary", "sourceExecution"):
+                result.pop(key)
+        return result

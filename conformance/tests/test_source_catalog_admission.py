@@ -1,4 +1,4 @@
-"""Metadata availability must not imply an installed source-profile kernel."""
+"""Native capability claims match actual per-target Source dispatch."""
 
 from copy import deepcopy
 from pathlib import Path
@@ -31,20 +31,31 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["specVersion"] == "0.3.0"
         assert card["status"] == "draft"
-        for implementation in card["implementations"].values():
-            assert implementation["status"] == "not_implemented"
-            assert implementation["path"] is None
+        for language, implementation in card["implementations"].items():
+            if language in {"python", "rust", "sql"}:
+                assert implementation["status"] == "implemented"
+                assert (ROOT / implementation["path"]).is_file()
+            else:
+                assert implementation["status"] == "not_implemented"
+                assert implementation["path"] is None
         assert card["implementations"]["cdl"]["expressible"] is False
 
 
 @pytest.mark.parametrize("identifier", sorted(SOURCE_IDS))
-def test_unimplemented_profiles_are_rejected_before_canonical_input_processing(identifier):
+def test_target_specific_refusals_precede_canonical_input_processing(identifier):
     card = describe(identifier)
     # Intentionally malformed observations/parameters prove early capability refusal.
-    with pytest.raises(NotImplementedError, match="not_implemented"):
-        engine.run(identifier, pd.DataFrame(), {"not_a_parameter": True})
-    with pytest.raises(NotImplementedError, match="not_implemented"):
-        sql.evaluate(card, [], {"not_a_parameter": True})
+    from packages.sql.openfdd_profile.transport import ProfileError
+
+    with pytest.raises(ProfileError) as unsupported:
+        sql.evaluate(card, [], {"not_a_parameter": True}, engine="duckdb")
+    assert unsupported.value.code == "unsupported_engine"
+    absent = deepcopy(card)
+    absent["implementations"]["python"]["status"] = "not_implemented"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(engine, "describe", lambda _: absent)
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+            engine.run(identifier, pd.DataFrame(), {"not_a_parameter": True})
     with pytest.raises(InputError) as error:
         cdl.bind(card, "metadata-only", [], {})
     assert error.value.record["code"] == "not_implemented"
@@ -83,3 +94,27 @@ def test_agent_assets_preserve_source_contract_and_compatibility_bytes():
         "../docs/evidence/openfdd-profile-proposal/profile-proposal.md"
     )
     assert b"CSV playground parses and evaluates locally" in assets["agent-guide.html"]
+
+
+def test_direct_source_duckdb_cli_refuses_without_writing_assessment(tmp_path):
+    import subprocess
+
+    output = tmp_path / "must-not-exist.json"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "packages/sql/harness/run.py"),
+            "--engine",
+            "duckdb",
+            "--rules",
+            "openfdd.fc1",
+            "--out",
+            str(output),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 2
+    assert "unsupported_engine" in result.stderr
+    assert not output.exists()

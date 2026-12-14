@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from "vue";
-import { loadRule, isCanonicalRule, type Rule } from "../lib/content";
+import { loadRule, type Rule } from "../lib/content";
 import RuleStatusBadge from "./RuleStatusBadge.vue";
 import SourceBasisBadge from "./SourceBasisBadge.vue";
 import UnitValue from "./UnitValue.vue";
@@ -240,7 +240,6 @@ function download(value: unknown, filename: string) {
     </p>
     <InteractiveExample
       v-if="
-        isCanonicalRule(rule) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
         rule.implementations.rust.status !== 'not_implemented'

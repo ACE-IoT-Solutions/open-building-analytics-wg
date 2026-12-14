@@ -69,6 +69,8 @@ def main() -> int:
                 ("web", "public", "schemas"),
             }
             or relative.parts[:2] in {("conformance", "results"), ("conformance", "diagnostics")}
+            # Exact-commit 38-member source/renderer bundle; OBA wrappers remain checked.
+            or relative.parts[:4] == ("packages", "sql", "openfdd_profile", "upstream")
             or relative.parts[:3] == ("spec", "roles", "upstream")
             or relative.parts[:2] == ("spec", "ontologies")
             or relative.parts[:2] == ("web", "pkg")

@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_card_units_and_parameter_bounds_cannot_be_rebound ____________
+
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1009/test_card_units_and_parameter_0')
+
+    def test_card_units_and_parameter_bounds_cannot_be_rebound(tmp_path):
+        for kind in ["role-unit", "parameter-default", "parameter-bound"]:
+            root = selected_root(tmp_path / kind)
+            path = root / "rules/openfdd/fc1/card.yaml"
+            card = json.loads(path.read_text())
+            if kind == "role-unit":
+                card["roles"]["required"][0]["unit"] = "kPa"
+            elif kind == "parameter-default":
+                card["parameters"][0]["default"] += 1
+            else:
+                card["parameters"][0]["max"] += 1
+            path.write_text(json.dumps(card))
+            output = tmp_path / f"{kind}.json"
+            result = cli(root, output)
+>           assert result.returncode == 2 and not output.exists()
+E           AssertionError: assert (0 == 2)
+E            +  where 0 = CompletedProcess(args=['/private/tmp/oba-openfdd-sql-20261214/.venv/bin/python', '-m', 'packages.sql.openfdd_profile',...n/T/pytest-of-acedrew/pytest-1009/test_card_units_and_parameter_0/role-unit.json'], returncode=0, stdout='', stderr='').returncode
+
+packages/sql/openfdd_profile/tests/test_provenance.py:137: AssertionError
+=========================== short test summary info ============================
+FAILED packages/sql/openfdd_profile/tests/test_provenance.py::test_card_units_and_parameter_bounds_cannot_be_rebound
+1 failed in 1.23s

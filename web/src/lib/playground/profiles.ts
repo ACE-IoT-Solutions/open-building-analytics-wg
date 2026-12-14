@@ -10,7 +10,18 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
       id: card.id,
       title: card.title,
       equipment: card.equipment,
-      roles: card.roles.required,
+      profileId:
+        "profile" in card.pipeline ? card.pipeline.profile.id : undefined,
+      roles:
+        "profile" in card.pipeline
+          ? [
+              ...card.roles.required,
+              ...card.roles.optional.map((role) => ({
+                ...role,
+                optional: true,
+              })),
+            ]
+          : card.roles.required,
       parameters: card.parameters,
     }));
 }

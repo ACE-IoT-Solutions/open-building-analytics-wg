@@ -1,7 +1,14 @@
 /// <reference lib="webworker" />
-import init, { list_rules, describe, run } from "../../pkg/oba_wasm";
+import init, {
+  list_rules,
+  describe,
+  run,
+  run_source,
+  source_utc_seconds,
+} from "../../pkg/oba_wasm";
 import type { EngineRequest, RuleOutput } from "../lib/runtime";
 const ready = init();
+let sourceRules: Set<string> | undefined;
 self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
   try {
     await ready;
@@ -11,11 +18,20 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
     else {
       if (!data.input || !data.ruleId)
         throw new Error("Run needs rule id and input");
-      result = run(
+      sourceRules ||= new Set(
+        (list_rules() as { id: string; pipeline: { profile?: unknown } }[])
+          .filter((card) => card.pipeline.profile)
+          .map((card) => card.id),
+      );
+      const evaluate = sourceRules.has(data.ruleId) ? run_source : run;
+      result = evaluate(
         data.ruleId,
-        data.input.timestamps,
+        data.input.timestampsUtc
+          ? source_utc_seconds(data.input.timestampsUtc)
+          : data.input.timestamps,
         data.input.columns,
         data.params || {},
+        data.input.equipmentIds,
       );
     }
     const transfers: Transferable[] = [];

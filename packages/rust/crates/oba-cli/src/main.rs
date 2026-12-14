@@ -44,6 +44,47 @@ fn read_inputs(path: &Path) -> Result<Inputs, Box<dyn std::error::Error>> {
     }
     Ok(inputs)
 }
+fn read_source(
+    path: &Path,
+) -> Result<oba_rules::source_profile::SourceInput, Box<dyn std::error::Error>> {
+    use oba_rules::source_profile::{SourceInput, SourceTimestamp};
+    let mut reader = csv::Reader::from_path(path)?;
+    let headers = reader.headers()?.clone();
+    let unique: std::collections::BTreeSet<_> = headers.iter().collect();
+    if unique.len() != headers.len() || !unique.contains("timestamp_utc") {
+        return Err("invalid_columns: unique headers and timestamp_utc required".into());
+    }
+    let mut input = SourceInput {
+        timestamps: vec![],
+        columns: headers
+            .iter()
+            .filter(|h| *h != "timestamp_utc")
+            .map(|h| (h.into(), vec![]))
+            .collect(),
+    };
+    for record in reader.records() {
+        let record = record?;
+        for (key, token) in headers.iter().zip(record.iter()) {
+            if key == "timestamp_utc" {
+                input.timestamps.push(SourceTimestamp::Utc(token.into()));
+            } else {
+                let value = if key == "equipment_id" {
+                    Value::String(token.into())
+                } else {
+                    token
+                        .trim()
+                        .parse::<f64>()
+                        .ok()
+                        .filter(|v| v.is_finite())
+                        .map_or(Value::Null, |v| json!(v))
+                };
+                input.columns.get_mut(key).unwrap().push(value);
+            }
+        }
+    }
+    Ok(input)
+}
+
 fn load(path: &Path) -> Value {
     serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
 }
@@ -102,6 +143,8 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
             .map(|e| e.path().to_path_buf()),
     );
     for name in [
+        "packages/rust/crates/oba-rules/src/openfdd_profile/bindings.json",
+        "packages/rust/crates/oba-rules/src/openfdd_profile/provenance.json",
         "Cargo.toml",
         "Cargo.lock",
         "conformance/provenance.py",
@@ -161,29 +204,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
             continue;
         }
-        let folder = match id {
-            "g36.mzvav.fc01" => "g36.mzvav/fc01",
-            "g36.mzvav.fc02" => "g36.mzvav/fc02",
-            "g36.mzvav.fc03" => "g36.mzvav/fc03",
-            "g36.mzvav.fc04" => "g36.mzvav/fc04",
-            "g36.mzvav.fc05" => "g36.mzvav/fc05",
-            "g36.mzvav.fc06" => "g36.mzvav/fc06",
-            "g36.mzvav.fc07" => "g36.mzvav/fc07",
-            "g36.mzvav.fc08" => "g36.mzvav/fc08",
-            "g36.mzvav.fc09" => "g36.mzvav/fc09",
-            "g36.mzvav.fc10" => "g36.mzvav/fc10",
-            "g36.mzvav.fc11" => "g36.mzvav/fc11",
-            "g36.mzvav.fc12" => "g36.mzvav/fc12",
-            "g36.mzvav.fc13" => "g36.mzvav/fc13",
-            "g36.mzvav.fc14" => "g36.mzvav/fc14",
-            "g36.mzvav.fc15" => "g36.mzvav/fc15",
-            "oba.sensor.flatline" => "oba/sensor-flatline",
-            _ => {
-                return Err(format!(
-                    "not_implemented: claimed Rust capability lacks a kernel: {id}"
-                )
-                .into())
+        let source_profile = card["pipeline"].get("profile").is_some();
+        let folder = if source_profile {
+            format!(
+                "openfdd/{}",
+                id.strip_prefix("openfdd.")
+                    .ok_or("not_implemented: unknown Source binding")?
+            )
+        } else {
+            match id {
+                "g36.mzvav.fc01" => "g36.mzvav/fc01",
+                "g36.mzvav.fc02" => "g36.mzvav/fc02",
+                "g36.mzvav.fc03" => "g36.mzvav/fc03",
+                "g36.mzvav.fc04" => "g36.mzvav/fc04",
+                "g36.mzvav.fc05" => "g36.mzvav/fc05",
+                "g36.mzvav.fc06" => "g36.mzvav/fc06",
+                "g36.mzvav.fc07" => "g36.mzvav/fc07",
+                "g36.mzvav.fc08" => "g36.mzvav/fc08",
+                "g36.mzvav.fc09" => "g36.mzvav/fc09",
+                "g36.mzvav.fc10" => "g36.mzvav/fc10",
+                "g36.mzvav.fc11" => "g36.mzvav/fc11",
+                "g36.mzvav.fc12" => "g36.mzvav/fc12",
+                "g36.mzvav.fc13" => "g36.mzvav/fc13",
+                "g36.mzvav.fc14" => "g36.mzvav/fc14",
+                "g36.mzvav.fc15" => "g36.mzvav/fc15",
+                "oba.sensor.flatline" => "oba/sensor-flatline",
+                _ => {
+                    return Err(format!(
+                        "not_implemented: claimed Rust capability lacks a kernel: {id}"
+                    )
+                    .into())
+                }
             }
+            .to_string()
         };
         let path = root.join("rules").join(folder).join("vectors/*/case.json");
         let mut cases = glob::glob(path.to_str().unwrap())?.collect::<Result<Vec<_>, _>>()?;
@@ -192,24 +245,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let case = load(&path);
             let parent = path.parent().unwrap();
             let expected = load(&parent.join("expected.json"));
-            let params: Params = serde_json::from_value(case["params"].clone())?;
-            let input = read_inputs(&parent.join("input.csv"))?;
-            let actual = evaluate(id, &input, &params)?;
-            let mut state = oba_rules::RuleState::new(id, &params)?;
-            for (i, timestamp) in input.timestamps.iter().enumerate() {
-                state.step(oba_rules::Sample {
-                    timestamp: *timestamp,
-                    values: input
-                        .columns
-                        .iter()
-                        .map(|(k, c)| (k.clone(), c[i]))
-                        .collect(),
-                })?;
-            }
             let mut differences = vec![];
-            if actual != state.finish() {
-                differences.push("Batch/streaming mismatch".to_string());
-            }
+            let actual = if source_profile {
+                let mut parameters = case["params"].clone();
+                if !case["pollSeconds"].is_null() {
+                    parameters["pollSeconds"] = case["pollSeconds"].clone();
+                }
+                oba_rules::source_profile::evaluate_source_input(
+                    id,
+                    &read_source(&parent.join("input.csv"))?,
+                    Some(&parameters),
+                )?
+            } else {
+                let params: Params = serde_json::from_value(case["params"].clone())?;
+                let input = read_inputs(&parent.join("input.csv"))?;
+                let actual = evaluate(id, &input, &params)?;
+                let mut state = oba_rules::RuleState::new(id, &params)?;
+                for (i, timestamp) in input.timestamps.iter().enumerate() {
+                    state.step(oba_rules::Sample {
+                        timestamp: *timestamp,
+                        values: input
+                            .columns
+                            .iter()
+                            .map(|(k, c)| (k.clone(), c[i]))
+                            .collect(),
+                    })?;
+                }
+                if actual != state.finish() {
+                    differences.push("Batch/streaming mismatch".to_string());
+                }
+                actual
+            };
             let actual_json = serde_json::to_value(actual)?;
             let tolerance = case["tolerance"]["absoluteSeconds"].as_f64().unwrap_or(0.);
             for key in ["raw", "confirmed"] {
@@ -223,12 +289,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             for (key, value) in expected["summary"].as_object().unwrap() {
                 let got = &actual_json["summary"][key];
                 let equal = if key.ends_with("Seconds") {
-                    (got.as_f64().unwrap() - value.as_f64().unwrap()).abs() <= tolerance
+                    if source_profile {
+                        got.as_f64().unwrap().to_bits() == value.as_f64().unwrap().to_bits()
+                    } else {
+                        (got.as_f64().unwrap() - value.as_f64().unwrap()).abs() <= tolerance
+                    }
                 } else {
                     got == value
                 };
                 if !equal {
                     differences.push(format!("summary.{key}: expected {value}, got {got}"));
+                }
+            }
+            for key in ["profileId", "sourceSummary"] {
+                if expected.get(key).is_some() && actual_json[key] != expected[key] {
+                    differences.push(format!(
+                        "{key}: expected {}, got {}",
+                        expected[key], actual_json[key]
+                    ));
                 }
             }
             if !differences.is_empty() {
@@ -260,4 +338,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         process::exit(1);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod source_identity_tests {
+    use super::*;
+
+    #[test]
+    fn csv_identity_tokens_reach_native_source_guard() {
+        for labels in [["AHU-A", "AHU-B"], ["01", "1"]] {
+            let path =
+                std::env::temp_dir().join(format!("oba-source-identity-{}.csv", process::id()));
+            fs::write(&path, format!("timestamp_utc,equipment_id,discharge_air_static_pressure,discharge_air_static_pressure_setpoint,supply_fan_speed_command\n2026-01-01T00:00:00Z,{},200,250,100\n2026-01-01T00:05:00Z,{},200,250,100\n", labels[0], labels[1])).unwrap();
+            let input = read_source(&path).unwrap();
+            fs::remove_file(path).unwrap();
+            assert_eq!(
+                input.columns["equipment_id"],
+                vec![json!(labels[0]), json!(labels[1])]
+            );
+            let failure =
+                oba_rules::source_profile::evaluate_source_input("openfdd.fc1", &input, None)
+                    .unwrap_err();
+            assert_eq!(failure.code, "invalid_input");
+            assert_eq!(failure.path, "/columns/equipment_id");
+        }
+    }
 }

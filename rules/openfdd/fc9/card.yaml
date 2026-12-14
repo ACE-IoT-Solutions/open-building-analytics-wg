@@ -2,175 +2,46 @@
   "id": "openfdd.fc9",
   "family": "openfdd",
   "title": "Open-FDD SQL variant: current outdoor air too warm for the SAT target while economizing",
-  "revision": 1,
+  "revision": 2,
   "status": "draft",
   "specVersion": "0.3.0",
   "sources": [
-    {
-      "id": "openfdd-5.1.0",
-      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc9_oa_sat_sp_econ.sql; registry FC9; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py",
-      "basis": "open-source-code"
-    },
-    {
-      "id": "oba-original",
-      "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence",
-      "basis": "oba-original"
-    }
+    {"id": "openfdd-5.1.0", "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc9_oa_sat_sp_econ.sql; registry FC9; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py", "basis": "open-source-code"},
+    {"id": "oba-original", "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence", "basis": "oba-original"}
   ],
-  "derivedFrom": [
-    "FC9 PostgreSQL template at16b34032"
-  ],
-  "variants": [
-    "g36.mzvav.fc09"
-  ],
+  "derivedFrom": ["FC9 PostgreSQL template at16b34032"],
+  "variants": ["g36.mzvav.fc09"],
   "licenceNote": "Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.",
-  "equipment": [
-    "air-handling-unit"
-  ],
+  "equipment": ["air-handling-unit"],
   "category": "control",
   "applicability": {
-    "operatingStates": [
-      "Literal source current command conditions; no canonical operating_state input"
-    ],
-    "requiredGates": [
-      "Own fan status/command fallback>0.05",
-      "Resolved operating_status when requireRunProof>=0.5",
-      "Complete current-inclusive startup row count; two rows at declared300s cadence"
-    ],
+    "operatingStates": ["Literal source current command conditions; no canonical operating_state input"],
+    "requiredGates": ["Own fan status/command fallback>0.05", "Resolved operating_status when requireRunProof>=0.5", "Complete current-inclusive startup row count; two rows at declared300s cadence"],
     "limitations": "Only current OAT and SAT SETPOINT are measured inputs. There is no measured SAT/MAT role; eS remains a source parameter. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim."
   },
   "roles": {
     "required": [
-      {
-        "name": "outdoor_air_intake_temperature",
-        "quantityKind": "temperature",
-        "unit": "°C"
-      },
-      {
-        "name": "discharge_air_temperature_setpoint",
-        "quantityKind": "temperature",
-        "unit": "°C"
-      },
-      {
-        "name": "outdoor_air_intake_damper_position_command",
-        "quantityKind": "dimensionless",
-        "unit": "%"
-      },
-      {
-        "name": "cooling_valve_position_command",
-        "quantityKind": "dimensionless",
-        "unit": "%"
-      }
+      {"name": "outdoor_air_intake_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "discharge_air_temperature_setpoint", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "outdoor_air_intake_damper_position_command", "quantityKind": "dimensionless", "unit": "%"},
+      {"name": "cooling_valve_position_command", "quantityKind": "dimensionless", "unit": "%"}
     ],
     "optional": [
-      {
-        "name": "supply_fan_operating_status",
-        "quantityKind": "status",
-        "unit": "1"
-      },
-      {
-        "name": "supply_fan_command",
-        "quantityKind": "dimensionless",
-        "unit": "1"
-      },
-      {
-        "name": "operating_status",
-        "quantityKind": "dimensionless",
-        "unit": "1"
-      }
+      {"name": "supply_fan_operating_status", "quantityKind": "status", "unit": "1"},
+      {"name": "supply_fan_command", "quantityKind": "dimensionless", "unit": "1"},
+      {"name": "operating_status", "quantityKind": "dimensionless", "unit": "1"}
     ]
   },
   "parameters": [
-    {
-      "name": "coolingInactiveMaximum",
-      "label": "Cooling valve inactive max (percent)",
-      "description": "Source catalog clg_inactive_max; explicit overrides retain their original key set and source numeric literal route.",
-      "unit": "%",
-      "default": 10.0,
-      "min": 0.0,
-      "max": 50.0,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "confirmationSeconds",
-      "label": "Fault confirm delay",
-      "description": "Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.",
-      "unit": "s",
-      "default": 600.0,
-      "min": 0.0,
-      "max": 3600.0,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "supplyFanTemperatureRise",
-      "label": "Supply-fan delta (Δ°C)",
-      "description": "Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.",
-      "unit": "K",
-      "default": 0.305555556,
-      "min": 0.0,
-      "max": 2.777777778,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "economizerMinimumPosition",
-      "label": "Economizer OA damper minimum (percent)",
-      "description": "Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.",
-      "unit": "%",
-      "default": 5.0,
-      "min": 0.0,
-      "max": 50.0,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "outdoorAirError",
-      "label": "OAT sensor eps",
-      "description": "Source catalog eps_oat; explicit overrides retain their original key set and source numeric literal route.",
-      "unit": "K",
-      "default": 0.638888889,
-      "min": 0.0,
-      "max": 5.555555556,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "supplyAirError",
-      "label": "SAT sensor eps",
-      "description": "Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.",
-      "unit": "K",
-      "default": 0.638888889,
-      "min": 0.0,
-      "max": 5.555555556,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "mixTolerance",
-      "label": "Legacy master sensor tolerance (sets all eps values)",
-      "description": "Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.",
-      "unit": "K",
-      "default": 0.638888889,
-      "min": 0.0,
-      "max": 5.555555556,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "requireRunProof",
-      "label": "Require motor status",
-      "description": "Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.",
-      "unit": "1",
-      "default": 1.0,
-      "min": 0.0,
-      "max": 1.0,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "pollSeconds",
-      "label": "pollSeconds",
-      "description": "Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.",
-      "unit": "s",
-      "default": 300,
-      "min": 1,
-      "max": 86400,
-      "defaultSource": "openfdd-5.1.0"
-    }
+    {"name": "coolingInactiveMaximum", "label": "Cooling valve inactive max (percent)", "description": "Source catalog clg_inactive_max; explicit overrides retain their original key set and source numeric literal route.", "unit": "%", "default": 10.0, "min": 0.0, "max": 50.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "confirmationSeconds", "label": "Fault confirm delay", "description": "Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.", "unit": "s", "default": 600.0, "min": 0.0, "max": 3600.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "supplyFanTemperatureRise", "label": "Supply-fan delta (Δ°C)", "description": "Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.", "unit": "K", "default": 0.305555556, "min": 0.0, "max": 2.777777778, "defaultSource": "openfdd-5.1.0"},
+    {"name": "economizerMinimumPosition", "label": "Economizer OA damper minimum (percent)", "description": "Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.", "unit": "%", "default": 5.0, "min": 0.0, "max": 50.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "outdoorAirError", "label": "OAT sensor eps", "description": "Source catalog eps_oat; explicit overrides retain their original key set and source numeric literal route.", "unit": "K", "default": 0.638888889, "min": 0.0, "max": 5.555555556, "defaultSource": "openfdd-5.1.0"},
+    {"name": "supplyAirError", "label": "SAT sensor eps", "description": "Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.", "unit": "K", "default": 0.638888889, "min": 0.0, "max": 5.555555556, "defaultSource": "openfdd-5.1.0"},
+    {"name": "mixTolerance", "label": "Legacy master sensor tolerance (sets all eps values)", "description": "Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.", "unit": "K", "default": 0.638888889, "min": 0.0, "max": 5.555555556, "defaultSource": "openfdd-5.1.0"},
+    {"name": "requireRunProof", "label": "Require motor status", "description": "Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.", "unit": "1", "default": 1.0, "min": 0.0, "max": 1.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "pollSeconds", "label": "pollSeconds", "description": "Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.", "unit": "s", "default": 300, "min": 1, "max": 86400, "defaultSource": "openfdd-5.1.0"}
   ],
   "logic": {
     "kind": "expression",
@@ -180,23 +51,15 @@
         {
           "op": "gt",
           "args": [
-            {
-              "sourceOperand": "wire.outdoor_air_intake_damper_position_command"
-            },
-            {
-              "sourceOperand": "wire.economizerMinimumPosition"
-            }
+            {"sourceOperand": "wire.outdoor_air_intake_damper_position_command"},
+            {"sourceOperand": "wire.economizerMinimumPosition"}
           ]
         },
         {
           "op": "lt",
           "args": [
-            {
-              "sourceOperand": "wire.cooling_valve_position_command"
-            },
-            {
-              "sourceOperand": "wire.coolingInactiveMaximum"
-            }
+            {"sourceOperand": "wire.cooling_valve_position_command"},
+            {"sourceOperand": "wire.coolingInactiveMaximum"}
           ]
         },
         {
@@ -205,12 +68,8 @@
             {
               "op": "sub",
               "args": [
-                {
-                  "sourceOperand": "wire.outdoor_air_intake_temperature"
-                },
-                {
-                  "sourceOperand": "wire.outdoorAirError"
-                }
+                {"sourceOperand": "wire.outdoor_air_intake_temperature"},
+                {"sourceOperand": "wire.outdoorAirError"}
               ]
             },
             {
@@ -219,17 +78,11 @@
                 {
                   "op": "sub",
                   "args": [
-                    {
-                      "sourceOperand": "wire.discharge_air_temperature_setpoint"
-                    },
-                    {
-                      "sourceOperand": "wire.supplyFanTemperatureRise"
-                    }
+                    {"sourceOperand": "wire.discharge_air_temperature_setpoint"},
+                    {"sourceOperand": "wire.supplyFanTemperatureRise"}
                   ]
                 },
-                {
-                  "sourceOperand": "wire.supplyAirError"
-                }
+                {"sourceOperand": "wire.supplyAirError"}
               ]
             }
           ]
@@ -240,173 +93,49 @@
   "math": {
     "latex": "((D > D_{min}) \\land (C < C_{inactive}) \\land ((O - e_O) > ((S_{sp} - f) + e_S)))",
     "symbols": [
-      {
-        "symbol": "D",
-        "meaning": "Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "%",
-        "sourceOperand": "wire.outdoor_air_intake_damper_position_command"
-      },
-      {
-        "symbol": "D_{min}",
-        "meaning": "Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "%",
-        "sourceOperand": "wire.economizerMinimumPosition"
-      },
-      {
-        "symbol": "C",
-        "meaning": "Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "%",
-        "sourceOperand": "wire.cooling_valve_position_command"
-      },
-      {
-        "symbol": "C_{inactive}",
-        "meaning": "Effective source-wire coolingInactiveMaximum; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "%",
-        "sourceOperand": "wire.coolingInactiveMaximum"
-      },
-      {
-        "symbol": "O",
-        "meaning": "Effective source-wire outdoor_air_intake_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "°C",
-        "sourceOperand": "wire.outdoor_air_intake_temperature"
-      },
-      {
-        "symbol": "e_O",
-        "meaning": "Effective source-wire outdoorAirError; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "K",
-        "sourceOperand": "wire.outdoorAirError"
-      },
-      {
-        "symbol": "S_{sp}",
-        "meaning": "Effective source-wire discharge_air_temperature_setpoint; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "°C",
-        "sourceOperand": "wire.discharge_air_temperature_setpoint"
-      },
-      {
-        "symbol": "f",
-        "meaning": "Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "K",
-        "sourceOperand": "wire.supplyFanTemperatureRise"
-      },
-      {
-        "symbol": "e_S",
-        "meaning": "Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand",
-        "unit": "K",
-        "sourceOperand": "wire.supplyAirError"
-      }
+      {"symbol": "D", "meaning": "Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "%", "sourceOperand": "wire.outdoor_air_intake_damper_position_command"},
+      {"symbol": "D_{min}", "meaning": "Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "%", "sourceOperand": "wire.economizerMinimumPosition"},
+      {"symbol": "C", "meaning": "Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "%", "sourceOperand": "wire.cooling_valve_position_command"},
+      {"symbol": "C_{inactive}", "meaning": "Effective source-wire coolingInactiveMaximum; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "%", "sourceOperand": "wire.coolingInactiveMaximum"},
+      {"symbol": "O", "meaning": "Effective source-wire outdoor_air_intake_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "°C", "sourceOperand": "wire.outdoor_air_intake_temperature"},
+      {"symbol": "e_O", "meaning": "Effective source-wire outdoorAirError; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "K", "sourceOperand": "wire.outdoorAirError"},
+      {"symbol": "S_{sp}", "meaning": "Effective source-wire discharge_air_temperature_setpoint; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "°C", "sourceOperand": "wire.discharge_air_temperature_setpoint"},
+      {"symbol": "f", "meaning": "Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "K", "sourceOperand": "wire.supplyFanTemperatureRise"},
+      {"symbol": "e_S", "meaning": "Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "K", "sourceOperand": "wire.supplyAirError"}
     ]
   },
   "pipeline": {
-    "profile": {
-      "id": "openfdd-postgres-16b34032-v1",
-      "sourceRuleId": "FC9",
-      "pollSecondsParameter": "pollSeconds"
-    }
+    "profile": {"id": "openfdd-postgres-16b34032-v1", "sourceRuleId": "FC9", "pollSecondsParameter": "pollSeconds"}
   },
   "outputs": {
     "series": [
-      {
-        "name": "raw",
-        "unit": "1"
-      },
-      {
-        "name": "confirmed",
-        "unit": "1"
-      }
+      {"name": "raw", "unit": "1"},
+      {"name": "confirmed", "unit": "1"}
     ],
     "summary": [
-      {
-        "name": "faultSeconds",
-        "unit": "s"
-      },
-      {
-        "name": "coveredSeconds",
-        "unit": "s"
-      },
-      {
-        "name": "activeSeconds",
-        "unit": "s"
-      }
+      {"name": "faultSeconds", "unit": "s"},
+      {"name": "coveredSeconds", "unit": "s"},
+      {"name": "activeSeconds", "unit": "s"}
     ]
   },
   "summary": "D>E AND C<C_inactive AND O-eO>SP-fanRise+eS. Only current OAT and SAT SETPOINT are measured inputs. There is no measured SAT/MAT role; eS remains a source parameter.",
   "whyItMatters": "This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.",
-  "likelyCauses": [
-    "Outdoor air warmer than the target during an economizer request",
-    "Wrong own-AHU SAT setpoint or outdoor intake station",
-    "Source command region not matching actual economizer capability"
-  ],
-  "falsePositiveNotes": [
-    "Only current OAT and SAT SETPOINT are measured inputs. There is no measured SAT/MAT role; eS remains a source parameter.",
-    "Canonical FC09 averages OAT and uses canonical state2; source OAT/current command modes and source timing remain distinct.",
-    "Literal source command conditions are not canonical state classification; no extra command-domain or sensor-quality gate is invented.",
-    "Missing measurements and guards produce CASE false while source held time may remain covered.",
-    "Retrospective forward confirmation, row guards and source NUMERIC literal routes are preserved; no canonical mode/test events are introduced."
-  ],
+  "likelyCauses": ["Outdoor air warmer than the target during an economizer request", "Wrong own-AHU SAT setpoint or outdoor intake station", "Source command region not matching actual economizer capability"],
+  "falsePositiveNotes": ["Only current OAT and SAT SETPOINT are measured inputs. There is no measured SAT/MAT role; eS remains a source parameter.", "Canonical FC09 averages OAT and uses canonical state2; source OAT/current command modes and source timing remain distinct.", "Literal source command conditions are not canonical state classification; no extra command-domain or sensor-quality gate is invented.", "Missing measurements and guards produce CASE false while source held time may remain covered.", "Retrospective forward confirmation, row guards and source NUMERIC literal routes are preserved; no canonical mode/test events are introduced."],
   "figures": [
-    {
-      "kind": "equipment",
-      "path": "figures/equipment.json"
-    },
-    {
-      "kind": "logic",
-      "path": "figures/logic.json"
-    },
-    {
-      "kind": "timing",
-      "path": "figures/timing.json"
-    }
+    {"kind": "equipment", "path": "figures/equipment.json"},
+    {"kind": "logic", "path": "figures/logic.json"},
+    {"kind": "timing", "path": "figures/timing.json"}
   ],
   "workedExample": "fault",
   "implementations": {
-    "python": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "rust": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "sql": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "r": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "axon": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "cdl": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": false,
-      "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."
-    }
+    "python": {"path": "packages/python/src/open_building_analytics/source_profile.py", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "rust": {"path": "packages/rust/crates/oba-rules/src/source_profile.rs", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "sql": {"path": "packages/sql/openfdd_profile/api.py", "status": "implemented", "notes": "Native pinned PostgreSQL 17 Source queries and typed execution capture; batch only, no DuckDB approximation.", "expressible": true, "reason": null},
+    "r": {"path": null, "status": "not_implemented", "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.", "expressible": true, "reason": null},
+    "axon": {"path": null, "status": "not_implemented", "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.", "expressible": true, "reason": null},
+    "cdl": {"path": null, "status": "not_implemented", "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.", "expressible": false, "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."}
   },
   "reviewers": [],
-  "nextChecks": [
-    "Qualify every required station/command/proof role to this own AHU path without automatic aliasing.",
-    "Inspect effective source-wire operands, numeric types and touched override keys before comparing variants.",
-    "Review missing observations alongside raw/confirmed and nullable sourceSummary; source PASS is screening output.",
-    "Compare the explicit canonical G36 variant and literal source timing/coverage before operational use."
-  ]
+  "nextChecks": ["Qualify every required station/command/proof role to this own AHU path without automatic aliasing.", "Inspect effective source-wire operands, numeric types and touched override keys before comparing variants.", "Review missing observations alongside raw/confirmed and nullable sourceSummary; source PASS is screening output.", "Compare the explicit canonical G36 variant and literal source timing/coverage before operational use."]
 }

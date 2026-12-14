@@ -132,6 +132,26 @@ function change() {
             <option value="">Choose equipment</option>
             <option value="multi-zone-vav-ahu">Multi-zone VAV AHU</option>
             <option value="running-equipment">Running-equipment sensor</option>
+            <option
+              v-if="
+                s.profiles.some((profile) =>
+                  profile.equipment.includes('air-handling-unit'),
+                )
+              "
+              value="air-handling-unit"
+            >
+              Air-handling unit (Source profile)
+            </option>
+            <option
+              v-if="
+                s.profiles.some((profile) =>
+                  profile.equipment.includes('air-handling-unit'),
+                )
+              "
+              value="air-handling-unit+multi-zone-vav-ahu+running-equipment"
+            >
+              Qualified multi-zone VAV AHU, Source AHU and attached sensors
+            </option>
             <option value="multi-zone-vav-ahu+running-equipment">
               Multi-zone VAV AHU and attached running-equipment sensors
             </option>
@@ -208,10 +228,12 @@ function change() {
             Remove configuration {{ s.jobs.indexOf(job) + 1 }}
           </button>
           <p>
-            SI parameters are explicit card defaults unless changed here. Verify
-            fan temperature rise, allowances, timing and commissioning test
-            settings for this equipment; no measured fan-rise, operating state,
-            mode history or run proof is inferred.
+            New configurations explicitly use SI card defaults. Bundled Source
+            examples preserve their authored override keyset; displayed omitted
+            values remain source defaults until edited. Verify fan temperature
+            rise, allowances, timing and commissioning test settings for this
+            equipment; no measured fan-rise, operating state, mode history or
+            run proof is inferred.
           </p>
           <div class="parameter-grid">
             <label
@@ -219,12 +241,17 @@ function change() {
                 .parameters"
               :key="parameter.name"
               >{{ parameter.label }} ({{ parameter.unit }})<input
-                v-model.number="job.params[parameter.name]"
+                :value="job.params[parameter.name] ?? parameter.default"
                 type="number"
                 step="any"
                 :min="parameter.min"
                 :max="parameter.max"
-                @input="change"
+                @input="
+                  job.params[parameter.name] = Number(
+                    ($event.target as HTMLInputElement).value,
+                  );
+                  change();
+                "
             /></label>
           </div>
         </details>
@@ -234,18 +261,25 @@ function change() {
         <p>
           Choose every binding explicitly. State codes, run proof and the latest
           mode-change Unix UTC timestamp must come from qualified observations.
-          No state classifier, actuator limit or command/proof substitution is
-          inferred. Coil reference stations require the documented measurement
-          placement.
+          Bindings are never inferred. Canonical rules do not substitute command
+          for proof; Source-profile rules retain their explicitly documented
+          native fallback and actuator semantics. Coil reference stations
+          require the documented measurement placement.
         </p>
         <div v-for="role in s.required" :key="role.name" class="role-binding">
-          <strong>{{ role.name }}</strong><span
-            >Native SI: {{ role.unit }}</span
-          >
+          <strong>{{ role.name }}</strong><span v-if="role.optional"
+            >Optional source column; unbound remains unknown</span
+          ><span>Native SI: {{ role.unit }}</span>
           <label
             >{{ role.name }} column
             <select v-model="s.mapping.roles[role.name].column">
-              <option value="">Unmapped — assessment blocked</option>
+              <option value="">
+                {{
+                  role.optional
+                    ? "Unmapped — optional source evidence unknown"
+                    : "Unmapped — assessment blocked"
+                }}
+              </option>
               <option
                 v-for="header in s.data.headers"
                 :key="header"

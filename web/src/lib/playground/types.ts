@@ -3,6 +3,7 @@ export interface Role {
   name: string;
   unit: string;
   quantityKind: string;
+  optional?: boolean;
 }
 export interface Parameter {
   name: string;
@@ -13,6 +14,7 @@ export interface Parameter {
   max?: number;
 }
 export interface Profile {
+  profileId?: string;
   id: string;
   title: string;
   equipment: string[];
@@ -45,8 +47,15 @@ export interface Result {
   ruleId: string;
   summary: Summary;
   samples: number;
+  profileId?: string;
+  sourceSummary?: import("../runtime").SourceSummary | null;
 }
 export interface Display {
+  source?: {
+    profileId: string;
+    execution: import("../runtime").SourceExecution;
+    summary: import("../runtime").SourceSummary | null;
+  };
   times: number[];
   values: number[];
   role: string;

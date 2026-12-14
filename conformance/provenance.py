@@ -42,6 +42,26 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
                 and not excluded.intersection(path.relative_to(root).parts)
             ):
                 paths.append(path)
+        source_runtime = {
+            "python": "src/open_building_analytics/openfdd_profile",
+            "rust": "crates/oba-rules/src/openfdd_profile",
+            "sql": "openfdd_profile",
+            "r": "inst/openfdd-profile",
+            "axon": "native/openfdd_profile",
+        }.get(language)
+        if source_runtime:
+            # Reviewed runtime bindings/pins are inputs, not generated reports.
+            names = {
+                "sql": ("registry.json",),
+                "r": ("bindings.json",),
+                "axon": ("bindings.json",),
+            }.get(language, ("bindings.json", "provenance.json"))
+            for name in names:
+                source_path = package / source_runtime / name
+                if source_path.is_file():
+                    paths.append(source_path)
+            if language == "sql":
+                paths.extend((package / source_runtime / "upstream").rglob("*.json"))
         if language == "axon":
             # Maintained runtime pins/bootstrap markers and hand input fixtures only.
             paths.extend(

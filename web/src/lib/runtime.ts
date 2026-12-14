@@ -3,6 +3,29 @@ import type { Summary } from "./generated/rust";
 export interface RuleInput {
   timestamps: Float64Array;
   columns: Record<string, Float64Array>;
+  timestampsUtc?: string[];
+  equipmentIds?: string[];
+}
+export interface SourceExecution {
+  version: string;
+  clockMicroseconds: string[];
+  wireParameters: Record<
+    string,
+    { value: number; literalText: string; literalKind: string }
+  >;
+  explicitCanonicalOverrideKeys: string[];
+  explicitWireOverrideKeys: string[];
+  fixedSourceLiterals: Record<string, number>;
+  operandProvenance: Record<string, string[]>;
+  suppression: Record<string, number | boolean | null>;
+  heldTotalsMicroseconds: Record<string, string>;
+  [key: string]: unknown;
+}
+export interface SourceSummary {
+  faultHours: string | null;
+  coveredHours: string | null;
+  activeHours: string | null;
+  faultPercent: string | null;
 }
 export interface RuleOutput {
   raw: Int8Array;
@@ -10,6 +33,9 @@ export interface RuleOutput {
   diagnostics: Record<string, Float64Array>;
   timeline: { timestamps: Float64Array; raw: Int8Array; confirmed: Int8Array };
   summary: Summary;
+  profileId?: string;
+  sourceSummary?: SourceSummary | null;
+  sourceExecution?: SourceExecution;
 }
 export interface EngineRequest {
   requestId: number;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UnwrapNestedRefs } from "vue";
+import SourceExecutionView from "./SourceExecutionView.vue";
 import type { usePlayground } from "../lib/playground/session";
 const emit = defineEmits<{ job: [id: string]; role: [name: string] }>();
 defineProps<{ session: UnwrapNestedRefs<ReturnType<typeof usePlayground>> }>();
@@ -78,14 +79,23 @@ defineProps<{ session: UnwrapNestedRefs<ReturnType<typeof usePlayground>> }>();
         </option>
       </select></label
     >
+    <SourceExecutionView
+      v-if="session.display?.source"
+      :profile-id="session.display.source.profileId"
+      :execution="session.display.source.execution"
+      :summary="session.display.source.summary"
+      :sample="0"
+    />
     <template v-if="session.display"
       ><p>
         Rows {{ session.display.start + 1 }}–{{ session.display.end + 1 }} of
         {{ session.display.total.toLocaleString() }}. The trend is a bounded
         display window of at most 1,001 original observations with exact native
         event intervals in that window. No evaluation or export rows are
-        downsampled. Gray means unknown or an uncovered gap, blue means healthy,
-        orange means fault.
+        downsampled. Gray means unknown or an uncovered gap, blue means false,
+        orange means fault. For Source profiles, a false band is the source
+        result, including its CASE/fallback behavior; it does not establish
+        healthy equipment.
       </p>
       <figure>
         <figcaption>
