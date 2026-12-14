@@ -1,0 +1,357 @@
+{
+  "id": "g36.mzvav.fc14",
+  "family": "g36.mzvav",
+  "title": "Temperature drop across an inactive cooling-coil measurement path",
+  "revision": 1,
+  "status": "reviewed",
+  "specVersion": "0.2.0",
+  "sources": [
+    {
+      "id": "g36-2021-p",
+      "locator": "5.16.14.5/.6a inputs/independent averages, Table.7 uncertainty and nominal fan rise, FC14 physicalPDF13/printed11, .10–.13 controls; full bytes freshly matched registered SHA4f85b9cf96234af2ddf65ee4c223feec6a19701edcf36b5af94819d7a08189f8",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "g36-2018-u",
+      "locator": "Earlier public witness: 5.16.14.5/.6a/.7/.8 and .11b/.14/.15; FC14 older PLUS fan variant only, NOT corroboration of later canonical minus",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "Commit16b34032255f76fc4ff527c094c1b63f6f7085bd notebook/cookbook/registry and native fc14_chw_coil_dt_inactive.sql (older plus variant); exact hashes/default crosswalk in receipt",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "lbnl-buildings-13.0.1",
+      "locator": "Independent MovingAverage/TrueDelay operator context only; not a predicate, station-location or dedicated sensor allowance oracle",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Reference-station bindings, commissioning-example dedicated errors/included fan default and numerical availability, held-time stages and controls; explicit local extensions are not exact coil-port or pipe profile claims",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": ["g36-2018-u.fc14", "openfdd.fc14"],
+  "licenceNote": "Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.",
+  "equipment": ["multi-zone-vav-ahu"],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": ["1", "2"],
+    "requiredGates": [
+      "Supply fan proven running",
+      "Supplied diagnostic state in[1, 2] through explicit classifier/topology binding",
+      "Current required evidence finite and complete independent declared windows",
+      "Qualified target-coil station pair and documented included fan path",
+      "Latest served-group mode delay elapsed except bounded commissioning"
+    ],
+    "limitations": "Requires an installed target cooling coil and two explicitly qualified AIR reference stations with documented thermal path/intervening components/fan inclusion. These are OBA reference roles, NOT exact S223 inlet/outlet ports. No automatic MAT/SAT or port fallback. Dedicated1K errors and included fan0 are explicit OBA commissioning examples, not published universal sensor errors or geometry. Positive included fan1 requires documented fan-between-stations provenance; nominal physical1K is published separately. Structurally absent target coil means omit the associated test; missing station evidence is unknown, not absence."
+  },
+  "roles": {
+    "required": [
+      {"name": "cooling_coil_entering_air_temperature_reference", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "cooling_coil_leaving_air_temperature_reference", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "operating_state", "quantityKind": "dimensionless", "unit": "1", "allowedValues": [1, 2, 3, 4, 5]},
+      {"name": "supply_fan_operating_status", "quantityKind": "status", "unit": "1"},
+      {"name": "zone_group_mode_last_changed_at", "quantityKind": "time", "unit": "s"}
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "enteringAirError",
+      "label": "Entering-side station allowance",
+      "description": "Explicit OBA commissioning-example allowance, not a published universal dedicated-sensor uncertainty. Replace with documented allowance for the qualified station. API bounds are OBA validation choices.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "leavingAirError",
+      "label": "Leaving-side station allowance",
+      "description": "Explicit OBA commissioning-example allowance, not a published universal dedicated-sensor uncertainty. MAT/SAT3K/1K inheritance needs actual documented station identity. API bounds are OBA validation choices.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "includedFanTemperatureRise",
+      "label": "Included positive fan rise",
+      "description": "OBA outside-pair example0. Use positive1 only for documented fan-between-stations path; published nominal physical1K does not establish inclusion. API bounds are OBA validation choices.",
+      "unit": "K",
+      "default": 0,
+      "min": 0,
+      "max": 10,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "enteringAirSmoothingSeconds",
+      "label": "Entering-side averaging window",
+      "description": "Independent complete mean of the bound upstream reference. API bounds are OBA validation choices.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "leavingAirSmoothingSeconds",
+      "label": "Leaving-side averaging window",
+      "description": "Independent complete mean of the bound downstream reference. API bounds are OBA validation choices.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirmation delay",
+      "description": "Uninterrupted raw-fault duration before confirmation; counts only subsequent time.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum covered sample gap",
+      "description": "Larger forward intervals are uncovered and reset state.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum active-time coverage",
+      "description": "Minimum covered-to-active fraction for assessment.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Zone-group mode-change suppression",
+      "description": "Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Commissioning test start",
+      "description": "UTC Unix seconds at test start; -1 disables the bounded commissioning override.",
+      "unit": "s",
+      "default": -1,
+      "min": -1,
+      "max": 4102444800,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Commissioning test duration",
+      "description": "Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2021-p"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gte",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {"role": "cooling_coil_entering_air_temperature_reference", "stage": "processed"},
+            {"role": "cooling_coil_leaving_air_temperature_reference", "stage": "processed"}
+          ]
+        },
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "sqrt",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {"op": "mul", "args": [{"parameter": "enteringAirError"}, {"parameter": "enteringAirError"}]},
+                    {"op": "mul", "args": [{"parameter": "leavingAirError"}, {"parameter": "leavingAirError"}]}
+                  ]
+                }
+              ]
+            },
+            {"parameter": "includedFanTemperatureRise"}
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((\\overline{CCET} - \\overline{CCLT}) \\ge (\\sqrt{((\\epsilon_{in} \\cdot \\epsilon_{in}) + (\\epsilon_{out} \\cdot \\epsilon_{out}))} - \\Delta T_{sf,inc}))",
+    "symbols": [
+      {
+        "role": "cooling_coil_entering_air_temperature_reference",
+        "stage": "processed",
+        "symbol": "\\overline{CCET}",
+        "meaning": "Bound upstream AIR reference station for target coil/path, not asserted exact port",
+        "unit": "°C"
+      },
+      {
+        "role": "cooling_coil_leaving_air_temperature_reference",
+        "stage": "processed",
+        "symbol": "\\overline{CCLT}",
+        "meaning": "Bound downstream AIR reference station for target coil/path, not asserted exact port",
+        "unit": "°C"
+      },
+      {
+        "symbol": "\\epsilon_{in}",
+        "meaning": "Commissioned entering-station allowance; example1K is original",
+        "unit": "K",
+        "parameter": "enteringAirError"
+      },
+      {
+        "symbol": "\\epsilon_{out}",
+        "meaning": "Commissioned leaving-station allowance; example1K is original",
+        "unit": "K",
+        "parameter": "leavingAirError"
+      },
+      {
+        "symbol": "\\Delta T_{sf,inc}",
+        "meaning": "Nonnegative physical fan rise INCLUDED in the documented station path, example0",
+        "unit": "K",
+        "parameter": "includedFanTemperatureRise"
+      }
+    ]
+  },
+  "pipeline": {
+    "runProof": {"statusRole": "supply_fan_operating_status", "threshold": 0.05},
+    "holdoff": {"secondsParameter": "holdoffSeconds"},
+    "smoothing": {
+      "windows": [
+        {"role": "cooling_coil_entering_air_temperature_reference", "secondsParameter": "enteringAirSmoothingSeconds"},
+        {"role": "cooling_coil_leaving_air_temperature_reference", "secondsParameter": "leavingAirSmoothingSeconds"}
+      ]
+    },
+    "confirmation": {"secondsParameter": "confirmationSeconds"},
+    "coverageFloor": {"fractionParameter": "coverageFloor"},
+    "maxGap": {"secondsParameter": "maxGapSeconds"},
+    "modeChangeSuppression": {"lastChangedRole": "zone_group_mode_last_changed_at", "secondsParameter": "modeDelaySeconds"},
+    "testMode": {"startedAtParameter": "testModeStartedAt", "durationParameter": "testModeDurationSeconds"},
+    "operatingStateGate": {"role": "operating_state", "allowedStates": [1, 2]}
+  },
+  "outputs": {
+    "series": [{"name": "raw", "unit": "boolean-or-null"}, {"name": "confirmed", "unit": "boolean-or-null"}],
+    "summary": [
+      {"name": "status", "unit": "enum"},
+      {"name": "reason", "unit": "code-or-null"},
+      {"name": "faultSeconds", "unit": "s"},
+      {"name": "coveredSeconds", "unit": "s"},
+      {"name": "activeSeconds", "unit": "s"}
+    ]
+  },
+  "summary": "In supplied inactive-cooling states1/2, a signed drop across qualified cooling-coil reference stations meets the combined allowance minus included fan warming, following the later public correction.",
+  "whyItMatters": "This screen directs investigation of temperature evidence, current bindings and actual delivery; it does not identify a failed component, prove compliance or quantify energy loss.",
+  "likelyCauses": [
+    "Biased or unrepresentative temperature evidence or incorrect units/timestamps/bindings",
+    "Control state or documented physical path inconsistent with actual equipment",
+    "Unwanted or ineffective thermal delivery after sensor/binding evidence is verified"
+  ],
+  "falsePositiveNotes": [
+    "Current finite evidence remains required despite a known historic mean.",
+    "Diagnostic state and zone-group mode suppression are separate.",
+    "Missing readings do not prove structural absence or justify a fallback.",
+    "Dedicated1K errors and included fan0 are original commissioning examples, not universal source defaults.",
+    "Exact port names, pipe markers and MAT/SAT stations are not interchangeable; document the actual pair.",
+    "Signed residual availability is separate from healthy false; no absolute-value, clipping or arbitrary temperature limit."
+  ],
+  "figures": [
+    {"kind": "equipment", "path": "figures/equipment.json"},
+    {"kind": "logic", "path": "figures/logic.json"},
+    {"kind": "timing", "path": "vectors/fault/expected.json"}
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/g36/mzvav/fc14.py",
+      "status": "implemented",
+      "notes": "Handwritten Python evaluation in canonical SI with explicit unknown evidence and elapsed-time stages.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc14.rs",
+      "status": "implemented",
+      "notes": "Handwritten native Rust batch/streaming evaluation; interactive examples use its compiled WebAssembly worker.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": "packages/sql/rules/g36/mzvav/fc14.sql",
+      "status": "implemented",
+      "notes": "Handwritten DuckDB/PostgreSQL queries; the harness transports inputs and results without evaluating fault logic.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Codex agent /root/spec",
+      "date": "2026-12-14",
+      "scope": "Independent pre-native public sources, bindings and all78 literal inputs/params/expected series/durations reviewed. Crosswalk-only precision correction independently confirmed. No native oracle generation, human approval or general G36 compliance claim."
+    }
+  ],
+  "nextChecks": [
+    "Verify calibration, units, timestamps and exact signal/station provenance.",
+    "Verify real equipment capability and supplied diagnostic state through the classifier boundary.",
+    "Document current target/command or physical station pair/fan inclusion as applicable.",
+    "Inspect physical delivery only after input and binding evidence is sound."
+  ]
+}

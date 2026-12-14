@@ -1,0 +1,38 @@
+{
+  "kind": "ahu",
+  "highlightRoles": [
+    "discharge_air_temperature",
+    "discharge_air_temperature_setpoint",
+    "cooling_valve_position_command",
+    "operating_state"
+  ],
+  "nodes": [
+    {
+      "id": "discharge_air_temperature",
+      "label": "Measured own-AHU SAT and independent mean",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "discharge_air_temperature_setpoint",
+      "label": "Current own-AHU supply setpoint",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "cooling_valve_position_command",
+      "label": "Current cooling-valve COMMAND, not feedback",
+      "unit": "%"
+    },
+    {
+      "id": "operating_state",
+      "label": "Supplied diagnostic states[3, 4]",
+      "unit": "1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "discharge_air_temperature",
+      "to": "discharge_air_temperature_setpoint"
+    }
+  ],
+  "textAlternative": "Requires measured own-AHU SAT and current own-AHU supply setpoint/cooling-valve COMMAND, not feedback/terminal/generic-enable or inferred fractional command. Current finite command0..100 is required; valid below99 is healthy, outside domain unknown. No fan or valve-error subtraction is introduced. Structurally absent cooling capability belongs explicit asset/topology selection, never inferred from missing readings."
+}

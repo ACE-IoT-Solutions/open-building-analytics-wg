@@ -19,9 +19,21 @@ const diagnosticRoles: Record<string, string> = {
   averagedMixedAirTemperature: "mixed_air_temperature",
   averagedReturnAirTemperature: "return_air_temperature",
   averagedOutdoorAirTemperature: "outdoor_air_temperature_reference",
+  averagedCoolingCoilEnteringAirTemperatureReference:
+    "cooling_coil_entering_air_temperature_reference",
+  averagedCoolingCoilLeavingAirTemperatureReference:
+    "cooling_coil_leaving_air_temperature_reference",
+  averagedHeatingCoilEnteringAirTemperatureReference:
+    "heating_coil_entering_air_temperature_reference",
+  averagedHeatingCoilLeavingAirTemperatureReference:
+    "heating_coil_leaving_air_temperature_reference",
 };
 // Units describe native diagnostic outputs; no value or eligibility is computed here.
 const diagnosticUnits: Record<string, string> = {
+  averagedCoolingCoilEnteringAirTemperatureReference: "°C",
+  averagedCoolingCoilLeavingAirTemperatureReference: "°C",
+  averagedHeatingCoilEnteringAirTemperatureReference: "°C",
+  averagedHeatingCoilLeavingAirTemperatureReference: "°C",
   temperatureSeparation: "K",
   estimatedOutdoorAirFraction: "%",
   minimumOutdoorAirFraction: "%",

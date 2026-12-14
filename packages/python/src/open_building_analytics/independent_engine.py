@@ -10,6 +10,10 @@ MEANS = {
     "mixed_air_temperature": "averagedMixedAirTemperature",
     "return_air_temperature": "averagedReturnAirTemperature",
     "outdoor_air_temperature_reference": "averagedOutdoorAirTemperature",
+    "cooling_coil_entering_air_temperature_reference": "averagedCoolingCoilEnteringAirTemperatureReference",
+    "cooling_coil_leaving_air_temperature_reference": "averagedCoolingCoilLeavingAirTemperatureReference",
+    "heating_coil_entering_air_temperature_reference": "averagedHeatingCoilEnteringAirTemperatureReference",
+    "heating_coil_leaving_air_temperature_reference": "averagedHeatingCoilLeavingAirTemperatureReference",
 }
 
 

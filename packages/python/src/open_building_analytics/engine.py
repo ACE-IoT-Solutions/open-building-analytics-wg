@@ -27,6 +27,9 @@ from .rules.g36.mzvav.fc09 import predicate as fc09
 from .rules.g36.mzvav.fc10 import predicate as fc10
 from .rules.g36.mzvav.fc11 import predicate as fc11
 from .rules.g36.mzvav.fc12 import predicate as fc12
+from .rules.g36.mzvav.fc13 import predicate as fc13
+from .rules.g36.mzvav.fc14 import predicate as fc14
+from .rules.g36.mzvav.fc15 import predicate as fc15
 from .rules.oba.sensor.flatline import predicate as flatline
 
 PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
@@ -42,6 +45,9 @@ PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
     "g36.mzvav.fc10": fc10,
     "g36.mzvav.fc11": fc11,
     "g36.mzvav.fc12": fc12,
+    "g36.mzvav.fc13": fc13,
+    "g36.mzvav.fc14": fc14,
+    "g36.mzvav.fc15": fc15,
     "oba.sensor.flatline": flatline,
 }
 

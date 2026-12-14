@@ -13,6 +13,8 @@ from open_building_analytics.core.operands import KernelResult
 from open_building_analytics.rules.g36.mzvav.fc06 import predicate as fc6
 
 ROOT = repository_root()
+sys.path.insert(0, str(ROOT))
+from scripts.vectors.coil_mutants import MUTANTS as COIL_MUTANTS  # noqa: E402
 
 
 def fc1_inclusive(values, params):
@@ -369,6 +371,7 @@ MUTANTS = [
             "difference-rewrite",
         )
     ],
+    *COIL_MUTANTS,
     ("oba.sensor.flatline", "range-strict", lambda v, p: v["rolling_range"] < p["rangeTolerance"]),
     (
         "oba.sensor.flatline",

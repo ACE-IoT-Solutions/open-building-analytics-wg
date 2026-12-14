@@ -64,6 +64,9 @@ fn all_mixed_air_vectors_preserve_streaming_across_every_chunk_and_owned_snapsho
         ("g36.mzvav.fc10", "fc10"),
         ("g36.mzvav.fc11", "fc11"),
         ("g36.mzvav.fc12", "fc12"),
+        ("g36.mzvav.fc13", "fc13"),
+        ("g36.mzvav.fc14", "fc14"),
+        ("g36.mzvav.fc15", "fc15"),
     ] {
         let mut cases: Vec<_> = fs::read_dir(root().join(folder).join("vectors"))
             .unwrap()
@@ -80,6 +83,9 @@ fn all_mixed_air_vectors_preserve_streaming_across_every_chunk_and_owned_snapsho
                     "g36.mzvav.fc10" => 72,
                     "g36.mzvav.fc11" => 71,
                     "g36.mzvav.fc12" => 70,
+                    "g36.mzvav.fc13" => 82,
+                    "g36.mzvav.fc14" => 78,
+                    "g36.mzvav.fc15" => 76,
                     "g36.mzvav.fc05" => 65,
                     _ => 52,
                 }

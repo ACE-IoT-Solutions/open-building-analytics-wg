@@ -20,6 +20,11 @@ const PROOF: &str = "supply_fan_operating_status";
 const MODE: &str = "zone_group_mode_last_changed_at";
 const SUPPLY: &str = "discharge_air_temperature";
 const SUPPLY_SETPOINT: &str = "discharge_air_temperature_setpoint";
+const COOLING_COMMAND: &str = "cooling_valve_position_command";
+const COOLING_ENTERING: &str = "cooling_coil_entering_air_temperature_reference";
+const COOLING_LEAVING: &str = "cooling_coil_leaving_air_temperature_reference";
+const HEATING_ENTERING: &str = "heating_coil_entering_air_temperature_reference";
+const HEATING_LEAVING: &str = "heating_coil_leaving_air_temperature_reference";
 const HEATING_COMMAND: &str = "heating_valve_position_command";
 const STATE: &str = "operating_state";
 const MINIMUM: &str = "active_minimum_outdoor_air_volume_flow_rate_setpoint";
@@ -59,6 +64,10 @@ fn diagnostic(role: &str) -> Result<&'static str, String> {
         RETURNED => Ok("averagedReturnAirTemperature"),
         OUTDOOR => Ok("averagedOutdoorAirTemperature"),
         SUPPLY => Ok("averagedSupplyAirTemperature"),
+        COOLING_ENTERING => Ok("averagedCoolingCoilEnteringAirTemperatureReference"),
+        COOLING_LEAVING => Ok("averagedCoolingCoilLeavingAirTemperatureReference"),
+        HEATING_ENTERING => Ok("averagedHeatingCoilEnteringAirTemperatureReference"),
+        HEATING_LEAVING => Ok("averagedHeatingCoilLeavingAirTemperatureReference"),
         _ => Err(format!("Unsupported smoothed role: {role}")),
     }
 }

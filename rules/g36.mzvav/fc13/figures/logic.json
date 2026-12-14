@@ -1,0 +1,141 @@
+{
+  "expressible": true,
+  "errors": [],
+  "latex": "((\\bar T_{sa} > (T_{sp} + \\epsilon_{sa})) \\land (C \\ge C_{full}))",
+  "latexMatches": true,
+  "graph": {
+    "nodes": [
+      {
+        "id": "n0",
+        "label": "and"
+      },
+      {
+        "id": "n1",
+        "label": "gt"
+      },
+      {
+        "id": "n2",
+        "label": "discharge_air_temperature [processed]"
+      },
+      {
+        "id": "n3",
+        "label": "add"
+      },
+      {
+        "id": "n4",
+        "label": "discharge_air_temperature_setpoint [current]"
+      },
+      {
+        "id": "n5",
+        "label": "supplyAirError"
+      },
+      {
+        "id": "n6",
+        "label": "gte"
+      },
+      {
+        "id": "n7",
+        "label": "cooling_valve_position_command [current]"
+      },
+      {
+        "id": "n8",
+        "label": "fullCoolingCommand"
+      }
+    ],
+    "edges": [
+      {
+        "from": "n4",
+        "to": "n3"
+      },
+      {
+        "from": "n5",
+        "to": "n3"
+      },
+      {
+        "from": "n2",
+        "to": "n1"
+      },
+      {
+        "from": "n3",
+        "to": "n1"
+      },
+      {
+        "from": "n7",
+        "to": "n6"
+      },
+      {
+        "from": "n8",
+        "to": "n6"
+      },
+      {
+        "from": "n1",
+        "to": "n0"
+      },
+      {
+        "from": "n6",
+        "to": "n0"
+      }
+    ]
+  },
+  "eligibility": {
+    "latex": "((C \\ge 0) \\land (C \\le 100))",
+    "graph": {
+      "nodes": [
+        {
+          "id": "n0",
+          "label": "and"
+        },
+        {
+          "id": "n1",
+          "label": "gte"
+        },
+        {
+          "id": "n2",
+          "label": "cooling_valve_position_command [current]"
+        },
+        {
+          "id": "n3",
+          "label": "0"
+        },
+        {
+          "id": "n4",
+          "label": "lte"
+        },
+        {
+          "id": "n5",
+          "label": "cooling_valve_position_command [current]"
+        },
+        {
+          "id": "n6",
+          "label": "100"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n2",
+          "to": "n1"
+        },
+        {
+          "from": "n3",
+          "to": "n1"
+        },
+        {
+          "from": "n5",
+          "to": "n4"
+        },
+        {
+          "from": "n6",
+          "to": "n4"
+        },
+        {
+          "from": "n1",
+          "to": "n0"
+        },
+        {
+          "from": "n4",
+          "to": "n0"
+        }
+      ]
+    }
+  }
+}
