@@ -8,12 +8,26 @@ from packages.sql.harness.classifier_config import finite
 from packages.sql.harness.stage_transport import execute
 
 SQL = Path(__file__).resolve().parents[1]
-RULES = {"g36.mzvav.fc02": "fc02", "g36.mzvav.fc03": "fc03", "g36.mzvav.fc05": "fc05"}
+RULES = {
+    "g36.mzvav.fc02": "fc02",
+    "g36.mzvav.fc03": "fc03",
+    "g36.mzvav.fc05": "fc05",
+    "g36.mzvav.fc06": "fc06",
+}
 DIAGNOSTICS = {
     "discharge_air_temperature": "averagedSupplyAirTemperature",
     "mixed_air_temperature": "averagedMixedAirTemperature",
     "return_air_temperature": "averagedReturnAirTemperature",
     "outdoor_air_temperature_reference": "averagedOutdoorAirTemperature",
+}
+
+KERNEL_DIAGNOSTICS = {
+    "g36.mzvav.fc06": {
+        "temperatureSeparation": "temperature_separation_k",
+        "estimatedOutdoorAirFraction": "estimated_outdoor_air_fraction",
+        "minimumOutdoorAirFraction": "minimum_outdoor_air_fraction",
+        "inputEligibility": "input_eligibility",
+    }
 }
 
 
@@ -96,6 +110,7 @@ def evaluate(card, rows, overrides, engine="duckdb", dsn=None):
             item["role"]: DIAGNOSTICS[item["role"]] for item in pipeline["smoothing"]["windows"]
         },
         "controlDiagnostics": True,
+        "kernelDiagnostics": KERNEL_DIAGNOSTICS.get(card["id"], {}),
         "parameters": parameters,
     }
     columns = {role: [row[index + 2] for row in rows] for index, role in enumerate(roles)}

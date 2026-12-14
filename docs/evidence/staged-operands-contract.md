@@ -56,10 +56,11 @@ This patch used targeted pytest plus complete current Level2/browser regression 
 
 ## Publication and remaining acceptance
 
-Prior FC05 PR10 merged as `3bc43e5` after all seven CI jobs passed in run49199286773; its deployment
-run49200462970 is building at the parent's report. That prior feature's CI is distinct from remote acceptance
-of this helper patch. Actual public verification remains pending.
+Helper PR11 passed all seven CI jobs in run49201321849 and merged as `3f81d97`.
+Prior FC05 has since passed actual public verification at `3bc43e5`; its separate
+[public receipt](fc05-live-acceptance.md) covers240 worker cases and12 UI checks.
 
-Native eligibility/current-versus-processed APIs, independently authored eligibility execution
-vectors and a production rule using them remain future work. This receipt does not complete the
-logic workstream, FC06, all fifteen G36 conditions or the full workplan.
+Native eligibility/current-versus-processed APIs and independently authored execution vectors
+subsequently landed in the locally verified [FC06 integration](fc06-native.md). Those runtime
+changes are separate from this historical schema-only patch. This receipt does not complete the
+logic workstream, all fifteen G36 conditions or the full workplan.

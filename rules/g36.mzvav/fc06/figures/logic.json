@@ -1,0 +1,293 @@
+{
+  "expressible": true,
+  "errors": [],
+  "latex": "(|((100 \\cdot ((T_{ma} - T_{ra}) / (T_{oa} - T_{ra}))) - (100 \\cdot (\\dot V_{oa,min} / \\dot V)))| > \\epsilon_F)",
+  "latexMatches": false,
+  "graph": {
+    "nodes": [
+      {
+        "id": "n0",
+        "label": "gt"
+      },
+      {
+        "id": "n1",
+        "label": "abs"
+      },
+      {
+        "id": "n2",
+        "label": "sub"
+      },
+      {
+        "id": "n3",
+        "label": "mul"
+      },
+      {
+        "id": "n4",
+        "label": "100"
+      },
+      {
+        "id": "n5",
+        "label": "div"
+      },
+      {
+        "id": "n6",
+        "label": "sub"
+      },
+      {
+        "id": "n7",
+        "label": "mixed_air_temperature [current]"
+      },
+      {
+        "id": "n8",
+        "label": "return_air_temperature [current]"
+      },
+      {
+        "id": "n9",
+        "label": "sub"
+      },
+      {
+        "id": "n10",
+        "label": "outdoor_air_temperature_reference [current]"
+      },
+      {
+        "id": "n11",
+        "label": "return_air_temperature [current]"
+      },
+      {
+        "id": "n12",
+        "label": "mul"
+      },
+      {
+        "id": "n13",
+        "label": "100"
+      },
+      {
+        "id": "n14",
+        "label": "div"
+      },
+      {
+        "id": "n15",
+        "label": "active_minimum_outdoor_air_volume_flow_rate_setpoint [current]"
+      },
+      {
+        "id": "n16",
+        "label": "air_handling_unit_total_air_volume_flow_rate [current]"
+      },
+      {
+        "id": "n17",
+        "label": "outdoorAirFractionError"
+      }
+    ],
+    "edges": [
+      {
+        "from": "n7",
+        "to": "n6"
+      },
+      {
+        "from": "n8",
+        "to": "n6"
+      },
+      {
+        "from": "n10",
+        "to": "n9"
+      },
+      {
+        "from": "n11",
+        "to": "n9"
+      },
+      {
+        "from": "n6",
+        "to": "n5"
+      },
+      {
+        "from": "n9",
+        "to": "n5"
+      },
+      {
+        "from": "n4",
+        "to": "n3"
+      },
+      {
+        "from": "n5",
+        "to": "n3"
+      },
+      {
+        "from": "n15",
+        "to": "n14"
+      },
+      {
+        "from": "n16",
+        "to": "n14"
+      },
+      {
+        "from": "n13",
+        "to": "n12"
+      },
+      {
+        "from": "n14",
+        "to": "n12"
+      },
+      {
+        "from": "n3",
+        "to": "n2"
+      },
+      {
+        "from": "n12",
+        "to": "n2"
+      },
+      {
+        "from": "n2",
+        "to": "n1"
+      },
+      {
+        "from": "n1",
+        "to": "n0"
+      },
+      {
+        "from": "n17",
+        "to": "n0"
+      }
+    ]
+  },
+  "eligibility": {
+    "latex": "((|(\\bar T_{ra} - \\bar T_{oa})| \\ge \\Delta T_{min}) \\land \\operatorname{not}((T_{ra} = T_{oa})) \\land (\\dot V > 0) \\land (\\dot V_{oa,min} \\ge 0))",
+    "graph": {
+      "nodes": [
+        {
+          "id": "n0",
+          "label": "and"
+        },
+        {
+          "id": "n1",
+          "label": "gte"
+        },
+        {
+          "id": "n2",
+          "label": "abs"
+        },
+        {
+          "id": "n3",
+          "label": "sub"
+        },
+        {
+          "id": "n4",
+          "label": "return_air_temperature [processed]"
+        },
+        {
+          "id": "n5",
+          "label": "outdoor_air_temperature_reference [processed]"
+        },
+        {
+          "id": "n6",
+          "label": "minimumTemperatureSeparation"
+        },
+        {
+          "id": "n7",
+          "label": "not"
+        },
+        {
+          "id": "n8",
+          "label": "eq"
+        },
+        {
+          "id": "n9",
+          "label": "return_air_temperature [current]"
+        },
+        {
+          "id": "n10",
+          "label": "outdoor_air_temperature_reference [current]"
+        },
+        {
+          "id": "n11",
+          "label": "gt"
+        },
+        {
+          "id": "n12",
+          "label": "air_handling_unit_total_air_volume_flow_rate [current]"
+        },
+        {
+          "id": "n13",
+          "label": "0"
+        },
+        {
+          "id": "n14",
+          "label": "gte"
+        },
+        {
+          "id": "n15",
+          "label": "active_minimum_outdoor_air_volume_flow_rate_setpoint [current]"
+        },
+        {
+          "id": "n16",
+          "label": "0"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n4",
+          "to": "n3"
+        },
+        {
+          "from": "n5",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n1"
+        },
+        {
+          "from": "n6",
+          "to": "n1"
+        },
+        {
+          "from": "n9",
+          "to": "n8"
+        },
+        {
+          "from": "n10",
+          "to": "n8"
+        },
+        {
+          "from": "n8",
+          "to": "n7"
+        },
+        {
+          "from": "n12",
+          "to": "n11"
+        },
+        {
+          "from": "n13",
+          "to": "n11"
+        },
+        {
+          "from": "n15",
+          "to": "n14"
+        },
+        {
+          "from": "n16",
+          "to": "n14"
+        },
+        {
+          "from": "n1",
+          "to": "n0"
+        },
+        {
+          "from": "n7",
+          "to": "n0"
+        },
+        {
+          "from": "n11",
+          "to": "n0"
+        },
+        {
+          "from": "n14",
+          "to": "n0"
+        }
+      ]
+    }
+  }
+}

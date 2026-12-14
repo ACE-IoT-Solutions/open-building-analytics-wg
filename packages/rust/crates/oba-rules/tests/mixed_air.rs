@@ -57,13 +57,21 @@ fn all_mixed_air_vectors_preserve_streaming_across_every_chunk_and_owned_snapsho
         ("g36.mzvav.fc02", "fc02"),
         ("g36.mzvav.fc03", "fc03"),
         ("g36.mzvav.fc05", "fc05"),
+        ("g36.mzvav.fc06", "fc06"),
     ] {
         let mut cases: Vec<_> = fs::read_dir(root().join(folder).join("vectors"))
             .unwrap()
             .map(|p| p.unwrap().path())
             .collect();
         cases.sort();
-        assert!(cases.len() >= if id == "g36.mzvav.fc05" { 65 } else { 52 });
+        assert!(
+            cases.len()
+                >= match id {
+                    "g36.mzvav.fc06" => 87,
+                    "g36.mzvav.fc05" => 65,
+                    _ => 52,
+                }
+        );
         for path in cases {
             let (params, input) = fixture(&path);
             let batch = evaluate(id, &input, &params).unwrap();
@@ -203,4 +211,122 @@ fn heating_requires_state_column_even_off_but_missing_stream_scalar_is_unknown()
     .is_err());
     // Preserve the historical public constructor path for the original independent rules.
     assert!(oba_rules::MixedAirState::new("g36.mzvav.fc02", &Params::new()).is_ok());
+}
+
+#[test]
+fn fraction_diagnostics_distinguish_blocked_rows_false_quality_and_current_operands() {
+    let id = "g36.mzvav.fc06";
+    let extras = [
+        "temperatureSeparation",
+        "estimatedOutdoorAirFraction",
+        "minimumOutdoorAirFraction",
+        "inputEligibility",
+    ];
+    for case in [
+        "gate-off",
+        "unsupported-state-2",
+        "all-missing-mixed_air_temperature",
+        "default-windows",
+    ] {
+        let (params, input) = fixture(&root().join("fc06/vectors").join(case));
+        let out = evaluate(id, &input, &params).unwrap();
+        assert_eq!(out.diagnostics.len(), 8);
+        for name in extras {
+            if case == "default-windows" {
+                assert_eq!(out.diagnostics[name][0], None);
+            } else {
+                assert!(
+                    out.diagnostics[name].iter().all(Option::is_none),
+                    "{case} {name}"
+                );
+            }
+        }
+    }
+    let (params, input) = fixture(&root().join("fc06/vectors/missing-mixed_air_temperature"));
+    let out = evaluate(id, &input, &params).unwrap();
+    for name in extras {
+        assert!(out.diagnostics[name][0].is_some());
+        assert_eq!(
+            out.diagnostics[name][1], None,
+            "blocked row must clear {name}"
+        );
+        assert!(out.diagnostics[name][2].is_some());
+    }
+    for (case, actual, target) in [
+        (
+            "separation-below",
+            Some(100. * ((14. - 20.) / (14.001 - 20.))),
+            Some(20.),
+        ),
+        ("zero-current-denominator", None, Some(20.)),
+        ("zero-total-flow", Some(60.), None),
+        ("negative-active-minimum", Some(60.), None),
+    ] {
+        let (params, input) = fixture(&root().join("fc06/vectors").join(case));
+        let out = evaluate(id, &input, &params).unwrap();
+        assert_eq!(out.diagnostics["inputEligibility"], vec![Some(0.); 4]);
+        assert_eq!(
+            out.diagnostics["estimatedOutdoorAirFraction"],
+            vec![actual; 4]
+        );
+        assert_eq!(
+            out.diagnostics["minimumOutdoorAirFraction"],
+            vec![target; 4]
+        );
+        assert_eq!(out.raw, vec![None; 4]);
+    }
+    for (case, estimates, targets) in [
+        (
+            "negative-estimate-unclamped",
+            vec![Some(-20.); 4],
+            vec![Some(20.); 4],
+        ),
+        (
+            "min-above-total-unclamped",
+            vec![Some(110.00000000000001); 4],
+            vec![Some(150.); 4],
+        ),
+        (
+            "tiny-nonzero-denominator",
+            vec![None, Some(-629145600.), Some(-629145600.)],
+            vec![None, Some(20.), Some(20.)],
+        ),
+        (
+            "current-return-not-mean",
+            vec![None, Some(75.), Some(75.)],
+            vec![None, Some(20.), Some(20.)],
+        ),
+    ] {
+        let (params, input) = fixture(&root().join("fc06/vectors").join(case));
+        let out = evaluate(id, &input, &params).unwrap();
+        assert_eq!(out.diagnostics["estimatedOutdoorAirFraction"], estimates);
+        assert_eq!(out.diagnostics["minimumOutdoorAirFraction"], targets);
+    }
+}
+
+#[test]
+fn fraction_unrepresentable_arithmetic_is_unknown_and_never_an_infinite_fault() {
+    let (params, mut input) = fixture(&root().join("fc06/vectors/upper-above"));
+    for (role, values) in [
+        ("mixed_air_temperature", [1e308, 14., 14., 14.]),
+        ("return_air_temperature", [-1e308, 20., 20., 20.]),
+        (
+            "outdoor_air_temperature_reference",
+            [-1e308 + 1e292, 10., 10., 10.],
+        ),
+    ] {
+        input
+            .columns
+            .insert(role.into(), values.into_iter().map(Some).collect());
+    }
+    let out = evaluate("g36.mzvav.fc06", &input, &params).unwrap();
+    assert_eq!(out.raw[0], None);
+    assert_eq!(out.diagnostics["estimatedOutdoorAirFraction"][0], None);
+    assert_eq!(out.diagnostics["inputEligibility"][0], Some(1.));
+    assert!(out
+        .diagnostics
+        .values()
+        .flatten()
+        .flatten()
+        .all(|v| v.is_finite()));
 }

@@ -77,5 +77,5 @@ and1.90/2.20ms against16.7ms. Both retain6 paths/3998 exact segments; cohorts/bu
 
 Corrected prior PR9 passed all seven CI jobs in run49197080687 and merged as `94d8533`.
 Its deployment run49197471742 succeeded; the actual public-worker check passes175 cases on
-the exact94d8533 build. All10 actual public UI checks also pass. That earlier FC02/FC03 scope is not substituted for FC05 remote CI/publication/deployment,
-which remain pending.
+the exact94d8533 build. All10 actual public UI checks also pass. FC05 subsequently passed its own seven PR CI jobs, main CI, deployment and actual public checks,
+as recorded in [FC05 public acceptance](fc05-live-acceptance.md). Package publication remains unclaimed.

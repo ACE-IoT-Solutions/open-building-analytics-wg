@@ -30,9 +30,11 @@ release's inspected multi-zone VAV package does not supply FC1/FC4 AFDD predicat
 | FC3 high mixed-air bound | Same witnesses | Apply allowances before max: M−eM > max(R+eR,O+eO). Strict comparison; equality is healthy. |
 | FC2/FC3 temperature reference | Addendum SI allowance distinction; explicit OBA role extension | MAT3K/RAT1K/local OAT1K; shared outdoor reference requires explicit3K and external binding provenance. The upstream intake role remains local. |
 | FC4 count | `g36-2018-u` §5.16.14.6, Tables 5.16.14.7–8 | More than 7 transitions in a trailing hour; initial observation is not a transition. Window endpoints and missing/gap resets are made explicit in the OBA contract. |
-| FC4 applicability | Addendum u diagnostic-state table | Preclassified AHU operating states 1–5; invalid codes, including fractions, are missing evidence. State classifier is outside this slice. |
+| FC4 applicability | Addendum u diagnostic-state table | Preclassified AHU operating states 1–5; invalid codes, including fractions, are missing evidence. The rule consumes supplied states; the separately tested classifier/binding utility remains outside its numeric predicate. |
 | FC5 supply/mixed-air consistency | `g36-2018-u` Table 5.16.14.8; `g36-2021-p` PDFpage11 corroborates the inclusive glyph | SATmean+1K <= MATmean−3K+fanRise, state1 only; both means default300s, confirmation1800s. Equality is a fault. |
 | FC5 fan placement | Public addendum placement note and explicit OBA commissioning interpretation | Positive RHS fan rise defaults1K for the assumed sensor pair. A zero setting when the fan lies outside that pair requires documented placement; it is not a replacement published default. |
+| FC6 thermal fraction and target | `g36-2018-u` §5.16.14.6(b/c), Tables5.16.14.7–8; `g36-2021-p` PDFpages9/12 | Current M/R/O thermal percentage versus current active minimum divided by actual total flow; strict mismatch above30 percentage points. Independent R/O means supply only the separation guard, default at least6K; states1/4. |
+| FC6 unavailable evidence | Explicit OBA staged-operands/context policy | Failed eligibility is unassessed, preserving banks/activation/active time while clearing confirmation. Exactly zero denominator, nonpositive total or negative minimum fail eligibility; finite fractions outside0–100 and minimum above total remain unclamped. |
 | State versus zone-group mode | LBNL `Types/OperationModes/package.mo`, plus addendum's separate state and mode concepts | The seven zone-group modes are distinct from FC4's five diagnostic states. FC4 must not receive `uOpeMod` directly. |
 | Time-weighted averaging | LBNL `CDL/Reals/MovingAverage.mo` | Complete-window integral semantics agree with OBA held-forward means. LBNL partial startup differs; OBA warmup is unknown. |
 | Alarm persistence | Public addendum; Open-FDD default audit; LBNL `CDL/Logical/TrueDelay.mo` | OBA1800 s confirmation counts only subsequent confirmed intervals; startuptrue is delayed explicitly. Default LBNL `delayOnInit=false` differs. |
@@ -73,8 +75,8 @@ the unequal-error counterexamples. No blanket native-upstream discrepancy is cla
 Each card has52 independently authored vectors before native implementation, including
 raw-versus-mean discrimination, independent sensor holes, strict boundaries, default300/1800s
 timing,7200s commissioning expiry, future mode evidence and sparse control events. The original
-three cards retain their earlier behavior. These two conditions increase the implemented
-multi-zone set to four of15; they do not establish the rest of the catalog.
+three cards retain their earlier behavior. That batch increased the locally implemented
+multi-zone set to four of15; subsequent batches below extend it without completing the catalog.
 
 The additional LBNL illustration remains open: the
 [single-duct archive audit](lbnl-sdahu-source-integrity.md) found byte-identical positive/negative
@@ -89,5 +91,28 @@ validity and full timer integration in all three native languages. Known unsuppo
 exclude active time; unknown state remains active and uncovered. Both preserve measurements.
 These are explicit OBA assessment semantics, not a copied standard coverage protocol.
 
-Five of15 conditions are now locally implemented; public acceptance currently coversFC01–FC04.
-The remaining conditions and illustration requirements retain their separate gates.
+The [FC05 public acceptance](fc05-live-acceptance.md) now verifies six public pages,
+FC01–FC05 plus flatline, at `3bc43e5`:240 exact worker cases and twelve public UI checks.
+That public scope is distinct from the newer local FC06 integration.
+
+## FC06 batch and staged-context review
+
+The [FC06 pre-native review](fc06-draft-review.md) covers all87 literal cases, including
+current-versus-mean operands, live flow targets, retained banks, confirmation reset after failed
+eligibility and the exact nonzero-denominator boundary. Both flow roles are explicit OBA
+extensions: active minimum after controller arbitration, and actual own-AHU total from a
+station or complete qualified terminal sum. No fixed design-flow or physical setpoint-limit
+role is silently substituted. Canonical flow units are m³/s.
+
+The additive staged contract merged in PR11 as `3f81d97`, with all seven CI jobs passing
+run49201321849 ([contract receipt](staged-operands-contract.md)). The
+[FC06 native receipt](fc06-native.md) records handwritten current/processed and eligibility
+support in Python, Rust and both SQL engines:327 cases across seven local cards,13 roles,
+19 killed configured mutants and87-case exact SQL/Python parity for all eight diagnostics
+and the full timeline. Known guard truth can coexist with unavailable fraction arithmetic;
+that arithmetic leaves the corresponding fraction and raw predicate unknown.
+
+Six of15 multi-zone conditions are now locally implemented; nine remain. FC06 remote CI
+and publication are pending. Procedural-card/full-catalog coverage, additional languages,
+lessons and source-verified LBNL illustrations remain open. No general G36 compliance or
+complete numerical-portability claim follows from the local screening checks.
