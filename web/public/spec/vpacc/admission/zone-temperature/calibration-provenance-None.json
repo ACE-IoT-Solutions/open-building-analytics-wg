@@ -1,0 +1,70 @@
+{
+  "id": "vpacc.zone-temperature.calibration-provenance-None",
+  "cardId": "vpacc.zone-temperature",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.zone-temperature",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "usableHeating": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "zoneTemperature": {
+          "column": "zone_air_temperature",
+          "unit": "°C"
+        },
+        "heatingSetpoint": {
+          "column": "zone_heating_temperature_setpoint",
+          "unit": "°C"
+        },
+        "coolingSetpoint": {
+          "column": "zone_cooling_temperature_setpoint",
+          "unit": "°C"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.zone-temperature",
+        "errorDefinition": "zone-cold-negative-6994-eq5c-v1",
+        "quantity": "temperatureDifference",
+        "unit": "K",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": null
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "zone_air_temperature",
+      "zone_heating_temperature_setpoint",
+      "zone_cooling_temperature_setpoint",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "invalid_calibration"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/zone-temperature/admission/calibration-provenance-None.json",
+    "frozenSha256": "b02accb6c9af1fba5a2377d8015cc4bc62e0bc33fc7aa428752301fd2e03250d",
+    "correction": null,
+    "derivation": "Available-channel calibration is required and identity-bound before rows, even for empty input. Null does not supply a statistical default."
+  }
+}

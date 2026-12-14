@@ -152,8 +152,12 @@ function download(value: unknown, filename: string) {
     </details>
     <h2>Logic</h2>
     <template v-if="rule.logic.kind === 'procedural'">
-      <p>
-        This condition is an explicitly specified procedure. It has no
+      <p v-if="rule.sourceProfile">
+        This source condition is an explicitly numbered procedure. It has no
+        substitute Boolean or CDL expression.
+      </p>
+      <p v-else>
+        This VPACC condition is an explicitly specified procedure. It has no
         substitute Boolean or CDL expression.
       </p>
       <ol class="source-procedure">

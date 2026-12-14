@@ -1,0 +1,64 @@
+{
+  "id": "vpacc.airflow.omitted-calibration-provenance",
+  "cardId": "vpacc.airflow",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.airflow",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "pressureIndependent": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "flow": {
+          "column": "terminal_air_volume_flow_rate",
+          "unit": "m³/s"
+        },
+        "flowSetpoint": {
+          "column": "terminal_active_air_volume_flow_rate_setpoint",
+          "unit": "m³/s"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.airflow",
+        "errorDefinition": "signed-flow-minus-active-target-v1",
+        "quantity": "volumeFlowRate",
+        "unit": "m³/s",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_air_volume_flow_rate",
+      "terminal_active_air_volume_flow_rate_setpoint",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "invalid_calibration"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/airflow/admission/omitted-calibration-provenance.json",
+    "frozenSha256": "c2e1f0e99579fcb8c374c46b16ca17281506c84027ec0e578f01a4c3264f85b6",
+    "correction": null,
+    "derivation": "Each available-channel commissioning field is explicit and required before rows. This is omission, separate from null/default/domain controls."
+  }
+}

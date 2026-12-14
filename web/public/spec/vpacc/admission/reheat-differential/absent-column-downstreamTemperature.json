@@ -1,0 +1,79 @@
+{
+  "id": "vpacc.reheat-differential.absent-column-downstreamTemperature",
+  "cardId": "vpacc.reheat-differential",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.reheat-differential",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "reheatInstalled": true,
+        "dischargeSensorInstalled": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "upstreamTemperature": {
+          "column": "terminal_reheat_entering_air_temperature_reference",
+          "unit": "°C"
+        },
+        "downstreamTemperature": {
+          "column": "terminal_reheat_leaving_air_temperature_reference",
+          "unit": "°C"
+        },
+        "reheatCommand": {
+          "column": "terminal_reheat_position_command",
+          "unit": "%"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.reheat-differential",
+        "errorDefinition": "closed-command-downstream-minus-upstream-v1",
+        "quantity": "temperatureDifference",
+        "unit": "K",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": {
+          "kind": "educational-hand-fixture",
+          "trainingInterval": "no real training data",
+          "estimator": "explicit hand choices, never fitted from assessment input"
+        }
+      },
+      "temperaturePair": {
+        "kind": "own-reheat-path",
+        "description": "Explicit educational own reheat air path; no fan between the bound upstream and downstream stations. No exact coil-port claim.",
+        "servingAhuId": null
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_reheat_entering_air_temperature_reference",
+      "terminal_reheat_position_command",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "missing_column"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/reheat-differential/admission/absent-column-downstreamTemperature.json",
+    "frozenSha256": "829dfabbfa61971e29870dd6d13b12fcc41f790a62530327f40a8893a1b0e4b2",
+    "correction": null,
+    "derivation": "A missing declared column is shape refusal; null cells are separate unknown-evidence cases. Even the open-reheat reset branch retains declared columns."
+  }
+}

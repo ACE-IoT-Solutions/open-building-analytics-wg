@@ -5,6 +5,12 @@ LBNL/PNNL FDD Data Sets, DOI10.25984/1881324, under CC BY 4.0. Its manifest iden
 the publisher, source members, hashes, differing inventory DOI and crop/unit-conversion
 changes. These observations are illustrative, separate from original conformance vectors.
 
+The portal’s `datasets/lbnl-fpu/` contains an attributed 240-row crop of the published
+parallel fan-powered fault-free simulation member, by Lawrence Berkeley National Laboratory
+and Drexel University (2022), DOI 10.25984/1881324, under CC BY 4.0. Raw rows are preserved;
+the paired SI observations apply only stated unit conversions. The manifest pins the selected
+member, crop and acquisition range; no whole-archive hash or VPACC verdict is claimed.
+
 Original code is provided under the root MIT license. Original teaching prose and figures are
 licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ . Attribute the Open Building Analytics contributors,

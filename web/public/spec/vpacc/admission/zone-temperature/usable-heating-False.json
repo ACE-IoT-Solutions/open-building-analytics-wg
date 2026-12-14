@@ -1,0 +1,57 @@
+{
+  "id": "vpacc.zone-temperature.usable-heating-False",
+  "cardId": "vpacc.zone-temperature",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.zone-temperature",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "usableHeating": false
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "zoneTemperature": {
+          "column": "zone_air_temperature",
+          "unit": "°C"
+        },
+        "heatingSetpoint": {
+          "column": "zone_heating_temperature_setpoint",
+          "unit": "°C"
+        },
+        "coolingSetpoint": {
+          "column": "zone_cooling_temperature_setpoint",
+          "unit": "°C"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": null
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "zone_air_temperature",
+      "zone_heating_temperature_setpoint",
+      "zone_cooling_temperature_setpoint",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": true,
+    "channelStatus": "not_applicable",
+    "reason": "structural_unavailable"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/zone-temperature/admission/usable-heating-False.json",
+    "frozenSha256": "b8606db15660e71028bd03c4185818603ba4c411dddff307ea1453b7870d425f",
+    "correction": null,
+    "derivation": "Explicit false is a legitimate unavailable two-sided channel without calibration; omitted qualification refuses. Other qualified channels remain independent. No one-sided seasonal adaptation."
+  }
+}

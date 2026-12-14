@@ -1,0 +1,69 @@
+{
+  "id": "nonzero-reset-missing-reheatCommand",
+  "title": "Nonzero reset missing reheatcommand",
+  "kind": "missing",
+  "params": {},
+  "pollSeconds": 60,
+  "vpaccBinding": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "channel": "vpacc.reheat-differential",
+    "hardwareId": "toy-pressure-independent-terminal",
+    "structural": {
+      "reheatInstalled": true,
+      "dischargeSensorInstalled": true
+    },
+    "occupancyEncoding": {
+      "kind": "boolean"
+    },
+    "roles": {
+      "upstreamTemperature": {
+        "column": "terminal_reheat_entering_air_temperature_reference",
+        "unit": "°C"
+      },
+      "downstreamTemperature": {
+        "column": "terminal_reheat_leaving_air_temperature_reference",
+        "unit": "°C"
+      },
+      "reheatCommand": {
+        "column": "terminal_reheat_position_command",
+        "unit": "%"
+      },
+      "occupied": {
+        "column": "terminal_occupied_operation_status",
+        "unit": "1"
+      }
+    },
+    "calibration": {
+      "hardwareId": "toy-pressure-independent-terminal",
+      "channel": "vpacc.reheat-differential",
+      "errorDefinition": "closed-command-downstream-minus-upstream-v1",
+      "quantity": "temperatureDifference",
+      "unit": "K",
+      "cadenceSeconds": 60,
+      "mu": 0,
+      "sigma": 1,
+      "kPlus": 3,
+      "kMinus": 3,
+      "hPlus": 5,
+      "hMinus": 5,
+      "provenance": {
+        "kind": "educational-hand-fixture",
+        "trainingInterval": "no real training data",
+        "estimator": "explicit hand choices, never fitted from assessment input"
+      }
+    },
+    "temperaturePair": {
+      "kind": "own-reheat-path",
+      "description": "Explicit educational own reheat air path; no fan between the bound upstream and downstream stations. No exact coil-port claim.",
+      "servingAhuId": null
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "At 3780 missing reheatCommand clears prior magnitude 6. Known occupied clock continues. At 3840 repaired input increments from 0, not 6. Last 3960 alarm has zero held duration. Missing interval 3780..3840 removes 60 covered seconds; fault 3720..3780 is 60.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

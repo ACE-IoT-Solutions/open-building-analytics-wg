@@ -1,0 +1,42 @@
+uv run python -m open_building_analytics.conformance --rules '*' --out conformance/results/python.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Python conformance: 1418/1418 passed
+uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+SQL (duckdb): 1005/1005 passed
+uv run python scripts/check_sql_portability.py
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+SQL (duckdb): 1005/1005 passed
+SQL (postgres): 1418/1418 passed
+cargo run -p oba-cli -- conformance --out conformance/results/rust.json
+   Compiling syn v3.0.10
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.230
+   Compiling thiserror v2.0.21
+   Compiling ts-rs v11.1.0
+   Compiling serde v1.0.230
+   Compiling oba-rules v0.1.0 (/private/tmp/oba-c5-current-admission-20261214/packages/rust/crates/oba-rules)
+   Compiling oba-cli v0.1.0 (/private/tmp/oba-c5-current-admission-20261214/packages/rust/crates/oba-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.56s
+     Running `target/debug/oba-cli conformance --out conformance/results/rust.json`
+Rust conformance: 1418/1418 passed
+uv run python conformance/build_matrix.py
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Matrix: 62 rules, 7 reports
+g36.mzvav.fc01/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc02/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc03/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc04/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc05/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc06/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc07/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc08/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc09/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc10/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc11/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc12/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc13/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc14/cdl: cdl.json: stale corpus digest
+g36.mzvav.fc15/cdl: cdl.json: stale corpus digest
+oba.sensor.flatline/cdl: cdl.json: stale corpus digest
+make: *** [conformance] Error 1

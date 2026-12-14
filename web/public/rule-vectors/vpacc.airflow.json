@@ -1,0 +1,320 @@
+{
+  "ruleId": "vpacc.airflow",
+  "vectors": [
+    {
+      "id": "asymmetric-directional-controls",
+      "kind": "boundary",
+      "title": "Asymmetric directional controls",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit unequal directional slack is an OBA extension: z 4 minus upper slack 1 contributes 3; first equals hPlus 3 and stays false, second crosses. Lower chart remains 0. No copied opposite-side slack or alarm reset.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/asymmetric-directional-controls/case.json",
+        "input": "../vectors/vpacc.airflow/asymmetric-directional-controls/input.csv",
+        "expected": "../vectors/vpacc.airflow/asymmetric-directional-controls/expected.json"
+      }
+    },
+    {
+      "id": "backward",
+      "kind": "irregular",
+      "title": "Backward",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit fixed 60 s profile refuses backward clock before channel evaluation; this is not a gap case.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/backward/case.json",
+        "input": "../vectors/vpacc.airflow/backward/input.csv",
+        "expected": "../vectors/vpacc.airflow/backward/expected.json"
+      }
+    },
+    {
+      "id": "commissioned-negative-mean",
+      "kind": "healthy",
+      "title": "Commissioned negative mean",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Error-2 equals expressly commissioned mu-2, so z 0 and both sums 0. Finite negative mu is valid.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/commissioned-negative-mean/case.json",
+        "input": "../vectors/vpacc.airflow/commissioned-negative-mean/input.csv",
+        "expected": "../vectors/vpacc.airflow/commissioned-negative-mean/expected.json"
+      }
+    },
+    {
+      "id": "duplicate",
+      "kind": "irregular",
+      "title": "Duplicate",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit fixed 60 s profile refuses duplicate clock before channel evaluation; this is not a gap case.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/duplicate/case.json",
+        "input": "../vectors/vpacc.airflow/duplicate/input.csv",
+        "expected": "../vectors/vpacc.airflow/duplicate/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "irregular",
+      "title": "Empty",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Valid configuration is checked first. Empty rows carry no held evidence.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/empty/case.json",
+        "input": "../vectors/vpacc.airflow/empty/input.csv",
+        "expected": "../vectors/vpacc.airflow/empty/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Error 0 gives normalized 0 and both sums 0; all seven eligible samples are false.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/healthy/case.json",
+        "input": "../vectors/vpacc.airflow/healthy/input.csv",
+        "expected": "../vectors/vpacc.airflow/healthy/expected.json"
+      }
+    },
+    {
+      "id": "last-row-no-future",
+      "kind": "boundary",
+      "title": "Last row no future",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The first occupied row starts warmup but supplies zero positive held interval; the warmup row does not invent active duration.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/last-row-no-future/case.json",
+        "input": "../vectors/vpacc.airflow/last-row-no-future/input.csv",
+        "expected": "../vectors/vpacc.airflow/last-row-no-future/expected.json"
+      }
+    },
+    {
+      "id": "missing-flow",
+      "kind": "missing",
+      "title": "Missing flow",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The bound role flow is missing, not zero; after warmup the affected channel remains unknown and its sums reset. Occupancy stays known true.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/missing-flow/case.json",
+        "input": "../vectors/vpacc.airflow/missing-flow/input.csv",
+        "expected": "../vectors/vpacc.airflow/missing-flow/expected.json"
+      }
+    },
+    {
+      "id": "missing-flowSetpoint",
+      "kind": "missing",
+      "title": "Missing flowsetpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The bound role flowSetpoint is missing, not zero; after warmup the affected channel remains unknown and its sums reset. Occupancy stays known true.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/missing-flowSetpoint/case.json",
+        "input": "../vectors/vpacc.airflow/missing-flowSetpoint/input.csv",
+        "expected": "../vectors/vpacc.airflow/missing-flowSetpoint/expected.json"
+      }
+    },
+    {
+      "id": "missing-occupancy",
+      "kind": "missing",
+      "title": "Missing occupancy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown occupancy clears clock and sums, excludes active time, and retains unknown-occupancy reason over positive held intervals.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/missing-occupancy/case.json",
+        "input": "../vectors/vpacc.airflow/missing-occupancy/input.csv",
+        "expected": "../vectors/vpacc.airflow/missing-occupancy/expected.json"
+      }
+    },
+    {
+      "id": "negative-signed-error",
+      "kind": "fault",
+      "title": "Negative signed error",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Signed error 1-6=-5 in m³/s. The lower accumulator is negative; an absolute-flow adaptation would use a different trained error definition.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/negative-signed-error/case.json",
+        "input": "../vectors/vpacc.airflow/negative-signed-error/input.csv",
+        "expected": "../vectors/vpacc.airflow/negative-signed-error/expected.json"
+      }
+    },
+    {
+      "id": "nonzero-cusum-gap",
+      "kind": "gap",
+      "title": "Nonzero cusum gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Omit 3840: interval 3780..3900 is 120 s gap and has zero duration. Nonzero sum 8 at 3780 is discarded at 3900; fresh occupancy hour starts 3900. Eligible 3600..3780 contributes 180 s covered, of which 3720..3780 is 60 fault seconds.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/nonzero-cusum-gap/case.json",
+        "input": "../vectors/vpacc.airflow/nonzero-cusum-gap/input.csv",
+        "expected": "../vectors/vpacc.airflow/nonzero-cusum-gap/expected.json"
+      }
+    },
+    {
+      "id": "nonzero-reset-missing-flow",
+      "kind": "missing",
+      "title": "Nonzero reset missing flow",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3780 missing flow clears prior magnitude 6. Known occupied clock continues. At 3840 repaired input increments from 0, not 6. Last 3960 alarm has zero held duration. Missing interval 3780..3840 removes 60 covered seconds; fault 3720..3780 is 60.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/nonzero-reset-missing-flow/case.json",
+        "input": "../vectors/vpacc.airflow/nonzero-reset-missing-flow/input.csv",
+        "expected": "../vectors/vpacc.airflow/nonzero-reset-missing-flow/expected.json"
+      }
+    },
+    {
+      "id": "nonzero-reset-missing-flowSetpoint",
+      "kind": "missing",
+      "title": "Nonzero reset missing flowsetpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3780 missing flowSetpoint clears prior magnitude 6. Known occupied clock continues. At 3840 repaired input increments from 0, not 6. Last 3960 alarm has zero held duration. Missing interval 3780..3840 removes 60 covered seconds; fault 3720..3780 is 60.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/nonzero-reset-missing-flowSetpoint/case.json",
+        "input": "../vectors/vpacc.airflow/nonzero-reset-missing-flowSetpoint/input.csv",
+        "expected": "../vectors/vpacc.airflow/nonzero-reset-missing-flowSetpoint/expected.json"
+      }
+    },
+    {
+      "id": "off-grid",
+      "kind": "irregular",
+      "title": "Off grid",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit fixed 60 s profile refuses off-grid clock before channel evaluation; this is not a gap case.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/off-grid/case.json",
+        "input": "../vectors/vpacc.airflow/off-grid/input.csv",
+        "expected": "../vectors/vpacc.airflow/off-grid/expected.json"
+      }
+    },
+    {
+      "id": "strict-limit-boundary",
+      "kind": "boundary",
+      "title": "Strict limit boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Error magnitude 4 contributes 1 per eligible sample. At 3840 accumulator magnitude 5 equals limit and remains false;3900 reaches 6 and faults for 60 held seconds.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/strict-limit-boundary/case.json",
+        "input": "../vectors/vpacc.airflow/strict-limit-boundary/input.csv",
+        "expected": "../vectors/vpacc.airflow/strict-limit-boundary/expected.json"
+      }
+    },
+    {
+      "id": "sustained-fault",
+      "kind": "fault",
+      "title": "Sustained fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Error is +5; normalized magnitude 5 minus slack 3 contributes 2 each eligible sample. First alarm 3720; held fault 3720..3960 is 240 s. No alarm reset.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/sustained-fault/case.json",
+        "input": "../vectors/vpacc.airflow/sustained-fault/input.csv",
+        "expected": "../vectors/vpacc.airflow/sustained-fault/expected.json"
+      }
+    },
+    {
+      "id": "unknown-occupancy-reset",
+      "kind": "missing",
+      "title": "Unknown occupancy reset",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3840 occupancy ceases to be known true; previous nonzero sums clear.3900 known occupied starts a fresh 3600 s clock. Known occupied held duration excludes 3840..3900; covered 3600..3840=240, fault 3720..3840=120.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/unknown-occupancy-reset/case.json",
+        "input": "../vectors/vpacc.airflow/unknown-occupancy-reset/input.csv",
+        "expected": "../vectors/vpacc.airflow/unknown-occupancy-reset/expected.json"
+      }
+    },
+    {
+      "id": "unoccupied",
+      "kind": "gate_off",
+      "title": "Unoccupied",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known unoccupied is a gate, not a healthy comparison. No occupied time or future last-row duration is invented.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/unoccupied/case.json",
+        "input": "../vectors/vpacc.airflow/unoccupied/input.csv",
+        "expected": "../vectors/vpacc.airflow/unoccupied/expected.json"
+      }
+    },
+    {
+      "id": "unoccupied-reset",
+      "kind": "gate_off",
+      "title": "Unoccupied reset",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3840 occupancy ceases to be known true; previous nonzero sums clear.3900 known occupied starts a fresh 3600 s clock. Known occupied held duration excludes 3840..3900; covered 3600..3840=240, fault 3720..3840=120.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/unoccupied-reset/case.json",
+        "input": "../vectors/vpacc.airflow/unoccupied-reset/input.csv",
+        "expected": "../vectors/vpacc.airflow/unoccupied-reset/expected.json"
+      }
+    },
+    {
+      "id": "zero-active-target",
+      "kind": "healthy",
+      "title": "Zero active target",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Zero target is legitimate. Error 0-0=0; normalization divides by commissioned sigma 1, never target 0.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.airflow/zero-active-target/case.json",
+        "input": "../vectors/vpacc.airflow/zero-active-target/input.csv",
+        "expected": "../vectors/vpacc.airflow/zero-active-target/expected.json"
+      }
+    }
+  ]
+}
