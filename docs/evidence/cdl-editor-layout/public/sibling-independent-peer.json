@@ -1,0 +1,42 @@
+{
+  "decision": "CLEAR",
+  "scope": "One-line sibling editor-host component CSS import read/hash review",
+  "root": "/tmp/oba-editor-host-repair-20261214",
+  "base": "852985a",
+  "head": "c3f3bfe93dc2b918b05b45505539d3cb6c265b29",
+  "pullRequest": "https://github.com/ACE-IoT-Solutions/ace-cdl-explorer/pull/1",
+  "observations": [
+    "Exact base-to-head diff changes only web/src/main.ts, adding package style import.",
+    "Installed npm workspace resolves @ace-iot/cdl-diagram-vue0.1.1 to packages/diagram-vue. Its ./style.css export resolves dist/style.css and CSS is marked side-effectful.",
+    "Package original code/styles have MIT grant in LICENSE with retained third-party notices. This is not a statement that every bundled upstream artifact is solely MIT.",
+    "Import order is existing host vendor stylesheet, component style export, local host style; local theme remains later in cascade.",
+    "Component stylesheet is scoped generated Vue component CSS. The diff adds no stylesheet bytes, no ACE Visual System redistribution or OBA style vendoring. Existing host vendor import is unchanged."
+  ],
+  "pins": [
+    {
+      "path": "web/src/main.ts",
+      "sha256": "d3f70b7eea94ca77abbe4a78eef5db7417850df08c704f9c359a449946d59c36"
+    },
+    {
+      "path": "packages/diagram-vue/package.json",
+      "sha256": "97954f668a640ed61757e1f134985a9d24691df0f311da621fae2982701d042f"
+    },
+    {
+      "path": "packages/diagram-vue/LICENSE",
+      "sha256": "bbf86cbc445f8d74d14045245d129ad05d4cbca92ad5445213d4615f52fb9427"
+    },
+    {
+      "path": "packages/diagram-vue/dist/style.css",
+      "sha256": "f624d2b14a334db496efe67146e71f7cbc88018af3c893dd1fdf06d4a9198444"
+    },
+    {
+      "path": "packages/diagram-vue/vite.config.ts",
+      "sha256": "3d4a0118fab367949c0866d44de7bf9ccd1e4d7513ae12ad1157f5a04b9efeb8"
+    }
+  ],
+  "verificationLimits": [
+    "Read/hash review only. No independent typecheck/build/browser/runtime rerun.",
+    "Parent-reported6green exact-head CI workflows, prior actual typecheck/Vitebuild and17controlled imports are separate execution evidence, not rerun here."
+  ],
+  "mutations": "Only this receipt outside source trees; sibling main untouched"
+}

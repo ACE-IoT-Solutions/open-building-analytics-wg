@@ -2,285 +2,89 @@
   "id": "openfdd.fc4",
   "family": "openfdd",
   "title": "Open-FDD SQL variant: destination-state entries in completed UTC clock hours",
-  "revision": 1,
+  "revision": 3,
   "status": "draft",
   "specVersion": "0.3.0",
   "sources": [
-    {
-      "id": "openfdd-5.1.0",
-      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc4_os_hunting.sql; registry FC4; cookbook_catalog.py fc4; tuning_catalog.json; render_rule.py",
-      "basis": "open-source-code"
-    },
-    {
-      "id": "oba-original",
-      "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence",
-      "basis": "oba-original"
-    }
+    {"id": "openfdd-5.1.0", "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc4_os_hunting.sql; registry FC4; cookbook_catalog.py fc4; tuning_catalog.json; render_rule.py", "basis": "open-source-code"},
+    {"id": "oba-original", "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence", "basis": "oba-original"}
   ],
-  "derivedFrom": [
-    "Open-FDD FC4 PostgreSQL template at16b34032"
-  ],
-  "variants": [
-    "g36.mzvav.fc04"
-  ],
+  "derivedFrom": ["Open-FDD FC4 PostgreSQL template at16b34032"],
+  "variants": ["g36.mzvav.fc04"],
   "licenceNote": "Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.",
-  "equipment": [
-    "air-handling-unit"
-  ],
+  "equipment": ["air-handling-unit"],
   "category": "control",
   "applicability": {
-    "operatingStates": [
-      "Source-priority states0off/1minimum/2economizer/3cooling/4heating derived from current commands, not canonical supplied OS"
-    ],
-    "requiredGates": [
-      "Resolved operating_status when requireRunProof>=0.5",
-      "Source operating_mode_status as-of sample known and on; globally unbound mode is treated on by the literal SQL",
-      "Global own fan proof binding and source running-sample floor affect summary suppression"
-    ],
+    "operatingStates": ["Source-priority states0off/1minimum/2economizer/3cooling/4heating derived from current commands, not canonical supplied OS"],
+    "requiredGates": ["Resolved operating_status when requireRunProof>=0.5", "Source operating_mode_status as-of sample known and on; globally unbound mode is treated on by the literal SQL", "Global own fan proof binding and source running-sample floor affect summary suppression"],
     "limitations": "Completed per-destination clock-hour counts label all qualifying rows retrospectively. Raw does not independently gate own fan at each labeled row; fan off/unknown derives state0 but may still receive an hourly fault label. No streaming or canonical rolling transition count. Current-inclusive forward held confirmation, mode age<=3600s at observations only and literal source CASE behavior are retained."
   },
   "roles": {
     "required": [
-      {
-        "name": "outdoor_air_intake_damper_position_command",
-        "quantityKind": "dimensionless",
-        "unit": "%"
-      },
-      {
-        "name": "cooling_valve_position_command",
-        "quantityKind": "dimensionless",
-        "unit": "%"
-      },
-      {
-        "name": "supply_fan_command",
-        "quantityKind": "dimensionless",
-        "unit": "1"
-      }
+      {"name": "outdoor_air_intake_damper_position_command", "quantityKind": "dimensionless", "unit": "%"},
+      {"name": "cooling_valve_position_command", "quantityKind": "dimensionless", "unit": "%"},
+      {"name": "supply_fan_command", "quantityKind": "dimensionless", "unit": "1"}
     ],
     "optional": [
-      {
-        "name": "heating_valve_position_command",
-        "quantityKind": "dimensionless",
-        "unit": "%"
-      },
-      {
-        "name": "operating_mode_status",
-        "quantityKind": "dimensionless",
-        "unit": "1"
-      },
-      {
-        "name": "supply_fan_operating_status",
-        "quantityKind": "status",
-        "unit": "1"
-      },
-      {
-        "name": "operating_status",
-        "quantityKind": "dimensionless",
-        "unit": "1"
-      }
+      {"name": "heating_valve_position_command", "quantityKind": "dimensionless", "unit": "%"},
+      {"name": "operating_mode_status", "quantityKind": "dimensionless", "unit": "1"},
+      {"name": "supply_fan_operating_status", "quantityKind": "status", "unit": "1"},
+      {"name": "operating_status", "quantityKind": "dimensionless", "unit": "1"}
     ]
   },
   "parameters": [
-    {
-      "name": "confirmationSeconds",
-      "label": "Fault confirm delay",
-      "description": "Canonical seconds adapt to source confirm_min. Source true streak includes the current forward hold, not elapsed past-only confirmation.",
-      "unit": "s",
-      "default": 3600.0,
-      "min": 0.0,
-      "max": 3600.0,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "maxEntriesPerState",
-      "label": "Max operating-state entries per hour",
-      "description": "Strict > threshold on entries into EACH nonzero destination state within its completed UTC clock hour; this is not total transitions or a rolling hour.",
-      "unit": "1",
-      "default": 5.0,
-      "min": 1.0,
-      "max": 30.0,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "requireRunProof",
-      "label": "Require motor status",
-      "description": "At>=0.5 filter entry sequence and raw by resolved operating_status; turning off does not disable global own proof absence.",
-      "unit": "1",
-      "default": 1.0,
-      "min": 0.0,
-      "max": 1.0,
-      "defaultSource": "openfdd-5.1.0"
-    },
-    {
-      "name": "pollSeconds",
-      "label": "pollSeconds",
-      "description": "Declared source render cadence. FC4 has no source startup/mode row guard; no cadence-inferred clock-hour shift is introduced.",
-      "unit": "s",
-      "default": 300,
-      "min": 1,
-      "max": 86400,
-      "defaultSource": "openfdd-5.1.0"
-    }
+    {"name": "confirmationSeconds", "label": "Fault confirm delay", "description": "Canonical seconds adapt to source confirm_min. Source true streak includes the current forward hold, not elapsed past-only confirmation.", "unit": "s", "default": 3600.0, "min": 0.0, "max": 3600.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "maxEntriesPerState", "label": "Max operating-state entries per hour", "description": "Strict > threshold on entries into EACH nonzero destination state within its completed UTC clock hour; this is not total transitions or a rolling hour.", "unit": "1", "default": 5.0, "min": 1.0, "max": 30.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "requireRunProof", "label": "Require motor status", "description": "At>=0.5 filter entry sequence and raw by resolved operating_status; turning off does not disable global own proof absence.", "unit": "1", "default": 1.0, "min": 0.0, "max": 1.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "pollSeconds", "label": "pollSeconds", "description": "Declared source render cadence. FC4 has no source startup/mode row guard; no cadence-inferred clock-hour shift is introduced.", "unit": "s", "default": 300, "min": 1, "max": 86400, "defaultSource": "openfdd-5.1.0"}
   ],
   "logic": {
     "kind": "procedural",
-    "steps": [
-      "1. Resolve own fan: nonnull status wins; otherwise command. Derive source state0 when off/unknown, then priority cooling>0.1→3, outdoor damper>0.5→2, heating>0→4, else1. These are percent command literals, not fractions and not the canonical G36 state classifier.",
-      "2. Resolve operating_mode_status as-of each original timestamp. If globally all null, source mode is known/on; otherwise a known last mode carries for at most3600s. A missing prefix is unknown. No expiry observations are injected.",
-      "3. Filter the state sequence to resolved-proven observations unless requireRunProof is disabled. LAG is over this filtered sequence across gaps and hour boundaries. First row and destination0 are not entries; a changed nonzero destination is an entry.",
-      "4. Count entries separately into states1/2/3/4 in the UTC clock hour of the destination. Join the completed counts back to every row in that hour. This is retrospective and may label rows before the threshold-crossing event.",
-      "5. Raw is false when resolved proof fails or carried mode is unknown/off; otherwise true when any completed destination count exceeds maxEntriesPerState. There is no separate per-row own fan condition in this raw CASE.",
-      "6. Use original forward held intervals<=3600s, zero the hold when mode is unknown, and preserve known-off mode coverage. Sum current-inclusive true holds for confirmation; oversized gaps break the streak. Apply literal source global proof and sample-floor summary suppression."
-    ],
+    "steps": ["1. Resolve own fan: nonnull status wins; otherwise command. Derive source state0 when off/unknown, then priority cooling>0.1→3, outdoor damper>0.5→2, heating>0→4, else1. These are percent command literals, not fractions and not the canonical G36 state classifier.", "2. Resolve operating_mode_status as-of each original timestamp. If globally all null, source mode is known/on; otherwise a known last mode carries for at most3600s. A missing prefix is unknown. No expiry observations are injected.", "3. Filter the state sequence to resolved-proven observations unless requireRunProof is disabled. LAG is over this filtered sequence across gaps and hour boundaries. First row and destination0 are not entries; a changed nonzero destination is an entry.", "4. Count entries separately into states1/2/3/4 in the UTC clock hour of the destination. Join the completed counts back to every row in that hour. This is retrospective and may label rows before the threshold-crossing event.", "5. Raw is false when resolved proof fails or carried mode is unknown/off; otherwise true when any completed destination count exceeds maxEntriesPerState. There is no separate per-row own fan condition in this raw CASE.", "6. Use original forward held intervals<=3600s, zero the hold when mode is unknown, and preserve known-off mode coverage. Sum current-inclusive true holds for confirmation; oversized gaps break the streak. Apply literal source global proof and sample-floor summary suppression."],
     "cdlReason": "Retrospective completed clock-hour destination counts and PostgreSQL source-number/summary profile have no approved CDL mapping."
   },
   "math": {
     "latex": "\\max(N_1,N_2,N_3,N_4)>\\delta",
     "symbols": [
-      {
-        "symbol": "N_1",
-        "meaning": "Completed UTC clock-hour entries into source destination state1, not all transitions",
-        "unit": "1",
-        "sourceOperand": "hour.entries.state1"
-      },
-      {
-        "symbol": "N_2",
-        "meaning": "Completed UTC clock-hour entries into source destination state2, not all transitions",
-        "unit": "1",
-        "sourceOperand": "hour.entries.state2"
-      },
-      {
-        "symbol": "N_3",
-        "meaning": "Completed UTC clock-hour entries into source destination state3, not all transitions",
-        "unit": "1",
-        "sourceOperand": "hour.entries.state3"
-      },
-      {
-        "symbol": "N_4",
-        "meaning": "Completed UTC clock-hour entries into source destination state4, not all transitions",
-        "unit": "1",
-        "sourceOperand": "hour.entries.state4"
-      },
-      {
-        "symbol": "\\delta",
-        "meaning": "Effective strict per-destination entry threshold",
-        "unit": "1",
-        "sourceOperand": "wire.maxEntriesPerState"
-      }
+      {"symbol": "N_1", "meaning": "Completed UTC clock-hour entries into source destination state1, not all transitions", "unit": "1", "sourceOperand": "hour.entries.state1"},
+      {"symbol": "N_2", "meaning": "Completed UTC clock-hour entries into source destination state2, not all transitions", "unit": "1", "sourceOperand": "hour.entries.state2"},
+      {"symbol": "N_3", "meaning": "Completed UTC clock-hour entries into source destination state3, not all transitions", "unit": "1", "sourceOperand": "hour.entries.state3"},
+      {"symbol": "N_4", "meaning": "Completed UTC clock-hour entries into source destination state4, not all transitions", "unit": "1", "sourceOperand": "hour.entries.state4"},
+      {"symbol": "\\delta", "meaning": "Effective strict per-destination entry threshold", "unit": "1", "sourceOperand": "wire.maxEntriesPerState"}
     ]
   },
   "pipeline": {
-    "profile": {
-      "id": "openfdd-postgres-16b34032-v1",
-      "sourceRuleId": "FC4",
-      "pollSecondsParameter": "pollSeconds"
-    }
+    "profile": {"id": "openfdd-postgres-16b34032-v1", "sourceRuleId": "FC4", "pollSecondsParameter": "pollSeconds"}
   },
   "outputs": {
     "series": [
-      {
-        "name": "raw",
-        "unit": "1"
-      },
-      {
-        "name": "confirmed",
-        "unit": "1"
-      }
+      {"name": "raw", "unit": "1"},
+      {"name": "confirmed", "unit": "1"}
     ],
     "summary": [
-      {
-        "name": "faultSeconds",
-        "unit": "s"
-      },
-      {
-        "name": "coveredSeconds",
-        "unit": "s"
-      },
-      {
-        "name": "activeSeconds",
-        "unit": "s"
-      }
+      {"name": "faultSeconds", "unit": "s"},
+      {"name": "coveredSeconds", "unit": "s"},
+      {"name": "activeSeconds", "unit": "s"}
     ]
   },
   "summary": "The pinned SQL derives its own priority state, counts entries into each nonzero destination in a completed UTC clock hour and labels qualifying rows retrospectively before source forward confirmation.",
   "whyItMatters": "Repeated state entries can reveal control instability or interacting loops. The observed source labels need review alongside actual commands, proof and operating mode; they are not an online transition alarm or a diagnosis of a specific controller.",
-  "likelyCauses": [
-    "Interacting cooling, economizer and heating controls",
-    "Noisy or poorly bound command/proof observations",
-    "Aggressive control action or inappropriate source thresholds for the selected equipment"
-  ],
-  "falsePositiveNotes": [
-    "State4 means source heating after cooling/damper priority, not canonical G36 state4.",
-    "Thresholds cooling>0.1 and damper>0.5 are literal percent values; never multiply them by100.",
-    "Completed UTC clock-hour counts are noncausal and destination-specific; no rolling-hour or total-transition substitution.",
-    "Own fan off/unknown rows may still receive a retrospective raw fault because the source raw CASE has no own fan recheck.",
-    "All-null operating_mode_status is globally treated on by the source; a null prefix before a later known mode is unknown.",
-    "Source coverage excludes unknown mode but includes known-off mode; it does not establish sensor completeness."
-  ],
+  "likelyCauses": ["Interacting cooling, economizer and heating controls", "Noisy or poorly bound command/proof observations", "Aggressive control action or inappropriate source thresholds for the selected equipment"],
+  "falsePositiveNotes": ["State4 means source heating after cooling/damper priority, not canonical G36 state4.", "Thresholds cooling>0.1 and damper>0.5 are literal percent values; never multiply them by100.", "Completed UTC clock-hour counts are noncausal and destination-specific; no rolling-hour or total-transition substitution.", "Own fan off/unknown rows may still receive a retrospective raw fault because the source raw CASE has no own fan recheck.", "All-null operating_mode_status is globally treated on by the source; a null prefix before a later known mode is unknown.", "Source coverage excludes unknown mode but includes known-off mode; it does not establish sensor completeness."],
   "figures": [
-    {
-      "kind": "equipment",
-      "path": "figures/equipment.json"
-    },
-    {
-      "kind": "logic",
-      "path": "figures/logic.json"
-    },
-    {
-      "kind": "timing",
-      "path": "figures/timing.json"
-    }
+    {"kind": "equipment", "path": "figures/equipment.json"},
+    {"kind": "logic", "path": "figures/logic.json"},
+    {"kind": "timing", "path": "figures/timing.json"}
   ],
   "workedExample": "fault",
   "implementations": {
-    "python": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "rust": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "sql": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "r": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "axon": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": true,
-      "reason": null
-    },
-    "cdl": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
-      "expressible": false,
-      "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."
-    }
+    "python": {"path": "packages/python/src/open_building_analytics/source_profile.py", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "rust": {"path": "packages/rust/crates/oba-rules/src/source_profile.rs", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "sql": {"path": "packages/sql/openfdd_profile/api.py", "status": "implemented", "notes": "Native pinned PostgreSQL 17 Source queries and typed execution capture; batch only, no DuckDB approximation.", "expressible": true, "reason": null},
+    "r": {"path": "packages/r/R/openfdd_profile_engine.R", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "axon": {"path": "packages/axon/native/openfdd_profile/engine.axon", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "cdl": {"path": null, "status": "not_implemented", "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.", "expressible": false, "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."}
   },
   "reviewers": [],
-  "nextChecks": [
-    "Qualify current AHU commands and own/resolved proof without substituting canonical operating-state codes.",
-    "Inspect the completed UTC hour and each destination count rather than only the total transitions.",
-    "Check source mode availability/age and unbound-column semantics; do not infer actual mode from the source fallback.",
-    "Review retrospective labels and exact source summary before interpreting this educational screen operationally."
-  ]
+  "nextChecks": ["Qualify current AHU commands and own/resolved proof without substituting canonical operating-state codes.", "Inspect the completed UTC hour and each destination count rather than only the total transitions.", "Check source mode availability/age and unbound-column semantics; do not infer actual mode from the source fallback.", "Review retrospective labels and exact source summary before interpreting this educational screen operationally."]
 }

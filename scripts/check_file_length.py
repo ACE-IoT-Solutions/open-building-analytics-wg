@@ -61,6 +61,12 @@ def main() -> int:
                 "web/public/catalog-assets.json",
                 "web/public/capabilities.json",
                 "web/public/catalog-provenance.json",
+                # Generated merged declarations; handwritten Axon modules remain checked.
+                "packages/axon/src/xeto/aceiot.oba/funcs.xeto",
+                # Frozen machine-written metadata delta and actual conformance reports.
+                "docs/evidence/r-source-admission/catalog-overlay.json",
+                "docs/evidence/r-source-admission/current/r-public.json",
+                "docs/evidence/r-source-admission/previous/r-public.json",
             }
             or relative.parts[:3]
             in {
@@ -69,6 +75,8 @@ def main() -> int:
                 ("web", "public", "schemas"),
             }
             or relative.parts[:2] in {("conformance", "results"), ("conformance", "diagnostics")}
+            # Exact-commit 38-member source/renderer bundle; OBA wrappers remain checked.
+            or relative.parts[:4] == ("packages", "sql", "openfdd_profile", "upstream")
             or relative.parts[:3] == ("spec", "roles", "upstream")
             or relative.parts[:2] == ("spec", "ontologies")
             or relative.parts[:2] == ("web", "pkg")

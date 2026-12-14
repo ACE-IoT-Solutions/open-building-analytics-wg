@@ -1,0 +1,102 @@
+// Original handwritten source equations FC10–FC15; dedicated coil sensor roles only.
+obaSourceFullCooling: (row,p) => do
+  c: "cooling_valve_position_command"
+  d: "outdoor_air_intake_damper_position_command"
+  cooling: obaSourceCoalesce(row,c)
+  operands: {}.set(c,cooling)
+  if (cooling["value"] <= p["wire"]["clg_on_min"]) return {eligible: false,operands: operands}
+  damper: obaSourceCoalesce(row,d)
+  return {eligible: damper["value"] > p["wire"]["econ_full_open"],operands: operands.set(d,damper)}
+end
+obaSourceOuter: (row,p) => do
+  name: "outdoor_air_intake_damper_position_command"
+  damper: obaSourceCoalesce(row,name)
+  return {eligible: damper["value"] <= p["wire"]["econ_min_pos"] or damper["value"] > p["wire"]["econ_full_open"],operands: {}.set(name,damper)}
+end
+obaSourceFc10: (row,p) => do
+  x: obaSourcePresent(row,["mixed_air_temperature","outdoor_air_intake_temperature"])
+  if (x == null) return obaSourceHealthy()
+  region: obaSourceFullCooling(row,p)
+  if (not region["eligible"]) return obaSourceRaw(false,region["operands"])
+  return obaSourceRaw(abs(obaSourceFloatSub(x[0],x[1])) > p["threshold"],region["operands"])
+end
+obaSourceFc11: (row,p) => do
+  x: obaSourcePresent(row,["outdoor_air_intake_temperature","discharge_air_temperature_setpoint"])
+  if (x == null) return obaSourceHealthy()
+  region: obaSourceFullCooling(row,p)
+  if (not region["eligible"]) return obaSourceRaw(false,region["operands"])
+  w: p["wire"]
+  return obaSourceRaw(obaSourceFloatAdd(x[0],w["eps_oat"]) < obaSourceFloatSub(obaSourceFloatSub(x[1],w["delta_supply_fan"]),w["eps_sat"]),region["operands"])
+end
+obaSourceFc12: (row,p) => do
+  x: obaSourcePresent(row,["discharge_air_temperature","mixed_air_temperature"])
+  if (x == null) return obaSourceHealthy()
+  c: "cooling_valve_position_command"
+  cooling: obaSourceCoalesce(row,c)
+  operands: {}.set(c,cooling)
+  w: p["wire"]
+  if (cooling["value"] <= w["clg_on_min"]) return obaSourceRaw(false,operands)
+  if (not (obaSourceFloatSub(obaSourceFloatSub(x[0],w["eps_sat"]),w["delta_supply_fan"]) > obaSourceFloatAdd(x[1],w["eps_mat"]))) return obaSourceRaw(false,operands)
+  region: obaSourceOuter(row,p)
+  return obaSourceRaw(region["eligible"],operands.merge(region["operands"]))
+end
+obaSourceFc13: (row,p) => do
+  x: obaSourcePresent(row,["discharge_air_temperature","discharge_air_temperature_setpoint"])
+  if (x == null) return obaSourceHealthy()
+  c: "cooling_valve_position_command"
+  cooling: obaSourceCoalesce(row,c)
+  operands: {}.set(c,cooling)
+  w: p["wire"]
+  if (cooling["value"] < w["clg_full_min"] or not (x[0] > obaSourceFloatAdd(x[1],w["eps_sat"]))) return obaSourceRaw(false,operands)
+  region: obaSourceOuter(row,p)
+  return obaSourceRaw(region["eligible"],operands.merge(region["operands"]))
+end
+obaSourceFc14: (row,p) => do
+  x: obaSourcePresent(row,["cooling_coil_inlet_air_temperature","cooling_coil_outlet_air_temperature"])
+  if (x == null) return obaSourceHealthy()
+  c: "cooling_valve_position_command"
+  d: "outdoor_air_intake_damper_position_command"
+  h: "heating_valve_position_command"
+  cooling: obaSourceCoalesce(row,c)
+  operands: {}.set(c,cooling)
+  w: p["wire"]
+  if (cooling["value"] >= w["clg_inactive_max"]) return obaSourceRaw(false,operands)
+  damper: obaSourceCoalesce(row,d)
+  operands = operands.set(d,damper)
+  if (damper["value"] <= w["econ_min_pos"]) do
+    heating: obaSourceCoalesce(row,h)
+    operands = operands.set(h,heating)
+    if (heating["value"] <= w["htg_on_min"]) return obaSourceRaw(false,operands)
+  end
+  return obaSourceRaw(obaSourceFloatSub(x[0],x[1]) >= p["threshold"],operands)
+end
+obaSourceFc15: (row,p) => do
+  x: obaSourcePresent(row,["heating_coil_inlet_air_temperature","heating_coil_outlet_air_temperature","heating_valve_position_command"])
+  if (x == null or x[2] > p["wire"]["htg_on_min"]) return obaSourceHealthy()
+  d: "outdoor_air_intake_damper_position_command"
+  c: "cooling_valve_position_command"
+  damper: obaSourceCoalesce(row,d)
+  cooling: obaSourceCoalesce(row,c)
+  w: p["wire"]
+  dp: damper["value"]
+  cp: cooling["value"]
+  region: (dp > w["econ_min_pos"] and cp < w["clg_inactive_max"]) or (cp > w["clg_on_min"] and dp <= w["econ_min_pos"]) or (cp > w["clg_on_min"] and dp > w["econ_full_open"])
+  return obaSourceRaw(region and obaSourceFloatSub(x[1],x[0]) >= p["threshold"],{}.set(d,damper).set(c,cooling))
+end
+obaSourcePredicate: (id,row,p) => do
+  if (id == "FC1") return obaSourceFc1(row,p)
+  if (id == "FC2") return obaSourceFc2(row,p)
+  if (id == "FC3") return obaSourceFc3(row,p)
+  if (id == "FC5") return obaSourceFc5(row,p)
+  if (id == "FC6") return obaSourceFc6(row,p)
+  if (id == "FC7") return obaSourceFc7(row,p)
+  if (id == "FC8") return obaSourceFc8(row,p)
+  if (id == "FC9") return obaSourceFc9(row,p)
+  if (id == "FC10") return obaSourceFc10(row,p)
+  if (id == "FC11") return obaSourceFc11(row,p)
+  if (id == "FC12") return obaSourceFc12(row,p)
+  if (id == "FC13-SAT-HIGH") return obaSourceFc13(row,p)
+  if (id == "FC14") return obaSourceFc14(row,p)
+  if (id == "FC15") return obaSourceFc15(row,p)
+  obaSourceFail("unsupported_profile","/card/id","No handwritten source predicate")
+end

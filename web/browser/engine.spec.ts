@@ -42,7 +42,11 @@ function vectorCases(root = resolve("..", "rules")) {
       if (entry.isDirectory()) visit(path);
       else if (entry.name === "card.yaml") {
         const card = JSON.parse(readFileSync(path, "utf8"));
-        if (!hasRustImplementation(card)) continue;
+        if (
+          !hasRustImplementation(card) ||
+          (card.pipeline && "profile" in card.pipeline)
+        )
+          continue;
         for (const name of readdirSync(resolve(directory, "vectors"))) {
           const folder = resolve(directory, "vectors", name);
           const info = JSON.parse(

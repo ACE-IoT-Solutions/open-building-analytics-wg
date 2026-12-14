@@ -56,4 +56,16 @@ export type RuleOutput = {
    * Finalized duration accounting.
    */
   summary: Summary;
+  /**
+   * Present only for an explicitly selected Source batch profile.
+   */
+  profileId?: string | null;
+  /**
+   * Exact source decimal strings or JSON null; omitted for canonical outputs.
+   */
+  sourceSummary?: unknown;
+  /**
+   * Versioned execution evidence, separate from numeric series.
+   */
+  sourceExecution?: unknown;
 };

@@ -8,8 +8,10 @@ import {
   toRaw,
   watch,
 } from "vue";
+import { scalar } from "../lib/playground/csv";
 import { Engine, type RuleOutput } from "../lib/runtime";
-import type { CanonicalRule as Rule } from "../lib/content";
+import type { Rule } from "../lib/generated/cards";
+import SourceExecutionView from "./SourceExecutionView.vue";
 import TrendChart from "./TrendChart.vue";
 import UnitValue from "./UnitValue.vue";
 const props = defineProps<{ rule: Rule; imperial?: boolean }>();
@@ -39,6 +41,7 @@ const diagnosticUnits: Record<string, string> = {
   minimumOutdoorAirFraction: "%",
   inputEligibility: "1",
 };
+const isSource = computed(() => "profile" in props.rule.pipeline);
 const selectedCase = ref(props.rule.workedExample);
 const vector = computed(
   () =>
@@ -49,34 +52,51 @@ const vector = computed(
 function currentRoleValue(role: string): number | null {
   const raw = vector.value.input[sample.value]?.[role];
   if (!raw?.trim()) return null;
-  const value = Number(raw);
+  const value = isSource.value ? scalar(raw) : Number(raw);
   return Number.isFinite(value) ? value : null;
 }
 const params = ref<Record<string, number>>({
   ...Object.fromEntries(
-    props.rule.parameters.map((parameter) => [
+    (isSource.value ? [] : props.rule.parameters).map((parameter) => [
       parameter.name,
       parameter.default,
     ]),
   ),
   ...vector.value?.case.params,
+  ...(isSource.value && vector.value?.case.pollSeconds != null
+    ? { pollSeconds: vector.value.case.pollSeconds }
+    : {}),
 });
 // Inputs are immutable per example: parse once, not on each parameter change.
 const roleNames = computed(() =>
-  toRaw(props.rule).roles.required.map((role) => role.name),
+  (isSource.value
+    ? [...toRaw(props.rule).roles.required, ...toRaw(props.rule).roles.optional]
+    : toRaw(props.rule).roles.required
+  ).map((role) => role.name),
 );
 const input = computed(() => {
   const rows = vector.value.input;
   return {
-    timestamps: Float64Array.from(
-      rows,
-      (row) => Date.parse(row.timestamp_utc) / 1000,
-    ),
+    timestamps: isSource.value
+      ? new Float64Array()
+      : Float64Array.from(rows, (row) => Date.parse(row.timestamp_utc) / 1000),
+    ...(isSource.value
+      ? {
+          timestampsUtc: rows.map((row) => row.timestamp_utc),
+          ...(rows.some((row) => "equipment_id" in row)
+            ? { equipmentIds: rows.map((row) => row.equipment_id) }
+            : {}),
+        }
+      : {}),
     columns: Object.fromEntries(
       roleNames.value.map((name) => [
         name,
         Float64Array.from(rows, (row) =>
-          row[name] === "" ? NaN : Number(row[name]),
+          isSource.value
+            ? scalar(row[name] ?? "")
+            : row[name] === ""
+              ? NaN
+              : Number(row[name]),
         ),
       ]),
     ),
@@ -113,17 +133,36 @@ onUnmounted(() => engine?.close());
 watch(selectedCase, () => {
   params.value = {
     ...Object.fromEntries(
-      props.rule.parameters.map((parameter) => [
+      (isSource.value ? [] : props.rule.parameters).map((parameter) => [
         parameter.name,
         parameter.default,
       ]),
     ),
     ...vector.value.case.params,
+    ...(isSource.value && vector.value.case.pollSeconds != null
+      ? { pollSeconds: vector.value.case.pollSeconds }
+      : {}),
   };
   sample.value = 0;
   result.value = null;
   void evaluate();
 });
+function diagnosticUnit(name: string): string {
+  if (!isSource.value) return diagnosticUnits[name] || "";
+  const operand = name.startsWith("effective.")
+    ? "wire." + name.slice(10)
+    : name;
+  return (
+    props.rule.sourceProfile?.operands.find((item) => item.id === operand)
+      ?.unit || (["heldSeconds", "clockHeldSeconds"].includes(name) ? "s" : "1")
+  );
+}
+const displayGap = computed(() =>
+  isSource.value
+    ? (result.value?.sourceExecution?.fixedSourceLiterals.clockMaxGapSeconds ??
+      3600)
+    : params.value.maxGapSeconds,
+);
 </script>
 <template>
   <section class="panel">
@@ -154,12 +193,17 @@ watch(selectedCase, () => {
         {{ parameter.unit }}</label
       ><input
         :id="parameter.name"
-        v-model.number="params[parameter.name]"
+        :value="params[parameter.name] ?? parameter.default"
         type="range"
         :min="parameter.min"
         :max="parameter.max"
         :step="parameter.unit === '1' ? 0.01 : 1"
-        @input="evaluate"
+        @input="
+          params[parameter.name] = Number(
+            ($event.target as HTMLInputElement).value,
+          );
+          evaluate();
+        "
       />
     </div>
     <p v-if="error" role="alert">
@@ -172,7 +216,8 @@ watch(selectedCase, () => {
       </p>
       <p>
         Covered {{ result.summary.coveredSeconds }} of
-        {{ result.summary.activeSeconds }} running seconds.<span
+        {{ result.summary.activeSeconds }}
+        {{ isSource ? "source-active" : "running" }} seconds.<span
           v-if="result.summary.reason"
         >
           Assessment reason:
@@ -182,13 +227,29 @@ watch(selectedCase, () => {
           sample bands.</span
         >
       </p>
+      <SourceExecutionView
+        v-if="result.profileId && result.sourceExecution"
+        :profile-id="result.profileId"
+        :execution="result.sourceExecution"
+        :summary="result.sourceSummary ?? null"
+        :sample="sample"
+      />
+      <p v-if="isSource">
+        This retrospective batch profile labels original rows using their
+        completed forward hold. False is a source CASE or confirmation outcome;
+        it does not establish healthy inputs. The native summary applies
+        separate suppression. Browser clocks use the explicitly validated unique
+        Float64 microsecond subset; native UTC-text/exact-microsecond APIs have
+        a broader clock domain.
+      </p>
       <template v-if="vector.input.length">
         <TrendChart
           :rows="vector.input"
           :roles="roleNames"
           :timeline="result.timeline"
           :sample="sample"
-          :max-gap="params.maxGapSeconds"
+          :max-gap="displayGap"
+          :coordinates="isSource ? result.timeline.timestamps : undefined"
         />
         <label
           >Inspect sample
@@ -251,14 +312,16 @@ watch(selectedCase, () => {
                 :key="name"
                 :data-diagnostic="name"
                 :data-operand-role="diagnosticRoles[name]"
-                :data-diagnostic-unit="diagnosticUnits[name]"
+                :data-diagnostic-unit="diagnosticUnit(name)"
               >
                 <td>{{ name }}</td>
                 <td>
                   {{
                     Number.isFinite(values[sample])
-                      ? `${values[sample]}${diagnosticUnits[name] && diagnosticUnits[name] !== "1" ? ` ${diagnosticUnits[name]}` : ""}`
-                      : "unknown / window warmup"
+                      ? `${values[sample]}${diagnosticUnit(name) && diagnosticUnit(name) !== "1" ? ` ${diagnosticUnit(name)}` : ""}`
+                      : isSource
+                        ? "not available / not evaluated"
+                        : "unknown / window warmup"
                   }}
                 </td>
               </tr>

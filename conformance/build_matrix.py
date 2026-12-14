@@ -95,8 +95,18 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
                     errors.append("No non-regression vectors.")
                 if language == "sql":
                     engines = {r.get("engine") for r in evidence}
-                    if not {"duckdb", "postgres"}.issubset(engines):
-                        errors.append("SQL requires both DuckDB and PostgreSQL evidence.")
+                    source_profile = card.get("pipeline", {}).get("profile", {}).get("id")
+                    required_engines = (
+                        {"postgres"}
+                        if source_profile == "openfdd-postgres-16b34032-v1"
+                        else {"duckdb", "postgres"}
+                    )
+                    if not required_engines.issubset(engines):
+                        errors.append(
+                            "Source SQL requires PostgreSQL evidence."
+                            if len(required_engines) == 1
+                            else "SQL requires both DuckDB and PostgreSQL evidence."
+                        )
                 cell.update(
                     status="failing" if errors else "verified",
                     reason="; ".join(errors)

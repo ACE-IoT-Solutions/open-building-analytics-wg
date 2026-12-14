@@ -8,6 +8,8 @@ corpus_digest <- function(root) {
   package <- files(file.path(root, "packages/r"))
   package <- package[grepl("[.](py|sql|rs|R|r|axon|fan|xeto|mo|cxf|toml)$", package)]
   package <- package[!grepl("/(target|node_modules|__pycache__|[.]venv|build|dist|[.]Rcheck|pkg|data)/", package)]
+  source_binding <- file.path(root, "packages/r/inst/openfdd-profile/bindings.json")
+  if (file.exists(source_binding)) paths <- c(paths, source_binding)
   paths <- c(paths, package)
   paths <- paths[!grepl("/__pycache__/", paths)]
   paths <- paths[file.exists(paths) & !dir.exists(paths)]

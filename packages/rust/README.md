@@ -1,9 +1,8 @@
 # Native Rust and WebAssembly
 
-Workstream RS. `oba-rules` implements the three-rule educational slice with SI columnar inputs,
-explicit missing values, streaming state and elapsed-time summaries. `oba-cli` reads golden-vector
-CSVs and checks both batch and streaming Level2 outputs. `oba-wasm` exposes the same native kernels
-to browsers with typed-array inputs and outputs. No dataframe or Python runtime is required.
+`oba-rules` implements 16 canonical rules and 15 separately named pinned
+Open-FDD source-profile rules. Cards compile into metadata; they do not generate
+the handwritten native predicates. No dataframe, Python or SQL runtime is used.
 
 ```sh
 cargo test --workspace
@@ -13,28 +12,30 @@ python scripts/check_rust_types.py --check
 scripts/build-wasm.sh
 ```
 
-The WebAssembly build uses wasm-pack0.15.1, matching the sibling explorer, and writes `web/pkg`.
-State can be stepped one sample at a time and finalized repeatedly; finalization gives the last
-sample no forward duration. Native inputs use Unix UTC seconds and `Option<f64>` columns. Browser
-columns use `Float64Array` and NaN for missing data. See `contracts/runtime-api.md` for worker use.
+Canonical batch and streaming APIs retain SI inputs, explicit missing values,
+held-input timer events and elapsed summaries. `RuleState` keeps bounded window
+banks; full output series and timelines still grow with observation count.
+Every required column must exist even for empty/off batches. A present null cell
+supplies unknown evidence; an absent column is a shape error.
 
-Cards compile into metadata at build time; Cargo reruns the build script when they change. The
-card metadata does not generate the handwritten predicates. Types for summary and series outputs
-are generated with ts-rs. G36 source-review limitations remain visible in card metadata.
+The separate `openfdd-postgres-16b34032-v1` profile is retrospective and batch-only.
+`source_profile::evaluate_source_input` accepts original UTC text or exact
+microsecond clocks and preserves JSON cell types at the typed boundary. Ordinary
+`evaluate` accepts its documented uniquely reconstructable binary64 clock subset.
+Source streaming is refused explicitly. Results add exact nullable `sourceSummary`
+strings and captured `sourceExecution` evidence; canonical JSON fields stay exact.
+These rules preserve the pinned source's row windows, CASE fallbacks and summary
+semantics; they are not interchangeable with the canonical rules.
 
-Batch columnar inputs must include every required role column, including when equipment is off
-or there are no rows. An absent column is an input-shape error; a present column containing null
-or NaN cells supplies unknown evidence. This matches the Python and SQL batch contracts.
-Streaming `State::step(Sample)` treats an absent scalar role as unknown, preserving the distinction
-between one missing observation and a malformed batch table.
+WebAssembly retains typed arrays for numeric series and canonical inputs. Source
+metadata/evidence crosses the bridge as native JSON text parsed by JavaScript,
+so arbitrary-precision JSON numbers never leak serde's private number-token
+objects. Source UTC text is validated before floating conversion; nonzero
+sub-microsecond precision, invalid calendars and ambiguous coordinates are
+refused. This browser subset does not narrow the native text/microsecond API.
 
-The private window history stores only `(timestamp, scalar)` observations for these three rules;
-it does not clone an owned role map for every measurement. The normalized previous scalar row is kept
-for exact held-input timer events. Batch evaluation binds borrowed column slices once and feeds
-the same private fold as the public streaming adapter; parameters are compiled once per run.
-Batch output consumes its buffers, while public finalization keeps independent snapshots.
-The fixed seven scalar slots and fan-proof threshold implement only the current three-rule slice;
-unknown role or parameter bindings return errors. Additional rules require explicit bindings and
-any required history generalization. Window retention is bounded by elapsed window width; output
-series/timeline arrays still grow with the number of observations, so this is not an allocation-free
-streaming API claim.
+`serde_json` arbitrary-precision and float-roundtrip features are intentional:
+typed oversized numbers, ignored fields and finite canonical values retain the
+reviewed ingress contract. The native source numeric codec preserves PostgreSQL
+literal routes and decimal scale without executing PostgreSQL. Source capabilities
+in other languages remain governed by their own actual implementations/evidence.

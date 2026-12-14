@@ -76,6 +76,18 @@ function focusMain() {
         Every rule has a source record, explicit limitations and independently
         authored test vectors. Draft status means source review is still open.
       </p>
+      <p>
+        ACE IoT Solutions has spearheaded this project and currently coordinates
+        the repository. We welcome individual contributors and would love to
+        work with other organizations on source review, independent examples and
+        implementations.
+      </p>
+      <p>
+        <a
+          href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/docs/governance.md"
+          >Coordination and contribution</a
+        >
+      </p>
       <a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg"
         >Source and contribution guide</a
       >

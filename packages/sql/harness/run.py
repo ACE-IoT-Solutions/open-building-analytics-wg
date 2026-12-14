@@ -16,7 +16,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
-from packages.sql.harness import independent  # noqa: E402
+from packages.sql.harness import independent, source_profile  # noqa: E402
 from packages.sql.harness.classifier_config import csv_number  # noqa: E402
 
 SQL = ROOT / "packages/sql"
@@ -72,7 +72,9 @@ def finite(cell):
     return value if math.isfinite(value) else None
 
 
-def load_rows(path: Path, card: dict) -> list[tuple]:
+def load_rows(path: Path, card: dict) -> Any:
+    if source_profile.is_source(card):
+        return source_profile.load(path)
     if card["id"] in independent.RULES:
         return independent.load_rows(path, card)
     with path.open() as stream:
@@ -100,13 +102,24 @@ def load_rows(path: Path, card: dict) -> list[tuple]:
         return rows
 
 
-def evaluate(card: dict, rows: list[tuple], overrides: dict, engine="duckdb", dsn=None) -> dict:
+def evaluate(
+    card: dict,
+    rows: list[tuple] | source_profile.SourceRows,
+    overrides: dict,
+    engine="duckdb",
+    dsn=None,
+) -> dict:
+    if source_profile.is_source(card):
+        if card["implementations"]["sql"]["status"] == "not_implemented":
+            raise NotImplementedError("not_implemented: Source SQL capability is unavailable")
+        return source_profile.evaluate(card, rows, overrides, engine, dsn, ROOT)
     if (
         card["id"] not in RULES
         or card["implementations"]["sql"]["status"] == "not_implemented"
         or "profile" in card["pipeline"]
     ):
         raise NotImplementedError(f"not_implemented: no native SQL kernel for {card['id']}")
+    assert isinstance(rows, list)
     if card["id"] in independent.RULES:
         return independent.evaluate(card, rows, overrides, engine, dsn)
     definitions = {item["name"]: item for item in card["parameters"]}
@@ -201,10 +214,13 @@ def compare(actual: dict, expected: dict, tolerance: float) -> list[str]:
     for field, value in expected["summary"].items():
         observed = actual["summary"][field]
         equal = observed == value
-        if field.endswith("Seconds"):
+        if "profileId" not in expected and field.endswith("Seconds"):
             equal = abs(float(observed) - value) <= tolerance
         if not equal:
             errors.append(f"{field}: expected {value}, got {observed}")
+    for key in ("profileId", "sourceSummary"):
+        if key in expected and actual.get(key) != expected[key]:
+            errors.append(f"{key}: expected {expected[key]!r}, got {actual.get(key)!r}")
     return errors
 
 
@@ -249,6 +265,7 @@ def main() -> int:
             version = database.info.server_version
             runtime_version = f"PostgreSQL {version // 10000}.{version % 10000}"
     results = []
+    unsupported_source = []
     for path in sorted((ROOT / "rules").rglob("card.yaml")):
         card = json.loads(path.read_text())
         if (
@@ -256,16 +273,23 @@ def main() -> int:
             or card["implementations"]["sql"]["status"] == "not_implemented"
         ):
             continue
+        if source_profile.is_source(card) and args.engine == "duckdb":
+            source_profile.validate(card)  # Invalid or unknown claims must not be silently skipped.
+            unsupported_source.append(card["id"])
+            continue
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
             case = json.loads(case_path.read_text())
             expected = json.loads((case_path.parent / "expected.json").read_text())
             try:
-                if card["id"] not in RULES:
+                if card["id"] not in RULES and not source_profile.is_source(card):
                     raise NotImplementedError(
                         "not_implemented: claimed SQL capability lacks a native kernel"
                     )
                 rows = load_rows(case_path.parent / "input.csv", card)
-                actual = evaluate(card, rows, case.get("params", {}), args.engine, args.dsn)
+                parameters = dict(case.get("params", {}))
+                if source_profile.is_source(card) and case.get("pollSeconds") is not None:
+                    parameters["pollSeconds"] = case["pollSeconds"]
+                actual = evaluate(card, rows, parameters, args.engine, args.dsn)
                 errors = compare(actual, expected, case["tolerance"]["absoluteSeconds"])
             except Exception as error:
                 errors = [f"{type(error).__name__}: {error}"]
@@ -281,7 +305,12 @@ def main() -> int:
                 }
             )
     if not results:
-        print("not_implemented: selector has no native SQL capability", file=sys.stderr)
+        print(
+            "unsupported_engine: selected Source profiles require PostgreSQL 17"
+            if unsupported_source
+            else "not_implemented: selector has no native SQL capability",
+            file=sys.stderr,
+        )
         return 2
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

@@ -19,3 +19,31 @@ Requests may overlap; the client resolves them by id. Termination rejects outsta
 
 The generated WASM package is built with `scripts/build-wasm.sh` into `web/pkg/` before the
 web build. No TypeScript rule implementation or fallback engine is permitted.
+
+## Pinned Source batch profile (schema 0.3)
+
+Source requests may supply `timestampsUtc: string[]` instead of pre-parsed
+numeric coordinates. The native UTC parser rejects invalid calendars, non-UTC
+zones and nonzero sub-microsecond digits before any floating timestamp parse.
+The browser accepts only unique binary64 projections of exact microsecond ticks;
+full UTC text/exact-microsecond input remains available in native APIs. This is
+transport validation, not TypeScript fault math.
+
+Source results additionally contain `profileId`, exact nullable decimal
+`sourceSummary` strings and versioned `sourceExecution` evidence. Numeric diagnostic
+series remain Float64Arrays; literal text/types, override keysets, exact integer
+ticks and source provenance stay separate typed data. These fields cross WASM as
+native JSON text parsed by JavaScript, avoiding serde's private arbitrary-number
+objects. All 31 definitions use the same safe metadata bridge.
+
+The Source profile is retrospective and batch-only. Its plotting timeline contains
+only original observation rows, with no synthetic canonical control events. Source
+CSV export includes exact original microsecond tick strings. A false Source result
+may arise from a documented CASE/fallback; it does not establish healthy equipment.
+Canonical result JSON, event timelines and typed-array ABI remain unchanged.
+
+Source-only WASM `run_source` also accepts optional equipment label strings,
+forwarded to the native one-equipment shape guard. The playground preserves a
+reserved `equipment_id` CSV column before numeric role conversion, including
+numeric-looking labels such as `01` and `1`. These labels are never inferred,
+merged, or converted to numbers. Canonical `run` keeps its four-argument ABI.

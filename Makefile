@@ -19,7 +19,7 @@ rust:
 	cargo test --workspace
 
 sql:
-	uv run pytest packages/sql/tests
+	uv run pytest packages/sql/tests packages/sql/openfdd_profile/tests
 	uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
 
 cards:

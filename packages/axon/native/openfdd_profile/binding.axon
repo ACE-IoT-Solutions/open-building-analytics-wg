@@ -1,0 +1,59 @@
+// Immutable profile binding. Caller metadata never rewires numerical or proof semantics.
+obaSourceNames: (item,expectedNames) => isDict(item) and item.names.size == expectedNames.size and item.names.all((name) => expectedNames.contains(name))
+obaSourcePlainNumber: (value) => if (isNumber(value) and unit(value) == null) obaSourceKnown(value) else null
+obaSourceBinding: (card) => do
+  if (not isDict(card) or not isStr(card["id"])) obaSourceFail("invalid_card","/card","Expected source card")
+  record: null
+  obaSourceRegistry()["rules"].eachWhile((profile) => do
+    if (profile["cardId"] == card["id"]) do record = profile; return true end
+    return null
+  end)
+  if (record == null) obaSourceFail("unsupported_profile","/card/id","Unknown immutable source rule")
+  pipeline: card["pipeline"]
+  if (card["family"] != "openfdd" or not obaSourceNames(pipeline,["profile"])) obaSourceFail("invalid_card","/card/pipeline","Immutable source profile binding differs")
+  header: pipeline["profile"]
+  if (not obaSourceNames(header,["id","sourceRuleId","pollSecondsParameter"]) or header["id"] != "openfdd-postgres-16b34032-v1" or header["sourceRuleId"] != record["sourceRuleId"] or header["pollSecondsParameter"] != "pollSeconds") obaSourceFail("invalid_card","/card/pipeline","Immutable profile header differs")
+  roles: card["roles"]
+  if (not isDict(roles)) obaSourceFail("invalid_card","/card/roles","Role bindings required")
+  ["required","optional"].each((kind) => do
+    wanted: record[if (kind == "required") "requiredColumns" else "optionalColumns"]
+    supplied: roles[kind]
+    if (not isList(supplied) or supplied.size != wanted.size) obaSourceFail("invalid_card","/card/roles","Role inventory differs")
+    seen: []
+    supplied.each((role) => do
+      if (not isDict(role) or not isStr(role["name"]) or seen.contains(role["name"]) or not wanted.contains(role["name"])) obaSourceFail("invalid_card","/card/roles","Unknown or duplicate role")
+      name: role["name"]
+      seen = seen.add(name)
+      if (role["unit"] != record["operands"]["wire."+name]["canonicalUnit"]) obaSourceFail("invalid_card","/card/roles","Role SI unit differs")
+    end)
+  end)
+  supplied: card["parameters"]
+  definitions: record["parameters"]
+  if (not isList(supplied) or supplied.size != definitions.names.size) obaSourceFail("invalid_card","/card/parameters","Parameter inventory differs")
+  seen: []
+  supplied.each((parameter) => do
+    if (not isDict(parameter) or not isStr(parameter["name"]) or seen.contains(parameter["name"]) or missing(definitions,parameter["name"])) obaSourceFail("invalid_card","/card/parameters","Unknown or duplicate parameter")
+    name: parameter["name"]
+    seen = seen.add(name)
+    expected: definitions[name]
+    if (parameter["unit"] != expected["canonicalUnit"]) obaSourceFail("invalid_card","/card/parameters/"+name,"Parameter unit differs")
+    ["default","min","max"].each((field) => do
+      key: if (field == "default") "canonicalDefault" else if (field == "min") "canonicalMin" else "canonicalMax"
+      value: obaSourcePlainNumber(parameter[field])
+      if (value == null or value != expected[key]) obaSourceFail("invalid_card","/card/parameters/"+name,"Immutable parameter defaults or bounds differ")
+    end)
+  end)
+  return record
+end
+obaSourceUnitName: (unitName) => if (unitName == "1") null else if (unitName == "s") "sec" else unitName
+obaSourceInputNumber: (value,wanted,path,parameter) => do
+  if (not isNumber(value)) do
+    if (parameter) obaSourceFail("invalid_parameter",path,"Finite numerical override required")
+    return null
+  end
+  actual: unit(value)
+  if (actual != null and actual != obaSourceUnitName(wanted)) obaSourceFail("invalid_units",path,"Noncanonical supplied unit")
+  known: obaSourceKnown(value)
+  if (known == null and parameter) obaSourceFail("invalid_parameter",path,"Finite numerical override required")
+  return known
+end

@@ -1,0 +1,73 @@
+// Original UTC calendar/µtick transport. No DateTime or millisecond conversion is used.
+obaSourceMicrosecond: (negative,whole,fraction) => do
+  seconds: obaSourceNum(negative,obaSourceLimbSmall(whole),0)
+  ticks: obaSourceNum(seconds["negative"],obaSourceLimbMulSmall(seconds["coefficient"],1000000),0)
+  return obaSourceNumAdd(ticks,obaSourceNum(false,obaSourceLimbSmall(fraction),0))
+end
+obaSourceParseUtc: (token,path) => do
+  if (not isStr(token)) obaSourceFail("invalid_timestamp",path,"Complete UTC text required")
+  groups: reGroups(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]+))?(?:Z|\+00:00)",token)
+  if (groups == null or groups[0] != token) obaSourceFail("invalid_timestamp",path,"Complete explicit UTC ISO required")
+  y: parseNumber(groups[1])
+  m: parseNumber(groups[2])
+  d: parseNumber(groups[3])
+  h: parseNumber(groups[4])
+  minute: parseNumber(groups[5])
+  second: parseNumber(groups[6])
+  leap: remainder(y,4) == 0 and (remainder(y,100) != 0 or remainder(y,400) == 0)
+  days: [31,if (leap) 29 else 28,31,30,31,30,31,31,30,31,30,31]
+  if (y < 1 or y > 9999 or m < 1 or m > 12 or d < 1 or h > 23 or minute > 59 or second > 59) obaSourceFail("invalid_timestamp",path,"Invalid calendar components")
+  if (d > days[m-1]) obaSourceFail("invalid_timestamp",path,"Invalid calendar day")
+  fraction: if (groups[7] == null) "" else groups[7]
+  if (fraction.size > 6 and not reMatches(r"0*",fraction[6..-1])) obaSourceFail("timestamp_precision",path,"Nonzero submicrosecond evidence")
+  first: if (fraction.size > 6) fraction[0..5] else fraction
+  micros: parseNumber(first.padr(6,"0"))
+  year: y - (if (m <= 2) 1 else 0)
+  era: floor(year/400)
+  yoe: year - era*400
+  month: m + (if (m > 2) -3 else 9)
+  doy: floor((153*month+2)/5) + d - 1
+  doe: yoe*365 + floor(yoe/4) - floor(yoe/100) + doy
+  day: era*146097 + doe - 719468
+  whole: day*86400 + h*3600 + minute*60 + second
+  return obaSourceMicrosecond(whole < 0,abs(whole),micros)
+end
+obaSourceTickSeconds: (tick) => obaSourceNumFloat(obaSourceNum(tick["negative"],tick["coefficient"],6))
+obaSourceFloatTick: (value,path) => do
+  number: obaSourceKnown(value)
+  if (number == null) obaSourceFail("invalid_timestamp",path,"Finite numerical clock required")
+  exact: obaSourceExactFloat(number)
+  scaled: obaSourceNumMul(exact,obaSourceNumParse("1000000"))
+  candidate: obaSourceNumRound(scaled,0,true)
+  if (obaSourceTickSeconds(candidate) != number) obaSourceFail("timestamp_precision",path,"Clock does not reconstruct exact microsecond")
+  one: obaSourceNumParse("1")
+  if (obaSourceTickSeconds(obaSourceNumSub(candidate,one)) == number or obaSourceTickSeconds(obaSourceNumAdd(candidate,one)) == number) obaSourceFail("ambiguous_timestamp",path,"Adjacent microsecond coordinates collide")
+  minimum: obaSourceParseUtc("0001-01-01T00:00:00Z",path)
+  maximum: obaSourceParseUtc("9999-12-31T23:59:59.999999Z",path)
+  if (obaSourceNumCompare(candidate,minimum) < 0 or obaSourceNumCompare(candidate,maximum) > 0) obaSourceFail("invalid_timestamp",path,"Calendar transport bound")
+  return candidate
+end
+obaSourceClock: (token,path) => do
+  if (isNumber(token) and unit(token) != null and unit(token) != "sec") obaSourceFail("invalid_timestamp",path,"Numerical clock must be UTC seconds")
+  return if (isStr(token)) obaSourceParseUtc(token,path) else obaSourceFloatTick(token,path)
+end
+obaSourceHourBucket: (tick) => do
+  divisor: obaSourceLimbSmall(3600000000)
+  divided: obaSourceLimbDivMod(tick["coefficient"],divisor)
+  quotient: divided["quotient"]
+  if (tick["negative"] and not obaSourceLimbZero(divided["remainder"])) quotient = obaSourceLimbAdd(quotient,[1])
+  return obaSourceNum(tick["negative"],obaSourceLimbMul(quotient,divisor),0)
+end
+obaSourceIntervals: (ticks) => do
+  result: []
+  maximum: obaSourceNumParse("3600000000")
+  zero: obaSourceNumParse("0")
+  if (ticks.size > 1) (0..ticks.size-2).each((i) => do
+    delta: obaSourceNumSub(ticks[i+1],ticks[i])
+    if (obaSourceNumCompare(delta,zero) <= 0) obaSourceFail("invalid_timestamp","/rows/"+(i+1).toStr,"Clock must strictly increase")
+    gap: obaSourceNumCompare(delta,maximum) > 0
+    result = result.add({ticks: if (gap) zero else delta, gap: gap})
+  end)
+  if (not ticks.isEmpty) result = result.add({ticks: zero,gap: false})
+  return result
+end

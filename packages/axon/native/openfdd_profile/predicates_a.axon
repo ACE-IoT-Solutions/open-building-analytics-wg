@@ -1,0 +1,78 @@
+// Original handwritten current-value source equations FC1–FC9 (FC4 is procedural).
+obaSourcePresent: (row,names) => do
+  values: names.map((name) => row[name])
+  return if (values.any((v) => v == null)) null else values
+end
+obaSourceCoalesce: (row,name) => do
+  value: row[name]
+  return {value: if (value == null) 0 else value,provenance: if (value == null) "source_fallback" else "admitted"}
+end
+obaSourceRaw: (raw,operands) => {raw: raw,operands: operands}
+obaSourceHealthy: () => obaSourceRaw(false,{})
+obaSourceFc1: (row,p) => do
+  x: obaSourcePresent(row,["discharge_air_static_pressure","discharge_air_static_pressure_setpoint","supply_fan_speed_command"])
+  if (x == null) return obaSourceHealthy()
+  return obaSourceRaw(x[0] < obaSourceFloatSub(x[1],p["wire"]["eps_dsp"]) and x[2] >= p["threshold"],{})
+end
+obaSourceFc2: (row,p) => do
+  x: obaSourcePresent(row,["mixed_air_temperature","return_air_temperature","outdoor_air_intake_temperature"])
+  if (x == null) return obaSourceHealthy()
+  w: p["wire"]
+  return obaSourceRaw(obaSourceFloatAdd(x[0],w["eps_mat"]) < min(obaSourceFloatSub(x[1],w["eps_rat"]),obaSourceFloatSub(x[2],w["eps_oat"])),{})
+end
+obaSourceFc3: (row,p) => do
+  x: obaSourcePresent(row,["mixed_air_temperature","return_air_temperature","outdoor_air_intake_temperature"])
+  if (x == null) return obaSourceHealthy()
+  w: p["wire"]
+  return obaSourceRaw(obaSourceFloatSub(x[0],w["eps_mat"]) > max(obaSourceFloatAdd(x[1],w["eps_rat"]),obaSourceFloatAdd(x[2],w["eps_oat"])),{})
+end
+obaSourceFc5: (row,p) => do
+  x: obaSourcePresent(row,["discharge_air_temperature","mixed_air_temperature","heating_valve_position_command"])
+  if (x == null) return obaSourceHealthy()
+  w: p["wire"]
+  return obaSourceRaw(x[2] > w["htg_on_min"] and obaSourceFloatAdd(x[0],w["eps_sat"]) <= obaSourceFloatAdd(obaSourceFloatSub(x[1],w["eps_mat"]),w["delta_supply_fan"]),{})
+end
+obaSourceFc6: (row,p) => do
+  x: obaSourcePresent(row,["mixed_air_temperature","return_air_temperature","outdoor_air_intake_temperature","supply_fan_command","terminal_unit_discharge_air_total_volume_flow_rate"])
+  if (x == null) return obaSourceHealthy()
+  w: p["wire"]
+  if (x[4] <= 0 or abs(obaSourceFloatSub(x[1],x[2])) < w["oat_rat_delta_min"]) return obaSourceHealthy()
+  numerator: obaSourceFloatSub(x[0],x[1])
+  denominator: obaSourceFloatSub(x[2],x[1])
+  target: obaSourceFloatDiv(w["min_flow_design"],x[4])
+  if (denominator == 0) return obaSourceHealthy()
+  actual: obaSourceFloatDiv(numerator,denominator)
+  return obaSourceRaw(obaSourceFloatMul(abs(obaSourceFloatSub(actual,target)),100) > w["eps_airflow"],{})
+end
+obaSourceFc7: (row,p) => do
+  x: obaSourcePresent(row,["discharge_air_temperature","discharge_air_temperature_setpoint"])
+  if (x == null or not (x[0] < obaSourceFloatSub(x[1],p["wire"]["eps_sat"]))) return obaSourceHealthy()
+  name: "heating_valve_position_command"
+  command: obaSourceCoalesce(row,name)
+  return obaSourceRaw(command["value"] >= p["wire"]["htg_full_min"],{}.set(name,command))
+end
+obaSourceEconomic: (row,p) => do
+  d: "outdoor_air_intake_damper_position_command"
+  c: "cooling_valve_position_command"
+  damper: obaSourceCoalesce(row,d)
+  operands: {}.set(d,damper)
+  if (damper["value"] <= p["wire"]["econ_min_pos"]) return {eligible: false,operands: operands}
+  cooling: obaSourceCoalesce(row,c)
+  return {eligible: cooling["value"] < p["wire"]["clg_inactive_max"],operands: operands.set(c,cooling)}
+end
+obaSourceFc8: (row,p) => do
+  x: obaSourcePresent(row,["discharge_air_temperature","mixed_air_temperature"])
+  if (x == null) return obaSourceHealthy()
+  region: obaSourceEconomic(row,p)
+  if (not region["eligible"]) return obaSourceRaw(false,region["operands"])
+  residual: obaSourceFloatSub(obaSourceFloatSub(x[0],p["wire"]["delta_supply_fan"]),x[1])
+  return obaSourceRaw(abs(residual) > p["threshold"],region["operands"])
+end
+obaSourceFc9: (row,p) => do
+  x: obaSourcePresent(row,["outdoor_air_intake_temperature","discharge_air_temperature_setpoint"])
+  if (x == null) return obaSourceHealthy()
+  region: obaSourceEconomic(row,p)
+  if (not region["eligible"]) return obaSourceRaw(false,region["operands"])
+  w: p["wire"]
+  return obaSourceRaw(obaSourceFloatSub(x[0],w["eps_oat"]) > obaSourceFloatAdd(obaSourceFloatSub(x[1],w["delta_supply_fan"]),w["eps_sat"]),region["operands"])
+end

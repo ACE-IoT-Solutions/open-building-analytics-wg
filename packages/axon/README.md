@@ -123,3 +123,30 @@ execution in this package remains the canonical 16-rule set. Source-profile
 execution fails explicitly until a handwritten kernel and its evidence are
 admitted. Declared unavailable cards are excluded from native conformance; a
 claimed capability without a kernel must fail.
+
+## Source-profile transport
+
+The staged Source implementation adds102 handwritten `obaSource*` functions alongside
+all83 existing declarations. These fifteen `openfdd.*` profiles follow their pinned
+Open-FDD contract; they are separate from the sixteen canonical educational kernels.
+The public Source adapter refuses cards whose Axon capability is absent. Positive
+admission uses an explicitly labeled, temporary implementation-only catalog overlay;
+this package change alone does not promote real catalog claims.
+
+Source inputs use a columnar dictionary with original UTC ISO timestamp strings or
+unique numeric microsecond coordinates. They bypass the canonical millisecond Grid
+bridge. Numeric JSON output also bypasses the canonical numbers-as-strings decoder.
+Equipment identifiers remain opaque CSV strings before the native one-equipment
+check, including numeric-looking labels. Physical role cells are parsed separately.
+
+```sh
+uv run python -m packages.axon.harness.source_api --root /path/to/admitted/repository \
+  --rule openfdd.fc1 --input observations.csv --csv --params '{"confirmationSeconds":0}' --capture
+```
+
+The ordinary API returns the frozen five fields. `--capture` additionally returns
+actual numeric diagnostic series and typed `sourceExecution`, including exact integer
+microsecond strings, literal text/kinds, resolved keysets, source fallback provenance
+and suppression/held totals. No caller numerical AST or SQL is evaluated. Source
+profiles are retrospective batch evaluations; `--streaming` is explicitly refused
+before reading observations or parameters. See [the Source API contract](docs/source-profile-api.md).

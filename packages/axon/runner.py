@@ -11,6 +11,8 @@ import sys
 
 from packages.axon.harness.library_guard import verify_library
 from packages.axon.harness.run import ARTIFACTS, ROOT, RULES, run
+from packages.axon.harness.source_api import source_rule_ids
+from packages.axon.harness.source_conformance import run_source
 
 PACKAGE = ROOT / "packages/axon"
 EXECUTING_DRIVER = Path(__file__).resolve()
@@ -95,8 +97,12 @@ def conformance(repository, pattern, out):
         candidate = ARTIFACTS / "results.json"
         run(pattern, candidate, repository, library=True, selected_rules=known)
         rows = json.loads(candidate.read_text())["results"]
+    available_source = source_rule_ids()
+    source = {rule for rule, _ in claims if rule in available_source}
+    if source:
+        rows.extend(run_source(repository, source, pattern))
     for rule, cases in claims:
-        if rule not in RULES:
+        if rule not in RULES and rule not in available_source:
             rows.extend(failure(rule, case) for case in cases or ["missing-vectors"])
     expected = Counter(
         (rule, case) for rule, cases in claims for case in cases or ["missing-vectors"]

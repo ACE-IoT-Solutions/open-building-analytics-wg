@@ -234,3 +234,57 @@ def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_
     assert bool(failing) is bool(expected_code)
     if scenario == "not-expressible":
         assert matrix["rules"][0]["languages"]["cdl"]["status"] == "not expressible"
+
+
+@pytest.mark.parametrize(
+    ("profile_id", "engines", "expected"),
+    [
+        ("openfdd-postgres-16b34032-v1", ["postgres"], "verified"),
+        ("openfdd-postgres-16b34032-v1", ["duckdb"], "failing"),
+        (None, ["postgres"], "failing"),
+        ("unknown-profile", ["postgres"], "failing"),
+        (None, ["duckdb", "postgres"], "verified"),
+    ],
+)
+def test_postgres_only_evidence_is_specific_to_frozen_source_profile(
+    corpus, profile_id, engines, expected
+):
+    implementation = corpus / "packages/sql/native.sql"
+    implementation.parent.mkdir(parents=True, exist_ok=True)
+    implementation.write_text("-- native witness")
+    for path in (corpus / "rules").rglob("card.yaml"):
+        card = json.loads(path.read_text())
+        card["implementations"]["sql"].update(path="packages/sql/native.sql", status="implemented")
+        if profile_id:
+            card["pipeline"] = {"profile": {"id": profile_id}}
+        path.write_text(json.dumps(card))
+    reports = []
+    for engine in engines:
+        data = report(corpus)
+        data.update(language="sql", engine=engine, corpusDigest=corpus_digest(corpus, "sql"))
+        path = corpus / f"{engine}.json"
+        path.write_text(json.dumps(data))
+        reports.append(path)
+    matrix = build_matrix(load_reports(reports, corpus), corpus)
+    assert [r["languages"]["sql"]["status"] for r in matrix["rules"]] == [expected] * 2
+
+
+def test_source_comparisons_never_accept_duration_or_decimal_scale_drift():
+    from open_building_analytics.conformance import compare as python_compare
+    from packages.sql.harness.run import compare as sql_compare
+
+    expected: dict[str, Any] = {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [False],
+        "confirmed": [False],
+        "summary": {"faultSeconds": 0, "coveredSeconds": 1, "activeSeconds": 1},
+        "sourceSummary": {"faultHours": "0.00000000000000000000"},
+    }
+    for compare in (python_compare, sql_compare):
+        assert compare(copy.deepcopy(expected), expected, 100) == []
+        actual = copy.deepcopy(expected)
+        actual["summary"]["coveredSeconds"] = 1.000001
+        assert compare(actual, expected, 100)
+        actual = copy.deepcopy(expected)
+        actual["sourceSummary"]["faultHours"] = "0"
+        assert compare(actual, expected, 100)

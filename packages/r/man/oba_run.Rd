@@ -4,20 +4,26 @@
 \alias{oba_run}
 \title{Evaluate one equipment's UTC observations}
 \usage{
-oba_run(rule_id, data, params = list())
+oba_run(rule_id, data, params = list(), streaming = FALSE)
 }
 \arguments{
 \item{rule_id}{A value returned by [oba_rules()].}
 
 \item{data}{A data frame (including a tibble or data.table) with a UTC POSIXct
-timestamp_utc column and numeric columns named by required card roles.}
+timestamp_utc column and numeric columns named by required card roles. Source
+profiles additionally accept complete UTC ISO strings or unique binary64 microticks.}
 
 \item{params}{Named list of numeric parameter overrides, in card SI units.}
+
+\item{streaming}{FALSE for this batch API. Source profiles reject TRUE with a typed error.}
 }
 \value{
 A data frame with timestamp_utc, raw and confirmed logical columns.
   Unknown values are NA. Attributes summary, diagnostics and timeline contain
   the assessment, original-row operands and expanded control-event timeline.
+  Source profiles retain the original UTC clock column and expose profileId and
+  nullable sourceSummary attributes. Use [oba_run_with_diagnostics()] for their
+  actual wire operands and typed sourceExecution capture.
 }
 \description{
 Evaluate one equipment's UTC observations

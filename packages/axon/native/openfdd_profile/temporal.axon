@@ -1,0 +1,27 @@
+// Source row-count windows and current-forward confirmation; no synthetic rows.
+obaSourceOwnFan: (row) => do
+  value: row["supply_fan_operating_status"]
+  if (value == null) value = row["supply_fan_command"]
+  return if (value == null) null else value > 0.05
+end
+obaSourceReadiness: (fans,id,p) => do
+  consecutive: 0
+  return fans.map((fan,i) => do
+    consecutive = if (fan == true) consecutive + 1 else 0
+    if (id == "FC7") return consecutive >= p["startupRows"]
+    if (id == "FC6") return consecutive >= p["modeRows"]
+    ready: consecutive >= min(p["modeRows"],i+1)
+    if (["FC3","FC5","FC8","FC9"].contains(id)) ready = ready and consecutive >= p["startupRows"]
+    return ready
+  end)
+end
+obaSourceConfirm: (raw,holds,intervals,p) => do
+  total: obaSourceNumParse("0")
+  threshold: p["confirmation"]["numeric"]
+  return raw.map((flag,i) => do
+    if (i == 0 or flag != raw[i-1] or intervals[i-1]["gap"]) total = obaSourceNumParse("0")
+    total = obaSourceNumAdd(total,holds[i])
+    seconds: obaSourceNum(false,total["coefficient"],6)
+    return flag and obaSourceNumCompare(seconds,threshold) >= 0
+  end)
+end

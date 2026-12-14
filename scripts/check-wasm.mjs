@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { resolve, dirname, join } from 'node:path';
-import { initSync, list_rules, describe, run } from '../web/pkg/oba_wasm.js';
+import { initSync, list_rules, describe, run, source_utc_seconds } from '../web/pkg/oba_wasm.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 initSync({ module: readFileSync(join(root, 'web/pkg/oba_wasm_bg.wasm')) });
@@ -44,8 +44,14 @@ for (const cardPath of walk(join(root, 'rules'))) {
     const [head, ...lines] = readFileSync(join(folder, 'input.csv'), 'utf8').trim().split(/\r?\n/).map(line => line.split(','));
     const columns = Object.fromEntries(head.slice(1).map((name, index) => [name,
       Float64Array.from(lines, row => row[index + 1] === '' ? NaN : Number(row[index + 1]))]));
-    const timestamps = Float64Array.from(lines, row => Date.parse(row[0]) / 1000);
-    const actual = run(card.id, timestamps, columns, test.params);
+    const source = Boolean(card.pipeline.profile);
+    const timestamps = source ? source_utc_seconds(lines.map(row=>row[0])) : Float64Array.from(lines, row => Date.parse(row[0]) / 1000);
+    const params = {...test.params,...(source && test.pollSeconds != null ? {pollSeconds:test.pollSeconds} : {})};
+    const actual = run(card.id, timestamps, columns, params);
+    for (const key of ['profileId','sourceSummary']) {
+      if (key in expected && !isDeepStrictEqual(actual[key],expected[key])) throw Error(`${card.id}/${test.id}: ${key} mismatch`);
+    }
+    if (source && actual.sourceExecution?.version !== 'oba-source-execution-v1') throw Error('Missing actual Source capture');
     for (const key of ['raw', 'confirmed']) {
       if (JSON.stringify(decode(actual[key])) !== JSON.stringify(expected[key])) {
         throw Error(`${card.id}/${test.id}: ${key} mismatch`);

@@ -1,5 +1,10 @@
 /** Native evaluation boundary. CSV transport, SI conversion and display/export formatting only. */
-import init, { run, list_rules } from "../../pkg/oba_wasm";
+import init, {
+  run,
+  run_source,
+  list_rules,
+  source_utc_seconds,
+} from "../../pkg/oba_wasm";
 import type { RuleOutput } from "../lib/runtime";
 import type {
   Profile,
@@ -15,10 +20,15 @@ const ready = init();
 let profiles = new Map<string, Profile>();
 let headers: string[] = [],
   rows: string[][] = [];
-let times = new Float64Array();
+let times: Float64Array = new Float64Array();
 const outputs = new Map<
   string,
-  { job: Job; output: RuleOutput; columns: Record<string, Float64Array> }
+  {
+    job: Job;
+    output: RuleOutput;
+    columns: Record<string, Float64Array>;
+    times: Float64Array;
+  }
 >();
 function requiredProfile(id: string): Profile {
   const profile = profiles.get(id);
@@ -47,13 +57,29 @@ async function assess(mapping: Mapping, jobs: Job[]) {
   const index = headers.indexOf(mapping.timestamp.column);
   if (index < 0 || !["iso", "unix"].includes(mapping.timestamp.format))
     throw new Error("Map the timestamp and its format explicitly.");
-  times = Float64Array.from(rows, (r, i) => {
-    try {
-      return clock(r[index], mapping.timestamp.format);
-    } catch (error) {
-      throw new Error(`Row ${i + 2}: ${(error as Error).message}`);
-    }
-  });
+  const sourceSelected = jobs.some(
+    (job) => requiredProfile(job.ruleId).profileId,
+  );
+  if (sourceSelected && mapping.timestamp.format !== "iso")
+    throw new Error(
+      "Source CSV clocks require explicit UTC ISO text; direct typed-f64 APIs have a separate documented clock subset.",
+    );
+  // Validate Source lexical precision/calendar before ANY floating timestamp parsing.
+  const sourceTimes = sourceSelected
+    ? source_utc_seconds(rows.map((row) => row[index]))
+    : undefined;
+  const canonicalSelected = jobs.some(
+    (job) => !requiredProfile(job.ruleId).profileId,
+  );
+  times = canonicalSelected
+    ? Float64Array.from(rows, (r, i) => {
+        try {
+          return clock(r[index], mapping.timestamp.format);
+        } catch (error) {
+          throw new Error(`Row ${i + 2}: ${(error as Error).message}`);
+        }
+      })
+    : sourceTimes!;
   for (let i = 1; i < times.length; i++)
     if (times[i] <= times[i - 1])
       throw new Error(
@@ -73,6 +99,7 @@ async function assess(mapping: Mapping, jobs: Job[]) {
       throw new Error(`Equipment does not match ${profile.id}.`);
     for (const role of profile.roles) {
       const binding = mapping.roles[role.name];
+      if ((!binding || !binding.column) && role.optional) continue;
       if (!binding || !headers.includes(binding.column))
         throw new Error(
           `Map required role ${role.name}; no evidence is inferred.`,
@@ -86,7 +113,8 @@ async function assess(mapping: Mapping, jobs: Job[]) {
     )
       throw new Error("Unknown numeric parameter.");
     for (const p of profile.parameters) {
-      const value = job.params[p.name];
+      const value =
+        job.params[p.name] ?? (profile.profileId ? p.default : undefined);
       if (
         !Number.isFinite(value) ||
         (p.min !== undefined && value < p.min) ||
@@ -99,6 +127,11 @@ async function assess(mapping: Mapping, jobs: Job[]) {
     const profile = requiredProfile(job.ruleId),
       columns: Record<string, Float64Array> = Object.create(null);
     for (const role of profile.roles) {
+      const optionalBinding = mapping.roles[role.name];
+      if (role.optional && !optionalBinding?.column) {
+        columns[role.name] = new Float64Array(rows.length).fill(NaN);
+        continue;
+      }
       const binding = mapping.roles[role.name],
         column = headers.indexOf(binding.column),
         key = JSON.stringify([role.name, binding.column, binding.unit]);
@@ -111,13 +144,30 @@ async function assess(mapping: Mapping, jobs: Job[]) {
         );
       columns[role.name] = cache.get(key)!;
     }
-    const output = run(job.ruleId, times, columns, job.params) as RuleOutput;
-    outputs.set(job.id, { job, output, columns });
+    const jobTimes = profile.profileId ? sourceTimes! : times;
+    const identityColumn = headers.indexOf("equipment_id");
+    const output = (
+      profile.profileId
+        ? run_source(
+            job.ruleId,
+            jobTimes,
+            columns,
+            job.params,
+            identityColumn < 0
+              ? undefined
+              : rows.map((row) => row[identityColumn]),
+          )
+        : run(job.ruleId, jobTimes, columns, job.params)
+    ) as RuleOutput;
+    outputs.set(job.id, { job, output, columns, times: jobTimes });
     results.push({
       id: job.id,
       ruleId: job.ruleId,
       summary: output.summary,
-      samples: times.length,
+      samples: jobTimes.length,
+      ...(output.profileId
+        ? { profileId: output.profileId, sourceSummary: output.sourceSummary }
+        : {}),
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
@@ -132,25 +182,56 @@ function view(id: string, role: string, start: number) {
   if (!result) throw new Error("Evaluate this configuration first.");
   const profile = requiredProfile(result.job.ruleId),
     selected = profile.roles.find((r) => r.name === role) || profile.roles[0];
-  return displayWindow(
-    times,
+  const display = displayWindow(
+    result.times,
     result.columns[selected.name],
     result.output,
     selected.name,
     selected.unit,
     start,
-    result.job.params.maxGapSeconds,
+    result.output.sourceExecution?.fixedSourceLiterals.clockMaxGapSeconds ??
+      result.job.params.maxGapSeconds,
   );
+  const execution = result.output.sourceExecution;
+  if (execution && result.output.profileId) {
+    // Transfer one inspected original row, never the full captured history to the UI.
+    return {
+      ...display,
+      source: {
+        profileId: result.output.profileId,
+        summary: result.output.sourceSummary ?? null,
+        execution: {
+          version: execution.version,
+          wireParameters: execution.wireParameters,
+          explicitCanonicalOverrideKeys:
+            execution.explicitCanonicalOverrideKeys,
+          explicitWireOverrideKeys: execution.explicitWireOverrideKeys,
+          fixedSourceLiterals: execution.fixedSourceLiterals,
+          suppression: execution.suppression,
+          heldTotalsMicroseconds: execution.heldTotalsMicroseconds,
+          clockMicroseconds: [execution.clockMicroseconds[display.start]],
+          operandProvenance: Object.fromEntries(
+            Object.entries(execution.operandProvenance).map(([key, values]) => [
+              key,
+              [values[display.start]],
+            ]),
+          ),
+        },
+      },
+    };
+  }
+  return display;
 }
 function exportResult(id: string) {
   const item = outputs.get(id);
   if (!item) throw new Error("Evaluate before export.");
-  const { output, job } = item,
+  const { output, job, times } = item,
     names = Object.keys(output.diagnostics);
   const chunks: ArrayBuffer[] = [];
   let lines = [
     [
       "timestamp_unix_seconds",
+      ...(output.profileId ? ["timestamp_utc_microseconds"] : []),
       "job",
       "rule",
       "raw",
@@ -167,6 +248,9 @@ function exportResult(id: string) {
     lines.push(
       [
         times[i],
+        ...(output.profileId
+          ? [output.sourceExecution!.clockMicroseconds[i]]
+          : []),
         job.id,
         job.ruleId,
         label(output.raw[i]),
@@ -191,11 +275,20 @@ self.onmessage = async ({ data }: MessageEvent<Envelope>) => {
     const p = data.payload as Record<string, unknown>;
     let result: unknown;
     if (data.type === "boot") {
-      const compiled = new Set(
-        (list_rules() as { id: string }[]).map((card) => card.id),
+      const compiled = new Map(
+        (
+          list_rules() as {
+            id: string;
+            pipeline: { profile?: { id: string } };
+          }[]
+        ).map((card) => [card.id, card.pipeline.profile?.id]),
       );
       if (
-        (p.profiles as Profile[]).some((profile) => !compiled.has(profile.id))
+        (p.profiles as Profile[]).some(
+          (profile) =>
+            !compiled.has(profile.id) ||
+            compiled.get(profile.id) !== profile.profileId,
+        )
       )
         throw new Error(
           "Rule metadata does not match the preloaded native compute asset.",
@@ -225,7 +318,7 @@ self.onmessage = async ({ data }: MessageEvent<Envelope>) => {
   } catch (error) {
     self.postMessage({
       requestId: data.requestId,
-      error: (error as Error).message,
+      error: error instanceof Error ? error.message : String(error),
     });
   }
 };

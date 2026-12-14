@@ -26,35 +26,50 @@ native_run <- base::get("oba_run", envir = namespace, inherits = FALSE)
 pattern <- utils::glob2rx(option("--rules", "*"))
 native_catalog <- base::get("oba_catalog", envir = namespace, inherits = FALSE)
 native_describe <- base::get("oba_describe", envir = namespace, inherits = FALSE)
+native_admitted <- base::get(".oba_r_admitted", envir = namespace, inherits = FALSE)
 selected <- native_catalog()[grepl(pattern, native_catalog())]
 if (!length(selected)) stop("not_implemented: selector matches no catalog card")
 claimed <- selected[vapply(selected, function(id) {
-  !identical(native_describe(id)$implementations$r$status, "not_implemented")
+  native_admitted(native_describe(id))
 }, FALSE)]
 if (length(setdiff(claimed, native_rules()))) stop("not_implemented: claimed R capability lacks a native kernel")
 if (!length(claimed)) stop("not_implemented: selected catalog cards have no native R capability")
 ids <- native_rules()[native_rules() %in% claimed]
 folders <- stats::setNames(
-  c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline"),
-  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline")
+  c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline", sprintf("openfdd/fc%d", 1:15)),
+  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline", sprintf("openfdd.fc%d", 1:15))
 )
 load <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)
 logical_series <- function(values) vapply(values, function(x) if (is.null(x)) NA else as.logical(x), NA)
 results <- list()
+identities <- character()
 for (id in ids) {
   vector_path <- file.path(root, "rules", folders[[id]], "vectors")
   cases <- sort(list.files(vector_path, pattern = "^case.json$", recursive = TRUE, full.names = TRUE))
   for (path in cases) {
     folder <- dirname(path)
     test <- load(path)
+    identity <- paste(id, test$id, sep = "/")
+    if (identity %in% identities) stop("duplicate conformance case identity")
+    identities <- c(identities, identity)
     expected <- load(file.path(folder, "expected.json"))
-    data <- base::get(".oba_csv_frame", envir = namespace, inherits = FALSE)(
-      file.path(folder, "input.csv")
-    )
-    actual <- native_run(id, data, test$params)
+    source_profile <- !is.null(native_describe(id)$pipeline$profile)
+    reader <- if (source_profile) ".oba_source_csv" else ".oba_csv_frame"
+    data <- base::get(reader, envir = namespace, inherits = FALSE)(file.path(folder, "input.csv"))
+    params <- test$params
+    if (source_profile && !is.null(test$pollSeconds)) params$pollSeconds <- test$pollSeconds
+    actual <- native_run(id, data, params)
     differences <- character()
     for (key in c("raw", "confirmed")) {
       if (!identical(actual[[key]], logical_series(expected[[key]]))) differences <- c(differences, key)
+    }
+    if (source_profile) {
+      if (!identical(attr(actual, "profileId"), expected$profileId)) {
+        differences <- c(differences, "profileId")
+      }
+      if (!identical(attr(actual, "sourceSummary"), expected$sourceSummary)) {
+        differences <- c(differences, "sourceSummary")
+      }
     }
     summary <- attr(actual, "summary")
     tolerance <- if (is.null(test$tolerance$absoluteSeconds)) 0 else test$tolerance$absoluteSeconds

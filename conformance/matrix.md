@@ -20,20 +20,20 @@ A language cell verifies vector behavior, not source review or guideline complia
 | g36.mzvav.fc14 | reviewed | verified | verified | verified | verified | verified | verified |
 | g36.mzvav.fc15 | reviewed | verified | verified | verified | verified | verified | verified |
 | oba.sensor.flatline | reviewed | verified | verified | verified | verified | verified | verified |
-| openfdd.fc1 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc10 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc11 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc12 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc13 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc14 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc15 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc2 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc3 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc4 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc5 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc6 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc7 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc8 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.fc9 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| openfdd.fc1 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc10 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc11 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc12 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc13 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc14 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc15 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc2 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc3 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc4 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc5 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc6 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc7 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc8 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.fc9 | draft | verified | verified | verified | verified | verified | not expressible |
 
 Missing, stale, incomplete and failed reports cannot establish verification.

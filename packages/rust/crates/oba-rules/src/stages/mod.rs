@@ -65,6 +65,9 @@ impl Series {
                 .map(|(name, values)| (name.into(), values)),
         );
         RuleOutput {
+            profile_id: None,
+            source_summary: None,
+            source_execution: None,
             timeline: Timeline {
                 timestamps: self.timestamps,
                 raw: self.timeline_raw,

@@ -72,6 +72,9 @@ impl Buffers {
             }
         }
         RuleOutput {
+            profile_id: None,
+            source_summary: None,
+            source_execution: None,
             raw: self.raw,
             confirmed: self.confirmed,
             timeline: self.timeline,

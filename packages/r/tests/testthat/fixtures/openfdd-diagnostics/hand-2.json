@@ -1,0 +1,76 @@
+{
+  "id": "explicit-master-and-child",
+  "rule": "fc8",
+  "timestamps": [
+    "2026-01-01T00:00:00Z",
+    "2026-01-01T00:01:00Z",
+    "2026-01-01T00:02:00Z"
+  ],
+  "columns": {
+    "supply_fan_operating_status": [
+      1,
+      1,
+      1
+    ],
+    "supply_fan_command": [
+      1,
+      1,
+      1
+    ],
+    "operating_status": [
+      1,
+      1,
+      1
+    ],
+    "discharge_air_temperature": [
+      20,
+      20,
+      20
+    ],
+    "mixed_air_temperature": [
+      20,
+      20,
+      20
+    ],
+    "outdoor_air_intake_damper_position_command": [
+      50,
+      50,
+      50
+    ],
+    "cooling_valve_position_command": [
+      0,
+      0,
+      0
+    ]
+  },
+  "params": {
+    "mixTolerance": 2,
+    "supplyTolerance": 5,
+    "mixedAirError": 3,
+    "supplyAirError": 4,
+    "confirmationSeconds": 0,
+    "pollSeconds": 3600
+  },
+  "handBasis": "Explicit mix_tol2 fans to unsupplied children only. Explicit eps_mat3/eps_sat4 win, including over explicit supply_tol5. Canonical and wire explicit sets are labels, not Float64series.",
+  "assertions": {
+    "wireParameter.mix_tol": 2,
+    "wireParameter.supply_tol": 5,
+    "wireParameter.eps_mat": 3,
+    "wireParameter.eps_sat": 4,
+    "explicitCanonicalOverrideKeys": [
+      "confirmationSeconds",
+      "mixTolerance",
+      "mixedAirError",
+      "pollSeconds",
+      "supplyAirError",
+      "supplyTolerance"
+    ],
+    "explicitWireOverrideKeys": [
+      "confirm_min",
+      "eps_mat",
+      "eps_sat",
+      "mix_tol",
+      "supply_tol"
+    ]
+  }
+}

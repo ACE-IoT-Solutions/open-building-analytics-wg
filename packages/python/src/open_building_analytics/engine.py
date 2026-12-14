@@ -55,6 +55,12 @@ PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
 def run(rule_id: str, frame: pd.DataFrame, params: dict | None = None) -> RuleResult:
     """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
     card = describe(rule_id)
+    if "profile" in card["pipeline"]:
+        if card["implementations"]["python"]["status"] == "not_implemented":
+            raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+        from .source_profile import evaluate_batch
+
+        return evaluate_batch(card, frame, params)
     if (
         card["implementations"]["python"]["status"] == "not_implemented"
         or rule_id not in PREDICATES

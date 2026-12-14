@@ -5,11 +5,14 @@ const props = defineProps<{
   roles: string[];
   timeline: { timestamps: Float64Array; raw: Int8Array; confirmed: Int8Array };
   sample: number;
+  coordinates?: Float64Array;
   maxGap: number;
 }>();
 const role = ref(props.roles[0]);
 const times = computed(() =>
-  toRaw(props.rows).map((row) => Date.parse(row.timestamp_utc) / 1000),
+  props.coordinates
+    ? Array.from(toRaw(props.coordinates))
+    : toRaw(props.rows).map((row) => Date.parse(row.timestamp_utc) / 1000),
 );
 const duration = computed(() => times.value.at(-1)! - times.value[0] || 1);
 const values = computed(() => {

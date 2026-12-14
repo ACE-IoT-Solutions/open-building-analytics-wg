@@ -7,7 +7,8 @@
 oba_catalog()
 }
 \value{
-A character vector of all packaged card identifiers. Use [oba_rules()] for native kernels.
+A character vector of all packaged card identifiers.
+  Use [oba_rules()] for native kernels.
 }
 \description{
 List catalog identifiers, including definitions without native kernels

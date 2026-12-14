@@ -65,6 +65,9 @@ def generated(repository):
             declarations.append(
                 "  " + name + ": Func <\n    " + "\n    ".join(meta) + "\n  > { " + signature + " }"
             )
+    from packages.axon.harness.source_metadata import declarations as source_declarations
+
+    declarations.extend(source_declarations())
     functions = (
         "// Generated metadata; numerical bodies originate in handwritten Axon.\n+Funcs {\n"
         + "\n\n".join(declarations)

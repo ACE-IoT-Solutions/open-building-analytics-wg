@@ -32,15 +32,21 @@ export function usePlayground() {
     timestamp: { column: "", format: "iso" },
     roles: Object.create(null),
   });
-  const required = computed(() => [
-    ...new Map(
-      jobs.value
-        .flatMap(
-          (job) => profiles.value.find((p) => p.id === job.ruleId)!.roles,
-        )
-        .map((role) => [role.name, role]),
-    ).values(),
-  ]);
+  const required = computed(() => {
+    const roles = new Map<string, import("./types").Role>();
+    for (const job of jobs.value)
+      for (const role of profiles.value.find((p) => p.id === job.ruleId)!
+        .roles) {
+        const existing = roles.get(role.name);
+        roles.set(role.name, {
+          ...role,
+          optional: existing
+            ? Boolean(existing.optional && role.optional)
+            : Boolean(role.optional),
+        });
+      }
+    return [...roles.values()];
+  });
   const selectedProfile = computed(() =>
     profiles.value.find(
       (p) => p.id === jobs.value.find((j) => j.id === selected.value)?.ruleId,
@@ -93,25 +99,35 @@ export function usePlayground() {
               equipment: card.equipment[0],
               timestamp: { column: "timestamp_utc", format: "iso" },
               roles: Object.fromEntries(
-                card.roles.required.map((r) => [
-                  r.name,
-                  { column: r.name, unit: r.unit },
-                ]),
+                [
+                  ...card.roles.required,
+                  ...("profile" in card.pipeline ? card.roles.optional : []),
+                ]
+                  .filter((r) => headers.includes(r.name))
+                  .map((r) => [r.name, { column: r.name, unit: r.unit }]),
               ),
             },
             jobs: [
               {
                 id: `${card.id}-1`,
                 ruleId: card.id,
-                params: Object.fromEntries(
-                  card.parameters.map((p) => [
-                    p.name,
-                    vector.case.params[p.name] ?? p.default,
-                  ]),
-                ),
+                params:
+                  "profile" in card.pipeline
+                    ? {
+                        ...vector.case.params,
+                        ...(vector.case.pollSeconds != null
+                          ? { pollSeconds: vector.case.pollSeconds }
+                          : {}),
+                      }
+                    : Object.fromEntries(
+                        card.parameters.map((p) => [
+                          p.name,
+                          vector.case.params[p.name] ?? p.default,
+                        ]),
+                      ),
               },
             ],
-            note: `Original hand-derived conformance worked example: ${vector.case.basis.derivation} Mapping and parameters are supplied by this authored example, not inferred from a building.`,
+            note: `Authored conformance worked example (${vector.case.basis.kind} basis): ${vector.case.basis.derivation} Mapping and parameters are supplied by this authored example, not inferred from a building.`,
           };
         });
       for (const condition of ["baseline", "fault"]) {
