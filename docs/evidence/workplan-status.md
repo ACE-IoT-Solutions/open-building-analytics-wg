@@ -1,6 +1,22 @@
 # Full workplan status audit
 
-Inspected local worktree on 2026-12-14. The overall objective is **incomplete**. M1 remains accepted at deployed commit `20253be61100e20afaf641cf15a630e8cb5e2b68`. M2–M6 remain incomplete. Public acceptance covers sixteen pages (FC01–FC15 plus flatline),1005 exact worker cases,48 green native cells, sixteen downloads and49 UI checks at `08d1adc`, deployment49223443817; see [public acceptance](fc13-fc15-live-acceptance.md). All fifteen multi-zone conditions are now implemented and verified locally in Python, Rust and both SQL engines: sixteen reviewed cards,1005 cases,20 roles,3586 pytest passes/one preserved skip and51 Rust tests. Five native reports, including R, pass1,005 cases each; all sixteen cards have locally verified Python/Rust/SQL/R cells, for64 local green cells. The public native record remains48 cells until R publication. All77 configured mutants are killed in the current global run. Fresh sdist-built wheel checks pass1005 cases with both CSV loaders, full-output parity and sixteen exact descriptions/raw bundled card bytes. The full70-browser suite passes in52.0s before the later R-only primitive alias fix; two focused source/clipboard and matrix checks then pass (CLI1.2m). The full run includes1005 exact worker outputs/diagnostics after the test-helper extraction. The fixed worker median/p95 is0.20/0.20ms, chart p95 is2.20ms constant/2.10ms alternating, and all original performance cohorts/budgets remain unchanged. [R0/R1/R2 integration evidence](r/r2/integration.md) records final two-runtime checks and source provenance. C2/M2 remain incomplete: all required page acceptance, source-verified LBNL illustrations, shared lessons and other milestone artifacts are separate gates. Package acceptance follows each package's own plan wording. [Owner-pending actions and decisions](owner-decisions.md) remain open; no unauthorized archive, public-runtime naming, maintainer outreach, governance or quiz alternative is implied.
+The overall objective is **incomplete**. M1 remains accepted at deployed
+20253be61100e20afaf641cf15a630e8cb5e2b68; M2–M6 retain the open requirements
+below. The current published native baseline027dc699 has16 reviewed0.2 cards,
+1,005 canonical cases,20 roles and80 verified language/rule cells across
+Python, Rust, SQL, R and Axon (six reports including both SQL engines).
+[Actual Axon HTTPS acceptance](axon/live-acceptance.md) verifies all16 exact
+source copies,1,005 worker outcomes and16 original downloads without errors.
+Merged playground PR23/39c55e4 passes all ten CI jobs,86 browsers and mounted
+acceptance; actual public playground and20distinct-rule acceptance remain open.
+The separately staged ASCII transport correction passes3,720 pytest cases with
+one historical skip,51 Rust tests,77 mutation controls and six fresh1,005-case
+reports; its [installed wheel](ascii-csv/installed-wheel.json) passes both full
+loaders and exact bundled metadata. Those staged checks do not claim publication.
+Source-verified additional LBNL illustrations, broader catalogs/lessons, CDL,
+release/distribution and other package gates remain revision-scoped below.
+[Owner-pending decisions](owner-decisions.md) remain open; no archive, private
+runtime publication, maintainer outreach, governance or quiz alternative is implied.
 
 “Acceptance verified locally” means the package's stated local artifacts and acceptance are evidenced below; it does not complete unrelated packages or imply remote publication. “Local evidence” records checks without closing the package's remaining tasks. “Partial” means an explicit task remains incomplete. “Pending” means the main deliverables or authoritative evidence are absent. Reports must match the current corpus digest; edits invalidate older reports. Concurrent work can make this audit stale, so re-inspect before closing any requirement.
 
@@ -89,7 +105,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | R3 — Remaining families and distribution | Pending | Clean full-G36 package checks exist, without publication | Remaining families, LBNL vignette, real maintainer metadata and r-universe installability remain open. |
 | AX0 — Runtime, harness and container | Acceptance verified in CI | Pinned Haxall4.0.7/Java container, actual image witness, compiled-library harness, canonical units and32 core contracts; [integration](axon/integration.md) | PR22 actual AMD64 CI49273306698 succeeds; later runtime cache hits remain revision-scoped. |
 | AX1 — Lib structure and core functions | Acceptance verified locally | aceiot.oba compiled Xeto library, handwritten folds, drift-checked card metadata;44 classifier/25 stage fixtures and28 typed/alias contracts pass | Public incremental API and finer-than-millisecond timestamps are outside this bounded batch profile. |
-| AX2 — Slice rules and G36 AHU set | Acceptance verified locally | All16 native Axon rules pass1,005 canonical cases and complete Python parity on Haxall; executable use-guide checks pass | PR22 all ten CI jobs succeed and merge as027dc699; actual public source/matrix acceptance pending; later families remain AX5. |
+| AX2 — Slice rules and G36 AHU set | Acceptance verified locally | All16 native Axon rules pass1,005 canonical cases and complete Python parity on Haxall; executable use-guide checks pass | PR22/main all ten CI jobs succeed; actual public027dc699 acceptance verifies16 source copies/80 cells/1,005 worker cases. Later families remain AX5. |
 | AX3 — Fantom pod | Pending | No Fantom pod | Packaging decision, year-history benchmark and justified kernels absent. |
 | AX4 — Coldxall conformance | Pending | No second Axon runtime evidence | Coldxall harness/results/issues and owner public-naming decision absent. |
 | AX5 — Remaining families | Pending | No Axon family catalog | Open-FDD/APAR/VPACC/AIRCx functions absent. |

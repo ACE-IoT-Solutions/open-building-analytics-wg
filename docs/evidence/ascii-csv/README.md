@@ -67,3 +67,10 @@ receipt](root-integration.json) pins both the initial test-import failure and
 corrected pass, global/native logs and exact corpus digests. Original canonical
 rules/classifiers/vectors remain unchanged. No extra full local browser suite
 is claimed; final CI validates the refreshed metadata.
+
+After rebasing onto retargeted C2 d355ada, all five maintained parser files
+remain unchanged. Catalog generation/check and seven tests pass again in1.20s;
+only generated source provenance refreshes. Axon public acceptance at027dc699
+now succeeds independently; [receipt](../axon/live-acceptance.md). This staged
+transport change has no separate full local browser rerun; final CI remains
+required before merge.
