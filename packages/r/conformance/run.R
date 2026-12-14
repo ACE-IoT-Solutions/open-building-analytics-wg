@@ -12,6 +12,7 @@ option <- function(name, default = NULL) {
 root <- normalizePath(option("--root", "."), mustWork = TRUE)
 out <- option("--out")
 if (is.null(out)) stop("--out is required")
+if (file.exists(out)) unlink(out)
 namespace <- asNamespace("openbuildinganalytics")
 if (!exists(".oba_assert_source", envir = namespace, inherits = FALSE)) {
   stop("installed R package lacks source provenance; rebuild it")
@@ -23,7 +24,16 @@ initial_digest <- corpus_digest(root)
 native_rules <- base::get("oba_rules", envir = namespace, inherits = FALSE)
 native_run <- base::get("oba_run", envir = namespace, inherits = FALSE)
 pattern <- utils::glob2rx(option("--rules", "*"))
-ids <- native_rules()[grepl(pattern, native_rules())]
+native_catalog <- base::get("oba_catalog", envir = namespace, inherits = FALSE)
+native_describe <- base::get("oba_describe", envir = namespace, inherits = FALSE)
+selected <- native_catalog()[grepl(pattern, native_catalog())]
+if (!length(selected)) stop("not_implemented: selector matches no catalog card")
+claimed <- selected[vapply(selected, function(id) {
+  !identical(native_describe(id)$implementations$r$status, "not_implemented")
+}, FALSE)]
+if (length(setdiff(claimed, native_rules()))) stop("not_implemented: claimed R capability lacks a native kernel")
+if (!length(claimed)) stop("not_implemented: selected catalog cards have no native R capability")
+ids <- native_rules()[native_rules() %in% claimed]
 folders <- stats::setNames(
   c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline"),
   c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline")

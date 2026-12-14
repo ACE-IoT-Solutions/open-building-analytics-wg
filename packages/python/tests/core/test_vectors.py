@@ -10,7 +10,14 @@ from open_building_analytics.cards import repository_root
 from open_building_analytics.conformance import compare
 
 ROOT = repository_root()
-CASES = sorted((ROOT / "rules").glob("**/vectors/*/case.json"))
+CASES = sorted(
+    path
+    for path in (ROOT / "rules").glob("**/vectors/*/case.json")
+    if json.loads((path.parents[2] / "card.yaml").read_text())["implementations"]["python"][
+        "status"
+    ]
+    != "not_implemented"
+)
 
 
 @pytest.mark.parametrize("path", CASES, ids=lambda path: str(path.relative_to(ROOT / "rules")))

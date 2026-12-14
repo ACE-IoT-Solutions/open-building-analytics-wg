@@ -78,6 +78,8 @@ def main():
                     "runtimeVersion": platform.python_version(),
                 }
             )
+    if not results:
+        print("not_implemented: selector has no native Python capability", file=sys.stderr)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
         json.dumps(

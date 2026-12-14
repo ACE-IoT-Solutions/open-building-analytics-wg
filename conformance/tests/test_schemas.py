@@ -42,12 +42,23 @@ def test_every_case_required_field_rejected_by_name(validators, field):
     ), field
 
 
-@pytest.mark.parametrize("field", SCHEMAS["vector-expected.schema.json"]["required"])
+EXPECTED_SCHEMA = SCHEMAS["vector-expected.schema.json"]
+CANONICAL_EXPECTED_SCHEMA = EXPECTED_SCHEMA.get("oneOf", [EXPECTED_SCHEMA])[0]
+
+
+def messages(error):
+    yield error.message
+    for child in error.context:
+        yield from messages(child)
+
+
+@pytest.mark.parametrize("field", CANONICAL_EXPECTED_SCHEMA["required"])
 def test_every_expected_required_field_rejected_by_name(validators, field):
     value = {key: val for key, val in EXPECTED.items() if key != field}
     assert any(
-        field in error.message
+        field in message
         for error in validators["vector-expected.schema.json"].iter_errors(value)
+        for message in messages(error)
     ), field
 
 

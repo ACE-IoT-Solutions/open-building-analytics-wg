@@ -1,4 +1,4 @@
-"""Reference batch evaluator for the three M1 rules."""
+"""Native canonical evaluator; catalog metadata may describe unavailable source profiles."""
 
 from collections import defaultdict
 from collections.abc import Callable
@@ -55,8 +55,11 @@ PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
 def run(rule_id: str, frame: pd.DataFrame, params: dict | None = None) -> RuleResult:
     """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
     card = describe(rule_id)
-    if rule_id not in PREDICATES:
-        raise NotImplementedError(rule_id)
+    if (
+        card["implementations"]["python"]["status"] == "not_implemented"
+        or rule_id not in PREDICATES
+    ):
+        raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
     definitions = {item["name"]: item for item in card["parameters"]}
     parameters = {name: item["default"] for name, item in definitions.items()}
     for name, value in (params or {}).items():

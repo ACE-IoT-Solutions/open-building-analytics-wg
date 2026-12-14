@@ -16,6 +16,10 @@ def registry(root):
 
 
 def bind(card, case_id, frames, overrides, expected=None, tolerance=0):
+    if "profile" in card["pipeline"]:
+        raise InputError(
+            "not_implemented", "/rule", "No approved CDL mapping for this source profile"
+        )
     value = case(card, case_id, frames, overrides, expected, tolerance)
     value.update(card=card, generated=True, source="typed-card-compiler")
     return value
@@ -28,7 +32,10 @@ def collect(root, pattern, candidate=False):
         if not fnmatch.fnmatchcase(identifier, pattern):
             continue
         found = True
-        if card["implementations"]["cdl"]["status"] == "not_implemented" and not candidate:
+        entry = card["implementations"]["cdl"]
+        if entry["status"] == "not_implemented" and (
+            not candidate or entry.get("expressible") is False
+        ):
             continue
         for source, definition in case_sources(directory):
             tolerance = definition.get("tolerance", 0)
@@ -62,6 +69,9 @@ def main(argv=None):
         help="Explicit isolated replay; does not change card capability claims",
     )
     replay.add_argument("--out", type=Path, required=True)
+    commands.add_parser("list")
+    description = commands.add_parser("describe")
+    description.add_argument("--rule", required=True)
     single = commands.add_parser("run")
     single.add_argument("--rule", required=True)
     single.add_argument("--input", type=Path, required=True)
@@ -70,6 +80,16 @@ def main(argv=None):
     try:
         args = parser.parse_args(argv)
         root = args.root.resolve()
+        if args.command in {"list", "describe"}:
+            cards = registry(root)
+            if args.command == "describe" and args.rule not in cards:
+                raise InputError("not_implemented", "/rule", "Unknown card")
+            print(
+                json.dumps(
+                    list(cards.values()) if args.command == "list" else cards[args.rule], indent=2
+                )
+            )
+            return 0
         args.out.unlink(missing_ok=True)
         before = begin(root, __file__, "generator/run.py")
         if args.command == "conformance":
@@ -79,6 +99,10 @@ def main(argv=None):
             if args.rule not in cards:
                 raise InputError("not_implemented", "/rule", "Unknown card")
             card = cards[args.rule]
+            if "profile" in card["pipeline"]:
+                raise InputError(
+                    "not_implemented", "/rule", "No approved CDL mapping for this source profile"
+                )
             bundle = [
                 bind(
                     card,

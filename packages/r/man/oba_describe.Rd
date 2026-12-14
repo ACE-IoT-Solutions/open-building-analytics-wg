@@ -2,16 +2,16 @@
 % Please edit documentation in R/api.R
 \name{oba_describe}
 \alias{oba_describe}
-\title{Describe a native rule}
+\title{Describe a catalog rule}
 \usage{
 oba_describe(rule_id)
 }
 \arguments{
-\item{rule_id}{A value returned by [oba_rules()].}
+\item{rule_id}{A value returned by [oba_catalog()].}
 }
 \value{
-The packaged rule card as a named list.
+The packaged rule card as a named list, including honest capability gaps.
 }
 \description{
-Describe a native rule
+Describe a catalog rule
 }

@@ -101,6 +101,12 @@ def load_rows(path: Path, card: dict) -> list[tuple]:
 
 
 def evaluate(card: dict, rows: list[tuple], overrides: dict, engine="duckdb", dsn=None) -> dict:
+    if (
+        card["id"] not in RULES
+        or card["implementations"]["sql"]["status"] == "not_implemented"
+        or "profile" in card["pipeline"]
+    ):
+        raise NotImplementedError(f"not_implemented: no native SQL kernel for {card['id']}")
     if card["id"] in independent.RULES:
         return independent.evaluate(card, rows, overrides, engine, dsn)
     definitions = {item["name"]: item for item in card["parameters"]}
@@ -202,13 +208,37 @@ def compare(actual: dict, expected: dict, tolerance: float) -> list[str]:
     return errors
 
 
+def catalog_cards():
+    cards = [json.loads(path.read_text()) for path in sorted((ROOT / "rules").rglob("card.yaml"))]
+    if len({card["id"] for card in cards}) != len(cards):
+        raise ValueError("Duplicate catalog card id")
+    return cards
+
+
+def describe(rule_id):
+    for card in catalog_cards():
+        if card["id"] == rule_id:
+            return card
+    raise KeyError("Unknown rule: " + rule_id)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rules", default="*")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    metadata = parser.add_mutually_exclusive_group()
+    metadata.add_argument("--list", action="store_true")
+    metadata.add_argument("--describe", metavar="RULE_ID")
     parser.add_argument("--engine", choices=["duckdb", "postgres"], default="duckdb")
     parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
     args = parser.parse_args()
+    if args.list or args.describe:
+        print(json.dumps(catalog_cards() if args.list else describe(args.describe), indent=2))
+        return 0
+    if args.out is None:
+        parser.error("--out is required for conformance")
+        return 2
+    args.out.unlink(missing_ok=True)
     if args.engine == "postgres" and not args.dsn:
         parser.error("PostgreSQL requires --dsn or OBA_POSTGRES_DSN")
     runtime_version = f"DuckDB {duckdb.__version__}"
@@ -221,12 +251,19 @@ def main() -> int:
     results = []
     for path in sorted((ROOT / "rules").rglob("card.yaml")):
         card = json.loads(path.read_text())
-        if not fnmatch.fnmatchcase(card["id"], args.rules) or card["id"] not in RULES:
+        if (
+            not fnmatch.fnmatchcase(card["id"], args.rules)
+            or card["implementations"]["sql"]["status"] == "not_implemented"
+        ):
             continue
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
             case = json.loads(case_path.read_text())
             expected = json.loads((case_path.parent / "expected.json").read_text())
             try:
+                if card["id"] not in RULES:
+                    raise NotImplementedError(
+                        "not_implemented: claimed SQL capability lacks a native kernel"
+                    )
                 rows = load_rows(case_path.parent / "input.csv", card)
                 actual = evaluate(card, rows, case.get("params", {}), args.engine, args.dsn)
                 errors = compare(actual, expected, case["tolerance"]["absoluteSeconds"])
@@ -243,6 +280,9 @@ def main() -> int:
                     "runtimeVersion": runtime_version,
                 }
             )
+    if not results:
+        print("not_implemented: selector has no native SQL capability", file=sys.stderr)
+        return 2
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
         json.dumps(

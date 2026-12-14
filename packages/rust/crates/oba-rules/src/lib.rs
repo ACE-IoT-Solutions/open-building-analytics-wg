@@ -81,6 +81,27 @@ pub struct RuleOutput {
 pub fn metadata() -> Vec<serde_json::Value> {
     metadata_ref().to_vec()
 }
+/// Read any catalog card, including explicit unavailable source profiles.
+pub fn describe(id: &str) -> Result<serde_json::Value, String> {
+    metadata_ref()
+        .iter()
+        .find(|card| card["id"] == id)
+        .cloned()
+        .ok_or_else(|| format!("Unknown rule: {id}"))
+}
+/// Reject unavailable profiles before interpreting their inputs as canonical stages.
+pub fn require_native(id: &str) -> Result<(), String> {
+    let card = metadata_ref()
+        .iter()
+        .find(|card| card["id"] == id)
+        .ok_or_else(|| format!("Unknown rule: {id}"))?;
+    if card["implementations"]["rust"]["status"] == "not_implemented"
+        || card["pipeline"].get("profile").is_some()
+    {
+        return Err(format!("not_implemented: no native Rust kernel for {id}"));
+    }
+    Ok(())
+}
 fn metadata_ref() -> &'static [serde_json::Value] {
     static CARDS: OnceLock<Vec<serde_json::Value>> = OnceLock::new();
     CARDS.get_or_init(|| {

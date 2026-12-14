@@ -13,6 +13,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.logic_tools import analyse
+from scripts.source_profiles import validate_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 MINIMUM_KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate_off", "irregular"}
@@ -63,8 +64,15 @@ def validate(root=ROOT):
         if card["id"] in ids:
             errors.append(f"{label}: duplicate id {card['id']}")
         ids.add(card["id"])
-        if card["specVersion"] != (root / "spec/VERSION").read_text().strip():
-            errors.append(f"{label}: specVersion differs from spec/VERSION")
+        compatibility = root / "spec/compatibility.json"
+        readable = (
+            json.loads(compatibility.read_text())["readableCardVersions"]
+            if compatibility.exists()
+            else [(root / "spec/VERSION").read_text().strip()]
+        )
+        if card["specVersion"] not in readable:
+            errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        errors.extend(f"{label}: profile: {error}" for error in validate_profile(card, root))
         for source in card["sources"]:
             if source["id"] not in sources:
                 errors.append(f"{label}: unknown source {source['id']}")
@@ -84,7 +92,7 @@ def validate(root=ROOT):
                     errors.append(
                         f"{label}: role {role['name']} allowedValues differ from registry"
                     )
-        errors.extend(f"{label}: logic: {error}" for error in analyse(card)["errors"])
+        errors.extend(f"{label}: logic: {error}" for error in analyse(card, root)["errors"])
         if card["status"] != "draft" and not card["reviewers"]:
             errors.append(f"{label}: {card['status']} requires named reviewer evidence")
         if card["status"] == "verified":
@@ -93,14 +101,16 @@ def validate(root=ROOT):
         for figure in card["figures"]:
             if not (path.parent / figure["path"]).is_file():
                 errors.append(f"{label}: missing figure {figure['path']}")
-        qualified_presentation = "inputEligibility" in card["pipeline"] or any(
-            "stage" in symbol for symbol in card["math"]["symbols"]
+        qualified_presentation = (
+            "profile" in card["pipeline"]
+            or "inputEligibility" in card["pipeline"]
+            or any("stage" in symbol for symbol in card["math"]["symbols"])
         )
         if qualified_presentation:
             logic_figures = [figure for figure in card["figures"] if figure["kind"] == "logic"]
             if not logic_figures:
                 errors.append(f"{label}: staged operands require a logic presentation figure")
-            expected_presentation = analyse(card)
+            expected_presentation = analyse(card, root)
             for figure in logic_figures:
                 figure_path = path.parent / figure["path"]
                 if not figure_path.is_file():
@@ -123,7 +133,7 @@ def validate(root=ROOT):
         role_names = [r["name"] for r in card["roles"]["required"] + card["roles"]["optional"]]
         if len(role_names) != len(set(role_names)):
             errors.append(f"{label}: duplicate role names")
-        window_roles = {w["role"] for w in card["pipeline"]["smoothing"].get("windows", [])}
+        window_roles = {w["role"] for w in card["pipeline"].get("smoothing", {}).get("windows", [])}
         symbol_texts = [symbol["symbol"] for symbol in card["math"]["symbols"]]
         for symbol in card["math"]["symbols"]:
             if "stage" in symbol:
@@ -167,7 +177,7 @@ def validate(root=ROOT):
                 errors.append(
                     f"{label}: operatingStateGate differs from applicability operatingStates"
                 )
-        if "windows" in card["pipeline"]["smoothing"]:
+        if "windows" in card["pipeline"].get("smoothing", {}):
             windows = card["pipeline"]["smoothing"]["windows"]
             window_roles = [item["role"] for item in windows]
             if len(window_roles) != len(set(window_roles)):
@@ -200,8 +210,23 @@ def validate(root=ROOT):
             if case["basis"]["source"] is not None and case["basis"]["source"] not in sources:
                 errors.append(f"{case_path}: unknown vector basis source")
             summary = expected["summary"]
-            if not summary["faultSeconds"] <= summary["coveredSeconds"] <= summary["activeSeconds"]:
-                errors.append(f"{case_path}: fault/covered/active durations violate ordering")
+            source_profile = card["pipeline"].get("profile")
+            if source_profile:
+                if expected.get("profileId") != source_profile["id"]:
+                    errors.append(f"{case_path}: expected source profile does not match card")
+                if summary["faultSeconds"] > summary["coveredSeconds"]:
+                    errors.append(f"{case_path}: source fault duration exceeds held coverage")
+            else:
+                if "profileId" in expected:
+                    errors.append(
+                        f"{case_path}: canonical card cannot use source-profile expected output"
+                    )
+                if (
+                    not summary["faultSeconds"]
+                    <= summary["coveredSeconds"]
+                    <= summary["activeSeconds"]
+                ):
+                    errors.append(f"{case_path}: fault/covered/active durations violate ordering")
             if any(
                 confirmed is True and raw is not True
                 for raw, confirmed in zip(expected["raw"], expected["confirmed"])

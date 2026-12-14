@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch } from "vue";
-import { loadRule, type Rule } from "../lib/content";
+import { computed, ref, shallowRef, watch } from "vue";
+import { loadRule, isCanonicalRule, type Rule } from "../lib/content";
 import InteractiveExample from "./InteractiveExample.vue";
 const props = defineProps<{ ruleId: string; imperial: boolean }>();
 const rule = shallowRef<Rule | null>(null);
+const nativeRule = computed(() =>
+  rule.value &&
+  isCanonicalRule(rule.value) &&
+  rule.value.implementations.rust.path &&
+  rule.value.implementations.rust.status !== "not_implemented"
+    ? rule.value
+    : null,
+);
 const error = ref("");
 const opened = ref(false);
 watch(
@@ -37,7 +45,15 @@ watch(
           >{{ rule.title }} · full rule and source evidence</a
         >
       </p>
-      <InteractiveExample :key="rule.id" :rule="rule" :imperial="imperial" />
+      <InteractiveExample
+        v-if="nativeRule"
+        :key="nativeRule.id"
+        :rule="nativeRule"
+        :imperial="imperial"
+      />
+      <p v-else>
+        Interactive evaluation awaits an available native Rust profile.
+      </p>
     </template>
     <p v-else role="status">Loading rule example…</p>
   </div>

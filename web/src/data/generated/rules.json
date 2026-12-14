@@ -190,5 +190,185 @@
     ],
     "category": "sensor",
     "summary": "This rule finds an input that has stopped changing while the monitored equipment is running. It is an educational normalized-signal example, not a universal test of sensor health."
+  },
+  {
+    "id": "openfdd.fc1",
+    "title": "Open-FDD SQL variant: low duct pressure at near-full fan command",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "The pinned SQL flags current duct pressure below its error-adjusted target while speed command is near full. Its operational guards, forward confirmation and source summary are preserved as an explicit source profile."
+  },
+  {
+    "id": "openfdd.fc10",
+    "title": "Open-FDD SQL variant: current mixed/outdoor mismatch at high cooling and open damper",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "C>C_on AND D>U AND abs(M-O)>RSS(eM,eO). Cooling and full-open comparisons are strict. Either signed thermal residual can fault; equality at RSS is false."
+  },
+  {
+    "id": "openfdd.fc11",
+    "title": "Open-FDD SQL variant: current outdoor air too cold for target during high cooling",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "C>C_on AND D>U AND O+eO<(SP-fanRise)-eS. Preserve literal left-associated target subtraction and comparison of two finite sides; no unsourced difference rewrite. No measured SAT/MAT role."
+  },
+  {
+    "id": "openfdd.fc12",
+    "title": "Open-FDD SQL variant: current supply air too warm relative to mixed air during cooling",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "C>C_on AND (D<=E OR D>U) AND ((S-eS)-fanRise)>M+eM. Thermal comparison is STRICT >, unlike canonical inclusive>=. Intermediate damper commands are excluded, so source does not cover the whole canonical state2/3/4 set."
+  },
+  {
+    "id": "openfdd.fc13",
+    "title": "Open-FDD SQL variant: current SAT above target at near-full cooling command",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "C>=fullC AND (D<=E OR D>U) AND S>SP+eS. Source exact registry identifier is FC13-SAT-HIGH, mapped explicitly to cardopenfdd.fc13. Full cooling default90 is inclusive; no invented valve-error term or0..100 QA."
+  },
+  {
+    "id": "openfdd.fc14",
+    "title": "Open-FDD SQL variant: current cooling-coil temperature drop while cooling inactive",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "C<C_inactive AND (D>E OR H>H_on) AND EC-LC>=RSS(eEC,eLC)+fanRise. SIGNED inlet-minus-outlet, no absolute value. Source RHS uses PLUS fanRise, unlike later public-p canonical FC14 MINUS. Exact dedicated coil-port roles are not broad station aliases."
+  },
+  {
+    "id": "openfdd.fc15",
+    "title": "Open-FDD SQL variant: current heating-coil temperature rise while heating inactive",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "H nonnull<=H_on AND source economizer/cooling branches AND LH-EH>=RSS(eEH,eLH)+fanRise. SIGNED outlet-minus-inlet with positive RHS fan term and inclusive thermal equality. Null heating remains false; not silently coalesced to inactive."
+  },
+  {
+    "id": "openfdd.fc2",
+    "title": "Open-FDD SQL variant: current mixed air below the adjusted inlet envelope",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "The pinned SQL screens current mixed air against the smaller independently error-adjusted return and outdoor observations. Adjusting each inlet before choosing the bound is essential when allowances differ."
+  },
+  {
+    "id": "openfdd.fc3",
+    "title": "Open-FDD SQL variant: current mixed air above the adjusted inlet envelope",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "The pinned SQL screens current mixed air above both independently error-adjusted inlet streams. Its complete startup row guard and strict comparison remain distinct from canonical G36 independent means and elapsed timers."
+  },
+  {
+    "id": "openfdd.fc4",
+    "title": "Open-FDD SQL variant: destination-state entries in completed UTC clock hours",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "The pinned SQL derives its own priority state, counts entries into each nonzero destination in a completed UTC clock hour and labels qualifying rows retrospectively before source forward confirmation."
+  },
+  {
+    "id": "openfdd.fc5",
+    "title": "Open-FDD SQL variant: current supply air too cold during commanded heating",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "H>H_on AND S+eS<=M-eM+fanRise. Inclusive thermal equality and strict heating-on threshold; no canonical state input. Source positive fan term is on RHS."
+  },
+  {
+    "id": "openfdd.fc6",
+    "title": "Open-FDD SQL variant: current thermal outdoor-air fraction mismatch",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "abs(R-O)>=guard AND flow>0 AND required cells nonnull AND abs((M-R)/NULLIF(O-R,0)-design/flow)*100>error. Literal current ratio is unclamped. Source uses a tunable design-flow PARAMETER versus current summed terminal flow, not a measured AHU minimum-flow setpoint. Guard false, exact-zero denominator and invalid flow become CASE false."
+  },
+  {
+    "id": "openfdd.fc7",
+    "title": "Open-FDD SQL variant: current SAT below target at near-full heating command",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "S<SP-eS AND H>=fullH. No fan-rise or valve-error subtraction. Source full heating default90%, with no extra0..100 command-quality gate."
+  },
+  {
+    "id": "openfdd.fc8",
+    "title": "Open-FDD SQL variant: current fan-adjusted SAT/MAT mismatch while economizing",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "D>E AND C<C_inactive AND abs((S-fanRise)-M)>RSS(eS,eM). Fan subtraction is INSIDE the absolute value. Both residual signs count; equality at RSS is false. Literal finite overflow is an execution error, not a manufactured unknown label."
+  },
+  {
+    "id": "openfdd.fc9",
+    "title": "Open-FDD SQL variant: current outdoor air too warm for the SAT target while economizing",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "D>E AND C<C_inactive AND O-eO>SP-fanRise+eS. Only current OAT and SAT SETPOINT are measured inputs. There is no measured SAT/MAT role; eS remains a source parameter."
   }
 ]

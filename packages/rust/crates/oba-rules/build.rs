@@ -1,33 +1,34 @@
 use std::{env, fs, path::PathBuf};
 fn main() {
     let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../../..");
-    let paths = [
-        "g36.mzvav/fc01",
-        "g36.mzvav/fc02",
-        "g36.mzvav/fc03",
-        "g36.mzvav/fc04",
-        "g36.mzvav/fc05",
-        "g36.mzvav/fc06",
-        "g36.mzvav/fc07",
-        "g36.mzvav/fc08",
-        "g36.mzvav/fc09",
-        "g36.mzvav/fc10",
-        "g36.mzvav/fc11",
-        "g36.mzvav/fc12",
-        "g36.mzvav/fc13",
-        "g36.mzvav/fc14",
-        "g36.mzvav/fc15",
-        "oba/sensor-flatline",
-    ];
-    let cards: Vec<serde_json::Value> = paths
+    let rules = root.join("rules");
+    println!("cargo:rerun-if-changed={}", rules.display());
+    let mut paths = Vec::new();
+    for family in fs::read_dir(&rules).expect("rule families") {
+        let family = family.expect("family entry").path();
+        if !family.is_dir() {
+            continue;
+        }
+        for local in fs::read_dir(family).expect("family cards") {
+            let path = local.expect("card entry").path().join("card.yaml");
+            if path.is_file() {
+                paths.push(path);
+            }
+        }
+    }
+    paths.sort();
+    let mut cards: Vec<serde_json::Value> = paths
         .iter()
-        .map(|p| {
-            let path = root.join("rules").join(p).join("card.yaml");
+        .map(|path| {
             println!("cargo:rerun-if-changed={}", path.display());
             serde_json::from_str(&fs::read_to_string(path).unwrap())
-                .expect("slice cards use JSON-compatible YAML")
+                .expect("cards use JSON-compatible YAML")
         })
         .collect();
+    cards.sort_by_key(|card| card["id"].as_str().expect("card id").to_owned());
+    for pair in cards.windows(2) {
+        assert_ne!(pair[0]["id"], pair[1]["id"], "duplicate card id");
+    }
     fs::write(
         PathBuf::from(env::var("OUT_DIR").unwrap()).join("cards.json"),
         serde_json::to_string(&cards).unwrap(),
