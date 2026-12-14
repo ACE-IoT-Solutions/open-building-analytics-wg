@@ -2,6 +2,13 @@
 
 Each card's `vectors/<case>/` holds UTF-8 `input.csv`, `case.json`, and `expected.json`.
 CSV has `timestamp_utc` and role columns, decimal SI values, and empty cells for missing values.
+With existing outer-trimming behavior retained, numerical CSV cells use the portable ASCII decimal grammar
+`[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`. Underscore separators,
+Unicode numerals, hexadecimal and Boolean text are not decimal SI observations and remain
+missing, as do values whose binary64 conversion is nonfinite. Typed numerical APIs remain strict: this
+explicit CSV text conversion is not permission to infer numbers from typed strings or Booleans.
+Preserve correctly rounded decimal-to-binary64 neighbors; do not round through a shorter text form.
+
 Case metadata obeys `vector-case.schema.json`; expected output obeys
 `vector-expected.schema.json`. Array lengths equal CSV rows. Booleans are JSON true/false/null.
 Summary fields and elapsed-time arithmetic follow `semantics.md`.

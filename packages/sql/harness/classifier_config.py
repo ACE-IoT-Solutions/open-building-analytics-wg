@@ -1,6 +1,7 @@
 """Structural JSON binding validation; no per-row classifier decisions live here."""
 
 import math
+import re
 from numbers import Real
 
 
@@ -18,9 +19,15 @@ def finite(value):
     return number if math.isfinite(number) else None
 
 
+_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
 def csv_number(value):
     """CSV lexemes are parsed explicitly; typed input never infers numbers from text."""
     if isinstance(value, str):
+        value = value.strip()
+        if _DECIMAL.fullmatch(value) is None:
+            return None
         try:
             value = float(value)
         except (ValueError, OverflowError):

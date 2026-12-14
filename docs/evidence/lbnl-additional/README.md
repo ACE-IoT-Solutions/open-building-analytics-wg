@@ -78,3 +78,9 @@ After PR23 merges as39c55e4, this batch is rebased onto main. All27 C2
 maintained source/data pins remain unchanged; the inherited mounted-output
 retention fix changes no C2 application/data logic. Prior stacked CI49276407992
 passes; final retargeted CI is required independently.
+
+Final retargeted head d355ada passes CI49279988553:92 browsers in2.7min
+plus mounted acceptance and all required native/artifact gates (SQL job
+legitimately skipped; the independent conformance job reruns both engines).
+The change merges as41770fb8941693049bcc4dafaf47c5c643f4d4e1. Main CI and
+actual public illustration acceptance remain separate gates.

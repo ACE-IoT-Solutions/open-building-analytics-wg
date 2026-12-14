@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
 from packages.sql.harness import independent  # noqa: E402
+from packages.sql.harness.classifier_config import csv_number  # noqa: E402
 
 SQL = ROOT / "packages/sql"
 RULES = {
@@ -93,7 +94,7 @@ def load_rows(path: Path, card: dict) -> list[tuple]:
                 (
                     "equipment",
                     stamp.astimezone(timezone.utc),
-                    *(finite(row.get(role)) for role in ROLES),
+                    *(csv_number(row.get(role)) for role in ROLES),
                 )
             )
         return rows

@@ -50,3 +50,9 @@ It is squash-merged as027dc6991bae3ecdbedbb48f99e247633199ad15. Main CI and
 actual public Axon source/matrix acceptance remain separate gates. The
 [independent integration review](root-integration-peer-review.json) verifies
 all3,015 canonical files, native source preservation and80 fresh verified cells.
+
+MainCI49275161948 and deployment49277141051 succeed. Actual public Axon
+acceptance at027dc699 verifies16 exact source copies,80 cells,1,005 worker
+cases and16 exact downloads without errors; [receipt](live-acceptance.md).
+AX0/1/2 current-package acceptance is therefore evidenced locally, in CI and
+on the public site, with the stated bounded batch timestamp domain.
