@@ -15,8 +15,17 @@ for (path in paths) {
   card <- jsonlite::fromJSON(card_path, simplifyVector = FALSE)
   if (!card$id %in% oba_rules()) next
   case <- jsonlite::fromJSON(path, simplifyVector = FALSE)
-  frame <- openbuildinganalytics:::.oba_csv_frame(file.path(folder, "input.csv"))
-  actual <- oba_run(card$id, frame, case$params)
+  source_profile <- !is.null(card$pipeline$profile)
+  reader <- if (source_profile) openbuildinganalytics:::.oba_source_csv else openbuildinganalytics:::.oba_csv_frame
+  frame <- reader(file.path(folder, "input.csv"))
+  params <- case$params
+  if (source_profile && !is.null(case$pollSeconds)) params$pollSeconds <- case$pollSeconds
+  actual <- oba_run_with_diagnostics(card$id, frame, params)
+  if (source_profile) {
+    observed[[paste(card$id, case$id, sep = "/")]] <-
+      openbuildinganalytics:::.oba_source_public_fields(actual, TRUE)
+    next
+  }
   timeline <- attr(actual, "timeline")
   observed[[paste(card$id, case$id, sep = "/")]] <- list(
     raw = I(actual$raw), confirmed = I(actual$confirmed), summary = attr(actual, "summary"),

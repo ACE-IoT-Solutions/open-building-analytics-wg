@@ -33,6 +33,7 @@
   cards <- available[match(wanted, ids)]
   paths <- sort(c(
     runtime, helpers, cards, packaged,
+    file.path(package, "inst/openfdd-profile/bindings.json"),
     file.path(package, c("DESCRIPTION", "NAMESPACE"))
   ), method = "radix")
   if (!length(runtime) || any(!file.exists(paths))) stop("incomplete R source tree", call. = FALSE)

@@ -2,22 +2,26 @@
 
 Native R implementation of G36 FC01–FC15 and sensor flatline, with
 explicit operating-state classification and independent held-window stage APIs.
+A separate handwritten native family implements the 15 immutable Open-FDD
+PostgreSQL source variants; it preserves their distinct screening semantics.
 The original three M1 rules retain their separate legacy fold. Independent
 hand vectors check all sixteen native rules; current and previous R runtimes
 are verified separately.
 
 `oba_run(rule_id, data, params = list())` accepts data frames, tibbles and
-`data.table`s. The `timestamp_utc` column must be finite, strictly increasing
+`data.table`s. For canonical rules, `timestamp_utc` must be finite, strictly increasing
 `POSIXct` with timezone explicitly `UTC`; other columns use canonical role names
 and SI units. Numeric nonfinite cells and nonnumeric evidence are unknown.
-Unknown outputs are logical `NA`, never healthy FALSE. Parameter types and bounds
+Canonical unknown outputs are logical `NA`, never healthy FALSE. Parameter types and bounds
 are validated against packaged cards.
 
 The result is a data frame with `timestamp_utc`, `raw`, `confirmed`. Its `summary`
 attribute contains status, reason and elapsed active/covered/fault seconds;
 `diagnostics` contains the actual operands at original observations; `timeline`
 contains originals plus synthetic control events. The final row holds zero time.
-`oba_rules()` lists only native implementations; `oba_describe()` returns their
+`oba_rules()` lists native kernel identifiers; execution also honors the packaged
+R capability status, so staged `not_implemented` metadata still refuses a known
+kernel before inputs are processed. `oba_describe()` returns the
 packaged metadata.
 
 The implementation uses `data.table` for owned input and event-row selection and
@@ -81,8 +85,40 @@ CSV timestamps must match the complete UTC ISO form, including the entire
 clock and either Z or +00:00; trailing text and duplicate timezone syntax are
 rejected before R timestamp conversion. Ordinary fractional seconds are retained.
 
-The conformance runner checks existing 1,005 independent cases;
+The canonical conformance corpus contains 1,005 independent cases;
 `tools/check-utilities.R ROOT` separately checks 44 classifier and 25 stage cases.
 `tools/dump-results.R ROOT OUT` writes observed diagnostics/timelines for comparison,
 never canonical expectations. Its double serialization uses 17 significant
 digits so differences are not hidden by JSON presentation rounding.
+
+For `openfdd.fc1` through `openfdd.fc15`, the original UTC clock column is kept
+before canonical preprocessing. Complete UTC ISO strings retain exact microticks,
+including clocks that cannot be represented uniquely as binary64 epoch seconds.
+Finite numeric epoch clocks require unique exact microtick reconstruction.
+Source controls remain canonical SI and convert once into the pinned source wire
+units. Source row windows, retrospective confirmation, FC4 completed-hour counters
+and nullable/COALESCE expressions are distinct from canonical G36 semantics.
+Missing measurements can produce literal SQL CASE false; Source coverage is not
+a claim of physical sensor completeness and can exceed active time.
+
+Source results retain the same data-frame columns, with `profileId`, `summary`
+and nullable `sourceSummary` attributes. `oba_run_with_diagnostics()` executes the
+same native fold once and adds real `diagnostics` and `sourceExecution` attributes.
+The latter exposes wire operands, exact parameter literal text/type, override
+keys, integer microticks, suppression flags and exact held totals. No generic
+AST, SQL subprocess or other language engine performs this R evaluation.
+`streaming = TRUE` raises a typed Source `unsupported_streaming` error; both APIs
+remain batch APIs. The 413 frozen Source cases are additional to canonical1005.
+
+The installed one-rule CSV CLI invokes the public API directly:
+
+```sh
+Rscript packages/r/conformance/evaluate.R --root . --rule openfdd.fc1 \
+  --input history.csv --params overrides.json --diagnostics --out /tmp/source.json
+```
+
+It emits exact five Source core fields, plus captured fields when requested.
+Empty Source output explicitly contains `sourceSummary: null`, even though R
+removes a NULL attribute. Source NUMERIC summaries retain decimal strings.
+Catalog capability promotion is separate from this native package implementation;
+admission evidence labels any temporary catalog overlay used for report checks.

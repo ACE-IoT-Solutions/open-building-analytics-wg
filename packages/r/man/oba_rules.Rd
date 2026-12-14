@@ -7,7 +7,8 @@
 oba_rules()
 }
 \value{
-A character vector containing the implemented rule identifiers.
+Native kernel identifiers. Execution also requires the packaged card's
+  R capability status to be implemented or verified; staged metadata can refuse a kernel.
 }
 \description{
 List native rule identifiers

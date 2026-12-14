@@ -1,9 +1,13 @@
 #' List native rule identifiers
 #' @importFrom data.table as.data.table copy set
-#' @return A character vector containing the implemented rule identifiers.
+#' @return Native kernel identifiers. Execution also requires the packaged card's
+#'   R capability status to be implemented or verified; staged metadata can refuse a kernel.
 #' @export
 oba_rules <- function() {
-  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline")
+  c(
+    sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline",
+    vapply(.oba_source_registry()$rules, `[[`, "", "cardId")
+  )
 }
 
 #' List catalog identifiers, including definitions without native kernels
@@ -55,17 +59,26 @@ oba_describe <- function(rule_id) {
 #' Evaluate one equipment's UTC observations
 #' @param rule_id A value returned by [oba_rules()].
 #' @param data A data frame (including a tibble or data.table) with a UTC POSIXct
-#'   timestamp_utc column and numeric columns named by required card roles.
+#'   timestamp_utc column and numeric columns named by required card roles. Source
+#'   profiles additionally accept complete UTC ISO strings or unique binary64 microticks.
 #' @param params Named list of numeric parameter overrides, in card SI units.
+#' @param streaming FALSE for this batch API. Source profiles reject TRUE with a typed error.
 #' @return A data frame with timestamp_utc, raw and confirmed logical columns.
 #'   Unknown values are NA. Attributes summary, diagnostics and timeline contain
 #'   the assessment, original-row operands and expanded control-event timeline.
+#'   Source profiles retain the original UTC clock column and expose profileId and
+#'   nullable sourceSummary attributes. Use [oba_run_with_diagnostics()] for their
+#'   actual wire operands and typed sourceExecution capture.
 #' @export
 #' @examples
 #' oba_rules()
 #' oba_describe("g36.mzvav.fc01")$id
-oba_run <- function(rule_id, data, params = list()) {
+oba_run <- function(rule_id, data, params = list(), streaming = FALSE) {
   card <- oba_describe(rule_id)
+  if (!is.null(card$pipeline$profile)) {
+    return(.oba_source_public(card, data, params, streaming, FALSE))
+  }
+  if (!identical(streaming, FALSE)) stop("oba_run is a batch API", call. = FALSE)
   if (!rule_id %in% oba_rules() || identical(card$implementations$r$status, "not_implemented")) {
     stop(structure(
       list(message = paste("not_implemented: no native R kernel for", rule_id), call = NULL),

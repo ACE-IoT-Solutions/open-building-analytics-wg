@@ -1,0 +1,87 @@
+{
+  "id": "binary-exact-flow-wire",
+  "rule": "fc6",
+  "timestamps": [
+    "2026-01-01T00:00:00Z",
+    "2026-01-01T00:01:00Z",
+    "2026-01-01T00:02:00Z"
+  ],
+  "columns": {
+    "supply_fan_operating_status": [
+      1,
+      1,
+      1
+    ],
+    "supply_fan_command": [
+      1,
+      1,
+      1
+    ],
+    "operating_status": [
+      1,
+      1,
+      1
+    ],
+    "mixed_air_temperature": [
+      20,
+      20,
+      20
+    ],
+    "return_air_temperature": [
+      30,
+      30,
+      30
+    ],
+    "outdoor_air_intake_temperature": [
+      10,
+      10,
+      10
+    ],
+    "terminal_unit_discharge_air_total_volume_flow_rate": [
+      0.125,
+      0.125,
+      0.125
+    ]
+  },
+  "params": {
+    "designMinimumOutdoorAirFlow": 0.25,
+    "confirmationSeconds": 0,
+    "pollSeconds": 3600
+  },
+  "handBasis": ".125*1000=125 and .25*1000=250 exactly. Three running samples, two60s intervals; ratio(.5) differs from design/actual2 by1.5,150points. Full row-window width1. Confirmation0.",
+  "assertions": {
+    "wireInput.terminal_unit_discharge_air_total_volume_flow_rate": [
+      125,
+      125,
+      125
+    ],
+    "wireParameter.min_flow_design": 250,
+    "parameterLiteral.min_flow_design": {
+      "text": "250",
+      "kind": "integer"
+    },
+    "confirmationLiteral": {
+      "text": "0",
+      "kind": "integer"
+    },
+    "explicitCanonicalOverrideKeys": [
+      "confirmationSeconds",
+      "designMinimumOutdoorAirFlow",
+      "pollSeconds"
+    ],
+    "explicitWireOverrideKeys": [
+      "confirm_min",
+      "min_flow_design"
+    ],
+    "heldTotalsMicroseconds": {
+      "unsuppressedCovered": "120000000",
+      "unsuppressedActive": "120000000",
+      "unsuppressedConfirmed": "120000000",
+      "covered": "120000000",
+      "active": "120000000",
+      "fault": "120000000"
+    },
+    "noRunProof": false,
+    "insufficientRunningSamples": false
+  }
+}
