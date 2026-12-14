@@ -18,7 +18,7 @@ def test_golden_vector(path):
     card = json.loads((path.parents[2] / "card.yaml").read_text())
     case = json.loads(path.read_text())
     expected = json.loads((path.parent / "expected.json").read_text())
-    frame = pd.read_csv(path.parent / "input.csv")
+    frame = pd.read_csv(path.parent / "input.csv", float_precision="round_trip")
     frame.index = pd.DatetimeIndex(pd.to_datetime(frame.pop("timestamp_utc"), utc=True))
     actual = run(card["id"], frame, case.get("params")).as_dict()
     assert not compare(actual, expected, 0)

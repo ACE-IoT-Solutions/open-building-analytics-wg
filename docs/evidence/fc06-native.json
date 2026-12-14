@@ -212,7 +212,7 @@
       "jobsPassed": 7,
       "scope": "prior schema/validation/presentation helper"
     },
-    "fc06Ci": "pending",
+    "fc06Ci": "initial run49207679649 six jobs pass; browser parsing mismatch corrected locally; rerun pending",
     "fc06Deployment": "pending",
     "priorFc05PublicReceipt": "docs/evidence/fc05-live-acceptance.md"
   },
@@ -243,6 +243,62 @@
     "packages/sql/harness/run.py": "bf7f433d89ca96d98051cb75fbe62c61861f7fc85b2a0d291bc1b4a5b1538524",
     "packages/sql/harness/stage_transport.py": "40772c0d5885a8b81ca443ed7e154f658f988c85b11863059bd681ac596b0b0c",
     "packages/sql/rules/g36/mzvav/fc06.sql": "c62349191c53c4704bb5543ee48d3c80266200abb6010c25868e22dae232f4bd",
-    "packages/sql/tests/test_sql_fc06.py": "c532fd66364a7fabffc7f6b54dde7c124847cfd46988737d360236407a993f08"
+    "packages/sql/tests/test_sql_fc06.py": "c532fd66364a7fabffc7f6b54dde7c124847cfd46988737d360236407a993f08",
+    "packages/python/src/open_building_analytics/conformance.py": "c3b0661fdf3acb0807b443f4368ac66d937b5349ad1cf84954405d5985fbf774",
+    "packages/python/tests/core/test_vectors.py": "1fdcdfdad8ff604c733828e0deea52eba1a2d42c63fd64f30d47c665edfc1791",
+    "scripts/vectors/mutants.py": "ccb5a1a7165f363860efdb9d82757523ad10fa533463f413fe3ff2cbb03e243b",
+    "conformance/tests/test_python_cli.py": "c44aa4eebea36f4f1f627e8d321db306162d640a6707f152c192d18428f384c6"
+  },
+  "csvParsingFollowup": {
+    "trigger": {
+      "pr": 12,
+      "head": "a2e718972f51920b3178a04d91656a38d15fd43e",
+      "ciRun": 49207679649,
+      "jobsPassed": 6,
+      "web": "26 passed, one exact diagnostic parity failure"
+    },
+    "cause": "Linux default pandas CSV conversion rounded20.000000953674316 one ULP differently from JS Number; decimal rounds to binary20+2^-20",
+    "fix": "Explicit pandas round_trip float parsing in conformance, golden test and mutant inputs; no native/card/input/expected edits",
+    "exactDiagnosticPercent": -629145600,
+    "pytestPassed": 337,
+    "browserTestsPassed": 27,
+    "browserSeconds": 20.5,
+    "workerMedianP95Ms": [
+      0.2,
+      0.4
+    ],
+    "chartConstantMedianP95Ms": [
+      2.0,
+      2.3
+    ],
+    "chartAlternatingMedianP95Ms": [
+      1.9,
+      2.0
+    ],
+    "lintCards": "passed",
+    "canonicalPythonCasesPassed": 327,
+    "wholePytestRerunClaimed": false,
+    "logs": {
+      "/tmp/oba-fc06-csv-fix-tests.log": "98609e60424242f6cb0b45ab5d0eabbb34ab5fba0f463aa4b27b939e63e10dc4",
+      "/tmp/oba-fc06-csv-fix-web.log": "35abc8cc96dbe0b08b6a2f8e741f7f458def18da76d4ceda3582dcedcab75702",
+      "/tmp/oba-fc06-csv-fix-lint.log": "dab168deec34bf3ac1f4b72d486289d6b021ae5f979fc7576d7a238276840d4a"
+    },
+    "rebuiltInstalledWheel": {
+      "module": "/tmp/oba-fc06-installed/lib/python3.13/site-packages/open_building_analytics/__init__.py",
+      "cwd": "/private/tmp",
+      "wheelSha256": "6138def40b8f1d84c84ca683c6955daee8d2059e8f3db0269cc18afb306e5a0d",
+      "casesPassed": 327,
+      "bundledRuleIds": [
+        "g36.mzvav.fc01",
+        "g36.mzvav.fc02",
+        "g36.mzvav.fc03",
+        "g36.mzvav.fc04",
+        "g36.mzvav.fc05",
+        "g36.mzvav.fc06",
+        "oba.sensor.flatline"
+      ],
+      "receiptSha256": "dcbd910b3a5b3f7a7fbb44126220b598929d5672e53696c94b08b9ff161428dd"
+    },
+    "independentReview": "agent /root/foundation CLEAR; Python round_trip, builtin float and JS Number agree on0x1.4000010000000p+4; Linux failure observed in CI, not reproduced on local macOS"
   }
 }

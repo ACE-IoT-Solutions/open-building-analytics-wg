@@ -83,3 +83,19 @@ No ASHRAE/G36 compliance claim is made. Binding provenance, representative refer
 truthful state/control inputs remain caller responsibilities. The inherited PostgreSQL extreme-value
 underflow limitation remains explicit; complete finite-IEEE/timestamp portability is not claimed.
 Nine remaining MZVAV conditions, broader catalogs/languages, illustrations and release work remain open.
+
+## Linux CSV parsing follow-up
+
+PR12 head `a2e7189` passes six CI jobs in run49207679649; the browser job passes26 checks
+and fails one exact Python/worker diagnostic comparison. Linux pandas default CSV parsing
+rounds the tiny-denominator input differently from JS Number: the authored decimal rounds to binary
+20+2^-20, so the hand-computable estimated fraction is exactly−629145600%. The reader now requests
+round-trip float conversion explicitly in conformance, golden tests and mutation inputs. No
+native formulas, card or golden files changed, and no comparison tolerance was relaxed.
+
+The follow-up passes337 focused Python tests, lint/cards,327 canonical Python cases and27 browser
+checks in20.5s. Worker median/p95 remains0.20/0.40ms; chart values are2.00/2.30ms constant and
+1.90/2.00ms alternating with unchanged cohorts/budgets. The rebuilt-from-sdist wheel passes327
+cases outside checkout; its SHA256 is
+`6138def40b8f1d84c84ca683c6955daee8d2059e8f3db0269cc18afb306e5a0d`.
+The original pre-CI wheel evidence remains historical above; remote rerun/deployment are pending.

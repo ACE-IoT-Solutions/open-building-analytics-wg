@@ -180,7 +180,9 @@ def main():
             for path in cases(rule_id):
                 case = json.loads(path.read_text())
                 expected = json.loads((path.parent / "expected.json").read_text())
-                frame = pd.read_csv(path.parent / "input.csv")
+                # pandas supports round_trip; bundled parser stubs omit that valid option.
+                # pyrefly: ignore [no-matching-overload]
+                frame = pd.read_csv(path.parent / "input.csv", float_precision="round_trip")
                 frame.index = pd.DatetimeIndex(pd.to_datetime(frame.pop("timestamp_utc"), utc=True))
                 if compare(engine.run(rule_id, frame, case.get("params")).as_dict(), expected, 0):
                     killed_by.append(case["id"])
