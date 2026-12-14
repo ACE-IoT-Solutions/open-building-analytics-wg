@@ -113,6 +113,11 @@ path {
   border-color: var(--oba-text);
   stroke-dasharray: 2 4;
 }
+.series-3 {
+  stroke: var(--oba-brand-cyan);
+  border-color: var(--oba-brand-cyan);
+  stroke-dasharray: 10 3 2 3;
+}
 .cursor {
   stroke: var(--oba-text);
   stroke-dasharray: 3 3;
@@ -133,6 +138,9 @@ path {
   vertical-align: middle;
 }
 .swatch.series-1 {
+  border-top-style: dashed;
+}
+.swatch.series-3 {
   border-top-style: dashed;
 }
 .swatch.series-2 {

@@ -95,9 +95,31 @@ async function copy() {
       :text-alternative="rule.figureData.equipment.textAlternative"
       :highlighted="highlighted"
     />
-    <details v-if="rule.id === 'g36.mzvav.fc13'" @toggle="openIllustration">
-      <summary>Explore a published LBNL stuck-valve illustration</summary>
-      <LbnlIllustration v-if="illustrationOpened" :imperial="imperial" />
+    <details
+      v-if="
+        [
+          'g36.mzvav.fc06',
+          'g36.mzvav.fc08',
+          'g36.mzvav.fc10',
+          'g36.mzvav.fc13',
+          'g36.mzvav.fc14',
+        ].includes(rule.id)
+      "
+      @toggle="openIllustration"
+    >
+      <summary>
+        {{
+          rule.id === "g36.mzvav.fc13"
+            ? "Explore a published LBNL stuck-valve illustration"
+            : "Explore a published LBNL observational illustration"
+        }}
+      </summary>
+      <LbnlIllustration
+        v-if="illustrationOpened"
+        :key="rule.id"
+        :rule-id="rule.id"
+        :imperial="imperial"
+      />
     </details>
     <h2>Equation</h2>
     <!-- HTML is produced at build time by KaTeX with trust:false from validated cards. -->

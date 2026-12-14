@@ -1,0 +1,156 @@
+{
+  "id": "cooling-valve-leak10",
+  "date": "2026-12-14",
+  "scope": "Attributable simulated observational illustration; no complete native rule assessment, no expected outputs",
+  "relatedConditions": [
+    "g36.mzvav.fc08",
+    "g36.mzvav.fc14"
+  ],
+  "selection": {
+    "startSourceClock": "2018-04-25 06:01:00",
+    "endSourceClock": "2018-04-25 10:00:00",
+    "rowsEach": 240,
+    "intervalSeconds": 60,
+    "elapsedMinutes": 239,
+    "basis": "Selected after source inspection for visible actuator pattern, not blind performance testing"
+  },
+  "physicalPattern": "Published leakage proxy imposed as minimum valve opening 10%; selected running rows command 0 / position 0.1. This is not a measured 10% water-flow leak.",
+  "eligibilityLimits": "No diagnostic state2 or1 is inferred; Hcommand/endpoints/mode missing. MAT/SAT retain published identities, not qualified coil reference roles; included fan temperature rise not fabricated.",
+  "faultMember": {
+    "member": "LBNL_FDD_Dataset_SDAHU/coi_leakage_010_annual.csv",
+    "bytes": 139023633,
+    "compressedBytes": 28594169,
+    "crc32": "516aa567",
+    "sha256": "e520275f67027bbed69f84e6966bcef206ab0f7b2090d265934793e8d7af45ff",
+    "verifiedRows": 525540
+  },
+  "baseline": {
+    "sha256": "13a61e5b3e62dcf214b387dc57632073a8044c794eb8102d90d074aa80702d8b",
+    "crc32": "d56a30c7",
+    "verifiedRows": 525540
+  },
+  "sources": {
+    "publisher": "https://faultdetection.lbl.gov/dataset/simulated-sd-ahu/",
+    "inventory": "https://fdddata.lbl.gov/data/Simulated_LBNL_FDD_Data_Sets_SDAHU/LBNL_FDD_Data_Sets_SDAHU.pdf",
+    "inventorySha256": "fd439082e4f7c33bec6d440999730fd97b5c0222284e29f71290415b0ca8790b",
+    "archive": "https://fdddata.lbl.gov/data/Simulated_LBNL_FDD_Data_Sets_SDAHU/LBNL_FDD_Data_Sets_SDAHU.zip",
+    "doi": "10.25984/1881324",
+    "inventoryPrintedDoi": "10.25984/1881321 (discrepancy preserved)",
+    "license": "CC BY 4.0; https://catalog.data.gov/dataset/lbnl-fault-detection-and-diagnostics-datasets"
+  },
+  "bindings": {
+    "temperatures": "Published SA_TEMP/SA_TEMPSPT/MA_TEMP/OA_TEMP/RA_TEMP, degreesF; C=(F-32)*5/9. MAT/SAT are NOT renamed qualified cooling/heating-coil reference roles or exact coil ports.",
+    "commands": "CHWC_VLV_DM/OA_DMPR_DM/RA_DMPR_DM fraction 0..1 control requests, converted 100*x to percent; never replaced by feedback.",
+    "feedback": "CHWC_VLV/OA_DMPR/RA_DMPR are published actuator positions, converted 100*x to percent; position is NOT flow fraction.",
+    "proof": "SF_SPD_DM is documented binary supply-fan status, unchanged; SF_CS/SF_SPD not substituted.",
+    "time": "Offset-free source strings plus source-clock elapsed seconds only; no UTC, CST/CDT or DST assumption. Chicago location not sufficient.",
+    "state": "No heating-command export or qualified dynamic endpoint; no diagnostic state derived or supplied.",
+    "mode": "SYS_CTL is occupancy only, not latest actual served-group mode change; no mode history derived.",
+    "flow": "No minimum outdoor airflow setpoint or outdoor-fraction target derived; no station/thermal ratio computed."
+  },
+  "changes": "Literal complete raw source rows preserved; selected channels, relative source-clock coordinate and documented unit conversions only; no fills, resampling, source repairs or native predicate outputs.",
+  "observedBounds": {
+    "fault": {
+      "CHWC_VLV_DM": [
+        0.0,
+        0.0
+      ],
+      "CHWC_VLV": [
+        0.1,
+        0.1
+      ],
+      "OA_DMPR_DM": [
+        0.62906045,
+        1.0
+      ],
+      "OA_DMPR": [
+        0.62906045,
+        1.0
+      ],
+      "RA_DMPR_DM": [
+        0.0,
+        0.37093952
+      ],
+      "SF_SPD_DM": [
+        1.0,
+        1.0
+      ],
+      "MA_TEMP": [
+        49.02458,
+        56.129105
+      ],
+      "SA_TEMP": [
+        43.73005,
+        55.74563
+      ],
+      "OA_TEMP": [
+        39.071022,
+        48.91999
+      ],
+      "RA_TEMP": [
+        67.42102,
+        72.45462
+      ]
+    },
+    "baseline": {
+      "CHWC_VLV_DM": [
+        0.0,
+        0.0
+      ],
+      "CHWC_VLV": [
+        -6.425998e-21,
+        4.239342600000001e-21
+      ],
+      "OA_DMPR_DM": [
+        0.6264656,
+        0.7749158
+      ],
+      "OA_DMPR": [
+        0.6264656,
+        0.7749158
+      ],
+      "RA_DMPR_DM": [
+        0.22508416,
+        0.3735344
+      ],
+      "SF_SPD_DM": [
+        1.0,
+        1.0
+      ],
+      "MA_TEMP": [
+        55.151653,
+        55.350014
+      ],
+      "SA_TEMP": [
+        56.07489,
+        56.4504
+      ],
+      "OA_TEMP": [
+        39.01999,
+        48.90499
+      ],
+      "RA_TEMP": [
+        68.19495,
+        71.0966
+      ]
+    }
+  },
+  "artifacts": {
+    "fault-raw-source-slice.csv": {
+      "bytes": 67416,
+      "sha256": "9d00d5331ebec9f1123187f1fdf37f085aba85b119874800ded12c237f624080"
+    },
+    "baseline-plot-observations.csv": {
+      "bytes": 58047,
+      "sha256": "a9fe050b6157ac3dd23ac65e64a50720752867d2139f831f472ecc64263a935a"
+    },
+    "baseline-raw-source-slice.csv": {
+      "bytes": 69755,
+      "sha256": "1ea5322e8e447c662854737fa47a12c19de7ac57f3db9fce75f20175c09ff33e"
+    },
+    "fault-plot-observations.csv": {
+      "bytes": 54605,
+      "sha256": "3fa52674bf074cbb75cd3597f3ffc19b08333753d3eb3e59b71814bc2762da61"
+    }
+  }
+}

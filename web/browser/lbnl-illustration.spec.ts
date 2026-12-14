@@ -73,7 +73,8 @@ test("paired illustration retains literal source clock, values and raw downloads
   expect(
     urls.filter(
       (url) =>
-        !url.startsWith("http://127.0.0.1:4173/") && !url.startsWith("blob:"),
+        !url.startsWith(new URL(page.url()).origin + "/") &&
+        !url.startsWith("blob:"),
     ),
   ).toEqual([]);
 });

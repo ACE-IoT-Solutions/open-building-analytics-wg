@@ -22,6 +22,7 @@ sql:
 
 cards:
 	uv run python scripts/check_lbnl_illustration.py
+	uv run python scripts/check_lbnl_observations.py
 	uv run python scripts/validate_lessons.py
 	uv run python scripts/validate_cards.py
 	uv run python scripts/validate_classifier_fixtures.py

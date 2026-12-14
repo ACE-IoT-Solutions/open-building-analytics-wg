@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from "vue";
 import ObservationChart from "./ObservationChart.vue";
-const props = defineProps<{ imperial: boolean }>();
+import LbnlObservationIllustration from "./LbnlObservationIllustration.vue";
+import { observationIllustrations } from "../lib/lbnl-illustrations";
+const props = defineProps<{ imperial: boolean; ruleId?: string }>();
 interface Observation {
   source_timestamp_unqualified: string;
   elapsed_seconds: number;
@@ -66,6 +68,7 @@ async function read(name: string): Promise<Observation[]> {
   );
 }
 onMounted(async () => {
+  if (props.ruleId && observationIllustrations[props.ruleId]) return;
   try {
     const [f, b] = await Promise.all([
       read("fault-plot-observations.csv"),
@@ -79,7 +82,13 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <section class="dataset-illustration">
+  <LbnlObservationIllustration
+    v-if="ruleId && observationIllustrations[ruleId]"
+    :key="ruleId"
+    :illustration="observationIllustrations[ruleId]"
+    :imperial="imperial"
+  />
+  <section v-else class="dataset-illustration">
     <h2>LBNL simulation illustration: command and valve motion differ</h2>
     <p>
       This published stuck-25% cooling-valve scenario shows a full cooling
