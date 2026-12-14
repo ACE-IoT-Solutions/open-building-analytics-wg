@@ -1,6 +1,7 @@
 //! Bind indexed operands and typed parameters once, without metadata AST evaluation.
 use super::{
-    profile::RuleKind, HEATING_COMMAND, MIXED, OUTDOOR, RETURNED, SUPPLY, SUPPLY_SETPOINT,
+    profile::RuleKind, COOLING_COMMAND, COOLING_ENTERING, COOLING_LEAVING, HEATING_COMMAND,
+    HEATING_ENTERING, HEATING_LEAVING, MIXED, OUTDOOR, RETURNED, SUPPLY, SUPPLY_SETPOINT,
 };
 use crate::{
     rules,
@@ -88,14 +89,28 @@ pub(super) fn compile(
                 }
             })
         }
-        HeatingFull => {
+        HeatingFull | CoolingFull => {
             let supply = plan.index(SUPPLY)?;
             let setpoint = plan.index(SUPPLY_SETPOINT)?;
-            let command = plan.index(HEATING_COMMAND)?;
+            let cooling = matches!(kind, CoolingFull);
+            let command = plan.index(if cooling {
+                COOLING_COMMAND
+            } else {
+                HEATING_COMMAND
+            })?;
             let error = get("supplyAirError")?;
-            let threshold = get("fullHeatingCommand")?;
+            let threshold = get(if cooling {
+                "fullCoolingCommand"
+            } else {
+                "fullHeatingCommand"
+            })?;
             Box::new(move |v| {
-                rules::g36::mzvav::fc07::predicate(
+                let predicate = if cooling {
+                    rules::g36::mzvav::fc13::predicate
+                } else {
+                    rules::g36::mzvav::fc07::predicate
+                };
+                predicate(
                     v.processed[supply]?,
                     v.current[setpoint]?,
                     v.current[command]?,
@@ -131,6 +146,30 @@ pub(super) fn compile(
                     em,
                     eo,
                 )
+            })
+        }
+        CoolingCoilDrop | HeatingCoilRise => {
+            let cooling = matches!(kind, CoolingCoilDrop);
+            let entering = plan.index(if cooling {
+                COOLING_ENTERING
+            } else {
+                HEATING_ENTERING
+            })?;
+            let leaving = plan.index(if cooling {
+                COOLING_LEAVING
+            } else {
+                HEATING_LEAVING
+            })?;
+            let ei = get("enteringAirError")?;
+            let el = get("leavingAirError")?;
+            let fan = get("includedFanTemperatureRise")?;
+            Box::new(move |v| {
+                let predicate = if cooling {
+                    rules::g36::mzvav::fc14::predicate
+                } else {
+                    rules::g36::mzvav::fc15::predicate
+                };
+                predicate(v.processed[entering]?, v.processed[leaving]?, ei, el, fan)
             })
         }
         OutdoorFraction => unreachable!("fraction kernel compiled above"),

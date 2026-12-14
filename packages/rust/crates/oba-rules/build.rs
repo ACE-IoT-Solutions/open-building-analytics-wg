@@ -14,6 +14,9 @@ fn main() {
         "g36.mzvav/fc10",
         "g36.mzvav/fc11",
         "g36.mzvav/fc12",
+        "g36.mzvav/fc13",
+        "g36.mzvav/fc14",
+        "g36.mzvav/fc15",
         "oba/sensor-flatline",
     ];
     let cards: Vec<serde_json::Value> = paths

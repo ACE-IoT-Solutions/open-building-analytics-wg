@@ -1,6 +1,7 @@
 //! Static bindings for the explicitly supported handwritten rule slice.
 use super::{
-    HEATING_COMMAND, MINIMUM, MIXED, MODE, OUTDOOR, PROOF, RETURNED, STATE, SUPPLY,
+    COOLING_COMMAND, COOLING_ENTERING, COOLING_LEAVING, HEATING_COMMAND, HEATING_ENTERING,
+    HEATING_LEAVING, MINIMUM, MIXED, MODE, OUTDOOR, PROOF, RETURNED, STATE, SUPPLY,
     SUPPLY_SETPOINT, TOTAL,
 };
 #[derive(Clone, Copy)]
@@ -15,6 +16,9 @@ pub(super) enum RuleKind {
     OutdoorPair,
     OutdoorCold,
     CoolingRelative,
+    CoolingFull,
+    CoolingCoilDrop,
+    HeatingCoilRise,
 }
 impl RuleKind {
     pub(super) fn from_id(id: &str) -> Result<Self, String> {
@@ -29,6 +33,9 @@ impl RuleKind {
             "g36.mzvav.fc10" => Ok(Self::OutdoorPair),
             "g36.mzvav.fc11" => Ok(Self::OutdoorCold),
             "g36.mzvav.fc12" => Ok(Self::CoolingRelative),
+            "g36.mzvav.fc13" => Ok(Self::CoolingFull),
+            "g36.mzvav.fc14" => Ok(Self::CoolingCoilDrop),
+            "g36.mzvav.fc15" => Ok(Self::HeatingCoilRise),
             _ => Err(format!("Unsupported independent rule: {id}")),
         }
     }
@@ -46,6 +53,9 @@ impl RuleKind {
                 &[OUTDOOR, SUPPLY_SETPOINT, STATE, PROOF, MODE]
             }
             Self::OutdoorPair => &[MIXED, OUTDOOR, STATE, PROOF, MODE],
+            Self::CoolingFull => &[SUPPLY, SUPPLY_SETPOINT, COOLING_COMMAND, STATE, PROOF, MODE],
+            Self::CoolingCoilDrop => &[COOLING_ENTERING, COOLING_LEAVING, STATE, PROOF, MODE],
+            Self::HeatingCoilRise => &[HEATING_ENTERING, HEATING_LEAVING, STATE, PROOF, MODE],
         }
     }
     pub(super) fn measurements(self) -> &'static [&'static str] {
@@ -53,7 +63,9 @@ impl RuleKind {
             Self::MixedLow | Self::MixedHigh => &[MIXED, RETURNED, OUTDOOR],
             Self::HeatingLow | Self::FreeCoolingPair | Self::CoolingRelative => &[SUPPLY, MIXED],
             Self::OutdoorFraction => &[RETURNED, OUTDOOR],
-            Self::HeatingFull => &[SUPPLY],
+            Self::HeatingFull | Self::CoolingFull => &[SUPPLY],
+            Self::CoolingCoilDrop => &[COOLING_ENTERING, COOLING_LEAVING],
+            Self::HeatingCoilRise => &[HEATING_ENTERING, HEATING_LEAVING],
             Self::OutdoorWarm | Self::OutdoorCold => &[OUTDOOR],
             Self::OutdoorPair => &[MIXED, OUTDOOR],
         }
@@ -65,7 +77,9 @@ impl RuleKind {
             Self::OutdoorFraction => Some(&[1, 4]),
             Self::FreeCoolingPair | Self::OutdoorWarm => Some(&[2]),
             Self::OutdoorPair | Self::OutdoorCold => Some(&[3]),
-            Self::CoolingRelative => Some(&[2, 3, 4]),
+            Self::CoolingRelative | Self::HeatingCoilRise => Some(&[2, 3, 4]),
+            Self::CoolingFull => Some(&[3, 4]),
+            Self::CoolingCoilDrop => Some(&[1, 2]),
         }
     }
 }

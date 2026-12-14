@@ -21,14 +21,59 @@ const flowBindings = [
 const hasFlowBindings = computed(() =>
   props.roles.some((role) => flowBindings.includes(role)),
 );
-const heatingControlBindings = [
+const controllerBindings = [
   "discharge_air_temperature_setpoint",
   "heating_valve_position_command",
+  "cooling_valve_position_command",
 ];
-const hasHeatingControls = computed(() =>
-  props.roles.some((role) => heatingControlBindings.includes(role)),
+const hasControllerBindings = computed(() =>
+  props.roles.some((role) => controllerBindings.includes(role)),
+);
+const referenceBindings = [
+  "cooling_coil_entering_air_temperature_reference",
+  "cooling_coil_leaving_air_temperature_reference",
+  "heating_coil_entering_air_temperature_reference",
+  "heating_coil_leaving_air_temperature_reference",
+];
+const hasReferenceBindings = computed(() =>
+  props.roles.some((role) => referenceBindings.includes(role)),
 );
 const anchors: Record<string, [number, number, string, number?, boolean?]> = {
+  cooling_valve_position_command: [
+    360,
+    285,
+    "Cooling valve command",
+    undefined,
+    true,
+  ],
+  cooling_coil_entering_air_temperature_reference: [
+    130,
+    285,
+    "Cooling entering reference",
+    undefined,
+    true,
+  ],
+  cooling_coil_leaving_air_temperature_reference: [
+    330,
+    285,
+    "Cooling leaving reference",
+    undefined,
+    true,
+  ],
+  heating_coil_entering_air_temperature_reference: [
+    530,
+    285,
+    "Heating entering reference",
+    undefined,
+    true,
+  ],
+  heating_coil_leaving_air_temperature_reference: [
+    730,
+    285,
+    "Heating leaving reference",
+    undefined,
+    true,
+  ],
   discharge_air_temperature_setpoint: [
     650,
     285,
@@ -80,7 +125,7 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
       tabindex="0"
     >
       <svg
-        :viewBox="`0 0 860 ${hasFlowBindings || hasHeatingControls ? 340 : 290}`"
+        :viewBox="`0 0 860 ${hasFlowBindings || hasControllerBindings || hasReferenceBindings ? 340 : 290}`"
         role="img"
         aria-labelledby="ahu-title ahu-description"
       >
@@ -170,39 +215,96 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
           <text x="750" y="190">Supply duct</text>
         </g>
         <g
+          v-if="hasReferenceBindings"
+          aria-label="Qualified reference bindings, not asserted sensor mounting locations"
+        >
+          <rect
+            x="35"
+            y="250"
+            width="790"
+            height="80"
+            rx="6"
+            fill="none"
+            stroke="currentColor"
+          />
+          <text
+            x="430"
+            y="266"
+            text-anchor="middle"
+            fill="currentColor"
+            font-size="12"
+          >
+            Reference bindings: actual stations and included fan path are
+            declared externally
+          </text>
+        </g>
+        <g
           v-for="role in roles"
           :id="`point-${role}`"
           :key="role"
+          :data-binding-kind="
+            referenceBindings.includes(role)
+              ? 'reference'
+              : controllerBindings.includes(role)
+                ? 'controller'
+                : 'signal'
+          "
           :class="{ 'point-highlighted': highlighted === role }"
         >
           <template v-if="anchors[role]">
-            <line
-              v-if="!anchors[role][4]"
-              :x1="anchors[role][0]"
-              :x2="anchors[role][0]"
-              :y1="anchors[role][1]"
-              :y2="anchors[role][3] ?? 130"
-              stroke="var(--oba-brand-orange)"
-              stroke-dasharray="4 3"
-            />
-            <rect
-              v-if="heatingControlBindings.includes(role)"
-              :x="anchors[role][0] - 9"
-              :y="anchors[role][1] - 9"
-              width="18"
-              height="18"
-              rx="3"
-              fill="var(--oba-brand-orange)"
-              stroke="currentColor"
-            />
-            <circle
-              v-else
-              :cx="anchors[role][0]"
-              :cy="anchors[role][1]"
-              r="9"
-              fill="var(--oba-brand-orange)"
-              stroke="currentColor"
-            />
+            <title v-if="referenceBindings.includes(role)">
+              {{ role }}: qualified AIR reference binding; actual location
+              declared externally, not an asserted exact port
+            </title>
+            <template v-if="referenceBindings.includes(role)">
+              <rect
+                :x="anchors[role][0] - 19"
+                :y="anchors[role][1] - 11"
+                width="38"
+                height="22"
+                rx="5"
+                fill="var(--oba-brand-orange)"
+                stroke="currentColor"
+              />
+              <text
+                :x="anchors[role][0]"
+                :y="anchors[role][1] + 4"
+                text-anchor="middle"
+                fill="#101820"
+                font-size="12"
+              >
+                REF
+              </text>
+            </template>
+            <template v-else>
+              <line
+                v-if="!anchors[role][4]"
+                :x1="anchors[role][0]"
+                :x2="anchors[role][0]"
+                :y1="anchors[role][1]"
+                :y2="anchors[role][3] ?? 130"
+                stroke="var(--oba-brand-orange)"
+                stroke-dasharray="4 3"
+              />
+              <rect
+                v-if="controllerBindings.includes(role)"
+                :x="anchors[role][0] - 9"
+                :y="anchors[role][1] - 9"
+                width="18"
+                height="18"
+                rx="3"
+                fill="var(--oba-brand-orange)"
+                stroke="currentColor"
+              />
+              <circle
+                v-else
+                :cx="anchors[role][0]"
+                :cy="anchors[role][1]"
+                r="9"
+                fill="var(--oba-brand-orange)"
+                stroke="currentColor"
+              />
+            </template>
             <text
               :x="anchors[role][0]"
               :y="anchors[role][1] + (anchors[role][1] < 130 ? -18 : 24)"
@@ -217,8 +319,14 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
       </svg>
     </div>
     <figcaption>
-      Illustrative point locations; verify the actual installation and point
-      mapping before assessment.
+      <template v-if="hasReferenceBindings"
+        >Reference bindings are listed separately from the illustrative air
+        handler.</template
+      >
+      <template v-else
+        >Illustrative point locations; verify the actual installation and point
+        mapping before assessment.</template
+      >
       <span id="ahu-scroll-instructions"
         >On small screens, scroll horizontally, or focus the diagram and use the
         left/right arrow keys.</span
@@ -233,7 +341,15 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
         station or a complete, time-aligned sum of served terminal flows. These
         two external bindings do not assert sensor mounting locations.
       </span>
-      <span v-if="hasHeatingControls">
+      <span v-if="hasReferenceBindings">
+        REF badges denote qualified AIR reference stations for the named target
+        coil and documented thermal path, not exact coil ports or asserted
+        sensor mounting locations. Record actual station locations and
+        intervening components. There is no automatic MAT/SAT or coil-port
+        fallback. Included fan rise applies only when that fan lies between the
+        declared stations; the default example excludes it.
+      </span>
+      <span v-if="hasControllerBindings">
         Square markers identify the current own-AHU controller setpoints or
         commands required by this rule. They are controller bindings, not
         physical temperature or valve-position feedback sensors.

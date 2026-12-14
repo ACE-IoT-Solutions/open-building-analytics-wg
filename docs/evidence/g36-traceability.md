@@ -175,8 +175,56 @@ Two presentation regressions also cover finite extreme chart ranges and empty in
 invented observations. Fixed FC1 worker median/p95 is .20/.20ms; constant chart is2.00/2.10ms and alternating
 chart1.90/2.30ms with six paths/3998 exact intervals. Existing cohorts and budgets are unchanged;
 these are not separate2000-sample performance claims for every new rule.
-New-batch remote CI/publication acceptance remains pending.
+FC10–FC12 PR15 CI49217755599 passes all seven jobs; deployment49218914517 succeeds.
+The [public acceptance](fc10-fc12-live-acceptance.md) verifies thirteen actual HTTPS pages,
+769 exact worker cases,39 green cells, thirteen byte-exact downloads and38 UI checks at
+10b1dac. This publication scope remains separate from the following local batch.
 
-Twelve of15 multi-zone conditions are locally implemented; three remain. Additional
-languages, lessons and source-verified LBNL illustrations remain open. No general G36
-compliance or complete numerical-portability claim follows from these educational checks.
+## FC13–FC15 local native batch
+
+Pre-native independent reviews cover [FC13's82 cases](fc13-draft-review.md),
+[FC14's78](fc14-draft-review.md) and [FC15's76](fc15-draft-review.md).
+FC13 uses independently averaged SAT, the current own-AHU setpoint and current cooling-valve
+command: strict temperature comparison, inclusive99% full command, supplied states3/4.
+Separate0..100% eligibility makes invalid evidence unknown; valid lower commands are healthy.
+No fractional-command inference, measured-feedback fallback or fan/valve-error subtraction is added.
+
+FC14 selects later Addendum p's signed entering-minus-leaving comparison against RSS minus
+included fan rise, inclusively in states1/2. Earlier u and pinned Open-FDD retain plus and are
+named variants. FC15 retains signed leaving-minus-entering against RSS plus included rise,
+inclusively in states2/3/4. Negative FC14 thresholds are not floored, and unrepresentable
+literal residuals are unknown while valid measurement banks survive. Independently reviewed
+hand cases establish these distinctions before native kernels.
+
+The four new AIR reference-station roles are explicit OBA extensions, not asserted S223 exact
+coil ports, water-temperature classes or automatic MAT/SAT aliases. Station locations,
+intervening components and fan inclusion require external qualification. Dedicated allowances
+1K/1K and included fan0 are explicitly original commissioning examples; source nominal
+physical fan1K does not prove inclusion. All prior15 role objects remain unchanged within the
+20-role registry. Registry defaults, cookbook fallbacks and symbolic notebooks remain scoped
+separately in each source crosswalk.
+
+The completed local native batch has sixteen reviewed cards,1005 canonical cases and48 green
+Python/Rust/SQL matrix cells (four actual runners including both SQL engines). Global checks
+pass3567 pytest tests/one preserved skip in252.42s and51 Rust tests. All77 configured mutants
+are killed:55 within the global run, plus22 focused coil/command additions with separate
+Ruff/type checks. The fresh wheel rebuilt from sdist passes1005 cases with both CSV loaders
+outside checkout, complete-output/diagnostic/timeline parity, sixteen exact descriptions and
+raw bundled card-byte equality, with LICENSE/NOTICE included. The final60-browser suite
+passes (CLI reports1.1m), matching all1005 worker outputs/diagnostics. It checks current
+cooling commands, signed/inclusive coil comparisons, edition-specific fan correction,
+qualified station badges, independent native means and mobile390px keyboard panning.
+Fixed FC1 worker median/p95 is .10/.30ms; constant chart1.90/2.20ms and alternating
+1.80/2.00ms, six paths/3998 intervals. The established cohorts and5ms/16.7ms budgets
+remain unchanged. A later presentation-only reference-panel adjustment prevents its border
+crossing the operating-state label: a frontend rebuild and all eleven focused coil browser
+tests pass, including explicit bounding-box non-overlap, mobile panning and accessibility.
+This does not claim a second full60-test/performance or Python run. FC13–FC15 remote/public
+acceptance remains pending.
+
+All fifteen multi-zone conditions are now implemented and native-verified locally. C2 and M2
+remain incomplete: full page acceptance, source-verified LBNL illustrations, shared lessons,
+playground and other milestone artifacts retain their own gates. Additional languages and
+releases remain open. [Owner-pending actions and decisions](owner-decisions.md) are not
+implementation approvals. No general guideline-compliance or full finite-IEEE portability
+claim follows from these educational checks.

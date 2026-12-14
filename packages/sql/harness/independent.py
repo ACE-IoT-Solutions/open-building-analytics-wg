@@ -19,12 +19,19 @@ RULES = {
     "g36.mzvav.fc10": "fc10",
     "g36.mzvav.fc11": "fc11",
     "g36.mzvav.fc12": "fc12",
+    "g36.mzvav.fc13": "fc13",
+    "g36.mzvav.fc14": "fc14",
+    "g36.mzvav.fc15": "fc15",
 }
 DIAGNOSTICS = {
     "discharge_air_temperature": "averagedSupplyAirTemperature",
     "mixed_air_temperature": "averagedMixedAirTemperature",
     "return_air_temperature": "averagedReturnAirTemperature",
     "outdoor_air_temperature_reference": "averagedOutdoorAirTemperature",
+    "cooling_coil_entering_air_temperature_reference": "averagedCoolingCoilEnteringAirTemperatureReference",
+    "cooling_coil_leaving_air_temperature_reference": "averagedCoolingCoilLeavingAirTemperatureReference",
+    "heating_coil_entering_air_temperature_reference": "averagedHeatingCoilEnteringAirTemperatureReference",
+    "heating_coil_leaving_air_temperature_reference": "averagedHeatingCoilLeavingAirTemperatureReference",
 }
 
 KERNEL_DIAGNOSTICS = {
