@@ -52,6 +52,8 @@ def main() -> int:
         if (
             path.name == "package-lock.json"
             or "generated" in relative.parts
+            # Public matrix is the generated mirror of conformance/build_matrix.py reports.
+            or relative.as_posix() == "web/public/conformance.json"
             or relative.parts[:2] in {("conformance", "results"), ("conformance", "diagnostics")}
             or relative.parts[:3] == ("spec", "roles", "upstream")
             or relative.parts[:2] == ("spec", "ontologies")

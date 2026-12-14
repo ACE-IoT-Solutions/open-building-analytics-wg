@@ -58,6 +58,9 @@ fn all_mixed_air_vectors_preserve_streaming_across_every_chunk_and_owned_snapsho
         ("g36.mzvav.fc03", "fc03"),
         ("g36.mzvav.fc05", "fc05"),
         ("g36.mzvav.fc06", "fc06"),
+        ("g36.mzvav.fc07", "fc07"),
+        ("g36.mzvav.fc08", "fc08"),
+        ("g36.mzvav.fc09", "fc09"),
     ] {
         let mut cases: Vec<_> = fs::read_dir(root().join(folder).join("vectors"))
             .unwrap()
@@ -68,6 +71,9 @@ fn all_mixed_air_vectors_preserve_streaming_across_every_chunk_and_owned_snapsho
             cases.len()
                 >= match id {
                     "g36.mzvav.fc06" => 87,
+                    "g36.mzvav.fc07" => 76,
+                    "g36.mzvav.fc08" => 78,
+                    "g36.mzvav.fc09" => 75,
                     "g36.mzvav.fc05" => 65,
                     _ => 52,
                 }
@@ -329,4 +335,126 @@ fn fraction_unrepresentable_arithmetic_is_unknown_and_never_an_infinite_fault() 
         .flatten()
         .flatten()
         .all(|v| v.is_finite()));
+}
+
+#[test]
+fn full_heating_uses_one_mean_and_current_controller_signals_without_extra_diagnostics() {
+    let id = "g36.mzvav.fc07";
+    for (case, means) in [
+        ("sat-mean-not-current", vec![None, Some(10.), Some(12.)]),
+        (
+            "current-setpoint-not-mean",
+            vec![None, Some(10.), Some(10.)],
+        ),
+        ("current-command-not-mean", vec![None, Some(10.), Some(10.)]),
+        (
+            "command-eligibility-retains-mean",
+            vec![None, Some(10.), Some(10.), Some(10.)],
+        ),
+    ] {
+        let (params, input) = fixture(&root().join("fc07/vectors").join(case));
+        let out = evaluate(id, &input, &params).unwrap();
+        assert_eq!(out.diagnostics.len(), 3);
+        assert_eq!(out.diagnostics["averagedSupplyAirTemperature"], means);
+        assert!(out.diagnostics.contains_key("modeSuppressed"));
+        assert!(out.diagnostics.contains_key("testModeActive"));
+    }
+    let (params, mut input) = fixture(&root().join("fc07/vectors/command-equality"));
+    input
+        .columns
+        .get_mut("supply_fan_operating_status")
+        .unwrap()
+        .fill(Some(0.));
+    for role in [
+        "discharge_air_temperature_setpoint",
+        "heating_valve_position_command",
+    ] {
+        let mut incomplete = input.clone();
+        incomplete.columns.remove(role);
+        assert!(evaluate(id, &incomplete, &params).is_err());
+    }
+}
+
+#[test]
+fn full_heating_predicate_has_strict_temperature_inclusive_command_and_no_inferred_fraction() {
+    use oba_rules::rules::g36::mzvav::fc07::predicate;
+    assert_eq!(predicate(19., 20., 99., 1., 99.), Some(false));
+    assert_eq!(predicate(18., 20., 99., 1., 99.), Some(true));
+    assert_eq!(predicate(18., 20., 98., 1., 99.), Some(false));
+    assert_eq!(predicate(18., 20., 0.99, 1., 99.), Some(false));
+    for command in [-1., 101., f64::NAN, f64::INFINITY] {
+        assert_eq!(predicate(18., 20., command, 1., 99.), None);
+    }
+}
+
+#[test]
+fn free_cooling_rss_has_exact_two_sided_boundaries_and_positive_fan_correction() {
+    use oba_rules::rules::g36::mzvav::fc08::predicate;
+    for supply in [26., 16.] {
+        assert_eq!(predicate(supply, 20., 3., 4., 1.), Some(false));
+    }
+    for supply in [27., 15.] {
+        assert_eq!(predicate(supply, 20., 3., 4., 1.), Some(true));
+    }
+    assert_eq!(predicate(25.5, 20., 3., 4., 1.), Some(false)); // Max(error)=4 would incorrectly fault4.5.
+    assert_eq!(predicate(27., 20., 3., 4., 1.), Some(true)); // Sum(error)=7 would incorrectly miss6.
+    assert_eq!(predicate(26., 20., 3., 4., 0.), Some(true)); // Explicit outside-path zero correction.
+}
+
+#[test]
+fn free_cooling_diagnostics_are_independent_actual_means_and_current_validity_is_separate() {
+    let id = "g36.mzvav.fc08";
+    let (params, input) = fixture(&root().join("fc08/vectors/independent-changing-means"));
+    let out = evaluate(id, &input, &params).unwrap();
+    assert_eq!(out.diagnostics.len(), 4);
+    assert_eq!(
+        out.diagnostics["averagedSupplyAirTemperature"],
+        vec![None, Some(20.), Some(40.), Some(40.)]
+    );
+    assert_eq!(
+        out.diagnostics["averagedMixedAirTemperature"],
+        vec![None, None, Some(22.), Some(24.)]
+    );
+    let (params, input) = fixture(&root().join("fc08/vectors/missing-current-sat-known-past-mean"));
+    let out = evaluate(id, &input, &params).unwrap();
+    assert_eq!(
+        out.diagnostics["averagedSupplyAirTemperature"][1],
+        Some(28.)
+    );
+    assert_eq!(out.diagnostics["averagedMixedAirTemperature"][1], Some(20.));
+    assert_eq!(out.raw[1], None);
+}
+
+#[test]
+fn free_cooling_nonfinite_literal_residual_is_unknown_in_both_directions() {
+    use oba_rules::rules::g36::mzvav::fc08::predicate;
+    assert_eq!(predicate(1e308, -1e308, 1., 3., 1.), None);
+    assert_eq!(predicate(-1e308, 1e308, 1., 3., 1.), None);
+}
+
+#[test]
+fn outdoor_free_cooling_requires_only_outdoor_mean_and_current_setpoint_with_three_diagnostics() {
+    let id = "g36.mzvav.fc09";
+    for (case, means, raw) in [
+        (
+            "outdoor-mean-not-current",
+            vec![None, Some(24.), Some(22.4)],
+            vec![None, Some(true), Some(true)],
+        ),
+        (
+            "current-setpoint-not-mean",
+            vec![None, Some(24.), Some(24.)],
+            vec![None, Some(false), Some(false)],
+        ),
+    ] {
+        let (params, input) = fixture(&root().join("fc09/vectors").join(case));
+        assert!(!input.columns.contains_key("discharge_air_temperature"));
+        assert!(!input.columns.contains_key("mixed_air_temperature"));
+        let out = evaluate(id, &input, &params).unwrap();
+        assert_eq!(out.raw, raw);
+        assert_eq!(out.diagnostics.len(), 3);
+        assert_eq!(out.diagnostics["averagedOutdoorAirTemperature"], means);
+        assert!(out.diagnostics.contains_key("modeSuppressed"));
+        assert!(out.diagnostics.contains_key("testModeActive"));
+    }
 }

@@ -21,7 +21,28 @@ const flowBindings = [
 const hasFlowBindings = computed(() =>
   props.roles.some((role) => flowBindings.includes(role)),
 );
+const heatingControlBindings = [
+  "discharge_air_temperature_setpoint",
+  "heating_valve_position_command",
+];
+const hasHeatingControls = computed(() =>
+  props.roles.some((role) => heatingControlBindings.includes(role)),
+);
 const anchors: Record<string, [number, number, string, number?, boolean?]> = {
+  discharge_air_temperature_setpoint: [
+    650,
+    285,
+    "Supply temperature target",
+    undefined,
+    true,
+  ],
+  heating_valve_position_command: [
+    360,
+    285,
+    "Heating valve command",
+    undefined,
+    true,
+  ],
   active_minimum_outdoor_air_volume_flow_rate_setpoint: [
     230,
     285,
@@ -59,7 +80,7 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
       tabindex="0"
     >
       <svg
-        :viewBox="`0 0 860 ${hasFlowBindings ? 340 : 290}`"
+        :viewBox="`0 0 860 ${hasFlowBindings || hasHeatingControls ? 340 : 290}`"
         role="img"
         aria-labelledby="ahu-title ahu-description"
       >
@@ -164,7 +185,18 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
               stroke="var(--oba-brand-orange)"
               stroke-dasharray="4 3"
             />
+            <rect
+              v-if="heatingControlBindings.includes(role)"
+              :x="anchors[role][0] - 9"
+              :y="anchors[role][1] - 9"
+              width="18"
+              height="18"
+              rx="3"
+              fill="var(--oba-brand-orange)"
+              stroke="currentColor"
+            />
             <circle
+              v-else
               :cx="anchors[role][0]"
               :cy="anchors[role][1]"
               r="9"
@@ -201,6 +233,11 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
         station or a complete, time-aligned sum of served terminal flows. These
         two external bindings do not assert sensor mounting locations.
       </span>
+      <span v-if="hasHeatingControls">
+        Square markers identify the current own-AHU controller setpoints or
+        commands required by this rule. They are controller bindings, not
+        physical temperature or valve-position feedback sensors.
+      </span>
     </figcaption>
   </figure>
 </template>
@@ -218,7 +255,8 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
 
 .point-highlighted {
   filter: drop-shadow(0 0 5px var(--oba-brand-orange));
-  circle {
+  circle,
+  rect {
     stroke-width: 4;
   }
 }

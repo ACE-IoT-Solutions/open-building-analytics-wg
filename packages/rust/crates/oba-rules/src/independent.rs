@@ -45,6 +45,8 @@ const OUTDOOR: &str = "outdoor_air_temperature_reference";
 const PROOF: &str = "supply_fan_operating_status";
 const MODE: &str = "zone_group_mode_last_changed_at";
 const SUPPLY: &str = "discharge_air_temperature";
+const SUPPLY_SETPOINT: &str = "discharge_air_temperature_setpoint";
+const HEATING_COMMAND: &str = "heating_valve_position_command";
 const STATE: &str = "operating_state";
 const MINIMUM: &str = "active_minimum_outdoor_air_volume_flow_rate_setpoint";
 const TOTAL: &str = "air_handling_unit_total_air_volume_flow_rate";
@@ -98,22 +100,39 @@ impl IndependentState {
     pub fn new(id: &str, overrides: &Params) -> Result<Self, String> {
         if !matches!(
             id,
-            "g36.mzvav.fc02" | "g36.mzvav.fc03" | "g36.mzvav.fc05" | "g36.mzvav.fc06"
+            "g36.mzvav.fc02"
+                | "g36.mzvav.fc03"
+                | "g36.mzvav.fc05"
+                | "g36.mzvav.fc06"
+                | "g36.mzvav.fc07"
+                | "g36.mzvav.fc08"
+                | "g36.mzvav.fc09"
         ) {
             return Err(format!("Unsupported independent rule: {id}"));
         }
         let heating = id == "g36.mzvav.fc05";
+        let free_cooling_pair = id == "g36.mzvav.fc08";
+        let free_cooling_outdoor = id == "g36.mzvav.fc09";
+        let full_heating = id == "g36.mzvav.fc07";
         let fraction = id == "g36.mzvav.fc06";
-        let measured: &[&str] = if fraction {
+        let measured: &[&str] = if free_cooling_outdoor {
+            &[OUTDOOR]
+        } else if full_heating {
+            &[SUPPLY]
+        } else if fraction {
             &[RETURNED, OUTDOOR]
-        } else if heating {
+        } else if heating || free_cooling_pair {
             &[SUPPLY, MIXED]
         } else {
             &[MIXED, RETURNED, OUTDOOR]
         };
-        let supported_roles: &[&str] = if fraction {
+        let supported_roles: &[&str] = if free_cooling_outdoor {
+            &[OUTDOOR, SUPPLY_SETPOINT, STATE, PROOF, MODE]
+        } else if full_heating {
+            &[SUPPLY, SUPPLY_SETPOINT, HEATING_COMMAND, STATE, PROOF, MODE]
+        } else if fraction {
             &[MIXED, RETURNED, OUTDOOR, MINIMUM, TOTAL, STATE, PROOF, MODE]
-        } else if heating {
+        } else if heating || free_cooling_pair {
             &[SUPPLY, MIXED, STATE, PROOF, MODE]
         } else {
             &[MIXED, RETURNED, OUTDOOR, PROOF, MODE]
@@ -169,25 +188,32 @@ impl IndependentState {
                 return Err(format!("Missing mixed-air measurement binding: {name}"));
             }
         }
-        let gate = if heating || fraction {
-            let allowed = if fraction { vec![1, 4] } else { vec![1] };
-            let gate = &card["pipeline"]["operatingStateGate"];
-            if gate["role"] != STATE
-                || gate["allowedStates"] != serde_json::json!(allowed)
-                || !required.iter().any(|name| name == STATE)
-            {
-                return Err("Independent rule requires its declared supplied-state gate".into());
-            }
-            Some(StateGate {
-                role: STATE.into(),
-                allowed,
-            })
-        } else {
-            if card["pipeline"].get("operatingStateGate").is_some() {
-                return Err("FC02/FC03 do not require an operating-state gate".into());
-            }
-            None
-        };
+        let gate =
+            if heating || fraction || full_heating || free_cooling_pair || free_cooling_outdoor {
+                let allowed = if fraction {
+                    vec![1, 4]
+                } else if free_cooling_pair || free_cooling_outdoor {
+                    vec![2]
+                } else {
+                    vec![1]
+                };
+                let gate = &card["pipeline"]["operatingStateGate"];
+                if gate["role"] != STATE
+                    || gate["allowedStates"] != serde_json::json!(allowed)
+                    || !required.iter().any(|name| name == STATE)
+                {
+                    return Err("Independent rule requires its declared supplied-state gate".into());
+                }
+                Some(StateGate {
+                    role: STATE.into(),
+                    allowed,
+                })
+            } else {
+                if card["pipeline"].get("operatingStateGate").is_some() {
+                    return Err("FC02/FC03 do not require an operating-state gate".into());
+                }
+                None
+            };
         let proof = card["pipeline"]["runProof"]["statusRole"]
             .as_str()
             .ok_or("Missing run proof role")?;
@@ -228,14 +254,44 @@ impl IndependentState {
             }),
         };
         let plan = Plan::compile(config)?;
-        let mixed = plan.index(MIXED)?;
-        let kernel = if fraction {
+        let kernel = if full_heating {
+            let supply = plan.index(SUPPLY)?;
+            let setpoint = plan.index(SUPPLY_SETPOINT)?;
+            let command = plan.index(HEATING_COMMAND)?;
+            let error = get("supplyAirError")?;
+            let threshold = get("fullHeatingCommand")?;
+            NativeKernel::Temperature(Box::new(move |values| {
+                rules::g36::mzvav::fc07::predicate(
+                    values.processed[supply]?,
+                    values.current[setpoint]?,
+                    values.current[command]?,
+                    error,
+                    threshold,
+                )
+            }))
+        } else if free_cooling_outdoor {
+            let outdoor = plan.index(OUTDOOR)?;
+            let setpoint = plan.index(SUPPLY_SETPOINT)?;
+            let outdoor_error = get("outdoorAirError")?;
+            let fan_rise = get("supplyFanTemperatureRise")?;
+            let supply_error = get("supplyAirError")?;
+            NativeKernel::Temperature(Box::new(move |values| {
+                Some(rules::g36::mzvav::fc09::predicate(
+                    values.processed[outdoor]?,
+                    values.current[setpoint]?,
+                    outdoor_error,
+                    fan_rise,
+                    supply_error,
+                ))
+            }))
+        } else if fraction {
             NativeKernel::Fraction(rules::g36::mzvav::fc06::ThermalFraction::new(
                 &plan,
                 get("minimumTemperatureSeparation")?,
                 get("outdoorAirFractionError")?,
             )?)
         } else {
+            let mixed = plan.index(MIXED)?;
             let mixed_error = get("mixedAirError")?;
             let predicate: Predicate = if heating {
                 let supply = plan.index(SUPPLY)?;
@@ -249,6 +305,19 @@ impl IndependentState {
                         mixed_error,
                         fan_rise,
                     ))
+                })
+            } else if free_cooling_pair {
+                let supply = plan.index(SUPPLY)?;
+                let supply_error = get("supplyAirError")?;
+                let fan_rise = get("supplyFanTemperatureRise")?;
+                Box::new(move |values| {
+                    rules::g36::mzvav::fc08::predicate(
+                        values.processed[supply]?,
+                        values.processed[mixed]?,
+                        supply_error,
+                        mixed_error,
+                        fan_rise,
+                    )
                 })
             } else {
                 let returned = plan.index(RETURNED)?;

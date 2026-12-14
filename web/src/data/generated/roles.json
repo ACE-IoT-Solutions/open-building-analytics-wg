@@ -386,6 +386,81 @@
         "reason": "Actual total AHU airflow, from an explicit station binding or complete time-aligned aggregate of every served terminal. An aggregate is not asserted to be a physical sensor. No exact whole-role class asserted."
       },
       "extensionStatus": "Local OBA proposal, not submitted upstream; explicit FC06 binding required."
+    },
+    {
+      "name": "discharge_air_temperature_setpoint",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "°C",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "discharge_air_temperature_setpoint",
+      "s223": {
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "roles": [
+          "s223:Role-Discharge"
+        ],
+        "medium": "s223:Fluid-Air",
+        "quantity_kind": "quantitykind:Temperature",
+        "aspects": [
+          "s223:Aspect-Setpoint"
+        ],
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ]
+      },
+      "haystack": {
+        "markers": [
+          "discharge",
+          "air",
+          "temp",
+          "sp"
+        ],
+        "scope": "Current effective own-AHU supply/discharge temperature setpoint; never terminal, room or historical averaged setpoint.",
+        "reason": null
+      },
+      "brick": {
+        "class": "https://brickschema.org/schema/Brick#Discharge_Air_Temperature_Setpoint",
+        "scope": "Current effective own-AHU supply/discharge temperature setpoint; never terminal, room or historical averaged setpoint.",
+        "reason": null
+      }
+    },
+    {
+      "name": "heating_valve_position_command",
+      "quantityKind": "dimensionless",
+      "canonicalUnit": "http://qudt.org/vocab/unit/PERCENT",
+      "unit": "%",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "heating_valve_position_command",
+      "s223": {
+        "property_class": "s223:QuantifiableActuatableProperty",
+        "equipment_role": "s223:Role-Heating",
+        "equipment": "s223:Valve",
+        "quantity_kind": "quantitykind:DimensionlessRatio",
+        "aspects": [
+          "s223:Binary-Position"
+        ],
+        "applies_to": [
+          "s223:AirHandlingUnit",
+          "s223:FanCoilUnit",
+          "g36:HotWaterValve"
+        ]
+      },
+      "haystack": {
+        "markers": [
+          "heat",
+          "valve",
+          "cmd"
+        ],
+        "scope": "Own-AHU heating-coil valve POSITION COMMAND percent0–100; no feedback fallback, terminal reheat, general heat enable or inferred fractional normalization.",
+        "reason": null
+      },
+      "brick": {
+        "class": null,
+        "scope": null,
+        "reason": "No exact whole-role heating-valve command class asserted. Generic Valve_Position_Command needs equipment/role scope; feedback sensor is different."
+      }
     }
   ]
 }

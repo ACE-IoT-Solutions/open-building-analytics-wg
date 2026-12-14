@@ -1,0 +1,42 @@
+{
+  "kind": "ahu",
+  "highlightRoles": [
+    "discharge_air_temperature",
+    "discharge_air_temperature_setpoint",
+    "heating_valve_position_command",
+    "operating_state"
+  ],
+  "nodes": [
+    {
+      "id": "discharge_air_temperature",
+      "label": "Supply-air sensor and independent mean",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "discharge_air_temperature_setpoint",
+      "label": "Current own-AHU supply temperature setpoint",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "heating_valve_position_command",
+      "label": "Heating-coil valve COMMAND, not feedback",
+      "unit": "%"
+    },
+    {
+      "id": "operating_state",
+      "label": "Supplied diagnostic heating state1",
+      "unit": "1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "heating_valve_position_command",
+      "to": "discharge_air_temperature"
+    },
+    {
+      "from": "discharge_air_temperature_setpoint",
+      "to": "discharge_air_temperature"
+    }
+  ],
+  "textAlternative": "The heating valve command and temperature setpoint are current controller signals. Only own-AHU measured SAT is averaged. State1 is supplied through the classifier boundary. No feedback fallback or fan-rise term is used."
+}

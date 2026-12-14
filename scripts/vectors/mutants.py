@@ -1,6 +1,7 @@
 """Require independent slice vectors to kill plausible predicate mistakes."""
 
 import json
+from math import isfinite, sqrt
 import sys
 
 import pandas as pd
@@ -101,6 +102,81 @@ def fc6_mistake(kind):
     return mutant
 
 
+def fc7_mistake(kind):
+    def mutant(values, params):
+        command = values.current["heating_valve_position_command"]
+        if kind == "infer-command-fraction" and 0 <= command <= 1:
+            command *= 100
+        if not 0 <= command <= 100:
+            return False if kind == "invalid-command-healthy" else None
+        supply = (
+            values.current["discharge_air_temperature"]
+            if kind == "current-not-mean"
+            else values["discharge_air_temperature"]
+        )
+        bound = values.current["discharge_air_temperature_setpoint"] - params["supplyAirError"]
+        temperature_fault = supply <= bound if kind == "temperature-inclusive" else supply < bound
+        full = (
+            command > params["fullHeatingCommand"]
+            if kind == "command-strict"
+            else command >= params["fullHeatingCommand"]
+        )
+        return temperature_fault and full
+
+    return mutant
+
+
+def fc8_mistake(kind):
+    def mutant(values, params):
+        supply = (
+            values.current["discharge_air_temperature"]
+            if kind == "current-supply"
+            else values["discharge_air_temperature"]
+        )
+        mixed = (
+            values.current["mixed_air_temperature"]
+            if kind == "current-mixed"
+            else values["mixed_air_temperature"]
+        )
+        fan = params["supplyFanTemperatureRise"]
+        difference = supply + fan - mixed if kind == "fan-sign" else supply - fan - mixed
+        if not isfinite(difference) and kind != "overflow-fault":
+            return None
+        if kind != "omit-absolute":
+            difference = abs(difference)
+        errors = [params["supplyAirError"], params["mixedAirError"]]
+        allowance = (
+            sum(errors)
+            if kind == "rss-as-sum"
+            else max(errors)
+            if kind == "rss-as-max"
+            else sqrt(sum(error * error for error in errors))
+        )
+        return difference >= allowance if kind == "comparison-inclusive" else difference > allowance
+
+    return mutant
+
+
+def fc9_mistake(kind):
+    def mutant(values, params):
+        outdoor = (
+            values.current["outdoor_air_temperature_reference"]
+            if kind == "current-not-mean"
+            else values["outdoor_air_temperature_reference"]
+        )
+        lower = outdoor if kind == "omit-outdoor-error" else outdoor - params["outdoorAirError"]
+        fan = params["supplyFanTemperatureRise"]
+        error = params["supplyAirError"]
+        bound = (
+            values.current["discharge_air_temperature_setpoint"]
+            + (fan if kind == "fan-sign" else -fan)
+            + (-error if kind == "supply-error-sign" else error)
+        )
+        return lower >= bound if kind == "comparison-inclusive" else lower > bound
+
+    return mutant
+
+
 MUTANTS = [
     ("g36.mzvav.fc01", "pressure-inclusive", fc1_inclusive),
     ("g36.mzvav.fc01", "drop-pressure-tolerance", fc1_drop_tolerance),
@@ -152,6 +228,39 @@ MUTANTS = [
             "clamp-minimum",
             "epsilon-denominator",
             "eligibility-false-healthy",
+        )
+    ],
+    *[
+        ("g36.mzvav.fc07", kind, fc7_mistake(kind))
+        for kind in (
+            "temperature-inclusive",
+            "command-strict",
+            "infer-command-fraction",
+            "invalid-command-healthy",
+            "current-not-mean",
+        )
+    ],
+    *[
+        ("g36.mzvav.fc08", kind, fc8_mistake(kind))
+        for kind in (
+            "rss-as-sum",
+            "rss-as-max",
+            "fan-sign",
+            "comparison-inclusive",
+            "current-supply",
+            "current-mixed",
+            "omit-absolute",
+            "overflow-fault",
+        )
+    ],
+    *[
+        ("g36.mzvav.fc09", kind, fc9_mistake(kind))
+        for kind in (
+            "comparison-inclusive",
+            "current-not-mean",
+            "omit-outdoor-error",
+            "fan-sign",
+            "supply-error-sign",
         )
     ],
     ("oba.sensor.flatline", "range-strict", lambda v, p: v["rolling_range"] < p["rangeTolerance"]),

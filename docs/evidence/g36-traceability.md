@@ -35,6 +35,9 @@ release's inspected multi-zone VAV package does not supply FC1/FC4 AFDD predicat
 | FC5 fan placement | Public addendum placement note and explicit OBA commissioning interpretation | Positive RHS fan rise defaults1K for the assumed sensor pair. A zero setting when the fan lies outside that pair requires documented placement; it is not a replacement published default. |
 | FC6 thermal fraction and target | `g36-2018-u` §5.16.14.6(b/c), Tables5.16.14.7–8; `g36-2021-p` PDFpages9/12 | Current M/R/O thermal percentage versus current active minimum divided by actual total flow; strict mismatch above30 percentage points. Independent R/O means supply only the separation guard, default at least6K; states1/4. |
 | FC6 unavailable evidence | Explicit OBA staged-operands/context policy | Failed eligibility is unassessed, preserving banks/activation/active time while clearing confirmation. Exactly zero denominator, nonpositive total or negative minimum fail eligibility; finite fractions outside0–100 and minimum above total remain unclamped. |
+| FC7 full heating | Addendum u/p Table5.16.14.8 FC7 and HC input definition | SATmean < current own-AHU SATSP−SAT error, with current heating command at least99%, state1. Command domain0–100%; no inferred fraction or feedback fallback. Omit if the heating coil is structurally absent. |
+| FC8 free-cooling consistency | Same table FC8 and placement note | Absolute SATmean−fanRise−MATmean exceeds RSS of SAT/MAT allowances; strict both directions, state2, omit if MAT structurally absent. Default errors1K/3K and fan rise1K; independent300s means. |
+| FC9 free-cooling target | Same table FC9 and SI reference defaults | OATmean−OAT error > current SATSP−fanRise+SAT error, state2. No measured SAT/MAT or heating-command input; SAT error remains a parameter. Explicit local1K/shared3K outdoor allowance. |
 | State versus zone-group mode | LBNL `Types/OperationModes/package.mo`, plus addendum's separate state and mode concepts | The seven zone-group modes are distinct from FC4's five diagnostic states. FC4 must not receive `uOpeMod` directly. |
 | Time-weighted averaging | LBNL `CDL/Reals/MovingAverage.mo` | Complete-window integral semantics agree with OBA held-forward means. LBNL partial startup differs; OBA warmup is unknown. |
 | Alarm persistence | Public addendum; Open-FDD default audit; LBNL `CDL/Logical/TrueDelay.mo` | OBA1800 s confirmation counts only subsequent confirmed intervals; startuptrue is delayed explicitly. Default LBNL `delayOnInit=false` differs. |
@@ -93,7 +96,7 @@ These are explicit OBA assessment semantics, not a copied standard coverage prot
 
 The [FC05 public acceptance](fc05-live-acceptance.md) now verifies six public pages,
 FC01–FC05 plus flatline, at `3bc43e5`:240 exact worker cases and twelve public UI checks.
-That public scope is distinct from the newer local FC06 integration.
+That historical public scope remains distinct from the subsequent FC06 and FC07–FC09 evidence.
 
 ## FC06 batch and staged-context review
 
@@ -112,7 +115,40 @@ support in Python, Rust and both SQL engines:327 cases across seven local cards,
 and the full timeline. Known guard truth can coexist with unavailable fraction arithmetic;
 that arithmetic leaves the corresponding fraction and raw predicate unknown.
 
-Six of15 multi-zone conditions are now locally implemented; nine remain. FC06 remote CI
-and publication are pending. Procedural-card/full-catalog coverage, additional languages,
-lessons and source-verified LBNL illustrations remain open. No general G36 compliance or
-complete numerical-portability claim follows from the local screening checks.
+The [FC06 public acceptance](fc06-live-acceptance.md) now verifies seven actual HTTPS pages,
+327 exact worker cases and16 public UI checks at `14edf96`, after corrected PR12/main CI
+and deployment49208922567. Its fixed worker/chart cohorts remain scoped to their recorded
+fixtures; it is not publication evidence for the later batch.
+
+## FC07–FC09 local native batch
+
+Independent pre-native reviews cover [FC07's76 cases](fc07-draft-review.md),
+[FC08's original76](fc08-draft-review.md) and [FC09's75](fc09-draft-review.md).
+FC08 additionally has two explicitly post-initial-native overflow hand cases, authored
+without evaluator-generated expectations before the corrective Rust edit. Finite sensor
+inputs whose literal left-associated residual is unrepresentable yield unknown assessment;
+no clipping, reassociation or infinite fault supplies evidence. Original source identities
+and input/expected bytes remain separate from the later metadata and supplemental record.
+
+The [batch receipt](fc07-fc09-native.md) records556 cases across ten reviewed cards,15 roles,
+37 killed configured mutants,2174 pytest passes/one preserved skip and44 final Rust tests.
+Four final native reports each pass556 cases and the matrix has30 green native cells.
+The fresh final wheel rebuilt from sdist also passes all556 using both round-trip CSV and
+builtin-float loading from an external working directory; descriptions match all ten
+bundled cards. These are local verification results, not package publication.
+
+The independently reviewed [dimensional typing helper](logic-dimensional-typing.md) merged
+in PR13 as `c37ddee`, CI49208951188 six passes/Rust skipped. It tracks squared dimensions
+and square roots for RSS presentation without numerical AST execution; the seven earlier
+analysis dictionaries remain identical. A procedural card and full catalog remain pending.
+
+The final local production-browser suite passes37 checks in31.4s and matches all556 worker
+cases. Fixed FC1 cohorts retain five warmups/25 timed worker calls and five warmups/15 timed
+chart changes: worker median/p95 .20/.20ms, constant chart1.90/2.20ms and alternating
+1.90/2.30ms, with six paths/3998 exact intervals and unchanged5ms/16.7ms budgets. These
+regression fixtures do not establish a separate2000-sample benchmark for FC07–FC09.
+
+Nine of15 multi-zone conditions are now locally implemented; six remain. New-batch remote CI
+and publication acceptance are pending. Additional languages, lessons and
+source-verified LBNL illustrations remain open. No general G36 compliance or complete
+numerical-portability claim follows from these local educational screening checks.
