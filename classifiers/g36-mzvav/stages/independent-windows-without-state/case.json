@@ -1,0 +1,24 @@
+{
+  "id": "independent-windows-without-state",
+  "contractVersion": "g36-state-gate-1",
+  "confirmationSeconds": 0,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature > 0",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "No diagnostic-state gate or state column is bound. At120 the complete trailing mean is(10*60+20*60)/120=15; at180 it is25. Raw/confirmed are unknown during warmup, then true. All180seconds are active;120..180 adds60covered/fault seconds. Independent windows do not imply a classifier requirement."
+  },
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  },
+  "smoothingWindows": [
+    {
+      "role": "temperature",
+      "seconds": 120
+    }
+  ]
+}

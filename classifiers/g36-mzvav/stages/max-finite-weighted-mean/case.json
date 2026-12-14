@@ -1,0 +1,24 @@
+{
+  "id": "max-finite-weighted-mean",
+  "contractVersion": "g36-state-gate-1",
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  },
+  "smoothingWindows": [
+    {
+      "role": "temperature",
+      "seconds": 100
+    }
+  ],
+  "confirmationSeconds": 0,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature > 0",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "There are102 original observations at integer seconds0..101, all holding the largest finite IEEE754double1.7976931348623157e308. Before100 no complete100s window exists. At100 and101 each window contains100 one-second intervals with the same finite value; any convex weighted mean of that constant equals the same MAX. The unsafe integral path is excluded by scale>(MAX/2)/100. Fallback divides each value by MAX to1, sums100 weights1/100, clamps roundoff to[-1,1], then rescales to MAX. Raw/confirmed are null through99 and true at100/101. Only100..101 adds1covered/fault second; all101seconds are active and finalrow101 holds no time."
+  }
+}

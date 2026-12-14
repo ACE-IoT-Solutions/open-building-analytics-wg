@@ -17,7 +17,7 @@ from scripts.validate_classifier_fixtures import schema, validate  # noqa: E402 
 
 def test_all_hand_authored_classifier_and_stage_fixtures_validate():
     count, errors = validate(ROOT)
-    assert count == 65
+    assert count == 69
     assert errors == []
 
 
@@ -166,3 +166,63 @@ def test_fixture_cli_rejects_corrupt_expected_cardinality(corpus):
     )
     assert result.returncode == 1
     assert "output row cardinality" in result.stdout
+
+
+@pytest.fixture
+def independent_card_root(tmp_path):
+    shutil.copytree(ROOT / "spec", tmp_path / "spec")
+    shutil.copytree(ROOT / "rules/g36.mzvav/fc01", tmp_path / "rules/g36.mzvav/fc01")
+    path = tmp_path / "rules/g36.mzvav/fc01/card.yaml"
+    card = json.loads(path.read_text())
+    card["pipeline"]["smoothing"] = {
+        "windows": [
+            {"role": "discharge_air_static_pressure", "secondsParameter": "smoothingSeconds"}
+        ]
+    }
+    assert "operatingStateGate" not in card["pipeline"]
+    assert "operating_state" not in {item["name"] for item in card["roles"]["required"]}
+    path.write_text(json.dumps(card))
+    return tmp_path, path
+
+
+def test_independent_windows_without_state_role_or_gate_are_valid(independent_card_root):
+    root, _ = independent_card_root
+    assert validate_cards(root)[1] == []
+
+
+@pytest.mark.parametrize("mutation", ["role", "parameter", "duplicate", "unit"])
+def test_ungated_independent_window_references_are_still_checked(independent_card_root, mutation):
+    root, path = independent_card_root
+    card = json.loads(path.read_text())
+    windows = card["pipeline"]["smoothing"]["windows"]
+    if mutation == "role":
+        windows[0]["role"] = "undeclared"
+    elif mutation == "parameter":
+        windows[0]["secondsParameter"] = "undeclared"
+    elif mutation == "duplicate":
+        windows.append(copy.deepcopy(windows[0]))
+    else:
+        windows[0]["secondsParameter"] = "pressureError"
+    path.write_text(json.dumps(card))
+    assert validate_cards(root)[1]
+
+
+def test_state_gate_still_requires_independent_window_shape(gated_card_root):
+    root, path = gated_card_root
+    card = json.loads(path.read_text())
+    card["pipeline"]["smoothing"] = {"roles": [], "secondsParameter": None}
+    path.write_text(json.dumps(card))
+    assert validate_cards(root)[1]
+
+
+@pytest.mark.parametrize("states", [[], [6]])
+def test_optional_stage_states_remain_nonempty_and_in_domain_when_present(states):
+    case = json.loads(
+        (
+            ROOT / "classifiers/g36-mzvav/stages/independent-windows-without-state/case.json"
+        ).read_text()
+    )
+    validator = schema(ROOT, "state-gate-case.schema.json")
+    assert not list(validator.iter_errors(case))
+    case["allowedStates"] = states
+    assert list(validator.iter_errors(case))

@@ -2,7 +2,7 @@
 
 The classifier API is frozen as g36-mzvav-state-1. Gated measurement/summary semantics below
 are the approved M2 contract. This document adds no fault-condition implementation or catalog card.
-Existing cards retain their absent-gate behavioral path through the metadata-only0.2 migration.
+Existing cards retain their legacy smoothing behavioral path through the metadata-only0.2 migration.
 State derivation belongs at the input binding boundary, outside numeric rule parameters.
 
 ## Sources and interpretation
@@ -130,16 +130,22 @@ existing role-named frames; do not reclassify or silently replace their states.
 
 Card extension: `pipeline.operatingStateGate = { "role": "operating_state",
 "allowedStates": [2,3,4] }`. Require a declared role with domain 1–5, a nonempty unique subset,
-and agreement with `applicability.operatingStates`. This stage is optional; absent means the
-entire existing M1 path is unchanged. FC4 accepts all five states and remains preclassified.
+and agreement with `applicability.operatingStates`. This stage is optional and independent of
+smoothing. Without it, state eligibility is unconditional and averaging introduces no
+operating_state binding requirement. FC4 independently consumes supplied state in its predicate.
 
-New gated cards use `pipeline.smoothing.windows`, an array of `{role, secondsParameter}` records,
-with unique roles and independently configurable windows. It replaces the legacy common
-`roles/secondsParameter` shape on those cards, rather than adding conflicting overrides.
+Independent measurement processing uses `pipeline.smoothing.windows`, an array of
+`{role, secondsParameter}` records,
+with unique roles and independently configurable windows. This shape selects the independent
+measurement policy whether or not operatingStateGate exists. The legacy roles/secondsParameter
+shape selects the unchanged 0.1 processing policy. A gate requires windows (possibly empty);
+windows never require a gate. This avoids unnecessary state/valve/damper bindings for FC2/FC3,
+whose applicability spans every state. A card cannot mix both smoothing shapes.
 
-For gated cards, process fan proof and gaps, collect each valid measurement into its own window,
-then apply state applicability and other predicate-input validity before predicate/confirmation.
-Known unsupported or unknown state suppresses predicate output and clears confirmation; neither
+For independent-window cards, process fan proof and gaps, collect each valid measurement into
+its own window, then apply optional state applicability and other predicate-input validity before
+predicate/confirmation. When a gate exists, unsupported or unknown state suppresses predicate
+output and clears confirmation; neither
 creates a missing measurement. Missing nonsmoothed operands likewise preserve measurement windows.
 
 A missing smoothed value creates a hole only in that role's held interval. Other roles continue.
@@ -147,6 +153,23 @@ A trailing average is known only if its full elapsed window has valid measuremen
 At timestamp t, a null CURRENT measurement can coexist with a known past-window diagnostic over
 [t-W,t): required-current-input policy still makes raw/confirmed null. Its forward-held interval
 [t,next) then becomes a coverage hole. Do not discard otherwise valid historical measurements.
+
+For positive independent windows, preserve the original integral arithmetic on ordinary values.
+Let scale be the maximum absolute finite measurement among intervals with positive overlap, and
+let MAX=1.7976931348623157e308 (the largest finite IEEE-754 double). If scale is zero, return zero.
+If scale <= (MAX/2)/W, use sum(value*overlap)/W in chronological interval order. This conservative
+absolute-integral bound preserves existing finite-value rounding while avoiding an unsafe area
+product. Otherwise use scale*clamp(sum((value/scale)*(overlap/W)), -1, 1), again in chronological
+order. Normalize both the value and overlap before multiplication in this fallback. A zero window
+still uses the current measurement and bypasses averaging arithmetic entirely.
+
+Complete held-time coverage is checked independently before either arithmetic branch. Current
+zero-duration values do not contribute to scale. The fallback clamp corrects only dimensionless
+roundoff: a convex mean of values normalized by max absolute magnitude lies within[-1,1] in exact
+arithmetic. It is not a physical sensor bound or a tolerance added to predicate comparisons.
+For a constant1e308 held over60s, the known mean stays1e308 instead of forming an infinite1e308*60
+intermediate. The max-finite constant100s example also avoids a rounded normalized sum slightly
+above1 overflowing on rescale. This policy applies only to independent windows, not legacy shapes.
 
 Fan-off/unknown proof and oversized gaps retain existing reset behavior. Diagnostic state changes
 do not restart fan startup holdoff. Mode-change suppression retains complete measurement history
@@ -165,7 +188,9 @@ improve coverage. The meaning of activeSeconds changes only on explicitly gated 
 
 Keep zero-duration last rows and original oversized-gap exclusion. Virtual timer events copy the
 same normalized state/evidence and cannot rehabilitate an invalid original observation.
-Keep legacy summary precedence on absent-gate cards. For new gated cards:
+Legacy-shape cards retain legacy summary precedence. Independent windows without a gate use
+that same precedence, with unconditional state eligibility and no state-column requirement.
+For independent windows with a state gate:
 
 1. No rows: not_assessed/no_data.
 2. Every original proof known false: not_applicable/equipment_off.
@@ -214,5 +239,6 @@ A separate stage corpus exercises window/summary behavior without inventing cata
 
 Specification0.2.0 freezes this additive opt-in contract. Existing three cards receive metadata-only
 specVersion/revision increments; their logic, parameters and71 behavioral expectations remain
-unchanged. The absent-gate path stays identical. Reports must be regenerated after source integration.
+unchanged. Their legacy smoothing shape keeps its existing behavior. Reports must be regenerated
+after source integration.
 Do not introduce a multi-version loader or label this0.2 contract as a frozen1.0 specification.

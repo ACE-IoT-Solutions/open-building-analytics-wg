@@ -7,7 +7,8 @@ constant-or-column control endpoints, installed-coil declarations, authoritative
 residual state5 and distinct missing/invalid/ambiguous evidence. Independent fixtures precede native
 implementations; public Addendum s and five additional LBNL control witnesses are pinned.
 
-Added optional operatingStateGate and independent measurement windows for new gated cards.
+Added independently selectable per-role smoothing.windows and optional operatingStateGate.
+Windows alone never require a diagnostic-state binding; a gate requires the windows policy.
 Known unsupported intervals are excluded from rule-active time; unknown state remains uncovered
 active time. Continuous valid sensor history survives state exclusion and nonsmoothed missing
 inputs. Current required-input validity remains separate from past-average diagnostics. Explicit
@@ -15,7 +16,7 @@ summary/reset/coverage decisions and their literal stage oracles are recorded in
 
 Existing FC01/FC04/flatline cards move to specVersion0.2.0 and revisions7/7/5 ONLY as metadata.
 Their logic, parameters, sources, review state and all71 fault-vector input/expected bytes remain
-unchanged. Absent-gate behavior remains the0.1 contract. Package versions remain independent;
+unchanged. Their legacy smoothing shape retains the0.1 contract. Package versions remain independent;
 only Python's declared implemented-spec metadata changes. All native reports must be refreshed.
 
 ## 0.1.0 — initial draft
