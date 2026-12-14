@@ -1,0 +1,785 @@
+{
+  "ruleId": "g36.mzvav.fc03",
+  "vectors": [
+    {
+      "id": "adjusted-bound-tie",
+      "kind": "boundary",
+      "title": "Adjusted bound tie",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "RAT20+1=21 equals OAT19+2=21; MAT25−3=22>21.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/adjusted-bound-tie/case.json",
+        "input": "../vectors/g36.mzvav.fc03/adjusted-bound-tie/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/adjusted-bound-tie/expected.json"
+      }
+    },
+    {
+      "id": "comparison-beyond-boundary",
+      "kind": "boundary",
+      "title": "Comparison beyond boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "34.001−3=31.001>31. One60-second interval faults.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/comparison-beyond-boundary/case.json",
+        "input": "../vectors/g36.mzvav.fc03/comparison-beyond-boundary/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/comparison-beyond-boundary/expected.json"
+      }
+    },
+    {
+      "id": "comparison-equality",
+      "kind": "boundary",
+      "title": "Comparison equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "34−3=31 equals max21/31; strict greater-than is false.",
+        "source": "g36-2018-u"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/comparison-equality/case.json",
+        "input": "../vectors/g36.mzvav.fc03/comparison-equality/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/comparison-equality/expected.json"
+      }
+    },
+    {
+      "id": "comparison-inside-boundary",
+      "kind": "boundary",
+      "title": "Comparison inside boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "33.999−3=30.999 is not>31.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/comparison-inside-boundary/case.json",
+        "input": "../vectors/g36.mzvav.fc03/comparison-inside-boundary/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/comparison-inside-boundary/expected.json"
+      }
+    },
+    {
+      "id": "coverage-exact-floor",
+      "kind": "missing",
+      "title": "Coverage exact floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Coverage120/180 equals the explicit floor2/3, so assessment proceeds. Covered/fault intervals0..60 and120..180 total120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/coverage-exact-floor/case.json",
+        "input": "../vectors/g36.mzvav.fc03/coverage-exact-floor/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/coverage-exact-floor/expected.json"
+      }
+    },
+    {
+      "id": "coverage-floor",
+      "kind": "missing",
+      "title": "Coverage floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing MAT at60 leaves60seconds uncovered. Coverage120/180=2/3 is below.75, so suppress summary fault time but preserve true/null/true/true bands.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/coverage-floor/case.json",
+        "input": "../vectors/g36.mzvav.fc03/coverage-floor/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/coverage-floor/expected.json"
+      }
+    },
+    {
+      "id": "current-null-past-mean-known",
+      "kind": "missing",
+      "title": "Current null past mean known",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At120 the past MAT window0..120 has known mean40, but CURRENT MAT is null, so raw remains unknown. Its held120..180 interval creates a MAT-only hole. Windows at180/240 are incomplete; at300 the hole expires. Only300..360 adds60covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/current-null-past-mean-known/case.json",
+        "input": "../vectors/g36.mzvav.fc03/current-null-past-mean-known/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/current-null-past-mean-known/expected.json"
+      }
+    },
+    {
+      "id": "default-test-two-hour-expiry",
+      "kind": "boundary",
+      "title": "Default test two hour expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "40−3=37 > max(20+1,30+1)=31 throughout. Test starts at the first observation; testModeDurationSeconds is intentionally omitted, so its published default expires at7200s. The7300s original interval is eligible under maxGap10000 and is split by that virtual expiry. Active test confirms0..7200 immediately. At7200 the half-open test ends and normal10000s confirmation resumes using the unbroken streak from0, so7200..7300 is unconfirmed. The final7300 row is also unconfirmed and holds no time. Thus active/covered7300, fault7200; neither default3600s expiry nor an unbounded override can pass this literal.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/default-test-two-hour-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc03/default-test-two-hour-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/default-test-two-hour-expiry/expected.json"
+      }
+    },
+    {
+      "id": "default-timing",
+      "kind": "fault",
+      "title": "Default timing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "40−3=37 > max(20+1,30+1)=31. Every300-second mean is first complete at300; raw then starts a streak. Default1800s confirms at2100. Covered300..2400=2100; fault2100..2400=300; active2400.",
+        "source": "g36-2018-u"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/default-timing/case.json",
+        "input": "../vectors/g36.mzvav.fc03/default-timing/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/default-timing/expected.json"
+      }
+    },
+    {
+      "id": "empty-input",
+      "kind": "missing",
+      "title": "Empty input",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "No observations: no_data takes precedence and all durations are zero.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/empty-input/case.json",
+        "input": "../vectors/g36.mzvav.fc03/empty-input/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/empty-input/expected.json"
+      }
+    },
+    {
+      "id": "false-breaks-confirmation",
+      "kind": "boundary",
+      "title": "False breaks confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Baseline fault holds except MAT20 at60, where both conditions are false. That false row clears the streak. Raw true at120 starts a fresh120s streak;240confirms and240..300 contributes60fault seconds. All300seconds remain covered.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/false-breaks-confirmation/case.json",
+        "input": "../vectors/g36.mzvav.fc03/false-breaks-confirmation/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/false-breaks-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "40−3=37 > max(20+1,30+1)=31. Raw starts at0;120-second confirmation starts at120 and only120..180 adds60fault seconds.",
+        "source": "g36-2018-u"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/fault/case.json",
+        "input": "../vectors/g36.mzvav.fc03/fault/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/fault/expected.json"
+      }
+    },
+    {
+      "id": "future-mode-not-rehabilitated-by-test",
+      "kind": "missing",
+      "title": "Future mode not rehabilitated by test",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Original mode timestamp at+30 is future at0 and normalized to missing before held-copy events. Test events at60/180 cannot rehabilitate it. Fresh row300 can validate the timestamp but has no elapsed hold; active300, covered0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/future-mode-not-rehabilitated-by-test/case.json",
+        "input": "../vectors/g36.mzvav.fc03/future-mode-not-rehabilitated-by-test/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/future-mode-not-rehabilitated-by-test/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Gap60..5000 exceeds3600; it contributes nothing and resets every measurement window at5000. Independent120s windows first recover at5120. Active0..60 plus5000..5180=240; covered/fault5120..5180=60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/gap/case.json",
+        "input": "../vectors/g36.mzvav.fc03/gap/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/gap/expected.json"
+      }
+    },
+    {
+      "id": "gap-exact-limit",
+      "kind": "gap",
+      "title": "Gap exact limit",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Intervals equal maxGap120 remain valid. Each120s window first completes at120;120..240 adds120covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/gap-exact-limit/case.json",
+        "input": "../vectors/g36.mzvav.fc03/gap-exact-limit/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/gap-exact-limit/expected.json"
+      }
+    },
+    {
+      "id": "gap-over-limit",
+      "kind": "gap",
+      "title": "Gap over limit",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Zero windows preserve instantaneous true samples, but both121s intervals exceed maxGap120 and add no active/covered/fault time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/gap-over-limit/case.json",
+        "input": "../vectors/g36.mzvav.fc03/gap-over-limit/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/gap-over-limit/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Every fan status is0, so no interval is active or assessed regardless of faulting temperatures.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/gate-off/case.json",
+        "input": "../vectors/g36.mzvav.fc03/gate-off/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT20 lies inside the adjusted return/outdoor envelope: 20−3=17>31 is false.",
+        "source": "g36-2018-u"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/healthy/case.json",
+        "input": "../vectors/g36.mzvav.fc03/healthy/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/healthy/expected.json"
+      }
+    },
+    {
+      "id": "holdoff",
+      "kind": "boundary",
+      "title": "Holdoff",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Fan activation starts at0; independent startup holdoff120 permits raw at120. Zero measurement windows and confirmation add no extra delay. Only120..180 faults.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/holdoff/case.json",
+        "input": "../vectors/g36.mzvav.fc03/holdoff/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/holdoff/expected.json"
+      }
+    },
+    {
+      "id": "holdoff-missing-temperature",
+      "kind": "missing",
+      "title": "Holdoff missing temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing MAT at60 does not restart fan activation. Holdoff120 still expires at120; with zero windows,120..180 is covered/fault60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/holdoff-missing-temperature/case.json",
+        "input": "../vectors/g36.mzvav.fc03/holdoff-missing-temperature/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/holdoff-missing-temperature/expected.json"
+      }
+    },
+    {
+      "id": "independent-window-durations",
+      "kind": "boundary",
+      "title": "Independent window durations",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT40/38/36/34 has120s means39 at120 and37 at180; −3 yields36/34>31. RAT60s mean20 is ready at60; OAT uses current30. All windows must be ready; only120..180 is covered/fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/independent-window-durations/case.json",
+        "input": "../vectors/g36.mzvav.fc03/independent-window-durations/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/independent-window-durations/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT at120=(40*30+38*90)/120=38.5, so38.5−3>31. At180=(38*60+36*60)/120=37, so37−3>31. The single covered/fault interval120..180 lasts60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/irregular/case.json",
+        "input": "../vectors/g36.mzvav.fc03/irregular/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/irregular/expected.json"
+      }
+    },
+    {
+      "id": "local-outdoor-allowance",
+      "kind": "boundary",
+      "title": "Local outdoor allowance",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Local error1 gives OAT30+1=31; MAT35−3=32>31.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/local-outdoor-allowance/case.json",
+        "input": "../vectors/g36.mzvav.fc03/local-outdoor-allowance/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/local-outdoor-allowance/expected.json"
+      }
+    },
+    {
+      "id": "missing-mixed_air_temperature",
+      "kind": "missing",
+      "title": "Missing mixed_air_temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only mixed_air_temperature is missing at60. With zero windows/delay, rows0/120/180 satisfy 40−3=37 > max(20+1,30+1)=31. The60..120 interval is active but uncovered; all required current inputs must be known. Covered/fault intervals0..60 and120..180 sum120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/missing-mixed_air_temperature/case.json",
+        "input": "../vectors/g36.mzvav.fc03/missing-mixed_air_temperature/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/missing-mixed_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-mode-preserves-temperature-history",
+      "kind": "missing",
+      "title": "Missing mode preserves temperature history",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Mode timestamp is unknown at60 but all temperatures remain valid. Their120s windows complete at120; missing nonsmoothed mode evidence did not discard them. Historical0 returns at120, allowing120..180=60fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/missing-mode-preserves-temperature-history/case.json",
+        "input": "../vectors/g36.mzvav.fc03/missing-mode-preserves-temperature-history/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/missing-mode-preserves-temperature-history/expected.json"
+      }
+    },
+    {
+      "id": "missing-outdoor_air_temperature_reference",
+      "kind": "missing",
+      "title": "Missing outdoor_air_temperature_reference",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only outdoor_air_temperature_reference is missing at60. With zero windows/delay, rows0/120/180 satisfy 40−3=37 > max(20+1,30+1)=31. The60..120 interval is active but uncovered; all required current inputs must be known. Covered/fault intervals0..60 and120..180 sum120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/missing-outdoor_air_temperature_reference/case.json",
+        "input": "../vectors/g36.mzvav.fc03/missing-outdoor_air_temperature_reference/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/missing-outdoor_air_temperature_reference/expected.json"
+      }
+    },
+    {
+      "id": "missing-proof-resets-temperature-history",
+      "kind": "missing",
+      "title": "Missing proof resets temperature history",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown fan proof at60 resets measurement histories; the60..120 interval is inactive. Fan returns at120, so120s windows first recover at240. Active0..60 plus120..300=240; covered/fault240..300=60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/missing-proof-resets-temperature-history/case.json",
+        "input": "../vectors/g36.mzvav.fc03/missing-proof-resets-temperature-history/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/missing-proof-resets-temperature-history/expected.json"
+      }
+    },
+    {
+      "id": "missing-return_air_temperature",
+      "kind": "missing",
+      "title": "Missing return_air_temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only return_air_temperature is missing at60. With zero windows/delay, rows0/120/180 satisfy 40−3=37 > max(20+1,30+1)=31. The60..120 interval is active but uncovered; all required current inputs must be known. Covered/fault intervals0..60 and120..180 sum120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/missing-return_air_temperature/case.json",
+        "input": "../vectors/g36.mzvav.fc03/missing-return_air_temperature/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/missing-return_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-supply_fan_operating_status",
+      "kind": "missing",
+      "title": "Missing supply_fan_operating_status",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only supply_fan_operating_status is missing at60. With zero windows/delay, rows0/120/180 satisfy 40−3=37 > max(20+1,30+1)=31. The60..120 interval is inactive because fan proof is unknown. Covered/fault intervals0..60 and120..180 sum120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/missing-supply_fan_operating_status/case.json",
+        "input": "../vectors/g36.mzvav.fc03/missing-supply_fan_operating_status/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/missing-supply_fan_operating_status/expected.json"
+      }
+    },
+    {
+      "id": "missing-zone_group_mode_last_changed_at",
+      "kind": "missing",
+      "title": "Missing zone_group_mode_last_changed_at",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only zone_group_mode_last_changed_at is missing at60. With zero windows/delay, rows0/120/180 satisfy 40−3=37 > max(20+1,30+1)=31. The60..120 interval is active but uncovered; all required current inputs must be known. Covered/fault intervals0..60 and120..180 sum120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/missing-zone_group_mode_last_changed_at/case.json",
+        "input": "../vectors/g36.mzvav.fc03/missing-zone_group_mode_last_changed_at/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/missing-zone_group_mode_last_changed_at/expected.json"
+      }
+    },
+    {
+      "id": "mode-boundary-retains-means",
+      "kind": "boundary",
+      "title": "Mode boundary retains means",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Latest real group-mode change is the first timestamp. ModeDelay120 suppresses below120, while each120s temperature window accumulates. At120 both suppression and warmup end exactly;120..180 faults60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/mode-boundary-retains-means/case.json",
+        "input": "../vectors/g36.mzvav.fc03/mode-boundary-retains-means/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/mode-boundary-retains-means/expected.json"
+      }
+    },
+    {
+      "id": "mode-change-breaks-confirmation",
+      "kind": "boundary",
+      "title": "Mode change breaks confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Historical mode evidence at0 permits raw true but60s confirmation is not yet met. A real group-mode change at60 suppresses60..180 and clears the streak. At180 raw true starts a new60s streak, confirms240, and240..300 adds60fault seconds. Covered0..60 plus180..300=180; active300.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/mode-change-breaks-confirmation/case.json",
+        "input": "../vectors/g36.mzvav.fc03/mode-change-breaks-confirmation/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/mode-change-breaks-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "negative-celsius",
+      "kind": "boundary",
+      "title": "Negative celsius",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT20−3=17>max(RAT−10+1=−9,OAT0+1=1)=1. Negative Celsius is valid SI input; no0°C clipping occurs.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/negative-celsius/case.json",
+        "input": "../vectors/g36.mzvav.fc03/negative-celsius/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/negative-celsius/expected.json"
+      }
+    },
+    {
+      "id": "no-timer-events-across-gap",
+      "kind": "gap",
+      "title": "No timer events across gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The300s interval exceeds maxGap100, so test events at60/180 are not inserted. Original0 is unconfirmed; the gap resets confirmation at the fresh300row, which begins a new180s streak and is also false. Both physical rows hold no eligible duration: all summaries are0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/no-timer-events-across-gap/case.json",
+        "input": "../vectors/g36.mzvav.fc03/no-timer-events-across-gap/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/no-timer-events-across-gap/expected.json"
+      }
+    },
+    {
+      "id": "outdoor-hole-independent",
+      "kind": "missing",
+      "title": "Outdoor hole independent",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only outdoor reference is missing at60, creating hole60..120 in its120s history. MAT/RAT histories remain valid. At240 the window120..240 is complete and the baseline comparison faults. Only240..300 contributes60covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/outdoor-hole-independent/case.json",
+        "input": "../vectors/g36.mzvav.fc03/outdoor-hole-independent/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/outdoor-hole-independent/expected.json"
+      }
+    },
+    {
+      "id": "outdoor-window-required",
+      "kind": "boundary",
+      "title": "Outdoor window required",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Outdoor30/28/26/24 has120s means29 at120 and27 at180; upper bounds30/28 remain below MAT40−3=37. MAT/RAT windows are0; only the outdoor window delays assessment until120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/outdoor-window-required/case.json",
+        "input": "../vectors/g36.mzvav.fc03/outdoor-window-required/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/outdoor-window-required/expected.json"
+      }
+    },
+    {
+      "id": "reference-means-vs-current",
+      "kind": "boundary",
+      "title": "Reference means vs current",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT30−3=27. At60 the separate60s RAT/OAT means are20/20, so27>21 is true although currentRAT30 would give31 and false. At120 pastRAT30 gives31, so false. At180 both means are20 again: true although currentOAT30 would give31 and false. At240 pastOAT30 makes false. Warmup0..60 is uncovered; covered60..240=180. True intervals60..120 and180..240 each last60, giving120fault seconds of240active. The final row holds no time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/reference-means-vs-current/case.json",
+        "input": "../vectors/g36.mzvav.fc03/reference-means-vs-current/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/reference-means-vs-current/expected.json"
+      }
+    },
+    {
+      "id": "return-bound-governs",
+      "kind": "boundary",
+      "title": "Return bound governs",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT40 gives37; RAT30+1=31 is higher than OAT20+1=21, so37>31.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/return-bound-governs/case.json",
+        "input": "../vectors/g36.mzvav.fc03/return-bound-governs/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/return-bound-governs/expected.json"
+      }
+    },
+    {
+      "id": "return-hole-independent",
+      "kind": "missing",
+      "title": "Return hole independent",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only RAT is null at60, creating hole60..120. MAT and OAT windows continue independently. RAT120s history becomes complete at240 over120..240, allowing240..300=60covered/fault seconds out of300active.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/return-hole-independent/case.json",
+        "input": "../vectors/g36.mzvav.fc03/return-hole-independent/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/return-hole-independent/expected.json"
+      }
+    },
+    {
+      "id": "return-window-required",
+      "kind": "boundary",
+      "title": "Return window required",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT is current, RAT requires120s and OAT60s. Although the current predicate would fault earlier, complete windows are not available until120. Only120..180 contributes60covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/return-window-required/case.json",
+        "input": "../vectors/g36.mzvav.fc03/return-window-required/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/return-window-required/expected.json"
+      }
+    },
+    {
+      "id": "shared-outdoor-allowance",
+      "kind": "boundary",
+      "title": "Shared outdoor allowance",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit shared error3 gives OAT30+3=33; MAT35−3=32 is not>33. A local1K allowance would give31 and fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/shared-outdoor-allowance/case.json",
+        "input": "../vectors/g36.mzvav.fc03/shared-outdoor-allowance/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/shared-outdoor-allowance/expected.json"
+      }
+    },
+    {
+      "id": "single-sample",
+      "kind": "boundary",
+      "title": "Single sample",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A single complete instantaneous fault sample holds no elapsed time, so it cannot establish an assessed fault or pass.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/single-sample/case.json",
+        "input": "../vectors/g36.mzvav.fc03/single-sample/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/single-sample/expected.json"
+      }
+    },
+    {
+      "id": "sparse-mode-expiry",
+      "kind": "boundary",
+      "title": "Sparse mode expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Latest group change occurred60seconds before first observation; ModeDelay180 expires at relative120. A virtual event splits the eligible0..300 interval. Suppressed0..120 is active/uncovered;120..300 contributes180covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/sparse-mode-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc03/sparse-mode-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/sparse-mode-expiry/expected.json"
+      }
+    },
+    {
+      "id": "sparse-test-expiry",
+      "kind": "boundary",
+      "title": "Sparse test expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Test is active[0,90), then a virtual expiry restores180s confirmation and gives false at90. Ordinary180s confirmation does not synthesize an event; next observation300 confirms but holds no time. Fault time is exactly90, despite both original confirmed samples being true.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/sparse-test-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc03/sparse-test-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/sparse-test-expiry/expected.json"
+      }
+    },
+    {
+      "id": "sparse-test-start",
+      "kind": "boundary",
+      "title": "Sparse test start",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Normal confirmation240 starts at0. Virtual test start60 confirms until test expiry180, which restores normal delay and gives false; no event exists at240. Final300 confirms with zero hold. Only60..180=120fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/sparse-test-start/case.json",
+        "input": "../vectors/g36.mzvav.fc03/sparse-test-start/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/sparse-test-start/expected.json"
+      }
+    },
+    {
+      "id": "test-expiry-preserves-streak",
+      "kind": "boundary",
+      "title": "Test expiry preserves streak",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Test override is active[0,120). It confirms immediately through120. At120 normal180s confirmation resumes using the unbroken streak from0, giving false until180. Fault0..120 plus180..240=180; all240seconds remain covered.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/test-expiry-preserves-streak/case.json",
+        "input": "../vectors/g36.mzvav.fc03/test-expiry-preserves-streak/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/test-expiry-preserves-streak/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-missing-input-unknown",
+      "kind": "missing",
+      "title": "Test keeps missing input unknown",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Even an active commissioning override cannot replace missing group-mode evidence. Fan remains proven, so60active but0covered seconds means no_coverage.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/test-keeps-missing-input-unknown/case.json",
+        "input": "../vectors/g36.mzvav.fc03/test-keeps-missing-input-unknown/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/test-keeps-missing-input-unknown/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-startup-holdoff",
+      "kind": "boundary",
+      "title": "Test keeps startup holdoff",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Active commissioning override does not bypass startup holdoff120. Zero windows are ready immediately, but raw stays unknown until120. Test mode then confirms immediately;120..180 contributes60fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/test-keeps-startup-holdoff/case.json",
+        "input": "../vectors/g36.mzvav.fc03/test-keeps-startup-holdoff/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/test-keeps-startup-holdoff/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-window-warmup",
+      "kind": "boundary",
+      "title": "Test keeps window warmup",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Commissioning bypasses confirmation/mode delay only. Independent120s temperature windows remain unknown until120; then immediate confirmation yields120..180=60fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/test-keeps-window-warmup/case.json",
+        "input": "../vectors/g36.mzvav.fc03/test-keeps-window-warmup/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/test-keeps-window-warmup/expected.json"
+      }
+    },
+    {
+      "id": "unequal-errors-raw-first-counterexample",
+      "kind": "boundary",
+      "title": "Unequal errors raw first counterexample",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT27−3=24; adjusted RAT20+1=21 and OAT19+5=24 yield max24, so false. Selecting raw warmer RAT first wrongly compares24>21=true.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/unequal-errors-raw-first-counterexample/case.json",
+        "input": "../vectors/g36.mzvav.fc03/unequal-errors-raw-first-counterexample/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/unequal-errors-raw-first-counterexample/expected.json"
+      }
+    },
+    {
+      "id": "unequal-errors-reverse-branch",
+      "kind": "boundary",
+      "title": "Unequal errors reverse branch",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "MAT27−3=24; RAT19+5=24 and OAT20+1=21 yield max24, so false. Raw-first selects OAT20 and would wrongly fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/unequal-errors-reverse-branch/case.json",
+        "input": "../vectors/g36.mzvav.fc03/unequal-errors-reverse-branch/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/unequal-errors-reverse-branch/expected.json"
+      }
+    },
+    {
+      "id": "unknown-fan-proof",
+      "kind": "missing",
+      "title": "Unknown fan proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "All fan proofs are unknown, not known off. No active elapsed time is established.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc03/unknown-fan-proof/case.json",
+        "input": "../vectors/g36.mzvav.fc03/unknown-fan-proof/input.csv",
+        "expected": "../vectors/g36.mzvav.fc03/unknown-fan-proof/expected.json"
+      }
+    }
+  ]
+}

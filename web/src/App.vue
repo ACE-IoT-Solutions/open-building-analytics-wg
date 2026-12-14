@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRoute } from "./lib/router";
-import rules from "./data/generated/rules.json";
 import RulePage from "./components/RulePage.vue";
-import RuleStatusBadge from "./components/RuleStatusBadge.vue";
+import RuleLibrary from "./components/RuleLibrary.vue";
+import FamilyPage from "./components/FamilyPage.vue";
 import ConformancePage from "./components/ConformancePage.vue";
 import LearnPage from "./components/LearnPage.vue";
-import specVersion from "../../spec/VERSION?raw";
 const route = useRoute();
-const search = ref("");
 const theme = ref(localStorage.getItem("oba-theme") || "dark");
 const units = ref(localStorage.getItem("oba-units") || "SI");
 watch(
@@ -20,9 +18,14 @@ watch(
   { immediate: true },
 );
 watch(units, (value) => localStorage.setItem("oba-units", value));
+function focusMain() {
+  const main = document.getElementById("main");
+  main?.focus({ preventScroll: true });
+  main?.scrollIntoView({ block: "start" });
+}
 </script>
 <template>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" @click.prevent="focusMain">Skip to content</a>
   <header>
     <a href="#rules" class="brand">Open Building Analytics</a>
     <p>Understand the rule. Inspect the evidence. Investigate the building.</p>
@@ -33,13 +36,13 @@ watch(units, (value) => localStorage.setItem("oba-units", value));
     <div class="preferences">
       <label
         >Theme
-        <select v-model="theme">
+        <select v-model="theme" aria-label="Theme">
           <option value="dark">Dark</option>
           <option value="light">Light</option>
         </select></label
       ><label
         >Units
-        <select v-model="units">
+        <select v-model="units" aria-label="Units">
           <option>SI</option>
           <option>Imperial</option>
         </select></label
@@ -53,38 +56,12 @@ watch(units, (value) => localStorage.setItem("oba-units", value));
       :rule-id="route.id"
       :imperial="units === 'Imperial'"
     />
-    <section v-else-if="route.page === 'rules'">
-      <p class="eyebrow">Reference library · spec {{ specVersion.trim() }}</p>
-      <h1>From a signal to a question worth asking</h1>
-      <p>
-        These rules show how measurements, time and thresholds become screening
-        evidence.
-      </p>
-      <label
-        >Find a rule
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Pressure, state, sensor…"
-      /></label>
-      <div class="cards">
-        <article
-          v-for="rule in rules.filter((item) =>
-            `${item.title} ${item.id}`
-              .toLowerCase()
-              .includes(search.toLowerCase()),
-          )"
-          :key="rule.id"
-        >
-          <RuleStatusBadge :status="rule.status" :revision="rule.revision" />
-          <h2>
-            <a :href="`#rules/${rule.id}`">{{ rule.title }}</a>
-          </h2>
-          <code>{{ rule.id }}</code>
-          <p>{{ rule.summary }}</p>
-        </article>
-      </div>
-    </section>
+    <RuleLibrary v-else-if="route.page === 'rules'" />
+    <FamilyPage
+      v-else-if="route.page === 'families'"
+      :key="route.id"
+      :family-id="route.id"
+    />
     <section v-else-if="route.page === 'about'">
       <h1>Building analytics you can inspect</h1>
       <p>

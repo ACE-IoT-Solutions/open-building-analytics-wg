@@ -3,11 +3,14 @@
 import argparse
 import csv
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "web/src/data/generated"
 PUBLIC_VECTORS = ROOT / "web/public/vectors"
+sys.path.insert(0, str(ROOT))
+from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
 
 
 def encoded(value):
@@ -142,6 +145,7 @@ def main():
                 target.unlink()
     if stale:
         raise SystemExit(f"stale generated content: {', '.join(stale)}")
+    synchronize(root=ROOT, check=args.check)
     print(f"Portal content: {len(files)} files {'checked' if args.check else 'generated'}")
 
 
