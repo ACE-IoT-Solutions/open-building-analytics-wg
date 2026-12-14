@@ -68,3 +68,8 @@ isolated54174, including the original3 FC13 checks. The existing make cards
 target also runs the additional-data checker. The [root receipt](root-integration.json)
 pins exact logs; narrow Git/pre-commit exclusions preserve raw evidence bytes.
 No remote CI or actual public acceptance is claimed by this local receipt.
+
+After rebasing onto W7 b572ac8, the combined application rebuilds and all9
+focused LBNL tests pass again in11.8s. Current native implementations/cards/
+golden vectors remain untouched. Full combined92-browser CI is a separate
+required gate; no broader local92 run is claimed.
