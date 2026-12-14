@@ -1,0 +1,55 @@
+{
+  "id": "data-bindings",
+  "revision": 1,
+  "status": "authored",
+  "title": "Bind roles before running a rule",
+  "summary": "A point name and an ontology class are clues; a qualified binding supplies the actual evidence.",
+  "sources": ["oba-original", "lbnl-buildings-13.0.1"],
+  "sections": [
+    {
+      "id": "data-bindings-scope",
+      "heading": "Declare identity, units and provenance",
+      "body": [
+        "A rule role describes the evidence it needs. A site binding identifies a real point or an explicit external derivation, supplies canonical units and records equipment scope. Similar display names are insufficient: return air from a neighboring AHU is still the wrong evidence.",
+        "Brick and Haystack can organize identity and relationships; ASHRAE 223 can describe connection and port topology. A class match does not establish the exact sensing station, update quality or installed thermal path. The role register preserves null ontology mappings when an exact match is unavailable.",
+        "The library’s roles-I-have filter checks declared columns only. It does not establish qualified bindings, units, fan proof, supplied or derived state, complete windows or assessment readiness. Those remain explicit responsibilities at the binding boundary."
+      ],
+      "figure": {
+        "kind": "ahu",
+        "caption": "Qualified references are separate from exact ports",
+        "alt": "Cooling-coil entering and leaving references require declared sensing stations and a documented thermal path, not automatic MAT/SAT substitution.",
+        "roles": [
+          "cooling_coil_entering_air_temperature_reference",
+          "cooling_coil_leaving_air_temperature_reference"
+        ]
+      },
+      "workedExample": {
+        "prompt": "Can mixed-air and discharge-air points automatically satisfy the dedicated cooling-coil station pair?",
+        "reasoning": [
+          "They may include additional components or a fan between them.",
+          "FC14 requires qualified entering/leaving references for the target coil and a declared included-fan path.",
+          "A semantic label does not remove that physical qualification."
+        ],
+        "answer": "Bind the actual station pair; do not silently alias ordinary AHU temperatures to coil ports."
+      },
+      "sourceRefs": [
+        {
+          "id": "oba-original",
+          "locator": "spec/roles/oba-roles.json; spec/operating-state.md; FC14 binding requirements"
+        }
+      ]
+    },
+    {
+      "id": "data-bindings-state",
+      "heading": "Supplied and derived state are separate contracts",
+      "body": [
+        "A supplied operating state must use the declared finite state domain. A derived classifier requires explicit topology, proof source and thresholds, installed-coil configuration and applicable damper endpoints. A bound null status does not invite an undocumented command fallback.",
+        "Record whether each derived endpoint is a constant or a current column and keep the classifier result separate from numeric fault parameters. A known unsupported state, unknown state and fan-off interval have different assessment consequences."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc14",
+        "instruction": "Inspect the required roles and reference-station caption. The example uses supplied state; it does not infer site topology or qualify a physical coil pair for you."
+      }
+    }
+  ]
+}

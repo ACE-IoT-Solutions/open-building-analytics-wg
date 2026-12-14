@@ -1,0 +1,84 @@
+{
+  "id": "time",
+  "revision": 1,
+  "status": "authored",
+  "title": "Time changes the question",
+  "summary": "Separate measurement history, evidence gaps and a sustained condition.",
+  "sources": ["oba-original", "g36-2018-u"],
+  "sections": [
+    {
+      "id": "time-measurements",
+      "heading": "A row is an observation, not a duration",
+      "body": [
+        "A time series needs an ordered clock as well as values. In the canonical profile, a value is held forward to the next observation only while that interval satisfies the maximum-gap policy. The final observation has no forward duration. Counting rows would give an irregularly sampled series the wrong weights.",
+        "A trailing mean describes the preceding window, excluding the current instant. A complete window needs evidence over its entire duration. For cards with independent per-role windows, a current missing sensor can coexist with a known past mean at that timestamp; the rule still requires its current inputs. The missing value creates a hole in the following held interval. Legacy smoothing cards retain their separately specified reset policy.",
+        "Smoothing, startup holdoff and confirmation answer different questions. Smoothing combines measurements; holdoff delays assessment after proven startup; confirmation requires an uninterrupted eligible true condition. A supported-to-supported state change preserves that streak. Unknown or unsupported state clears it."
+      ],
+      "figure": {
+        "kind": "flow",
+        "caption": "Read time from left to right",
+        "alt": "Observation → Eligible held interval → Next observation",
+        "roles": [],
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Observation",
+            "column": 0,
+            "lane": 0
+          },
+          {
+            "id": "n1",
+            "label": "Eligible held interval",
+            "column": 1,
+            "lane": 0
+          },
+          {
+            "id": "n2",
+            "label": "Next observation",
+            "column": 2,
+            "lane": 0
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "n0",
+            "toId": "n1",
+            "label": ""
+          },
+          {
+            "fromId": "n1",
+            "toId": "n2",
+            "label": ""
+          }
+        ]
+      },
+      "workedExample": {
+        "prompt": "Read observations at 0, 60 and 180 seconds. How much elapsed time does each row represent?",
+        "reasoning": [
+          "The first row holds for 60 seconds. The second holds for 120 seconds if the gap is allowed.",
+          "The final row contributes zero seconds; there is no later endpoint.",
+          "The total is 180 seconds, not three equally weighted samples."
+        ],
+        "answer": "Always inspect the clock and gap rule before interpreting a percentage."
+      },
+      "sourceRefs": [
+        {
+          "id": "oba-original",
+          "locator": "spec/semantics.md: held intervals, current inputs and independent windows"
+        }
+      ]
+    },
+    {
+      "id": "time-events",
+      "heading": "Known timer events and missing evidence",
+      "body": [
+        "Mode-delay expiry and bounded commissioning start or expiry can occur between recorded observations. The native evaluator represents those control events inside eligible intervals. It does not bridge an excessive gap or invent a new sensor reading.",
+        "Ordinary confirmation and startup holdoff keep their observation contract; they do not introduce arbitrary deadlines into the series. Inspect the event timeline separately from the original observations. Batch and streaming results should agree when they use the same ordered evidence and retained history."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc01",
+        "instruction": "Open the native example and inspect timestamps, coverage and the parameter descriptions. Compare a gap case with a sparse commissioning-expiry case; the timeline explains changes between original rows."
+      }
+    }
+  ]
+}

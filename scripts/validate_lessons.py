@@ -1,12 +1,44 @@
 """Validate teaching content, source links and native-demo references."""
 
 import json
+import math
 from pathlib import Path
 from typing import Any, cast
 
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def figure_errors(figure):
+    """Check authored presentation data, never interpret it as fault logic."""
+    if not figure:
+        return []
+    errors = []
+    if figure["kind"] == "flow":
+        nodes = figure["nodes"]
+        ids = [node["id"] for node in nodes]
+        positions = [(node["column"], node["lane"]) for node in nodes]
+        if len(set(ids)) != len(ids) or len(set(positions)) != len(positions):
+            errors.append("flow nodes need unique ids and positions")
+        for edge in figure["edges"]:
+            if edge["fromId"] not in ids or edge["toId"] not in ids:
+                errors.append("flow edge references unknown node")
+            elif edge["fromId"] == edge["toId"]:
+                errors.append("flow edge cannot reference itself")
+    if figure["kind"] == "control-chart":
+        chart = figure["chart"]
+        values = [chart[key] for key in ("min", "max", "lower", "center", "upper")]
+        values += [point["value"] for point in chart["points"]]
+        if not all(math.isfinite(value) for value in values):
+            errors.append("chart values must be finite")
+        elif not math.isfinite(chart["max"] - chart["min"]):
+            errors.append("chart axis span must be finite")
+        elif not chart["min"] < chart["lower"] <= chart["center"] <= chart["upper"] < chart["max"]:
+            errors.append("chart bounds must enclose the ordered band")
+        elif any(not chart["min"] <= point["value"] <= chart["max"] for point in chart["points"]):
+            errors.append("chart points must lie within the displayed axis")
+    return errors
 
 
 def validate(root=ROOT):
@@ -48,6 +80,10 @@ def validate(root=ROOT):
             for role in section.get("figure", {}).get("roles", []):
                 if role not in roles:
                     errors.append(f"{path.name}: unknown figure role {role}")
+            for reference in section.get("sourceRefs", []):
+                if reference["id"] not in data["sources"]:
+                    errors.append(f"{path.name}: section source not declared: {reference['id']}")
+            errors.extend(f"{path.name}: {issue}" for issue in figure_errors(section.get("figure")))
             if "demo" in section:
                 rule_id = section["demo"]["ruleId"]
                 card = cards.get(rule_id)

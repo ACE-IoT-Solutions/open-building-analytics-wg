@@ -1,8 +1,26 @@
+export interface LessonFigureData {
+  kind: string;
+  caption: string;
+  alt: string;
+  roles: string[];
+  nodes?: { id: string; label: string; column: number; lane: number }[];
+  edges?: { fromId: string; toId: string; label: string }[];
+  chart?: {
+    unit: string;
+    min: number;
+    max: number;
+    center: number;
+    lower: number;
+    upper: number;
+    points: { label: string; value: number }[];
+  };
+}
 export interface LessonSection {
   id: string;
   heading: string;
   body: string[];
-  figure?: { kind: string; caption: string; alt: string; roles: string[] };
+  sourceRefs?: { id: string; locator: string }[];
+  figure?: LessonFigureData;
   workedExample?: { prompt: string; reasoning: string[]; answer: string };
   demo?: { ruleId: string; instruction: string };
 }
@@ -26,7 +44,18 @@ const order = [
   "rule-anatomy",
   "sensor-error",
   "g36-system",
+  "time",
+  "economizers",
+  "terminal-units",
+  "plants",
+  "sensor-validation",
+  "data-bindings",
+  "alarm-fatigue",
+  "six-languages",
+  "tuning-quality",
 ];
 export const lessons = Object.values(modules).sort(
-  (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+  (a, b) =>
+    (order.indexOf(a.id) + 1 || Infinity) -
+      (order.indexOf(b.id) + 1 || Infinity) || a.id.localeCompare(b.id),
 );

@@ -1,0 +1,89 @@
+{
+  "id": "sensor-validation",
+  "revision": 1,
+  "status": "authored",
+  "title": "Validate evidence before interpreting equipment",
+  "summary": "Separate range, movement and freshness questions from a diagnostic conclusion.",
+  "sources": ["oba-original", "nistir-7365"],
+  "sections": [
+    {
+      "id": "sensor-validation-questions",
+      "heading": "Different checks detect different weaknesses",
+      "body": [
+        "A range check asks whether a value fits a declared domain. A spike check asks about a sudden change relative to time or neighbors. A stale-value check asks whether updates have stopped; a flatline check asks whether recorded values vary enough over a window. These questions overlap but are not interchangeable.",
+        "A changing timestamp with a copied value can pass a freshness test and still look flat. A slowly drifting sensor can avoid both. A null is absent evidence, not a zero measurement. Unit conversion and a wrong point binding can create plausible numbers that defeat a simple range check.",
+        "The available native sensor rule is flatline. This lesson does not claim implemented generic range, spike, drift or stale-update kernels. Keep those future catalog capabilities distinct from the pedagogical questions."
+      ],
+      "figure": {
+        "kind": "flow",
+        "caption": "Evidence questions precede equipment diagnosis",
+        "alt": "Qualified binding → Current finite value → Useful history → Physical interpretation",
+        "roles": [],
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Qualified binding",
+            "column": 0,
+            "lane": 0
+          },
+          {
+            "id": "n1",
+            "label": "Current finite value",
+            "column": 1,
+            "lane": 0
+          },
+          {
+            "id": "n2",
+            "label": "Useful history",
+            "column": 2,
+            "lane": 0
+          },
+          {
+            "id": "n3",
+            "label": "Physical interpretation",
+            "column": 3,
+            "lane": 0
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "n0",
+            "toId": "n1",
+            "label": ""
+          },
+          {
+            "fromId": "n1",
+            "toId": "n2",
+            "label": ""
+          },
+          {
+            "fromId": "n2",
+            "toId": "n3",
+            "label": ""
+          }
+        ]
+      },
+      "workedExample": {
+        "prompt": "A sensor is recorded as 10 at four successive timestamps. Is it broken?",
+        "reasoning": [
+          "The recorded range is zero over those observations.",
+          "That can be consistent with stable conditions, quantization or repeated cached values.",
+          "A qualified independent comparison or a controlled change is needed to separate those explanations."
+        ],
+        "answer": "Flatness is a screening finding with alternatives, not proof of a failed device."
+      }
+    },
+    {
+      "id": "sensor-validation-demo",
+      "heading": "Read warmup and holes explicitly",
+      "body": [
+        "A complete trailing window cannot be inferred from a few scattered points. Missing held intervals reduce coverage according to the card; an excessive gap resets the legacy flatline history. Compare a current null with a valid stable reading before deciding what the rule could assess.",
+        "An operator-facing record should retain the evidence window, units, binding and unavailable intervals alongside the finding. This keeps a data-quality problem from masquerading as healthy equipment."
+      ],
+      "demo": {
+        "ruleId": "oba.sensor.flatline",
+        "instruction": "Compare normal, fault, missing-input and gap examples. Inspect raw, confirmed and covered time; a warmup or missing result is not a healthy false result."
+      }
+    }
+  ]
+}

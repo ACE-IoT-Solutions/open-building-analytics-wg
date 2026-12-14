@@ -1,0 +1,96 @@
+{
+  "id": "tuning-quality",
+  "revision": 1,
+  "status": "authored",
+  "title": "Tune against labeled evidence, not an alarm count",
+  "summary": "Make the precision–recall tradeoff auditable and keep synthetic scores separate from field accuracy.",
+  "sources": ["oba-original", "nistir-7365"],
+  "sections": [
+    {
+      "id": "tuning-quality-counts",
+      "heading": "Write down both the labels and the denominator",
+      "body": [
+        "Tuning requires a stated objective and trustworthy labels. An injected synthetic condition, a technician-confirmed fault and an unreviewed alarm are different label sources. Split tuning and evaluation data so repeatedly adjusting a threshold does not turn the test set into training data.",
+        "For a binary labeled exercise, true positives are predicted findings with positive labels; false positives are findings with negative labels. False negatives are missed positive labels; true negatives are negative labels without findings. Unknown assessments need a separate coverage record rather than being silently counted as negatives.",
+        "The following ten labels and decisions are an original synthetic arithmetic exercise. They are not measured building performance, a benchmark of the native rule or evidence that a chosen setting generalizes."
+      ],
+      "figure": {
+        "kind": "flow",
+        "caption": "Keep the evaluation chain inspectable",
+        "alt": "Independent labels → Frozen settings → Native decisions → Counts and coverage",
+        "roles": [],
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Independent labels",
+            "column": 0,
+            "lane": 0
+          },
+          {
+            "id": "n1",
+            "label": "Frozen settings",
+            "column": 1,
+            "lane": 0
+          },
+          {
+            "id": "n2",
+            "label": "Native decisions",
+            "column": 2,
+            "lane": 0
+          },
+          {
+            "id": "n3",
+            "label": "Counts and coverage",
+            "column": 3,
+            "lane": 0
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "n0",
+            "toId": "n1",
+            "label": ""
+          },
+          {
+            "fromId": "n1",
+            "toId": "n2",
+            "label": ""
+          },
+          {
+            "fromId": "n2",
+            "toId": "n3",
+            "label": ""
+          }
+        ]
+      },
+      "workedExample": {
+        "prompt": "In a synthetic ten-case exercise, TP = 4, FP = 1, FN = 2 and TN = 3. What are precision and recall?",
+        "reasoning": [
+          "The counts total 10: 4 + 1 + 2 + 3. A compact confusion matrix is actual-positive: 4 findings, 2 non-findings; actual-negative: 1 finding, 3 non-findings.",
+          "Precision = TP/(TP + FP) = 4/5 = 80%.",
+          "Recall = TP/(TP + FN) = 4/6 ≈ 66.7%. Neither score describes unknown or unobserved intervals."
+        ],
+        "answer": "The arithmetic is auditable; the labels are synthetic and establish no field-accuracy claim."
+      }
+    },
+    {
+      "id": "tuning-quality-tradeoffs",
+      "heading": "A threshold is only one part of the setting",
+      "body": [
+        "A more permissive comparison may recover some labeled positives while adding false positives. Longer confirmation may remove brief nuisance findings while missing short labeled events. Smoothing, eligibility and sensor allowances change the evidence too, so record the full parameter set and binding provenance.",
+        "Evaluate per equipment and relevant operating regimes, retain unavailable time and review failure examples. NIST’s field report discusses robust parameter choice and tuning; it does not validate these original synthetic labels or establish a universal setting.",
+        "The live editor below sends parameter changes to the actual native Rust implementation. It is a threshold exploration, not a fitted classifier, automatic tuner or a learner scoring system. Preserve the original examples when recording any tuning experiment."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc01",
+        "instruction": "Use a boundary example and change pressureError, then confirmationSeconds. Read native raw/confirmed output and coverage. Do not infer precision or recall without an independent labeled evaluation set."
+      },
+      "sourceRefs": [
+        {
+          "id": "nistir-7365",
+          "locator": "§4 Parameters for Robust Fault Detection and §4.1 Tuning"
+        }
+      ]
+    }
+  ]
+}

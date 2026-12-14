@@ -1,0 +1,82 @@
+{
+  "id": "terminal-units",
+  "revision": 1,
+  "status": "authored",
+  "title": "Terminal units: from a control loop to evidence",
+  "summary": "Distinguish a terminal process check from the sensor transfer exercise available here.",
+  "sources": ["nistir-6964", "oba-original"],
+  "sections": [
+    {
+      "id": "terminal-units-loop",
+      "heading": "Locate the controlled quantity",
+      "body": [
+        "A variable-air-volume terminal serves a local zone. A controller can request airflow by moving a damper and can request heat from a reheat device when installed. The command, measured flow, airflow setpoint and zone temperature describe different parts of that loop. A command alone does not prove delivered flow or heat.",
+        "NIST’s VPACC work applies statistical control-chart methods to terminal processes, including cumulative-sum charts. The sketch below is an original fixed-band illustration, not VPACC, a fitted statistical limit or an implemented terminal diagnosis.",
+        "Before applying a terminal check, establish the installed sequence, occupied mode, airflow range and sensing quality. A low reading during an intentional shutdown needs a different interpretation from low flow during an eligible demand."
+      ],
+      "figure": {
+        "kind": "control-chart",
+        "caption": "Original illustrative process-error band, not a VPACC implementation",
+        "alt": "Five illustrative airflow errors are 0, 0.01, −0.01, 0.05 and 0 m³/s. The displayed band is −0.03 to 0.03 m³/s; point 4 lies above it.",
+        "roles": [],
+        "chart": {
+          "unit": "m³/s",
+          "min": -0.06,
+          "max": 0.06,
+          "center": 0,
+          "lower": -0.03,
+          "upper": 0.03,
+          "points": [
+            {
+              "label": "1",
+              "value": 0
+            },
+            {
+              "label": "2",
+              "value": 0.01
+            },
+            {
+              "label": "3",
+              "value": -0.01
+            },
+            {
+              "label": "4",
+              "value": 0.05
+            },
+            {
+              "label": "5",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "workedExample": {
+        "prompt": "An illustrative airflow demand is 0.20 m³/s and measured flow is 0.15 m³/s. What can you conclude?",
+        "reasoning": [
+          "The shortfall is 0.05 m³/s, or 25% of this demand.",
+          "A numerical shortfall does not identify whether the damper, upstream pressure, sensor or binding caused it.",
+          "The plotted fixed band illustrates comparison only; no statistical calibration or persistence model has been fitted."
+        ],
+        "answer": "Investigate the loop and its eligibility before assigning a terminal fault."
+      },
+      "sourceRefs": [
+        {
+          "id": "nistir-6964",
+          "locator": "§4.1.1 Control Charts and §4.1.3 CUSUM"
+        }
+      ]
+    },
+    {
+      "id": "terminal-units-transfer",
+      "heading": "Transfer an evidence question, not an algorithm claim",
+      "body": [
+        "The live example below runs the existing native sensor-flatline rule. Imagine that its scalar sensor is a qualified terminal measurement: ask whether a constant history supplies useful evidence. The rule does not implement VPACC, terminal airflow diagnosis or a zone sequence.",
+        "A constant reading can be physically correct at stable load. Use operating context and an independent check before interpreting it as a stuck sensor. Terminal-specific kernels, process baselines and commissioned limits remain a separate catalog gap."
+      ],
+      "demo": {
+        "ruleId": "oba.sensor.flatline",
+        "instruction": "Transfer exercise only: inspect the sensor history and flatline window. This is the native generic sensor rule, not a terminal-unit or VPACC implementation."
+      }
+    }
+  ]
+}
