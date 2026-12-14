@@ -3,10 +3,14 @@
 #![forbid(unsafe_code)]
 pub mod classifier;
 pub mod core;
+mod independent;
 pub mod rules;
 pub mod stages;
+mod state;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
+pub use independent::MixedAirState;
 use serde::{Deserialize, Serialize};
+pub use state::RuleState;
 use std::{collections::BTreeMap, sync::OnceLock};
 /// Parameter overrides keyed by declared card name.
 pub type Params = BTreeMap<String, f64>;
@@ -100,10 +104,5 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
-    let mut state = core::State::new(id, params)?;
-    let columns = state.bind_columns(inputs)?;
-    for (index, timestamp) in inputs.timestamps.iter().enumerate() {
-        state.step_column(&columns, *timestamp, index)?;
-    }
-    Ok(state.into_output())
+    RuleState::new(id, params)?.evaluate(inputs)
 }

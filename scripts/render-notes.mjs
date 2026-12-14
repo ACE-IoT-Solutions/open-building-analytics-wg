@@ -14,4 +14,16 @@ parser.inline.ruler.after('escape', 'math_inline', (state, silent) => {
   return true;
 });
 parser.renderer.rules.math_inline = (tokens, index) => katex.renderToString(tokens[index].content, { trust: false, throwOnError: true, output: 'htmlAndMathml' });
-export function renderNotes(markdown) { return parser.render(markdown); }
+// Keep wide authored tables inside an explicit keyboard-scrollable presentation region.
+parser.renderer.rules.table_open = () => '<div class="table-scroll" role="region" aria-label="Rule note table" tabindex="0"><table>\n';
+parser.renderer.rules.table_close = () => '</table></div>\n';
+const defaultLinkOpen = parser.renderer.rules.link_open || ((tokens, index, options, env, renderer) => renderer.renderToken(tokens, index, options));
+parser.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
+  const href = tokens[index].attrGet('href');
+  if (env.documentUrl && href && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) {
+    const resolved = new URL(href, env.documentUrl);
+    if (resolved.protocol === 'https:' || resolved.protocol === 'http:') tokens[index].attrSet('href', resolved.href);
+  }
+  return defaultLinkOpen(tokens, index, options, env, renderer);
+};
+export function renderNotes(markdown, documentUrl) { return parser.render(markdown, { documentUrl }); }

@@ -16,10 +16,13 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
+from packages.sql.harness import independent  # noqa: E402
 
 SQL = ROOT / "packages/sql"
 RULES = {
     "g36.mzvav.fc01": "g36/mzvav/fc01",
+    "g36.mzvav.fc02": "g36/mzvav/fc02",
+    "g36.mzvav.fc03": "g36/mzvav/fc03",
     "g36.mzvav.fc04": "g36/mzvav/fc04",
     "oba.sensor.flatline": "oba/sensor/flatline",
 }
@@ -58,6 +61,8 @@ def finite(cell):
 
 
 def load_rows(path: Path, card: dict) -> list[tuple]:
+    if card["id"] in independent.RULES:
+        return independent.load_rows(path, card)
     with path.open() as stream:
         reader = csv.DictReader(stream)
         required = {role["name"] for role in card["roles"]["required"]}
@@ -84,6 +89,8 @@ def load_rows(path: Path, card: dict) -> list[tuple]:
 
 
 def evaluate(card: dict, rows: list[tuple], overrides: dict, engine="duckdb", dsn=None) -> dict:
+    if card["id"] in independent.RULES:
+        return independent.evaluate(card, rows, overrides, engine, dsn)
     definitions = {item["name"]: item for item in card["parameters"]}
     parameters = {name: item["default"] for name, item in definitions.items()}
     for name, value in overrides.items():

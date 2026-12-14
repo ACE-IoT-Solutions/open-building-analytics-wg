@@ -1,0 +1,44 @@
+use crate::{core, independent::MixedAirState, Inputs, Params, RuleOutput, Sample, SampleOutput};
+/// Streaming rule dispatch; each batch path uses the same underlying private fold.
+pub enum RuleState {
+    /// Original three-rule fold, preserving legacy behavior and public core::State.
+    Legacy(Box<core::State>),
+    /// Independent-window mixed-air conditions.
+    MixedAir(Box<MixedAirState>),
+}
+impl RuleState {
+    /// Validate a known rule and compile its native state once.
+    pub fn new(id: &str, params: &Params) -> Result<Self, String> {
+        if matches!(id, "g36.mzvav.fc02" | "g36.mzvav.fc03") {
+            Ok(Self::MixedAir(Box::new(MixedAirState::new(id, params)?)))
+        } else {
+            Ok(Self::Legacy(Box::new(core::State::new(id, params)?)))
+        }
+    }
+    /// Append one original role-named observation.
+    pub fn step(&mut self, sample: Sample) -> Result<SampleOutput, String> {
+        match self {
+            Self::Legacy(s) => s.step(sample),
+            Self::MixedAir(s) => s.step(sample),
+        }
+    }
+    /// Read an owned repeatable snapshot; the final row holds no forward duration.
+    pub fn finish(&self) -> RuleOutput {
+        match self {
+            Self::Legacy(s) => s.finish(),
+            Self::MixedAir(s) => s.finish(),
+        }
+    }
+    pub(crate) fn evaluate(self, inputs: &Inputs) -> Result<RuleOutput, String> {
+        match self {
+            Self::MixedAir(s) => s.evaluate(inputs),
+            Self::Legacy(mut state) => {
+                let columns = state.bind_columns(inputs)?;
+                for (index, timestamp) in inputs.timestamps.iter().enumerate() {
+                    state.step_column(&columns, *timestamp, index)?;
+                }
+                Ok(state.into_output())
+            }
+        }
+    }
+}

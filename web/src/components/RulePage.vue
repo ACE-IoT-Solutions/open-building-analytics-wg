@@ -77,7 +77,8 @@ async function copy() {
     <p>Run proof: {{ rule.applicability.requiredGates.join(", ") }}</p>
     <h2>Measurements in context</h2>
     <AhuSchematic
-      :roles="rule.roles.required.map((role) => role.name)"
+      :roles="rule.figureData.equipment.highlightRoles"
+      :text-alternative="rule.figureData.equipment.textAlternative"
       :highlighted="highlighted"
     />
     <h2>Equation</h2>

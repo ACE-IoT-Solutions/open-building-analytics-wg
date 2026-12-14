@@ -4,6 +4,8 @@ pub mod g36 {
     /// Multi-zone variable-air-volume AHU conditions.
     pub mod mzvav {
         pub mod fc01;
+        pub mod fc02;
+        pub mod fc03;
         pub mod fc04;
     }
 }

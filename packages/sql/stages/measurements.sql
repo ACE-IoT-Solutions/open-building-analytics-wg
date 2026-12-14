@@ -52,7 +52,7 @@ SELECT equipment_id, row_index, role,
             ELSE scale * LEAST(1.0, GREATEST(-1.0, normalized)) END AS mean
 FROM stage_integrals;
 
-CREATE TEMP VIEW stage_evaluation AS
+CREATE TEMP VIEW stage_measurement_evaluation AS
 SELECT c.*,
        c.proof IS TRUE AND c.supported IS TRUE
        AND NOT EXISTS (
@@ -60,5 +60,5 @@ SELECT c.*,
              ON o.row_index = c.row_index AND o.role = r.role WHERE o.value IS NULL)
        AND NOT EXISTS (
            SELECT 1 FROM stage_means m WHERE m.equipment_id = c.equipment_id
-             AND m.row_index = c.row_index AND m.mean IS NULL) AS predicate_ready
+             AND m.row_index = c.row_index AND m.mean IS NULL) AS measurement_ready
 FROM stage_context c;

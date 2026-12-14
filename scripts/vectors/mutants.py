@@ -38,10 +38,47 @@ def fc1_strict_fan(values, params):
     )
 
 
+def fc2_raw_first(values, params):
+    # Incorrectly choose a sensor before applying its distinct allowance.
+    if values["return_air_temperature"] <= values["outdoor_air_temperature_reference"]:
+        bound = values["return_air_temperature"] - params["returnAirError"]
+    else:
+        bound = values["outdoor_air_temperature_reference"] - params["outdoorAirError"]
+    return values["mixed_air_temperature"] + params["mixedAirError"] < bound
+
+
+def fc3_raw_first(values, params):
+    if values["return_air_temperature"] >= values["outdoor_air_temperature_reference"]:
+        bound = values["return_air_temperature"] + params["returnAirError"]
+    else:
+        bound = values["outdoor_air_temperature_reference"] + params["outdoorAirError"]
+    return values["mixed_air_temperature"] - params["mixedAirError"] > bound
+
+
 MUTANTS = [
     ("g36.mzvav.fc01", "pressure-inclusive", fc1_inclusive),
     ("g36.mzvav.fc01", "drop-pressure-tolerance", fc1_drop_tolerance),
     ("g36.mzvav.fc01", "fan-strict", fc1_strict_fan),
+    ("g36.mzvav.fc02", "raw-first-bound", fc2_raw_first),
+    ("g36.mzvav.fc03", "raw-first-bound", fc3_raw_first),
+    (
+        "g36.mzvav.fc02",
+        "comparison-inclusive",
+        lambda v, p: v["mixed_air_temperature"] + p["mixedAirError"]
+        <= min(
+            v["return_air_temperature"] - p["returnAirError"],
+            v["outdoor_air_temperature_reference"] - p["outdoorAirError"],
+        ),
+    ),
+    (
+        "g36.mzvav.fc03",
+        "comparison-inclusive",
+        lambda v, p: v["mixed_air_temperature"] - p["mixedAirError"]
+        >= max(
+            v["return_air_temperature"] + p["returnAirError"],
+            v["outdoor_air_temperature_reference"] + p["outdoorAirError"],
+        ),
+    ),
     (
         "g36.mzvav.fc04",
         "count-inclusive",

@@ -20,6 +20,11 @@ SELECT *, CASE WHEN proof IS NOT TRUE OR LAG(proof) OVER w IS NOT TRUE
 FROM stage_observed
 WINDOW w AS (PARTITION BY equipment_id ORDER BY t);
 
-CREATE TEMP VIEW stage_context AS
+CREATE TEMP VIEW stage_segments AS
 SELECT *, SUM(reset) OVER (PARTITION BY equipment_id ORDER BY t) AS segment
 FROM stage_resets;
+
+CREATE TEMP VIEW stage_context AS
+SELECT *, MIN(CASE WHEN proof IS TRUE THEN t END)
+          OVER (PARTITION BY equipment_id, segment) AS activation_started_at
+FROM stage_segments;

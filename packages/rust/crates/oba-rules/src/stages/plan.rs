@@ -36,9 +36,37 @@ pub struct StateGate {
     /// Nonempty unique subset of states 1–5.
     pub allowed: Vec<u8>,
 }
-/// Typed stage settings; this module does not integrate startup, mode or test suppression.
+/// Independent fan-start holdoff; missing predicate operands do not restart activation.
+#[derive(Clone, Copy)]
+pub struct Startup {
+    /// Required proven-running duration.
+    pub seconds: f64,
+}
+/// Suppression following the latest actual mode change across all served zone groups.
+#[derive(Clone)]
+pub struct ModeChange {
+    /// UTC Unix-second aggregate input; future observations are missing evidence.
+    pub last_changed_role: String,
+    /// Suppression duration.
+    pub seconds: f64,
+}
+/// Bounded commissioning override of mode suppression and confirmation only.
+#[derive(Clone, Copy)]
+pub struct TestMode {
+    /// UTC Unix-second start; -1 disables the override.
+    pub started_at: f64,
+    /// Positive duration capped at two hours.
+    pub duration_seconds: f64,
+}
+/// Typed settings for independent measurement, applicability and optional control stages.
 #[derive(Clone)]
 pub struct StageConfig {
+    /// Optional fan-start holdoff.
+    pub startup: Option<Startup>,
+    /// Optional zone-group-mode suppression.
+    pub mode_change: Option<ModeChange>,
+    /// Optional bounded commissioning override.
+    pub test_mode: Option<TestMode>,
     /// Selected fan proof.
     pub fan: FanProof,
     /// Independent measurement windows; each role and diagnostic must be unique.
@@ -63,10 +91,27 @@ pub struct Plan {
     pub(super) gate: Option<(usize, u8)>,
     pub(super) windows: Vec<usize>,
     pub(super) required: Vec<usize>,
+    pub(super) mode: Option<usize>,
 }
 impl Plan {
     /// Validate the typed configuration and bind all role names once.
     pub fn compile(config: StageConfig) -> Result<Self, String> {
+        if config
+            .startup
+            .is_some_and(|s| !s.seconds.is_finite() || s.seconds < 0.)
+            || config
+                .mode_change
+                .as_ref()
+                .is_some_and(|m| !m.seconds.is_finite() || m.seconds < 0.)
+            || config.test_mode.is_some_and(|t| {
+                !t.started_at.is_finite()
+                    || t.started_at < -1.
+                    || !t.duration_seconds.is_finite()
+                    || !(1. ..=7200.).contains(&t.duration_seconds)
+            })
+        {
+            return Err("Invalid optional control settings".into());
+        }
         if !config.fan.threshold.is_finite()
             || (matches!(config.fan.source, ProofSource::Command)
                 && !(0. ..=100.).contains(&config.fan.threshold))
@@ -87,6 +132,11 @@ impl Plan {
         let mut windows = BTreeSet::new();
         let mut diagnostics = BTreeSet::new();
         for window in &config.windows {
+            if (config.mode_change.is_some() && window.diagnostic == "modeSuppressed")
+                || (config.test_mode.is_some() && window.diagnostic == "testModeActive")
+            {
+                return Err("Measurement diagnostic conflicts with enabled control".into());
+            }
             if !window.seconds.is_finite()
                 || window.seconds < 0.
                 || !windows.insert(window.role.clone())
@@ -98,6 +148,9 @@ impl Plan {
             required.insert(window.role.clone());
         }
         required.extend(config.current_required.iter().cloned());
+        if let Some(mode) = &config.mode_change {
+            required.insert(mode.last_changed_role.clone());
+        }
         roles.extend(required.iter().cloned());
         let mut mask = 0u8;
         if let Some(gate) = &config.gate {
@@ -130,6 +183,10 @@ impl Plan {
                 .map(|window| index(&window.role))
                 .collect(),
             required: required.iter().map(|role| index(role)).collect(),
+            mode: config
+                .mode_change
+                .as_ref()
+                .map(|mode| index(&mode.last_changed_role)),
             names,
             config,
         })

@@ -55,6 +55,7 @@ def build():
             "figureData": figures,
             "code": code,
             "notes": notes.read_text() if notes.exists() else "",
+            "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
         files[f"rule-{card['id']}.json"] = encoded(payload)
         index.append(

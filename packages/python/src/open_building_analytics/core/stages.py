@@ -1,7 +1,6 @@
 """Independent measurement windows and optional applicability for stateless kernels.
 
-This primitive does not yet integrate startup, mode-change or commissioning suppression.
-The existing three-rule evaluator remains separate and unchanged.
+Control stages are explicit and optional. The legacy evaluator remains separate.
 """
 
 from collections import deque
@@ -15,6 +14,7 @@ from .confirm import Confirmation
 from .operating_state import _scalar, _vector
 from .result import RuleResult
 from .status import assessment_status
+from .stage_controls import ModeChange, Startup, TestMode, expand, validate
 from .timebase import held_seconds
 
 
@@ -47,6 +47,9 @@ class StageConfig:
     max_gap_seconds: float
     confirmation_seconds: float
     coverage_floor: float
+    startup: Startup | None = None
+    mode_change: ModeChange | None = None
+    test_mode: TestMode | None = None
 
     def roles(self) -> set[str]:
         """Validate the typed plan and determine its complete input structure."""
@@ -65,7 +68,10 @@ class StageConfig:
                 raise ValueError(f"invalid {name}")
         if self.max_gap_seconds == 0:
             raise ValueError("max gap must be positive")
+        validate(self.startup, self.mode_change, self.test_mode)
         roles = {self.fan.role, *self.current_required}
+        if self.mode_change:
+            roles.add(self.mode_change.last_changed_role)
         window_roles, diagnostic_names = set(), set()
         for window in self.windows:
             seconds = _scalar(window.seconds)
@@ -77,6 +83,13 @@ class StageConfig:
             diagnostic_names.add(window.diagnostic)
             if not isinstance(window.diagnostic, str) or not window.diagnostic:
                 raise ValueError("empty measurement diagnostic")
+        reserved = set()
+        if self.mode_change:
+            reserved.add("modeSuppressed")
+        if self.test_mode:
+            reserved.add("testModeActive")
+        if reserved & diagnostic_names:
+            raise ValueError("measurement diagnostic collides with a control diagnostic")
         roles.update(window_roles)
         if self.gate:
             allowed = self.gate.allowed
@@ -146,7 +159,7 @@ def evaluate_stages(
     """Evaluate held-time stages around a handwritten, stateless native predicate.
 
     Window roles are always current-required as well as needing a complete past window.
-    Predicate-specific state, startup/mode suppression and commissioning are not integrated.
+    Predicate-specific state is not supported by this stateless callback interface.
     """
     roles = config.roles()
     columns, raw_times = inputs.get("columns"), inputs.get("timestamps")
@@ -164,10 +177,20 @@ def evaluate_stages(
         if now is None or (times and now <= times[-1]):
             raise ValueError("stage timestamps must be finite and strictly increasing")
         times.append(now)
+    times, rows, original = expand(
+        times, columns, roles, config.max_gap_seconds, config.mode_change, config.test_mode
+    )
     durations = held_seconds(times, config.max_gap_seconds)
     banks = {window.role: _Window(window.seconds) for window in config.windows}
     diagnostics: dict[str, list[float | None]] = {w.diagnostic: [] for w in config.windows}
     required = set(config.current_required) | set(banks)
+    if config.mode_change:
+        required.add(config.mode_change.last_changed_role)
+    if config.test_mode:
+        diagnostics["testModeActive"] = []
+    if config.mode_change:
+        diagnostics["modeSuppressed"] = []
+    started: float | None = None
     confirmation = Confirmation()
     raw_series: list[bool | None] = []
     confirmed_series: list[bool | None] = []
@@ -175,7 +198,7 @@ def evaluate_stages(
     active = covered = fault = unknown_proof_seconds = 0.0
     any_running_interval, all_running_unsupported = False, True
     for index, now in enumerate(times):
-        current = {role: _scalar(columns[role][index]) for role in roles}
+        current = rows[index]
         proof = _proof(current[config.fan.role], config.fan)
         supported = _supported(current, config.gate)
         proofs.append(proof)
@@ -184,6 +207,28 @@ def evaluate_stages(
             for bank in banks.values():
                 bank.points.clear()
             confirmation.since = None
+            started = None
+        if proof is True and started is None:
+            started = now
+        testing = bool(
+            config.test_mode
+            and config.test_mode.started_at >= 0
+            and config.test_mode.started_at
+            <= now
+            < config.test_mode.started_at + config.test_mode.duration_seconds
+        )
+        suppressed = None
+        if config.mode_change:
+            changed = current[config.mode_change.last_changed_role]
+            if changed is not None:
+                suppressed = now - changed < config.mode_change.seconds
+            diagnostics["modeSuppressed"].append(None if suppressed is None else float(suppressed))
+        if config.test_mode:
+            diagnostics["testModeActive"].append(float(testing))
+        startup_ready = started is not None and (
+            config.startup is None or now - started >= config.startup.seconds
+        )
+        mode_ready = config.mode_change is None or suppressed is False or testing
         means = {
             role: bank.append(now, current[role]) if proof is True else None
             for role, bank in banks.items()
@@ -194,6 +239,8 @@ def evaluate_stages(
         if (
             proof is True
             and supported is True
+            and startup_ready
+            and mode_ready
             and all(current[role] is not None for role in required)
             and all(value is not None for value in means.values())
         ):
@@ -201,7 +248,7 @@ def evaluate_stages(
             processed.update({role: cast(float, value) for role, value in means.items()})
             outcome = predicate(processed)
             raw = None if outcome is None else bool(outcome)
-        confirmed = confirmation.step(now, raw, config.confirmation_seconds)
+        confirmed = confirmation.step(now, raw, 0 if testing else config.confirmation_seconds)
         raw_series.append(raw)
         confirmed_series.append(confirmed)
         duration = durations[index]
@@ -223,8 +270,8 @@ def evaluate_stages(
             bool(times), proofs, active, covered, fault, config.coverage_floor
         )
     return RuleResult(
-        raw_series,
-        confirmed_series,
+        [raw_series[index] for index in original],
+        [confirmed_series[index] for index in original],
         {
             "status": status,
             "reason": reason,
@@ -232,6 +279,6 @@ def evaluate_stages(
             "coveredSeconds": covered,
             "faultSeconds": fault,
         },
-        diagnostics,
+        {name: [values[index] for index in original] for name, values in diagnostics.items()},
         {"timestamps": times, "raw": raw_series.copy(), "confirmed": confirmed_series.copy()},
     )

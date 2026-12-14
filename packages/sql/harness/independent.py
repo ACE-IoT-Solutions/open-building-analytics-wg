@@ -1,0 +1,98 @@
+"""Card-to-relation adapter for handwritten independent SQL rules; evaluation remains SQL."""
+
+import csv
+from datetime import datetime, timezone
+from pathlib import Path
+
+from packages.sql.harness.classifier_config import finite
+from packages.sql.harness.stage_transport import execute
+
+SQL = Path(__file__).resolve().parents[1]
+RULES = {"g36.mzvav.fc02": "fc02", "g36.mzvav.fc03": "fc03"}
+DIAGNOSTICS = {
+    "mixed_air_temperature": "averagedMixedAirTemperature",
+    "return_air_temperature": "averagedReturnAirTemperature",
+    "outdoor_air_temperature_reference": "averagedOutdoorAirTemperature",
+}
+
+
+def load_rows(path, card):
+    required = [role["name"] for role in card["roles"]["required"]]
+    with Path(path).open() as stream:
+        reader = csv.DictReader(stream)
+        if not set(required).issubset(reader.fieldnames or []):
+            raise ValueError("missing required role columns")
+        rows = []
+        previous = None
+        for row in reader:
+            stamp = datetime.fromisoformat(row["timestamp_utc"].replace("Z", "+00:00"))
+            offset = stamp.utcoffset()
+            if offset is None or offset.total_seconds() != 0:
+                raise ValueError("timestamp must be UTC")
+            if previous is not None and stamp <= previous:
+                raise ValueError("timestamps must strictly increase")
+            previous = stamp
+            rows.append(
+                (
+                    "equipment",
+                    stamp.astimezone(timezone.utc),
+                    *(finite(row[role]) for role in required),
+                )
+            )
+    return rows
+
+
+def evaluate(card, rows, overrides, engine="duckdb", dsn=None):
+    """Bind card defaults/overrides and raw observations, without control/predicate math."""
+    definitions = {item["name"]: item for item in card["parameters"]}
+    parameters = {name: item["default"] for name, item in definitions.items()}
+    for name, value in overrides.items():
+        if name not in definitions:
+            raise ValueError(f"unknown parameter: {name}")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or finite(value) is None:
+            raise ValueError(f"invalid parameter: {name}")
+        if not definitions[name]["min"] <= value <= definitions[name]["max"]:
+            raise ValueError(f"parameter out of range: {name}")
+        parameters[name] = value
+    pipeline = card["pipeline"]
+    proof = pipeline["runProof"]
+    mode = pipeline["modeChangeSuppression"]
+    testing = pipeline["testMode"]
+    roles = [role["name"] for role in card["roles"]["required"]]
+    if any(len(row) != len(roles) + 2 for row in rows):
+        raise ValueError("invalid independent input shape")
+    times = [row[1].timestamp() for row in rows]
+    if any(not a < b for a, b in zip(times, times[1:])):
+        raise ValueError("timestamps must strictly increase")
+    plan = {
+        "config": (
+            "status",
+            proof["statusRole"],
+            proof["threshold"],
+            None,
+            False,
+            parameters[pipeline["maxGap"]["secondsParameter"]],
+            parameters[pipeline["confirmation"]["secondsParameter"]],
+            parameters[pipeline["coverageFloor"]["fractionParameter"]],
+        ),
+        "controls": (
+            True,
+            parameters[pipeline["holdoff"]["secondsParameter"]],
+            mode["lastChangedRole"],
+            parameters[mode["secondsParameter"]],
+            parameters[testing["startedAtParameter"]],
+            parameters[testing["durationParameter"]],
+        ),
+        "windows": [
+            {"role": item["role"], "seconds": parameters[item["secondsParameter"]]}
+            for item in pipeline["smoothing"]["windows"]
+        ],
+        "required": set(roles),
+        "allowed": None,
+        "kernel": SQL / "rules/g36/mzvav" / f"{RULES[card['id']]}.sql",
+        "diagnostics": DIAGNOSTICS,
+        "controlDiagnostics": True,
+        "parameters": parameters,
+    }
+    columns = {role: [row[index + 2] for row in rows] for index, role in enumerate(roles)}
+    return execute(plan, times, columns, engine, dsn)

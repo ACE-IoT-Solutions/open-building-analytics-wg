@@ -1,6 +1,6 @@
 # G36 source traceability
 
-Source inspection: 2026-12-13. Public addenda, accepted representative Open-FDD code and LBNL
+Source inspection: 2026-12-13–14. Public addenda, accepted representative Open-FDD code and LBNL
 Buildings structure are the evidence path. The user explicitly accepts Open-FDD as faithful and
 representative. A licensed guideline copy is not a prerequisite to continuing this implementation;
 no general compliance claim follows from passing educational screening vectors.
@@ -9,7 +9,7 @@ no general compliance claim follows from passing educational screening vectors.
 
 The SHA256-pinned `g36-2018-u` public addendum supplies multi-zone AFDD amendments in §5.16.14.
 Its §5.16.14.6 defines rolling input averages and a previous-60-minute state-change window;
-Table 5.16.14.7 supplies tuning defaults; Table 5.16.14.8 identifies FC1/FC4 applicability.
+Table 5.16.14.7 supplies tuning defaults; Table 5.16.14.8 identifies fault-condition applicability.
 These locators refer to amended numbering, not struck-out text. No table or clause text is copied.
 
 Open-FDD is pinned at `16b34032255f76fc4ff527c094c1b63f6f7085bd`, distinct from its v 5.1.0 tag's
@@ -17,7 +17,7 @@ commit. Its `docs/rules/defaults-g36.md`, registry and math tables provide a pub
 cross-check, including an explicit distinction between shipped defaults and published G36 values.
 
 LBNL Buildings is pinned at 13.0.1, commit `3a4069890867437c9d23780f289de1d01d68d442`.
-Seven inspected source files and their hashes are in `spec/upstream/lbnl-buildings.lock.json`.
+Twelve inspected source files and their hashes are in `spec/upstream/lbnl-buildings.lock.json`.
 `lbnl-buildings-g36-audit.md` records exact locators, operator differences and the fact that this
 release's inspected multi-zone VAV package does not supply FC1/FC4 AFDD predicates.
 
@@ -26,6 +26,9 @@ release's inspected multi-zone VAV package does not supply FC1/FC4 AFDD predicat
 | FC1 pressure predicate | `g36-2018-u` §5.16.14.6, Tables 5.16.14.7–8; Open-FDD G36 default audit | Averaged pressure below current setpoint minus 25 Pa; measured pressure uses a full five-minute mean by default. |
 | FC1 full-load predicate | Same addendum/default audit | Command at least 99% minus 5 percentage points =94%. Open-FDD FC1's shipped rule instead uses 100−13=87%; they are variants. |
 | FC1 physical input roles | LBNL `MultiZone/VAV/SetPoints/SupplyFan.mo` lines 97–118; controller input declarations | Pressure inPa, fan-speed command distinct from run proof. LBNL command fraction converts to OBA percent at binding boundary. |
+| FC2 low mixed-air bound | `g36-2018-u` Tables 5.16.14.7–8; pinned Open-FDD SQL/Pandas | Apply each allowance before min: M+eM < min(R−eR,O−eO). Independent means default300s; all states, no state input. |
+| FC3 high mixed-air bound | Same witnesses | Apply allowances before max: M−eM > max(R+eR,O+eO). Strict comparison; equality is healthy. |
+| FC2/FC3 temperature reference | Addendum SI allowance distinction; explicit OBA role extension | MAT3K/RAT1K/local OAT1K; shared outdoor reference requires explicit3K and external binding provenance. The upstream intake role remains local. |
 | FC4 count | `g36-2018-u` §5.16.14.6, Tables 5.16.14.7–8 | More than 7 transitions in a trailing hour; initial observation is not a transition. Window endpoints and missing/gap resets are made explicit in the OBA contract. |
 | FC4 applicability | Addendum u diagnostic-state table | Preclassified AHU operating states 1–5; invalid codes, including fractions, are missing evidence. State classifier is outside this slice. |
 | State versus zone-group mode | LBNL `Types/OperationModes/package.mo`, plus addendum's separate state and mode concepts | The seven zone-group modes are distinct from FC4's five diagnostic states. FC4 must not receive `uOpeMod` directly. |
@@ -57,3 +60,20 @@ missing/future aggregate, startup-holdoff non-bypass, sparse event and default t
 vectors. Sparse control events integrate summaries while original-only series remain faithful
 to the observed timestamps. See spec/semantics.md for explicit OBA resolutions of restoration
 and sparse-sampling edges not fully specified by source prose.
+
+## FC02/FC03 batch review
+
+The [draft source receipt](fc02-fc03-draft-review.md) records pinned artifact hashes and scoped
+independent arithmetic reviews. Open-FDD notebook math chooses a raw source first; its actual
+SQL and Pandas choose adjusted bounds. Only the notebook interpretation is contradicted by
+the unequal-error counterexamples. No blanket native-upstream discrepancy is claimed.
+
+Each card has52 independently authored vectors before native implementation, including
+raw-versus-mean discrimination, independent sensor holes, strict boundaries, default300/1800s
+timing,7200s commissioning expiry, future mode evidence and sparse control events. The original
+three cards retain their earlier behavior. These two conditions increase the implemented
+multi-zone set to four of15; they do not establish the rest of the catalog.
+
+The additional LBNL illustration remains open: the
+[single-duct archive audit](lbnl-sdahu-source-integrity.md) found byte-identical positive/negative
+outdoor-bias scenario files. That simulation artifact is not used as a fault-verdict oracle.
