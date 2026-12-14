@@ -32,3 +32,13 @@ physical/control timestamps and fails closed on finer values; this is a
 bounded batch profile, not the complete finite-time domain or a public
 incremental API. Year-history benchmarking, justified Fantom acceleration,
 later families, additional runtime naming and held outreach remain open.
+
+After rebasing onto main7898a1c, catalog generation/check and all seven
+freshness tests pass. The complete77-browser suite passes in1.6min on an
+isolated54171 preview; a separate mounted-path test passes in912ms. The only
+temporary test change is the isolated privacy origin, restored with an exact
+source hash. Ten Node checks, lint/types/schema drift/boundary/build pass.
+Worker median/p95 is0.20/0.30ms and both chart cohorts2.40/2.50ms, within
+the original unchanged5/16.7ms budgets. The [root receipt](root-integration.json)
+pins logs, corpus digests and exact scope. Two unused hand-fixture basis files
+are moved byte-exact into docs; executable/fixture JSON bytes do not change.

@@ -13,6 +13,13 @@ full-browser checks plus a mounted-path check. It publishes16real cards and two 
 families; the200-record metadata benchmark is synthetic performance evidence. Broader
 catalog/native-family coverage and public acceptance remain separate.
 
+The native Axon admission extends the current local matrix to80 verified cells
+(six runtime reports,1,005 cases each). Its global gates pass3,642 pytest cases
+with one historical skip,51 Rust tests and77 rejected mutants. R public acceptance
+at ec01d4c covers64 native cells and sixteen exact R source copies; see
+[R public evidence](r/live-acceptance.md). These revision-scoped results supersede
+earlier counts for the Axon admission without closing unrelated workplans.
+
 ## Package evidence and remaining acceptance
 
 | Package | State | Current evidence | Remaining acceptance / limitation |
@@ -79,9 +86,9 @@ catalog/native-family coverage and public acceptance remain separate.
 | R1 — Slice rules and conformance runner | Acceptance verified locally | Handwritten FC01/FC04/flatline retain71 Level2 cases inside the fresh1005-case R report; exact Python full-output/diagnostic/timeline parity on both runtimes and six original source files unchanged | PR19 CI49258830949 passes; public source/matrix acceptance remains separate. |
 | R2 — G36 AHU set | Acceptance verified locally | All fifteen conditions plus flatline are admitted; both pinned R versions pass1005 rule cases,44 classifier cases,25 stage fixtures and exact full Python diagnostics/timeline parity; independent review CLEAR | PR19 CI49258830949 passes; public source/matrix acceptance remains separate. Later families and distribution are R3. |
 | R3 — Remaining families and distribution | Pending | Clean full-G36 package checks exist, without publication | Remaining families, LBNL vignette, real maintainer metadata and r-universe installability remain open. |
-| AX0 — Runtime, harness and container | Pending | packages/axon/README.md scaffold | Pinned runtime/container digest, harness/data shape/unit validation and threshold spike absent. |
-| AX1 — Lib structure and core functions | Pending | No Xeto rule library | Native core functions, generated metadata and stage harness absent. |
-| AX2 — Slice rules and G36 AHU set | Pending | No native Axon rules | Slice/all15 conditions and Haxall use guide absent. |
+| AX0 — Runtime, harness and container | Partial; local runtime verified | Pinned Haxall4.0.7/Java container, actual image witness, compiled-library harness, canonical units and32 core contracts; [integration](axon/integration.md) | Actual remote CI and runtime-cache acceptance pending. |
+| AX1 — Lib structure and core functions | Acceptance verified locally | aceiot.oba compiled Xeto library, handwritten folds, drift-checked card metadata;44 classifier/25 stage fixtures and28 typed/alias contracts pass | Public incremental API and finer-than-millisecond timestamps are outside this bounded batch profile. |
+| AX2 — Slice rules and G36 AHU set | Acceptance verified locally | All16 native Axon rules pass1,005 canonical cases and complete Python parity on Haxall; executable use-guide checks pass | Remote CI and actual public source/matrix acceptance pending; later families remain AX5. |
 | AX3 — Fantom pod | Pending | No Fantom pod | Packaging decision, year-history benchmark and justified kernels absent. |
 | AX4 — Coldxall conformance | Pending | No second Axon runtime evidence | Coldxall harness/results/issues and owner public-naming decision absent. |
 | AX5 — Remaining families | Pending | No Axon family catalog | Open-FDD/APAR/VPACC/AIRCx functions absent. |
@@ -421,14 +428,14 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **R3.2** A vignette that walks one rule end to end with the LBNL extract and base or ggplot2 graphics.
 - [ ] **R3.3** Publish through r-universe; treat CRAN submission as a later owner decision.
 - [ ] **AX0.1** `packages/axon/container/Containerfile`: Haxall at a pinned release on a pinned Java base, built with Podman. Record the image digest. Cache it in CI.
-- [ ] **AX0.2** Harness `packages/axon/harness/`: load a vector as a grid (Zinc or CSV), evaluate the rule function through `axonsh` (or the Haxall evaluation API from a small Fantom script), read the result grid, write conformance results. Decide between scripted `axonsh` and Fantom `HxTest` classes after a spike; record the choice.
-- [ ] **AX0.3** Define the data shape in `packages/axon/README.md`: input is a history grid with a `ts` column and one column per role; numbers carry units; missing values are null; output is a grid with `ts`, `raw`, `confirmed`, plus a summary dict in grid meta.
-- [ ] **AX0.4** Unit handling: Axon numbers carry units. Inputs are validated to be in the canonical SI unit for each role; the rule does not convert.
-- [ ] **AX1.1** A Xeto lib (name per F6, recommended `aceiot.oba`) declaring each rule as a `Func` spec with its Axon source, parameter metadata from the card and documentation text.
-- [ ] **AX1.2** Core Axon functions for the stages: held intervals and gaps, streak detection, elapsed-time confirmation, trailing mean. Write them as folds over rows so they are streaming-friendly.
-- [ ] **AX1.3** Generate the lib's metadata (function docs, parameter defaults) from cards with a drift check; the Axon bodies are hand-written.
-- [ ] **AX2.1** The three slice rules, then FC1–FC15, one Axon function per rule.
-- [ ] **AX2.2** A short guide `packages/axon/docs/using-with-haxall.md`: reading history with `hisRead`, mapping points to roles by tags using the Haystack bindings from `spec/roles`, running a rule, writing results as a history or a derived point.
+- [x] **AX0.2** Harness `packages/axon/harness/`: load a vector as a grid (Zinc or CSV), evaluate the rule function through `axonsh` (or the Haxall evaluation API from a small Fantom script), read the result grid, write conformance results. Decide between scripted `axonsh` and Fantom `HxTest` classes after a spike; record the choice.
+- [x] **AX0.3** Define the data shape in `packages/axon/README.md`: input is a history grid with a `ts` column and one column per role; numbers carry units; missing values are null; output is a grid with `ts`, `raw`, `confirmed`, plus a summary dict in grid meta.
+- [x] **AX0.4** Unit handling: Axon numbers carry units. Inputs are validated to be in the canonical SI unit for each role; the rule does not convert.
+- [x] **AX1.1** A Xeto lib (name per F6, recommended `aceiot.oba`) declaring each rule as a `Func` spec with its Axon source, parameter metadata from the card and documentation text.
+- [x] **AX1.2** Core Axon functions for the stages: held intervals and gaps, streak detection, elapsed-time confirmation, trailing mean. Write them as folds over rows so they are streaming-friendly.
+- [x] **AX1.3** Generate the lib's metadata (function docs, parameter defaults) from cards with a drift check; the Axon bodies are hand-written.
+- [x] **AX2.1** The three slice rules, then FC1–FC15, one Axon function per rule.
+- [x] **AX2.2** A short guide `packages/axon/docs/using-with-haxall.md`: reading history with `hisRead`, mapping points to roles by tags using the Haystack bindings from `spec/roles`, running a rule, writing results as a history or a derived point.
 - [ ] **AX3.1** Decision recorded in the README: the Fantom pod provides (a) the packaging and binding of the lib, and (b) native Fantom implementations only of stage kernels that are too slow in Axon on long histories, exposed as Axon functions. Rule predicates stay in Axon so the rule page shows one readable implementation.
 - [ ] **AX3.2** Benchmark Axon stage functions on a one-year, one-minute history before writing any Fantom kernel; write Fantom only where the benchmark justifies it.
 - [ ] **AX4.1** Run the same Axon sources and vectors on Coldxall through a second harness target; publish results as a separate matrix column.
