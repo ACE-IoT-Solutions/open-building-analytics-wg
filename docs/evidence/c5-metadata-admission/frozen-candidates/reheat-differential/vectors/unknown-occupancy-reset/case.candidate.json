@@ -1,0 +1,86 @@
+{
+  "id": "unknown-occupancy-reset",
+  "kind": "missing_data",
+  "candidateEncoding": "literal-rle-contract-v1-not-public-schema",
+  "inputRle": {
+    "start": 0,
+    "through": 3960,
+    "stepSeconds": 60,
+    "constants": {
+      "upstreamTemperature": 20,
+      "downstreamTemperature": 25,
+      "reheatCommand": 0,
+      "occupied": true
+    },
+    "overrides": {
+      "3840": {
+        "occupied": null
+      }
+    }
+  },
+  "expected": {
+    "before3600": {
+      "error": null,
+      "z": null,
+      "S": 0,
+      "T": 0,
+      "raw": null,
+      "confirmed": null
+    },
+    "tailTimestamps": [
+      3600,
+      3660,
+      3720,
+      3780,
+      3840,
+      3900,
+      3960
+    ],
+    "tail": {
+      "S": [
+        2,
+        4,
+        6,
+        8,
+        0,
+        0,
+        0
+      ],
+      "T": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw": [
+        false,
+        false,
+        true,
+        true,
+        null,
+        null,
+        null
+      ],
+      "confirmed": [
+        false,
+        false,
+        true,
+        true,
+        null,
+        null,
+        null
+      ]
+    },
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 3900,
+      "coveredSeconds": 240,
+      "faultSeconds": 120
+    }
+  },
+  "basis": "At3840 occupancy ceases to be known true; previous nonzero sums clear.3900 known occupied starts a fresh3600s clock. Known occupied held duration excludes3840..3900; covered3600..3840=240, fault3720..3840=120."
+}

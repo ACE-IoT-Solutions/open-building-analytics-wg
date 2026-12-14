@@ -1,0 +1,10 @@
+{
+  "scope": "IndependentRLE/scalar arithmetic illustrating NAMED published configurations,notinitialdefaultcalibration andnotcandidatekerneloutputs",
+  "cases": [
+    {"id": "6994-one-minute-limit", "input": {"variant": "6994exampleonly", "z": 5, "k": 3, "h": 900, "sampleSeconds": 60, "firstEligibleTime": 0}, "expected": {"incrementPerEligibleSample": 2, "scoreAtSample450": 900, "alarmAtSample450": false, "scoreAtSample451": 902, "alarmAtSample451": true, "sample451Time": 27000, "selectedInitialAlarmReset": false}, "basis": "450×2=900 equals the limit; 451×2=902 exceeds it; 450 intervals×60 s = 27000 s."},
+    {"id": "6994-five-minute-scaled-study", "input": {"variant": "6994exampleonly", "z": 5, "k": 3, "h": 180, "sampleSeconds": 300, "firstEligibleTime": 0}, "expected": {"scoreAtSample90": 180, "alarmAtSample90": false, "scoreAtSample91": 182, "alarmAtSample91": true, "sample91Time": 27000, "initial60sProfileCompatible": false}, "basis": "90 intervals×300 s = 27000 s, but the baseline/cadence cannot be silently rebound to the initial 60 s profile."},
+    {"id": "synthetic-not-production-default", "input": {"variant": "illustrative-k-point5-h5", "z": [2, 2, 2, 2], "k": 0.5, "h": 5}, "expected": {"S": [1.5, 3, 4.5, 6], "raw": [false, false, false, true], "universalVPACCDefault": false}, "basis": "The synthetic figure’s illustrative pair is not commissioned terminal calibration."},
+    {"id": "lower-sign-coordinate", "input": {"z": [-5, -5, -5], "k": 3, "h": 5}, "expected": {"signedLower": [-2, -4, -6], "magnitudeLower": [2, 4, 6], "eitherRepresentationAlarms": [false, false, true]}, "basis": "The lower-coordinate sign mapping is distinct from the corrected zone-error sign."},
+    {"id": "metric-IP-not-interchangeable-defaults", "input": {"sourceTable": "6964-4.2", "printedReheatMeanK": 0.044, "printedReheatMeanDeltaF": 0.8}, "expected": {"maySilentlyAdoptAsEquivalent": false, "requiresCommissionedBaseline": true}, "basis": "The source unit pair is inconsistent; retain its history rather than manufacture a repaired default."}
+  ]
+}

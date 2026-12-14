@@ -32,36 +32,39 @@ A language cell verifies vector behavior, not source review or guideline complia
 | apar.r26 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
 | apar.r27 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
 | apar.r28 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| g36.mzvav.fc01 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc02 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc03 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc04 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc05 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc06 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc07 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc08 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc09 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc10 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc11 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc12 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc13 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc14 | reviewed | verified | verified | verified | verified | verified | verified |
-| g36.mzvav.fc15 | reviewed | verified | verified | verified | verified | verified | verified |
-| oba.sensor.flatline | reviewed | verified | verified | verified | verified | verified | verified |
-| openfdd.fc1 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc10 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc11 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc12 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc13 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc14 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc15 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc2 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc3 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc4 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc5 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc6 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc7 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc8 | draft | verified | verified | verified | verified | verified | not expressible |
-| openfdd.fc9 | draft | verified | verified | verified | verified | verified | not expressible |
+| g36.mzvav.fc01 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc02 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc03 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc04 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc05 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc06 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc07 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc08 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc09 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc10 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc11 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc12 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc13 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc14 | reviewed | failing | verified | verified | verified | verified | verified |
+| g36.mzvav.fc15 | reviewed | failing | verified | verified | verified | verified | verified |
+| oba.sensor.flatline | reviewed | failing | verified | verified | verified | verified | verified |
+| openfdd.fc1 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc10 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc11 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc12 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc13 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc14 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc15 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc2 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc3 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc4 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc5 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc6 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc7 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc8 | draft | failing | verified | verified | verified | verified | not expressible |
+| openfdd.fc9 | draft | failing | verified | verified | verified | verified | not expressible |
+| vpacc.airflow | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| vpacc.reheat-differential | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| vpacc.zone-temperature | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 
 Missing, stale, incomplete and failed reports cannot establish verification.

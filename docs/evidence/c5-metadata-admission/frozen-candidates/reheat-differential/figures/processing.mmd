@@ -1,0 +1,8 @@
+flowchart LR
+  clock["Supplied60s grid and occupancy"] --> warm["Continuous occupied3600s"]
+  input["Current channel error"] --> norm["Commissioned mu and positive sigma"]
+  warm --> norm
+  norm --> sums["Separate signed directional CUSUMs"]
+  sums --> raw["Strict limits; raw equals confirmed"]
+  reset["Missing, occupancy, gap or commanded-open reset"] --> sums
+  raw --> summary["Known-occupied active and held coverage/fault"]

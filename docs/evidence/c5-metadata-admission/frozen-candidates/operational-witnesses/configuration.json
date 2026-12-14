@@ -1,0 +1,39 @@
+{
+  "scope": "Admission-only patches over otherwise complete educational toy configuration; no numerical run",
+  "fixture": {
+    "kind": "toy",
+    "hardware": "terminal-A",
+    "channel": "airflow",
+    "errorDefinition": "vpacc-airflow-signed",
+    "unit": "m3/s",
+    "cadenceSeconds": 60,
+    "mu": 0,
+    "sigma": 0.03125,
+    "kPlus": 3,
+    "kMinus": 3,
+    "hPlus": 5,
+    "hMinus": 5,
+    "provenance": "independently authored hand fixture, not commissioned field statistics"
+  },
+  "cases": [
+    {"id": "complete-toy", "patch": {}, "expected": {"admitted": true, "baselineKind": "toy"}, "basis": "Educational context is explicitly labeled; no production default is inferred."},
+    {"id": "signed-negative-mean", "patch": {"mu": -0.125}, "expected": {"admitted": true}, "basis": "The expected error mean may be negative."},
+    {"id": "zero-mean", "patch": {"mu": 0}, "expected": {"admitted": true}, "basis": "Zero mean is valid; it is not the prohibited zero scale."},
+    {"id": "missing-mean", "remove": ["mu"], "expected": {"error": "invalid_configuration"}, "basis": "An omitted mean does not silently become zero."},
+    {"id": "zero-sigma", "patch": {"sigma": 0}, "expected": {"error": "invalid_configuration"}, "basis": "Zero scale cannot be divided by or silently floored."},
+    {"id": "negative-sigma", "patch": {"sigma": -1}, "expected": {"error": "invalid_configuration"}, "basis": "The standard deviation must be strictly positive."},
+    {"id": "text-sigma", "patch": {"sigma": "1"}, "expected": {"error": "invalid_configuration"}, "basis": "Configuration does not coerce numeric text."},
+    {"id": "bool-mean", "patch": {"mu": true}, "expected": {"error": "invalid_configuration"}, "basis": "A Boolean is not a typed real calibration value."},
+    {"id": "zero-slacks", "patch": {"kPlus": 0, "kMinus": 0}, "expected": {"admitted": true}, "basis": "Slack is nonnegative, so an explicit zero is valid."},
+    {"id": "negative-upper-slack", "patch": {"kPlus": -1}, "expected": {"error": "invalid_configuration"}, "basis": "A negative slack is outside the admitted configuration."},
+    {"id": "zero-lower-limit", "patch": {"hMinus": 0}, "expected": {"error": "invalid_configuration"}, "basis": "This initial policy requires positive alarm limits; the separate h=0 Shewhart illustration is not selected."},
+    {"id": "missing-lower-limit", "remove": ["hMinus"], "expected": {"error": "invalid_configuration"}, "basis": "The lower limit is required rather than copied from the upper limit."},
+    {"id": "missing-provenance", "remove": ["provenance"], "expected": {"error": "invalid_configuration"}, "basis": "An unexplained statistical tuple is not commissioned calibration."},
+    {"id": "wrong-hardware", "assessment": {"hardware": "terminal-B"}, "expected": {"error": "baseline_binding_mismatch"}, "basis": "Calibration is bound to a specific equipment identity."},
+    {"id": "wrong-channel", "assessment": {"channel": "zone-temperature"}, "expected": {"error": "baseline_binding_mismatch"}, "basis": "Airflow statistics cannot normalize a zone-temperature error."},
+    {"id": "wrong-unit", "patch": {"unit": "K"}, "expected": {"error": "baseline_binding_mismatch"}, "basis": "The calibration unit must match the error quantity."},
+    {"id": "wrong-cadence", "patch": {"cadenceSeconds": 300}, "expected": {"error": "baseline_binding_mismatch"}, "basis": "A five-minute baseline cannot silently become a one-minute baseline."},
+    {"id": "missing-binding", "remove": ["hardware"], "expected": {"error": "invalid_configuration"}, "basis": "There is no implicit equipment identity."},
+    {"id": "baseline-change-new-state", "input": {"oldBaselineId": "toy-A", "newBaselineId": "toy-B", "oldS": 4, "oldT": -2}, "expected": {"requiresNewState": true, "newS": 0, "newT": 0}, "basis": "A new configuration cannot inherit normalized sums from the previous baseline."}
+  ]
+}

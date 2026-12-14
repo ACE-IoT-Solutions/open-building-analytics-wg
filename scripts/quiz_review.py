@@ -43,7 +43,10 @@ def validate_bank(bank, root=ROOT):
         for path in (root / "web/src/data/lessons").glob("*.json")
         for lesson in [json.loads(path.read_text())]
     }
-    ids, coverage = set(), {id: 0 for id in lessons}
+    ids, coverage = set(), {id: 0 for id in bank["coverageLessonIds"]}
+    for id in coverage:
+        if id not in lessons:
+            errors.append(f"{id}: covered lesson is missing")
     for question in bank["questions"]:
         id = question["id"]
         if id in ids:
@@ -53,7 +56,8 @@ def validate_bank(bank, root=ROOT):
         if not lesson:
             errors.append(f"{id}: unknown lesson")
         else:
-            coverage[lesson["id"]] += 1
+            if lesson["id"] in coverage:
+                coverage[lesson["id"]] += 1
             if question["sectionId"] not in {section["id"] for section in lesson["sections"]}:
                 errors.append(f"{id}: section does not belong to lesson")
         if question["topic"] != question["lessonId"]:
@@ -78,6 +82,8 @@ def render(bank):
         "Original CC BY 4.0 review material. Keys and rationales are for editorial review; no learner results, scoring flow, receiver or analytics are implemented.",
         "",
         "Meaningful question changes increment its revision; a changed bank increments bankVersion. Authored status is not an independent review claim.",
+        "",
+        "The owner has deferred quiz expansion. Required coverage remains the existing fourteen lesson IDs declared in coverageLessonIds; newly registered lessons do not acquire quiz obligations. All existing questions and references remain validated.",
         "",
         "| ID / revision | Lesson section | Key | Status |",
         "|---|---|---|---|",

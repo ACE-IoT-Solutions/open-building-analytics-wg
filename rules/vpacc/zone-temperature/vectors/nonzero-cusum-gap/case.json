@@ -1,0 +1,63 @@
+{
+  "id": "nonzero-cusum-gap",
+  "title": "Nonzero cusum gap",
+  "kind": "gap",
+  "params": {},
+  "pollSeconds": 60,
+  "vpaccBinding": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "channel": "vpacc.zone-temperature",
+    "hardwareId": "toy-pressure-independent-terminal",
+    "structural": {
+      "usableHeating": true
+    },
+    "occupancyEncoding": {
+      "kind": "boolean"
+    },
+    "roles": {
+      "zoneTemperature": {
+        "column": "zone_air_temperature",
+        "unit": "°C"
+      },
+      "heatingSetpoint": {
+        "column": "zone_heating_temperature_setpoint",
+        "unit": "°C"
+      },
+      "coolingSetpoint": {
+        "column": "zone_cooling_temperature_setpoint",
+        "unit": "°C"
+      },
+      "occupied": {
+        "column": "terminal_occupied_operation_status",
+        "unit": "1"
+      }
+    },
+    "calibration": {
+      "hardwareId": "toy-pressure-independent-terminal",
+      "channel": "vpacc.zone-temperature",
+      "errorDefinition": "zone-cold-negative-6994-eq5c-v1",
+      "quantity": "temperatureDifference",
+      "unit": "K",
+      "cadenceSeconds": 60,
+      "mu": 0,
+      "sigma": 1,
+      "kPlus": 3,
+      "kMinus": 3,
+      "hPlus": 5,
+      "hMinus": 5,
+      "provenance": {
+        "kind": "educational-hand-fixture",
+        "trainingInterval": "no real training data",
+        "estimator": "explicit hand choices, never fitted from assessment input"
+      }
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Omit 3840: interval 3780..3900 is 120 s gap and has zero duration. Nonzero sum 8 at 3780 is discarded at 3900; fresh occupancy hour starts 3900. Eligible 3600..3780 contributes 180 s covered, of which 3720..3780 is 60 fault seconds.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

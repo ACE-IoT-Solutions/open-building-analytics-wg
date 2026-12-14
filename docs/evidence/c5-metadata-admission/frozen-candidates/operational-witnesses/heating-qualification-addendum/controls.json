@@ -1,0 +1,8 @@
+{
+  "scope": "Three hand-authored static qualification controls over an otherwise valid, explicitly calibrated educational zone-temperature binding",
+  "cases": [
+    {"id": "usable-heating-explicit-true", "input": {"channel": "zone-temperature", "directionPolicy": "two-sided", "usableHeating": true}, "expected": {"admitted": true, "directionPolicy": "two-sided"}, "basis": "The explicit capability qualification admits both signed error directions; no runtime heating command is inferred."},
+    {"id": "usable-heating-explicit-false", "input": {"channel": "zone-temperature", "directionPolicy": "two-sided", "usableHeating": false}, "expected": {"status": "not_applicable", "reason": "structural_unavailable", "unrelatedChannelsAutomaticallyDisabled": false}, "basis": "The initial two-sided condition is unavailable; do not silently turn it into an upper-only rule or disable other qualified channels."},
+    {"id": "usable-heating-omitted", "input": {"channel": "zone-temperature", "directionPolicy": "two-sided"}, "expected": {"error": "invalid_configuration"}, "basis": "Missing qualification is not true, false or a seasonal inference."}
+  ]
+}

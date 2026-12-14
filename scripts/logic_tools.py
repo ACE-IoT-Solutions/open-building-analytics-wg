@@ -13,6 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.source_profiles import ROOT as PROFILE_ROOT, definition, symbol_errors
 from scripts.apar_profiles import definition as apar_definition, symbol_errors as apar_symbol_errors
+from scripts.vpacc_profiles import validate_vpacc
 
 ARITY = {
     "add": (2, None),
@@ -287,6 +288,7 @@ def analyse(card, root=PROFILE_ROOT) -> dict[str, Any]:
         }
     else:
         result = _expression(card, logic["expression"], root)
+    result["errors"].extend(validate_vpacc(card, root))
     eligibility = card["pipeline"].get("inputEligibility")
     try:
         apar = apar_definition(card, root)

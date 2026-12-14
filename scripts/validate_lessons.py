@@ -84,12 +84,43 @@ def validate(root=ROOT):
                 if reference["id"] not in data["sources"]:
                     errors.append(f"{path.name}: section source not declared: {reference['id']}")
             errors.extend(f"{path.name}: {issue}" for issue in figure_errors(section.get("figure")))
+            if section.get("figure", {}).get("kind") == "cusum-hand":
+                figure = section["figure"]
+                witness = figure["handProvenance"]
+                import hashlib
+
+                target = root / witness["path"]
+                if hashlib.sha256(target.read_bytes()).hexdigest() != witness["sha256"]:
+                    errors.append(f"{path.name}: stale hand-lesson provenance")
+                contract = json.loads(target.read_text())
+                for key in ("error", "z", "S", "T"):
+                    if figure[key] != contract["handExample"][key]:
+                        errors.append(f"{path.name}: hand array differs from frozen {key}")
+                presets = contract["interactiveChartContract"]["handPresets"]
+                if witness["presetIds"] != [item["id"] for item in presets]:
+                    errors.append(f"{path.name}: hand preset identities differ")
+                for actual, expected in zip(figure["presets"], presets, strict=True):
+                    for key in ("id", "hPlus", "raw"):
+                        if actual[key] != expected[key]:
+                            errors.append(f"{path.name}: hand preset {key} differs")
             if "demo" in section:
                 rule_id = section["demo"]["ruleId"]
                 card = cards.get(rule_id)
                 if not card or not card["implementations"]["rust"]["path"]:
                     errors.append(f"{path.name}: demo has no native implementation: {rule_id}")
-        if evidence != {"figure", "workedExample", "demo"}:
+        if data["status"] == "pre-native":
+            if evidence != {"figure", "workedExample"}:
+                errors.append(f"{path.name}: pre-native lesson must use hand evidence, no demo")
+            for rule_id in data["unavailableRules"]:
+                card = cards.get(rule_id)
+                if not card or any(
+                    item["path"] is not None or item["status"] != "not_implemented"
+                    for item in card["implementations"].values()
+                ):
+                    errors.append(
+                        f"{path.name}: hand-only lesson needs absent capability {rule_id}"
+                    )
+        elif evidence != {"figure", "workedExample", "demo"}:
             errors.append(f"{path.name}: needs a figure, worked reasoning and live demo")
     if errors:
         raise SystemExit("\n".join(errors))

@@ -8,6 +8,7 @@ import InteractiveExample from "./InteractiveExample.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
+import VpaccDefinition from "./VpaccDefinition.vue";
 import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
 import ImplementationCode from "./ImplementationCode.vue";
@@ -17,6 +18,9 @@ import matrix from "../../public/conformance.json";
 import OperatingStates from "./OperatingStates.vue";
 const LbnlIllustration = defineAsyncComponent(
   () => import("./LbnlIllustration.vue"),
+);
+const LbnlFpuIllustration = defineAsyncComponent(
+  () => import("./LbnlFpuIllustration.vue"),
 );
 const illustrationOpened = ref(false);
 function openIllustration(event: Event) {
@@ -83,7 +87,10 @@ function download(value: unknown, filename: string) {
     <p>{{ rule.whyItMatters }}</p>
     <h2>When to assess</h2>
     <p>{{ rule.applicability.limitations }}</p>
-    <p>Run proof: {{ rule.applicability.requiredGates.join(", ") }}</p>
+    <p>
+      {{ "vpacc" in rule.pipeline ? "Eligibility" : "Run proof" }}:
+      {{ rule.applicability.requiredGates.join(", ") }}
+    </p>
     <details v-if="rule.family === 'g36.mzvav'">
       <summary>See this condition in the operating-state system</summary>
       <OperatingStates :rule-id="rule.id" />
@@ -95,12 +102,20 @@ function download(value: unknown, filename: string) {
       :profile="rule.sourceProfile"
       :highlighted="highlighted"
     />
+    <VpaccDefinition v-else-if="'vpacc' in rule.pipeline" :rule="rule" />
     <AhuSchematic
       v-else
       :roles="rule.figureData.equipment.highlightRoles"
       :text-alternative="rule.figureData.equipment.textAlternative"
       :highlighted="highlighted"
     />
+    <details v-if="'vpacc' in rule.pipeline" @toggle="openIllustration">
+      <summary>
+        Explore a qualified LBNL fan-powered observation crop, without a VPACC
+        verdict
+      </summary>
+      <LbnlFpuIllustration v-if="illustrationOpened" :imperial="imperial" />
+    </details>
     <details
       v-if="
         [
@@ -138,7 +153,7 @@ function download(value: unknown, filename: string) {
     <h2>Logic</h2>
     <template v-if="rule.logic.kind === 'procedural'">
       <p>
-        This source condition is an explicitly numbered procedure. It has no
+        This condition is an explicitly specified procedure. It has no
         substitute Boolean or CDL expression.
       </p>
       <ol class="source-procedure">
@@ -257,6 +272,21 @@ function download(value: unknown, filename: string) {
           (rule.figureData.timing as { textAlternative?: string })
             ?.textAlternative
         }}
+      </p>
+    </template>
+    <template v-else-if="'vpacc' in rule.pipeline">
+      <p>
+        This separate VPACC policy uses explicit occupied truth, a fixed
+        supplied 60-second grid and a first occupied hour without assessment.
+        Raw equals confirmed; there is no G36 fan proof, test mode or
+        confirmation delay. Missing channel values reset only that channel.
+        Unoccupied, unknown occupancy and gaps reset the occupied clock and all
+        sums.
+      </p>
+      <p>
+        Commissioned mean, positive standard deviation, slack and strict limits
+        are required explicit bindings, not universal card defaults.
+        <a href="#learn/cusum">Inspect the frozen hand CUSUM lesson</a>.
       </p>
     </template>
     <p v-else>

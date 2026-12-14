@@ -1,0 +1,25 @@
+{
+  "scope": "Eligible row/channel primitives unless stated; validoccupiedclockcontinues. Abstractfailurelabels are handselected stageconditions, not outputs of a candidatecalculator.",
+  "defaults": {
+    "oldS": 4,
+    "oldT": -2,
+    "mu": 0,
+    "sigma": 1,
+    "kPlus": 3,
+    "kMinus": 3,
+    "hPlus": 5,
+    "hMinus": 5
+  },
+  "cases": [
+    {"id": "flow-hole", "input": {"actual": null, "setpoint": 0.125}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "missing_required_input", "occupancyClockReset": false}, "basis": "The missing measurement resets only the affected channel, not the occupancy clock."},
+    {"id": "flow-target-hole", "input": {"actual": 0.125, "setpoint": null}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "missing_required_input"}, "basis": "A missing target does not become zero."},
+    {"id": "text-measurement", "input": {"actual": "0.125", "setpoint": 0.125}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "missing_required_input"}, "basis": "Only typed numeric measurement evidence is admitted."},
+    {"id": "zone-inverted-targets", "input": {"zone": 20, "HSP": 24, "CSP": 18}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "input_ineligible"}, "basis": "An inverted target pair cannot be turned into two simultaneous piecewise branches."},
+    {"id": "zone-missing-heating-target", "input": {"zone": 29, "HSP": null, "CSP": 24}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "missing_required_input"}, "basis": "A complete ordered target pair is required for zone context, even when the temperature is high."},
+    {"id": "arithmetic-unavailable", "input": {"errorArithmetic": "unrepresentable"}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "arithmetic_unavailable"}, "basis": "An unavailable error is not clipped into a large artificial fault."},
+    {"id": "normalization-unavailable", "input": {"normalizationArithmetic": "unrepresentable"}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "arithmetic_unavailable"}, "basis": "Finite measurements do not by themselves guarantee a representable normalized value."},
+    {"id": "accumulator-unavailable", "input": {"cumulativeArithmetic": "unrepresentable"}, "expected": {"S": 0, "T": 0, "raw": null, "reason": "arithmetic_unavailable"}, "basis": "An unavailable cumulative result resets the channel rather than publishing a nonfinite sum."},
+    {"id": "independent-channels", "input": {"flowZ": null, "zoneZ": 5, "flowOldS": 4, "zoneOldS": 4, "zoneOldT": 0}, "expected": {"flowS": 0, "flowRaw": null, "zoneS": 6, "zoneT": 0, "zoneRaw": true, "occupancyClockReset": false}, "basis": "A flow hole does not erase valid zone evidence."},
+    {"id": "unknown-occupancy-all-channels", "input": {"occupancy": null, "flowZ": 5, "zoneZ": 5}, "expected": {"flowS": 0, "flowT": 0, "zoneS": 0, "zoneT": 0, "flowRaw": null, "zoneRaw": null, "occupancyClockReset": true}, "basis": "An unknown shared occupancy state clears every channel and the occupancy clock."}
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "nonzero-reset-missing-reheatCommand",
+  "kind": "missing_data",
+  "candidateEncoding": "literal-rle-contract-v1-not-public-schema",
+  "inputRle": {
+    "start": 0,
+    "through": 3960,
+    "stepSeconds": 60,
+    "constants": {
+      "upstreamTemperature": 20,
+      "downstreamTemperature": 25,
+      "reheatCommand": 0,
+      "occupied": true
+    },
+    "overrides": {
+      "3780": {
+        "reheatCommand": null
+      }
+    }
+  },
+  "expected": {
+    "before3600": {
+      "error": null,
+      "z": null,
+      "S": 0,
+      "T": 0,
+      "raw": null,
+      "confirmed": null
+    },
+    "tailTimestamps": [
+      3600,
+      3660,
+      3720,
+      3780,
+      3840,
+      3900,
+      3960
+    ],
+    "tail": {
+      "S": [
+        2,
+        4,
+        6,
+        0,
+        2,
+        4,
+        6
+      ],
+      "T": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw": [
+        false,
+        false,
+        true,
+        null,
+        false,
+        false,
+        true
+      ],
+      "confirmed": [
+        false,
+        false,
+        true,
+        null,
+        false,
+        false,
+        true
+      ]
+    },
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 3960,
+      "coveredSeconds": 300,
+      "faultSeconds": 60
+    }
+  },
+  "basis": "At3780 missing reheatCommand clears prior magnitude6. Known occupied clock continues. At3840 repaired input increments from0, not6. Last3960 alarm has zero held duration. Missing interval3780..3840 removes60 covered seconds; fault3720..3780 is60."
+}
