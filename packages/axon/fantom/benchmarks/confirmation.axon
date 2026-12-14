@@ -1,0 +1,12 @@
+(count, width, legacy) => do
+  since: null
+  known: 0
+  last: false
+  (0..count).each((i) => do
+    current: obaConfirmation(since, i * 60, true, width)
+    since = current["since"]
+    last = current["confirmed"]
+    if (last) known = known + 1
+  end)
+  return {known: known, last: last, retained: 0}
+end
