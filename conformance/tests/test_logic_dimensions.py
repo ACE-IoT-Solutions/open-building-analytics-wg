@@ -1,0 +1,126 @@
+"""Synthetic dimensional expressions, not authored FC08 content or numeric evaluation."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts import logic_tools as MODULE  # noqa: E402
+
+
+def op(name, *args):
+    return {"op": name, "args": list(args)}
+
+
+T = {"role": "temperature"}
+P = {"role": "pressure"}
+RATIO = {"parameter": "ratioAllowance"}
+
+
+def analyse(expression):
+    # Only fields consumed by type/presentation analysis; no rule/card/source claim.
+    card = {
+        "roles": {
+            "required": [{"name": "temperature", "unit": "K"}, {"name": "pressure", "unit": "Pa"}],
+            "optional": [],
+        },
+        "parameters": [{"name": "ratioAllowance", "unit": "1"}, {"name": "seconds", "unit": "s"}],
+        "pipeline": {"smoothing": {"windows": []}},
+        "math": {"symbols": [], "latex": ""},
+        "logic": {"kind": "expression", "expression": deepcopy(expression)},
+    }
+    return MODULE.analyse(card)
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        op("gt", T, op("sqrt", op("add", op("mul", T, T), op("mul", T, T)))),
+        op("gt", op("div", op("mul", T, T), T), T),
+        op("gt", op("mul", T, P), op("mul", P, T)),
+        op("gt", op("div", T, T), RATIO),
+        op("gt", op("mul", {"constant": 100}, op("div", T, T)), RATIO),
+        op("gt", T, op("sqrt", op("mul", op("sqrt", op("mul", T, T)), T))),
+    ],
+)
+def test_valid_dimensional_composition(expression):
+    assert analyse(expression)["errors"] == []
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        op("gt", op("mul", T, T), T),
+        op("gt", op("sqrt", T), T),
+        op("gt", op("add", op("mul", T, T), T), T),
+        op("gt", op("sqrt", op("add", op("mul", T, T), op("mul", P, P))), T),
+        op("gt", op("mul", T, P), T),
+        op("gt", op("div", {"constant": 1}, T), T),
+    ],
+)
+def test_incompatible_dimensions_are_rejected(expression):
+    assert any("incompatible dimensions" in error for error in analyse(expression)["errors"])
+
+
+@pytest.mark.parametrize("name", ["mul", "div", "sqrt"])
+def test_boolean_numeric_operands_are_rejected(name):
+    expression = op(name, {"constant": True}) if name == "sqrt" else op(name, T, {"constant": True})
+    assert any(
+        "numeric operands required" in error for error in analyse(op("gt", expression, T))["errors"]
+    )
+
+
+def test_temperature_absolute_difference_convention_is_preserved():
+    assert MODULE.dimension("degC") == MODULE.dimension("K")
+    assert MODULE.dimension("%") == MODULE.dimension("1")
+
+
+@pytest.mark.parametrize(
+    "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+)
+def test_every_existing_analysis_matches_entire_stored_figure(path):
+    card = json.loads(path.read_text())
+    actual = MODULE.analyse(card)
+    assert actual["errors"] == []
+    figures = [f for f in card["figures"] if f["kind"] == "logic"]
+    assert figures
+    for figure in figures:
+        assert actual == json.loads((path.parent / figure["path"]).read_text())
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        op("gt", T, {"constant": 0}),
+        op("gt", op("add", T, {"constant": 1}), T),
+        op("gt", op("mul", {"constant": 100}, T), T),
+        op("gt", op("sqrt", {"constant": 4}), RATIO),
+        op("gt", op("mul", {"constant": 2}, {"constant": 3}), RATIO),
+        op("heldFor", {"constant": True}, {"parameter": "seconds"}),
+        op("gt", op("rollingMean", T, {"parameter": "seconds"}), T),
+        op("gt", op("countTransitions", T, {"parameter": "seconds"}), RATIO),
+        op("gt", op("startsPerWindow", {"constant": True}, {"parameter": "seconds"}), RATIO),
+        op("gt", op("rateOfChange", T), op("div", T, {"parameter": "seconds"})),
+        op("gt", op("rateOfChange", RATIO), op("div", {"constant": 1}, {"parameter": "seconds"})),
+    ],
+)
+def test_constant_and_time_operator_compatibility(expression):
+    assert analyse(expression)["errors"] == []
+
+
+@pytest.mark.parametrize(
+    "expression, fragment",
+    [
+        (op("gt", op("sqrt", {"constant": 4}), T), "incompatible dimensions"),
+        (op("gt", op("mul", {"constant": 2}, {"constant": 3}), T), "incompatible dimensions"),
+        (op("heldFor", {"constant": True}, P), "boolean and duration"),
+        (op("gt", op("rollingMean", T, P), T), "window must be seconds"),
+        (op("gt", op("rateOfChange", T), T), "incompatible dimensions"),
+    ],
+)
+def test_dimensionless_literals_and_invalid_time_operands(expression, fragment):
+    assert any(fragment in error for error in analyse(expression)["errors"])
