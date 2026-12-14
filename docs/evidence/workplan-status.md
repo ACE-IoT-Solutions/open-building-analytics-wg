@@ -2,22 +2,21 @@
 
 The overall objective is **incomplete**. M1 remains accepted at deployed
 20253be61100e20afaf641cf15a630e8cb5e2b68; M2–M6 retain the open requirements
-below. The current published native baseline1ecc80f has16 reviewed0.2 cards,
-1,005 canonical cases,20 roles and80 verified language/rule cells across
-Python, Rust, SQL, R and Axon (six reports including both SQL engines).
-[Actual Axon HTTPS acceptance](axon/live-acceptance.md) verifies all16 exact
-source copies,1,005 worker outcomes and16 original downloads without errors.
-Merged playground PR23/39c55e4 passes all ten CI jobs and nine actual public
-checks; see [public receipt](playground/live-acceptance.md). Twenty distinct-rule
-acceptance still awaits catalog expansion. ASCII transport PR25/1ecc80f passes
-main CI, actual public regression and3,720 pytest/one skip,51 Rust tests and77 mutation controls; its
-[installed wheel](ascii-csv/installed-wheel.json) passes both full loaders.
-The staged [CDL admission](cdl/root-integration.md) passes3,777 pytest/one skip,
-seven fresh1,005-case reports and96 local verified cells,99 production browser
-checks plus mounted acceptance before W5; the combined fourteen-lesson build
-passes111 browsers. CDL final remote/public acceptance, Modelica metadata
-compatibility and the editor CSS gap remain separate; no publication is implied.
-Broader catalogs/lessons, release/distribution and other package gates remain open.
+below. The current published native baseline `5b67173` has 16 reviewed 0.2 cards,
+1,005 canonical cases, 20 roles and 96 verified language/rule cells across
+Python, Rust, SQL, R, Axon and CDL (seven reports including both SQL engines).
+[Actual public CDL acceptance](cdl/public/acceptance.md) verifies all 16 pages,
+16 exact full-code copies,1,005 worker outcomes and16 original downloads.
+The [playground public receipt](playground/live-acceptance.md) retains nine
+actual checks; 20 distinct-rule acceptance still awaits catalog expansion.
+[ASCII transport](ascii-csv/live-acceptance.md) and both installed-wheel loaders
+retain their separate public/package evidence. All 14 lessons pass 19 actual
+public checks at `0306134`; C11 review/tone tooling merged in PR 28.
+[Modelica structural acceptance](cdl-final-compatibility/linux/acceptance.md)
+passes all 16 complete roundtrips on actual pinned Linux tools; PR 29 merged
+at `1dc28c6` after both normal and external-tool CI passed. No numerical
+Modelica simulation is claimed. Diagram placement/host integration remains
+separate; broader catalogs, release/distribution and other package gates stay open.
 [Owner-pending decisions](owner-decisions.md) remain open; no archive, private
 runtime publication, maintainer outreach, governance or quiz alternative is implied.
 
@@ -116,7 +115,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | CDL1 — Hand-built slice rules as CXF | Acceptance verified locally | Original three standard-block semantic/execution pairs preserved byte exact; five literal hand cases pass, all six graphs validate with published CLI | Remote CI/publication remain separate. |
 | CDL2 — Generator from the logic tree | Partial; visual host gap | Native Rust typed-card generator/operator mapping,16default profiles,1005cases and full independent trace parity | Sibling editor misses its component CSS; layout metadata alone cannot close glyph sizing defect. |
 | CDL3 — Verification by execution | Acceptance verified locally | Actual locked cdl-exec graphs pass1005cases; complete trace/summary/diagnostics parity, bounded refusal controls and fresh96-cell matrix | Remote CI/public CDL acceptance remain separate. |
-| CDL4 — Modelica output and Buildings library check | Partial |16.mo exports and actual external16translations; structure/values/units/bounds retained | Bare extractor loses final constraints; bounded adapter now passes16actual macOS roundtrips and exact final-set controls. The new pinned Linux gate awaits actual CI execution. |
+| CDL4 — Modelica output and Buildings library check | Acceptance verified on Linux | PR29/1dc28c6;16complete actual Linux roundtrips retain structure/values/units/bounds/exact final sets;6parser and10CLI controls; normal and external CI pass | Bare published extractor loss stays explicit; bounded adapter is required. No Modelica numerical simulation is claimed. |
 | CDL5 — Remaining expressible rules | Pending | No CDL wider catalog | All expressible remaining families and public inexpressible list absent. |
 
 ## Accepted M1 milestone
@@ -475,7 +474,7 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [x] **CDL3.1** Conformance runner: resample each vector to the fixed period, execute the CXF graph with `cdl-exec` (`cdl run graph.jsonld --inputs x.csv --dt <period> --trace`), and compare the boolean outputs with the expected series. Vectors with irregular sampling or gaps are run only where the valid inputs can represent them; skipped cases are reported as skipped, with reason.
 - [x] **CDL3.2** Results feed the matrix as the CDL column.
 - [x] **CDL4.1** Emit `.mo` for each rule using the approach in `../ace-s223-explorer/crates/cdl-modelica` (`Buildings.Controls.OBC.CDL.Interfaces` connectors, units, a `uses(Buildings(...))` annotation).
-- [ ] **CDL4.2** CI check that generated Modelica translates with `modelica-json` (v2.0.0 at planning time) to CXF, and that the result is structurally equal to ours.
+- [x] **CDL4.2** CI check that generated Modelica translates with `modelica-json` (v2.0.0 at planning time) to CXF, and that the result is structurally equal to ours.
 - [ ] **CDL5.1** Open-FDD family where expressible, APAR, VPACC (CUSUM), AIRCx.
 - [ ] **CDL5.2** Publish the list of inexpressible rules with reasons on the conformance page.
 
