@@ -1,8 +1,8 @@
-.PHONY: lint test conformance web wasm python rust sql cards
+.PHONY: lint test conformance web wasm python rust sql cards axon
 
 lint:
-	uv run ruff check packages/python packages/sql/harness packages/sql/tests scripts conformance
-	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests scripts conformance
+	uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
+	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
 	uv run python scripts/check_types.py
 	uv run python scripts/check_file_length.py
 	uv run python scripts/check_links.py
@@ -34,6 +34,18 @@ test:
 	uv run python scripts/vectors/mutants.py
 	uv run pytest
 	$(MAKE) rust
+
+axon:
+	uv run python packages/axon/container/build.py --image-cache packages/axon/build/runtime/runtime-image.tar
+	uv run python packages/axon/harness/generate_lib.py --check
+	uv run python packages/axon/harness/build_lib.py
+	uv run python packages/axon/harness/contracts.py
+	uv run python packages/axon/harness/utilities.py
+	uv run python packages/axon/harness/utility_contracts.py
+	uv run python packages/axon/harness/guide_example.py
+	uv run pytest packages/axon/tests
+	uv run python -m packages.axon.runner --rules '*' --out conformance/results/axon.json
+	uv run python packages/axon/tests/check_python_parity.py
 
 conformance:
 	uv run python -m open_building_analytics.conformance --rules '*' --out conformance/results/python.json

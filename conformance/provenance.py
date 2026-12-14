@@ -40,6 +40,18 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
                 and not excluded.intersection(path.relative_to(root).parts)
             ):
                 paths.append(path)
+        if language == "axon":
+            # Maintained runtime pins/bootstrap markers and hand input fixtures only.
+            paths.extend(
+                package / name
+                for name in (
+                    "container/runtime.json",
+                    "container/Containerfile",
+                    "fan.props",
+                    "xeto.props",
+                )
+            )
+            paths.extend((package / "tests/typed-ingress").rglob("*.json"))
         manifests = {
             "python": ["pyproject.toml", "uv.lock"],
             "sql": ["pyproject.toml", "uv.lock"],

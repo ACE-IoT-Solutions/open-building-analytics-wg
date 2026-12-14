@@ -1,0 +1,129 @@
+"""Canonical capability-aware report adapter for the handwritten compiled Haxall library."""
+
+import argparse
+from collections import Counter
+import fnmatch
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from packages.axon.harness.library_guard import verify_library
+from packages.axon.harness.run import ARTIFACTS, ROOT, RULES, run
+
+PACKAGE = ROOT / "packages/axon"
+EXECUTING_DRIVER = Path(__file__).resolve()
+
+
+def collect(repository, pattern):
+    matched, claimed = [], []
+    seen = set()
+    for path in sorted((repository / "rules").rglob("card.yaml")):
+        card = json.loads(path.read_text())
+        if not fnmatch.fnmatchcase(card["id"], pattern):
+            continue
+        if card["id"] in seen:
+            raise ValueError("Duplicate selected card id: " + card["id"])
+        seen.add(card["id"])
+        matched.append(card["id"])
+        if card["implementations"]["axon"]["status"] != "not_implemented":
+            cases = [
+                json.loads(p.read_text())["id"]
+                for p in sorted(path.parent.glob("vectors/*/case.json"))
+            ]
+            if len(cases) != len(set(cases)):
+                raise ValueError("Duplicate case ids for selected capability: " + card["id"])
+            claimed.append((card["id"], cases))
+    if not matched:
+        raise ValueError("not_implemented: selector matches no catalog card")
+    return claimed
+
+
+def corpus_digest(repository):
+    path = repository / "conformance/provenance.py"
+    if path.read_bytes() != (ROOT / "conformance/provenance.py").read_bytes():
+        raise ValueError("Selected provenance helper differs from executing source")
+    spec = importlib.util.spec_from_file_location("axon_provenance", path)
+    if spec is None or spec.loader is None:
+        raise ValueError("Selected provenance helper unavailable")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.corpus_digest(repository, "axon")
+
+
+def failure(rule, case):
+    return {
+        "ruleId": rule,
+        "caseId": case,
+        "level": 2,
+        "pass": False,
+        "differences": [
+            "not_implemented: no handwritten native Axon entrypoint for claimed capability"
+        ],
+        "implementationVersion": "0.1.0",
+        "runtimeVersion": "Haxall4.0.7/Fantom1.0.84.4007",
+    }
+
+
+def conformance(repository, pattern, out):
+    out.unlink(missing_ok=True)
+    if EXECUTING_DRIVER.read_bytes() != (PACKAGE / "runner.py").read_bytes():
+        raise ValueError("Executing Axon report driver differs from selected runtime source")
+    verify_library(PACKAGE, repository)
+    before = corpus_digest(repository)
+    claims = collect(repository, pattern)
+    known = {rule for rule, _ in claims if rule in RULES}
+    rows = []
+    if known:
+        candidate = ARTIFACTS / "results.json"
+        run(pattern, candidate, repository, library=True, selected_rules=known)
+        rows = json.loads(candidate.read_text())["results"]
+    for rule, cases in claims:
+        if rule not in RULES:
+            rows.extend(failure(rule, case) for case in cases or ["missing-vectors"])
+    expected = Counter(
+        (rule, case) for rule, cases in claims for case in cases or ["missing-vectors"]
+    )
+    actual = Counter((row["ruleId"], row["caseId"]) for row in rows)
+    if (
+        any(count != 1 for count in expected.values())
+        or any(count != 1 for count in actual.values())
+        or actual != expected
+    ):
+        raise ValueError("Native Axon report is incomplete or duplicates selected capability cases")
+    verify_library(PACKAGE, repository)
+    if corpus_digest(repository) != before:
+        raise ValueError("Source/spec/card/vector corpus changed during Axon execution")
+    report = {
+        "language": "axon",
+        "engine": "Haxall4.0.7/compiled-Xeto",
+        "corpusDigest": before,
+        "results": rows,
+    }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    passed = sum(row["pass"] for row in rows)
+    print(f"Canonical Axon: {passed}/{len(rows)} claimed cases passed")
+    return int(any(not row["pass"] for row in rows))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--rules", default="*")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        return conformance(args.root.resolve(), args.rules, args.out)
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
+        args.out.unlink(missing_ok=True)
+        print(
+            json.dumps({"error": {"code": "invalid_runtime_or_inputs", "message": str(error)}}),
+            file=sys.stderr,
+        )
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

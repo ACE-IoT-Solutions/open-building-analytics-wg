@@ -1,0 +1,23 @@
+// Original OBA thermal mixing estimate. Literal current ratios and declared guard remain distinct.
+obaFc06Predicate: (cur, v, p) => do
+  mixed: cur["mixed_air_temperature"]
+  returned: cur["return_air_temperature"]
+  outdoor: cur["outdoor_air_temperature_reference"]
+  minimum: cur["active_minimum_outdoor_air_volume_flow_rate_setpoint"]
+  total: cur["air_handling_unit_total_air_volume_flow_rate"]
+  denominator: obaKnown(outdoor - returned)
+  numerator: obaKnown(mixed - returned)
+  separation: obaKnown(abs(v["return_air_temperature"] - v["outdoor_air_temperature_reference"]))
+  estimated: null
+  if (denominator != null and denominator != 0 and numerator != null) estimated = obaKnown(100 * (numerator / denominator))
+  target: null
+  if (total > 0 and minimum >= 0) target = obaKnown(100 * (minimum / total))
+  domain: outdoor != returned and total > 0 and minimum >= 0
+  eligible: if (not domain) false else if (separation == null) null else separation >= p["minimumTemperatureSeparation"]
+  raw: null
+  if (eligible == true and estimated != null and target != null) do
+    difference: obaKnown(abs(estimated - target))
+    if (difference != null) raw = difference > p["outdoorAirFractionError"]
+  end
+  return {raw: raw, diagnostics: {temperatureSeparation: separation, estimatedOutdoorAirFraction: estimated, minimumOutdoorAirFraction: target, inputEligibility: if (eligible == null) null else if (eligible) 1 else 0}}
+end

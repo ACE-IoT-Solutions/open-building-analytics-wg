@@ -1,0 +1,37 @@
+// Original handwritten G36 predicates. cur=current observations; v=independent processed means.
+obaFc02Predicate: (cur, v, p) => {raw: v["mixed_air_temperature"] + p["mixedAirError"] < min(v["return_air_temperature"] - p["returnAirError"], v["outdoor_air_temperature_reference"] - p["outdoorAirError"])}
+obaFc03Predicate: (cur, v, p) => {raw: v["mixed_air_temperature"] - p["mixedAirError"] > max(v["return_air_temperature"] + p["returnAirError"], v["outdoor_air_temperature_reference"] + p["outdoorAirError"])}
+obaFc05Predicate: (cur, v, p) => {raw: v["discharge_air_temperature"] + p["supplyAirError"] <= v["mixed_air_temperature"] - p["mixedAirError"] + p["supplyFanTemperatureRise"]}
+obaFc07Predicate: (cur, v, p) => do
+  command: cur["heating_valve_position_command"]
+  if (command < 0 or command > 100) return {raw: null}
+  return {raw: v["discharge_air_temperature"] < cur["discharge_air_temperature_setpoint"] - p["supplyAirError"] and command >= p["fullHeatingCommand"]}
+end
+obaFc08Predicate: (cur, v, p) => do
+  allowance: sqrt(p["supplyAirError"] * p["supplyAirError"] + p["mixedAirError"] * p["mixedAirError"])
+  difference: obaKnown(v["discharge_air_temperature"] - p["supplyFanTemperatureRise"] - v["mixed_air_temperature"])
+  return {raw: if (difference == null) null else abs(difference) > allowance}
+end
+obaFc09Predicate: (cur, v, p) => {raw: v["outdoor_air_temperature_reference"] - p["outdoorAirError"] > cur["discharge_air_temperature_setpoint"] - p["supplyFanTemperatureRise"] + p["supplyAirError"]}
+obaFc10Predicate: (cur, v, p) => do
+  difference: obaKnown(v["mixed_air_temperature"] - v["outdoor_air_temperature_reference"])
+  allowance: sqrt(p["mixedAirError"] * p["mixedAirError"] + p["outdoorAirError"] * p["outdoorAirError"])
+  return {raw: if (difference == null) null else abs(difference) > allowance}
+end
+obaFc11Predicate: (cur, v, p) => {raw: v["outdoor_air_temperature_reference"] + p["outdoorAirError"] < cur["discharge_air_temperature_setpoint"] - p["supplyFanTemperatureRise"] - p["supplyAirError"]}
+obaFc12Predicate: (cur, v, p) => {raw: v["discharge_air_temperature"] - p["supplyAirError"] - p["supplyFanTemperatureRise"] >= v["mixed_air_temperature"] + p["mixedAirError"]}
+obaFc13Predicate: (cur, v, p) => do
+  command: cur["cooling_valve_position_command"]
+  if (command < 0 or command > 100) return {raw: null}
+  return {raw: v["discharge_air_temperature"] > cur["discharge_air_temperature_setpoint"] + p["supplyAirError"] and command >= p["fullCoolingCommand"]}
+end
+obaFc14Predicate: (cur, v, p) => do
+  difference: obaKnown(v["cooling_coil_entering_air_temperature_reference"] - v["cooling_coil_leaving_air_temperature_reference"])
+  allowance: sqrt(p["enteringAirError"] * p["enteringAirError"] + p["leavingAirError"] * p["leavingAirError"])
+  return {raw: if (difference == null) null else difference >= allowance - p["includedFanTemperatureRise"]}
+end
+obaFc15Predicate: (cur, v, p) => do
+  difference: obaKnown(v["heating_coil_leaving_air_temperature_reference"] - v["heating_coil_entering_air_temperature_reference"])
+  allowance: sqrt(p["enteringAirError"] * p["enteringAirError"] + p["leavingAirError"] * p["leavingAirError"])
+  return {raw: if (difference == null) null else difference >= allowance + p["includedFanTemperatureRise"]}
+end

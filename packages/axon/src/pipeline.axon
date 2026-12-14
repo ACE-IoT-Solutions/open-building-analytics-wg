@@ -1,0 +1,93 @@
+// Original OBA reference implementation, MIT. Shared M1 stages; no AST interpretation.
+obaRun: (his, p, cfg, kind, predicate) => do
+  obaCheckUnits(his, p, cfg)
+  rows: obaNormalize(his, cfg)
+  timeline: obaTimeline(rows, p, cfg)
+  hist: []
+  since: null
+  activation: null
+  prior: null
+  proofs: []
+  expanded: []
+  originals: []
+  active: 0
+  covered: 0
+  fault: 0
+  timeline.each((r, i) => do
+    t: r["epoch"]
+    dt: 0
+    gap: obaMagnitude(p["maxGapSeconds"])
+    if (i + 1 < timeline.size) do
+      nextDt: timeline[i + 1]["epoch"] - t
+      if (nextDt <= gap) dt = nextDt
+    end
+    proofValue: r["supply_fan_operating_status"]
+    proof: if (proofValue == null) null else proofValue > 0.05
+    proofs = proofs.add(proof)
+    if (proof == true) active = active + dt
+    broken: prior != null and t - prior > gap
+    valid: proof == true and cfg["roleUnits"].names.all((name) => r[name] != null)
+    if (broken or proof != true) activation = null
+    if (proof == true and activation == null) activation = t
+    if (broken or not valid) do hist = []; since = null end
+    testing: false
+    suppressed: null
+    if (cfg["modeRole"] != null) do
+      start: obaMagnitude(p["testModeStartedAt"])
+      testing = start >= 0 and start <= t and t < start + obaMagnitude(p["testModeDurationSeconds"])
+      changed: obaMagnitude(r[cfg["modeRole"]])
+      if (changed != null) suppressed = t - changed < obaMagnitude(p["modeDelaySeconds"])
+    end
+    raw: null
+    average: null
+    instant: null
+    transitions: null
+    spread: null
+    if (valid) do
+      hist = hist.add(r)
+      width: if (kind == "fc01") obaMagnitude(p["smoothingSeconds"]) else obaMagnitude(p["windowSeconds"])
+      hist = obaPrune(hist, t, width)
+      evaluated: null
+      if (kind == "fc01") do
+        instant = if (predicate(r, p)) 1 else 0
+        average = obaMean(hist, t, obaMagnitude(p["smoothingSeconds"]), "discharge_air_static_pressure")
+        if (average != null) evaluated = predicate(r.set("discharge_air_static_pressure", average), p)
+      end
+      else if (kind == "fc04") do
+        values: obaWindow(hist, t, obaMagnitude(p["windowSeconds"]), "operating_state")
+        if (values != null) do
+          transitions = 0
+          values.each((v, j) => do
+            if (j > 0 and v != values[j - 1]) transitions = transitions + 1
+          end)
+          evaluated = predicate({transition_count: transitions}, p)
+        end
+      end
+      else do
+        values: obaWindow(hist, t, obaMagnitude(p["windowSeconds"]), "sensor_value")
+        if (values != null) do
+          held: values[0..-2]
+          spread = held.fold(max) - held.fold(min)
+          evaluated = predicate({rolling_range: spread}, p)
+        end
+      end
+      if (t - activation >= obaMagnitude(p["holdoffSeconds"]) and (testing or suppressed != true)) raw = evaluated
+    end
+    delay: if (testing) 0 else obaMagnitude(p["confirmationSeconds"])
+    confirmation: obaConfirmation(since, t, raw, delay)
+    since = confirmation["since"]
+    confirmed: confirmation["confirmed"]
+    if (confirmed != null) covered = covered + dt
+    if (confirmed == true) fault = fault + dt
+    output: {ts: r["ts"], raw: raw, confirmed: confirmed}
+    if (kind == "fc01") output = output.merge({averagedPressure: obaMagnitude(average), rawInstant: instant})
+    if (kind == "fc04") output = output.set("transitionCount", transitions)
+    if (kind == "flatline") output = output.set("rollingRange", obaMagnitude(spread))
+    if (cfg["modeRole"] != null) output = output.merge({modeSuppressed: if (suppressed == null) null else if (suppressed) 1 else 0, testModeActive: if (testing) 1 else 0})
+    expanded = expanded.add({epoch: t, raw: raw, confirmed: confirmed})
+    if (r["original"] == true) originals = originals.add(output)
+    prior = t
+  end)
+  grid: obaInputGrid(originals, ["raw", "confirmed"])
+  return grid.setMeta({summary: obaSummary(rows, proofs, active, covered, fault, obaMagnitude(p["coverageFloor"])), timeline: expanded})
+end

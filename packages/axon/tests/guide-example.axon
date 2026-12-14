@@ -1,0 +1,14 @@
+// Pure, hand-authored guide checks; no connector/network/write side effects.
+checks: []
+check: (name, actual, expected) => checks = checks.add({name: name, pass: equals(actual, expected)})
+points: [{id: @pressure, point, discharge, air, pressure, sensor, equipRef: @ahu}, {id: @other, point, discharge, air, pressure, sensor, equipRef: @otherAhu}].toGrid
+candidates: points.filter(point and discharge and air and pressure and sensor and equipRef==@ahu)
+check("guide-equipment-scoped-candidate", candidates.toRecList.map((r) => r["id"]), [@pressure])
+r: {ts: fromJavaMillis(1767225600000, "UTC"), discharge_air_static_pressure: 100Pa, discharge_air_static_pressure_setpoint: 250Pa, supply_fan_speed_command: 100%, supply_fan_operating_status: 1, zone_group_mode_last_changed_at: 1767222000sec}
+history: [r, r.set("ts", fromJavaMillis(1767225660000, "UTC"))].toGrid
+result: obaFc01(history, {smoothingSeconds: 0sec, confirmationSeconds: 0sec})
+check("guide-literal-rule-result", result.toRecList.map((x) => x["confirmed"]), [true, true])
+check("guide-elapsed-summary", result.meta["summary"]["faultSeconds"], 60)
+writes: result.toRecList.findAll((row) => row["confirmed"] != null).map((row) => {ts: row["ts"], val: row["confirmed"]}).toGrid.setMeta({id: @yourDerivedFaultHistory})
+check("guide-history-write-request", writes.size == 2 and writes.meta["id"] == @yourDerivedFaultHistory and writes.toRecList.all((row) => row["val"] == true and tz(row["ts"]) == "UTC"), true)
+echo("OBA_BEGIN"); print(checks, {json}); echo("OBA_END")

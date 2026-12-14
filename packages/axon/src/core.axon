@@ -1,0 +1,151 @@
+// Original OBA reference implementation, MIT. Canonical units are checked, never converted.
+obaMagnitude: (v) => if (v == null) null else v.as(1)
+obaKnown: (v) => do
+  if (v == null or not isNumber(v)) return null
+  m: obaMagnitude(v)
+  if (m == nan() or m == posInf() or m == negInf()) return null
+  return v
+end
+obaSeconds: (ts) => do
+  if (ts == null) throw "Missing timestamp value"
+  if (tz(ts) != "UTC") throw "Timestamp must be UTC"
+  millis: toJavaMillis(ts)
+  if (fromJavaMillis(millis, "UTC") != ts) throw "Unsupported submillisecond timestamp"
+  return millis.as(1) / 1000
+end
+obaDateTime: (seconds) => do
+  ts: fromJavaMillis(seconds * 1000, "UTC")
+  if (obaSeconds(ts) != seconds) throw "Unsupported submillisecond control event"
+  return ts
+end
+obaInputGrid: (rows, roles) => do
+  g: rows.toGrid
+  ["ts"].addAll(roles).each((n) => do
+    if (missing(g, n)) g = g.addCol(n, (r) => null)
+  end)
+  return g
+end
+obaCheckUnits: (g, p, cfg) => do
+  if (missing(g, "ts")) throw "Missing timestamp column"
+  cfg["roleUnits"].each((wanted, name) => do
+    if (missing(g, name)) throw "Missing role column: " + name
+    g.each((row) => do
+      v: row[name]
+      if (v != null and isNumber(v)) do
+        actual: unit(v)
+        if (actual == null) actual = ""
+        if (actual != wanted) throw "Noncanonical unit: " + name
+      end
+    end)
+  end)
+  p.names.each((name) => do
+    if (missing(cfg["parameterUnits"], name)) throw "Unknown parameter: " + name
+  end)
+  cfg["parameterUnits"].each((wanted, name) => do
+    v: p[name]
+    if (v == null) throw "Missing parameter: " + name
+    if (not isNumber(v)) throw "Parameter must be numeric: " + name
+    actual: unit(v)
+    if (actual == null) actual = ""
+    if (actual != wanted) throw "Noncanonical parameter unit: " + name
+    bounds: cfg["parameterBounds"][name]
+    magnitude: obaMagnitude(obaKnown(v))
+    if (magnitude == null or magnitude < bounds[0] or magnitude > bounds[1]) throw "Parameter outside bounds: " + name
+  end)
+end
+obaNormalize: (his, cfg) => do
+  prior: null
+  return his.toRecList.map((r) => do
+    t: obaSeconds(r["ts"])
+    if (prior != null and t <= prior) throw "Timestamps must strictly increase"
+    if (tz(r["ts"]) != "UTC") throw "Timestamp must be UTC"
+    prior = t
+    v: r.set("epoch", t).set("original", true)
+    cfg["roleUnits"].each((u, name) => do
+      x: obaKnown(r[name])
+      allowed: cfg["allowedValues"][name]
+      if (allowed != null and not allowed.contains(obaMagnitude(x))) x = null
+      v = v.set(name, x)
+    end)
+    mode: cfg["modeRole"]
+    if (mode != null) do
+      changed: obaMagnitude(v[mode])
+      if (changed != null and changed > t) v = v.set(mode, null)
+    end
+    return v
+  end)
+end
+obaTimeline: (rows, p, cfg) => do
+  result: []
+  rows.each((r, i) => do
+    result = result.add(r)
+    if (cfg["modeRole"] != null and i + 1 < rows.size) do
+      t: r["epoch"]
+      next: rows[i + 1]["epoch"]
+      if (next - t <= obaMagnitude(p["maxGapSeconds"])) do
+        start: obaMagnitude(p["testModeStartedAt"])
+        candidates: []
+        if (start >= 0) candidates = candidates.add(start).add(start + obaMagnitude(p["testModeDurationSeconds"]))
+        changed: obaMagnitude(r[cfg["modeRole"]])
+        if (changed != null) candidates = candidates.add(changed + obaMagnitude(p["modeDelaySeconds"]))
+        events: []
+        candidates.each((x) => do
+          if (x > t and x < next and not events.contains(x)) events = events.add(x)
+        end)
+        events.sort.each((x) => do
+          result = result.add(r.set("epoch", x).set("ts", obaDateTime(x)).set("original", false))
+        end)
+      end
+    end
+  end)
+  return result
+end
+obaWindow: (hist, t, width, role) => do
+  left: t - width
+  if (hist.isEmpty or hist[0]["epoch"] > left) return null
+  anchor: 0
+  hist.each((r, i) => do
+    if (r["epoch"] <= left) anchor = i
+  end)
+  return hist[anchor..-1].map((r) => r[role])
+end
+obaMean: (hist, t, width, role) => do
+  if (width == 0) return hist[-1][role]
+  if (hist.isEmpty or hist[0]["epoch"] > t - width) return null
+  total: 0
+  hist.each((r, i) => do
+    if (i + 1 < hist.size) do
+      overlap: max(0, min(t, hist[i + 1]["epoch"]) - max(t - width, r["epoch"]))
+      total = total + obaMagnitude(r[role]) * overlap
+    end
+  end)
+  return (total / width).as(unit(hist[-1][role]))
+end
+obaSummary: (rows, proofs, active, covered, fault, floor) => do
+  status: "pass"
+  reason: null
+  if (rows.isEmpty) do status = "not_assessed"; reason = "no_data" end
+  else if (proofs.all((x) => x == false)) do status = "not_applicable"; reason = "equipment_off" end
+  else if (active == 0) do status = "not_assessed"; reason = "no_active_time" end
+  else if (covered == 0) do status = "not_assessed"; reason = "no_coverage" end
+  else if (covered / active < floor) do status = "not_assessed"; reason = "insufficient_coverage"; fault = 0 end
+  else if (fault > 0) status = "fault"
+  return {status: status, reason: reason, activeSeconds: active, coveredSeconds: covered, faultSeconds: fault}
+end
+
+obaConfirmation: (since, now, raw, delay) => do
+  if (raw == true) do
+    if (since == null) since = now
+    return {since: since, confirmed: now - since >= delay}
+  end
+  return {since: null, confirmed: if (raw == false) false else null}
+end
+
+// Keep one left-boundary anchor and subsequent observations, rather than the whole stream.
+obaPrune: (hist, now, width) => do
+  anchor: 0
+  hist.each((r, i) => do
+    if (r["epoch"] <= now - width) anchor = i
+  end)
+  return hist[anchor..-1]
+end

@@ -1,0 +1,6 @@
+// Original OBA interpretation, MIT. Provenance: rules/g36.mzvav/fc01/card.yaml.
+obaFc01Predicate: (v, p) => v["discharge_air_static_pressure"] < v["discharge_air_static_pressure_setpoint"] - p["pressureError"] and v["supply_fan_speed_command"] >= p["fullLoadThreshold"] - p["fanSpeedError"]
+obaFc01: (history, overrides) => do
+  binding: obaFc01Binding()
+  return obaRun(history, binding["params"].merge(overrides), binding["config"], "fc01", obaFc01Predicate)
+end

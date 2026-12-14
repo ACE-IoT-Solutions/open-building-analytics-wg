@@ -17,11 +17,15 @@ def main() -> int:
         "packages/python/src/open_building_analytics",
         "packages/sql/harness",
         "packages/sql/tests",
+        "packages/axon",
         "scripts",
         "conformance",
     ):
         for path in (ROOT / folder).rglob("*.py"):
-            if "legacy" not in path.relative_to(ROOT).parts:
+            relative = path.relative_to(ROOT)
+            if relative.is_relative_to("packages/axon/build"):
+                continue
+            if "legacy" not in relative.parts:
                 paths.append(str(path.relative_to(ROOT)))
     return subprocess.run(["uv", "run", "pyrefly", "check", *sorted(paths)], cwd=ROOT).returncode
 
