@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { loadRule, type Rule } from "../lib/content";
 import RuleStatusBadge from "./RuleStatusBadge.vue";
 import SourceBasisBadge from "./SourceBasisBadge.vue";
@@ -13,6 +13,13 @@ import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
 import OperatingStates from "./OperatingStates.vue";
+const LbnlIllustration = defineAsyncComponent(
+  () => import("./LbnlIllustration.vue"),
+);
+const illustrationOpened = ref(false);
+function openIllustration(event: Event) {
+  illustrationOpened.value ||= (event.currentTarget as HTMLDetailsElement).open;
+}
 const props = defineProps<{ ruleId: string; imperial: boolean }>();
 const rule = ref<Rule | null>(null);
 const error = ref("");
@@ -29,6 +36,7 @@ const languageCell = computed(
 watch(
   () => props.ruleId,
   async (id) => {
+    illustrationOpened.value = false;
     try {
       rule.value = await loadRule(id);
     } catch (failure) {
@@ -87,6 +95,10 @@ async function copy() {
       :text-alternative="rule.figureData.equipment.textAlternative"
       :highlighted="highlighted"
     />
+    <details v-if="rule.id === 'g36.mzvav.fc13'" @toggle="openIllustration">
+      <summary>Explore a published LBNL stuck-valve illustration</summary>
+      <LbnlIllustration v-if="illustrationOpened" :imperial="imperial" />
+    </details>
     <h2>Equation</h2>
     <!-- HTML is produced at build time by KaTeX with trust:false from validated cards. -->
     <!-- eslint-disable-next-line vue/no-v-html -->

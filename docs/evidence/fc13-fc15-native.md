@@ -113,7 +113,8 @@ This is a separate focused follow-up, not a second full-suite or performance run
 
 ## Remaining acceptance and owner-held actions
 
-Current remote CI and public deployment remain pending. Prior-batch deployment/public acceptance is a separate scope.
+This original local receipt preceded publication. The subsequent [public acceptance](fc13-fc15-live-acceptance.md)
+records PR/main CI, deployment and actual HTTPS checks for all fifteen conditions.
 Package publication, datasets, other catalogs/languages and remaining workplan acceptance
 are not established by all fifteen local native kernels. The inherited PostgreSQL
 heterogeneous extreme-value underflow limitation remains; full finite-IEEE/timestamp

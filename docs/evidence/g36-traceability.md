@@ -219,12 +219,17 @@ Fixed FC1 worker median/p95 is .10/.30ms; constant chart1.90/2.20ms and alternat
 remain unchanged. A later presentation-only reference-panel adjustment prevents its border
 crossing the operating-state label: a frontend rebuild and all eleven focused coil browser
 tests pass, including explicit bounding-box non-overlap, mobile panning and accessibility.
-This does not claim a second full60-test/performance or Python run. FC13–FC15 remote/public
-acceptance remains pending.
+This does not claim a second full60-test/performance or Python run. Subsequent FC13–FC15
+remote/public acceptance is recorded below.
 
 All fifteen multi-zone conditions are now implemented and native-verified locally. C2 and M2
-remain incomplete: full page acceptance, source-verified LBNL illustrations, shared lessons,
-playground and other milestone artifacts retain their own gates. Additional languages and
+remain incomplete: source-verified LBNL illustrations, shared lesson publication and other
+milestone artifacts retain their own gates. Playground is a later M3 requirement. Additional languages and
 releases remain open. [Owner-pending actions and decisions](owner-decisions.md) are not
 implementation approvals. No general guideline-compliance or full finite-IEEE portability
 claim follows from these educational checks.
+
+The [fifteen-condition public acceptance](fc13-fc15-live-acceptance.md) now passes at08d1adc:
+1,005 exact worker cases, sixteen HTTPS pages/downloads,48 green cells and49 UI checks.
+PR16 CI49222466920 and mainCI49223404420 pass; deployment49223443817 succeeds.
+This establishes public native/page regression evidence, not dataset, lesson or full-workplan closure.
