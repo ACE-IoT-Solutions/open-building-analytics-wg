@@ -72,3 +72,10 @@ After rebasing onto merged Axon027dc699, all19 maintained W7 source pins
 remain exact. Catalog generation/check and seven catalog tests pass again
 in1.24s. Three generated catalog/provenance assets refresh card commit IDs;
 no second full86-browser run is claimed for that metadata-only refresh.
+
+The make web mounted-path command now writes test-results/mounted, so its
+cleanup preserves the full-suite raw capacity receipts in a sibling directory.
+An actual mounted-path run passes and both capacity-file SHA256 values remain
+byte-exact before/after; [retention receipt](playground/mounted-receipt-retention.json).
+This corrects the original cleanup issue for future CI runs, with no change to
+application code, test cohorts or performance thresholds.
