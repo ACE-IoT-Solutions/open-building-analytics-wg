@@ -1,0 +1,16 @@
+import {chromium} from '/Users/acedrew/aceiot-projects/open-building-analytics-wg/web/node_modules/playwright/index.mjs';
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000}});
+await page.goto('http://127.0.0.1:52989/#editor');
+await page.waitForTimeout(1000);
+await page.locator('input[type=file]').setInputFiles('/tmp/oba-cdl4-modelica-20261214/packages/cdl/build/generated2-editor/g36.mzvav.fc06.project.json');
+await page.waitForTimeout(1000);
+const info=await page.locator('.graph-node .block-symbol').first().evaluate(el=>({outer:el.outerHTML.slice(0,180),width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,css:{width:getComputedStyle(el).width,height:getComputedStyle(el).height},head:el.parentElement.getBoundingClientRect().toJSON()}));
+console.log(JSON.stringify(info));
+console.log(await page.locator('.graph-node .block-symbol').first().evaluate(el=>Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules)}catch{return []}}).filter(r=>r.selectorText&&el.matches(r.selectorText)).map(r=>r.cssText)));
+await page.screenshot({path:'/tmp/oba-cdl4-modelica-20261214/packages/cdl/build/visual/fc06-original.png'});
+await page.addStyleTag({path:'/Users/acedrew/aceiot-projects/ace-cdl-explorer/packages/diagram-vue/dist/style.css'});
+const corrected=await page.locator('.graph-node .block-symbol').first().evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
+console.log(JSON.stringify({diagnosticStylesheetOnly:corrected}));
+await page.screenshot({path:'/tmp/oba-cdl4-modelica-20261214/packages/cdl/build/visual/fc06-diagnostic-stylesheet.png'});
+await browser.close();

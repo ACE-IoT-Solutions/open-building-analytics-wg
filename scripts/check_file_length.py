@@ -74,6 +74,8 @@ def main() -> int:
             or relative.parts[:2] == ("web", "pkg")
             # AX runtime archives, extracted upstream distribution and local build witnesses.
             or relative.parts[:3] == ("packages", "axon", "build")
+            # CDL generated artifacts, external tools and Cargo target are not authored source.
+            or relative.parts[:3] in {("packages", "cdl", "build"), ("packages", "cdl", "target")}
             or relative.parts[:2] in {("web", "test-results"), ("web", "playwright-report")}
         ):
             continue

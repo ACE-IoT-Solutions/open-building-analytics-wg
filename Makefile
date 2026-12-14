@@ -1,8 +1,10 @@
-.PHONY: lint test conformance web wasm python rust sql cards axon
+.PHONY: lint test conformance web wasm python rust sql cards axon cdl
+
+OBA_CDL_CLI ?= cdl
 
 lint:
-	uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
-	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
+	uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
+	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
 	uv run python scripts/check_types.py
 	uv run python scripts/check_file_length.py
 	uv run python scripts/check_links.py
@@ -47,6 +49,21 @@ axon:
 	uv run pytest packages/axon/tests
 	uv run python -m packages.axon.runner --rules '*' --out conformance/results/axon.json
 	uv run python packages/axon/tests/check_python_parity.py
+
+cdl:
+	cargo fmt --manifest-path packages/cdl/Cargo.toml -- --check
+	cargo clippy --manifest-path packages/cdl/Cargo.toml --all-targets --locked -- -D warnings
+	cargo test --manifest-path packages/cdl/Cargo.toml --locked
+	uv run pytest packages/cdl/tests packages/cdl/generator/test_runner.py packages/cdl/modelica/test_structure.py
+	uv run python -m packages.cdl.generator.export_defaults
+	uv run python -m packages.cdl.modelica.export_profiles
+	uv run python -m packages.cdl.replay_hand
+	uv run python -m packages.cdl.generator.run --root . --artifacts packages/cdl/build/canonical conformance --out conformance/results/cdl.json
+	uv run python -m packages.cdl.generator.native_trace --native-root . --bundle packages/cdl/build/canonical/bundle.json --out packages/cdl/build/native-trace.json
+	uv run python -m packages.cdl.generator.compare_trace packages/cdl/build/canonical/results.json packages/cdl/build/native-trace.json --bundle packages/cdl/build/canonical/bundle.json --out packages/cdl/build/native-parity.json
+	uv run python packages/cdl/validate_graphs.py packages/cdl/build/canonical/graphs --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/canonical/published-cli-validation.json
+	uv run python packages/cdl/validate_graphs.py packages/cdl/rules --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/default-cli-validation.json
+	uv run python packages/cdl/validate_graphs.py packages/cdl/rules/handbuilt --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/hand-cli-validation.json
 
 conformance:
 	uv run python -m open_building_analytics.conformance --rules '*' --out conformance/results/python.json

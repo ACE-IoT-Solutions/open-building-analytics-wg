@@ -18,12 +18,15 @@ def main() -> int:
         "packages/sql/harness",
         "packages/sql/tests",
         "packages/axon",
+        "packages/cdl",
         "scripts",
         "conformance",
     ):
         for path in (ROOT / folder).rglob("*.py"):
             relative = path.relative_to(ROOT)
-            if relative.is_relative_to("packages/axon/build"):
+            if relative.is_relative_to("packages/axon/build") or any(
+                relative.is_relative_to(f"packages/cdl/{folder}") for folder in ["build", "target"]
+            ):
                 continue
             if "legacy" not in relative.parts:
                 paths.append(str(path.relative_to(ROOT)))

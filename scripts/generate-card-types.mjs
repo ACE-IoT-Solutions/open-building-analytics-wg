@@ -36,6 +36,15 @@ const enriched = `
 /** The portal index is a projection of the canonical card, never a second card model. */
 export type RuleIndex = Pick<RuleCard, "id" | "title" | "family" | "status" | "revision" | "equipment" | "category" | "summary">;
 export type RuleVector = { case: VectorCase; input: Record<string, string>[]; expected: VectorExpected };
+/** Integrity reference for a deferred, build-generated implementation source payload. */
+export interface CodeAssetReference {
+  schemaVersion: 1; language: "cdl"; path: string; sha256: string; bytes: number;
+  sourcePath: string; sourceBytes: number; lineCount: number; previewLineCount: number;
+}
+export interface CodeAsset {
+  schemaVersion: 1; language: "cdl"; syntax: "json"; sourcePath: string; source: string;
+  previewHtml: string; sourceBytes: number; lineCount: number; previewLineCount: number;
+}
 /** Presentation artifacts are added by build_content.py and enrich-content.mjs. */
 export interface Rule extends RuleCard {
   code: Record<string, string>;
@@ -46,6 +55,7 @@ export interface Rule extends RuleCard {
   symbolHtml: Record<string, string>;
   notesHtml: string;
   codeHtml: Record<string, string>;
+  codeAssets?: Partial<Record<keyof RuleCard["implementations"], CodeAssetReference>>;
   figureData: {
     equipment: { highlightRoles: string[]; textAlternative?: string };
     logic: { graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] }; eligibility?: { latex: string; graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] } } };

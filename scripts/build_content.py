@@ -59,7 +59,8 @@ def build():
                 target = ROOT / implementation["path"]
                 if not target.is_file():
                     raise ValueError(f"{card['id']}: missing implementation {target}")
-                code[language] = target.read_text()
+                if language != "cdl":
+                    code[language] = target.read_text()
         notes = path.parent / "notes.md"
         payload = {
             **card,
@@ -111,6 +112,7 @@ def main():
                     "mathHtml",
                     "eligibilityMathHtml",
                     "codeHtml",
+                    "codeAssets",
                     "symbolHtml",
                     "notesHtml",
                     "presentationDigest",
