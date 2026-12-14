@@ -2,7 +2,11 @@
 
 This admission adds native Rust generation/execution for the sixteen existing
 0.2 cards: FC1–FC15 and sensor flatline. It does not complete the wider workplans.
-The original 3,015 golden files remain byte exact. Parsed card changes are
+The original 3,015 golden files remain byte exact.
+The later combined W5 integration passes111 production browser checks plus
+mounted acceptance,28Node checks and seven fresh1,005-case reports; its
+raw receipt is in `combined-w5/receipt.json`. This run uses per-file clipboard
+permissions with no Root global grant. Original timing budgets remain unchanged. Parsed card changes are
 restricted to revision and CDL implementation metadata; expressibility decisions
 and other native predicates are unchanged.
 

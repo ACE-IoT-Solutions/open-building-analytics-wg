@@ -2,7 +2,7 @@
 
 The overall objective is **incomplete**. M1 remains accepted at deployed
 20253be61100e20afaf641cf15a630e8cb5e2b68; M2–M6 retain the open requirements
-below. The current published native baseline027dc699 has16 reviewed0.2 cards,
+below. The current published native baseline1ecc80f has16 reviewed0.2 cards,
 1,005 canonical cases,20 roles and80 verified language/rule cells across
 Python, Rust, SQL, R and Axon (six reports including both SQL engines).
 [Actual Axon HTTPS acceptance](axon/live-acceptance.md) verifies all16 exact
@@ -10,11 +10,12 @@ source copies,1,005 worker outcomes and16 original downloads without errors.
 Merged playground PR23/39c55e4 passes all ten CI jobs and nine actual public
 checks; see [public receipt](playground/live-acceptance.md). Twenty distinct-rule
 acceptance still awaits catalog expansion. ASCII transport PR25/1ecc80f passes
-main CI and3,720 pytest/one skip,51 Rust tests and77 mutation controls; its
+main CI, actual public regression and3,720 pytest/one skip,51 Rust tests and77 mutation controls; its
 [installed wheel](ascii-csv/installed-wheel.json) passes both full loaders.
 The staged [CDL admission](cdl/root-integration.md) passes3,777 pytest/one skip,
 seven fresh1,005-case reports and96 local verified cells,99 production browser
-checks plus mounted acceptance. CDL remote/public acceptance, Modelica metadata
+checks plus mounted acceptance before W5; the combined fourteen-lesson build
+passes111 browsers. CDL final remote/public acceptance, Modelica metadata
 compatibility and the editor CSS gap remain separate; no publication is implied.
 Broader catalogs/lessons, release/distribution and other package gates remain open.
 [Owner-pending decisions](owner-decisions.md) remain open; no archive, private
@@ -22,7 +23,7 @@ runtime publication, maintainer outreach, governance or quiz alternative is impl
 
 “Acceptance verified locally” means the package's stated local artifacts and acceptance are evidenced below; it does not complete unrelated packages or imply remote publication. “Local evidence” records checks without closing the package's remaining tasks. “Partial” means an explicit task remains incomplete. “Pending” means the main deliverables or authoritative evidence are absent. Reports must match the current corpus digest; edits invalidate older reports. Concurrent work can make this audit stale, so re-inspect before closing any requirement.
 
-The [first-five-lesson phase](learning-live-acceptance.md) is accepted publicly atde1ab7b: five source-reviewed authored lessons, ten stable sections, five actual native demos and a card-derived operating-state view pass seven actual HTTPS checks. W5 remains partial overall (nine later lessons); C2/M2 retain broader dataset/page gates. This teaching-only batch changes no normative card or expected output.
+The [first-five-lesson phase](learning-live-acceptance.md) is accepted publicly atde1ab7b: five source-reviewed authored lessons, ten stable sections, five actual native demos and a card-derived operating-state view pass seven actual HTTPS checks. Nine additional source-reviewed lessons merged in PR26 after104browser checks; their full public acceptance and the tone-tool admission remain open. C2/M2 retain broader dataset/page gates. This teaching-only batch changes no normative card or expected output.
 
 The [FC13 LBNL illustration](lbnl-illustration.md) is accepted publicly at946750d with three actual HTTPS checks, four byte-reproduced CSV crops, retained offset-free clocks and explicit missing-assessment evidence. Other matching-condition illustrations and unresolved bias identities remain open; C2 is not closed.
 
@@ -78,7 +79,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | W2 — Content pipeline | Partial | scripts/build_content.py, enrich-content.mjs; web/src/data/generated | Schema-to-TS generation/read-only drift rejection now verified; full content reference-drift/safe notes/render audit remains. |
 | W3 — Rule page | Acceptance verified for current public native pages | All fifteen G36 conditions plus flatline pass public49-UI/1005-worker checks at08d1adc. Current local70-browser suite passes, including three native R source/clipboard tabs | Other catalog pages, further dataset illustrations and later language publication retain separate gates. |
 | W4 — Diagrams | Partial | Shared AHU/logic/timing views cover all fifteen conditions. The card-derived state view is public with exact topology/unknown-state caveats; current local70 checks retain qualified-reference and mobile keyboard coverage | Wider equipment schematics and complete later-family diagram acceptance remain open. Reference badges do not assert exact coil ports or automatic MAT/SAT fallback. |
-| W5 — Lessons | First-five phase accepted publicly | Five original authored lessons, ten stable sections, figures, worked reasoning, native demos and independent source review; seven actual HTTPS checks pass atde1ab7b | The remaining nine lessons are the later phase; complete collection acceptance remains open. |
+| W5 — Lessons | Partial; fourteen locally accepted | First-five phase public atde1ab7b; nine additional source-reviewed lessons merged PR26 after104browsers, with fourteen actual native demos and explicit transfer limits | Fourteen-lesson public acceptance and tone-tool admission remain open; broader family kernels are separate. |
 | W6 — Rule library and browse | Acceptance verified locally | Actual16-card searchable/faceted library, declared-column checklist, family guides and stable links;200syntheticmetadata filterbenchmark; seven generation tests/10Node/77browser+mounted1pass | Remote CI/public acceptance pending. Wider catalog breadth is owned by C3–C8; columnnames neverassertqualifiedbindings orassessment. |
 | W7 — Playground | Partial; public feature verification passes | Explicit local CSV/clock/equipment/role/SI mapping, native worker,16 worked examples, observation-only LBNL samples, exact exports/privacy; nine actual HTTPS checks at39c55e4; [public evidence](playground/live-acceptance.md) |100,000 rows pass16 distinct rules and20 configured jobs without main-thread long tasks; twenty distinct IDs await catalog expansion. |
 | W8 — Conformance page | Acceptance verified for current public page | Public48 green native cells at08d1adc retain source/build/gap reasons. Local matrix includes sixteen R cells for64, with keyboard/source checks | R/other-language publication and broader catalog rows remain separate. |
