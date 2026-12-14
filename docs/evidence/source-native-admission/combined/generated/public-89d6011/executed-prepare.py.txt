@@ -1,0 +1,34 @@
+from pathlib import Path
+import json
+import os
+import urllib.request
+
+root = Path('/tmp/oba-source-root-integration-20261214')
+out = Path('/tmp/oba-source-native-public-20261214')
+out.mkdir(exist_ok=True)
+base = 'https://ace-iot-solutions.github.io/open-building-analytics-wg/'
+for name in ['catalog-provenance.json', 'conformance.json']:
+    (out / ('before-' + name)).write_bytes(urllib.request.urlopen(base + name).read())
+matrix = json.loads((out / 'before-conformance.json').read_bytes())
+assert matrix['buildCommit'] == os.environ['OBA_EXPECTED_COMMIT']
+assert len(matrix['rules']) == 31
+for row in matrix['rules']:
+    for lang, cell in row['languages'].items():
+        expected = 'not expressible' if row['id'].startswith('openfdd.') and lang == 'cdl' else 'verified'
+        assert cell['status'] == expected, (row['id'], lang, cell)
+node_modules = out / 'node_modules'
+if not node_modules.exists():
+    node_modules.symlink_to(root / 'web/node_modules', target_is_directory=True)
+for name in ['source-profile', 'source-worker', 'glossary']:
+    text = (root / 'web/browser' / (name + '.spec.ts')).read_text()
+    text = text.replace('`/#', '`/open-building-analytics-wg/#').replace('"/#', '"/open-building-analytics-wg/#')
+    text = text.replace('get("/rules.json")', 'get("/open-building-analytics-wg/rules.json")')
+    text = text.replace('get(`/rules/', 'get(`/open-building-analytics-wg/rules/')
+    (out / (name + '.spec.ts')).write_text(text)
+(out / 'playwright.config.ts').write_text('import {defineConfig} from "@playwright/test"; export default defineConfig({testDir:".",testMatch:"*.spec.ts",workers:1,use:{baseURL:"https://ace-iot-solutions.github.io"},reporter:[["json",{outputFile:"/tmp/oba-source-native-public-20261214/playwright.json"}],["line"]]});\n')
+text = Path('/tmp/oba-cdl-layout-public-20261214/canonical-check.mjs').read_text()
+text = text.replace('/tmp/oba-cdl-layout-public-20261214', str(out))
+text = text.replace('assert.equal(r.languages[lang].status,"not implemented")', 'assert.equal(r.languages[lang].status,"verified")')
+text = text.replace(" const receipt={baseUrl:", " await page.goto(base+'#about'); const about=await page.getByRole('main').innerText(); assert.match(about,/ACE IoT Solutions has spearheaded/); assert.match(about,/other organizations/); assert.ok((await page.getByRole('link',{name:'Coordination and contribution',exact:true}).getAttribute('href')).endsWith('/docs/governance.md'));\n const receipt={baseUrl:")
+(out / 'canonical-check.mjs').write_text(text)
+print('Prepared twelve maintained public checks and the canonical worker/clipboard check')

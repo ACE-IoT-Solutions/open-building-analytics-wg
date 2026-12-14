@@ -1,0 +1,1 @@
+import {defineConfig} from "@playwright/test"; export default defineConfig({testDir:".",testMatch:"*.spec.ts",workers:1,use:{baseURL:"https://ace-iot-solutions.github.io"},reporter:[["json",{outputFile:"/tmp/oba-source-native-public-20261214/playwright.json"}],["line"]]});
