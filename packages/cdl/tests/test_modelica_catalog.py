@@ -1,6 +1,7 @@
 """Metadata selection controls, not numerical expectations or exported Modelica parity."""
 
 from copy import deepcopy
+import json
 from pathlib import Path
 import pytest
 from packages.cdl.generator.run import registry
@@ -18,7 +19,20 @@ def test_declared_unavailable_profiles_are_not_configuration_exports():
         for key, card in cards.items()
         if card["implementations"]["cdl"]["status"] != "not_implemented"
     }
-    assert len(cards) == 31 and len(expected) == 16
+    maintained = {
+        json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
+    }
+    assert set(cards) == maintained
+    source = {f"openfdd.fc{number}" for number in range(1, 16)}
+    apar = {f"apar.r{number:02}" for number in range(1, 29)}
+    assert len(source) == 15 and len(apar) == 28
+    assert len(source | expected) == 31
+    assert source | apar <= set(cards)
+    for identifier in source | apar:
+        assert cards[identifier]["implementations"]["cdl"]["status"] == "not_implemented"
+    assert expected == {f"g36.mzvav.fc{number:02}" for number in range(1, 16)} | {
+        "oba.sensor.flatline"
+    }
     assert {profile["ruleId"] for profile in profiles} == expected
     assert all(
         profile["source"] == "structure-only-default-export-no-golden-assertion"
