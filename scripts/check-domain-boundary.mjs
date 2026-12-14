@@ -57,7 +57,7 @@ export function inspectSource(source, filename) {
   );
   const worker = filename
     .replaceAll("\\", "/")
-    .endsWith("workers/engine.worker.ts");
+    .match(/workers\/(engine|playground)\.worker\.ts$/);
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
     errors.push(`${filename}:${line + 1}: ${message}`);

@@ -11,7 +11,8 @@ The [FC13 LBNL illustration](lbnl-illustration.md) is accepted publicly at946750
 The [library and agent catalog](library-agent-integration.md) is locally accepted with77
 full-browser checks plus a mounted-path check. It publishes16real cards and two actual
 families; the200-record metadata benchmark is synthetic performance evidence. Broader
-catalog/native-family coverage and public acceptance remain separate.
+catalog/native-family coverage remain separate. Public catalog acceptance at7898a1c
+passes eight actual HTTPS checks; see [evidence](library/live-acceptance.md).
 
 The native Axon admission extends the current local matrix to80 verified cells
 (six runtime reports,1,005 cases each). Its global gates pass3,642 pytest cases
@@ -61,7 +62,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | W4 — Diagrams | Partial | Shared AHU/logic/timing views cover all fifteen conditions. The card-derived state view is public with exact topology/unknown-state caveats; current local70 checks retain qualified-reference and mobile keyboard coverage | Wider equipment schematics and complete later-family diagram acceptance remain open. Reference badges do not assert exact coil ports or automatic MAT/SAT fallback. |
 | W5 — Lessons | First-five phase accepted publicly | Five original authored lessons, ten stable sections, figures, worked reasoning, native demos and independent source review; seven actual HTTPS checks pass atde1ab7b | The remaining nine lessons are the later phase; complete collection acceptance remains open. |
 | W6 — Rule library and browse | Acceptance verified locally | Actual16-card searchable/faceted library, declared-column checklist, family guides and stable links;200syntheticmetadata filterbenchmark; seven generation tests/10Node/77browser+mounted1pass | Remote CI/public acceptance pending. Wider catalog breadth is owned by C3–C8; columnnames neverassertqualifiedbindings orassessment. |
-| W7 — Playground | Pending | Sixteen worked examples and a separate LBNL illustration are available | General CSV mapping, unit validation, rule selection,100000-row/20-rule performance and exports remain open. |
+| W7 — Playground | Partial; local feature verification passes | Explicit local CSV/clock/equipment/role/SI mapping, native worker,16 worked examples, observation-only LBNL samples, exact exports and privacy;86 combined browsers pass; [root evidence](playground/root-integration.json) |100,000 rows pass16 distinct rules and20 configured jobs without main-thread long tasks. Twenty distinct IDs await catalog expansion; remote CI/public acceptance pending. |
 | W8 — Conformance page | Acceptance verified for current public page | Public48 green native cells at08d1adc retain source/build/gap reasons. Local matrix includes sixteen R cells for64, with keyboard/source checks | R/other-language publication and broader catalog rows remain separate. |
 | W9 — Glossary and quiz | Pending | GlossaryLink alone; [owner decisions](owner-decisions.md) leave quiz-result alternatives unadopted | Full glossary, reviewed quiz bank and owner-selected result handling remain pending; no receiver or local-results default was authorized. |
 | W10 — Agent-facing files | Acceptance verified locally | Stable canonical cardbytes, rules/vectorcatalogs, taskindex/capabilities/guide, source/role/spec/schema/provenance, sitemap/robots/manifest;59assets and mounted-base links verified againstfresh64-cellmatrix | Remote CI/public acceptance pending; no upload/remote evaluation capability claimed. |
@@ -86,9 +87,9 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | R1 — Slice rules and conformance runner | Acceptance verified locally | Handwritten FC01/FC04/flatline retain71 Level2 cases inside the fresh1005-case R report; exact Python full-output/diagnostic/timeline parity on both runtimes and six original source files unchanged | PR19 CI49258830949 passes; public source/matrix acceptance remains separate. |
 | R2 — G36 AHU set | Acceptance verified locally | All fifteen conditions plus flatline are admitted; both pinned R versions pass1005 rule cases,44 classifier cases,25 stage fixtures and exact full Python diagnostics/timeline parity; independent review CLEAR | PR19 CI49258830949 passes; public source/matrix acceptance remains separate. Later families and distribution are R3. |
 | R3 — Remaining families and distribution | Pending | Clean full-G36 package checks exist, without publication | Remaining families, LBNL vignette, real maintainer metadata and r-universe installability remain open. |
-| AX0 — Runtime, harness and container | Partial; local runtime verified | Pinned Haxall4.0.7/Java container, actual image witness, compiled-library harness, canonical units and32 core contracts; [integration](axon/integration.md) | Actual remote CI and runtime-cache acceptance pending. |
+| AX0 — Runtime, harness and container | Acceptance verified in CI | Pinned Haxall4.0.7/Java container, actual image witness, compiled-library harness, canonical units and32 core contracts; [integration](axon/integration.md) | PR22 actual AMD64 CI49273306698 succeeds; later runtime cache hits remain revision-scoped. |
 | AX1 — Lib structure and core functions | Acceptance verified locally | aceiot.oba compiled Xeto library, handwritten folds, drift-checked card metadata;44 classifier/25 stage fixtures and28 typed/alias contracts pass | Public incremental API and finer-than-millisecond timestamps are outside this bounded batch profile. |
-| AX2 — Slice rules and G36 AHU set | Acceptance verified locally | All16 native Axon rules pass1,005 canonical cases and complete Python parity on Haxall; executable use-guide checks pass | Remote CI and actual public source/matrix acceptance pending; later families remain AX5. |
+| AX2 — Slice rules and G36 AHU set | Acceptance verified locally | All16 native Axon rules pass1,005 canonical cases and complete Python parity on Haxall; executable use-guide checks pass | PR22 all ten CI jobs succeed and merge as027dc699; actual public source/matrix acceptance pending; later families remain AX5. |
 | AX3 — Fantom pod | Pending | No Fantom pod | Packaging decision, year-history benchmark and justified kernels absent. |
 | AX4 — Coldxall conformance | Pending | No second Axon runtime evidence | Coldxall harness/results/issues and owner public-naming decision absent. |
 | AX5 — Remaining families | Pending | No Axon family catalog | Open-FDD/APAR/VPACC/AIRCx functions absent. |
@@ -361,10 +362,10 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [x] **W6.1** `#rules`: searchable, filterable list (family, equipment, category, required roles, status, language availability).
 - [x] **W6.2** Browse by fault idea using the crosswalk, and "rules I can run": pick the points you have and see which rules become available.
 - [x] **W6.3** Family landing pages with the source, scope and limits of each family.
-- [ ] **W7.1** Upload a CSV (processed locally in the browser, never uploaded), choose equipment type, map columns to roles with unit selection and conversion to SI, choose rules, run in the worker.
-- [ ] **W7.2** Results: per-rule status and fault hours, trend view with fault bands, export of results as CSV and of the mapping as JSON.
-- [ ] **W7.3** Bundled sample datasets: the conformance worked examples and the curated LBNL extract.
-- [ ] **W7.4** Clear statement that results are educational screening output.
+- [x] **W7.1** Upload a CSV (processed locally in the browser, never uploaded), choose equipment type, map columns to roles with unit selection and conversion to SI, choose rules, run in the worker.
+- [x] **W7.2** Results: per-rule status and fault hours, trend view with fault bands, export of results as CSV and of the mapping as JSON.
+- [x] **W7.3** Bundled sample datasets: the conformance worked examples and the curated LBNL extract.
+- [x] **W7.4** Clear statement that results are educational screening output.
 - [x] **W8.1** `#conformance`: the rule-by-language matrix from `conformance.json`, with reasons for gaps, the spec version, the upstream Open-FDD pin and the build commit.
 - [ ] **W9.1** `web/src/data/glossary.ts` with typed entries and inline `GlossaryLink` on first use.
 - [ ] **W9.2** Quiz bank JSON with schema, revisions, source ids and lesson links; review-table generation and `quiz:review:check`, following the siblings.
@@ -427,7 +428,7 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **R3.1** Open-FDD family, APAR, VPACC, AIRCx.
 - [ ] **R3.2** A vignette that walks one rule end to end with the LBNL extract and base or ggplot2 graphics.
 - [ ] **R3.3** Publish through r-universe; treat CRAN submission as a later owner decision.
-- [ ] **AX0.1** `packages/axon/container/Containerfile`: Haxall at a pinned release on a pinned Java base, built with Podman. Record the image digest. Cache it in CI.
+- [x] **AX0.1** `packages/axon/container/Containerfile`: Haxall at a pinned release on a pinned Java base, built with Podman. Record the image digest. Cache it in CI.
 - [x] **AX0.2** Harness `packages/axon/harness/`: load a vector as a grid (Zinc or CSV), evaluate the rule function through `axonsh` (or the Haxall evaluation API from a small Fantom script), read the result grid, write conformance results. Decide between scripted `axonsh` and Fantom `HxTest` classes after a spike; record the choice.
 - [x] **AX0.3** Define the data shape in `packages/axon/README.md`: input is a history grid with a `ts` column and one column per role; numbers carry units; missing values are null; output is a grid with `ts`, `raw`, `confirmed`, plus a summary dict in grid meta.
 - [x] **AX0.4** Unit handling: Axon numbers carry units. Inputs are validated to be in the canonical SI unit for each role; the rule does not convert.

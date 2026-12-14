@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRoute } from "./lib/router";
+import PlaygroundPage from "./components/PlaygroundPage.vue";
 import RulePage from "./components/RulePage.vue";
 import RuleLibrary from "./components/RuleLibrary.vue";
 import FamilyPage from "./components/FamilyPage.vue";
@@ -31,7 +32,8 @@ function focusMain() {
     <p>Understand the rule. Inspect the evidence. Investigate the building.</p>
     <nav aria-label="Main">
       <a href="#learn">Learn</a><a href="#rules">Rule library</a
-      ><a href="#conformance">Conformance</a><a href="#about">About</a>
+      ><a href="#playground">Playground</a><a href="#conformance">Conformance</a
+      ><a href="#about">About</a>
     </nav>
     <div class="preferences">
       <label
@@ -77,6 +79,7 @@ function focusMain() {
         >Source and contribution guide</a
       >
     </section>
+    <PlaygroundPage v-else-if="route.page === 'playground'" />
     <ConformancePage v-else-if="route.page === 'conformance'" />
     <LearnPage
       v-else-if="route.page === 'learn'"

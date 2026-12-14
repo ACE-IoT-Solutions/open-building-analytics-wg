@@ -55,3 +55,11 @@ p95 values were 4.10 ms and 4.30 ms against a separate 16.7 ms budget; see ui-sl
 for the initial Linux CI failure, the subsequent input/geometry caching and exact cache invalidation.
 Both-theme captures
 from an actual 1440×1000 browser context are available under /tmp/oba-screenshots.
+
+W7 root admission atop Axon20e144d: initial script gzip
+64,714bytes and WASM gzip126,906bytes.
+The unchanged full86-browser cohorts measure worker0.20/0.20ms and chart
+p952.20ms for both patterns. Separate100,000-row/16-distinct-rule and20-job
+capacity receipts retain raw frames, zero main-thread long tasks and exact
+100,000-row exports;20distinct-rule acceptance remains pending. See
+[playground root evidence](playground/root-integration.json).

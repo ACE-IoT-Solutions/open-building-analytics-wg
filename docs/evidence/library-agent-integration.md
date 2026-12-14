@@ -38,3 +38,9 @@ pass; all seven freshness tests pass again in1.14s. Only four generated
 catalog/provenance/capability JSON files change to bind the updated native
 reports. No second complete local browser run is claimed; final CI remains
 required for the combined branch.
+
+PR21 CI49267595196 and mainCI49269375672 succeed; the final change is merged
+as7898a1c. Deployment49271655610 succeeds, followed by eight actual HTTPS
+checks in13.9s including16 byte-exact definitions. See
+[public acceptance](library/live-acceptance.md). Broader catalogs and other
+workplans remain incomplete.

@@ -63,4 +63,4 @@ web:
 	$(MAKE) wasm
 	cd web && npm run content && npm run typecheck && npm test && npm run lint && npm run format:check && npm run build
 	cd web && npx playwright test --workers=1
-	cd web && npx playwright test --config playwright.library.config.ts --project base-path --workers=1
+	cd web && npx playwright test --config playwright.library.config.ts --project base-path --output=test-results/mounted --workers=1

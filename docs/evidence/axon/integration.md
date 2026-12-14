@@ -42,3 +42,11 @@ Worker median/p95 is0.20/0.30ms and both chart cohorts2.40/2.50ms, within
 the original unchanged5/16.7ms budgets. The [root receipt](root-integration.json)
 pins logs, corpus digests and exact scope. Two unused hand-fixture basis files
 are moved byte-exact into docs; executable/fixture JSON bytes do not change.
+
+Exact-head PR22 CI49273306698 passes all ten jobs at20e144d, including the
+actual AMD64 Haxall build,56 package tests,1,005 native cases and complete
+Python parity, plus both R versions and successful matrix artifact admission.
+It is squash-merged as027dc6991bae3ecdbedbb48f99e247633199ad15. Main CI and
+actual public Axon source/matrix acceptance remain separate gates. The
+[independent integration review](root-integration-peer-review.json) verifies
+all3,015 canonical files, native source preservation and80 fresh verified cells.

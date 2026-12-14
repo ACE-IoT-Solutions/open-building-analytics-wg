@@ -131,12 +131,14 @@ def test_machine_links_resolve_under_a_nested_site_base(catalog_root):
         )
 
 
-def test_capabilities_do_not_claim_remote_or_upload_evaluation(catalog_root):
+def test_capabilities_distinguish_local_csv_from_remote_evaluation(catalog_root):
     synchronize(catalog_root)
     value = json.loads((catalog_root / "web/public/capabilities.json").read_text())
     assert value["verifiedRuleIdsByLanguage"]["python"] == ["g36.mzvav.fc01"]
     assert value["capabilities"]["remoteEvaluationApi"]["supported"] is False
-    assert value["capabilities"]["bringYourOwnCsv"]["supported"] is False
+    assert value["capabilities"]["bringYourOwnCsv"]["supported"] is True
+    assert value["capabilities"]["bringYourOwnCsv"]["url"] == "./#playground"
+    assert "no remote evaluation API" in value["capabilities"]["bringYourOwnCsv"]["execution"]
     assert "qualified bindings" in value["capabilities"]["columnChecklist"]["scope"]
 
 
