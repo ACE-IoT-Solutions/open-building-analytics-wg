@@ -1,0 +1,35 @@
+// Original OBA native held-time window bank. Numerical coordinates are canonical units.
+obaIndependentMean: (hist, t, width, role) => do
+  if (width == 0) return hist[-1][role]
+  left: t - width
+  if (hist.isEmpty or hist[0]["epoch"] > left) return null
+  pieces: []
+  hole: false
+  hist.each((r, i) => do
+    if (i + 1 < hist.size) do
+      overlap: min(t, hist[i + 1]["epoch"]) - max(left, r["epoch"])
+      if (overlap > 0) do
+        if (r[role] == null) hole = true
+        else pieces = pieces.add({v: r[role], dt: overlap})
+      end
+    end
+  end)
+  if (hole) return null
+  scale: 0
+  pieces.each((x) => scale = max(scale, abs(x["v"])))
+  if (scale == 0) return 0
+  total: 0
+  if (scale <= (1.7976931348623157e308 / 2) / width) do
+    pieces.each((x) => total = total + x["v"] * x["dt"])
+    return obaKnown(total / width)
+  end
+  pieces.each((x) => total = total + (x["v"] / scale) * (x["dt"] / width))
+  return obaKnown(scale * max(-1, min(1, total)))
+end
+
+obaIndependentRule: (history, overrides, binding, predicate) => do
+  p: binding["params"].merge(overrides)
+  obaCheckUnits(history, p, binding["config"])
+  numeric: p.map((value) => obaMagnitude(value))
+  return obaIndependentRun(history, numeric, binding["config"], predicate)
+end

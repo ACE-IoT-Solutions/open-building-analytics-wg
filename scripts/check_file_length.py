@@ -72,6 +72,8 @@ def main() -> int:
             or relative.parts[:3] == ("spec", "roles", "upstream")
             or relative.parts[:2] == ("spec", "ontologies")
             or relative.parts[:2] == ("web", "pkg")
+            # AX runtime archives, extracted upstream distribution and local build witnesses.
+            or relative.parts[:3] == ("packages", "axon", "build")
             or relative.parts[:2] in {("web", "test-results"), ("web", "playwright-report")}
         ):
             continue

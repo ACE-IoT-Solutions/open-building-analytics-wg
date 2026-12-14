@@ -1,0 +1,90 @@
+// Three fixed handwritten test kernels; fixture text is an enum, never an expression evaluator.
+obaStagePositive: (cur, v, p) => {raw: v["temperature"] > 0}
+obaStageAboveTarget: (cur, v, p) => {raw: v["temperature"] > cur["target"]}
+obaStageConjunction: (cur, v, p) => {raw: v["temperature_a"] > 0 and v["temperature_b"] > 0}
+obaStagePlan: (definition) => do
+  if (not isDict(definition)) throw "Invalid stage configuration"
+  predicate: definition["predicate"]
+  required: []
+  roles: []
+  kernel: null
+  if (predicate == "processed_temperature > 0") do roles = ["temperature"]; kernel = obaStagePositive end
+  else if (predicate == "processed_temperature > target") do roles = ["temperature"]; required = ["target"]; kernel = obaStageAboveTarget end
+  else if (predicate == "processed_temperature_a > 0 AND processed_temperature_b > 0") do roles = ["temperature_a", "temperature_b"]; kernel = obaStageConjunction end
+  else throw "Unknown fixed stage test kernel"
+  windows: definition["smoothingWindows"]
+  if (windows == null) windows = [{role: definition["smoothedRole"], seconds: definition["windowSeconds"]}]
+  if (not isList(windows)) throw "Invalid measurement windows"
+  names: []
+  plans: []
+  p: {holdoffSeconds: 0}
+  labels: {temperature: "averagedTemperature", temperature_a: "averagedTemperatureA", temperature_b: "averagedTemperatureB"}
+  windows.each((window, i) => do
+    if (not isDict(window) or not obaClassString(window["role"]) or not obaClassNumber(window["seconds"], false) or window["seconds"] < 0) throw "Invalid measurement window"
+    role: window["role"]
+    if (names.contains(role)) throw "Duplicate measurement role"
+    names = names.add(role)
+    parameter: "window" + i.toStr
+    p = p.set(parameter, window["seconds"])
+    plans = plans.add({role: role, secondsParameter: parameter, diagnostic: labels[role]})
+  end)
+  if (names.sort != roles.sort) throw "Fixed kernel measurement roles do not match windows"
+  proof: definition["fanProof"]
+  if (not isDict(proof) or not ["status", "command"].contains(proof["source"]) or not obaClassString(proof["column"]) or not obaClassNumber(proof["threshold"], proof["source"] == "command")) throw "Invalid fan proof binding"
+  allowed: definition["allowedStates"]
+  gate: null
+  if (has(definition, "allowedStates")) do
+    if (not isList(allowed) or allowed.isEmpty or allowed.unique.size != allowed.size or not allowed.all((state) => obaClassNumber(state, false) and [1, 2, 3, 4, 5].contains(state))) throw "Invalid operating state allowlist"
+    gate = {role: "operating_state", allowedStates: allowed}
+    required = required.add("operating_state")
+  end
+  extra: definition["currentRequiredRoles"]
+  if (extra != null) do
+    if (not isList(extra) or not extra.all(obaClassString)) throw "Invalid current required roles"
+    required = required.addAll(extra)
+  end
+  // Keep arbitrary input names separate from internal ts/epoch/original row metadata.
+  required = required.addAll(roles).unique
+  bindings: []
+  required.each((name, i) => do
+    safe: if (roles.contains(name) or name == "target" or (gate != null and name == "operating_state")) name else "obaRequired" + i.toStr
+    bindings = bindings.add({source: name, role: safe})
+  end)
+  bindings = bindings.add({source: proof["column"], role: "obaRunProof"})
+  proof = proof.set("column", "obaRunProof")
+  units: {}
+  bindings.each((binding) => units = units.set(binding["role"], ""))
+  ["maxGapSeconds", "confirmationSeconds", "coverageFloor"].each((name) => do
+    value: definition[name]
+    if (not obaClassNumber(value, false)) throw "Invalid stage scalar parameter"
+    p = p.set(name, value)
+  end)
+  if (p["maxGapSeconds"] <= 0 or p["confirmationSeconds"] < 0 or p["coverageFloor"] < 0 or p["coverageFloor"] > 1) throw "Stage parameter outside bounds"
+  cfg: {roleUnits: units, allowedValues: if (gate == null) {} else {operating_state: [1, 2, 3, 4, 5]}, windows: plans, stateGate: gate, fanProof: proof, computedDiagnostics: []}
+  return {config: cfg, params: p, kernel: kernel, bindings: bindings}
+end
+obaEvaluateStageFixture: (definition, inputs) => do
+  plan: obaStagePlan(definition)
+  if (not isDict(inputs) or not isDict(inputs["columns"]) or not isList(inputs["timestamps"])) throw "Stage inputs need timestamps and numerical columns"
+  columns: inputs["columns"]
+  times: inputs["timestamps"]
+  cfg: plan["config"]
+  plan["bindings"].each((binding) => do
+    name: binding["source"]
+    if (missing(columns, name)) throw "Missing stage column: " + name
+  end)
+  columns.each((values, name) => do
+    if (not isList(values) or values.size != times.size) throw "Unequal or invalid stage column lengths"
+  end)
+  prior: null
+  rows: times.map((value, i) => do
+    now: obaClassScalar(value)
+    if (now == null or (prior != null and now <= prior)) throw "Stage timestamps must be finite and strictly increasing"
+    prior = now
+    row: {ts: obaDateTime(now)}
+    plan["bindings"].each((binding) => row = row.set(binding["role"], obaClassScalar(columns[binding["source"]][i])))
+    return row
+  end)
+  history: obaInputGrid(rows, cfg["roleUnits"].names)
+  return obaIndependentRun(history, plan["params"], cfg, plan["kernel"])
+end

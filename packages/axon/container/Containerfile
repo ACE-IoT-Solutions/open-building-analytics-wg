@@ -1,0 +1,6 @@
+FROM docker.io/library/eclipse-temurin@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+COPY packages/axon/build/runtime/haxall-4.0.7 /opt/haxall
+RUN chmod +x /opt/haxall/bin/*
+ENV PATH="/opt/haxall/bin:${PATH}"
+WORKDIR /tmp
+ENTRYPOINT ["/opt/haxall/bin/axon"]

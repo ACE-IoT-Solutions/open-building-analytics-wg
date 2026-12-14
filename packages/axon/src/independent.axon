@@ -1,0 +1,102 @@
+// Original OBA independent windows, state applicability and control-stage fold; no AST interpreter.
+obaIndependentRun: (history, p, cfg, predicate) => do
+  rows: obaNormalize(history, cfg).map((r) => do
+    cfg["roleUnits"].each((u, role) => r = r.set(role, obaMagnitude(r[role])))
+    return r
+  end)
+  timeline: obaTimeline(rows, p, cfg)
+  banks: {}
+  cfg["windows"].each((w) => banks = banks.set(w["role"], []))
+  gate: cfg["stateGate"]
+  activation: null
+  since: null
+  prior: null
+  proofs: []
+  expanded: []
+  originals: []
+  active: 0
+  covered: 0
+  fault: 0
+  unknownProof: 0
+  runningIntervals: false
+  allUnsupported: true
+  timeline.each((r, i) => do
+    t: r["epoch"]
+    dt: 0
+    if (i + 1 < timeline.size) do
+      next: timeline[i + 1]["epoch"] - t
+      if (next <= p["maxGapSeconds"]) dt = next
+    end
+    proofCfg: cfg["fanProof"]
+    fan: r[proofCfg["column"]]
+    proof: if (fan == null or (proofCfg["source"] == "command" and (fan < 0 or fan > 100))) null else fan > proofCfg["threshold"]
+    proofs = proofs.add(proof)
+    supported: true
+    if (gate != null) do
+      state: r[gate["role"]]
+      supported = if (state == null) null else gate["allowedStates"].contains(state)
+    end
+    broken: prior != null and t - prior > p["maxGapSeconds"]
+    if (broken or proof != true) do
+      cfg["windows"].each((w) => banks = banks.set(w["role"], []))
+      activation = null
+      since = null
+    end
+    if (proof == true and activation == null) activation = t
+    testing: false
+    suppressed: null
+    if (cfg["modeRole"] != null) do
+      start: p["testModeStartedAt"]
+      testing = start >= 0 and start <= t and t < start + p["testModeDurationSeconds"]
+      changed: r[cfg["modeRole"]]
+      if (changed != null) suppressed = t - changed < p["modeDelaySeconds"]
+    end
+    output: {ts: r["ts"], raw: null, confirmed: null}
+    processed: r
+    fullMeans: true
+    cfg["windows"].each((w) => do
+      role: w["role"]
+      average: null
+      if (proof == true) do
+        bank: obaPrune(banks[role].add(r), t, p[w["secondsParameter"]])
+        banks = banks.set(role, bank)
+        average = obaIndependentMean(bank, t, p[w["secondsParameter"]], role)
+      end
+      if (average == null) fullMeans = false
+      processed = processed.set(role, average)
+      output = output.set(w["diagnostic"], average)
+    end)
+    currentReady: cfg["roleUnits"].names.all((role) => r[role] != null)
+    startup: activation != null and t - activation >= p["holdoffSeconds"]
+    modeReady: cfg["modeRole"] == null or suppressed == false or testing
+    raw: null
+    computed: {}
+    if (proof == true and supported == true and startup and modeReady and currentReady and fullMeans) do
+      outcome: predicate(r, processed, p)
+      raw = outcome["raw"]
+      computed = outcome["diagnostics"]
+      if (computed == null) computed = {}
+    end
+    cfg["computedDiagnostics"].each((name) => output = output.set(name, computed[name]))
+    delay: if (testing) 0 else p["confirmationSeconds"]
+    confirmation: obaConfirmation(since, t, raw, delay)
+    since = confirmation["since"]
+    confirmed: confirmation["confirmed"]
+    if (dt > 0 and proof == true) do
+      runningIntervals = true
+      allUnsupported = allUnsupported and supported == false
+      if (supported != false) active = active + dt
+    end
+    if (proof == null) unknownProof = unknownProof + dt
+    if (raw != null) covered = covered + dt
+    if (confirmed == true) fault = fault + dt
+    output = output.set("raw", raw).set("confirmed", confirmed)
+    if (cfg["modeRole"] != null) output = output.merge({modeSuppressed: if (suppressed == null) null else if (suppressed) 1 else 0, testModeActive: if (testing) 1 else 0})
+    expanded = expanded.add({epoch: t, raw: raw, confirmed: confirmed})
+    if (r["original"] == true) originals = originals.add(output)
+    prior = t
+  end)
+  summary: obaSummary(rows, proofs, active, covered, fault, p["coverageFloor"])
+  if (runningIntervals and allUnsupported and unknownProof == 0) summary = summary.merge({status: "not_applicable", reason: "operating_state_not_applicable", faultSeconds: 0})
+  return obaInputGrid(originals, ["raw", "confirmed"]).setMeta({summary: summary, timeline: expanded})
+end

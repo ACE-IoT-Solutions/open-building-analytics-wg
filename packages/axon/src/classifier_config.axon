@@ -1,0 +1,113 @@
+// Original native binding validation. Explicit null JSON members use na() in typed transport.
+obaPointer: (name) => name.replace("~", "~0").replace("/", "~1")
+obaClassError: (code, path) => {error: {code: code, path: path}}
+obaClassObject: (value) => if (isDict(value)) value else {}
+obaClassString: (value) => isStr(value) and value != ""
+obaClassNumber: (value, percent) => isNumber(value) and unit(value) == null and obaKnown(value) != null and (not percent or (value >= 0 and value <= 100))
+obaClassKeys: (value, allowed, required, path) => do
+  errors: []
+  if (not isDict(value)) errors = errors.add(path)
+  item: obaClassObject(value)
+  item.names.each((name) => do
+    if (not allowed.contains(name)) errors = errors.add(path + "/" + obaPointer(name))
+  end)
+  required.each((name) => do
+    if (missing(item, name)) errors = errors.add(path + "/" + obaPointer(name))
+  end)
+  return errors
+end
+obaClassCoil: (value, path) => do
+  errors: obaClassKeys(value, ["installed", "commandColumn"], ["installed"], path)
+  item: obaClassObject(value)
+  installed: item["installed"]
+  column: null
+  if (installed == false) do
+    if (has(item, "commandColumn")) errors = errors.add(path + "/commandColumn")
+  end
+  else if (installed != true) errors = errors.add(path + "/installed")
+  else do
+    column = item["commandColumn"]
+    if (not obaClassString(column)) errors = errors.add(path + "/commandColumn")
+  end
+  return {errors: errors, column: column}
+end
+obaClassEndpoint: (value, path) => do
+  item: obaClassObject(value)
+  errors: []
+  column: null
+  constant: null
+  if (item.names.size == 1 and has(item, "constantPercent")) do
+    constant = item["constantPercent"]
+    if (not obaClassNumber(constant, true)) errors = errors.add(path + "/constantPercent")
+  end
+  else if (item.names.size == 1 and has(item, "column")) do
+    column = item["column"]
+    if (not obaClassString(column)) errors = errors.add(path + "/column")
+  end
+  else errors = errors.add(path)
+  return {errors: errors, column: column, constant: constant}
+end
+obaClassBinding: (binding) => do
+  item: obaClassObject(binding)
+  common: ["contractVersion", "mode", "fanProof"]
+  derived: ["topology", "heatingCoil", "coolingCoil", "damperColumn"]
+  endpoints: ["maxReturnAirPosition", "minimumOutdoorAirPosition"]
+  mode: item["mode"]
+  topology: item["topology"]
+  allowed: common
+  required: common
+  errors: []
+  if (mode == "supplied") do
+    allowed = common.add("stateColumn")
+    required = allowed
+  end
+  else if (mode == "derived") do
+    selected: if (topology == "return_fan") ["maxReturnAirPosition"] else if (topology == "relief_common") ["minimumOutdoorAirPosition"] else if (topology == "relief_separate_minimum") [] else null
+    allowed = common.addAll(derived).addAll(if (selected == null) endpoints else selected)
+    required = common.addAll(derived).addAll(if (selected == null) [] else selected)
+  end
+  else do
+    allowed = common.addAll(derived).addAll(endpoints).add("stateColumn")
+    errors = errors.add("/mode")
+  end
+  errors = errors.addAll(obaClassKeys(binding, allowed, required, ""))
+  if (item["contractVersion"] != "g36-mzvav-state-1") errors = errors.add("/contractVersion")
+  proof: obaClassObject(item["fanProof"])
+  names: ["source", "column", "threshold"]
+  errors = errors.addAll(obaClassKeys(item["fanProof"], names, names, "/fanProof"))
+  if (not ["status", "command"].contains(proof["source"])) errors = errors.add("/fanProof/source")
+  if (not obaClassString(proof["column"])) errors = errors.add("/fanProof/column")
+  if (not obaClassNumber(proof["threshold"], proof["source"] == "command")) errors = errors.add("/fanProof/threshold")
+  columns: []
+  if (obaClassString(proof["column"])) columns = columns.add(proof["column"])
+  compiled: {mode: mode, topology: topology, proof: proof}
+  if (mode == "supplied") do
+    state: item["stateColumn"]
+    if (not obaClassString(state)) errors = errors.add("/stateColumn")
+    else columns = columns.add(state)
+    compiled = compiled.set("stateColumn", state)
+  end
+  if (mode == "derived") do
+    if (not ["return_fan", "relief_common", "relief_separate_minimum"].contains(topology)) errors = errors.add("/topology")
+    ["heatingCoil", "coolingCoil"].each((name) => do
+      coil: obaClassCoil(item[name], "/" + name)
+      errors = errors.addAll(coil["errors"])
+      column: coil["column"]
+      compiled = compiled.set(name, column)
+      if (obaClassString(column)) columns = columns.add(column)
+    end)
+    damper: item["damperColumn"]
+    if (not obaClassString(damper)) errors = errors.add("/damperColumn")
+    else columns = columns.add(damper)
+    compiled = compiled.set("damperColumn", damper)
+    endpointName: if (topology == "return_fan") "maxReturnAirPosition" else if (topology == "relief_common") "minimumOutdoorAirPosition" else null
+    if (endpointName != null) do
+      endpoint: obaClassEndpoint(item[endpointName], "/" + endpointName)
+      errors = errors.addAll(endpoint["errors"])
+      compiled = compiled.set("endpoint", endpoint)
+      if (obaClassString(endpoint["column"])) columns = columns.add(endpoint["column"])
+    end
+  end
+  if (not errors.isEmpty) return obaClassError("invalid_configuration", errors.sort[0])
+  return compiled.set("columns", columns.unique)
+end

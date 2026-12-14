@@ -1,0 +1,57 @@
+# Integration candidate; no remote CI execution is claimed by the isolated spike.
+name: Axon AHU native candidate
+on:
+  pull_request:
+    paths: ['packages/axon/**', 'rules/**', 'spec/**', 'conformance/**', 'pyproject.toml', 'uv.lock', 'Makefile', '.github/workflows/axon.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  haxall:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: |
+            packages/axon/build/runtime/haxall-4.0.7.zip
+            packages/axon/build/runtime/runtime-image.tar
+            packages/axon/build/runtime/runtime-image.json
+          key: oba-haxall-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/axon/container/Containerfile', 'packages/axon/container/runtime.json', 'packages/axon/container/build.py', 'packages/axon/container/cache.py', 'packages/axon/harness/library_guard.py') }}
+      - name: Prepare pinned runtime and capped image
+        run: python packages/axon/container/build.py --image-cache packages/axon/build/runtime/runtime-image.tar
+      - name: Check generated metadata and compile Xeto
+        run: |
+          python packages/axon/harness/generate_lib.py --check
+          python packages/axon/harness/build_lib.py
+      - name: Headless threshold and native contract checks
+        run: python packages/axon/harness/contracts.py
+      - name: Compiled utility and typed-ingress checks
+        run: |
+          python packages/axon/harness/utilities.py
+          python packages/axon/harness/utility_contracts.py
+          python packages/axon/harness/guide_example.py
+          uv run pytest packages/axon/tests -q
+      - name: Handwritten slice vector checks
+        run: python -m packages.axon.runner --rules '*' --out conformance/results/axon.json
+      - name: Independent Python comparison (verification only)
+        run: uv run python packages/axon/tests/check_python_parity.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axon-spike
+          path: |
+            conformance/results/axon.json
+            packages/axon/build/contracts.json
+            packages/axon/build/classifier-results.json
+            packages/axon/build/stage-results.json
+            packages/axon/build/utility-contracts.json
+            packages/axon/build/guide-example.json
+            packages/axon/build/python-parity.json
+            packages/axon/build/generated/*-stdout.log
+            packages/axon/build/generated/*-stderr.log

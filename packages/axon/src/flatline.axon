@@ -1,0 +1,6 @@
+// Original OBA interpretation, MIT. Provenance: rules/oba/sensor-flatline/card.yaml.
+obaFlatlinePredicate: (v, p) => v["rolling_range"] <= p["rangeTolerance"]
+obaFlatline: (history, overrides) => do
+  binding: obaFlatlineBinding()
+  return obaRun(history, binding["params"].merge(overrides), binding["config"], "flatline", obaFlatlinePredicate)
+end

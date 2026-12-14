@@ -16,6 +16,7 @@ jobs:
       python: ${{ steps.paths.outputs.python }}
       rust: ${{ steps.paths.outputs.rust }}
       r: ${{ steps.paths.outputs.r }}
+      axon: ${{ steps.paths.outputs.axon }}
       sql: ${{ steps.paths.outputs.sql }}
       web: ${{ steps.paths.outputs.web }}
     steps:
@@ -51,6 +52,16 @@ jobs:
               - 'conformance/**'
               - '.github/**'
               - 'Makefile'
+            axon:
+              - 'packages/axon/**'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+              - 'conformance/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/**'
+              - 'Makefile'
             sql:
               - 'packages/sql/**'
               - 'pyproject.toml'
@@ -77,8 +88,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
-      - run: uv run ruff check packages/python packages/sql/harness packages/sql/tests scripts conformance
-      - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests scripts conformance
+      - run: uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
+      - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
       - run: uv run python scripts/check_types.py
       - run: make python
       - run: uv run pytest conformance/tests
@@ -125,6 +136,43 @@ jobs:
           name: r-check-${{ matrix.role }}-${{ matrix.version }}
           path: ${{ runner.temp }}/oba-r-receipts/
           if-no-files-found: ignore
+  axon:
+    needs: changes
+    if: needs.changes.outputs.axon == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: uv sync --locked
+      - name: Install the container engine
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
+      - uses: actions/cache@v4
+        with:
+          path: |
+            packages/axon/build/runtime/haxall-4.0.7.zip
+            packages/axon/build/runtime/runtime-image.tar
+            packages/axon/build/runtime/runtime-image.json
+          key: oba-haxall-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/axon/container/Containerfile', 'packages/axon/container/runtime.json', 'packages/axon/container/build.py', 'packages/axon/container/cache.py', 'packages/axon/harness/library_guard.py') }}
+      - run: uv run ruff check packages/axon && uv run ruff format --check packages/axon
+      - run: uv run python scripts/check_types.py
+      - run: make axon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axon-conformance
+          path: conformance/results/axon.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axon-native-receipts
+          path: |
+            packages/axon/build/*.json
+            packages/axon/build/generated/*-stdout.log
+            packages/axon/build/generated/*-stderr.log
+          if-no-files-found: ignore
+
   sql:
     needs: changes
     if: needs.changes.outputs.sql == 'true' || github.event_name != 'pull_request'
@@ -177,7 +225,7 @@ jobs:
           path: web/test-results/
           if-no-files-found: ignore
   conformance:
-    needs: [changes, r]
+    needs: [changes, r, axon]
     if: always() && needs.changes.result == 'success'
     runs-on: ubuntu-latest
     services:
@@ -189,6 +237,9 @@ jobs:
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
+      - name: Require a successful or legitimately skipped Axon check
+        if: needs.axon.result != 'success' && needs.axon.result != 'skipped'
+        run: exit 1
       - name: Require a successful or legitimately skipped R check
         if: needs.r.result != 'success' && needs.r.result != 'skipped'
         run: exit 1
@@ -201,6 +252,11 @@ jobs:
         if: needs.r.result == 'success'
         with:
           name: r-conformance-current
+          path: conformance/results
+      - uses: actions/download-artifact@v4
+        if: needs.axon.result == 'success'
+        with:
+          name: axon-conformance
           path: conformance/results
       - run: make conformance
       - uses: actions/upload-artifact@v4

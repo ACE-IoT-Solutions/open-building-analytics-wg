@@ -1,0 +1,78 @@
+// Original native G36 topology classifier. No inferred actuators, endpoints or proof fallback.
+obaClassRow: (state, assessment, reason, column) => {state: state, assessment: assessment, reason: reason, input: column}
+obaClassScalar: (value) => if (isNumber(value) and unit(value) == null) obaKnown(value) else null
+obaClassifyRow: (cfg, values) => do
+  proofCfg: cfg["proof"]
+  proof: values[proofCfg["column"]]
+  if (proof == null) return obaClassRow(null, "unknown", "run_proof_unknown", proofCfg["column"])
+  if (proofCfg["source"] == "command" and (proof < 0 or proof > 100)) return obaClassRow(null, "unknown", "invalid_input", proofCfg["column"])
+  if (proof <= proofCfg["threshold"]) return obaClassRow(null, "equipment_off", "run_proof_false", null)
+  if (cfg["mode"] == "supplied") do
+    name: cfg["stateColumn"]
+    state: values[name]
+    if (state == null) return obaClassRow(null, "unknown", "missing_input", name)
+    if (not [1, 2, 3, 4, 5].contains(state)) return obaClassRow(null, "unknown", "invalid_state", name)
+    return obaClassRow(state, "classified", null, null)
+  end
+  percent: []
+  [cfg["heatingCoil"], cfg["coolingCoil"], cfg["damperColumn"]].each((name) => do
+    if (name != null) percent = percent.add(name)
+  end)
+  endpoint: cfg["endpoint"]
+  if (endpoint != null and endpoint["column"] != null) percent = percent.add(endpoint["column"])
+  invalid: null
+  percent.unique.sort.each((name) => do
+    if (invalid == null) do
+      v: values[name]
+      if (v == null) invalid = obaClassRow(null, "unknown", "missing_input", name)
+      else if (v < 0 or v > 100) invalid = obaClassRow(null, "unknown", "invalid_input", name)
+    end
+  end)
+  if (invalid != null) return invalid
+  heat: if (cfg["heatingCoil"] == null) 0 else values[cfg["heatingCoil"]]
+  cool: if (cfg["coolingCoil"] == null) 0 else values[cfg["coolingCoil"]]
+  damper: values[cfg["damperColumn"]]
+  minimum: 0
+  full: 100
+  if (endpoint != null) do
+    minimum = if (endpoint["column"] == null) endpoint["constant"] else values[endpoint["column"]]
+    full = if (cfg["topology"] == "return_fan") 0 else 100
+  end
+  matches: []
+  if (heat > 0 and cool == 0 and damper == minimum) matches = matches.add(1)
+  if (heat == 0 and cool == 0 and min(minimum, full) < damper and damper < max(minimum, full)) matches = matches.add(2)
+  if (heat == 0 and cool > 0 and damper == full) matches = matches.add(3)
+  if (heat == 0 and cool > 0 and damper == minimum) matches = matches.add(4)
+  if (matches.size > 1) return obaClassRow(null, "unknown", "ambiguous_state", null)
+  return obaClassRow(if (matches.isEmpty) 5 else matches[0], "classified", null, null)
+end
+obaClassifyOperatingState: (binding, inputs) => do
+  cfg: obaClassBinding(binding)
+  if (cfg["error"] != null) return cfg
+  if (not isDict(inputs)) return obaClassError("invalid_input_shape", "")
+  columns: inputs["columns"]
+  if (not isDict(columns)) return obaClassError("invalid_input_shape", "/columns")
+  missingColumns: cfg["columns"].findAll((name) => missing(columns, name)).map((name) => "/columns/" + obaPointer(name)).sort
+  if (not missingColumns.isEmpty) return obaClassError("missing_column", missingColumns[0])
+  times: inputs["timestamps"]
+  if (not isList(times)) return obaClassError("invalid_input_shape", "/timestamps")
+  malformed: []
+  columns.each((values, name) => do
+    if (not isList(values) or values.size != times.size) malformed = malformed.add("/columns/" + obaPointer(name))
+  end)
+  if (not malformed.isEmpty) return obaClassError("invalid_input_shape", malformed.sort[0])
+  prior: null
+  invalid: null
+  times.each((value, i) => do
+    now: obaClassScalar(value)
+    if (invalid == null and (now == null or (prior != null and now <= prior))) invalid = obaClassError("invalid_timestamp", "/rows/" + i.toStr)
+    prior = now
+  end)
+  if (invalid != null) return invalid
+  rows: times.map((time, i) => do
+    values: {}
+    cfg["columns"].each((name) => values = values.set(name, obaClassScalar(columns[name][i])))
+    return obaClassifyRow(cfg, values)
+  end)
+  return {rows: rows}
+end
