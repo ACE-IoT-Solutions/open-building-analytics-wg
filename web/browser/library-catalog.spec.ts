@@ -7,7 +7,13 @@ test("library facets combine and reset using real catalog metadata", async ({
   request,
 }) => {
   const catalog = (await (await request.get("/rules.json")).json()) as Catalog;
-  const first = catalog.rules[0];
+  const first = catalog.rules.find(
+    (rule) => rule.verifiedLanguages.length > 0 && rule.faultIdeas.length > 0,
+  );
+  if (!first)
+    throw new Error(
+      "A real verified rule with fault-idea metadata is required",
+    );
   await page.goto("/#rules");
   await expect(page.locator(".catalog-cards article")).toHaveCount(
     catalog.rules.length,

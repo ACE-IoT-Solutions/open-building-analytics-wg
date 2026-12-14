@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -33,7 +34,13 @@ test("all 28 APAR definitions remain draft metadata without live execution", asy
       expect(implementation.path).toBeNull();
     }
     await page.goto(`/#rules/${card.id}`);
-    const article = page.locator("article");
+    const article = page.getByRole("article").filter({
+      has: page.getByRole("heading", {
+        level: 1,
+        name: card.title,
+        exact: true,
+      }),
+    });
     await expect(article.getByRole("heading", { level: 1 })).toHaveText(
       card.title,
     );
@@ -82,3 +89,88 @@ test("all 28 APAR definitions remain draft metadata without live execution", asy
   expect(workers).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("APAR availability filters retain definitions without inventing verification", async ({
+  page,
+  request,
+}) => {
+  const catalog = await (await request.get("/rules.json")).json();
+  const apar = catalog.rules.filter(
+    (rule: { family: string }) => rule.family === "apar",
+  );
+  expect(apar).toHaveLength(28);
+  expect(
+    apar.every(
+      (rule: { verifiedLanguages: string[] }) =>
+        rule.verifiedLanguages.length === 0,
+    ),
+  ).toBe(true);
+  await page.goto("/#rules");
+  await page.getByLabel("Family", { exact: true }).selectOption("apar");
+  await page.getByLabel("Review status", { exact: true }).selectOption("draft");
+  await expect(page.locator(".catalog-cards article")).toHaveCount(28);
+  await page
+    .getByLabel("Vector-verified language", { exact: true })
+    .selectOption("python");
+  await expect(page.locator(".catalog-cards article")).toHaveCount(0);
+  await page
+    .getByLabel("Vector-verified language", { exact: true })
+    .selectOption("");
+  await expect(page.locator(".catalog-cards article")).toHaveCount(28);
+});
+
+for (const id of ["apar.r02", "apar.r18", "apar.r21"]) {
+  test(`${id}: mobile finite bounds and logic remain accessible with keyboard navigation`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/#rules/${id}`);
+    await page.addStyleTag({
+      content: "body {font-family:Arial,sans-serif;font-size:18px}",
+    });
+    const bounds = page.getByRole("region", {
+      name: "Parameter defaults and bounds",
+      exact: true,
+    });
+    await bounds.scrollIntoViewIfNeeded();
+    await expect(bounds).toHaveAttribute("tabindex", "0");
+    await expect(bounds).toContainText("1.7976931348623157e+308");
+    const boundsOverflow = await bounds.evaluate(
+      (element) => element.scrollWidth > element.clientWidth,
+    );
+    await bounds.focus();
+    await expect(bounds).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    if (boundsOverflow) {
+      await expect
+        .poll(() => bounds.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(0);
+    } else {
+      expect(await bounds.evaluate((element) => element.scrollLeft)).toBe(0);
+      await expect(bounds).toBeFocused();
+    }
+    const logic = page.getByRole("region", {
+      name: "Rule expression diagram viewer",
+      exact: true,
+    });
+    await logic.scrollIntoViewIfNeeded();
+    expect(
+      await logic.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      ),
+    ).toBe(true);
+    await logic.focus();
+    await expect(logic).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(() => logic.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page }).analyze();
+    expect(audit.violations).toEqual([]);
+  });
+}

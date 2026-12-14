@@ -278,7 +278,12 @@ function download(value: unknown, filename: string) {
     </p>
     <h2>Parameters</h2>
     <p>Display units can change. Evaluation always uses canonical SI values.</p>
-    <div class="table-scroll">
+    <div
+      class="table-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Parameter defaults and bounds"
+    >
       <table>
         <thead>
           <tr>

@@ -2,13 +2,13 @@
 
 The overall objective is **incomplete**. M1 remains accepted at deployed
 20253be61100e20afaf641cf15a630e8cb5e2b68; M2–M6 retain the open requirements
-below. The current published native baseline `5b67173` has 16 reviewed 0.2 cards,
+below. The retained canonical published baseline `5b67173` has 16 reviewed 0.2 cards,
 1,005 canonical cases, 20 roles and 96 verified language/rule cells across
 Python, Rust, SQL, R, Axon and CDL (seven reports including both SQL engines).
 [Actual public CDL acceptance](cdl/public/acceptance.md) verifies all 16 pages,
 16 exact full-code copies,1,005 worker outcomes and16 original downloads.
 The [playground public receipt](playground/live-acceptance.md) retains nine
-actual checks; 20 distinct-rule acceptance still awaits catalog expansion.
+actual checks; the expanded local Source workload additionally exercises20distinct native rules, with its separate scoped acceptance below.
 [ASCII transport](ascii-csv/live-acceptance.md) and both installed-wheel loaders
 retain their separate public/package evidence. All 14 lessons pass 19 actual
 public checks at `0306134`; C11 review/tone tooling merged in PR 28.
@@ -21,6 +21,8 @@ separate; broader catalogs, release/distribution and other package gates stay op
 maintainer-outreach holds. ACE-led collaboration and ordinary repository review are documented
 in [governance](../governance.md); learner quizzes/results/receivers/analytics are deferred,
 and the existing static question bank remains an unused draft.
+
+The isolated APAR metadata0.4 admission adds28 draft definitions and351 cases to the existing31/1418 catalog, for59 definitions and1769 cases. Existing Source five-target capabilities and all prior normative rule bytes are preserved. The seven actual existing-native reports remain separately scoped; successful existing kernels do not verify APAR. F8 and AX3 retain their own audit states below.
 
 “Acceptance verified locally” means the package's stated local artifacts and acceptance are evidenced below; it does not complete unrelated packages or imply remote publication. “Local evidence” records checks without closing the package's remaining tasks. “Partial” means an explicit task remains incomplete. “Pending” means the main deliverables or authoritative evidence are absent. Reports must match the current corpus digest; edits invalidate older reports. Concurrent work can make this audit stale, so re-inspect before closing any requirement.
 
@@ -67,7 +69,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | C1 — Family and id scheme | Acceptance verified locally | spec/README.md defines stable lowercase dotted ids/families; generated rules/index.yaml matches cards and inventory targets; CI cards job runs its read-only check | None for C1. Meeting future family counts belongs to C2–C8, not the id/index scheme. |
 | C2 — Guideline 36 multi-zone AHU fault conditions | Partial | FC01–FC15 reviewed cards/notes/figures and all fifteen native conditions verified locally,1005 total rule cases. FC14 canonical later-p minus sign differs explicitly from older-u/Open-FDD plus | Public49-UI/1005-worker acceptance and first-five lessons are recorded; the remaining full rule-page definition-of-done audit and matching-condition LBNL illustrations remain open. Native breadth alone does not close C2/M2. |
 | C3 — Open-FDD catalog | Partial | 15 source-faithful AHU draft cards/pages with413 frozen cases and original PostgreSQL differential evidence; additive0.3 metadata catalogs31cards; all canonical16card bytes unchanged | Local five-target Source admission passes1,418 cases/target,124 browsers and171-cell matrix; remaining74 rules and exact-head CI/public acceptance remain open. |
-| C4 — NIST APAR | Pending | No completed family artifacts | 28 APAR cards/pages, mode lesson and cross-reference map pending. |
+| C4 — NIST APAR | Metadata verified locally; runtime pending | 28 draft cards/pages,351 independent hand cases, pinned NIST reports, qualified mode/operand contracts and original G36/sibling crosswalks; [current admission](apar-current-admission/README.md) | All six native capabilities remain absent. The dedicated mode lesson, native execution and full page/package acceptance remain open; numerical support stays canonical0.2/Source0.3. |
 | C5 — NIST VPACC | Pending | No completed family artifacts | 3 VPACC cards/pages, CUSUM lesson/vectors and LBNL illustration pending. |
 | C6 — PNNL AIRCx | Pending | No completed family artifacts | 17 AIRCx cards/pages, defaults/flowcharts and code-required fault mapping pending. |
 | C7 — Guideline 36 single-zone AHU and fan-coil conditions | Pending | No completed family artifacts | 5 fan-coil cards and source-confirmed single-zone list pending. |
