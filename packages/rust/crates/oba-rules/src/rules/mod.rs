@@ -12,6 +12,9 @@ pub mod g36 {
         pub mod fc07;
         pub mod fc08;
         pub mod fc09;
+        pub mod fc10;
+        pub mod fc11;
+        pub mod fc12;
     }
 }
 /// Normalized sensor flatline screening.

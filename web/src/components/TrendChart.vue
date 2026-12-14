@@ -34,7 +34,16 @@ const signal = computed(() => {
     gap = props.maxGap;
   const px = (index: number) =>
     80 + (690 * (timestamps[index] - origin)) / span;
-  const py = (value: number) => 165 - ((value - min) / (max - min || 1)) * 130;
+  const range = max - min;
+  // Only the display range can overflow here; preserve ordinary geometry exactly.
+  const scale = Number.isFinite(range)
+    ? 1
+    : Math.max(Math.abs(min), Math.abs(max));
+  const py = Number.isFinite(range)
+    ? (value: number) => 165 - ((value - min) / (range || 1)) * 130
+    : (value: number) =>
+        165 -
+        ((value / scale - min / scale) / (max / scale - min / scale)) * 130;
   return samples
     .map((value, index) => {
       if (!Number.isFinite(value)) return "";

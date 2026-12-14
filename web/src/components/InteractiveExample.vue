@@ -170,87 +170,91 @@ watch(selectedCase, () => {
           sample bands.</span
         >
       </p>
-      <TrendChart
-        :rows="vector.input"
-        :roles="roleNames"
-        :timeline="result.timeline"
-        :sample="sample"
-        :max-gap="params.maxGapSeconds"
-      />
-      <label
-        >Inspect sample
-        <input
-          v-model.number="sample"
-          type="range"
-          min="0"
-          :max="vector.input.length - 1"
-      /></label>
-      <p>
-        {{ vector.input[sample]?.timestamp_utc }} · raw
-        {{ result.raw[sample] < 0 ? "unknown" : Boolean(result.raw[sample]) }} ·
-        confirmed
-        {{
-          result.confirmed[sample] < 0
-            ? "unknown"
-            : Boolean(result.confirmed[sample])
-        }}
-      </p>
-      <div class="table-scroll">
-        <table>
-          <caption>
-            Actual inputs and processed operands at the selected sample
-          </caption>
-          <thead>
-            <tr>
-              <th>Quantity</th>
-              <th>Value</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="role in rule.roles.required"
-              :key="role.name"
-              :data-input-role="role.name"
-            >
-              <td>{{ role.name }}</td>
-              <td>
-                <UnitValue
-                  v-if="
-                    role.unit === 'm³/s' && currentRoleValue(role.name) !== null
-                  "
-                  :value="currentRoleValue(role.name)!"
-                  :unit="role.unit"
-                  :imperial="imperial"
-                />
-                <template v-else>{{
-                  [
-                    vector.input[sample]?.[role.name] || "unknown",
-                    role.unit === "1" ? "" : role.unit,
-                  ]
-                    .filter(Boolean)
-                    .join(" ")
-                }}</template>
-              </td>
-            </tr>
-            <tr
-              v-for="(values, name) in result.diagnostics"
-              :key="name"
-              :data-diagnostic="name"
-              :data-operand-role="diagnosticRoles[name]"
-              :data-diagnostic-unit="diagnosticUnits[name]"
-            >
-              <td>{{ name }}</td>
-              <td>
-                {{
-                  Number.isFinite(values[sample])
-                    ? `${values[sample]}${diagnosticUnits[name] && diagnosticUnits[name] !== "1" ? ` ${diagnosticUnits[name]}` : ""}`
-                    : "unknown / window warmup"
-                }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <template v-if="vector.input.length">
+        <TrendChart
+          :rows="vector.input"
+          :roles="roleNames"
+          :timeline="result.timeline"
+          :sample="sample"
+          :max-gap="params.maxGapSeconds"
+        />
+        <label
+          >Inspect sample
+          <input
+            v-model.number="sample"
+            type="range"
+            min="0"
+            :max="vector.input.length - 1"
+        /></label>
+        <p>
+          {{ vector.input[sample]?.timestamp_utc }} · raw
+          {{ result.raw[sample] < 0 ? "unknown" : Boolean(result.raw[sample]) }}
+          · confirmed
+          {{
+            result.confirmed[sample] < 0
+              ? "unknown"
+              : Boolean(result.confirmed[sample])
+          }}
+        </p>
+        <div class="table-scroll">
+          <table>
+            <caption>
+              Actual inputs and processed operands at the selected sample
+            </caption>
+            <thead>
+              <tr>
+                <th>Quantity</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="role in rule.roles.required"
+                :key="role.name"
+                :data-input-role="role.name"
+              >
+                <td>{{ role.name }}</td>
+                <td>
+                  <UnitValue
+                    v-if="
+                      role.unit === 'm³/s' &&
+                      currentRoleValue(role.name) !== null
+                    "
+                    :value="currentRoleValue(role.name)!"
+                    :unit="role.unit"
+                    :imperial="imperial"
+                  />
+                  <template v-else>{{
+                    [
+                      vector.input[sample]?.[role.name] || "unknown",
+                      role.unit === "1" ? "" : role.unit,
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+                  }}</template>
+                </td>
+              </tr>
+              <tr
+                v-for="(values, name) in result.diagnostics"
+                :key="name"
+                :data-diagnostic="name"
+                :data-operand-role="diagnosticRoles[name]"
+                :data-diagnostic-unit="diagnosticUnits[name]"
+              >
+                <td>{{ name }}</td>
+                <td>
+                  {{
+                    Number.isFinite(values[sample])
+                      ? `${values[sample]}${diagnosticUnits[name] && diagnosticUnits[name] !== "1" ? ` ${diagnosticUnits[name]}` : ""}`
+                      : "unknown / window warmup"
+                  }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+      <p v-else>No observations in this example.</p>
     </template>
   </section>
 </template>

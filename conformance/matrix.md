@@ -13,6 +13,9 @@ A language cell verifies vector behavior, not source review or guideline complia
 | g36.mzvav.fc07 | reviewed | verified | verified | verified | not implemented | not implemented | not implemented |
 | g36.mzvav.fc08 | reviewed | verified | verified | verified | not implemented | not implemented | not implemented |
 | g36.mzvav.fc09 | reviewed | verified | verified | verified | not implemented | not implemented | not implemented |
+| g36.mzvav.fc10 | reviewed | verified | verified | verified | not implemented | not implemented | not implemented |
+| g36.mzvav.fc11 | reviewed | verified | verified | verified | not implemented | not implemented | not implemented |
+| g36.mzvav.fc12 | reviewed | verified | verified | verified | not implemented | not implemented | not implemented |
 | oba.sensor.flatline | reviewed | verified | verified | verified | not implemented | not implemented | not implemented |
 
 Missing, stale, incomplete and failed reports cannot establish verification.
