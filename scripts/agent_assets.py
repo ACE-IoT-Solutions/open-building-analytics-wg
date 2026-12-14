@@ -25,7 +25,7 @@ def build_agent_assets(root: Path, catalog, site):
         if path.is_file():
             assets["spec/" + name] = path.read_bytes()
             documents.append({"name": name, "href": "./" + name})
-    for directory in ("profiles", "apar", "vpacc"):
+    for directory in ("profiles", "apar", "vpacc", "unitary"):
         for path in sorted((root / "spec" / directory).rglob("*")):
             if path.is_file() and path.suffix in {".json", ".md"}:
                 relative = path.relative_to(root / "spec").as_posix()
@@ -47,6 +47,9 @@ def build_agent_assets(root: Path, catalog, site):
         else None,
         "aparPolicyContract": "./apar/README.md"
         if (root / "spec/apar/README.md").is_file()
+        else None,
+        "unitaryPolicyContract": "./unitary/README.md"
+        if (root / "spec/unitary/README.md").is_file()
         else None,
         "vpaccPolicyContract": "./vpacc/README.md"
         if (root / "spec/vpacc/README.md").is_file()

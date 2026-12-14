@@ -1,0 +1,39 @@
+# Unexpected heating across an inactive heating path
+
+This is an original teaching candidate, not an admitted rule or commissioned control.
+Its source equation and applicable states are independently read; native execution
+is absent. Use the candidate only with the named C7 operational policy.
+
+## Physical question
+
+Use supply minus return, with a documented fan-inclusion choice. An absolute value would turn a cooling drop into the wrong heating diagnosis.
+
+The final inserted relation is inclusive. RSS5K plus included fan0.5K gives5.5K: equality faults, a smaller rise does not. The deleted old condition list is not the applicability authority.
+
+## Inputs and interpretation
+
+Requires an installed heating coil and return sensor, including mixed heating/cooling FCUs. Structurally unavailable equipment is different from a missing
+current cell. Absolute temperatures are °C and allowances/differences K. Current
+commands, targets and mode evidence must not be replaced by averaged values.
+Default means are300s over supplied60s observations with independent banks. The
+small arithmetic vectors explicitly set windows/delays to0 to isolate comparisons;
+they do not prove the default warmup/timing behavior. Frozen operational controls
+separately discriminate banks, delays, proof, suppression and moving-hour history.
+
+## Reading the examples
+
+The normal/fault/threshold records are literal hand choices, not outputs from a
+fault engine. The threshold record preserves the equation's strict or inclusive
+relation. Off proof stops assessment without proving the physical equation false.
+A missing required current input is unknown, never healthy. The irregular record
+contains a missing60s step: no interpolation or evidence is created across that gap.
+
+## Reporting and limits
+
+Operator suppression keeps eligible running time active and preserves actual raw
+and unsuppressed-confirmed diagnostics, while public alarm coverage/fault is gated.
+Unknown context and unknown reportability cannot become known-other or suppressed.
+A screening alarm points to investigation, not a guaranteed root cause. No complete
+licensed-guideline compliance or ASHRAE endorsement is asserted. The three authored
+figures show only data roles, processing and applicability; they reproduce no source
+artwork. Exact future schema shape and full native admission remain pending.

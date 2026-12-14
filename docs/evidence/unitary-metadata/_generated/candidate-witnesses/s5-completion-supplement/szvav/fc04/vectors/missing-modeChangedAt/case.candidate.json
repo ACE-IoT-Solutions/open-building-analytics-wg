@@ -1,0 +1,166 @@
+{
+  "id": "missing-modeChangedAt",
+  "kind": "missing",
+  "candidateEncoding": "explicit-rle-v1-not-a-public-schema",
+  "parametersPatch": {
+    "transitionWindowSeconds": 3600,
+    "maxTransitions": 7,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "startupSeconds": 0,
+    "testModeStartedAt": -1
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    }
+  },
+  "inputRle": {
+    "start": 0,
+    "through": 3660,
+    "stepSeconds": 60,
+    "initialState": 1,
+    "stateCommandDictionary": {
+      "1": {
+        "H": 100,
+        "C": 0,
+        "D": 20,
+        "MinOA": 20
+      },
+      "2": {
+        "H": 0,
+        "C": 0,
+        "D": 50,
+        "MinOA": 20
+      },
+      "3": {
+        "H": 0,
+        "C": 100,
+        "D": 100,
+        "MinOA": 20
+      },
+      "4": {
+        "H": 0,
+        "C": 100,
+        "D": 20,
+        "MinOA": 20
+      },
+      "5": {
+        "H": 0,
+        "C": 0,
+        "D": 20,
+        "MinOA": 20
+      }
+    },
+    "changes": [
+      [
+        60,
+        2
+      ],
+      [
+        120,
+        1
+      ],
+      [
+        180,
+        2
+      ],
+      [
+        240,
+        1
+      ],
+      [
+        300,
+        2
+      ],
+      [
+        360,
+        1
+      ],
+      [
+        420,
+        2
+      ],
+      [
+        480,
+        1
+      ]
+    ],
+    "omittedTimes": [],
+    "originalRowOverrides": [],
+    "constants": {
+      "operationStatus": 1,
+      "operatorSuppression": 0,
+      "modeChangedAt": null
+    }
+  },
+  "expectedRle": {
+    "rawBefore3600": null,
+    "confirmedBefore3600": null,
+    "rawAt": {
+      "3600": null,
+      "3660": null
+    },
+    "unsuppressedConfirmedAt": {
+      "3600": null,
+      "3660": null
+    },
+    "confirmedAt": {
+      "3600": null,
+      "3660": null
+    },
+    "summary": {
+      "status": "not_assessed",
+      "reason": "missing_required_input",
+      "activeSeconds": 3660,
+      "coveredSeconds": 0,
+      "faultSeconds": 0
+    }
+  },
+  "authority": "Independently hand-selected null-role truth/summary under approved C7 policy; no evaluator. All other fault inputs remain literal and valid.",
+  "basis": "Missing served-group mode evidence blocks raw even with zero delay; valid measurement/state histories are not erased."
+}

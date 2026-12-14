@@ -1,0 +1,132 @@
+{
+  "id": "fault",
+  "kind": "fault",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0
+  },
+  "binding": {
+    "family": "fcu",
+    "hardwareId": "example-fcu",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "H": [
+        0,
+        0,
+        0
+      ],
+      "C": [
+        100,
+        100,
+        100
+      ],
+      "S": [
+        22,
+        22,
+        22
+      ],
+      "SP": [
+        20,
+        20,
+        20
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      true,
+      true,
+      true
+    ],
+    "unsuppressedConfirmed": [
+      true,
+      true,
+      true
+    ],
+    "confirmed": [
+      true,
+      true,
+      true
+    ],
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 120,
+      "coveredSeconds": 120,
+      "faultSeconds": 120
+    },
+    "classification": {
+      "states": [
+        3,
+        3,
+        3
+      ],
+      "provenance": "hand current-command classification, not predicate output"
+    }
+  },
+  "authority": "independent hand arithmetic/current state/policy; no runtime evaluator",
+  "basis": "Smean > currentSP + eS AND currentC >= 99"
+}

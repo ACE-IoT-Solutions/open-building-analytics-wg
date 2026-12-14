@@ -1,0 +1,204 @@
+{
+  "id": "supported-state-traversal",
+  "kind": "edge",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 1800,
+    "alarmDelaySeconds": 120,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "outdoorTemperatureReference": {
+      "scope": "local sensor at own AHU",
+      "nominalAllowanceK": 1,
+      "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120,
+      180,
+      240,
+      300
+    ],
+    "columns": {
+      "H": [
+        100,
+        0,
+        0,
+        0,
+        0,
+        100
+      ],
+      "C": [
+        0,
+        0,
+        100,
+        100,
+        0,
+        0
+      ],
+      "D": [
+        20,
+        50,
+        100,
+        20,
+        20,
+        20
+      ],
+      "MinOA": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "M": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "R": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "O": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600,
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "unsuppressedConfirmed": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "confirmed": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "classification": {
+      "states": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        1
+      ]
+    },
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 300,
+      "coveredSeconds": 300,
+      "faultSeconds": 180
+    }
+  },
+  "authority": "Independent hand supported-state/current-command traversal. Physical fault inputs stay constant and true; only diagnostic context changes, never served-group mode timestamp.",
+  "basis": "ModeChangedAt remains historical-3600 withmodeDelay1800. All traversed states apply. True-since0 persists across supported changes and confirms120; source-state changes must not restart zone-group mode delay or confirmation."
+}

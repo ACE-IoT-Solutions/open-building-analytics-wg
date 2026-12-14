@@ -1,0 +1,32 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "Branch-local readiness and exact Boolean truth; means/current are explicitly different where given.",
+  "defaults": {"sharedGuard": "known true unless explicitly supplied or calculated from stated means", "flowError": 30, "branches": "abstract truth inputs where numerical operands are not listed"},
+  "cases": [
+    {"id":"distance-true-fraction-false","input":{"guard":true,"distance":true,"fraction":false},"expected":{"raw":true},"basis":"Published OR, not fraction-only."},
+    {"id":"distance-false-fraction-true","input":{"guard":true,"distance":false,"fraction":true},"expected":{"raw":true},"basis":"Either branch suffices."},
+    {"id":"both-false","input":{"guard":true,"distance":false,"fraction":false},"expected":{"raw":false},"basis":"Only two known false branches establish healthy."},
+    {"id":"true-unknown","input":{"guard":true,"distance":true,"fraction":null},"expected":{"raw":true},"basis":"Do not blanket-gate other missing branch."},
+    {"id":"unknown-true","input":{"guard":true,"distance":null,"fraction":true},"expected":{"raw":true},"basis":"Symmetric OR."},
+    {"id":"false-unknown","input":{"guard":true,"distance":false,"fraction":null},"expected":{"raw":null},"basis":"Cannot prove healthy."},
+    {"id":"unknown-false","input":{"guard":true,"distance":null,"fraction":false},"expected":{"raw":null},"basis":"Cannot silently delete distance branch."},
+    {"id":"guard-unknown-over-true","input":{"guard":null,"distance":true,"fraction":true},"expected":{"raw":null,"reason":"missing_required_input"},"basis":"Shared guard mandatory."},
+    {"id":"guard-false-over-true","input":{"guard":false,"distance":true,"fraction":true},"expected":{"raw":null,"reason":"input_ineligible"},"basis":"Separation false is not healthy."},
+    {"id":"station-structural-MAT-true","input":{"guard":true,"MATInstalled":false,"method":"airflowStation","fraction":true},"expected":{"raw":true,"distanceReason":"structurally_unavailable"},"basis":"Partial OR can establish fault."},
+    {"id":"station-structural-MAT-false","input":{"guard":true,"MATInstalled":false,"method":"airflowStation","fraction":false},"expected":{"raw":null,"reason":"structural_branch_unavailable"},"basis":"Partial OR cannot establish healthy."},
+    {"id":"station-row-MAT-hole","input":{"guard":true,"MATInstalled":true,"meanMAT":null,"method":"airflowStation","fraction":false},"expected":{"raw":null,"reason":"missing_required_input"},"basis":"Row hole differs from structural absence."},
+    {"id":"exact-separation","input":{"Rmean":20,"Omean":14,"minimumSeparation":6,"distance":true,"fraction":false},"expected":{"guard":true,"raw":true},"basis":"Equality6 passes guard."},
+    {"id":"current-not-mean-fraction","input":{"Rmean":20,"Mmean":18,"Omean":10,"Rcurrent":20,"Mcurrent":14,"Ocurrent":10,"minimumFlow":0.6,"totalFlow":1,"flowError":30},"expected":{"distance":false,"actualPercent":60,"minimumPercent":60,"fraction":false,"raw":false},"basis":"Distance2>8 false; CURRENT ratio60%, not mean ratio20%."},
+    {"id":"unclamped-ratio","input":{"Rcurrent":20,"Mcurrent":5,"Ocurrent":10,"minimumFlow":0.2,"totalFlow":1},"expected":{"actualPercent":150,"minimumPercent":20,"fractionError":130},"basis":"No0..100 clipping or min<=total rule."},
+    {"id":"unclamped-minimum","input":{"method":"airflowStation","outdoorFlow":1.5,"minimumFlow":2,"totalFlow":1},"expected":{"actualPercent":150,"minimumPercent":200},"basis":"Nonnegative finite flows may exceed total."},
+    {"id":"zero-thermal-denominator","input":{"method":"thermalRatio","Rcurrent":20,"Ocurrent":20,"Mcurrent":19,"distance":false,"guard":true},"expected":{"fraction":null,"raw":null},"basis":"Exact zero; no epsilon, no station fallback."},
+    {"id":"zero-total-true-distance","input":{"totalFlow":0,"guard":true,"distance":true},"expected":{"fraction":null,"raw":true},"basis":"Invalid fraction branch cannot erase known-true distance."},
+    {"id":"negative-minimum-false-distance","input":{"minimumFlow":-0.1,"totalFlow":1,"guard":true,"distance":false},"expected":{"fraction":null,"raw":null,"reason":"input_ineligible"},"basis":"Invalid selected branch remains unknown."},
+    {"id":"derived-flow","input":{"fanSpeedPercent":50,"MaxCoolSpeedPercent":100,"designCoolingFlow":2},"expected":{"totalFlow":1},"basis":"50*2/100=1 in consistent percent units."},
+    {"id":"zero-max-cool","input":{"fanSpeedPercent":50,"MaxCoolSpeedPercent":0,"designCoolingFlow":2},"expected":{"fraction":null,"reason":"input_ineligible"},"basis":"Do not divide by zero or fall back to measured total."},
+    {"id":"both-unknown","input":{"guard":true,"distance":null,"fraction":null},"expected":{"raw":null},"basis":"No known branch verdict."},
+    {"id":"fraction-threshold-equality","input":{"guard":true,"distance":false,"actualPercent":60,"minimumPercent":30,"flowError":30},"expected":{"fraction":false,"raw":false},"basis":"Strict30>30 is false."},
+    {"id":"below-separation","input":{"Rmean":20,"Omean":14.5,"minimumSeparation":6,"distance":true,"fraction":true},"expected":{"guard":false,"raw":null,"reason":"input_ineligible"},"basis":"5.5<6 blocks both branches."},
+    {"id":"arithmetic-unknown-true-distance","input":{"guard":true,"distance":true,"fractionArithmetic":"unrepresentable"},"expected":{"fraction":null,"raw":true},"basis":"Unknown arithmetic in one branch does not erase a known true other branch."}
+  ]
+}

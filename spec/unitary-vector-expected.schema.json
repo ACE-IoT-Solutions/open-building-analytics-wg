@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-building-analytics.org/spec/unitary-vector-expected.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "policyId": {
+          "const": "oba-g36-fcu-sz-60s-v1"
+        },
+        "raw": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "unsuppressedConfirmed": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "confirmed": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "pass",
+                "fault",
+                "not_assessed",
+                "not_applicable"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "activeSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "coveredSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "faultSeconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "status",
+            "reason",
+            "activeSeconds",
+            "coveredSeconds",
+            "faultSeconds"
+          ],
+          "additionalProperties": false
+        },
+        "classification": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "derivedTotalFlow": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "processedMeans": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "distanceBranch": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "fractionBranch": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "distanceBranchReason": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          ]
+        },
+        "sharedGuard": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "handDiagnostics": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "policyId",
+        "raw",
+        "unsuppressedConfirmed",
+        "confirmed",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "policyId": {
+          "const": "oba-g36-fcu-sz-60s-v1"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_configuration",
+                "invalid_timestamp"
+              ]
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "policyId",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

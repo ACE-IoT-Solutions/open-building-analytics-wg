@@ -1,0 +1,178 @@
+{
+  "id": "gap-resets-confirmation",
+  "kind": "gap",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 120,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0,
+    "fanRise": 0.5
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      180,
+      240,
+      300
+    ],
+    "columns": {
+      "H": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "C": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "D": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "MinOA": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "S": [
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "M": [
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "unsuppressedConfirmed": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "confirmed": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "classification": {
+      "states": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "summary": {
+      "status": "pass",
+      "reason": null,
+      "activeSeconds": 180,
+      "coveredSeconds": 180,
+      "faultSeconds": 0
+    }
+  },
+  "authority": "Independently authored literal/RLE gap and confirmation/historical-readiness control before native code; no evaluator.",
+  "basis": "Hand true-since0 has60s by60. Gap60..180 excludes120s and resets streak at180; new120s reaches300 only at endpoint. Eligible intervals0..60,180..240,240..300 total180; all rawknown, no held confirmedtrue interval."
+}

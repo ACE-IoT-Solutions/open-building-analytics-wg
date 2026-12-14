@@ -1,0 +1,16 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "Hand supplied predicate truth where stated; not source-equation runtime.",
+  "defaults": {"proof": 1, "applicable": true, "suppression": 0, "window": 0, "modeDelay": 0, "modeChanged": -3600, "testStart": -1, "startup": 0, "alarmDelay": 0},
+  "cases": [
+    {"id":"confirmation-boundary","input":{"times":[0,60,120,180],"raw":[true,true,true,true],"alarmDelay":120},"expected":{"unsuppressedConfirmed":[false,false,true,true],"active":180,"covered":180,"fault":60},"basis":"True begins0, reaches120; endpoint180 adds zero."},
+    {"id":"mode-expiry","input":{"times":[0,60,120,180],"modeChanged":0,"modeDelay":120,"predicate":true,"alarmDelay":0,"window":0},"expected":{"raw":[null,null,true,true],"confirmed":[null,null,true,true],"active":180,"covered":60,"fault":60},"basis":"Mode release inclusive at120."},
+    {"id":"served-vs-diagnostic","input":{"times":[0,60,120],"state":[2,3,4],"allowed":[2,3,4],"modeChanged":-3600,"modeDelay":1800,"rawPredicate":true,"alarmDelay":120},"expected":{"confirmed":[false,false,true]},"basis":"Diagnostic state changes are not zone-group mode changes."},
+    {"id":"negative-history","input":{"times":[0,60],"modeChanged":-3600,"modeDelay":1800,"alarmDelay":0,"window":0,"predicate":true},"expected":{"raw":[true,true],"fault":60},"basis":"Negative historical Unix time is valid."},
+    {"id":"future-frozen-before-test-event","input":{"times":[0,60],"modeChanged":[30,30],"modeDelay":0,"testStart":30,"testDuration":60,"window":0,"predicate":true},"expected":{"timeline":[0,30,60],"rawTimeline":[null,null,true],"covered":0,"fault":0},"basis":"Future original claim remains missing on held test event30; original60 can admit known claim."},
+    {"id":"test-expiry-streak","input":{"times":[0,60,120,180],"testStart":0,"testDuration":90,"rawPredicate":true,"alarmDelay":120,"modeChanged":-3600,"window":0},"expected":{"timeline":[0,60,90,120,180],"unsuppressedConfirmedTimeline":[true,true,false,true,true],"covered":180,"fault":150},"basis":"Expiry90 resumes delay, preserves true-since0; false90..120 only."},
+    {"id":"test-does-not-warm-mean","input":{"times":[0,60,120],"testStart":0,"testDuration":7200,"window":120,"x":[20,20,20],"predicate":true},"expected":{"raw":[null,null,true]},"basis":"Test bypasses delays only."},
+    {"id":"control-event-no-gap","input":{"times":[0,120],"testStart":30,"testDuration":60},"expected":{"timeline":[0,120],"durations":[0,0]},"basis":"Missing grid step is a gap; no events across it."},
+    {"id":"mode-expiry-inside-step","input":{"times":[0,60,120],"modeChanged":0,"modeDelay":90,"testStart":-1,"window":0,"alarmDelay":0,"predicate":true},"expected":{"timeline":[0,60,90,120],"rawTimeline":[null,null,true,true],"active":120,"covered":30,"fault":30},"basis":"Held control event90, not new sensor sample."}
+  ]
+}

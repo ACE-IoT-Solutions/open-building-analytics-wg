@@ -1,0 +1,27 @@
+{
+  "scope": "Explicit candidate contract precision only; original19parts/231vectors stay immutable",
+  "counterOperator": {
+    "families": [
+      "g36.fcu.fc01",
+      "g36.szvav.fc04"
+    ],
+    "displayedAtDefault": "changes(t-3600,t] > 7",
+    "parameterizedOperator": "changes(t-3600,t] > maxTransitions",
+    "default": 7,
+    "basis": "Source maximum is operator-adjustable. Default display is not permission to hardcode7."
+  },
+  "szFc6Subexpressions": {
+    "sharedGuard": "abs(Rmean - Omean) >= minimumSeparationK",
+    "distanceBranch": "abs(Rmean - Mmean) > abs(Omean - Mmean)",
+    "thermalActualPercent": "100 * ((Mcurrent - Rcurrent) / (Ocurrent - Rcurrent))",
+    "stationActualPercent": "100 * (outdoorFlowCurrent / totalFlowCurrent)",
+    "minimumPercent": "100 * (activeMinimumDemandCurrent / totalFlowCurrent)",
+    "fractionBranch": "abs(actualPercent - minimumPercent) > flowErrorPercentagePoints",
+    "derivedTotalFlow": "(fanSpeedPercentCurrent * designCoolingFlow) / MaxCoolSpeedPercentCurrent",
+    "composition": "sharedGuard AND threeValuedOR(distanceBranch, selectedMethodFractionBranch)",
+    "domain": "Known true sharedguard required. Exact zero denominator, nonpositive flow, negative active minimum, invalid selected current fan bounds or nonfinite intermediate gives unknown branch; no epsilon/clamp/reassociation/fallback. Static invalid binding rejects before rows.",
+    "readiness": "Branch-local current/mean rules from approved operational addendum. Source defaults separation6K and error30percentage points."
+  },
+  "vectorShorthand": "allMeasurementWindowSeconds is a pedagogical test shorthand expanding to each independently configured temperature bank of this condition only. It never averages commands, proof, suppression, endpoints, flow or targets. Future schema must expose independent role-window bindings rather than infer a universal bank.",
+  "schemaStatus": "Display strings, not executable AST or final schema. No new defaults, source formulas, native code or output tag ABI."
+}

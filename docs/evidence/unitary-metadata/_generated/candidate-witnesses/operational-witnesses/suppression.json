@@ -1,0 +1,15 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "Alarm-only control; predicate/banks/unsuppressed clock continue.",
+  "defaults": {"proof": 1, "applicable": true, "window": 0, "modeDelay": 0, "testStart": -1, "alarmDelay": 0},
+  "cases": [
+    {"id":"release-keeps-streak","input":{"times":[0,60,120,180,240],"raw":[true,true,true,true,true],"suppression":[1,1,1,0,0],"alarmDelay":120},"expected":{"unsuppressedConfirmed":[false,false,true,true,true],"confirmed":[null,null,null,true,true],"active":240,"covered":60,"fault":60},"basis":"Suppressed0..180 retains continuous raw; immediate report at180."},
+    {"id":"unknown-reportability","input":{"times":[0,60,120],"raw":[true,true,true],"suppression":[null,0,0],"alarmDelay":0},"expected":{"unsuppressedConfirmed":[true,true,true],"confirmed":[null,true,true],"active":120,"covered":60,"fault":60},"basis":"Unknown suppression is not false; later positive fault still wins."},
+    {"id":"all-suppressed","input":{"times":[0,60,120],"raw":[true,true,true],"suppression":[1,1,1],"alarmDelay":0},"expected":{"confirmed":[null,null,null],"unsuppressedConfirmed":[true,true,true],"active":120,"covered":0,"fault":0,"status":"not_assessed","reason":"operator_suppressed"},"basis":"Active does not disappear."},
+    {"id":"test-cannot-unmask","input":{"times":[0,60],"raw":[true,true],"suppression":[1,1],"testActive":true,"alarmDelay":1800},"expected":{"unsuppressedConfirmed":[true,true],"confirmed":[null,null],"fault":0},"basis":"Test bypasses delay, never operator suppression."},
+    {"id":"missing-raw-clears-even-suppressed","input":{"times":[0,60,120,180,240],"raw":[true,null,true,true,true],"suppression":[1,1,0,0,0],"alarmDelay":120},"expected":{"unsuppressedConfirmed":[false,null,false,false,true],"confirmed":[null,null,false,false,true]},"basis":"Suppression cannot preserve a broken raw streak."},
+    {"id":"proof-off-clears","input":{"times":[0,60,120,180,240],"proof":[1,0,1,1,1],"predicate":true,"suppression":[1,1,0,0,0],"alarmDelay":120,"window":0},"expected":{"raw":[true,null,true,true,true],"unsuppressedConfirmed":[false,null,false,false,true]},"basis":"Proof reset still applies."},
+    {"id":"suppression-invalid-number","input":{"suppression":2,"raw":false,"unsuppressedConfirmed":false},"expected":{"confirmed":null,"reportability":"unknown"},"basis":"Only0/1, no arbitrary truthy coercion."},
+    {"id":"suppression-current-not-averaged","input":{"suppressionHistory":[1,1,1],"currentSuppression":0,"raw":true,"unsuppressedConfirmed":true},"expected":{"confirmed":true},"basis":"No suppression smoothing or delayed release."}
+  ]
+}

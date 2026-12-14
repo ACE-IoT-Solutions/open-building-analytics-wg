@@ -2,6 +2,8 @@
 import { computed } from "vue";
 const props = defineProps<{
   purpose?: "eligibility" | "source";
+  viewerId?: string;
+  viewerLabel?: string;
   graph: {
     nodes: { id: string; label: string }[];
     edges: { from: string; to: string }[];
@@ -9,19 +11,23 @@ const props = defineProps<{
 }>();
 const boxWidth = 200;
 const columnWidth = 240;
-const viewerName = computed(() =>
-  props.purpose === "eligibility"
-    ? "Input eligibility diagram viewer"
-    : props.purpose === "source"
-      ? "Source-wire expression diagram viewer"
-      : "Rule expression diagram viewer",
+const viewerName = computed(
+  () =>
+    props.viewerLabel ||
+    (props.purpose === "eligibility"
+      ? "Input eligibility diagram viewer"
+      : props.purpose === "source"
+        ? "Source-wire expression diagram viewer"
+        : "Rule expression diagram viewer"),
 );
 const instructionsId = computed(() =>
-  props.purpose === "eligibility"
-    ? "eligibility-pan-instructions"
-    : props.purpose === "source"
-      ? "source-pan-instructions"
-      : "predicate-pan-instructions",
+  props.viewerId
+    ? `${props.viewerId}-pan-instructions`
+    : props.purpose === "eligibility"
+      ? "eligibility-pan-instructions"
+      : props.purpose === "source"
+        ? "source-pan-instructions"
+        : "predicate-pan-instructions",
 );
 function wrapLabel(label: string): string[] {
   const lines: string[] = [];

@@ -1,0 +1,14 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "RLE: every60s inclusive start/end; apply listed new states at their timestamps, otherwise retain prior; all proof1.",
+  "defaults": {"proof": 1, "family": "fcu", "allowedStates": [1, 2, 3, 4], "maxTransitions": 7, "modeDelay": 0, "alarmDelay": 0, "suppression": 0, "heldMode": "last explicitly assigned state"},
+  "cases": [
+    {"id":"first-state-baseline","input":{"start":0,"end":3600,"step":60,"initialState":2,"changes":[]},"expected":{"countAt":{"0":null,"3540":null,"3600":0},"rawAt":{"3600":false}},"basis":"No invented initial transition; full hour required."},
+    {"id":"strict-seven-boundary","input":{"start":0,"end":3660,"step":60,"initialState":1,"changes":[[60,2],[120,1],[180,2],[240,1],[300,2],[360,1],[420,2]],"maxTransitions":7,"alarmDelay":0},"expected":{"countAt":{"3600":7,"3660":6},"rawAt":{"3600":false,"3660":false},"covered":60,"fault":0},"basis":"Strict>7, left edge60 excluded at3660."},
+    {"id":"eighth-change-fault","input":{"start":0,"end":3660,"step":60,"initialState":1,"changes":[[60,2],[120,1],[180,2],[240,1],[300,2],[360,1],[420,2],[480,1]],"maxTransitions":7,"alarmDelay":0},"expected":{"countAt":{"3600":8,"3660":7},"rawAt":{"3600":true,"3660":false},"covered":60,"fault":60},"basis":"Only3600..3660 faults."},
+    {"id":"unknown-break","input":{"start":0,"end":5520,"step":60,"initialState":1,"changes":[[1800,null],[1860,1],[1920,2],[1980,1],[2040,2],[2100,1],[2160,2],[2220,1],[2280,2],[2340,1]],"maxTransitions":7,"alarmDelay":0},"expected":{"countAt":{"5400":null,"5460":8,"5520":7},"covered":60,"fault":60},"basis":"Known history restarts1860; first full hour5460."},
+    {"id":"known-other-counted","input":{"family":"fcu","start":0,"end":3600,"step":60,"initialState":2,"changes":[[60,4],[120,2]]},"expected":{"countAt":{"3600":2},"applicableAt":{"60":true,"3600":true}},"basis":"Known-other4 remains eligible for FCU1."},
+    {"id":"suppression-preserves-history","input":{"start":0,"end":3660,"step":60,"initialState":1,"changes":[[60,2],[120,1],[180,2],[240,1],[300,2],[360,1],[420,2],[480,1]],"suppression":[{"from":0,"until":3600,"value":1},{"from":3600,"value":0}],"maxTransitions":7,"alarmDelay":0},"expected":{"countAt":{"3600":8},"publicConfirmedAt":{"3600":true},"covered":60,"fault":60},"basis":"Operator suppression does not reset transition history."},
+    {"id":"proof-off-break","input":{"start":0,"end":5520,"step":60,"initialState":1,"changes":[[60,2]],"proofOffAt":[1800],"proofOnAt":1860},"expected":{"countAt":{"3600":null,"5400":null,"5460":0}},"basis":"No transition across off/on boundary, fresh baseline1860."}
+  ]
+}

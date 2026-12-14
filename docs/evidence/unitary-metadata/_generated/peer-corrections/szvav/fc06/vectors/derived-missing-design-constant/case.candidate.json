@@ -1,0 +1,238 @@
+{
+  "id": "derived-missing-design-constant",
+  "kind": "missing",
+  "candidateEncoding": "isolated-binding-refusal-hand-contract-not-a-public-error-schema",
+  "validBindingBeforeDelete": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": "thermalRatio",
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "totalFlow": {
+      "source": "derived",
+      "fanSpeedColumn": "FS",
+      "designCoolingFlow": {
+        "constant": 2,
+        "unit": "m³/s"
+      },
+      "MaxCoolSpeed": {
+        "column": "MaxCoolSpeed",
+        "unit": "%"
+      },
+      "scope": "explicit current own-source fan-flow estimate, not measured flow"
+    },
+    "activeMinimumDemand": {
+      "column": "Vmin",
+      "unit": "m³/s",
+      "scope": "current active minimum OA demand"
+    },
+    "outdoorTemperatureReference": {
+      "scope": "local sensor at own AHU",
+      "nominalAllowanceK": 1,
+      "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+    }
+  },
+  "operation": {
+    "kind": "delete-binding-field",
+    "path": "/totalFlow/designCoolingFlow"
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": "thermalRatio",
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "totalFlow": {
+      "source": "derived",
+      "fanSpeedColumn": "FS",
+      "MaxCoolSpeed": {
+        "column": "MaxCoolSpeed",
+        "unit": "%"
+      },
+      "scope": "explicit current own-source fan-flow estimate, not measured flow"
+    },
+    "activeMinimumDemand": {
+      "column": "Vmin",
+      "unit": "m³/s",
+      "scope": "current active minimum OA demand"
+    },
+    "outdoorTemperatureReference": {
+      "scope": "local sensor at own AHU",
+      "nominalAllowanceK": 1,
+      "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "H": [
+        100,
+        100,
+        100
+      ],
+      "C": [
+        0,
+        0,
+        0
+      ],
+      "D": [
+        20,
+        20,
+        20
+      ],
+      "MinOA": [
+        20,
+        20,
+        20
+      ],
+      "R": [
+        20,
+        20,
+        20
+      ],
+      "O": [
+        10,
+        10,
+        10
+      ],
+      "M": [
+        18,
+        18,
+        18
+      ],
+      "Vmin": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0
+      ],
+      "FS": [
+        50,
+        50,
+        50
+      ],
+      "MaxCoolSpeed": [
+        100,
+        100,
+        100
+      ]
+    }
+  },
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0
+  },
+  "expectedBinding": {
+    "accepted": false,
+    "reason": "invalid_configuration"
+  },
+  "authority": "Selected derived total requires explicit positive design cooling airflow; omission is static configuration refusal, not a current role null or measured-flow fallback.",
+  "basis": "All common hardware/coil/proof/topology/minimum-demand/reference bindings and current inputs remain explicitly valid. Only commissioned designCoolingFlow is deleted from the complete positive derived binding. Refuse static configuration before rows; do not replace it with measured flow or infer a default."
+}
