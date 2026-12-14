@@ -468,3 +468,9 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] Verify clean-clone gates, genuine independent boundary review, per-language result schemas/current corpus digests, mutation/failure-injection behavior and complete matrix evidence.
 - [ ] Complete required branch/PR/squash review, actual Pages publication, package reservations/releases and published installability; local builds are insufficient.
 - [ ] Re-run this requirement audit after all edits and only mark the goal complete when every explicit requirement has current authoritative evidence.
+
+The additional LBNL FC06/08/10/14 illustrations now pass local source/hash/
+conversion checks and nine focused browsers on the combined W7/Axon snapshot;
+[receipt](lbnl-additional/root-integration.json). They remain observation-only,
+with missing assessment evidence explicit. Remote/public acceptance and C2
+completeness remain open.
