@@ -85,7 +85,9 @@
               "kind": {
                 "enum": [
                   "ahu",
-                  "states"
+                  "states",
+                  "flow",
+                  "control-chart"
                 ]
               },
               "caption": {
@@ -103,8 +105,156 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "nodes": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "column",
+                    "lane"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "column": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 7
+                    },
+                    "lane": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    }
+                  }
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "fromId",
+                    "toId",
+                    "label"
+                  ],
+                  "properties": {
+                    "fromId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "toId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "chart": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit",
+                  "min",
+                  "max",
+                  "center",
+                  "lower",
+                  "upper",
+                  "points"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "center": {
+                    "type": "number"
+                  },
+                  "lower": {
+                    "type": "number"
+                  },
+                  "upper": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "points": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 30,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "label",
+                        "value"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "flow"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "nodes",
+                    "edges"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "control-chart"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "chart"
+                  ]
+                }
+              }
+            ]
           },
           "workedExample": {
             "type": "object",
@@ -148,6 +298,28 @@
               "instruction": {
                 "type": "string",
                 "minLength": 1
+              }
+            }
+          },
+          "sourceRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "locator"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "locator": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             }
           }

@@ -1,0 +1,84 @@
+{
+  "id": "plants",
+  "revision": 1,
+  "status": "authored",
+  "title": "Plant loops and station boundaries",
+  "summary": "Read a plant sketch before applying a scalar sensor exercise.",
+  "sources": ["lbnl-buildings-13.0.1", "oba-original"],
+  "sections": [
+    {
+      "id": "plants-loops",
+      "heading": "Keep three water paths distinct",
+      "body": [
+        "A chilled-water supply carries cooling capacity to loads and returns warmer. A water-cooled chiller transfers rejected heat to a separate condenser-water circuit and heat-rejection equipment. A hot-water circuit supplies heating loads. A real plant may use different equipment or combine functions; the sketch is conceptual, not a binding map.",
+        "The pinned Buildings library includes an explicit chiller-plant example with a water-side economizer and a separate hydronic heating example. Those are simulation and control models, not evidence that this portal has plant fault kernels.",
+        "Choose measurement boundaries before calculating performance. A temperature difference needs a qualified pair on the same declared path; thermal power also needs synchronized flow, fluid properties and a sign convention. A single air-temperature rule does not become a plant energy balance by renaming its inputs."
+      ],
+      "figure": {
+        "kind": "flow",
+        "caption": "Conceptual paths; arrows show energy transfer, not asserted pipe connections",
+        "alt": "Chilled-water loads → Chiller → Condenser-water heat rejection",
+        "roles": [],
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Chilled-water loads",
+            "column": 0,
+            "lane": 0
+          },
+          {
+            "id": "n1",
+            "label": "Chiller",
+            "column": 1,
+            "lane": 0
+          },
+          {
+            "id": "n2",
+            "label": "Condenser-water heat rejection",
+            "column": 2,
+            "lane": 0
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "n0",
+            "toId": "n1",
+            "label": ""
+          },
+          {
+            "fromId": "n1",
+            "toId": "n2",
+            "label": ""
+          }
+        ]
+      },
+      "workedExample": {
+        "prompt": "Illustrative chilled-water supply is 6 °C and return is 12 °C. Can their difference establish cooling power?",
+        "reasoning": [
+          "The return-minus-supply difference is 6 K.",
+          "Without qualified flow and fluid properties, the pair alone does not establish watts.",
+          "For a hot-water loop the useful supply-minus-return convention is different; document the sign rather than taking an unexplained absolute value."
+        ],
+        "answer": "A 6 K temperature difference is one operand, not a complete plant-performance assessment."
+      },
+      "sourceRefs": [
+        {
+          "id": "lbnl-buildings-13.0.1",
+          "locator": "Buildings.Examples.ChillerPlant package documentation; Buildings.Examples.HydronicHeating.TwoRoomsWithStorage"
+        }
+      ]
+    },
+    {
+      "id": "plants-transfer",
+      "heading": "Use the available sensor exercise honestly",
+      "body": [
+        "Here the live demo is a transfer exercise using the native generic sensor-flatline rule. It can teach missing evidence, history windows and confirmation for a scalar series. It does not calculate chiller efficiency, boiler performance, tower approach or pump faults.",
+        "A plant investigation should retain equipment enable evidence, load, flows and qualified station topology. Plant-specific native rules and independent physical examples remain future work; no plant verdict is implied by this lesson."
+      ],
+      "demo": {
+        "ruleId": "oba.sensor.flatline",
+        "instruction": "Transfer exercise only: use the generic sensor window to inspect a constant scalar history. No chiller, boiler, tower or pump diagnosis is implemented by this demo."
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "alarm-fatigue",
+  "revision": 1,
+  "status": "authored",
+  "title": "From repeated flags to an investigation",
+  "summary": "Use eligibility, persistence and context to make findings reviewable.",
+  "sources": ["nistir-7365", "oba-original"],
+  "sections": [
+    {
+      "id": "alarm-fatigue-evidence",
+      "heading": "Reduce ambiguity before escalating",
+      "body": [
+        "A raw threshold crossing is not yet a maintenance diagnosis. Startup, intentional mode transitions, missing evidence and a sustained eligible condition should be visible separately. Confirmation can reduce transient flags, but a longer delay can also postpone a useful finding.",
+        "NIST’s field-testing report distinguishes BAS alarms from work-order interfaces and investigation. This lesson likewise treats communication and maintenance response as decisions beyond a numerical rule result.",
+        "Several findings can share a cause or merely overlap in time. A fan command at its limit, pressure shortfall and terminal complaints can motivate a common investigation; temporal coincidence alone does not prove a causal graph. This portal does not automatically suppress dependent alarms or create work orders."
+      ],
+      "figure": {
+        "kind": "flow",
+        "caption": "An investigation retains evidence at each step",
+        "alt": "Eligible evidence → Persistent finding → Corroborating context → Operator investigation",
+        "roles": [],
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "Eligible evidence",
+            "column": 0,
+            "lane": 0
+          },
+          {
+            "id": "n1",
+            "label": "Persistent finding",
+            "column": 1,
+            "lane": 0
+          },
+          {
+            "id": "n2",
+            "label": "Corroborating context",
+            "column": 2,
+            "lane": 0
+          },
+          {
+            "id": "n3",
+            "label": "Operator investigation",
+            "column": 3,
+            "lane": 0
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "n0",
+            "toId": "n1",
+            "label": ""
+          },
+          {
+            "fromId": "n1",
+            "toId": "n2",
+            "label": ""
+          },
+          {
+            "fromId": "n2",
+            "toId": "n3",
+            "label": ""
+          }
+        ]
+      },
+      "workedExample": {
+        "prompt": "Two AHU findings start together after a mode change. Should one be discarded?",
+        "reasoning": [
+          "Check whether each had eligible evidence and whether transition suppression applied.",
+          "Compare actual shared measurements, affected equipment and timing rather than just alarm text.",
+          "Keep both original findings and record any operator grouping with its rationale."
+        ],
+        "answer": "Grouping is an auditable hypothesis, not an automatic proof that one result is redundant."
+      },
+      "sourceRefs": [
+        {
+          "id": "nistir-7365",
+          "locator": "§3.1 Alarms and §3.2 Work Orders"
+        }
+      ]
+    },
+    {
+      "id": "alarm-fatigue-demo",
+      "heading": "Tune persistence without hiding unavailable time",
+      "body": [
+        "In this canonical native example, raw false means the comparison was assessed and did not hold. Confirmed false can coexist with raw true while confirmation is still accumulating. An unknown result means the evaluator could not support that assessment. Inspect both series rather than treating them as interchangeable. Rolling a long unknown interval into “no alarms” would inflate apparent reliability.",
+        "For fleet reporting, retain active, covered and fault seconds and the summary status. The same alarm count can arise from very different observation durations. Any rollup policy needs explicit equipment and time scope; it is not an extra fault kernel."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc01",
+        "instruction": "Inspect raw versus confirmed behavior and the confirmation parameter. Compare startup, mode suppression and commissioning expiry; do not equate a quiet alarm list with complete evidence."
+      }
+    }
+  ]
+}

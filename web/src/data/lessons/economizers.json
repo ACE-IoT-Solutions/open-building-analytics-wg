@@ -1,0 +1,57 @@
+{
+  "id": "economizers",
+  "revision": 1,
+  "status": "authored",
+  "title": "Economizers and a thermal mixing estimate",
+  "summary": "Use temperatures to ask a limited ventilation question without treating the estimate as a flow sensor.",
+  "sources": ["g36-2018-u", "oba-original"],
+  "sections": [
+    {
+      "id": "economizers-mixing",
+      "heading": "Three temperatures, explicit assumptions",
+      "body": [
+        "Outdoor and return streams mix before conditioning. Under an ideal sensible-mixing approximation, their temperatures can estimate the outdoor fraction: (return − mixed)/(return − outdoor). This is a diagnostic estimate. Poor mixing, sensor location and heat sources can break its assumptions.",
+        "FC6 deliberately uses current mixed, return and outdoor temperatures for that ratio. It uses independently averaged return and outdoor temperatures for the separation prerequisite. A mean separation of at least 6 K makes the check eligible; a smaller separation makes it unassessed rather than healthy.",
+        "The target uses the current effective minimum outdoor-air flow setpoint divided by current total AHU flow. Neither a design maximum nor the lower limit on an adjustable setpoint substitutes for the active minimum. A whole-served-set flow sum requires an explicit external binding and scope."
+      ],
+      "figure": {
+        "kind": "ahu",
+        "caption": "A thermal estimate is not a measured outdoor flow",
+        "alt": "Outdoor and return references meet at mixed air; actual total flow and effective minimum setpoint have separate binding requirements.",
+        "roles": [
+          "mixed_air_temperature",
+          "return_air_temperature",
+          "outdoor_air_temperature_reference",
+          "active_minimum_outdoor_air_volume_flow_rate_setpoint",
+          "air_handling_unit_total_air_volume_flow_rate"
+        ]
+      },
+      "workedExample": {
+        "prompt": "Illustrative current temperatures are return 22 °C, outdoor 12 °C and mixed 20 °C. What does the ideal estimate say?",
+        "reasoning": [
+          "The temperature difference from return to mixed is 2 K; return to outdoor is 10 K.",
+          "2/10 = 0.20, or 20%. This arithmetic does not establish that the sensors describe well-mixed streams."
+        ],
+        "answer": "The ideal estimate is 20%; qualify the temperature and flow bindings before comparing it with a target."
+      },
+      "sourceRefs": [
+        {
+          "id": "g36-2018-u",
+          "locator": "§5.16.14.6(b), Table 5.16.14.8 FC6"
+        }
+      ]
+    },
+    {
+      "id": "economizers-eligibility",
+      "heading": "Keep unavailable separate from within allowance",
+      "body": [
+        "The canonical card leaves finite estimates outside 0–100% unclamped so an inconsistent mixture remains visible. An exactly zero current temperature denominator, nonpositive total flow or negative minimum setpoint prevents assessment. These are declared reference-profile choices, not a new physical range law.",
+        "A failed input prerequisite clears confirmation while preserving valid independent temperature banks and fan activation. Commissioning mode cannot override that prerequisite. Inspect inputEligibility and both ratio operands in the native diagnostic panel instead of inferring health from a blank fault flag."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc06",
+        "instruction": "Use the separation boundary and current-flow examples. Inspect the current temperature operands beside averaged return/outdoor temperatures, then compare a false prerequisite with an eligible healthy comparison."
+      }
+    }
+  ]
+}

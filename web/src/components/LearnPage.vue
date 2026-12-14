@@ -6,6 +6,7 @@ import SourceBasisBadge from "./SourceBasisBadge.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import OperatingStates from "./OperatingStates.vue";
 import LessonDemo from "./LessonDemo.vue";
+import LessonFigure from "./LessonFigure.vue";
 const props = defineProps<{ path: string; imperial: boolean }>();
 const lesson = computed(() =>
   lessons.find((item) => item.id === props.path.split("/")[0]),
@@ -25,7 +26,7 @@ watch(
 </script>
 <template>
   <section v-if="!path">
-    <p class="eyebrow">Learning path · first five lessons</p>
+    <p class="eyebrow">Learning path · {{ lessons.length }} lessons</p>
     <h1>Read the evidence behind a finding</h1>
     <p>
       Each lesson connects a physical question with an inspectable rule and a
@@ -40,8 +41,9 @@ watch(
       </li>
     </ol>
     <p>
-      Later lessons on time, economizers, terminal units, plants, data bindings
-      and investigation are still being authored.
+      Lessons distinguish implemented native examples from transfer exercises
+      and future equipment-family gaps. Authored content is not a commissioned
+      sequence.
     </p>
   </section>
   <article v-else-if="lesson" :key="lesson.id">
@@ -72,13 +74,23 @@ watch(
         <figcaption>{{ section.figure.caption }}</figcaption>
         <OperatingStates v-if="section.figure.kind === 'states'" />
         <AhuSchematic
-          v-else
+          v-else-if="section.figure.kind === 'ahu'"
           :roles="section.figure.roles"
           :text-alternative="section.figure.alt"
           highlighted=""
         />
+        <LessonFigure v-else :figure="section.figure" />
         <p>{{ section.figure.alt }}</p>
       </figure>
+      <ul v-if="section.sourceRefs" aria-label="Section evidence">
+        <li
+          v-for="reference in section.sourceRefs"
+          :key="reference.id + reference.locator"
+        >
+          <a :href="sourceInfo(reference.id)?.url">{{ reference.id }}</a>:
+          {{ reference.locator }}
+        </li>
+      </ul>
       <aside
         v-if="section.workedExample"
         class="worked-reasoning"
@@ -96,11 +108,18 @@ watch(
       <div v-if="section.demo" class="lesson-demo">
         <h3>Try the rule</h3>
         <p>{{ section.demo.instruction }}</p>
+        <p>
+          <a :href="`#rules/${section.demo.ruleId}`"
+            >Read the complete rule and current conformance evidence</a
+          >
+        </p>
         <LessonDemo :rule-id="section.demo.ruleId" :imperial="imperial" />
       </div>
     </section>
     <h2>Sources and scope</h2>
     <p>
+      <a href="#rules">Browse rule capabilities</a> and
+      <a href="#conformance">inspect the current conformance matrix</a>.
       Original teaching examples illustrate the stated assumptions. Rule pages
       identify source variants, reviewed vectors and execution limits.
     </p>

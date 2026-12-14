@@ -26,3 +26,13 @@ performance. Further lessons, glossary and quiz banks retain their own acceptanc
 
 Governance and quiz-result handling await the owner's alternatives. This contract does not select
 a quiz storage policy, analytics service or receiver.
+
+Later lessons add authored `flow` and `control-chart` figures. These carry bounded layout data
+and literal illustrative values, not executable predicates. Renderers may position points and
+bands; they do not infer a finding from them. Flow node ids/positions are unique and edges must
+resolve. Chart values must be finite, inside a declared axis, with an ordered displayed band.
+Terminal and plant demos explicitly transfer the generic sensor exercise and claim no new
+family kernel. Optional section `sourceRefs` identify a locator within a declared lesson source.
+The six-target lesson points to current generated capability evidence instead of embedding
+availability counts. Synthetic labeled tuning arithmetic is separate from native execution and
+makes no field-accuracy claim. These additions preserve the original five lesson documents.

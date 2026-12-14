@@ -38,7 +38,7 @@ for (const lesson of lessons) {
         () =>
           performance
             .getEntriesByType("resource")
-            .filter((item) => /rule-g36|engine\.worker/.test(item.name)).length,
+            .filter((item) => /rule-(?:g36|oba)|engine\.worker/.test(item.name)).length,
       ),
     ).toBe(0);
     await page.getByRole("button", { name: "Open live example" }).click();
@@ -46,9 +46,9 @@ for (const lesson of lessons) {
     await expect(status).toContainText(
       `${expected.status} · ${expected.faultSeconds} fault seconds`,
     );
-    await expect(page.getByRole("combobox", { name: "Example", exact: true })).toHaveValue(
-      card.workedExample,
-    );
+    await expect(
+      page.getByRole("combobox", { name: "Example", exact: true }),
+    ).toHaveValue(card.workedExample);
     await expect(page.locator("[role=alert]")).toHaveCount(0);
     const results = await new AxeBuilder({ page }).analyze();
     expect(
@@ -99,8 +99,10 @@ test("learning index and section navigation work on mobile in both themes", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   for (const theme of ["light", "dark"]) {
     await page.goto("/#learn");
-    await page.getByRole("combobox", { name: "Theme", exact: true }).selectOption(theme);
-    await expect(page.locator(".lesson-list > li")).toHaveCount(5);
+    await page
+      .getByRole("combobox", { name: "Theme", exact: true })
+      .selectOption(theme);
+    await expect(page.locator(".lesson-list > li")).toHaveCount(lessons.length);
     await page
       .getByRole("link", {
         name: "Sensor error and tolerance terms",
