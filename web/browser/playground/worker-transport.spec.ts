@@ -4,7 +4,14 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import type { Rule } from "../../src/lib/generated/cards";
 const cards: Rule[] = readdirSync("src/data/generated")
   .filter((p) => p.startsWith("rule-"))
-  .map((p) => JSON.parse(readFileSync(`src/data/generated/${p}`, "utf8")));
+  .map((p): Rule => JSON.parse(readFileSync(`src/data/generated/${p}`, "utf8")))
+  // This workload preserves the canonical 0.2 baseline; Source execution has its own admission.
+  .filter(
+    (card) =>
+      !("profile" in card.pipeline) &&
+      card.implementations.rust.status !== "not_implemented",
+  );
+expect(cards).toHaveLength(16);
 const profiles = cards.map((c) => ({
   id: c.id,
   title: c.title,
