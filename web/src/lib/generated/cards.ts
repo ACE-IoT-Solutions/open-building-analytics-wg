@@ -510,11 +510,13 @@ export type RuleVector = {
 export interface Rule extends RuleCard {
   code: Record<string, string>;
   notes: string;
+  notesSourcePath: string;
   mathHtml: string;
   symbolHtml: Record<string, string>;
   notesHtml: string;
   codeHtml: Record<string, string>;
   figureData: {
+    equipment: { highlightRoles: string[]; textAlternative?: string };
     logic: {
       graph: {
         nodes: { id: string; label: string }[];

@@ -214,6 +214,99 @@
         "reason": "Aggregate UTC mode-change provenance has no exact physical sensor class."
       },
       "extensionStatus": "local proposal; not submitted upstream"
+    },
+    {
+      "name": "mixed_air_temperature",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "\u00b0C",
+      "valueType": "number",
+      "grounding": "extension",
+      "upstreamRole": "mixed_air_temperature",
+      "s223": {
+        "property_class": "s223:QuantifiableObservableProperty",
+        "roles": [
+          "ext:Mixed"
+        ],
+        "medium": "s223:Fluid-Air",
+        "quantity_kind": "quantitykind:Temperature",
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ]
+      },
+      "haystack": {
+        "markers": [
+          "mixed",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "scope": "AHU mixing box",
+        "reason": null
+      },
+      "brick": {
+        "class": "https://brickschema.org/schema/Brick#Mixed_Air_Temperature_Sensor",
+        "scope": "AHU mixing box",
+        "reason": null
+      },
+      "extensionStatus": "Pinned upstream extension role preserved"
+    },
+    {
+      "name": "return_air_temperature",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "\u00b0C",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "return_air_temperature",
+      "s223": {
+        "property_class": "s223:QuantifiableObservableProperty",
+        "roles": [
+          "s223:Role-Return"
+        ],
+        "medium": "s223:Fluid-Air",
+        "quantity_kind": "quantitykind:Temperature",
+        "applies_to": [
+          "s223:AirHandlingUnit"
+        ]
+      },
+      "haystack": {
+        "markers": [
+          "return",
+          "air",
+          "temp",
+          "sensor"
+        ],
+        "scope": "AHU return air",
+        "reason": null
+      },
+      "brick": {
+        "class": "https://brickschema.org/schema/Brick#Return_Air_Temperature_Sensor",
+        "scope": "AHU return air",
+        "reason": null
+      },
+      "extensionStatus": null
+    },
+    {
+      "name": "outdoor_air_temperature_reference",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "\u00b0C",
+      "valueType": "number",
+      "grounding": "oba:outdoor_air_temperature_reference",
+      "upstreamRole": null,
+      "s223": null,
+      "haystack": {
+        "markers": null,
+        "scope": null,
+        "reason": "The pinned outside marker denotes an intake duct. This reference may instead be a shared outdoor sensor; no exact shared-reference Haystack profile is asserted."
+      },
+      "brick": {
+        "class": "https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor",
+        "scope": "Generic outside-air temperature sensor only. The site binding must separately document local-intake or shared-reference provenance, applicability to this AHU and corresponding error allowance.",
+        "reason": null
+      },
+      "extensionStatus": "Local OBA proposal, not submitted upstream; does not broaden upstream outdoor_air_intake_temperature."
     }
   ]
 }

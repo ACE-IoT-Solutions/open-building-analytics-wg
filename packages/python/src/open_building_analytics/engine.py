@@ -14,11 +14,16 @@ from .core.smoothing import rolling_mean, rolling_values
 from .core.status import assessment_status
 from .core.timebase import held_seconds, timer_events, timestamps
 from .rules.g36.mzvav.fc01 import predicate as fc01
+from .rules.g36.mzvav.fc02 import predicate as fc02
+from .rules.g36.mzvav.fc03 import predicate as fc03
+from .independent_engine import evaluate as evaluate_independent
 from .rules.g36.mzvav.fc04 import predicate as fc04
 from .rules.oba.sensor.flatline import predicate as flatline
 
 PREDICATES: dict[str, Callable[..., bool]] = {
     "g36.mzvav.fc01": fc01,
+    "g36.mzvav.fc02": fc02,
+    "g36.mzvav.fc03": fc03,
     "g36.mzvav.fc04": fc04,
     "oba.sensor.flatline": flatline,
 }
@@ -45,6 +50,8 @@ def run(rule_id: str, frame: pd.DataFrame, params: dict | None = None) -> RuleRe
     missing = set(required) - set(frame.columns)
     if missing:
         raise ValueError(f"missing required role columns: {sorted(missing)}")
+    if "windows" in card["pipeline"]["smoothing"]:
+        return evaluate_independent(frame, card, parameters, PREDICATES[rule_id])
     frame, original_positions = timer_events(frame, card, parameters)
     times = timestamps(frame)
     gap = parameters["maxGapSeconds"]

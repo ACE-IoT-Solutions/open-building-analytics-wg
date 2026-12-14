@@ -68,6 +68,9 @@ fn compile(case: &Value) -> (Plan, Predicate) {
         allowed: states.iter().map(|s| s.as_u64().unwrap() as u8).collect(),
     });
     let config = StageConfig {
+        startup: None,
+        mode_change: None,
+        test_mode: None,
         fan: FanProof {
             role: case["fanProof"]["column"].as_str().unwrap().into(),
             source: match case["fanProof"]["source"].as_str().unwrap() {
@@ -202,6 +205,9 @@ fn independent_hand_vectors_match_batch_and_every_streaming_chunk_boundary() {
 }
 fn simple_config() -> StageConfig {
     StageConfig {
+        startup: None,
+        mode_change: None,
+        test_mode: None,
         fan: FanProof {
             role: "fan".into(),
             source: ProofSource::Status,
@@ -265,6 +271,19 @@ fn proof_unknown_and_off_reset_all_banks_and_gaps_are_strictly_bounded() {
 }
 #[test]
 fn plans_reject_invalid_bindings_and_batch_checks_extra_column_lengths() {
+    let mut config = simple_config();
+    config.mode_change = Some(stages::ModeChange {
+        last_changed_role: "mode".into(),
+        seconds: 60.,
+    });
+    config.windows[0].diagnostic = "modeSuppressed".into();
+    assert!(Plan::compile(config).is_err());
+    let mut config = simple_config();
+    config.test_mode = Some(stages::TestMode {
+        started_at: 0.,
+        duration_seconds: 7201.,
+    });
+    assert!(Plan::compile(config).is_err());
     let mut config = simple_config();
     config.windows.push(config.windows[0].clone());
     assert!(Plan::compile(config).is_err());

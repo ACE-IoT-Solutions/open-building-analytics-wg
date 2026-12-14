@@ -1,0 +1,22 @@
+{
+  "id": "sparse-test-expiry",
+  "title": "Sparse test expiry",
+  "kind": "boundary",
+  "params": {
+    "mixedAirSmoothingSeconds": 0,
+    "returnAirSmoothingSeconds": 0,
+    "outdoorAirSmoothingSeconds": 0,
+    "confirmationSeconds": 180,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 90
+  },
+  "pollSeconds": 300,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Test is active[0,90), then a virtual expiry restores180s confirmation and gives false at90. Ordinary180s confirmation does not synthesize an event; next observation300 confirms but holds no time. Fault time is exactly90, despite both original confirmed samples being true.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 1e-09
+  }
+}

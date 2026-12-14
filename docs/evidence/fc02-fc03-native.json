@@ -1,0 +1,259 @@
+{
+  "scope": "FC02/FC03 native independent-window timer/card integration; not the complete M2 G36 catalog",
+  "observedUTC": "2026-12-14T01:55:17.599940+00:00",
+  "baseCommit": "086306403f953fd2eec63f6821b2aa3f31db51b5",
+  "priorStagePR8": {
+    "mergeCommit": "778c3ae",
+    "ciRun": "49193117580",
+    "jobsPassed": 7
+  },
+  "specVersion": "0.2.0",
+  "ruleCoverage": {
+    "newG36RuleIds": [
+      "g36.mzvav.fc02",
+      "g36.mzvav.fc03"
+    ],
+    "newHandCases": 104,
+    "casesPerRule": 52,
+    "previousRuleCases": 71,
+    "totalRuleCases": 175,
+    "implementedG36Conditions": 4,
+    "plannedG36Conditions": 15,
+    "M2Complete": false,
+    "caseCorpusSha256": "8acc2b5513b1d62b3b831c5181a90816cf12df49368cfc6cf11e8ef4a347531e",
+    "hashProtocol": "sorted repo-relative path + NUL + bytes + NUL"
+  },
+  "nativeReports": {
+    "python": {
+      "path": "/tmp/oba-python-fc02-fc03.json",
+      "sha256": "49d89d903b67531c415b23c978027013b6683f451fa48522ba3094329f1fdd9c",
+      "casesPassed": 104,
+      "newMixedAirCasesPassed": 104
+    },
+    "rust": {
+      "path": "/tmp/oba-rust-fc02-fc03-final.json",
+      "sha256": "d2b5f9cf577edcaab2528a445679e457d810ab38043d6b74c4c93ad1a3501cf8",
+      "casesPassed": 175,
+      "newMixedAirCasesPassed": 104
+    },
+    "sqlDuckdb": {
+      "path": "/tmp/sql-fc02-fc03-duckdb-materialized.json",
+      "sha256": "f06a00a06ad19881098578bac04cc4e6806f63502921864c1f4ad26624d96990",
+      "casesPassed": 104,
+      "newMixedAirCasesPassed": 104
+    },
+    "sqlPostgres": {
+      "path": "/tmp/sql-fc02-fc03-postgres-materialized.json",
+      "sha256": "3ce9a33eab92ef46a5ca95d70353ad340e9ef1f995651f8f6b9fd08f56f91f1f",
+      "casesPassed": 104,
+      "newMixedAirCasesPassed": 104
+    }
+  },
+  "diagnosticTimelineParity": {
+    "path": "/tmp/sql-fc02-fc03-python-parity.json",
+    "sha256": "c705ac83c613d18ef1083a0e23264eedd4e6d669df572349652691a81be50eda",
+    "casesPerSqlEngine": 104,
+    "fields": [
+      "raw",
+      "confirmed",
+      "summary",
+      "diagnostics",
+      "timeline"
+    ],
+    "diagnostics": [
+      "averagedMixedAirTemperature",
+      "averagedReturnAirTemperature",
+      "averagedOutdoorAirTemperature",
+      "modeSuppressed",
+      "testModeActive"
+    ],
+    "comparison": "exact Python versus DuckDB/PostgreSQL; full expanded timeline and original-only series/diagnostics"
+  },
+  "rustBatchStreaming": {
+    "cases": 104,
+    "boundaries": "every original-row chunk boundary",
+    "fields": "entire owned RuleOutput including all diagnostics and expanded timeline",
+    "source": "packages/rust/crates/oba-rules/tests/mixed_air.rs",
+    "evidenceOrigin": "native agent final run plus source inspection"
+  },
+  "focusedTests": {
+    "sqlPassed": 422,
+    "pythonMixedAirFocusedPassed": 214,
+    "pythonAndConformancePassed": 498,
+    "pythonAndConformanceSkipped": 1
+  },
+  "installedWheel": {
+    "receiptPath": "/tmp/oba-fc02-fc03-wheel-receipt.json",
+    "receiptSha256": "2974397c1be5ac3d6596729c72eeed0129c9649cc293d8ea29bc93cc2eed15a6",
+    "wheelSha256": "0c51ab3f1c879c1395f7bd4500f1c50fd45a10ee47f54694c22d8987bbe971d5",
+    "casesPassed": 104,
+    "outsideCheckoutCwd": "/private/tmp",
+    "importedModule": "/tmp/oba-fc02-fc03-installed/lib/python3.13/site-packages/open_building_analytics/__init__.py",
+    "bundledRuleIds": [
+      "g36.mzvav.fc01",
+      "g36.mzvav.fc02",
+      "g36.mzvav.fc03",
+      "g36.mzvav.fc04",
+      "oba.sensor.flatline"
+    ],
+    "finalReviewedMetadataArtifact": true
+  },
+  "mutationChecks": {
+    "path": "/tmp/oba-fc02-fc03-mutants.log",
+    "sha256": "9613e74c87d5519bc05614c59da07081ec5e412ea6109ee29c9e746dc0e51289",
+    "mutantsKilled": 11,
+    "newMixedAirMutantsKilled": 4,
+    "killedMutants": [
+      "g36.mzvav.fc01/pressure-inclusive",
+      "g36.mzvav.fc01/drop-pressure-tolerance",
+      "g36.mzvav.fc01/fan-strict",
+      "g36.mzvav.fc02/raw-first-bound",
+      "g36.mzvav.fc03/raw-first-bound",
+      "g36.mzvav.fc02/comparison-inclusive",
+      "g36.mzvav.fc03/comparison-inclusive",
+      "g36.mzvav.fc04/count-inclusive",
+      "g36.mzvav.fc04/count-reversed",
+      "oba.sensor.flatline/range-strict",
+      "oba.sensor.flatline/range-reversed"
+    ],
+    "exhaustiveMutationCoverageClaimed": false
+  },
+  "independentReviews": [
+    {
+      "reviewer": "agent /root/spec",
+      "scope": "source/card math, roles, parameters and all104 hand fixtures including4additional cases",
+      "receipt": "docs/evidence/fc02-fc03-draft-review.json"
+    },
+    {
+      "reviewer": "agent /root/foundation",
+      "scope": "Python original-mode normalization, event eligibility, history/activation retention, commissioning/startup/confirmation and production card adapter",
+      "result": "no production semantic defect found;104 exact SQL parity corroborates"
+    },
+    {
+      "reviewer": "agent /root/sources",
+      "scope": "SQL controls/events/activation/summary/adapter isolation",
+      "result": "review clear with inherited PostgreSQL heterogeneous-extreme underflow explicitly deferred"
+    }
+  ],
+  "remainingLimits": [
+    "11 remaining G36 conditions and independently tested operating-state integration for applicable future cards",
+    "LBNL illustration identity issue; data are not equation oracles",
+    "caller must establish local/shared outdoor-reference identity and explicitly select allowance",
+    "known PostgreSQL heterogeneous-extreme underflow inherited from prior scoped receipt",
+    "remote CI and deployed/browser integration pending parent final report"
+  ],
+  "lbnlAudit": "docs/evidence/lbnl-sdahu-source-integrity.md",
+  "rootIntegratedGates": {
+    "state": "all local native/conformance/production-browser gates passed",
+    "evidenceOrigin": "parent final make lint cards test report",
+    "pytestPassed": 920,
+    "pytestSkipped": 1,
+    "pytestSeconds": 94.87,
+    "rustTestsPassed": 30,
+    "utilitySchemaFixturesPassed": 69,
+    "cards": 5,
+    "ruleVectors": 175,
+    "roles": 10,
+    "sources": 21,
+    "lbnlSourceHashesVerified": 12,
+    "mutantsKilled": 11,
+    "lintTypesPassed": true,
+    "canonicalConformance": {
+      "python": 175,
+      "rust": 175,
+      "sqlDuckdb": 175,
+      "sqlPostgres": 175,
+      "matrixRules": 5,
+      "nativeGreenCells": 15
+    },
+    "browserTests": 21,
+    "remoteCi": "pending",
+    "browserWorker": {
+      "vectors": 175,
+      "samples": 2000,
+      "medianMs": 0.2,
+      "p95Ms": 0.4,
+      "budgetMs": 5
+    },
+    "sliderChart": {
+      "constant": {
+        "medianMs": 2,
+        "p95Ms": 2.3
+      },
+      "alternating": {
+        "medianMs": 1.9,
+        "p95Ms": 2.2
+      },
+      "budgetMs": 16.7,
+      "bandPaths": 6,
+      "exactSegments": 3998
+    },
+    "mobile": {
+      "viewportPx": 390,
+      "pageFitsBeforeAndAfterNotes": true,
+      "svgMinimumPx": 860,
+      "labelMinimumPx": 12,
+      "keyboardRegionScroll": true,
+      "screenshots": "/tmp/oba-fc02-fc03-mobile-fixed/receipt.json"
+    }
+  },
+  "sourceSha256": {
+    "packages/python/src/open_building_analytics/core/stage_controls.py": "0f7d94d15f07122cba1e85aed08e9f5a917abc2f0056a27c0b276bff4ca04ac1",
+    "packages/python/src/open_building_analytics/core/stages.py": "2a58d126a5b0b8da5b6bd70d3ee337504fb42f3e805b9dc35d3d47c9a06e9a35",
+    "packages/python/src/open_building_analytics/engine.py": "be88137246ebd41a60e8795f0c0d4f3096ccc85158b56932d778e52fee00adb6",
+    "packages/python/src/open_building_analytics/independent_engine.py": "5678fe0a62f9ff7eb3a7c60471a029c8150b41bdc961ffd0ba7a89e626407b5a",
+    "packages/python/src/open_building_analytics/rules/g36/mzvav/fc02.py": "a5086ee007ba05543ba392d06bb94944fd6e3eb69058d141509e0419a3be62ca",
+    "packages/python/src/open_building_analytics/rules/g36/mzvav/fc03.py": "87c3d0b315e0a89f47afcaec5e87ae50bf5947765c5436d33d341080a2799898",
+    "packages/rust/crates/oba-rules/src/independent.rs": "cb0e960e9ba387269e6a6a124b37db331a39df35b3938053d5d26e6c47f98474",
+    "packages/rust/crates/oba-rules/src/lib.rs": "b61e6ea6ce373a907b499bce7674df33b00457b2812c88a819378d52a4595aa6",
+    "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc02.rs": "539c804448863576e2364c338afd76236ac44f7f17cc7131a2856265e3085627",
+    "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc03.rs": "68b1535d82f9c5839fe10d8d3e42a5c0553f9bb9139dcd0fe77dd18bc9b5093a",
+    "packages/rust/crates/oba-rules/src/stages/events.rs": "f3bbb1f848dd88cfefd4fb7d19995fc1ac0db94599bf83f5e7de063e3b4d93df",
+    "packages/rust/crates/oba-rules/src/stages/mod.rs": "9791fc7cf07d26393127b7df89be30371b1f33a549a001becc630de1c85a9590",
+    "packages/rust/crates/oba-rules/src/stages/plan.rs": "1fdd53ceb4759ff214f1fb43b26ba75ea6365b7576f402f7a9a0c6ea4e0156f7",
+    "packages/rust/crates/oba-rules/src/stages/window.rs": "d581e81c15e39839cfe91745159b4403ea907623beefe617ff4cf2d149010cea",
+    "packages/rust/crates/oba-rules/tests/mixed_air.rs": "09b033e8e5620458217084b337afe4f47de237afe1b890d0c957e1a346b9e1e0",
+    "packages/sql/harness/independent.py": "80a8b63d3e0a35970adfa15adf3ab7febaab717c250cec8d775fa7a068a728b8",
+    "packages/sql/harness/run.py": "ccb24b36d234778759749d42cd6f7128a1fee334268e97eff8387ce42ac2aca6",
+    "packages/sql/harness/stage_transport.py": "c0e5c15075fe94816f851da2c33260b1a6fa9d1f40a9cf80a31a3b08bbaaa79a",
+    "packages/sql/harness/stages.py": "6d77940eaecf26da274e02663f6fc7628f6056eec246f3d3a45701ef6cd6be95",
+    "packages/sql/rules/g36/mzvav/fc02.sql": "d6b43aa1f55831ba0d82d34fcc6c92ae2e4d28ddc1a492c7a3490dc130df1560",
+    "packages/sql/rules/g36/mzvav/fc03.sql": "3dc91a7b5cf4c8002bb4ee1eff0a122b1322b240eb832593139ae9791d4fa48c",
+    "packages/sql/stages/confirmation.sql": "9e7e307c49ff81c27947c68147bc2367f06c26bdc92910673a03d32789a6ebde",
+    "packages/sql/stages/context.sql": "ae8ecec0200de41609c083ec6010155fb16a2219d0a176bb839fee1f70feabed",
+    "packages/sql/stages/controls.sql": "76d8c609348944362424e047867d562a7f8c9e129431c34db16a5a4480f670b8",
+    "packages/sql/stages/measurements.sql": "410d7a151155d5a655e27ff358e55d14dedd509028b07a7f842e6215b2f506d8",
+    "packages/sql/stages/summary.sql": "549966604ffe8a1ea58783db10bc1e98f067cf90f4702243dce11bc7d9769be7",
+    "packages/sql/stages/timers.sql": "d746bf3896b58178aaec8742a4c4bfce3893f66d3e831728e4a16919a6cf77a7",
+    "packages/sql/tests/test_sql_independent_rules.py": "342a7abda130857932d880e60c69ad68376e5ca886835d611af0b5b4780c4457"
+  },
+  "remoteCiAttempts": [
+    {
+      "head": "3a86b049ad3e5677b350db3020989883f87823d0",
+      "run": 49196067964,
+      "sixNativeAndMetadataJobs": "passed",
+      "web": {
+        "passed": 20,
+        "failed": 1,
+        "reason": "FC03 mobile width395 exceeded390 under Linux font metrics",
+        "workerP95Ms": 0.9,
+        "constantChartP95Ms": 8.9,
+        "alternatingChartP95Ms": 7.6
+      }
+    }
+  ],
+  "mobileCiCorrection": {
+    "cause": "unbroken source-locator path",
+    "fix": "article overflow-wrap:anywhere",
+    "assertionUnchanged": 390,
+    "regressionFont": "Arial18px",
+    "reproducedBeforePx": 393.17,
+    "isolatedBrowserPassed": 21,
+    "isolatedBrowserSeconds": 23.1,
+    "workerP95Ms": 0.4,
+    "constantChartP95Ms": 3.4,
+    "alternatingChartP95Ms": 2.1,
+    "privateOriginPrivacyCheck": "parsed exact configured origin",
+    "correctedRemoteCi": "pending"
+  }
+}

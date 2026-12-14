@@ -25,7 +25,8 @@ for (const name of readdirSync(directory).filter(name => name.startsWith('rule-'
   const data = JSON.parse(readFileSync(url, 'utf8'));
   data.mathHtml = katex.renderToString(data.math.latex, { throwOnError: true, output: 'htmlAndMathml', trust: false });
   data.symbolHtml = Object.fromEntries(data.math.symbols.map(symbol => [symbol.symbol, katex.renderToString(symbol.symbol, { throwOnError: true, output: 'htmlAndMathml', trust: false })]));
-  data.notesHtml = renderNotes(data.notes);
+  const notesUrl = new URL(data.notesSourcePath, 'https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/');
+  data.notesHtml = renderNotes(data.notes, notesUrl.href);
   data.codeHtml = {};
   for (const [language, code] of Object.entries(data.code)) {
     data.codeHtml[language] = highlighter.codeToHtml(code, { lang: language === 'cdl' ? 'modelica' : language, themes: { light: 'github-light', dark: 'github-dark' } });

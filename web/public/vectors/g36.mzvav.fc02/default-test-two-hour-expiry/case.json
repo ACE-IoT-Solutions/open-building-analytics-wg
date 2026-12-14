@@ -1,0 +1,22 @@
+{
+  "id": "default-test-two-hour-expiry",
+  "title": "Default test two hour expiry",
+  "kind": "boundary",
+  "params": {
+    "mixedAirSmoothingSeconds": 0,
+    "returnAirSmoothingSeconds": 0,
+    "outdoorAirSmoothingSeconds": 0,
+    "confirmationSeconds": 10000,
+    "maxGapSeconds": 10000,
+    "testModeStartedAt": 1767225600
+  },
+  "pollSeconds": 7300,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "0+3=3 < min(20\u22121,10\u22121)=9 throughout. Test starts at the first observation; testModeDurationSeconds is intentionally omitted, so its published default expires at7200s. The7300s original interval is eligible under maxGap10000 and is split by that virtual expiry. Active test confirms0..7200 immediately. At7200 the half-open test ends and normal10000s confirmation resumes using the unbroken streak from0, so7200..7300 is unconfirmed. The final7300 row is also unconfirmed and holds no time. Thus active/covered7300, fault7200; neither default3600s expiry nor an unbounded override can pass this literal.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 1e-09
+  }
+}

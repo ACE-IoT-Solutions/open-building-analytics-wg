@@ -12,6 +12,12 @@ import { Engine, type RuleOutput } from "../lib/runtime";
 import type { Rule } from "../lib/content";
 import TrendChart from "./TrendChart.vue";
 const props = defineProps<{ rule: Rule }>();
+// Presentation bindings only: every numeric operand comes directly from the native worker.
+const diagnosticRoles: Record<string, string> = {
+  averagedMixedAirTemperature: "mixed_air_temperature",
+  averagedReturnAirTemperature: "return_air_temperature",
+  averagedOutdoorAirTemperature: "outdoor_air_temperature_reference",
+};
 const selectedCase = ref(props.rule.workedExample);
 const vector = computed(
   () =>
@@ -186,7 +192,11 @@ watch(selectedCase, () => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="role in rule.roles.required" :key="role.name">
+            <tr
+              v-for="role in rule.roles.required"
+              :key="role.name"
+              :data-input-role="role.name"
+            >
               <td>{{ role.name }}</td>
               <td>
                 {{
@@ -199,7 +209,12 @@ watch(selectedCase, () => {
                 }}
               </td>
             </tr>
-            <tr v-for="(values, name) in result.diagnostics" :key="name">
+            <tr
+              v-for="(values, name) in result.diagnostics"
+              :key="name"
+              :data-diagnostic="name"
+              :data-operand-role="diagnosticRoles[name]"
+            >
               <td>{{ name }}</td>
               <td>
                 {{

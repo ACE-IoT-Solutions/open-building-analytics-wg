@@ -1,0 +1,119 @@
+{
+  "status": "integrated-agent-reviewed-native-implemented-global-ci-pending",
+  "sourceFiles": [
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "open_fdd/notebook/rule_math_a.py",
+      "sha256": "a7a82bb4650ef52bcfb4e152c841f4d7b301926439ed0bfa488dedfb9f93962c",
+      "lines": [
+        106,
+        112
+      ],
+      "scope": "Notebook math is raw-first; actual SQL/Pandas compare adjusted bounds. This records source content, not an upstream runtime oracle.",
+      "lineContent": [
+        {
+          "line": 106,
+          "text": "r\"\"\"c(t)=T_{ma}+\\varepsilon_{m}<\\begin{cases}T_{ra}-\\varepsilon_{r} & T_{ra}<T_{oa}\\\\ T_{oa}-\\varepsilon_{o} & \\text{otherwise}\\end{cases}\"\"\","
+        },
+        {
+          "line": 112,
+          "text": "r\"\"\"c(t)=T_{ma}-\\varepsilon_{m}>\\begin{cases}T_{ra}+\\varepsilon_{r} & T_{ra}>T_{oa}\\\\ T_{oa}+\\varepsilon_{o} & \\text{otherwise}\\end{cases}\"\"\","
+        }
+      ]
+    },
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "sha256": "5a227d0763844f7e403018115102c48bc5bd602a2876b85d00873e2790bc96dc",
+      "lines": [
+        1098,
+        1111
+      ],
+      "scope": "Notebook math is raw-first; actual SQL/Pandas compare adjusted bounds. This records source content, not an upstream runtime oracle.",
+      "lineContent": [
+        {
+          "line": 1098,
+          "text": "& ((d[\"mixed_air_temperature\"] + eps_mat) < np.minimum(d[\"return_air_temperature\"] - eps_rat, d[\"outdoor_air_intake_temperature\"] - eps_oat))"
+        },
+        {
+          "line": 1111,
+          "text": "& ((d[\"mixed_air_temperature\"] - eps_mat) > np.maximum(d[\"return_air_temperature\"] + eps_rat, d[\"outdoor_air_intake_temperature\"] + eps_oat))"
+        }
+      ]
+    },
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "sql/fdd/postgres/rules/fc2_mat_low.sql",
+      "sha256": "ee2d347c785a29b98b330cd5aaf56356d7741862d24ad42662f83f030c99a58b",
+      "lines": [
+        42
+      ],
+      "scope": "Notebook math is raw-first; actual SQL/Pandas compare adjusted bounds. This records source content, not an upstream runtime oracle.",
+      "lineContent": [
+        {
+          "line": 42,
+          "text": "AND (mixed_air_temperature + {{EPS_MAT}}) < (CASE WHEN (return_air_temperature - {{EPS_RAT}}) < (outdoor_air_intake_temperature - {{EPS_OAT}}) THEN return_air_temperature - {{EPS_RAT}} ELSE outdoor_air_intake_temperature - {{EPS_OAT}} END)"
+        }
+      ]
+    },
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "sql/fdd/postgres/rules/fc3_mat_high.sql",
+      "sha256": "17463ae7530a4c476599ad32f74407f84a5b0f5fa304f43f1f283da6a876dfa9",
+      "lines": [
+        43
+      ],
+      "scope": "Notebook math is raw-first; actual SQL/Pandas compare adjusted bounds. This records source content, not an upstream runtime oracle.",
+      "lineContent": [
+        {
+          "line": 43,
+          "text": "AND (mixed_air_temperature - {{EPS_MAT}}) > (CASE WHEN (return_air_temperature + {{EPS_RAT}}) > (outdoor_air_intake_temperature + {{EPS_OAT}}) THEN return_air_temperature + {{EPS_RAT}} ELSE outdoor_air_intake_temperature + {{EPS_OAT}} END)"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "At isolated authoring there were no native predicates or new-rule conformance runs. Subsequent native verification is tracked separately.",
+    "Dedicated attributed LBNL dataset illustration remains pending.",
+    "New temperature point anchors require integration into common AHU renderer."
+  ],
+  "draftCorpus": {
+    "algorithm": "SHA256 over sorted repository-relative POSIX path + NUL + bytes + NUL",
+    "scope": "All files under rules/g36.mzvav/fc02 and fc03",
+    "files": 320,
+    "sha256": "38750c5a4749dc941115c8fc3b1a67fb8b9862a2568aa3ed8a2e3f22bf0598e9",
+    "vectorsPerCard": 52,
+    "totalVectors": 104,
+    "snapshot": "Frozen isolated52-case draft before authorized shared metadata/implementation status integration."
+  },
+  "additionalHandVectors": {
+    "author": "sources agent",
+    "date": "2026-12-13",
+    "cases": [
+      "reference-means-vs-current",
+      "default-test-two-hour-expiry"
+    ],
+    "scope": "Two cases per card authored before new predicates or timer adapters; expected outputs are literal hand derivations. Existing100 vectors are byte-identical."
+  },
+  "agentReview": {
+    "reviewer": "sources agent",
+    "date": "2026-12-13",
+    "scope": "Both original cards, notes, exact upstream source SHA256/lines and original100 vector arithmetic/temporal expectations. Forty-seven FC02/FC03 pairs are exact inverse-affine temperature mirrors with identical controls and outputs; negative-Celsius and unequal-error cases independently checked. Four additional vectors require independent peer review. This is agent review, not human approval, implementation verification or completed page acceptance."
+  },
+  "additionalPeerReview": {
+    "reviewer": "Codex agent /root/spec",
+    "date": "2026-12-13",
+    "scope": "Read all four added case inputs and literal expectations; independently checked each RAT/OAT lag branch and7200s commissioning expiry inside7300s. Raw/confirmed arrays and elapsed summaries agree. No native implementation was used as oracle."
+  },
+  "integration": {
+    "date": "2026-12-13",
+    "branch": "workplan/g36-fc02-fc03",
+    "status": "Parent-authorized integration; original three cards preserved. Both new cards are reviewed within documented independent scopes. Python, Rust/compiled WASM and DuckDB/PostgreSQL passed all52 cases each; implementation metadata says implemented, not verified. Fresh canonical reports and global CI remain separate."
+  },
+  "focusedBrowser": {
+    "checks": 4,
+    "result": "passed",
+    "scope": "Both pages: adjusted KaTeX min/max, scoped mixing anchors, symbol highlighting, logic nodes, Axe serious/critical=0, no page errors; native lagged reference means20 differ from current10/30 at the selected original rows.",
+    "preview": "Fresh private-port production build; initial reused4173preview was stale and excluded."
+  }
+}

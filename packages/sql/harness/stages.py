@@ -12,13 +12,12 @@ import json
 import os
 from pathlib import Path
 import sys
-from typing import Any, cast
 
-import duckdb
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from packages.sql.harness.classifier_config import finite  # noqa: E402
+from packages.sql.harness.stage_transport import execute  # noqa: E402
 
 SQL = ROOT / "packages/sql"
 KERNELS = {
@@ -117,91 +116,17 @@ def evaluate_stage(case, timestamps, columns, engine="duckdb", dsn=None):
         if now is None or (times and now <= times[-1]):
             raise ValueError(f"invalid UTC timestamp at original row {index}")
         times.append(now)
-    connection: Any
-    if engine == "postgres":
-        import psycopg
-
-        selected_dsn = dsn or os.environ.get("OBA_POSTGRES_DSN")
-        if not selected_dsn:
-            raise ValueError("PostgreSQL DSN required")
-        connection = psycopg.connect(selected_dsn)
-        connection.execute("SET client_encoding TO 'UTF8'")
-        placeholder = "%s"
-    elif engine == "duckdb":
-        connection = duckdb.connect()
-        placeholder = "?"
-    else:
-        raise ValueError(f"unknown SQL engine: {engine}")
-    try:
-        cursor = cast(Any, connection.cursor())
-
-        def table(name, definition, rows):
-            # Relation names/definitions below are fixed source literals; all data is bound.
-            cursor.execute(f"CREATE TEMP TABLE {name} ({definition})")
-            if rows:
-                cursor.executemany(
-                    f"INSERT INTO {name} VALUES (" + ",".join([placeholder] * len(rows[0])) + ")",
-                    rows,
-                )
-            cursor.execute(f"ANALYZE {name}")
-
-        table(
-            "stage_config",
-            "fan_source VARCHAR, fan_column VARCHAR, fan_threshold DOUBLE PRECISION, state_column VARCHAR, has_gate BOOLEAN, max_gap_seconds DOUBLE PRECISION, confirmation_seconds DOUBLE PRECISION, coverage_floor DOUBLE PRECISION",
-            [config],
-        )
-        table(
-            "stage_rows",
-            "equipment_id VARCHAR, row_index INTEGER, t DOUBLE PRECISION",
-            [("equipment", index, time) for index, time in enumerate(times)],
-        )
-        table(
-            "stage_observations",
-            "row_index INTEGER, role VARCHAR, value DOUBLE PRECISION",
-            [
-                (index, role, finite(value))
-                for role, values in columns.items()
-                for index, value in enumerate(values)
-            ],
-        )
-        table(
-            "stage_windows",
-            "role VARCHAR, window_seconds DOUBLE PRECISION",
-            [(item["role"], item["seconds"]) for item in windows],
-        )
-        table("stage_required_roles", "role VARCHAR", [(role,) for role in sorted(required)])
-        table("stage_allowed_states", "state INTEGER", [(state,) for state in allowed or []])
-        for path in (
-            SQL / "stages/context.sql",
-            SQL / "stages/measurements.sql",
-            SQL / "tests/kernels" / f"{kernel}.sql",
-            SQL / "stages/confirmation.sql",
-            SQL / "stages/summary.sql",
-        ):
-            cursor.execute(path.read_text())
-        cursor.execute("SELECT raw, confirmed FROM stage_series ORDER BY row_index")
-        series = cursor.fetchall()
-        cursor.execute(
-            'SELECT status, reason, "activeSeconds", "coveredSeconds", "faultSeconds" FROM stage_summary'
-        )
-        summary = dict(
-            zip(
-                ("status", "reason", "activeSeconds", "coveredSeconds", "faultSeconds"),
-                cursor.fetchone(),
-            )
-        )
-        cursor.execute("SELECT role, mean FROM stage_means ORDER BY row_index, role")
-        diagnostics: dict[str, list] = {DIAGNOSTICS[item["role"]]: [] for item in windows}
-        for role, value in cursor.fetchall():
-            diagnostics[DIAGNOSTICS[role]].append(value)
-        return {
-            "raw": [row[0] for row in series],
-            "confirmed": [row[1] for row in series],
-            "summary": summary,
-            "diagnostics": diagnostics,
-        }
-    finally:
-        connection.close()
+    plan = {
+        "config": config,
+        "windows": windows,
+        "required": required,
+        "allowed": allowed,
+        "kernel": SQL / "tests/kernels" / f"{kernel}.sql",
+        "diagnostics": {item["role"]: DIAGNOSTICS[item["role"]] for item in windows},
+    }
+    result = execute(plan, times, columns, engine, dsn)
+    # Preserve the standalone stage adapter's established output surface.
+    return {name: result[name] for name in ("raw", "confirmed", "summary", "diagnostics")}
 
 
 def evaluate_csv(case, path, engine="duckdb", dsn=None):

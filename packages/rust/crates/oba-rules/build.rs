@@ -1,7 +1,13 @@
 use std::{env, fs, path::PathBuf};
 fn main() {
     let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../../..");
-    let paths = ["g36.mzvav/fc01", "g36.mzvav/fc04", "oba/sensor-flatline"];
+    let paths = [
+        "g36.mzvav/fc01",
+        "g36.mzvav/fc02",
+        "g36.mzvav/fc03",
+        "g36.mzvav/fc04",
+        "oba/sensor-flatline",
+    ];
     let cards: Vec<serde_json::Value> = paths
         .iter()
         .map(|p| {

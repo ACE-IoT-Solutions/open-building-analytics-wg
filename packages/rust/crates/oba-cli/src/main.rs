@@ -152,6 +152,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let folder = match id {
             "g36.mzvav.fc01" => "g36.mzvav/fc01",
+            "g36.mzvav.fc02" => "g36.mzvav/fc02",
+            "g36.mzvav.fc03" => "g36.mzvav/fc03",
             "g36.mzvav.fc04" => "g36.mzvav/fc04",
             _ => "oba/sensor-flatline",
         };
@@ -165,7 +167,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let params: Params = serde_json::from_value(case["params"].clone())?;
             let input = read_inputs(&parent.join("input.csv"))?;
             let actual = evaluate(id, &input, &params)?;
-            let mut state = oba_rules::core::State::new(id, &params)?;
+            let mut state = oba_rules::RuleState::new(id, &params)?;
             for (i, timestamp) in input.timestamps.iter().enumerate() {
                 state.step(oba_rules::Sample {
                     timestamp: *timestamp,
