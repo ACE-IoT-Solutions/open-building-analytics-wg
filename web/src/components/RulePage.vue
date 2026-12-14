@@ -7,6 +7,7 @@ import UnitValue from "./UnitValue.vue";
 import InteractiveExample from "./InteractiveExample.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
+import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
 import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
@@ -95,6 +96,11 @@ async function copy() {
       apply before confirmation.
     </p>
     <LogicDiagram :graph="rule.figureData.logic.graph" />
+    <InputEligibility
+      v-if="rule.figureData.logic.eligibility"
+      :graph="rule.figureData.logic.eligibility.graph"
+      :math-html="rule.eligibilityMathHtml || ''"
+    />
     <div class="table-scroll">
       <table>
         <caption>
@@ -119,7 +125,10 @@ async function copy() {
           >
             <!-- eslint-disable-next-line vue/no-v-html -->
             <td v-html="rule.symbolHtml[symbol.symbol]" />
-            <td>{{ symbol.meaning }}</td>
+            <td>
+              {{ symbol.meaning
+              }}<span v-if="symbol.stage"> ({{ symbol.stage }})</span>
+            </td>
             <td>{{ symbol.unit }}</td>
           </tr>
         </tbody>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 const props = defineProps<{
+  purpose?: "eligibility";
   graph: {
     nodes: { id: string; label: string }[];
     edges: { from: string; to: string }[];
@@ -46,7 +47,11 @@ const point = (id: string) =>
     <svg
       :viewBox="`0 0 ${layout.width} ${layout.height}`"
       role="img"
-      aria-label="Rule expression graph; inputs flow left to right into comparisons and the final predicate"
+      :aria-label="
+        purpose === 'eligibility'
+          ? 'Input eligibility graph; only true permits fault assessment'
+          : 'Rule expression graph; inputs flow left to right into comparisons and the final predicate'
+      "
     >
       <path
         v-for="(edge, index) in graph.edges"
@@ -78,7 +83,11 @@ const point = (id: string) =>
         </text>
       </g>
     </svg>
-    <figcaption>
+    <figcaption v-if="purpose === 'eligibility'">
+      Inputs → arithmetic and comparisons → eligibility. Only true permits
+      assessment; false or unknown yields an unassessed output.
+    </figcaption>
+    <figcaption v-else>
       Inputs → arithmetic and comparisons → raw predicate. Gates, windows and
       confirmation are separate pipeline stages.
     </figcaption>

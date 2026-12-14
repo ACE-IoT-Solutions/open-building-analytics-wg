@@ -29,3 +29,11 @@ The vertical slice now includes aggregate all-served-group mode suppression and 
 commissioning override, with exact control-timer events inside covered input intervals. Added
 explicit symbol-to-role/parameter bindings for interactive math and per-language source digests
 so an implementation change invalidates only its own cached conformance evidence.
+
+### Additive 0.2 staged operands (unpublished draft)
+
+Optional current/processed role and symbol qualifiers distinguish instantaneous
+observations from independent means. Optional inputEligibility has Boolean typing
+and a separate unassessed presentation. Equal-dimension division types as a ratio.
+Existing unqualified cards and native behavior remain unchanged; native eligibility
+support requires separate implementation and conformance evidence.

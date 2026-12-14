@@ -93,13 +93,46 @@ def validate(root=ROOT):
         for figure in card["figures"]:
             if not (path.parent / figure["path"]).is_file():
                 errors.append(f"{label}: missing figure {figure['path']}")
+        qualified_presentation = "inputEligibility" in card["pipeline"] or any(
+            "stage" in symbol for symbol in card["math"]["symbols"]
+        )
+        if qualified_presentation:
+            logic_figures = [figure for figure in card["figures"] if figure["kind"] == "logic"]
+            if not logic_figures:
+                errors.append(f"{label}: staged operands require a logic presentation figure")
+            expected_presentation = analyse(card)
+            for figure in logic_figures:
+                figure_path = path.parent / figure["path"]
+                if not figure_path.is_file():
+                    continue
+                try:
+                    presented = json.loads(figure_path.read_text())
+                except (ValueError, OSError):
+                    errors.append(f"{label}: invalid logic presentation JSON")
+                    continue
+                if not isinstance(presented, dict) or any(
+                    presented.get(key) != expected_presentation.get(key)
+                    for key in ("graph", "eligibility", "latex")
+                ):
+                    errors.append(
+                        f"{label}: stale staged logic presentation; regenerate with logic_tools.py"
+                    )
         parameter_names = [p["name"] for p in card["parameters"]]
         if len(parameter_names) != len(set(parameter_names)):
             errors.append(f"{label}: duplicate parameter names")
         role_names = [r["name"] for r in card["roles"]["required"] + card["roles"]["optional"]]
         if len(role_names) != len(set(role_names)):
             errors.append(f"{label}: duplicate role names")
+        window_roles = {w["role"] for w in card["pipeline"]["smoothing"].get("windows", [])}
+        symbol_texts = [symbol["symbol"] for symbol in card["math"]["symbols"]]
         for symbol in card["math"]["symbols"]:
+            if "stage" in symbol:
+                if symbol_texts.count(symbol["symbol"]) > 1:
+                    errors.append(f"{label}: ambiguous staged symbol text {symbol['symbol']}")
+                if symbol["stage"] == "processed" and symbol["role"] not in window_roles:
+                    errors.append(
+                        f"{label}: processed symbol has no declared window {symbol['role']}"
+                    )
             if symbol.get("role") is not None and symbol["role"] not in role_names:
                 errors.append(f"{label}: undeclared symbol role {symbol['role']}")
             if symbol.get("parameter") is not None and symbol["parameter"] not in parameter_names:

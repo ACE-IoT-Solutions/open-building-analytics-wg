@@ -42,12 +42,13 @@ export interface Rule extends RuleCard {
   notes: string;
   notesSourcePath: string;
   mathHtml: string;
+  eligibilityMathHtml?: string;
   symbolHtml: Record<string, string>;
   notesHtml: string;
   codeHtml: Record<string, string>;
   figureData: {
     equipment: { highlightRoles: string[]; textAlternative?: string };
-    logic: { graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] } };
+    logic: { graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] }; eligibility?: { latex: string; graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] } } };
     [kind: string]: unknown;
   };
   vectors: RuleVector[];

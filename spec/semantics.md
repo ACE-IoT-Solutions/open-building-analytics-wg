@@ -195,3 +195,12 @@ unconditional and no operating_state input is required. A gate requires the wind
 but windows do not require a gate. Commissioning never bypasses a declared state gate.
 The original 39 classifier and 18 stage examples were independently reviewed before native code; subsequent edge cases have literal hand
 derivations and are listed in the separate fixture corpus.
+
+## Qualified operands and input eligibility
+
+The additive 0.2 [staged operand contract](staged-operands.md) permits explicit
+current/processed role references and a separately typed inputEligibility expression.
+False or unknown eligibility preserves banks/activation/active time while clearing
+confirmation and withholding coverage. Commissioning does not bypass eligibility.
+Absent fields preserve all existing card behavior. Native support is a separate
+implementation/conformance claim.
