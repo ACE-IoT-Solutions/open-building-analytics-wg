@@ -11,7 +11,8 @@ The [FC13 LBNL illustration](lbnl-illustration.md) is accepted publicly at946750
 The [library and agent catalog](library-agent-integration.md) is locally accepted with77
 full-browser checks plus a mounted-path check. It publishes16real cards and two actual
 families; the200-record metadata benchmark is synthetic performance evidence. Broader
-catalog/native-family coverage and public acceptance remain separate.
+catalog/native-family coverage remain separate. Public catalog acceptance at7898a1c
+passes eight actual HTTPS checks; see [evidence](library/live-acceptance.md).
 
 The native Axon admission extends the current local matrix to80 verified cells
 (six runtime reports,1,005 cases each). Its global gates pass3,642 pytest cases
@@ -86,9 +87,9 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | R1 — Slice rules and conformance runner | Acceptance verified locally | Handwritten FC01/FC04/flatline retain71 Level2 cases inside the fresh1005-case R report; exact Python full-output/diagnostic/timeline parity on both runtimes and six original source files unchanged | PR19 CI49258830949 passes; public source/matrix acceptance remains separate. |
 | R2 — G36 AHU set | Acceptance verified locally | All fifteen conditions plus flatline are admitted; both pinned R versions pass1005 rule cases,44 classifier cases,25 stage fixtures and exact full Python diagnostics/timeline parity; independent review CLEAR | PR19 CI49258830949 passes; public source/matrix acceptance remains separate. Later families and distribution are R3. |
 | R3 — Remaining families and distribution | Pending | Clean full-G36 package checks exist, without publication | Remaining families, LBNL vignette, real maintainer metadata and r-universe installability remain open. |
-| AX0 — Runtime, harness and container | Partial; local runtime verified | Pinned Haxall4.0.7/Java container, actual image witness, compiled-library harness, canonical units and32 core contracts; [integration](axon/integration.md) | Actual remote CI and runtime-cache acceptance pending. |
+| AX0 — Runtime, harness and container | Acceptance verified in CI | Pinned Haxall4.0.7/Java container, actual image witness, compiled-library harness, canonical units and32 core contracts; [integration](axon/integration.md) | PR22 actual AMD64 CI49273306698 succeeds; later runtime cache hits remain revision-scoped. |
 | AX1 — Lib structure and core functions | Acceptance verified locally | aceiot.oba compiled Xeto library, handwritten folds, drift-checked card metadata;44 classifier/25 stage fixtures and28 typed/alias contracts pass | Public incremental API and finer-than-millisecond timestamps are outside this bounded batch profile. |
-| AX2 — Slice rules and G36 AHU set | Acceptance verified locally | All16 native Axon rules pass1,005 canonical cases and complete Python parity on Haxall; executable use-guide checks pass | Remote CI and actual public source/matrix acceptance pending; later families remain AX5. |
+| AX2 — Slice rules and G36 AHU set | Acceptance verified locally | All16 native Axon rules pass1,005 canonical cases and complete Python parity on Haxall; executable use-guide checks pass | PR22 all ten CI jobs succeed and merge as027dc699; actual public source/matrix acceptance pending; later families remain AX5. |
 | AX3 — Fantom pod | Pending | No Fantom pod | Packaging decision, year-history benchmark and justified kernels absent. |
 | AX4 — Coldxall conformance | Pending | No second Axon runtime evidence | Coldxall harness/results/issues and owner public-naming decision absent. |
 | AX5 — Remaining families | Pending | No Axon family catalog | Open-FDD/APAR/VPACC/AIRCx functions absent. |
@@ -427,7 +428,7 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **R3.1** Open-FDD family, APAR, VPACC, AIRCx.
 - [ ] **R3.2** A vignette that walks one rule end to end with the LBNL extract and base or ggplot2 graphics.
 - [ ] **R3.3** Publish through r-universe; treat CRAN submission as a later owner decision.
-- [ ] **AX0.1** `packages/axon/container/Containerfile`: Haxall at a pinned release on a pinned Java base, built with Podman. Record the image digest. Cache it in CI.
+- [x] **AX0.1** `packages/axon/container/Containerfile`: Haxall at a pinned release on a pinned Java base, built with Podman. Record the image digest. Cache it in CI.
 - [x] **AX0.2** Harness `packages/axon/harness/`: load a vector as a grid (Zinc or CSV), evaluate the rule function through `axonsh` (or the Haxall evaluation API from a small Fantom script), read the result grid, write conformance results. Decide between scripted `axonsh` and Fantom `HxTest` classes after a spike; record the choice.
 - [x] **AX0.3** Define the data shape in `packages/axon/README.md`: input is a history grid with a `ts` column and one column per role; numbers carry units; missing values are null; output is a grid with `ts`, `raw`, `confirmed`, plus a summary dict in grid meta.
 - [x] **AX0.4** Unit handling: Axon numbers carry units. Inputs are validated to be in the canonical SI unit for each role; the rule does not convert.
