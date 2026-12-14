@@ -31,3 +31,10 @@ its inherited three-R-card counts were regenerated here to sixteen verified R
 cards. No cards, native algorithms or expected files changed in this feature.
 Remote CI and public acceptance remain separate; the broader catalogs and
 other workplans are incomplete.
+
+After rebasing onto merged typed-input PR20 (d02dfed), the22 owned library
+source files remain unchanged. Catalog generation and its read-only check
+pass; all seven freshness tests pass again in1.14s. Only four generated
+catalog/provenance/capability JSON files change to bind the updated native
+reports. No second complete local browser run is claimed; final CI remains
+required for the combined branch.
