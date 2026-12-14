@@ -21,6 +21,9 @@ from .independent_engine import evaluate as evaluate_independent
 from .rules.g36.mzvav.fc04 import predicate as fc04
 from .rules.g36.mzvav.fc05 import predicate as fc05
 from .rules.g36.mzvav.fc06 import predicate as fc06
+from .rules.g36.mzvav.fc07 import predicate as fc07
+from .rules.g36.mzvav.fc08 import predicate as fc08
+from .rules.g36.mzvav.fc09 import predicate as fc09
 from .rules.oba.sensor.flatline import predicate as flatline
 
 PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
@@ -30,6 +33,9 @@ PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
     "g36.mzvav.fc04": fc04,
     "g36.mzvav.fc05": fc05,
     "g36.mzvav.fc06": fc06,
+    "g36.mzvav.fc07": fc07,
+    "g36.mzvav.fc08": fc08,
+    "g36.mzvav.fc09": fc09,
     "oba.sensor.flatline": flatline,
 }
 

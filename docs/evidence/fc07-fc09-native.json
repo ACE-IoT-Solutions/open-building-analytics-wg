@@ -1,0 +1,426 @@
+{
+  "scope": "FC07\u2013FC09 locally verified handwritten native integration; remote CI/public gates pending",
+  "coverage": {
+    "previousCases": 327,
+    "newCases": 229,
+    "totalCases": 556,
+    "cardsIncludingFlatline": 10,
+    "localMzvavConditions": 9,
+    "plannedMzvavConditions": 15,
+    "remainingMzvavConditions": 6,
+    "M2Complete": false
+  },
+  "oracleHistory": {
+    "fc07": {
+      "cases": 76,
+      "sourceReviewReceipt": "docs/evidence/fc07-draft-review.json",
+      "sourceReviewSha256": "179102da059609c14b34b0d9261e26f2aebc1e8977a14705f1820caca193ff9b",
+      "reviewedTreeSha256": "5e6b92a8fd52e8fff536c2cdf0a74b408881730d81c779843c0f6f79bd546f09"
+    },
+    "fc08": {
+      "cases": 78,
+      "sourceReviewReceipt": "docs/evidence/fc08-draft-review.json",
+      "sourceReviewSha256": "c727bbff601cf55c0e9403e811ac536d2c52c20bde8034bd8129eedabae3d44c",
+      "reviewedTreeSha256": "0e268f9b0d93282807f609a1946539b9873e2976624ced565095ccbf965a3fdc",
+      "initialCases": 76,
+      "initialPreNativeTreeSha256": "965803548342f13dd3d7550de714b21274f26bd805b92cc9b59f8eb20fee05f9",
+      "supplementCases": 2,
+      "supplementOrigin": "Independently hand-authored after initial native implementation and before corrective Rust edit; original76 input/expected bytes unchanged."
+    },
+    "fc09": {
+      "cases": 75,
+      "sourceReviewReceipt": "docs/evidence/fc09-draft-review.json",
+      "sourceReviewSha256": "9df789375cf60d72fd9c836f5b9be78b3764f99d1d79961a941827187507907f",
+      "reviewedTreeSha256": "bdf73a1e1a924623934810eab078d1fa572b17bd16f3010989a5ad6cb3d7fe8a"
+    }
+  },
+  "nativeMeaning": {
+    "fc07": "Processed SAT < current own-AHU setpoint - supply error AND current heating command >=99; command outside0\u2013100 yields unknown; state1.",
+    "fc08": "abs((processed SAT - positive fan rise) - processed MAT) > sqrt(supply error squared + mixed error squared); state2; unrepresentable literal residual yields unknown.",
+    "fc09": "Processed OAT - outdoor error > current own-AHU setpoint - positive fan rise + supply error; state2; no measured SAT/MAT role."
+  },
+  "sqlEvidence": {
+    "fc07": {
+      "handoffReceiptPath": "/tmp/oba-fc07-sql-20261214/sql-handoff-receipt.json",
+      "handoffReceiptSha256": "4f858422a5129c475464a6769a38d488abe33f731a1cccaa9c37826238750103",
+      "fullSqlTests": 902,
+      "fullSqlSeconds": null,
+      "nativeCasesPerEngine": 76,
+      "parityCasesPerEngine": 76,
+      "exactParityFields": [
+        "raw",
+        "confirmed",
+        "summary",
+        "diagnostics",
+        "timeline"
+      ],
+      "diagnostics": [
+        "averagedSupplyAirTemperature",
+        "modeSuppressed",
+        "testModeActive"
+      ],
+      "parityReportSha256": "ccf6dc2de0e0afacf5867d65149a30ebf88a3fdfd4de37f285bcd526ec02c640",
+      "allParityPassed": true,
+      "nativeReports": {
+        "duckdb": {
+          "path": "/tmp/sql-fc07-duckdb.json",
+          "sha256": "8b1acd004cecf9084fdeb24d15a16261a8fe95f07c1df915810a37a6f02e2cd6",
+          "casesPassed": 76
+        },
+        "postgres": {
+          "path": "/tmp/sql-fc07-postgres.json",
+          "sha256": "e1f9ec846f4033c2722a4d05bf942bfacacc67c5b848421a72889a51012b252f",
+          "casesPassed": 76
+        }
+      }
+    },
+    "fc08": {
+      "handoffReceiptPath": "/tmp/oba-fc08-sql-20261214/sql-handoff-receipt.json",
+      "handoffReceiptSha256": "1fef2bc21b508e285f32c7b00eda498532567fd026c3d5f1b9d51081b8ddebff",
+      "fullSqlTests": 1068,
+      "fullSqlSeconds": 47.58,
+      "nativeCasesPerEngine": 78,
+      "parityCasesPerEngine": 78,
+      "exactParityFields": [
+        "raw",
+        "confirmed",
+        "summary",
+        "diagnostics",
+        "timeline"
+      ],
+      "diagnostics": [
+        "averagedSupplyAirTemperature",
+        "averagedMixedAirTemperature",
+        "modeSuppressed",
+        "testModeActive"
+      ],
+      "parityReportSha256": "f11fbbc50d2faa44da3cdd4f47cbc03277e10e42e226c2208d5c3c1ec7f5f920",
+      "allParityPassed": true,
+      "nativeReports": {
+        "duckdb": {
+          "path": "/tmp/sql-fc08-duckdb.json",
+          "sha256": "dae8da716589977a4adf5b8614b0816da26795c470c848e46517f39de07d667c",
+          "casesPassed": 78
+        },
+        "postgres": {
+          "path": "/tmp/sql-fc08-postgres.json",
+          "sha256": "afafe912cfeaa758678ddc94909faee596806b114c63cc7c1e566e0fde870c73",
+          "casesPassed": 78
+        }
+      }
+    },
+    "fc09": {
+      "handoffReceiptPath": "/tmp/oba-fc09-sql-20261214/sql-handoff-receipt.json",
+      "handoffReceiptSha256": "b094c21355313949d4a0cad8be780647cf1391b0e09301f9e475242f93b0d3dc",
+      "fullSqlTests": 1222,
+      "fullSqlSeconds": 50.27,
+      "nativeCasesPerEngine": 75,
+      "parityCasesPerEngine": 75,
+      "exactParityFields": [
+        "raw",
+        "confirmed",
+        "summary",
+        "diagnostics",
+        "timeline"
+      ],
+      "diagnostics": [
+        "averagedOutdoorAirTemperature",
+        "modeSuppressed",
+        "testModeActive"
+      ],
+      "parityReportSha256": "96f200c90cbb0df653daa0279bea0624068551ae7599e429e1e29f51473ab98e",
+      "allParityPassed": true,
+      "nativeReports": {
+        "duckdb": {
+          "path": "/tmp/sql-fc09-duckdb.json",
+          "sha256": "e685c96d7624ea9f9bb83fcd08cc4626692541d32b47b52be626da0e036f2456",
+          "casesPassed": 75
+        },
+        "postgres": {
+          "path": "/tmp/sql-fc09-postgres.json",
+          "sha256": "d24f00f03a2fc7eab4355c02bde792ad68616bb05cc014b3bb6d00d39b86bad2",
+          "casesPassed": 75
+        }
+      }
+    },
+    "finalSuite": {
+      "passed": 1222,
+      "seconds": 50.27,
+      "engines": [
+        "DuckDB",
+        "PostgreSQL"
+      ],
+      "typeErrors": 0,
+      "ruffFormatWhitespace": "passed"
+    }
+  },
+  "reviews": {
+    "sourceAndHandOracles": "Agent /root/spec independently reviewed all initial76/76/75 before native implementation; two FC08 supplements reviewed separately.",
+    "python": "Agent /root/foundation read review clear for all three kernels/current-versus-processed bindings.",
+    "sql": "Agent /root/sources independent reviews clear for all three, including corrective FC08 bound guards; parent read reviews clear.",
+    "rust": "Foundation FC08 independent review clear; parent FC07/FC09 read reviews clear; final44-test root run after copying reviewed standalone FC09 test.",
+    "humanApprovalClaimed": false
+  },
+  "pendingGates": {
+    "remoteCI": "pending",
+    "actualPublicDeployment": "pending"
+  },
+  "sourceHashes": {
+    "packages/python/src/open_building_analytics/rules/g36/mzvav/fc07.py": "c8d6eaf89f315bbb4072ec429524c82c5e59d2e32454a600db67576ebcdfd930",
+    "packages/sql/rules/g36/mzvav/fc07.sql": "6431f7869ddb72e7e8f760e3c898bf7855ff319492fd920d0efd09299b70de6d",
+    "packages/python/src/open_building_analytics/rules/g36/mzvav/fc08.py": "54a4574ac11fc1896365dc681fdbac4b147f72ced54f4c6a4614a367f256e484",
+    "packages/sql/rules/g36/mzvav/fc08.sql": "bd0ee80be41e19900e902263fab97d88bd08270cbf91d979ecc1a2271db9b56c",
+    "packages/python/src/open_building_analytics/rules/g36/mzvav/fc09.py": "3b30a3fe83561fb3f37496f2396445b48437347de7a894f30da1b9447bcab8b4",
+    "packages/sql/rules/g36/mzvav/fc09.sql": "b7f43774968de3b2c77b41e3c518edee4c10ef0fb4fbd39bcf140f12cfc6ae37",
+    "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc07.rs": "d52fd60312129206c9f1342186c26f487c1c913c6a3c636e2f04130a8c7cf1bb",
+    "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc08.rs": "8729e620aa65308e9843bd7b5e9bb10d3e348680eeba22497f1ed74ae01710fc",
+    "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc09.rs": "c5c88ab71f1808d0b8a387cdff45add0cba3261f47253780b4f2297e7019546d"
+  },
+  "limitations": [
+    "Nine of fifteen local MZVAV conditions; not complete M2 or G36 compliance.",
+    "Inherited PostgreSQL heterogeneous extreme-value underflow limitation; no full finite IEEE/timestamp portability claim.",
+    "Other language implementations, datasets, release and broader workplan obligations remain open."
+  ],
+  "previousOracleRegression": {
+    "baseCommit": "14edf9682b578eb32ef63b09a9523a1c211bcaae",
+    "expectedFilesCompared": 327,
+    "changedFiles": [],
+    "comparison": "exact bytes via git show against current checkout"
+  },
+  "installedPackage": {
+    "scope": "Final metadata artifact after nine native implementation paths were supplied on cards7\u20139; supersedes historical wheel above.",
+    "module": "/tmp/oba-fc07-fc09-installed-final/lib/python3.13/site-packages/open_building_analytics/__init__.py",
+    "compareModule": "/tmp/oba-fc07-fc09-installed-final/lib/python3.13/site-packages/open_building_analytics/conformance.py",
+    "cwd": "/private/tmp",
+    "executable": "/tmp/oba-fc07-fc09-installed-final/bin/python",
+    "pythonVersion": "3.13.14",
+    "packageVersion": "0.1.0",
+    "dependencies": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "rdflib": "7.6.0"
+    },
+    "sdist": "/tmp/oba-fc07-fc09-package/final/open_building_analytics-0.1.0.tar.gz",
+    "sdistSha256": "ad606f67305162c59ac0e2d5702a990067bd2685ae1fe4bf2fda5a00e754b93d",
+    "wheel": "/tmp/oba-fc07-fc09-package/final/open_building_analytics-0.1.0-py3-none-any.whl",
+    "wheelSha256": "5e078fc34b89302093af07478951aa6ce884a462e8cc216d592c387c8e4b7185",
+    "wheelBuiltFromSdist": true,
+    "scriptSha256": "3f150cda21a1a3409a9c9fd74f72e7110db6a5638e9092b44e1d738bac60693b",
+    "bundledRuleIds": [
+      "g36.mzvav.fc01",
+      "g36.mzvav.fc02",
+      "g36.mzvav.fc03",
+      "g36.mzvav.fc04",
+      "g36.mzvav.fc05",
+      "g36.mzvav.fc06",
+      "g36.mzvav.fc07",
+      "g36.mzvav.fc08",
+      "g36.mzvav.fc09",
+      "oba.sensor.flatline"
+    ],
+    "describeMatchesAllSourceCards": true,
+    "bundledCardFiles": 10,
+    "noticeEntries": [
+      "open_building_analytics-0.1.0.dist-info/licenses/LICENSE",
+      "open_building_analytics-0.1.0.dist-info/licenses/NOTICE"
+    ],
+    "casesPassedPerLoader": {
+      "pandasRoundTrip": 556,
+      "builtinFloat": 556
+    },
+    "loaderFullOutputParityCases": 556,
+    "comparisonToleranceSeconds": 0,
+    "casesPerRule": {
+      "g36.mzvav.fc01": 34,
+      "g36.mzvav.fc02": 52,
+      "g36.mzvav.fc03": 52,
+      "g36.mzvav.fc04": 26,
+      "g36.mzvav.fc05": 65,
+      "g36.mzvav.fc06": 87,
+      "g36.mzvav.fc07": 76,
+      "g36.mzvav.fc08": 78,
+      "g36.mzvav.fc09": 75,
+      "oba.sensor.flatline": 11
+    },
+    "receiptPath": "/tmp/oba-fc07-fc09-package/final/installed-receipt.json",
+    "receiptSha256": "d748b9b21d48dc770ed303a9c87d40ae0c7492d4a2de743de79d994eda461074",
+    "reviewer": "Independent Codex agent /root/spec",
+    "isolation": "Fresh noneditable install; python -I; external /private/tmp cwd"
+  },
+  "globalEvidence": {
+    "origin": "Parent-reported root gates",
+    "pytestPassed": 2174,
+    "pytestSkipped": 1,
+    "skipScope": "preserved legacy skip",
+    "pytestSeconds": 178.47,
+    "lintTypes": "passed",
+    "cards": 10,
+    "roles": 15,
+    "sources": 21,
+    "verifiedLbnlPins": 12,
+    "classifierStageFixtures": 69,
+    "configuredMutantsKilled": 37,
+    "globalLog": "/tmp/oba-fc07-fc09-global.log",
+    "rustFinalTestsPassed": 44,
+    "rustFinalLog": "/tmp/oba-fc07-fc09-rust-final.log",
+    "rustHistory": "Initial global Rust fold had43 tests because the standalone reviewed FC09 test file had not been copied. Parent copied that exact12-line test and reran fmt,Clippy and all-workspace tests:44passed. No production/native/expected change and no pytest rerun is implied."
+  },
+  "historicalInstalledPackage": {
+    "scope": "Wheel built from sdist, fresh noneditable install, installed API from external cwd; no expected-output generation",
+    "module": "/tmp/oba-fc07-fc09-installed/lib/python3.13/site-packages/open_building_analytics/__init__.py",
+    "compareModule": "/tmp/oba-fc07-fc09-installed/lib/python3.13/site-packages/open_building_analytics/conformance.py",
+    "cwd": "/private/tmp",
+    "executable": "/tmp/oba-fc07-fc09-installed/bin/python",
+    "pythonVersion": "3.13.14",
+    "packageVersion": "0.1.0",
+    "dependencies": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "rdflib": "7.6.0"
+    },
+    "sdist": "/tmp/oba-fc07-fc09-package/open_building_analytics-0.1.0.tar.gz",
+    "sdistSha256": "0b76a5bf2de5a19ec23173fa47354f1aadb8432c88087b67631f92376d1607ac",
+    "wheel": "/tmp/oba-fc07-fc09-package/open_building_analytics-0.1.0-py3-none-any.whl",
+    "wheelSha256": "bbc30d7b366798a68ec42c9a804d6a1d6f5c92f538ff446a3f84882c26a0d43d",
+    "wheelBuiltFromSdist": true,
+    "scriptSha256": "1edb0e7e2c836b6e12fa06c6f2438d01a2d2231d4637d75fc896698782fb3dac",
+    "bundledRuleIds": [
+      "g36.mzvav.fc01",
+      "g36.mzvav.fc02",
+      "g36.mzvav.fc03",
+      "g36.mzvav.fc04",
+      "g36.mzvav.fc05",
+      "g36.mzvav.fc06",
+      "g36.mzvav.fc07",
+      "g36.mzvav.fc08",
+      "g36.mzvav.fc09",
+      "oba.sensor.flatline"
+    ],
+    "describeMatchesAllSourceCards": true,
+    "bundledCardFiles": 10,
+    "noticeEntries": [
+      "open_building_analytics-0.1.0.dist-info/licenses/LICENSE",
+      "open_building_analytics-0.1.0.dist-info/licenses/NOTICE"
+    ],
+    "casesPassedPerLoader": {
+      "pandasRoundTrip": 556,
+      "builtinFloat": 556
+    },
+    "loaderFullOutputParityCases": 556,
+    "comparisonToleranceSeconds": 0,
+    "casesPerRule": {
+      "g36.mzvav.fc01": 34,
+      "g36.mzvav.fc02": 52,
+      "g36.mzvav.fc03": 52,
+      "g36.mzvav.fc04": 26,
+      "g36.mzvav.fc05": 65,
+      "g36.mzvav.fc06": 87,
+      "g36.mzvav.fc07": 76,
+      "g36.mzvav.fc08": 78,
+      "g36.mzvav.fc09": 75,
+      "oba.sensor.flatline": 11
+    },
+    "receiptPath": "/tmp/oba-fc07-fc09-package/installed-receipt.json",
+    "receiptSha256": "cf05124cddbfe9ef1715c4a8233de35d7f307597409a282a3fc0be37f311345b",
+    "reviewer": "Independent Codex agent /root/spec",
+    "isolation": "Fresh noneditable install; python -I; external /private/tmp cwd"
+  },
+  "canonicalConformance": {
+    "origin": "Parent-reported final metadata rerun",
+    "casesPassedPerRunner": 556,
+    "runners": [
+      "python",
+      "rust",
+      "sql-duckdb",
+      "sql-postgres"
+    ],
+    "matrixRules": 10,
+    "matrixVerifiedNativeCells": 30,
+    "log": "/tmp/oba-fc07-fc09-final-metadata.log",
+    "metadataCorrection": "Earlier matrix caught null implementation paths. Parent supplied nine actual existing native paths on cards7\u20139, then repeated cards validation and all four reports; no kernel/expected/logic change.",
+    "reports": {
+      "python": {
+        "path": "conformance/results/python.json",
+        "sha256": "454fbb44d5b1bb7c274651f3188025a5971e22cf1c5adc0aca4a7b9fb38a86a0",
+        "corpusDigest": "769dc5c2576c521eb3665974197b12155a88cc1bcec843b0c6d8664236dbea6f",
+        "resultCount": 556,
+        "allPassed": true
+      },
+      "rust": {
+        "path": "conformance/results/rust.json",
+        "sha256": "485234c89baa6008ea3f89abfbf7dec938d849f10131c010b013625fe659ec6c",
+        "corpusDigest": "9ec2ce568c59a2ee3cc76fcc2788119cc001e30dbdfec23c0dff1c379f589310",
+        "resultCount": 556,
+        "allPassed": true
+      },
+      "sql-duckdb": {
+        "path": "conformance/results/sql-duckdb.json",
+        "sha256": "f2517d23c34c86d8ef9827efe1c46838258ca81f67d1e8773e67c5eec49a9cd2",
+        "corpusDigest": "35d64b6c893e5cfa0cee3990b42fde713d78f5fbf9c02306d8e1d3d8130ee3f2",
+        "resultCount": 556,
+        "allPassed": true
+      },
+      "sql-postgres": {
+        "path": "conformance/results/sql-postgres.json",
+        "sha256": "9acb13c74d5a50159fe6de993d6007fa26567345825c851f61caefc9cf9da8ae",
+        "corpusDigest": "35d64b6c893e5cfa0cee3990b42fde713d78f5fbf9c02306d8e1d3d8130ee3f2",
+        "resultCount": 556,
+        "allPassed": true
+      }
+    },
+    "matrixArtifact": {
+      "path": "conformance/matrix.md",
+      "sha256": "898d768934062fb97b2e4817408b1cac842e95b57838f8db0ec26ed69b269352"
+    }
+  },
+  "browserEvidence": {
+    "origin": "Parent-reported quiet final production gate",
+    "testsPassed": 37,
+    "seconds": 31.4,
+    "workerGoldenCases": 556,
+    "exactPythonDiagnosticParity": true,
+    "logPath": "/tmp/oba-fc07-fc09-web.log",
+    "logSha256": "2a5c3872a5d9a5e696135adf4427ce4a3a6fe7b30af086a32dbbb9d0be2199bd",
+    "workerBenchmark": {
+      "fixture": "fixed2000-sampleFC01",
+      "medianMs": 0.2,
+      "p95Ms": 0.2,
+      "budgetMs": 5,
+      "cohortUnchanged": true
+    },
+    "domBenchmarks": {
+      "constant": {
+        "medianMs": 1.9,
+        "p95Ms": 2.2
+      },
+      "alternating": {
+        "medianMs": 1.9,
+        "p95Ms": 2.3
+      },
+      "budgetMs": 16.7,
+      "colorPaths": 6,
+      "exactSegments": 3998,
+      "warmupsAndTimedCohortsUnchanged": true
+    },
+    "scope": "Full556-case worker correctness is distinct from fixedFC01 performance fixtures; no unmeasured2000-sampleFC07/08/09 latency claim.",
+    "pythonDiagnosticArtifact": {
+      "path": "conformance/diagnostics/python.json",
+      "sha256": "e983f0806a57dab1d070416b721366deb7fcb25f87c085aa814b9b6abee8426b"
+    }
+  },
+  "priorPublicAcceptance": {
+    "commit": "14edf96",
+    "scope": "Separate FC06 historical public acceptance: seven pages,327 worker cases and16 UI checks.",
+    "receipt": "docs/evidence/fc06-live-acceptance.md"
+  },
+  "generatedMatrixLengthFollowup": {
+    "path": "scripts/check_file_length.py",
+    "scope": "Exact generated web/public/conformance.json mirror exemption with reason; authored source remains capped500",
+    "why": "Ten-row generated matrix reached599lines; canonical conformance/results were already excluded",
+    "checks": "Length scanner, Ruff check/format and Pyrefly pass; no native/card/matrix/package bytes change",
+    "sha256": "5dbe3a4b8530fb0a26bc67d4a11524d369c1137c26f760047481e33a637f31b4",
+    "newWholeSuiteRunClaimed": false
+  }
+}

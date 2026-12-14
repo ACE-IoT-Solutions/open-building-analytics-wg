@@ -17,7 +17,14 @@ impl RuleState {
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
         if matches!(id, "g36.mzvav.fc02" | "g36.mzvav.fc03") {
             Ok(Self::MixedAir(Box::new(MixedAirState::new(id, params)?)))
-        } else if matches!(id, "g36.mzvav.fc05" | "g36.mzvav.fc06") {
+        } else if matches!(
+            id,
+            "g36.mzvav.fc05"
+                | "g36.mzvav.fc06"
+                | "g36.mzvav.fc07"
+                | "g36.mzvav.fc08"
+                | "g36.mzvav.fc09"
+        ) {
             Ok(Self::Independent(Box::new(IndependentState::new(
                 id, params,
             )?)))

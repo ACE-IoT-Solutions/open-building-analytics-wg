@@ -1,0 +1,36 @@
+{
+  "kind": "ahu",
+  "highlightRoles": [
+    "discharge_air_temperature",
+    "mixed_air_temperature",
+    "operating_state"
+  ],
+  "nodes": [
+    {
+      "id": "discharge_air_temperature",
+      "label": "Own-AHU SAT mean after fan",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "mixed_air_temperature",
+      "label": "Independent MAT mean before fan",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "operating_state",
+      "label": "Supplied diagnostic free-cooling state2",
+      "unit": "1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mixed_air_temperature",
+      "to": "discharge_air_temperature"
+    },
+    {
+      "from": "operating_state",
+      "to": "discharge_air_temperature"
+    }
+  ],
+  "textAlternative": "Independent SAT and MAT means are compared after subtracting the documented positive fan rise from SAT. Root-sum-square sensor allowances form a two-sided strict threshold. Supplied state2 gates applicability; no current command inference is performed."
+}

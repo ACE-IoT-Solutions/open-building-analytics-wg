@@ -75,7 +75,7 @@ exact intervals. These fixed regression cohorts are not an unmeasured2000-sample
 The final wheel rebuilt from its sdist passes all327 cases outside checkout, with seven bundled
 rule ids. Its SHA256 is `6ca19a1348d550d68a6f9b4d768f61f6557e905d09909aa547cf1b2b2cdf695f`;
 the current external receipt hash, import path and working directory are retained in the JSON.
-Package publication is not claimed. FC06 remote CI and deployment remain pending. Prior helper PR11 passed seven CI jobs in run49201321849 and merged as
+Package publication is not claimed. FC06 remote CI and deployment subsequently passed; see [public acceptance](fc06-live-acceptance.md). Prior helper PR11 passed seven CI jobs in run49201321849 and merged as
 `3f81d97`; its scope is separate. The [prior FC05 public acceptance](fc05-live-acceptance.md) verifies
 240 vectors and12 public UI checks on `3bc43e5`, not this new327-case integration.
 
@@ -98,4 +98,4 @@ checks in20.5s. Worker median/p95 remains0.20/0.40ms; chart values are2.00/2.30m
 1.90/2.00ms alternating with unchanged cohorts/budgets. The rebuilt-from-sdist wheel passes327
 cases outside checkout; its SHA256 is
 `6138def40b8f1d84c84ca683c6955daee8d2059e8f3db0269cc18afb306e5a0d`.
-The original pre-CI wheel evidence remains historical above; remote rerun/deployment are pending.
+The original pre-CI wheel evidence remains historical above; corrected remote CI, deployment and public checks subsequently passed; see [public acceptance](fc06-live-acceptance.md).

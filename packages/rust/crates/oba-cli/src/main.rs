@@ -157,6 +157,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "g36.mzvav.fc04" => "g36.mzvav/fc04",
             "g36.mzvav.fc05" => "g36.mzvav/fc05",
             "g36.mzvav.fc06" => "g36.mzvav/fc06",
+            "g36.mzvav.fc07" => "g36.mzvav/fc07",
+            "g36.mzvav.fc08" => "g36.mzvav/fc08",
+            "g36.mzvav.fc09" => "g36.mzvav/fc09",
             _ => "oba/sensor-flatline",
         };
         let path = root.join("rules").join(folder).join("vectors/*/case.json");
