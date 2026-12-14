@@ -8,7 +8,7 @@ card revisions remain 8/8/6. The [independent review](peer-review.md) is clear;
 its timestamp-parser finding was corrected before the final two-runtime runs.
 
 Both pinned R versions pass 1,005 independent rule cases, 44 classifier cases,
-25 stage fixtures, 41 assertions, eight provenance rejection tests and two
+25 stage fixtures, 156 final assertions, eight provenance rejection tests and two
 positive CLI tests. Both clean package checks have zero errors, warnings and
 notes. The [initial styler review](styler-review.md) found three CLI/test/guard
 formatting differences. [Formatting completion](../postformat/verification.md)
@@ -27,13 +27,27 @@ source distribution passes all 1,005 cases with each of two CSV parsers from
 an external directory, with complete output parity and byte-exact bundled
 cards. The [installed-wheel receipt](installed-wheel.json) pins both artifacts.
 
+A final [generic-stage alias correction](../stage-alias/verification.md) fixes
+caller column names that collided with the internal timestamp field. The
+root-authored hand fixture predates evaluation; the before-fix observation is
+retained. Only the primitive stage API module changes; production folds and
+kernels, cards, vectors and provenance guards are unchanged. Both complete R
+wrappers pass again with 156 assertions (115 alias checks), and all 24 R files
+match the formatter. [Independent review](../stage-alias/peer-review.json) is
+clear. After rebuilding, two focused current source/clipboard and matrix
+checks pass (CLI1.2m); no full browser rerun after this R-only fix is claimed
+locally. The final remote CI gate remains required. The unused fixture basis
+document moves byte-exact into docs; tests retain the original input and
+expected JSON.
+
 The CI matrix uses the actual pinned current and previous-minor container
 wrappers. Only the current R artifact enters conformance; the previous-minor
 report is separate evidence. A failed or cancelled R check explicitly fails
 conformance. A legitimately skipped R job uses the tracked report, whose
 freshness is still checked. Actual remote CI and R publication remain pending.
 
-All 70 final postformat browser checks pass in 52.0s, including all 1,005 actual worker cases
+All 70 postformat browser checks pass in 52.0s before the later R-only
+primitive alias fix, including all 1,005 actual worker cases
 and Python diagnostics. The fixed 2,000-sample worker median/p95 is 0.20/0.20ms;
 constant and alternating chart p95 values are 2.20ms and 2.10ms, within the
 unchanged 5ms/16.7ms budgets. All source tabs remain native; missing languages

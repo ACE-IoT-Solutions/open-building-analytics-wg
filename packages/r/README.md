@@ -73,7 +73,9 @@ primitive with an optional state gate and handwritten callback. Window banks are
 independent; missing current measurements block assessment even when a previous
 mean remains known. This primitive API omits startup/mode/test controls; production
 rule plans bind those controls from canonical card metadata. Callbacks receive
-distinct current and processed vectors. No generic numerical AST is evaluated.
+distinct current and processed vectors. Caller column names are retained in
+those vectors, including `timestamp_utc`; observation timestamps remain a
+separate typed input. No generic numerical AST is evaluated.
 
 CSV timestamps must match the complete UTC ISO form, including the entire
 clock and either Z or +00:00; trailing text and duplicate timezone syntax are

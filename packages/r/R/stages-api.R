@@ -70,11 +70,12 @@
   if (!all(valid)) stop("invalid stage column lengths")
   dates <- as.POSIXct(times, origin = "1970-01-01", tz = "UTC")
   frame <- data.table::data.table(timestamp_utc = dates)
+  keys <- stats::setNames(paste0(".oba_input_", seq_along(roles)), roles)
   for (name in roles) {
     values <- vapply(columns[[name]], .oba_scalar, 0.0)
-    data.table::set(frame, j = name, value = values)
+    data.table::set(frame, j = keys[[name]], value = values)
   }
-  frame
+  list(frame = frame, keys = keys)
 }
 
 #' Evaluate independent held measurement windows around a native predicate
@@ -91,12 +92,22 @@
 oba_evaluate_stages <- function(inputs, config, predicate) {
   plan <- .oba_stage_plan(config)
   roles <- unique(c(plan$fan, plan$required, plan$gate$role))
-  frame <- .oba_stage_frame(inputs, roles)
+  transport <- .oba_stage_frame(inputs, roles)
+  remap <- function(role) unname(transport$keys[role])
+  plan$fan <- remap(plan$fan)
+  plan$required <- remap(plan$required)
+  plan$windows <- lapply(plan$windows, function(window) {
+    window$role <- remap(window$role)
+    window
+  })
+  if (!is.null(plan$gate)) plan$gate$role <- remap(plan$gate$role)
   if (!is.function(predicate)) stop("predicate must be a native function")
   kernel <- function(current, processed) {
+    names(current) <- roles
+    names(processed) <- roles
     value <- predicate(current, processed)
     if (!is.logical(value) || length(value) != 1L) stop("predicate must return logical scalar")
     list(raw = value, diagnostics = list())
   }
-  .oba_stage_fold(frame, plan, kernel)
+  .oba_stage_fold(transport$frame, plan, kernel)
 }
