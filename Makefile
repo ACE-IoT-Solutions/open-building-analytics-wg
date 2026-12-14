@@ -56,7 +56,7 @@ cdl:
 	cargo fmt --manifest-path packages/cdl/Cargo.toml -- --check
 	cargo clippy --manifest-path packages/cdl/Cargo.toml --all-targets --locked -- -D warnings
 	cargo test --manifest-path packages/cdl/Cargo.toml --locked
-	uv run pytest packages/cdl/tests packages/cdl/generator/test_runner.py packages/cdl/modelica/test_structure.py
+	uv run pytest packages/cdl/tests packages/cdl/generator/test_runner.py packages/cdl/modelica/
 	uv run python -m packages.cdl.generator.export_defaults
 	uv run python -m packages.cdl.modelica.export_profiles
 	uv run python -m packages.cdl.replay_hand

@@ -6,6 +6,33 @@
 use cdl_model::{BlockKind, DataType, Dimension, Document, Endpoint, Library, Value};
 use std::collections::BTreeSet;
 
+fn final_qualifier(value: Option<&cdl_model::Annotation>, locked: bool) -> Result<bool, Error> {
+    match value {
+        None => Ok(locked),
+        Some(cdl_model::Annotation::Boolean(true)) => Ok(true),
+        Some(cdl_model::Annotation::Boolean(false)) if !locked => Ok(false),
+        Some(cdl_model::Annotation::Boolean(false)) => {
+            Err(Error("final=false contradicts profile lock".into()))
+        }
+        _ => Err(Error("S231:isFinal must be Boolean".into())),
+    }
+}
+
+#[cfg(test)]
+#[path = "final_tests.rs"]
+mod final_tests;
+
+mod reexport;
+mod reexport_json;
+
+/// Re-export an imported declaration-only profile, removing exact redundant defaults only.
+pub fn reexport_cxf(text: &str) -> Result<String, Error> {
+    reexport_json::check(text)?;
+    let document =
+        cxf::from_json(text, &cxf::core_library()).map_err(|error| Error(format!("{error:?}")))?;
+    to_modelica(&reexport::redundant_defaults(&document)?)
+}
+
 /// A model cannot be represented by this deliberately bounded writer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error(pub String);
@@ -342,11 +369,13 @@ pub fn to_modelica(document: &Document) -> Result<String, Error> {
         for p in &class.parameters {
             output.push_str(&format!(
                 "  {}parameter {} {}{}{}",
-                if class
-                    .meta
-                    .annotations
-                    .contains_key(&format!("urn:oba:cdl:profileParameter:{}", p.name))
-                {
+                if final_qualifier(
+                    p.meta.annotations.get("S231:isFinal"),
+                    class
+                        .meta
+                        .annotations
+                        .contains_key(&format!("urn:oba:cdl:profileParameter:{}", p.name)),
+                )? {
                     "final "
                 } else {
                     ""
