@@ -73,7 +73,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | C8 — Legacy rules in this repo | Partial | Legacy algorithms preserved with baseline evidence | 17-rule reconciliation, SI cards/vectors and claim sourcing/removal not completed; legacy remains nonempty. |
 | C9 — Generic and cross-referenced rules | Pending | Portal crosswalk generated as slice data only | Full family fault crosswalk/open-control-library map and added gap rules pending. |
 | C10 — Fault relationships and alarm rollup content | Pending | Historical rollup docs/code preserved | Sourced causal lesson, relationship data and package decision absent. |
-| C11 — Review workflow | Pending | Draft/reviewed/verified policy in spec | Named source reviewers, review_table.py and tone gate absent. |
+| C11 — Review workflow | Acceptance verified locally | Original review checklist, HTML/CSV/source-status tooling and descriptive tone audit;17controls, all15M2named/date/scope records,14lesson audits and standalone mobile/keyboard/axe checks | Records identify actual agent scope; no human signoff, status promotion or working-group governance is inferred. |
 | W0 — Scaffold, build and deploy | Acceptance verified | Actual HTTPS acceptance covers sixteen rule pages/1005 cases at08d1adc and all first-five lessons atde1ab7b; deployment49227357466 succeeds | Later feature deployments retain their own checks. Superseded-portal archival is owner-pending. |
 | W1 — Design system and shell | Owner-adjusted partial | Owner-approved original theme.scss, visual-system manifest, shell/deep links/themes/unit toggle and shared components; both-theme captures and current public pages inspected | All planned placeholder routes and complete accessibility acceptance remain to be audited; external ACE CSS was explicitly replaced by owner decision. |
 | W2 — Content pipeline | Partial | scripts/build_content.py, enrich-content.mjs; web/src/data/generated | Schema-to-TS generation/read-only drift rejection now verified; full content reference-drift/safe notes/render audit remains. |
@@ -343,9 +343,9 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **C10.1** Turn `docs/legacy/FAULT_ROLLUP_GUIDE.md` and `WATER_AIR_FAULT_INTERCONNECTIONS.md` into a sourced lesson on masking, causal chains and suppression. Every reduction percentage and cost range is cited or removed.
 - [ ] **C10.2** Express relationships as data in cards (`masks`, `maskedBy`, `mayCause`), used by the portal.
 - [ ] **C10.3** The rollup code itself (`fault_hierarchy.py`, `fault_rollup.py`) is out of scope for the rule library 1.0; decide in F8 whether it becomes a separate package.
-- [ ] **C11.1** `docs/rule-review.md`: reviewer steps for moving a card from `draft` to `reviewed`: check each equation against the source, recompute the worked example by hand, check defaults and units, check that prose is original.
-- [ ] **C11.2** `scripts/review_table.py` generates an HTML and CSV review table of all cards, as the sibling quiz-review scripts do.
-- [ ] **C11.3** Tone check for lesson text following `../ace-s223-explorer/scripts/check-learning-tone.mjs`.
+- [x] **C11.1** `docs/rule-review.md`: reviewer steps for moving a card from `draft` to `reviewed`: check each equation against the source, recompute the worked example by hand, check defaults and units, check that prose is original.
+- [x] **C11.2** `scripts/review_table.py` generates an HTML and CSV review table of all cards, as the sibling quiz-review scripts do.
+- [x] **C11.3** Tone check for lesson text following `../ace-s223-explorer/scripts/check-learning-tone.mjs`.
 - [x] **W0.1** `web/` with `package.json`, `vite.config.ts`, `tsconfig.json`, ESLint and Prettier configs. Scripts: `dev`, `build` (`vue-tsc --noEmit && vite build`), `test`, `lint`, `format:check`.
 - [x] **W0.2** Match sibling tool versions at start (Vue 3.5, TypeScript 5.9, Vite 7, `tsx --test`, Playwright); record them in `AGENTS.md`.
 - [x] **W0.3** `scripts/build-wasm.sh` following the S223 explorer: `wasm-pack build packages/rust/crates/oba-wasm --target web --out-dir ../../../../web/pkg`.
