@@ -5,6 +5,7 @@ from .core.stages import FanProof, StageConfig, StateGate, WindowSpec, evaluate_
 from .core.timebase import timestamps
 
 MEANS = {
+    "discharge_air_temperature": "averagedSupplyAirTemperature",
     "mixed_air_temperature": "averagedMixedAirTemperature",
     "return_air_temperature": "averagedReturnAirTemperature",
     "outdoor_air_temperature_reference": "averagedOutdoorAirTemperature",

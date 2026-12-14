@@ -53,13 +53,17 @@ fn sample(input: &Inputs, index: usize) -> Sample {
 }
 #[test]
 fn all_mixed_air_vectors_preserve_streaming_across_every_chunk_and_owned_snapshot() {
-    for (id, folder) in [("g36.mzvav.fc02", "fc02"), ("g36.mzvav.fc03", "fc03")] {
+    for (id, folder) in [
+        ("g36.mzvav.fc02", "fc02"),
+        ("g36.mzvav.fc03", "fc03"),
+        ("g36.mzvav.fc05", "fc05"),
+    ] {
         let mut cases: Vec<_> = fs::read_dir(root().join(folder).join("vectors"))
             .unwrap()
             .map(|p| p.unwrap().path())
             .collect();
         cases.sort();
-        assert!(cases.len() >= 52);
+        assert!(cases.len() >= if id == "g36.mzvav.fc05" { 65 } else { 52 });
         for path in cases {
             let (params, input) = fixture(&path);
             let batch = evaluate(id, &input, &params).unwrap();
@@ -82,12 +86,16 @@ fn all_mixed_air_vectors_preserve_streaming_across_every_chunk_and_owned_snapsho
 }
 #[test]
 fn future_mode_stays_missing_at_control_events_and_diagnostics_remain_original_only() {
-    for (id, folder) in [("g36.mzvav.fc02", "fc02"), ("g36.mzvav.fc03", "fc03")] {
-        let (params, input) = fixture(
-            &root()
-                .join(folder)
-                .join("vectors/future-mode-not-rehabilitated-by-test"),
-        );
+    for (id, folder) in [
+        ("g36.mzvav.fc02", "fc02"),
+        ("g36.mzvav.fc03", "fc03"),
+        ("g36.mzvav.fc05", "fc05"),
+    ] {
+        let (params, input) = fixture(&root().join(folder).join(if id == "g36.mzvav.fc05" {
+            "vectors/future-mode-not-rehabilitated"
+        } else {
+            "vectors/future-mode-not-rehabilitated-by-test"
+        }));
         let out = evaluate(id, &input, &params).unwrap();
         let t = input.timestamps[0];
         assert_eq!(
@@ -130,4 +138,69 @@ fn mixed_air_binding_errors_precede_off_rows_and_streaming_missing_cells_are_unk
             assert!(RuleState::new(id, &params).is_err());
         }
     }
+}
+
+#[test]
+fn heating_mean_diagnostics_are_actual_operands_and_state_exclusions_keep_history() {
+    let id = "g36.mzvav.fc05";
+    let (params, input) = fixture(&root().join("fc05/vectors/independent-window-durations"));
+    let out = evaluate(id, &input, &params).unwrap();
+    assert_eq!(
+        out.diagnostics["averagedSupplyAirTemperature"],
+        vec![None, None, Some(12.), Some(16.)]
+    );
+    assert_eq!(
+        out.diagnostics["averagedMixedAirTemperature"],
+        vec![None, Some(20.), Some(20.), Some(20.)]
+    );
+    let (params, input) = fixture(&root().join("fc05/vectors/mixed-mean-vs-current"));
+    let out = evaluate(id, &input, &params).unwrap();
+    assert_eq!(
+        out.diagnostics["averagedSupplyAirTemperature"],
+        vec![Some(17.); 4]
+    );
+    assert_eq!(
+        out.diagnostics["averagedMixedAirTemperature"],
+        vec![None, None, Some(18.), Some(18.)]
+    );
+    for (case, active) in [
+        ("unsupported-retains-means", 120.),
+        ("unknown-state-retains-means", 180.),
+    ] {
+        let (params, input) = fixture(&root().join("fc05/vectors").join(case));
+        let out = evaluate(id, &input, &params).unwrap();
+        assert_eq!(
+            out.diagnostics["averagedSupplyAirTemperature"],
+            vec![None, None, Some(10.), Some(10.)]
+        );
+        assert_eq!(out.summary.active_seconds, active);
+        assert_eq!(out.summary.covered_seconds, 60.);
+        assert_eq!(out.summary.fault_seconds, 60.);
+    }
+}
+
+#[test]
+fn heating_requires_state_column_even_off_but_missing_stream_scalar_is_unknown() {
+    let (params, mut input) = fixture(&root().join("fc05/vectors/comparison-equality-is-fault"));
+    input.columns.remove("operating_state");
+    input
+        .columns
+        .get_mut("supply_fan_operating_status")
+        .unwrap()
+        .fill(Some(0.));
+    assert!(evaluate("g36.mzvav.fc05", &input, &params).is_err());
+    input
+        .columns
+        .get_mut("supply_fan_operating_status")
+        .unwrap()
+        .fill(Some(1.));
+    let mut state = oba_rules::IndependentState::new("g36.mzvav.fc05", &params).unwrap();
+    assert_eq!(state.step(sample(&input, 0)).unwrap().raw, None);
+    assert!(RuleState::new(
+        "g36.mzvav.fc05",
+        &Params::from([("supplyFanTemperatureRise".into(), 10.001)])
+    )
+    .is_err());
+    // Preserve the historical public constructor path for the original independent rules.
+    assert!(oba_rules::MixedAirState::new("g36.mzvav.fc02", &Params::new()).is_ok());
 }

@@ -81,9 +81,9 @@ the fresh five-rule matrix has15 green native cells. The final production-browse
 median/p95 is0.20/0.40ms against5ms. Constant and alternating full-chart median/p95 values are
 2.00/2.30ms and1.90/2.20ms against16.7ms; both retain6 paths/3998 exact segments. Cohorts and
 budgets are unchanged. Mobile pages fit390px before/after notes expansion, with12px diagram
-labels in an860px native-scroll region; desktop/mobile light/dark screenshots were inspected. Remote CI and public
-deployment for this integration remain pending. These results do not accept the entire milestone
-or workplan.
+labels in an860px native-scroll region; desktop/mobile light/dark screenshots were inspected.
+Corrected CI and [actual public acceptance](fc02-fc03-live-acceptance.md) subsequently passed.
+These results do not accept the entire milestone or workplan.
 
 ## Remote mobile correction
 
@@ -96,4 +96,6 @@ fixes the layout without hiding overflow or relaxing the390px assertion.
 The corrected isolated production build passes all21 browser checks, including the wider-font
 mobile checks. Worker p95 is0.40ms; constant/alternating chart p95 values are3.40/2.10ms within
 unchanged cohorts/budgets. The privacy test now checks the exact configured origin, allowing a
-private preview port while still rejecting third-party requests. Corrected remote CI remains pending.
+private preview port while still rejecting third-party requests. The [corrected remote CI run](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49197080687)
+passes all seven jobs. PR9 merged as94d85335baf2dc5e817690b64dadb0756370b794. Deployment
+49197471742 and [actual public acceptance](fc02-fc03-live-acceptance.md) subsequently passed.

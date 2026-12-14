@@ -1,0 +1,153 @@
+{
+  "status": "isolated-draft-agent-source-vector-reviewed-native-absent",
+  "date": "2026-12-14",
+  "baseCommit": "086306403f953fd2eec63f6821b2aa3f31db51b5",
+  "scope": "FC05 only; no shared edits, native predicate, runtime comparison or measured LBNL illustration",
+  "roles": {
+    "newPinnedRole": "discharge_air_temperature",
+    "required": [
+      "discharge_air_temperature",
+      "mixed_air_temperature",
+      "operating_state",
+      "supply_fan_operating_status",
+      "zone_group_mode_last_changed_at"
+    ],
+    "stateGate": [
+      1
+    ],
+    "meaning": "Exact pinned own-AHU discharge role; no propagated AHU/terminal-temperature alias",
+    "newOntologyWitness": "Brick1.5.0 Discharge_Air_Temperature_Sensor rdf:type/rdfs:label triples only; full source SHA matches existing lock"
+  },
+  "sourceFiles": [
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "open_fdd/notebook/rule_math_a.py",
+      "sha256": "a7a82bb4650ef52bcfb4e152c841f4d7b301926439ed0bfa488dedfb9f93962c",
+      "lineContent": [
+        {
+          "line": 124,
+          "text": "R(\"FC5\","
+        },
+        {
+          "line": 126,
+          "text": "r\"\"\"c(t)=h(t)>h_{on}\\ \\land\\ T_{sa}+\\varepsilon_{s}\\le T_{ma}-\\varepsilon_{m}+\\Delta T_{f}\"\"\","
+        }
+      ],
+      "scope": "Existing source comparison only, never an expected-output oracle"
+    },
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "sha256": "5a227d0763844f7e403018115102c48bc5bd602a2876b85d00873e2790bc96dc",
+      "lineContent": [
+        {
+          "line": 1155,
+          "text": "def fc5(d, p, poll):"
+        },
+        {
+          "line": 1166,
+          "text": "& ((d[\"discharge_air_temperature\"] + eps_sat) <= (d[\"mixed_air_temperature\"] - eps_mat + delta_tsf))"
+        }
+      ],
+      "scope": "Existing source comparison only, never an expected-output oracle"
+    },
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "sql/fdd/postgres/rules/fc5_sat_cold_heating.sql",
+      "sha256": "5dbb221751b9ab9d06c07bdc7f38c16f5a9d4cdecf0388a7147797cea2345e8f",
+      "lineContent": [
+        {
+          "line": 44,
+          "text": "AND (discharge_air_temperature + {{EPS_SAT}}) <= (mixed_air_temperature - {{EPS_MAT}} + {{DELTA_SUPPLY_FAN}}) THEN 1"
+        }
+      ],
+      "scope": "Existing source comparison only, never an expected-output oracle"
+    },
+    {
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "path": "sql/fdd/registry.yaml",
+      "sha256": "5f10de3d11ec99daed4b63a3289bc4d5dd224693969bb90934c77bcf2862d708",
+      "lineContent": [
+        {
+          "line": 2246,
+          "text": "- rule_id: FC5"
+        }
+      ],
+      "scope": "Existing source comparison only, never an expected-output oracle"
+    }
+  ],
+  "publicWitnesses": [
+    {
+      "sourceId": "g36-2018-u",
+      "url": "https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2018_u_20210330.pdf",
+      "sha256": "e3ee24ee653b971d5da1745cb424f58fa0f6b42734d39b81805a06735799dd61",
+      "verification": "Cached full bytes match existing source pin; clauses inspected. PDF not copied into worktree.",
+      "locators": "\u00a75.16.14.5/.6 inputs/means; Table5.16.14.7 errors/fanrise/timers; \u00a75.16.14.8 placement note and FC5 table row; \u00a75.16.14.9a state1; .11b/.14/.15 controls"
+    },
+    {
+      "sourceId": "g36-2021-p",
+      "url": "https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2021_p_20240229.pdf",
+      "registeredSha256": "4f85b9cf96234af2ddf65ee4c223feec6a19701edcf36b5af94819d7a08189f8",
+      "verification": "Corroborating content inspected through web PDF reader; direct urllib byte download returned403, so no new byte-hash claim.",
+      "locators": "PDFpage11/printedpage9: placement note and FC5 inclusive equation/state1/MAT omission"
+    }
+  ],
+  "fanPlacementReview": {
+    "publishedForm": "SATavg + supplyAirError <= MATavg - mixedAirError + supplyFanTemperatureRise",
+    "defaultRiseKelvin": 1,
+    "defaultPlacement": "SAT downstream of supply fan; actual MAT-to-SAT measurement path must be documented",
+    "outsidePairPolicy": "Explicit OBA commissioning resolution: configured rise0 only with outside-pair provenance, not a separately published fan-rise default or inferred sign.",
+    "componentLimit": "Only MAT structural omission is asserted directly from FC5 row. Missing valve measurement never establishes absent heating coil; supplied state1 remains binding-boundary evidence."
+  },
+  "vectorAuthorship": {
+    "count": 65,
+    "minimumKinds": [
+      "fault",
+      "healthy",
+      "gate_off",
+      "missing",
+      "gap",
+      "irregular",
+      "boundary"
+    ],
+    "basis": "Literal original hand arithmetic and interval accounting. Authoring script only formats supplied rows/arrays; no predicate, stage evaluator or independent oracle generated outputs.",
+    "nativeCodeAuthored": false,
+    "nativeCasesRun": 0,
+    "sourceStatus": "Independent peer source/arithmetic review completed by /root/spec; no native verification or human approval."
+  },
+  "checks": {
+    "cardsAndVectors": "4 cards and all structural fixtures valid in isolated tree (3 base + FC05 draft)",
+    "roles": "11 roles pass pinned terms",
+    "index": "4 authored entries, planned targets retained",
+    "logicGraph": "Generated presentation only; typed expression errors empty; no native implementation generated",
+    "nativeConformance": "Not run for FC05; no implementation exists",
+    "markdownLinks": "Relative Markdown links resolve",
+    "authoredFileLengths": "All authored files at most500lines",
+    "sourceRegistry": "21 source records checked locally; no claim of new online rehashes"
+  },
+  "draftCorpus": {
+    "algorithm": "SHA256(sorted repository-relative POSIX path + NUL + bytes + NUL)",
+    "scope": "All files under rules/g36.mzvav/fc05 only",
+    "files": 199,
+    "sha256": "320bb72fbe813330b4965417b2c26f59addb7ce1f104ac3bcc7f14bab01f1779"
+  },
+  "limitations": [
+    "Independent agent source/vector review recorded; integration remains pending",
+    "No attributed LBNL dataset illustration; future provenance must reflect provider simulation where applicable",
+    "Shared portal SAT anchors/figures not integrated",
+    "All six implementations absent; no native/browser conformance claim",
+    "Not a claim that all15 G36 conditions are complete"
+  ],
+  "independentReview": {
+    "reviewer": "Codex agent /root/spec",
+    "date": "2026-12-14",
+    "scope": "Manual independent review of exact public equations/defaults/state applicability/fan placement/own-AHU role plus all65 input/expected/derivation cases",
+    "result": "No arithmetic, gate or timer defect found",
+    "exclusions": [
+      "No native FC05 execution",
+      "No human approval",
+      "No attributed dataset illustration",
+      "No shared integration"
+    ]
+  }
+}

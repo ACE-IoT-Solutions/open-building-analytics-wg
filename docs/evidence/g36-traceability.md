@@ -31,6 +31,8 @@ release's inspected multi-zone VAV package does not supply FC1/FC4 AFDD predicat
 | FC2/FC3 temperature reference | Addendum SI allowance distinction; explicit OBA role extension | MAT3K/RAT1K/local OAT1K; shared outdoor reference requires explicit3K and external binding provenance. The upstream intake role remains local. |
 | FC4 count | `g36-2018-u` §5.16.14.6, Tables 5.16.14.7–8 | More than 7 transitions in a trailing hour; initial observation is not a transition. Window endpoints and missing/gap resets are made explicit in the OBA contract. |
 | FC4 applicability | Addendum u diagnostic-state table | Preclassified AHU operating states 1–5; invalid codes, including fractions, are missing evidence. State classifier is outside this slice. |
+| FC5 supply/mixed-air consistency | `g36-2018-u` Table 5.16.14.8; `g36-2021-p` PDFpage11 corroborates the inclusive glyph | SATmean+1K <= MATmean−3K+fanRise, state1 only; both means default300s, confirmation1800s. Equality is a fault. |
+| FC5 fan placement | Public addendum placement note and explicit OBA commissioning interpretation | Positive RHS fan rise defaults1K for the assumed sensor pair. A zero setting when the fan lies outside that pair requires documented placement; it is not a replacement published default. |
 | State versus zone-group mode | LBNL `Types/OperationModes/package.mo`, plus addendum's separate state and mode concepts | The seven zone-group modes are distinct from FC4's five diagnostic states. FC4 must not receive `uOpeMod` directly. |
 | Time-weighted averaging | LBNL `CDL/Reals/MovingAverage.mo` | Complete-window integral semantics agree with OBA held-forward means. LBNL partial startup differs; OBA warmup is unknown. |
 | Alarm persistence | Public addendum; Open-FDD default audit; LBNL `CDL/Logical/TrueDelay.mo` | OBA1800 s confirmation counts only subsequent confirmed intervals; startuptrue is delayed explicitly. Default LBNL `delayOnInit=false` differs. |
@@ -77,3 +79,15 @@ multi-zone set to four of15; they do not establish the rest of the catalog.
 The additional LBNL illustration remains open: the
 [single-duct archive audit](lbnl-sdahu-source-integrity.md) found byte-identical positive/negative
 outdoor-bias scenario files. That simulation artifact is not used as a fault-verdict oracle.
+
+## FC05 batch review
+
+The [FC05 draft review](fc05-draft-review.md) records65 hand-derived cases and independent
+source/arithmetic review before native implementation. The [native receipt](fc05-native.md)
+records state1 applicability, independent SAT/MAT means, positive fan rise, strict current-evidence
+validity and full timer integration in all three native languages. Known unsupported states
+exclude active time; unknown state remains active and uncovered. Both preserve measurements.
+These are explicit OBA assessment semantics, not a copied standard coverage protocol.
+
+Five of15 conditions are now locally implemented; public acceptance currently coversFC01–FC04.
+The remaining conditions and illustration requirements retain their separate gates.

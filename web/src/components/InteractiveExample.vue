@@ -14,6 +14,7 @@ import TrendChart from "./TrendChart.vue";
 const props = defineProps<{ rule: Rule }>();
 // Presentation bindings only: every numeric operand comes directly from the native worker.
 const diagnosticRoles: Record<string, string> = {
+  averagedSupplyAirTemperature: "discharge_air_temperature",
   averagedMixedAirTemperature: "mixed_air_temperature",
   averagedReturnAirTemperature: "return_air_temperature",
   averagedOutdoorAirTemperature: "outdoor_air_temperature_reference",

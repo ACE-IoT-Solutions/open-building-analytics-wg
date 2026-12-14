@@ -1,0 +1,21 @@
+{
+  "id": "sparse-test-expiry",
+  "title": "Sparse test expiry",
+  "kind": "boundary",
+  "params": {
+    "supplyAirSmoothingSeconds": 0,
+    "mixedAirSmoothingSeconds": 0,
+    "confirmationSeconds": 180,
+    "testModeStartedAt": 1767225600,
+    "testModeDurationSeconds": 90
+  },
+  "pollSeconds": 300,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Test active[0,90) confirms immediately. Expiry event90 restores180s confirmation and gives false. Ordinary180s deadline creates no event; final300 confirms but holds0. Fault90, active/covered300.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 1e-09
+  }
+}

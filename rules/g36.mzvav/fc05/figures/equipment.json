@@ -1,0 +1,46 @@
+{
+  "kind": "ahu",
+  "highlightRoles": [
+    "mixed_air_temperature",
+    "discharge_air_temperature",
+    "supply_fan_operating_status",
+    "operating_state"
+  ],
+  "nodes": [
+    {
+      "id": "mixed_air_temperature",
+      "label": "Mixed-air sensor before coils",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "discharge_air_temperature",
+      "label": "Own-AHU supply sensor after fan",
+      "unit": "\u00b0C"
+    },
+    {
+      "id": "supply_fan_operating_status",
+      "label": "Supply-fan run proof",
+      "unit": "1"
+    },
+    {
+      "id": "operating_state",
+      "label": "Supplied diagnostic heating state",
+      "unit": "1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mixed_air_temperature",
+      "to": "discharge_air_temperature"
+    },
+    {
+      "from": "supply_fan_operating_status",
+      "to": "discharge_air_temperature"
+    },
+    {
+      "from": "operating_state",
+      "to": "discharge_air_temperature"
+    }
+  ],
+  "textAlternative": "Mixed air passes through the conditioning path and supply fan before the own-AHU supply sensor under the published default placement. The supplied state1 gate establishes heating applicability; the fan status supplies independent run proof. Fan heat is a positive RHS correction, not an inferred temperature sensor."
+}

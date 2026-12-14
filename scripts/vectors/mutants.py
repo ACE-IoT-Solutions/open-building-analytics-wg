@@ -85,6 +85,18 @@ MUTANTS = [
         lambda v, p: v["transition_count"] >= p["maxTransitions"],
     ),
     ("g36.mzvav.fc04", "count-reversed", lambda v, p: v["transition_count"] < p["maxTransitions"]),
+    (
+        "g36.mzvav.fc05",
+        "comparison-strict",
+        lambda v, p: v["discharge_air_temperature"] + p["supplyAirError"]
+        < v["mixed_air_temperature"] - p["mixedAirError"] + p["supplyFanTemperatureRise"],
+    ),
+    (
+        "g36.mzvav.fc05",
+        "fan-rise-sign",
+        lambda v, p: v["discharge_air_temperature"] + p["supplyAirError"]
+        <= v["mixed_air_temperature"] - p["mixedAirError"] - p["supplyFanTemperatureRise"],
+    ),
     ("oba.sensor.flatline", "range-strict", lambda v, p: v["rolling_range"] < p["rangeTolerance"]),
     (
         "oba.sensor.flatline",
