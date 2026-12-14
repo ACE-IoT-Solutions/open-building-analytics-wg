@@ -8,8 +8,9 @@ from packages.sql.harness.classifier_config import finite
 from packages.sql.harness.stage_transport import execute
 
 SQL = Path(__file__).resolve().parents[1]
-RULES = {"g36.mzvav.fc02": "fc02", "g36.mzvav.fc03": "fc03"}
+RULES = {"g36.mzvav.fc02": "fc02", "g36.mzvav.fc03": "fc03", "g36.mzvav.fc05": "fc05"}
 DIAGNOSTICS = {
+    "discharge_air_temperature": "averagedSupplyAirTemperature",
     "mixed_air_temperature": "averagedMixedAirTemperature",
     "return_air_temperature": "averagedReturnAirTemperature",
     "outdoor_air_temperature_reference": "averagedOutdoorAirTemperature",
@@ -58,6 +59,7 @@ def evaluate(card, rows, overrides, engine="duckdb", dsn=None):
     proof = pipeline["runProof"]
     mode = pipeline["modeChangeSuppression"]
     testing = pipeline["testMode"]
+    gate = pipeline.get("operatingStateGate")
     roles = [role["name"] for role in card["roles"]["required"]]
     if any(len(row) != len(roles) + 2 for row in rows):
         raise ValueError("invalid independent input shape")
@@ -69,8 +71,8 @@ def evaluate(card, rows, overrides, engine="duckdb", dsn=None):
             "status",
             proof["statusRole"],
             proof["threshold"],
-            None,
-            False,
+            gate["role"] if gate else None,
+            gate is not None,
             parameters[pipeline["maxGap"]["secondsParameter"]],
             parameters[pipeline["confirmation"]["secondsParameter"]],
             parameters[pipeline["coverageFloor"]["fractionParameter"]],
@@ -88,9 +90,11 @@ def evaluate(card, rows, overrides, engine="duckdb", dsn=None):
             for item in pipeline["smoothing"]["windows"]
         ],
         "required": set(roles),
-        "allowed": None,
+        "allowed": gate["allowedStates"] if gate else None,
         "kernel": SQL / "rules/g36/mzvav" / f"{RULES[card['id']]}.sql",
-        "diagnostics": DIAGNOSTICS,
+        "diagnostics": {
+            item["role"]: DIAGNOSTICS[item["role"]] for item in pipeline["smoothing"]["windows"]
+        },
         "controlDiagnostics": True,
         "parameters": parameters,
     }

@@ -8,7 +8,7 @@ pub mod rules;
 pub mod stages;
 mod state;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
-pub use independent::MixedAirState;
+pub use independent::{IndependentState, MixedAirState};
 use serde::{Deserialize, Serialize};
 pub use state::RuleState;
 use std::{collections::BTreeMap, sync::OnceLock};

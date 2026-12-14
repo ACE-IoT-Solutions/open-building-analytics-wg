@@ -15,6 +15,7 @@ const hasMixingPoints = computed(() =>
   ),
 );
 const anchors: Record<string, [number, number, string, number?]> = {
+  discharge_air_temperature: [680, 70, "Supply air (SAT)", 130],
   discharge_air_static_pressure: [680, 105, "Duct pressure"],
   discharge_air_static_pressure_setpoint: [680, 215, "Pressure target"],
   supply_fan_speed_command: [530, 215, "Fan command"],

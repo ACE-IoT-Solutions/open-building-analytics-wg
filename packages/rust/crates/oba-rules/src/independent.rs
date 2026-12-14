@@ -1,9 +1,9 @@
-//! Compile independent-window card bindings around handwritten mixed-air predicates.
+//! Compile independent-window card bindings around handwritten air-temperature predicates.
 use crate::{
     metadata_ref, rules,
     stages::{
-        self, FanProof, ModeChange, Operands, Plan, ProofSource, StageConfig, Startup, TestMode,
-        WindowSpec,
+        self, FanProof, ModeChange, Operands, Plan, ProofSource, StageConfig, Startup, StateGate,
+        TestMode, WindowSpec,
     },
     Inputs, Params, RuleOutput, Sample, SampleOutput,
 };
@@ -15,6 +15,8 @@ const RETURNED: &str = "return_air_temperature";
 const OUTDOOR: &str = "outdoor_air_temperature_reference";
 const PROOF: &str = "supply_fan_operating_status";
 const MODE: &str = "zone_group_mode_last_changed_at";
+const SUPPLY: &str = "discharge_air_temperature";
+const STATE: &str = "operating_state";
 fn parameters(card: &Value, overrides: &Params) -> Result<Params, String> {
     let mut result = Params::new();
     for definition in card["parameters"].as_array().ok_or("Missing parameters")? {
@@ -49,20 +51,34 @@ fn diagnostic(role: &str) -> Result<&'static str, String> {
         MIXED => Ok("averagedMixedAirTemperature"),
         RETURNED => Ok("averagedReturnAirTemperature"),
         OUTDOOR => Ok("averagedOutdoorAirTemperature"),
+        SUPPLY => Ok("averagedSupplyAirTemperature"),
         _ => Err(format!("Unsupported smoothed role: {role}")),
     }
 }
-/// New independent-window FC02/FC03 state; legacy kernels remain on their original fold.
-pub struct MixedAirState {
+/// Independent-window temperature-rule state; legacy kernels retain their original fold.
+pub struct IndependentState {
     fold: stages::State<Predicate>,
     row: Vec<Option<f64>>,
 }
-impl MixedAirState {
+/// Historical FC02/FC03 public name retained for source compatibility.
+pub type MixedAirState = IndependentState;
+impl IndependentState {
     /// Validate card parameters, role names and pipeline references, then compile the fold once.
     pub fn new(id: &str, overrides: &Params) -> Result<Self, String> {
-        if !matches!(id, "g36.mzvav.fc02" | "g36.mzvav.fc03") {
-            return Err(format!("Unsupported mixed-air rule: {id}"));
+        if !matches!(id, "g36.mzvav.fc02" | "g36.mzvav.fc03" | "g36.mzvav.fc05") {
+            return Err(format!("Unsupported independent rule: {id}"));
         }
+        let heating = id == "g36.mzvav.fc05";
+        let measured: &[&str] = if heating {
+            &[SUPPLY, MIXED]
+        } else {
+            &[MIXED, RETURNED, OUTDOOR]
+        };
+        let supported_roles: &[&str] = if heating {
+            &[SUPPLY, MIXED, STATE, PROOF, MODE]
+        } else {
+            &[MIXED, RETURNED, OUTDOOR, PROOF, MODE]
+        };
         let card = metadata_ref()
             .iter()
             .find(|card| card["id"] == id)
@@ -85,8 +101,8 @@ impl MixedAirState {
             .ok_or("Missing roles")?
         {
             let name = role["name"].as_str().ok_or("Invalid role name")?;
-            if ![MIXED, RETURNED, OUTDOOR, PROOF, MODE].contains(&name) {
-                return Err(format!("Unsupported mixed-air role: {name}"));
+            if !supported_roles.contains(&name) {
+                return Err(format!("Unsupported independent role: {name}"));
             }
             required.push(name.into());
         }
@@ -96,6 +112,9 @@ impl MixedAirState {
             .ok_or("Missing independent windows")?
         {
             let role = window["role"].as_str().ok_or("Invalid window role")?;
+            if !measured.contains(&role) {
+                return Err(format!("Unexpected measurement binding: {role}"));
+            }
             windows.push(WindowSpec {
                 role: role.into(),
                 seconds: get(window["secondsParameter"]
@@ -104,16 +123,31 @@ impl MixedAirState {
                 diagnostic: diagnostic(role)?.into(),
             });
         }
-        for name in [MIXED, RETURNED, OUTDOOR] {
-            if !windows.iter().any(|w| w.role == name)
+        for name in measured {
+            if !windows.iter().any(|w| &w.role == name)
                 || !required.iter().any(|r: &String| r == name)
             {
                 return Err(format!("Missing mixed-air measurement binding: {name}"));
             }
         }
-        if card["pipeline"].get("operatingStateGate").is_some() {
-            return Err("Mixed-air rules do not require an operating-state gate".into());
-        }
+        let gate = if heating {
+            let gate = &card["pipeline"]["operatingStateGate"];
+            if gate["role"] != STATE
+                || gate["allowedStates"] != serde_json::json!([1])
+                || !required.iter().any(|name| name == STATE)
+            {
+                return Err("FC05 requires the supplied state1 gate".into());
+            }
+            Some(StateGate {
+                role: STATE.into(),
+                allowed: vec![1],
+            })
+        } else {
+            if card["pipeline"].get("operatingStateGate").is_some() {
+                return Err("FC02/FC03 do not require an operating-state gate".into());
+            }
+            None
+        };
         let proof = card["pipeline"]["runProof"]["statusRole"]
             .as_str()
             .ok_or("Missing run proof role")?;
@@ -136,7 +170,7 @@ impl MixedAirState {
                     .ok_or("Missing proof threshold")?,
             },
             windows,
-            gate: None,
+            gate,
             current_required: required,
             max_gap_seconds: stage("maxGap", "secondsParameter")?,
             confirmation_seconds: stage("confirmation", "secondsParameter")?,
@@ -155,30 +189,53 @@ impl MixedAirState {
         };
         let plan = Plan::compile(config)?;
         let mixed = plan.index(MIXED)?;
-        let returned = plan.index(RETURNED)?;
-        let outdoor = plan.index(OUTDOOR)?;
-        let errors = (
-            get("mixedAirError")?,
-            get("returnAirError")?,
-            get("outdoorAirError")?,
-        );
-        let low = id == "g36.mzvav.fc02";
-        let predicate: Predicate = Box::new(move |values| {
-            let args = (
-                values.processed[mixed]?,
-                values.processed[returned]?,
-                values.processed[outdoor]?,
-            );
-            Some(if low {
-                rules::g36::mzvav::fc02::predicate(
-                    args.0, args.1, args.2, errors.0, errors.1, errors.2,
-                )
-            } else {
-                rules::g36::mzvav::fc03::predicate(
-                    args.0, args.1, args.2, errors.0, errors.1, errors.2,
-                )
+        let mixed_error = get("mixedAirError")?;
+        let predicate: Predicate = if heating {
+            let supply = plan.index(SUPPLY)?;
+            let supply_error = get("supplyAirError")?;
+            let fan_rise = get("supplyFanTemperatureRise")?;
+            Box::new(move |values| {
+                Some(rules::g36::mzvav::fc05::predicate(
+                    values.processed[supply]?,
+                    values.processed[mixed]?,
+                    supply_error,
+                    mixed_error,
+                    fan_rise,
+                ))
             })
-        });
+        } else {
+            let returned = plan.index(RETURNED)?;
+            let outdoor = plan.index(OUTDOOR)?;
+            let return_error = get("returnAirError")?;
+            let outdoor_error = get("outdoorAirError")?;
+            let low = id == "g36.mzvav.fc02";
+            Box::new(move |values| {
+                let args = (
+                    values.processed[mixed]?,
+                    values.processed[returned]?,
+                    values.processed[outdoor]?,
+                );
+                Some(if low {
+                    rules::g36::mzvav::fc02::predicate(
+                        args.0,
+                        args.1,
+                        args.2,
+                        mixed_error,
+                        return_error,
+                        outdoor_error,
+                    )
+                } else {
+                    rules::g36::mzvav::fc03::predicate(
+                        args.0,
+                        args.1,
+                        args.2,
+                        mixed_error,
+                        return_error,
+                        outdoor_error,
+                    )
+                })
+            })
+        };
         let row = vec![None; plan.roles().len()];
         Ok(Self {
             fold: stages::State::new(plan, predicate),
