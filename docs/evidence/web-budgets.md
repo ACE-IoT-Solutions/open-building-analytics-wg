@@ -1,5 +1,11 @@
 # Browser slice verification
 
+The [native R package admission](r/r2/integration.md) records the current full70-browser
+gate: 1,005 exact worker cases, worker median/p95 0.20/0.20ms and chart p95
+2.20ms constant / 2.10ms alternating, with unchanged cohorts and budgets.
+The current initial script is 56193 gzip bytes and WASM is 126834 gzip bytes.
+These measurements do not establish the later general playground gate.
+
 The [learning-foundations follow-up](learning-foundations.md) measures the current local
 fifteen-condition/first-five-lesson build:54,944 gzip bytes initial script and126,578 WASM,
 both within the unchanged budgets. Its67-browser suite retains the fixed worker/chart

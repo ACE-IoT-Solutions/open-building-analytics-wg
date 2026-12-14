@@ -23,9 +23,10 @@ not commissioned controls or a claim of compliance with a standard.
 | [web](web) | Vue learning portal source |
 | [conformance](conformance) | Runner contract and measured language matrix |
 
-The portal will be published at
+The portal is published at
 [ACE IoT GitHub Pages](https://ace-iot-solutions.github.io/open-building-analytics-wg/).
-Publication is a release gate; this link alone is not evidence of deployment.
+The [public acceptance record](docs/evidence/fc13-fc15-live-acceptance.md) identifies the
+verified fifteen-condition build and its actual HTTPS checks.
 
 ## Develop
 
@@ -38,6 +39,12 @@ make test
 make conformance
 make web
 ```
+
+The native [R package](packages/r/README.md) implements all fifteen multi-zone G36 conditions
+and flatline, plus operating-state classification and independent-window utilities. Both pinned
+current and previous-minor runtimes pass clean package checks and the shared vectors;
+[local evidence](docs/evidence/r/r2/native-r2.md) records the exact scope. Further families and
+package distribution retain their own gates.
 
 The cross-engine conformance gate needs PostgreSQL 14 or later and `OBA_POSTGRES_DSN`;
 see the [SQL setup](packages/sql/README.md). The browser gate also needs the pinned WASM

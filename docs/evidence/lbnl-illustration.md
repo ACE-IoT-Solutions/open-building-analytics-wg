@@ -35,4 +35,9 @@ observational-data change. Logs and digests are retained in the [receipt](lbnl-i
 Only FC13's additional illustration is delivered here. The packaged all-fifteen-condition
 inventory identifies other candidates, absent direct injections and unresolved sensor-bias
 file identities. Those cases remain open; the byte-identical outdoor-bias files are not used
-as reliable labeled examples. Remote CI and public illustration acceptance remain pending.
+as reliable labeled examples. PR18 CI49228368764 and main CI49233494955 pass; deployment49233603982 succeeds.
+The actual public HTTPS illustration passes all three unchanged-assertion checks in5.0s,
+with no skips, failures or flaky results at commit946750dc243429642e2e0689c5f203fc67644ca9.
+The [public receipt](lbnl-live-946750d.json) records the test/source hashes and the two
+reversible adaptations: mounted navigation prefixes and the permitted public request origin.
+This adds illustration acceptance only; no additional whole-corpus timing claim is made.

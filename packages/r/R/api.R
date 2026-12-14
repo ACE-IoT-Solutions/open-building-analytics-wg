@@ -1,0 +1,86 @@
+#' List native rule identifiers
+#' @importFrom data.table as.data.table copy set
+#' @return A character vector containing the implemented rule identifiers.
+#' @export
+oba_rules <- function() {
+  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline")
+}
+
+#' Describe a native rule
+#' @param rule_id A value returned by [oba_rules()].
+#' @return The packaged rule card as a named list.
+#' @export
+oba_describe <- function(rule_id) {
+  if (length(rule_id) != 1L || is.na(rule_id) || !rule_id %in% oba_rules()) {
+    stop("unsupported rule_id", call. = FALSE)
+  }
+  path <- system.file("cards", paste0(rule_id, ".json"),
+    package = "openbuildinganalytics", mustWork = TRUE
+  )
+  jsonlite::fromJSON(path, simplifyVector = FALSE)
+}
+
+.oba_params <- function(card, overrides) {
+  named <- !length(overrides) || (!is.null(names(overrides)) && !anyDuplicated(names(overrides)))
+  if (!is.list(overrides) || !named) {
+    stop("params must be a uniquely named list", call. = FALSE)
+  }
+  defs <- card$parameters
+  names(defs) <- vapply(defs, `[[`, "", "name")
+  if (length(setdiff(names(overrides), names(defs)))) {
+    stop("unknown parameter", call. = FALSE)
+  }
+  lapply(defs, function(def) {
+    x <- if (def$name %in% names(overrides)) overrides[[def$name]] else def$default
+    valid <- is.numeric(x) && !is.complex(x) && length(x) == 1L && is.finite(x) &&
+      x >= def$min && x <= def$max
+    if (!valid) stop(paste("invalid parameter", def$name), call. = FALSE)
+    as.double(x)
+  })
+}
+
+#' Evaluate one equipment's UTC observations
+#' @param rule_id A value returned by [oba_rules()].
+#' @param data A data frame (including a tibble or data.table) with a UTC POSIXct
+#'   timestamp_utc column and numeric columns named by required card roles.
+#' @param params Named list of numeric parameter overrides, in card SI units.
+#' @return A data frame with timestamp_utc, raw and confirmed logical columns.
+#'   Unknown values are NA. Attributes summary, diagnostics and timeline contain
+#'   the assessment, original-row operands and expanded control-event timeline.
+#' @export
+#' @examples
+#' oba_rules()
+#' oba_describe("g36.mzvav.fc01")$id
+oba_run <- function(rule_id, data, params = list()) {
+  card <- oba_describe(rule_id)
+  p <- .oba_params(card, params)
+  if (!is.data.frame(data) || anyDuplicated(names(data))) {
+    stop("data must be a data frame with unique column names", call. = FALSE)
+  }
+  ts <- data$timestamp_utc
+  valid_time <- inherits(ts, "POSIXct") && identical(attr(ts, "tzone"), "UTC") &&
+    all(is.finite(as.numeric(ts))) && all(diff(as.numeric(ts)) > 0)
+  if (!valid_time) {
+    stop("timestamp_utc must be strictly increasing finite UTC POSIXct", call. = FALSE)
+  }
+  required <- vapply(card$roles$required, `[[`, "", "name")
+  if (length(setdiff(required, names(data)))) {
+    stop("missing required role columns", call. = FALSE)
+  }
+  selected <- as.data.frame(data)[, c("timestamp_utc", required), drop = FALSE]
+  frame <- data.table::copy(data.table::as.data.table(selected))
+  for (def in card$roles$required) {
+    x <- frame[[def$name]]
+    if (!is.numeric(x) || is.complex(x)) x <- rep(NA_real_, nrow(frame))
+    x[!is.finite(x)] <- NA_real_
+    if (!is.null(def$allowedValues)) x[!x %in% unlist(def$allowedValues)] <- NA_real_
+    data.table::set(frame, j = def$name, value = as.double(x))
+  }
+  if (is.null(card$pipeline$smoothing$windows)) {
+    .oba_fold(rule_id, frame, card, p)
+  } else {
+    config <- .oba_independent_config(card, p)
+    kernel <- .oba_compile_kernel(rule_id, required, p)
+    .oba_stage_fold(frame, config, kernel)
+  }
+}

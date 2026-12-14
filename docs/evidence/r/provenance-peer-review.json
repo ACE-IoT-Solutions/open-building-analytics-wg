@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-14",
+  "status": "clear-after-two-identity-fixes",
+  "scope": "Independent read review; no R execution or native predicate changes by reviewer",
+  "sourceRoot": "/tmp/oba-r-provenance-20261214",
+  "handoffSha256": "965cb4c187f4c4e411b9c76363df77b629ac47c004d3a1d56f7ed8150cfc30f0",
+  "sourcePinsVerified": {
+    "packages/r/README.md": "7d7b498153d848083ecdb53f328e01a533f91d8e64798a7d8f032df727c99d51",
+    "packages/r/DESCRIPTION": "12a4e0cb4b96db81b5657be372df9057c80515397680b9a60372b567e2f7a8ed",
+    "packages/r/tools/check-installed-provenance.R": "7e6f566ffd275c1c48a6716eb314ef274e9e244ad86db8d01e3b4081696afd7e",
+    "packages/r/tools/sync-cards.R": "1f31cc0de19777459c2fb4dba314a50b7ce4faf2c44864b3ab43c208e4f0b3a9",
+    "packages/r/R/provenance.R": "d4702d2b50c1d2c77f8e1f2ef9f0feade9e6051fde9d1b2ffdc09a22306e163d",
+    "packages/r/container/check.sh": "e9e16e08cbd37c709b8aa308e869b614d084d427060cc987ed8179cddda91c63",
+    "packages/r/inst/source-manifest.json": "d13cf0ad711aacd4eeec862df265ab469e526c311213bb79ee191b1239540e95",
+    "packages/r/conformance/run.R": "0c3beef6c84c9dbe47901227b2a1fad9e05496f2b3ebe1dd7e24c2a4aa2596d7"
+  },
+  "suppliedReceiptPinsVerified": true,
+  "nativeFilesByteIdenticalToShared": [
+    "rule-g36-mzvav-fc01.R",
+    "core-fold.R",
+    "api.R",
+    "core-time.R",
+    "rule-flatline.R",
+    "rules.R",
+    "rule-g36-mzvav-fc04.R"
+  ],
+  "findings": [
+    {
+      "id": "R-PROV-1",
+      "path": "packages/r/conformance/run.R",
+      "issue": "Guard checks namespace functions, but unqualified oba_rules()/oba_run() can resolve a GlobalEnv startup shadow instead.",
+      "requestedFix": "Bind and invoke actual checked namespace entrypoints; test an R startup shadow.",
+      "status": "resolved-and-read-reviewed"
+    },
+    {
+      "id": "R-PROV-2",
+      "path": "packages/r/R/provenance.R",
+      "issue": "Formals/body fingerprints omit lexical environment, so an identical-body function can resolve foreign helper bindings.",
+      "requestedFix": "Require installed top-level functions to have the actual package namespace as their environment; test a same-body/different-environment substitution.",
+      "status": "resolved-and-read-reviewed"
+    }
+  ],
+  "reviewedClaims": [
+    "Installed manifest versus selected runtime/card/helper source",
+    "Canonical and packaged card identity",
+    "Actual installed function set and formals/body identity",
+    "Executing --file byte identity including identical external copy",
+    "Pre/post corpus checks and failure before report write",
+    "Container isolation and pinned supplied current/previous check receipts"
+  ],
+  "limits": [
+    "Independent source/receipt review; reviewer did not rerun R containers",
+    "Not adversarial isolation or cryptographic attestation of arbitrary compromised R processes",
+    "No predicate, canonical card or expected-vector changes reviewed/admitted by this receipt"
+  ],
+  "sourceDigest": "59dff634ad606598a5a5c3c1b1fc44d8d0f3c60eb03fcad71aa0d22fa87dbd03",
+  "additionalReview": "Unconditional profile-loaded marker confirms the startup-shadow regression actually executes its fixture; same-body foreign-environment substitution is rejected.",
+  "suppliedRuns": {
+    "current": {
+      "version": "4.6.2",
+      "cases": 71,
+      "assertions": 19,
+      "negativeCases": 8,
+      "packageCheck": "Status: OK; zero errors/warnings/notes",
+      "receipts": "/tmp/oba-r-provenance-verified-current"
+    },
+    "previous": {
+      "version": "4.5.3",
+      "cases": 71,
+      "assertions": 19,
+      "negativeCases": 8,
+      "packageCheck": "Status: OK; zero errors/warnings/notes",
+      "receipts": "/tmp/oba-r-provenance-verified-previous"
+    }
+  }
+}

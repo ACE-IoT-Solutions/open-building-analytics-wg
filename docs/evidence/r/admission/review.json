@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-14",
+  "status": "Isolated admission proposal; parent integration and remote CI acceptance pending",
+  "scope": "Native original M1 only: FC01,FC04,flatline. Two G36 conditions implemented; thirteen G36 remain unimplemented in R. No R2/classifier/independent-stage claim.",
+  "snapshotCommit": "b62c1f7251cda9dc84ea0d7f52e204f209468495",
+  "metadataChanges": {
+    "g36.mzvav.fc01": {
+      "revision": "7\u21928",
+      "rPath": "packages/r/R/rule-g36-mzvav-fc01.R"
+    },
+    "g36.mzvav.fc04": {
+      "revision": "7\u21928",
+      "rPath": "packages/r/R/rule-g36-mzvav-fc04.R"
+    },
+    "oba.sensor.flatline": {
+      "revision": "5\u21926",
+      "rPath": "packages/r/R/rule-flatline.R"
+    },
+    "onlyChanges": "R implementation path/status/notes and revision; all other parsed card fields unchanged; packaged card copies refreshed byte-exact"
+  },
+  "wrapperEndToEnd": {
+    "current": {
+      "version": "4.6.2",
+      "cases": 71,
+      "check": "Status: OK; zero errors/warnings/notes",
+      "source": "/tmp/oba-r-admission-current"
+    },
+    "previous": {
+      "version": "4.5.3",
+      "cases": 71,
+      "check": "Status: OK; zero errors/warnings/notes",
+      "source": "/tmp/oba-r-admission-previous"
+    },
+    "testthat": "8 tests /19 assertions; no warnings or skips",
+    "lintr": "No lints",
+    "packagedCardDrift": "Three cards exact source bytes",
+    "runtimeGuard": "Exact getRversion() equality checked against requested matrix version",
+    "containerScope": "Only own uniquely named oba-r-* resources; both wrapper containers automatically removed; build image caches retained"
+  },
+  "conformance": {
+    "corpusDigest": "9d13d6da09230fd70b3fa9302fa2d6385fe47b91bd4050c1f9bff531b473e575",
+    "perCardCases": {
+      "g36.mzvav.fc01": 34,
+      "g36.mzvav.fc04": 26,
+      "oba.sensor.flatline": 11
+    },
+    "reportSchema": "Both pass shared report schema",
+    "perLanguageDigest": "Both match Python corpus_digest(root,r)",
+    "matrix": "Current report alone yields exactly 3 R verified + 13 R not implemented; previous separately yields same 3 verified, never included as a second canonical R report",
+    "canonicalReport": "conformance/results/r.json (current only)",
+    "currentReportSha256": "f7a2cd9e157ee07b1fc21f056191b86cb4acd3f80a297597827975d72ab810aa",
+    "previousReportOutsideRepo": "/tmp/oba-r-admission-previous/results.json",
+    "previousReportSha256": "f24f55dcdf0d341e497d913ca24da2a12d1aff344691e36ca5f9653ed3d5defc",
+    "unchangedVectors": "All 3015 case/input/expected artifact files byte-compared to snapshot HEAD; all 1005 canonical cases unchanged",
+    "otherLanguages": "Card revisions invalidate prior language reports by design; parent must refresh Python/Rust/SQL before claiming all implemented cells fresh"
+  },
+  "CIProposal": {
+    "file": ".github/workflows/ci.yml",
+    "runner": "ubuntu-24.04-arm",
+    "runtimeVersions": [
+      "4.6.2",
+      "4.5.3"
+    ],
+    "runtimeImages": "Architecture-specific immutable Rocker digests in packages/r/container/runtime-lock.json",
+    "gates": [
+      "native package check",
+      "testthat",
+      "lintr",
+      "card drift",
+      "71-case conformance",
+      "runtime version assertion"
+    ],
+    "artifacts": "Both runtimes upload separate check evidence; only current r.json artifact downloaded into conformance/results before make conformance",
+    "skipBehavior": "conformance always-evaluated condition requires changes success and R success/skipped; failure/cancel blocks, so skipped R does not deadlock unchanged PRs",
+    "execution": "Both local wrapper workflows executed end-to-end; actual GitHub-hosted execution remains pending",
+    "runnerSource": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+    "artifactSource": "https://raw.githubusercontent.com/actions/download-artifact/v4/action.yml"
+  },
+  "maintainerAndPublication": "Reserved maintainer@example.invalid remains visibly check-only. No maintainer consent, registry namespace, r-universe publication or external outreach is inferred.",
+  "historicalReceiptCorrection": "The earlier isolated receipt said other 12 G36; corrected copied prose to other 13 G36. Numerical results, raw check logs and native code unchanged.",
+  "runtimeMatrixSelection": "Root agent selected current and previous minor versions for the workplan; no explicit owner version approval is claimed."
+}
