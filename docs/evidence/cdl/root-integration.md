@@ -54,5 +54,10 @@ Modelica parity is claimed. The sibling editor also omits its component CSS:
 its glyph sizing defect remains an explicit CDL2 visual gap, documented in
 `../cdl4-modelica/editor-gap.md`. Diagnostic stylesheet injection did not close it.
 
-Maintainer outreach remains owner-held. Remote CI, merge and actual public CDL
+Maintainer outreach remains owner-held. First Linux native CI passed, including18Rust/67Python tests,1,005cases,
+full Python traces, all2,048 CLI validations and actual Rust1.85 tests. Its
+web run passed97/99 and caught a clipboard-test permission setup gap masked
+by the Root local config. Explicit per-file permissions then pass all7focused
+checks with no assertions changed; the final exact-head CI remains required.
+Merge and actual public CDL
 acceptance are separate gates; this receipt does not claim them.

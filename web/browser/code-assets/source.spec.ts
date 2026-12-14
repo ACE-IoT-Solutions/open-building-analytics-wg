@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 const ruleId = "g36.mzvav.fc06";
 const card = JSON.parse(
   readFileSync(resolve(`src/data/generated/rule-${ruleId}.json`), "utf8"),
