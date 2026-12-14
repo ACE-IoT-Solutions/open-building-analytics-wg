@@ -1,0 +1,88 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+____________________ test_original_four_row_numeric_witness ____________________
+
+    def test_original_four_row_numeric_witness():
+        expected = json.loads((EVIDENCE / "ascii-hand/expected.json").read_text())
+        frames = csv_frames(EVIDENCE / "ascii-hand/input.csv", CARD)
+>       assert [row["roles"]["temperature"] for row in frames] == expected[
+            "parsedTemperature"
+        ]
+E       assert [10.0, 1000.0, 1.2, 12.0] == [10, None, None, 12]
+E         
+E         At index 1 diff: 1000.0 != None
+E         Use -v to get more diff
+
+packages/cdl/tests/test_ascii_ingress.py:16: AssertionError
+_________________ test_original_unicode_clock_fraction_witness _________________
+
+    def test_original_unicode_clock_fraction_witness():
+>       with pytest.raises(InputError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'packages.cdl.transport.InputError'>
+
+packages/cdl/tests/test_ascii_ingress.py:22: Failed
+_____________ test_typed_finite_does_not_parse_text_or_boolean[10] _____________
+
+value = '10'
+
+    @pytest.mark.parametrize("value", ["10", "1_000", "١.٢", True, False])
+    def test_typed_finite_does_not_parse_text_or_boolean(value):
+>       assert finite(value) is None
+E       AssertionError: assert 10.0 is None
+E        +  where 10.0 = finite('10')
+
+packages/cdl/tests/test_ascii_ingress.py:29: AssertionError
+___________ test_typed_finite_does_not_parse_text_or_boolean[1_000] ____________
+
+value = '1_000'
+
+    @pytest.mark.parametrize("value", ["10", "1_000", "١.٢", True, False])
+    def test_typed_finite_does_not_parse_text_or_boolean(value):
+>       assert finite(value) is None
+E       AssertionError: assert 1000.0 is None
+E        +  where 1000.0 = finite('1_000')
+
+packages/cdl/tests/test_ascii_ingress.py:29: AssertionError
+_______ test_typed_finite_does_not_parse_text_or_boolean[\u0661.\u0662] ________
+
+value = '١.٢'
+
+    @pytest.mark.parametrize("value", ["10", "1_000", "١.٢", True, False])
+    def test_typed_finite_does_not_parse_text_or_boolean(value):
+>       assert finite(value) is None
+E       AssertionError: assert 1.2 is None
+E        +  where 1.2 = finite('١.٢')
+
+packages/cdl/tests/test_ascii_ingress.py:29: AssertionError
+____________ test_typed_finite_does_not_parse_text_or_boolean[True] ____________
+
+value = True
+
+    @pytest.mark.parametrize("value", ["10", "1_000", "١.٢", True, False])
+    def test_typed_finite_does_not_parse_text_or_boolean(value):
+>       assert finite(value) is None
+E       assert 1.0 is None
+E        +  where 1.0 = finite(True)
+
+packages/cdl/tests/test_ascii_ingress.py:29: AssertionError
+___________ test_typed_finite_does_not_parse_text_or_boolean[False] ____________
+
+value = False
+
+    @pytest.mark.parametrize("value", ["10", "1_000", "١.٢", True, False])
+    def test_typed_finite_does_not_parse_text_or_boolean(value):
+>       assert finite(value) is None
+E       assert 0.0 is None
+E        +  where 0.0 = finite(False)
+
+packages/cdl/tests/test_ascii_ingress.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED packages/cdl/tests/test_ascii_ingress.py::test_original_four_row_numeric_witness
+FAILED packages/cdl/tests/test_ascii_ingress.py::test_original_unicode_clock_fraction_witness
+FAILED packages/cdl/tests/test_ascii_ingress.py::test_typed_finite_does_not_parse_text_or_boolean[10]
+FAILED packages/cdl/tests/test_ascii_ingress.py::test_typed_finite_does_not_parse_text_or_boolean[1_000]
+FAILED packages/cdl/tests/test_ascii_ingress.py::test_typed_finite_does_not_parse_text_or_boolean[\u0661.\u0662]
+FAILED packages/cdl/tests/test_ascii_ingress.py::test_typed_finite_does_not_parse_text_or_boolean[True]
+FAILED packages/cdl/tests/test_ascii_ingress.py::test_typed_finite_does_not_parse_text_or_boolean[False]
+7 failed in 0.02s

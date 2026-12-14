@@ -1,0 +1,26 @@
+# Proposed additional job only; isolated, not remotely executed or admitted.
+cdl-generated:
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
+    - uses: astral-sh/setup-uv@v6
+    - uses: dtolnay/rust-toolchain@stable
+    - run: uv sync --locked
+    - run: cargo test --manifest-path packages/cdl/Cargo.toml --locked
+    - run: cargo clippy --manifest-path packages/cdl/Cargo.toml --locked --all-targets -- -D warnings
+    - run: uv run pytest packages/cdl/tests packages/cdl/generator/test_runner.py
+    - run: cargo install cdl-cli --version '=0.2.0' --locked --root /tmp/oba-cdl-cli
+    - run: >-
+        uv run python -m packages.cdl.generator.run --root .
+        --artifacts packages/cdl/build/generated2-release conformance
+        --candidate-generated --out packages/cdl/build/generated2-release/conformance.json
+    - run: >-
+        uv run python packages/cdl/validate_graphs.py
+        packages/cdl/build/generated2-release/graphs --cli /tmp/oba-cdl-cli/bin/cdl
+        --out packages/cdl/build/generated2-release/published-cli-validation.json
+    - uses: actions/upload-artifact@v4
+      with:
+        name: cdl2-isolated-candidate
+        path: packages/cdl/build/generated2-release
+# Capability/card/matrix admission is a separate reviewed change. This job does not
+# grant implemented/verified status to a report from an unadmitted candidate engine.

@@ -1,0 +1,371 @@
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+______________________ test_duplicate_card_id_is_rejected ______________________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_duplicate_card_id_is_reje0/selected')
+
+    def test_duplicate_card_id_is_rejected(mirror):
+        other = mirror / "rules/duplicate"
+        other.mkdir()
+        shutil.copy2(mirror / "rules/fixture/card.yaml", other / "card.yaml")
+>       with pytest.raises(InputError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'packages.cdl.transport.InputError'>
+
+packages/cdl/tests/test_admission_guards.py:75: Failed
+______________________ test_duplicate_case_id_is_rejected ______________________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_duplicate_case_id_is_reje0/selected')
+
+    def test_duplicate_case_id_is_rejected(mirror):
+        shutil.copytree(
+            mirror / "rules/fixture/vectors/only",
+            mirror / "rules/fixture/vectors/duplicate",
+        )
+>       with pytest.raises(InputError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'packages.cdl.transport.InputError'>
+
+packages/cdl/tests/test_admission_guards.py:85: Failed
+______________ test_extra_selected_runtime_file_is_rejected[.py] _______________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_extra_selected_runtime_fi0/selected')
+suffix = '.py'
+
+    @pytest.mark.parametrize("suffix", [".py", ".json"])
+    def test_extra_selected_runtime_file_is_rejected(mirror, suffix):
+        runner.digest(mirror)
+        (mirror / ("packages/cdl/unexecuted" + suffix)).write_text("{}\n")
+>       with pytest.raises(InputError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'packages.cdl.transport.InputError'>
+
+packages/cdl/tests/test_admission_guards.py:94: Failed
+_____________ test_extra_selected_runtime_file_is_rejected[.json] ______________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_extra_selected_runtime_fi1/selected')
+suffix = '.json'
+
+    @pytest.mark.parametrize("suffix", [".py", ".json"])
+    def test_extra_selected_runtime_file_is_rejected(mirror, suffix):
+        runner.digest(mirror)
+        (mirror / ("packages/cdl/unexecuted" + suffix)).write_text("{}\n")
+>       with pytest.raises(InputError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'packages.cdl.transport.InputError'>
+
+packages/cdl/tests/test_admission_guards.py:94: Failed
+_ test_post_execution_mutation_removes_stale_report[packages/cdl/generator/run.py] _
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r0/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a86de00>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a829fd0>
+relative = 'packages/cdl/generator/run.py'
+
+    @pytest.mark.parametrize(
+        "relative",
+        [
+            "packages/cdl/generator/run.py",
+            "rules/fixture/card.yaml",
+            "rules/fixture/vectors/only/expected.json",
+        ],
+    )
+    def test_post_execution_mutation_removes_stale_report(
+        mirror, tmp_path, monkeypatch, capsys, relative
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            target = mirror / relative
+            target.write_bytes(target.read_bytes() + b"\n")
+            return fake_result(bundle)
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_...T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r0/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_...T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r0/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r0/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r0/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:119: AssertionError
+__ test_post_execution_mutation_removes_stale_report[rules/fixture/card.yaml] __
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r1/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a86cfc0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a8cca50>
+relative = 'rules/fixture/card.yaml'
+
+    @pytest.mark.parametrize(
+        "relative",
+        [
+            "packages/cdl/generator/run.py",
+            "rules/fixture/card.yaml",
+            "rules/fixture/vectors/only/expected.json",
+        ],
+    )
+    def test_post_execution_mutation_removes_stale_report(
+        mirror, tmp_path, monkeypatch, capsys, relative
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            target = mirror / relative
+            target.write_bytes(target.read_bytes() + b"\n")
+            return fake_result(bundle)
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_...T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r1/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_...T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r1/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r1/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r1/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:119: AssertionError
+_ test_post_execution_mutation_removes_stale_report[rules/fixture/vectors/only/expected.json] _
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r2/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a85a450>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a8cd310>
+relative = 'rules/fixture/vectors/only/expected.json'
+
+    @pytest.mark.parametrize(
+        "relative",
+        [
+            "packages/cdl/generator/run.py",
+            "rules/fixture/card.yaml",
+            "rules/fixture/vectors/only/expected.json",
+        ],
+    )
+    def test_post_execution_mutation_removes_stale_report(
+        mirror, tmp_path, monkeypatch, capsys, relative
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            target = mirror / relative
+            target.write_bytes(target.read_bytes() + b"\n")
+            return fake_result(bundle)
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_...T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r2/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_...T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r2/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r2/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_post_execution_mutation_r2/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:119: AssertionError
+____________ test_result_identity_and_counter_completeness[missing] ____________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count0/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a8fcf30>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a86e520>
+mutation = 'missing'
+
+    @pytest.mark.parametrize(
+        "mutation", ["missing", "duplicate", "unknown", "counter", "pass-differences"]
+    )
+    def test_result_identity_and_counter_completeness(
+        mirror, tmp_path, monkeypatch, capsys, mutation
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            result = fake_result(bundle)
+            if mutation == "missing":
+                result["cases"] = []
+            if mutation == "duplicate":
+                result["cases"] *= 2
+            if mutation == "unknown":
+                result["cases"][0]["caseId"] = "not-requested"
+            if mutation == "counter":
+                result["failed"] = 1
+            if mutation == "pass-differences":
+                result["cases"][0]["differences"] = ["contradiction"]
+            return result
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count0/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count0/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count0/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count0/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:148: AssertionError
+___________ test_result_identity_and_counter_completeness[duplicate] ___________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count1/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a8fc8d0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a86ce90>
+mutation = 'duplicate'
+
+    @pytest.mark.parametrize(
+        "mutation", ["missing", "duplicate", "unknown", "counter", "pass-differences"]
+    )
+    def test_result_identity_and_counter_completeness(
+        mirror, tmp_path, monkeypatch, capsys, mutation
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            result = fake_result(bundle)
+            if mutation == "missing":
+                result["cases"] = []
+            if mutation == "duplicate":
+                result["cases"] *= 2
+            if mutation == "unknown":
+                result["cases"][0]["caseId"] = "not-requested"
+            if mutation == "counter":
+                result["failed"] = 1
+            if mutation == "pass-differences":
+                result["cases"][0]["differences"] = ["contradiction"]
+            return result
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count1/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count1/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count1/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count1/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:148: AssertionError
+____________ test_result_identity_and_counter_completeness[unknown] ____________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count2/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a904850>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a858830>
+mutation = 'unknown'
+
+    @pytest.mark.parametrize(
+        "mutation", ["missing", "duplicate", "unknown", "counter", "pass-differences"]
+    )
+    def test_result_identity_and_counter_completeness(
+        mirror, tmp_path, monkeypatch, capsys, mutation
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            result = fake_result(bundle)
+            if mutation == "missing":
+                result["cases"] = []
+            if mutation == "duplicate":
+                result["cases"] *= 2
+            if mutation == "unknown":
+                result["cases"][0]["caseId"] = "not-requested"
+            if mutation == "counter":
+                result["failed"] = 1
+            if mutation == "pass-differences":
+                result["cases"][0]["differences"] = ["contradiction"]
+            return result
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count2/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count2/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count2/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count2/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:148: AssertionError
+____________ test_result_identity_and_counter_completeness[counter] ____________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count3/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a904e50>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a8fd6a0>
+mutation = 'counter'
+
+    @pytest.mark.parametrize(
+        "mutation", ["missing", "duplicate", "unknown", "counter", "pass-differences"]
+    )
+    def test_result_identity_and_counter_completeness(
+        mirror, tmp_path, monkeypatch, capsys, mutation
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            result = fake_result(bundle)
+            if mutation == "missing":
+                result["cases"] = []
+            if mutation == "duplicate":
+                result["cases"] *= 2
+            if mutation == "unknown":
+                result["cases"][0]["caseId"] = "not-requested"
+            if mutation == "counter":
+                result["failed"] = 1
+            if mutation == "pass-differences":
+                result["cases"][0]["differences"] = ["contradiction"]
+            return result
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count3/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count3/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count3/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count3/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:148: AssertionError
+_______ test_result_identity_and_counter_completeness[pass-differences] ________
+
+mirror = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count4/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a9255e0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a8fd590>
+mutation = 'pass-differences'
+
+    @pytest.mark.parametrize(
+        "mutation", ["missing", "duplicate", "unknown", "counter", "pass-differences"]
+    )
+    def test_result_identity_and_counter_completeness(
+        mirror, tmp_path, monkeypatch, capsys, mutation
+    ):
+        output = tmp_path / "report.json"
+        output.write_text('{"stale":true}')
+    
+        def execute(bundle, directory):
+            result = fake_result(bundle)
+            if mutation == "missing":
+                result["cases"] = []
+            if mutation == "duplicate":
+                result["cases"] *= 2
+            if mutation == "unknown":
+                result["cases"][0]["caseId"] = "not-requested"
+            if mutation == "counter":
+                result["failed"] = 1
+            if mutation == "pass-differences":
+                result["cases"][0]["differences"] = ["contradiction"]
+            return result
+    
+        monkeypatch.setattr(generated, "execute", execute)
+>       assert generated.main(arguments(mirror, output)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = <function main at 0x10a847d80>(['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count4/artifacts', 'conformance', '--candidate-generated', ...])
+E        +    where <function main at 0x10a847d80> = generated.main
+E        +    and   ['--root', '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity...T/pytest-of-acedrew/pytest-969/test_result_identity_and_count4/artifacts', 'conformance', '--candidate-generated', ...] = arguments(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count4/selected'), PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-969/test_result_identity_and_count4/report.json'))
+
+packages/cdl/tests/test_admission_guards.py:148: AssertionError
+=========================== short test summary info ============================
+FAILED packages/cdl/tests/test_admission_guards.py::test_duplicate_card_id_is_rejected
+FAILED packages/cdl/tests/test_admission_guards.py::test_duplicate_case_id_is_rejected
+FAILED packages/cdl/tests/test_admission_guards.py::test_extra_selected_runtime_file_is_rejected[.py]
+FAILED packages/cdl/tests/test_admission_guards.py::test_extra_selected_runtime_file_is_rejected[.json]
+FAILED packages/cdl/tests/test_admission_guards.py::test_post_execution_mutation_removes_stale_report[packages/cdl/generator/run.py]
+FAILED packages/cdl/tests/test_admission_guards.py::test_post_execution_mutation_removes_stale_report[rules/fixture/card.yaml]
+FAILED packages/cdl/tests/test_admission_guards.py::test_post_execution_mutation_removes_stale_report[rules/fixture/vectors/only/expected.json]
+FAILED packages/cdl/tests/test_admission_guards.py::test_result_identity_and_counter_completeness[missing]
+FAILED packages/cdl/tests/test_admission_guards.py::test_result_identity_and_counter_completeness[duplicate]
+FAILED packages/cdl/tests/test_admission_guards.py::test_result_identity_and_counter_completeness[unknown]
+FAILED packages/cdl/tests/test_admission_guards.py::test_result_identity_and_counter_completeness[counter]
+FAILED packages/cdl/tests/test_admission_guards.py::test_result_identity_and_counter_completeness[pass-differences]
+12 failed, 1 deselected in 1.23s

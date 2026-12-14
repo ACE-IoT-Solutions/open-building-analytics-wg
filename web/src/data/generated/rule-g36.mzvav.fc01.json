@@ -2,7 +2,7 @@
   "id": "g36.mzvav.fc01",
   "family": "g36.mzvav",
   "title": "Duct pressure below target at full fan command",
-  "revision": 9,
+  "revision": 10,
   "status": "reviewed",
   "specVersion": "0.2.0",
   "sources": [
@@ -404,9 +404,9 @@
       "reason": null
     },
     "cdl": {
-      "path": null,
-      "status": "not_implemented",
-      "notes": "Awaiting native implementation and independent conformance run.",
+      "path": "packages/cdl/rules/g36.mzvav.fc01.jsonld",
+      "status": "implemented",
+      "notes": "Generated standard-block CXF executed by cdl-exec 0.2.0; bounded profiles and limits are documented in packages/cdl/README.md.",
       "expressible": true,
       "reason": null
     }
@@ -3307,5 +3307,18 @@
     "r": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">.oba_fc01</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x3C;-</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> function</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">v</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">,</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\"> p</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  v</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">[[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"discharge_air_static_pressure\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x3C;</span></span>\n<span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">    v</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">[[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"discharge_air_static_pressure_setpoint\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\"> p</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">$</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">pressureError</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;&#x26;</span></span>\n<span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">    v</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">[[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"supply_fan_speed_command\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">>=</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\"> p</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">$</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">fullLoadThreshold</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> -</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\"> p</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">$</span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">fanSpeedError</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"></span></code></pre>",
     "axon": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// Original OBA interpretation, MIT. Provenance: rules/g36.mzvav/fc01/card.yaml.</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">obaFc01Predicate: (v, p) => v[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"discharge_air_static_pressure\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] &#x3C; v[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"discharge_air_static_pressure_setpoint\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] - p[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"pressureError\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">and</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> v[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"supply_fan_speed_command\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] >= p[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"fullLoadThreshold\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] - p[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"fanSpeedError\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">obaFc01: (history, overrides) => </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">do</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">  binding: obaFc01Binding()</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">  return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> obaRun(history, binding[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"params\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">].merge(overrides), binding[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"config\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">], </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"fc01\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, obaFc01Predicate)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">end</span></span>\n<span class=\"line\"></span></code></pre>"
   },
-  "presentationDigest": "4bda456c6030a67232140a07a14e799877b0b8c51cb9ee65908ce38a960acfba"
+  "codeAssets": {
+    "cdl": {
+      "schemaVersion": 1,
+      "language": "cdl",
+      "path": "implementation-code/d2a310c4bfa9d4ed982ac94d529f850b7df986bc9b199d2d4211a22d64b29c6b.json",
+      "sha256": "d2a310c4bfa9d4ed982ac94d529f850b7df986bc9b199d2d4211a22d64b29c6b",
+      "bytes": 585278,
+      "sourcePath": "packages/cdl/rules/g36.mzvav.fc01.jsonld",
+      "sourceBytes": 502300,
+      "lineCount": 17401,
+      "previewLineCount": 200
+    }
+  },
+  "presentationDigest": "a8f7a5f416bba54eeaaea49241b16d589f391323c976db9c56369f5b15c92e8a"
 }

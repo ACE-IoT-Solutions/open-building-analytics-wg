@@ -17,6 +17,7 @@ jobs:
       rust: ${{ steps.paths.outputs.rust }}
       r: ${{ steps.paths.outputs.r }}
       axon: ${{ steps.paths.outputs.axon }}
+      cdl: ${{ steps.paths.outputs.cdl }}
       sql: ${{ steps.paths.outputs.sql }}
       web: ${{ steps.paths.outputs.web }}
     steps:
@@ -62,6 +63,16 @@ jobs:
               - 'uv.lock'
               - '.github/**'
               - 'Makefile'
+            cdl:
+              - 'packages/cdl/**'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+              - 'conformance/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/**'
+              - 'Makefile'
             sql:
               - 'packages/sql/**'
               - 'pyproject.toml'
@@ -88,8 +99,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
-      - run: uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
-      - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon scripts conformance
+      - run: uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
+      - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
       - run: uv run python scripts/check_types.py
       - run: make python
       - run: uv run pytest conformance/tests
@@ -173,6 +184,54 @@ jobs:
             packages/axon/build/generated/*-stderr.log
           if-no-files-found: ignore
 
+  cdl:
+    needs: changes
+    if: needs.changes.outputs.cdl == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {components: 'rustfmt, clippy'}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: 'packages/cdl -> target'
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/oba-cdl-cli
+          key: oba-cdl-cli-0.2.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/cdl/Cargo.lock') }}
+      - name: Prepare the pinned independent graph validator
+        run: |
+          if [ ! -x "$RUNNER_TEMP/oba-cdl-cli/bin/cdl" ]; then
+            cargo install cdl-cli --version '=0.2.0' --locked --root "$RUNNER_TEMP/oba-cdl-cli"
+          fi
+          test "$("$RUNNER_TEMP/oba-cdl-cli/bin/cdl" --version)" = 'cdl 0.2.0'
+      - run: make cdl OBA_CDL_CLI="$RUNNER_TEMP/oba-cdl-cli/bin/cdl"
+      - name: Verify the declared minimum Rust version
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          cargo +1.85.0 test --manifest-path packages/cdl/Cargo.toml --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdl-conformance
+          path: conformance/results/cdl.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cdl-native-receipts
+          path: |
+            packages/cdl/build/canonical/execution-identity.json
+            packages/cdl/build/canonical/runtime.log
+            packages/cdl/build/canonical/cargo-build.log
+            packages/cdl/build/canonical/published-cli-validation.json
+            packages/cdl/build/native-parity.json
+            packages/cdl/build/default-cli-validation.json
+          if-no-files-found: ignore
+
   sql:
     needs: changes
     if: needs.changes.outputs.sql == 'true' || github.event_name != 'pull_request'
@@ -225,7 +284,7 @@ jobs:
           path: web/test-results/
           if-no-files-found: ignore
   conformance:
-    needs: [changes, r, axon]
+    needs: [changes, r, axon, cdl]
     if: always() && needs.changes.result == 'success'
     runs-on: ubuntu-latest
     services:
@@ -237,6 +296,9 @@ jobs:
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
+      - name: Require a successful or legitimately skipped CDL check
+        if: needs.cdl.result != 'success' && needs.cdl.result != 'skipped'
+        run: exit 1
       - name: Require a successful or legitimately skipped Axon check
         if: needs.axon.result != 'success' && needs.axon.result != 'skipped'
         run: exit 1
@@ -257,6 +319,11 @@ jobs:
         if: needs.axon.result == 'success'
         with:
           name: axon-conformance
+          path: conformance/results
+      - uses: actions/download-artifact@v4
+        if: needs.cdl.result == 'success'
+        with:
+          name: cdl-conformance
           path: conformance/results
       - run: make conformance
       - uses: actions/upload-artifact@v4

@@ -9,6 +9,7 @@ import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
 import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
+import ImplementationCode from "./ImplementationCode.vue";
 import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
@@ -54,9 +55,6 @@ function download(value: unknown, filename: string) {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
-}
-async function copy() {
-  await navigator.clipboard.writeText(rule.value?.code[language.value] ?? "");
 }
 </script>
 <template>
@@ -287,16 +285,7 @@ async function copy() {
         }}
       </p>
       <p v-if="languageCell">{{ languageCell.reason }}</p>
-      <template v-if="rule.code[language]">
-        <button @click="copy">Copy code</button
-        ><a
-          :href="`https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/${rule.implementations[language]?.path}`"
-          >Repository file</a
-        >
-        <!-- HTML is produced at build time by Shiki, escaping implementation source. -->
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="table-scroll" v-html="rule.codeHtml[language]" />
-      </template>
+      <ImplementationCode :rule="rule" :language="language" />
     </section>
     <h2>Golden vectors</h2>
     <ul>

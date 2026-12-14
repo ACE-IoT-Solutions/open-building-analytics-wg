@@ -1,0 +1,28 @@
+# Candidate scheduled/manual heavy check; not admitted or remotely executed.
+# Provision a dedicated runner with the exact source/compiler pins in source-pins.json.
+# Missing tool/library paths fail the check; they must not become a skipped green result.
+cdl-modelica:
+  runs-on: [self-hosted, modelica-pinned]
+  steps:
+    - uses: actions/checkout@v4
+    - uses: astral-sh/setup-uv@v6
+    - uses: dtolnay/rust-toolchain@stable
+    - run: uv sync --locked
+    - run: cargo build --locked --manifest-path packages/cdl/Cargo.toml --bin oba-modelica
+    - run: >-
+        uv run python -m packages.cdl.modelica.collect_defaults --root .
+        --output packages/cdl/build/modelica/defaults
+    - run: >-
+        uv run python packages/cdl/modelica/check_exports.py
+        --exporter "$OBA_MODELICA_EXPORTER" --cli "$OBA_PUBLISHED_CDL_CLI"
+        --modelica-json "$OBA_MODELICA_JSON_ROOT" --omc "$OBA_OMC"
+        --buildings "$OBA_BUILDINGS_ROOT" --msl "$OBA_MSL_ROOT"
+        --graphs "$GITHUB_WORKSPACE/packages/cdl/build/modelica/defaults/graphs"
+        --output "$GITHUB_WORKSPACE/packages/cdl/build/modelica/verified"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: cdl4-translation-roundtrip
+        path: packages/cdl/build/modelica
+# The entry point performs actual external compilation and CXF validation. Provisioning,
+# remote execution, and any Modelica numerical conformance remain separate acceptance work.

@@ -15,6 +15,8 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         paths.append(card)
         paths.extend((card.parent / "vectors").rglob("*"))
     suffixes = {".py", ".sql", ".rs", ".R", ".r", ".axon", ".fan", ".xeto", ".mo", ".cxf", ".toml"}
+    if language == "cdl":
+        suffixes.update({".jsonld", ".json", ".lock"})
     excluded = {
         "target",
         "node_modules",
