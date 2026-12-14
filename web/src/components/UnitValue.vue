@@ -6,6 +6,8 @@ const props = defineProps<{
   imperial?: boolean;
 }>();
 const display = computed(() => {
+  if (props.imperial && props.unit === "m³/s")
+    return `${(props.value * (60 / 0.3048 ** 3)).toFixed(1)} cfm`;
   if (props.imperial && props.unit === "Pa")
     return `${(props.value / 249.08891).toFixed(3)} in. w.g.`;
   if (props.imperial && props.unit === "°C")

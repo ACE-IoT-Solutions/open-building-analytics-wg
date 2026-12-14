@@ -3,6 +3,7 @@
 from .core.stage_controls import ModeChange, Startup, TestMode
 from .core.stages import FanProof, StageConfig, StateGate, WindowSpec, evaluate_stages
 from .core.timebase import timestamps
+from .rules.g36.mzvav.fc06 import DIAGNOSTICS as FC06_DIAGNOSTICS
 
 MEANS = {
     "discharge_air_temperature": "averagedSupplyAirTemperature",
@@ -40,6 +41,7 @@ def evaluate(frame, card, parameters, predicate):
         )
         if test
         else None,
+        computed_diagnostics=FC06_DIAGNOSTICS if card["id"] == "g36.mzvav.fc06" else (),
     )
     return evaluate_stages(
         {"timestamps": timestamps(frame), "columns": frame.to_dict("list")},

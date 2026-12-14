@@ -8,6 +8,8 @@ import pandas as pd
 from open_building_analytics import engine
 from open_building_analytics.cards import repository_root
 from open_building_analytics.conformance import compare
+from open_building_analytics.core.operands import KernelResult
+from open_building_analytics.rules.g36.mzvav.fc06 import predicate as fc6
 
 ROOT = repository_root()
 
@@ -55,6 +57,50 @@ def fc3_raw_first(values, params):
     return values["mixed_air_temperature"] - params["mixedAirError"] > bound
 
 
+def fc6_mistake(kind):
+    """Handwritten plausible mistakes applied around the native diagnostic interface."""
+
+    def mutant(values, params):
+        result = fc6(values, params)
+        diagnostics = dict(result.diagnostics)
+        if kind == "eligibility-false-healthy" and diagnostics["inputEligibility"] == 0:
+            return KernelResult(False, diagnostics)
+        if (
+            kind == "epsilon-denominator"
+            and abs(
+                values.current["outdoor_air_temperature_reference"]
+                - values.current["return_air_temperature"]
+            )
+            < 1e-6
+        ):
+            return KernelResult(None, diagnostics)
+        actual = diagnostics["estimatedOutdoorAirFraction"]
+        target = diagnostics["minimumOutdoorAirFraction"]
+        if diagnostics["inputEligibility"] != 1 or actual is None or target is None:
+            return result
+        if kind == "fraction-from-means":
+            returned = values["return_air_temperature"]
+            outdoor = values["outdoor_air_temperature_reference"]
+            if outdoor == returned:
+                return KernelResult(None, diagnostics)
+            actual = 100 * (
+                (values.current["mixed_air_temperature"] - returned) / (outdoor - returned)
+            )
+        elif kind == "clamp-estimate":
+            actual = min(100.0, max(0.0, actual))
+        elif kind == "clamp-minimum":
+            target = min(100.0, max(0.0, target))
+        difference = abs(actual - target)
+        raw = (
+            difference >= params["outdoorAirFractionError"]
+            if kind == "comparison-inclusive"
+            else difference > params["outdoorAirFractionError"]
+        )
+        return KernelResult(raw, diagnostics)
+
+    return mutant
+
+
 MUTANTS = [
     ("g36.mzvav.fc01", "pressure-inclusive", fc1_inclusive),
     ("g36.mzvav.fc01", "drop-pressure-tolerance", fc1_drop_tolerance),
@@ -97,6 +143,17 @@ MUTANTS = [
         lambda v, p: v["discharge_air_temperature"] + p["supplyAirError"]
         <= v["mixed_air_temperature"] - p["mixedAirError"] - p["supplyFanTemperatureRise"],
     ),
+    *[
+        ("g36.mzvav.fc06", kind, fc6_mistake(kind))
+        for kind in (
+            "comparison-inclusive",
+            "fraction-from-means",
+            "clamp-estimate",
+            "clamp-minimum",
+            "epsilon-denominator",
+            "eligibility-false-healthy",
+        )
+    ],
     ("oba.sensor.flatline", "range-strict", lambda v, p: v["rolling_range"] < p["rangeTolerance"]),
     (
         "oba.sensor.flatline",
@@ -123,7 +180,9 @@ def main():
             for path in cases(rule_id):
                 case = json.loads(path.read_text())
                 expected = json.loads((path.parent / "expected.json").read_text())
-                frame = pd.read_csv(path.parent / "input.csv")
+                # pandas supports round_trip; bundled parser stubs omit that valid option.
+                # pyrefly: ignore [no-matching-overload]
+                frame = pd.read_csv(path.parent / "input.csv", float_precision="round_trip")
                 frame.index = pd.DatetimeIndex(pd.to_datetime(frame.pop("timestamp_utc"), utc=True))
                 if compare(engine.run(rule_id, frame, case.get("params")).as_dict(), expected, 0):
                     killed_by.append(case["id"])

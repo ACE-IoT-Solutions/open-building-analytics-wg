@@ -111,3 +111,32 @@ def test_python_cli_no_implemented_cases_is_not_a_passing_run(project):
     result, report = run_cli(project, UNKNOWN)
     assert result.returncode == 1
     assert report["results"] == []
+
+
+def test_python_cli_preserves_exact_tiny_denominator(tmp_path):
+    """The decimal rounds to binary20+2**-20; its estimate is exactly-629145600%."""
+    report, diagnostics = tmp_path / "report.json", tmp_path / "diagnostics.json"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "open_building_analytics.conformance",
+            "--rules",
+            "g36.mzvav.fc06",
+            "--out",
+            str(report),
+            "--diagnostics-out",
+            str(diagnostics),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    case = next(
+        row
+        for row in json.loads(diagnostics.read_text())
+        if row["caseId"] == "tiny-nonzero-denominator"
+    )
+    assert case["diagnostics"]["estimatedOutdoorAirFraction"] == [None, -629145600, -629145600]

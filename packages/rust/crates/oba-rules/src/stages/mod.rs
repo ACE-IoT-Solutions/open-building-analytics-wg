@@ -1,9 +1,11 @@
 //! Independent measurement windows and optional state gating, separate from legacy kernels.
 //! Optional startup, mode-change and bounded commissioning controls share the same fold.
 mod events;
+mod kernel;
 mod plan;
 mod window;
 use crate::{Inputs, RuleOutput, SampleOutput, Summary, Timeline};
+pub use kernel::Kernel;
 pub use plan::{
     FanProof, ModeChange, Plan, ProofSource, StageConfig, Startup, StateGate, TestMode, WindowSpec,
 };
@@ -41,6 +43,7 @@ struct Series {
     timeline_confirmed: Vec<Option<bool>>,
     mode: Option<Vec<Option<f64>>>,
     test: Option<Vec<Option<f64>>>,
+    computed: Vec<(&'static str, Vec<Option<f64>>)>,
 }
 impl Series {
     fn output(self, plan: &Plan, summary: Summary) -> RuleOutput {
@@ -56,6 +59,11 @@ impl Series {
                 diagnostics.insert(name.into(), values);
             }
         }
+        diagnostics.extend(
+            self.computed
+                .into_iter()
+                .map(|(name, values)| (name.into(), values)),
+        );
         RuleOutput {
             timeline: Timeline {
                 timestamps: self.timestamps,
@@ -88,17 +96,32 @@ pub struct State<F> {
     covered: f64,
     fault: f64,
 }
-impl<F: Fn(&Operands<'_>) -> Option<bool>> State<F> {
+impl<F: FnMut(&Operands<'_>) -> Option<bool>> State<F> {
+    /// Retained closure API: callbacks have no additional diagnostic names.
+    pub fn new(plan: Plan, predicate: F) -> Self {
+        Self::build(plan, predicate)
+    }
+}
+impl<F: Kernel> State<F> {
     /// Indexed streaming role order from the compiled plan.
     pub fn roles(&self) -> &[String] {
         self.plan.roles()
     }
-    /// Create a fold from a validated compiled plan and a handwritten predicate callback.
-    pub fn new(plan: Plan, predicate: F) -> Self {
+    /// Compile a native kernel, rejecting ambiguous diagnostic names before processing rows.
+    pub fn with_kernel(plan: Plan, predicate: F) -> Result<Self, String> {
+        kernel::validate(&plan, predicate.diagnostic_names())?;
+        Ok(Self::build(plan, predicate))
+    }
+    fn build(plan: Plan, predicate: F) -> Self {
         let count = plan.names.len();
         let windows = plan.config.windows.len();
         let mode = plan.config.mode_change.is_some().then(Vec::new);
         let test = plan.config.test_mode.is_some().then(Vec::new);
+        let computed = predicate
+            .diagnostic_names()
+            .iter()
+            .map(|name| (*name, vec![]))
+            .collect();
         Self {
             banks: plan
                 .config
@@ -117,6 +140,7 @@ impl<F: Fn(&Operands<'_>) -> Option<bool>> State<F> {
                 means: vec![vec![]; windows],
                 mode,
                 test,
+                computed,
                 ..Series::default()
             },
             all_off: true,
@@ -237,6 +261,7 @@ impl<F: Fn(&Operands<'_>) -> Option<bool>> State<F> {
                 self.series.means[index].push(mean);
             }
         }
+        self.predicate.clear_diagnostics();
         let raw = if proof == Some(true)
             && self.running_since.is_some_and(|start| {
                 timestamp - start >= self.plan.config.startup.map_or(0., |s| s.seconds)
@@ -249,7 +274,7 @@ impl<F: Fn(&Operands<'_>) -> Option<bool>> State<F> {
                 .iter()
                 .all(|role| self.current[*role].is_some() && self.processed[*role].is_some())
         {
-            (self.predicate)(&Operands {
+            self.predicate.evaluate(&Operands {
                 current: &self.current,
                 processed: &self.processed,
             })
@@ -270,6 +295,9 @@ impl<F: Fn(&Operands<'_>) -> Option<bool>> State<F> {
         self.series.timeline_raw.push(raw);
         self.series.timeline_confirmed.push(confirmed);
         if record {
+            for (index, (_, series)) in self.series.computed.iter_mut().enumerate() {
+                series.push(self.predicate.diagnostic_value(index));
+            }
             self.series.raw.push(raw);
             self.series.confirmed.push(confirmed);
             if let Some(series) = &mut self.series.mode {

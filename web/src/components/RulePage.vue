@@ -146,6 +146,7 @@ async function copy() {
         rule.implementations.rust.status !== 'not_implemented'
       "
       :rule="rule"
+      :imperial="imperial"
     />
     <p v-else>
       Interactive evaluation awaits a native Rust implementation. The worked

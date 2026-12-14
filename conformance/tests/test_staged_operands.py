@@ -206,3 +206,31 @@ def test_eligibility_cannot_silently_disappear_from_presentation(tmp_path, card,
         assert any("stale staged logic presentation" in error for error in errors)
     else:
         assert any("require a logic presentation figure" in error for error in errors)
+
+
+def test_staged_eligibility_uses_authored_parameter_symbol_but_graph_keeps_name(card):
+    card["pipeline"]["inputEligibility"]["args"][1] = {"parameter": "mixedAirError"}
+    card["math"]["symbols"].append(
+        {
+            "symbol": r"\Delta T_{min}",
+            "parameter": "mixedAirError",
+            "meaning": "Separation threshold",
+            "unit": "K",
+        }
+    )
+    result = analyse(card)
+    assert result["errors"] == []
+    assert result["eligibility"]["latex"] == r"(\bar R \ge \Delta T_{min})"
+    assert result["eligibility"]["graph"]["nodes"][-1]["label"] == "mixedAirError"
+    card["math"]["symbols"].pop()
+    assert analyse(card)["eligibility"]["latex"] == r"(\bar R \ge mixedAirError)"
+
+
+def test_fc06_threshold_and_allowance_symbols_match_authored_legend():
+    value = json.loads((ROOT / "rules/g36.mzvav/fc06/card.yaml").read_text())
+    result = analyse(value)
+    assert result["errors"] == []
+    assert r"\Delta T_{min}" in result["eligibility"]["latex"]
+    assert "minimumTemperatureSeparation" not in result["eligibility"]["latex"]
+    assert r"\epsilon_F" in result["latex"]
+    assert "outdoorAirFractionError" not in result["latex"]

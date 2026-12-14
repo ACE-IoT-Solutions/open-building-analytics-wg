@@ -8,10 +8,12 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from sys import float_info
+from types import MappingProxyType
 from typing import Any, cast
 
 from .confirm import Confirmation
 from .operating_state import _scalar, _vector
+from .operands import KernelResult, Operands
 from .result import RuleResult
 from .status import assessment_status
 from .stage_controls import ModeChange, Startup, TestMode, expand, validate
@@ -50,6 +52,7 @@ class StageConfig:
     startup: Startup | None = None
     mode_change: ModeChange | None = None
     test_mode: TestMode | None = None
+    computed_diagnostics: tuple[str, ...] = ()
 
     def roles(self) -> set[str]:
         """Validate the typed plan and determine its complete input structure."""
@@ -90,6 +93,12 @@ class StageConfig:
             reserved.add("testModeActive")
         if reserved & diagnostic_names:
             raise ValueError("measurement diagnostic collides with a control diagnostic")
+        for name in self.computed_diagnostics:
+            if not isinstance(name, str) or not name:
+                raise ValueError("empty computed diagnostic")
+            if name in diagnostic_names or name in {"modeSuppressed", "testModeActive"}:
+                raise ValueError("duplicate or reserved computed diagnostic")
+            diagnostic_names.add(name)
         roles.update(window_roles)
         if self.gate:
             allowed = self.gate.allowed
@@ -154,7 +163,7 @@ def _supported(current: Mapping[str, float | None], gate: StateGate | None) -> b
 def evaluate_stages(
     inputs: Mapping[str, Any],
     config: StageConfig,
-    predicate: Callable[[Mapping[str, float]], bool | None],
+    predicate: Callable[[Operands], bool | None | KernelResult],
 ) -> RuleResult:
     """Evaluate held-time stages around a handwritten, stateless native predicate.
 
@@ -183,6 +192,7 @@ def evaluate_stages(
     durations = held_seconds(times, config.max_gap_seconds)
     banks = {window.role: _Window(window.seconds) for window in config.windows}
     diagnostics: dict[str, list[float | None]] = {w.diagnostic: [] for w in config.windows}
+    diagnostics.update({name: [] for name in config.computed_diagnostics})
     required = set(config.current_required) | set(banks)
     if config.mode_change:
         required.add(config.mode_change.last_changed_role)
@@ -236,6 +246,7 @@ def evaluate_stages(
         for window in config.windows:
             diagnostics[window.diagnostic].append(means[window.role])
         raw = None
+        computed: Mapping[str, float | None] = {}
         if (
             proof is True
             and supported is True
@@ -246,8 +257,22 @@ def evaluate_stages(
         ):
             processed = {role: cast(float, value) for role, value in current.items()}
             processed.update({role: cast(float, value) for role, value in means.items()})
-            outcome = predicate(processed)
-            raw = None if outcome is None else bool(outcome)
+            operands = Operands(
+                MappingProxyType(cast(dict[str, float], current)), MappingProxyType(processed)
+            )
+            outcome = predicate(operands)
+            if isinstance(outcome, KernelResult):
+                if set(outcome.diagnostics) != set(config.computed_diagnostics):
+                    raise ValueError("computed diagnostic names must match the declared plan")
+                if outcome.raw is not None and not isinstance(outcome.raw, bool):
+                    raise ValueError("kernel raw output must be boolean or unknown")
+                raw, computed = outcome.raw, outcome.diagnostics
+            else:
+                if config.computed_diagnostics:
+                    raise ValueError("computed kernel must return a KernelResult")
+                raw = None if outcome is None else bool(outcome)
+        for name in config.computed_diagnostics:
+            diagnostics[name].append(_scalar(computed.get(name)))
         confirmed = confirmation.step(now, raw, 0 if testing else config.confirmation_seconds)
         raw_series.append(raw)
         confirmed_series.append(confirmed)

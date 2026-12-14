@@ -14,7 +14,28 @@ const hasMixingPoints = computed(() =>
     ].includes(role),
   ),
 );
-const anchors: Record<string, [number, number, string, number?]> = {
+const flowBindings = [
+  "active_minimum_outdoor_air_volume_flow_rate_setpoint",
+  "air_handling_unit_total_air_volume_flow_rate",
+];
+const hasFlowBindings = computed(() =>
+  props.roles.some((role) => flowBindings.includes(role)),
+);
+const anchors: Record<string, [number, number, string, number?, boolean?]> = {
+  active_minimum_outdoor_air_volume_flow_rate_setpoint: [
+    230,
+    285,
+    "Active minimum flow",
+    undefined,
+    true,
+  ],
+  air_handling_unit_total_air_volume_flow_rate: [
+    600,
+    285,
+    "Actual AHU total flow",
+    undefined,
+    true,
+  ],
   discharge_air_temperature: [680, 70, "Supply air (SAT)", 130],
   discharge_air_static_pressure: [680, 105, "Duct pressure"],
   discharge_air_static_pressure_setpoint: [680, 215, "Pressure target"],
@@ -38,7 +59,7 @@ const anchors: Record<string, [number, number, string, number?]> = {
       tabindex="0"
     >
       <svg
-        viewBox="0 0 860 290"
+        :viewBox="`0 0 860 ${hasFlowBindings ? 340 : 290}`"
         role="img"
         aria-labelledby="ahu-title ahu-description"
       >
@@ -135,6 +156,7 @@ const anchors: Record<string, [number, number, string, number?]> = {
         >
           <template v-if="anchors[role]">
             <line
+              v-if="!anchors[role][4]"
               :x1="anchors[role][0]"
               :x2="anchors[role][0]"
               :y1="anchors[role][1]"
@@ -173,6 +195,12 @@ const anchors: Record<string, [number, number, string, number?]> = {
         >The outdoor reference may be local or shared; its dashed link
         identifies a data binding, not a mounting location.</span
       >
+      <span v-if="hasFlowBindings">
+        Active minimum flow is a controller binding, not a physical damper
+        minimum or setpoint-limit sensor. Actual total flow requires an own-AHU
+        station or a complete, time-aligned sum of served terminal flows. These
+        two external bindings do not assert sensor mounting locations.
+      </span>
     </figcaption>
   </figure>
 </template>

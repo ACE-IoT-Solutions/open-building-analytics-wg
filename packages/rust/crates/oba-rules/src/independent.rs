@@ -10,6 +10,35 @@ use crate::{
 use serde_json::Value;
 
 type Predicate = Box<dyn Fn(&Operands<'_>) -> Option<bool>>;
+enum NativeKernel {
+    Temperature(Predicate),
+    Fraction(rules::g36::mzvav::fc06::ThermalFraction),
+}
+impl stages::Kernel for NativeKernel {
+    fn evaluate(&mut self, values: &Operands<'_>) -> Option<bool> {
+        match self {
+            Self::Temperature(f) => f(values),
+            Self::Fraction(f) => stages::Kernel::evaluate(f, values),
+        }
+    }
+    fn diagnostic_names(&self) -> &'static [&'static str] {
+        match self {
+            Self::Temperature(_) => &[],
+            Self::Fraction(f) => stages::Kernel::diagnostic_names(f),
+        }
+    }
+    fn clear_diagnostics(&mut self) {
+        if let Self::Fraction(f) = self {
+            stages::Kernel::clear_diagnostics(f);
+        }
+    }
+    fn diagnostic_value(&self, index: usize) -> Option<f64> {
+        match self {
+            Self::Temperature(_) => None,
+            Self::Fraction(f) => stages::Kernel::diagnostic_value(f, index),
+        }
+    }
+}
 const MIXED: &str = "mixed_air_temperature";
 const RETURNED: &str = "return_air_temperature";
 const OUTDOOR: &str = "outdoor_air_temperature_reference";
@@ -17,6 +46,8 @@ const PROOF: &str = "supply_fan_operating_status";
 const MODE: &str = "zone_group_mode_last_changed_at";
 const SUPPLY: &str = "discharge_air_temperature";
 const STATE: &str = "operating_state";
+const MINIMUM: &str = "active_minimum_outdoor_air_volume_flow_rate_setpoint";
+const TOTAL: &str = "air_handling_unit_total_air_volume_flow_rate";
 fn parameters(card: &Value, overrides: &Params) -> Result<Params, String> {
     let mut result = Params::new();
     for definition in card["parameters"].as_array().ok_or("Missing parameters")? {
@@ -57,7 +88,7 @@ fn diagnostic(role: &str) -> Result<&'static str, String> {
 }
 /// Independent-window temperature-rule state; legacy kernels retain their original fold.
 pub struct IndependentState {
-    fold: stages::State<Predicate>,
+    fold: stages::State<NativeKernel>,
     row: Vec<Option<f64>>,
 }
 /// Historical FC02/FC03 public name retained for source compatibility.
@@ -65,16 +96,24 @@ pub type MixedAirState = IndependentState;
 impl IndependentState {
     /// Validate card parameters, role names and pipeline references, then compile the fold once.
     pub fn new(id: &str, overrides: &Params) -> Result<Self, String> {
-        if !matches!(id, "g36.mzvav.fc02" | "g36.mzvav.fc03" | "g36.mzvav.fc05") {
+        if !matches!(
+            id,
+            "g36.mzvav.fc02" | "g36.mzvav.fc03" | "g36.mzvav.fc05" | "g36.mzvav.fc06"
+        ) {
             return Err(format!("Unsupported independent rule: {id}"));
         }
         let heating = id == "g36.mzvav.fc05";
-        let measured: &[&str] = if heating {
+        let fraction = id == "g36.mzvav.fc06";
+        let measured: &[&str] = if fraction {
+            &[RETURNED, OUTDOOR]
+        } else if heating {
             &[SUPPLY, MIXED]
         } else {
             &[MIXED, RETURNED, OUTDOOR]
         };
-        let supported_roles: &[&str] = if heating {
+        let supported_roles: &[&str] = if fraction {
+            &[MIXED, RETURNED, OUTDOOR, MINIMUM, TOTAL, STATE, PROOF, MODE]
+        } else if heating {
             &[SUPPLY, MIXED, STATE, PROOF, MODE]
         } else {
             &[MIXED, RETURNED, OUTDOOR, PROOF, MODE]
@@ -130,17 +169,18 @@ impl IndependentState {
                 return Err(format!("Missing mixed-air measurement binding: {name}"));
             }
         }
-        let gate = if heating {
+        let gate = if heating || fraction {
+            let allowed = if fraction { vec![1, 4] } else { vec![1] };
             let gate = &card["pipeline"]["operatingStateGate"];
             if gate["role"] != STATE
-                || gate["allowedStates"] != serde_json::json!([1])
+                || gate["allowedStates"] != serde_json::json!(allowed)
                 || !required.iter().any(|name| name == STATE)
             {
-                return Err("FC05 requires the supplied state1 gate".into());
+                return Err("Independent rule requires its declared supplied-state gate".into());
             }
             Some(StateGate {
                 role: STATE.into(),
-                allowed: vec![1],
+                allowed,
             })
         } else {
             if card["pipeline"].get("operatingStateGate").is_some() {
@@ -189,56 +229,65 @@ impl IndependentState {
         };
         let plan = Plan::compile(config)?;
         let mixed = plan.index(MIXED)?;
-        let mixed_error = get("mixedAirError")?;
-        let predicate: Predicate = if heating {
-            let supply = plan.index(SUPPLY)?;
-            let supply_error = get("supplyAirError")?;
-            let fan_rise = get("supplyFanTemperatureRise")?;
-            Box::new(move |values| {
-                Some(rules::g36::mzvav::fc05::predicate(
-                    values.processed[supply]?,
-                    values.processed[mixed]?,
-                    supply_error,
-                    mixed_error,
-                    fan_rise,
-                ))
-            })
+        let kernel = if fraction {
+            NativeKernel::Fraction(rules::g36::mzvav::fc06::ThermalFraction::new(
+                &plan,
+                get("minimumTemperatureSeparation")?,
+                get("outdoorAirFractionError")?,
+            )?)
         } else {
-            let returned = plan.index(RETURNED)?;
-            let outdoor = plan.index(OUTDOOR)?;
-            let return_error = get("returnAirError")?;
-            let outdoor_error = get("outdoorAirError")?;
-            let low = id == "g36.mzvav.fc02";
-            Box::new(move |values| {
-                let args = (
-                    values.processed[mixed]?,
-                    values.processed[returned]?,
-                    values.processed[outdoor]?,
-                );
-                Some(if low {
-                    rules::g36::mzvav::fc02::predicate(
-                        args.0,
-                        args.1,
-                        args.2,
+            let mixed_error = get("mixedAirError")?;
+            let predicate: Predicate = if heating {
+                let supply = plan.index(SUPPLY)?;
+                let supply_error = get("supplyAirError")?;
+                let fan_rise = get("supplyFanTemperatureRise")?;
+                Box::new(move |values| {
+                    Some(rules::g36::mzvav::fc05::predicate(
+                        values.processed[supply]?,
+                        values.processed[mixed]?,
+                        supply_error,
                         mixed_error,
-                        return_error,
-                        outdoor_error,
-                    )
-                } else {
-                    rules::g36::mzvav::fc03::predicate(
-                        args.0,
-                        args.1,
-                        args.2,
-                        mixed_error,
-                        return_error,
-                        outdoor_error,
-                    )
+                        fan_rise,
+                    ))
                 })
-            })
+            } else {
+                let returned = plan.index(RETURNED)?;
+                let outdoor = plan.index(OUTDOOR)?;
+                let return_error = get("returnAirError")?;
+                let outdoor_error = get("outdoorAirError")?;
+                let low = id == "g36.mzvav.fc02";
+                Box::new(move |values| {
+                    let args = (
+                        values.processed[mixed]?,
+                        values.processed[returned]?,
+                        values.processed[outdoor]?,
+                    );
+                    Some(if low {
+                        rules::g36::mzvav::fc02::predicate(
+                            args.0,
+                            args.1,
+                            args.2,
+                            mixed_error,
+                            return_error,
+                            outdoor_error,
+                        )
+                    } else {
+                        rules::g36::mzvav::fc03::predicate(
+                            args.0,
+                            args.1,
+                            args.2,
+                            mixed_error,
+                            return_error,
+                            outdoor_error,
+                        )
+                    })
+                })
+            };
+            NativeKernel::Temperature(predicate)
         };
         let row = vec![None; plan.roles().len()];
         Ok(Self {
-            fold: stages::State::new(plan, predicate),
+            fold: stages::State::with_kernel(plan, kernel)?,
             row,
         })
     }

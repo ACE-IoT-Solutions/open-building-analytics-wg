@@ -11,13 +11,21 @@ import {
 import { Engine, type RuleOutput } from "../lib/runtime";
 import type { Rule } from "../lib/content";
 import TrendChart from "./TrendChart.vue";
-const props = defineProps<{ rule: Rule }>();
+import UnitValue from "./UnitValue.vue";
+const props = defineProps<{ rule: Rule; imperial?: boolean }>();
 // Presentation bindings only: every numeric operand comes directly from the native worker.
 const diagnosticRoles: Record<string, string> = {
   averagedSupplyAirTemperature: "discharge_air_temperature",
   averagedMixedAirTemperature: "mixed_air_temperature",
   averagedReturnAirTemperature: "return_air_temperature",
   averagedOutdoorAirTemperature: "outdoor_air_temperature_reference",
+};
+// Units describe native diagnostic outputs; no value or eligibility is computed here.
+const diagnosticUnits: Record<string, string> = {
+  temperatureSeparation: "K",
+  estimatedOutdoorAirFraction: "%",
+  minimumOutdoorAirFraction: "%",
+  inputEligibility: "1",
 };
 const selectedCase = ref(props.rule.workedExample);
 const vector = computed(
@@ -26,6 +34,12 @@ const vector = computed(
       (item) => item.case.id === selectedCase.value,
     ) || toRaw(props.rule).vectors[0],
 );
+function currentRoleValue(role: string): number | null {
+  const raw = vector.value.input[sample.value]?.[role];
+  if (!raw?.trim()) return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
 const params = ref<Record<string, number>>({
   ...Object.fromEntries(
     props.rule.parameters.map((parameter) => [
@@ -200,14 +214,22 @@ watch(selectedCase, () => {
             >
               <td>{{ role.name }}</td>
               <td>
-                {{
+                <UnitValue
+                  v-if="
+                    role.unit === 'm³/s' && currentRoleValue(role.name) !== null
+                  "
+                  :value="currentRoleValue(role.name)!"
+                  :unit="role.unit"
+                  :imperial="imperial"
+                />
+                <template v-else>{{
                   [
                     vector.input[sample]?.[role.name] || "unknown",
                     role.unit === "1" ? "" : role.unit,
                   ]
                     .filter(Boolean)
                     .join(" ")
-                }}
+                }}</template>
               </td>
             </tr>
             <tr
@@ -215,12 +237,13 @@ watch(selectedCase, () => {
               :key="name"
               :data-diagnostic="name"
               :data-operand-role="diagnosticRoles[name]"
+              :data-diagnostic-unit="diagnosticUnits[name]"
             >
               <td>{{ name }}</td>
               <td>
                 {{
                   Number.isFinite(values[sample])
-                    ? values[sample]
+                    ? `${values[sample]}${diagnosticUnits[name] && diagnosticUnits[name] !== "1" ? ` ${diagnosticUnits[name]}` : ""}`
                     : "unknown / window warmup"
                 }}
               </td>

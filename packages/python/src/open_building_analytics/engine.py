@@ -8,6 +8,7 @@ import pandas as pd
 from .cards import describe
 from .core.confirm import Confirmation
 from .core.gates import finite, run_proof
+from .core.operands import KernelResult
 from .core.holdoff import commissioning_active, mode_change_suppressed
 from .core.result import RuleResult
 from .core.smoothing import rolling_mean, rolling_values
@@ -19,14 +20,16 @@ from .rules.g36.mzvav.fc03 import predicate as fc03
 from .independent_engine import evaluate as evaluate_independent
 from .rules.g36.mzvav.fc04 import predicate as fc04
 from .rules.g36.mzvav.fc05 import predicate as fc05
+from .rules.g36.mzvav.fc06 import predicate as fc06
 from .rules.oba.sensor.flatline import predicate as flatline
 
-PREDICATES: dict[str, Callable[..., bool]] = {
+PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
     "g36.mzvav.fc01": fc01,
     "g36.mzvav.fc02": fc02,
     "g36.mzvav.fc03": fc03,
     "g36.mzvav.fc04": fc04,
     "g36.mzvav.fc05": fc05,
+    "g36.mzvav.fc06": fc06,
     "oba.sensor.flatline": flatline,
 }
 

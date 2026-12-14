@@ -7,6 +7,33 @@ const props = defineProps<{
     edges: { from: string; to: string }[];
   };
 }>();
+const boxWidth = 200;
+const columnWidth = 240;
+const viewerName = computed(() =>
+  props.purpose === "eligibility"
+    ? "Input eligibility diagram viewer"
+    : "Rule expression diagram viewer",
+);
+const instructionsId = computed(() =>
+  props.purpose === "eligibility"
+    ? "eligibility-pan-instructions"
+    : "predicate-pan-instructions",
+);
+function wrapLabel(label: string): string[] {
+  const lines: string[] = [];
+  let rest = label;
+  while (rest.length > 24) {
+    const boundary = Math.max(
+      rest.lastIndexOf("_", 23),
+      rest.lastIndexOf(" ", 23),
+    );
+    const end = boundary >= 12 ? boundary + 1 : 24;
+    lines.push(rest.slice(0, end).trimEnd());
+    rest = rest.slice(end).trimStart();
+  }
+  lines.push(rest);
+  return lines;
+}
 const layout = computed(() => {
   const depth = (id: string): number => {
     const inputs = props.graph.edges.filter((edge) => edge.to === id);
@@ -15,23 +42,32 @@ const layout = computed(() => {
       : 0;
   };
   const columns = new Map<number, string[]>();
+  const labels = new Map(
+    props.graph.nodes.map((node) => [node.id, wrapLabel(node.label)]),
+  );
   for (const node of props.graph.nodes) {
     const level = depth(node.id);
     columns.set(level, [...(columns.get(level) || []), node.id]);
   }
+  const boxHeight = (id: string) =>
+    Math.max(48, labels.get(id)!.length * 16 + 24);
+  const rowSpacing =
+    Math.max(48, ...props.graph.nodes.map((node) => boxHeight(node.id))) + 24;
   const height =
-    Math.max(...Array.from(columns.values(), (column) => column.length)) * 70 +
+    Math.max(1, ...Array.from(columns.values(), (column) => column.length)) *
+      rowSpacing +
     30;
-  const width = columns.size * 245;
   return {
-    width,
+    width: Math.max(1, columns.size) * columnWidth,
     height,
     nodes: props.graph.nodes.map((node) => {
       const level = depth(node.id);
       const column = columns.get(level)!;
       return {
         ...node,
-        x: level * 245 + 5,
+        lines: labels.get(node.id)!,
+        height: boxHeight(node.id),
+        x: level * columnWidth + 5,
         y:
           ((column.indexOf(node.id) + 0.5) * (height - 30)) / column.length +
           15,
@@ -44,45 +80,64 @@ const point = (id: string) =>
 </script>
 <template>
   <figure>
-    <svg
-      :viewBox="`0 0 ${layout.width} ${layout.height}`"
-      role="img"
-      :aria-label="
-        purpose === 'eligibility'
-          ? 'Input eligibility graph; only true permits fault assessment'
-          : 'Rule expression graph; inputs flow left to right into comparisons and the final predicate'
-      "
+    <div
+      class="logic-scroll"
+      role="region"
+      :aria-label="viewerName"
+      :aria-describedby="instructionsId"
+      tabindex="0"
     >
-      <path
-        v-for="(edge, index) in graph.edges"
-        :key="index"
-        :d="`M${point(edge.from).x + 215},${point(edge.from).y} H${point(edge.to).x - 10} V${point(edge.to).y} H${point(edge.to).x}`"
-        fill="none"
-        stroke="currentColor"
-      />
-      <g
-        v-for="node in layout.nodes"
-        :key="node.id"
-        :transform="`translate(${node.x},${node.y})`"
+      <svg
+        :viewBox="`0 0 ${layout.width} ${layout.height}`"
+        :style="{ minWidth: `${layout.width}px` }"
+        role="img"
+        :aria-label="
+          purpose === 'eligibility'
+            ? 'Input eligibility graph; only true permits fault assessment'
+            : 'Rule expression graph; inputs flow left to right into comparisons and the final predicate'
+        "
       >
-        <rect
-          width="215"
-          height="46"
-          y="-23"
-          rx="5"
-          fill="var(--oba-bg-panel)"
-          stroke="var(--oba-brand-orange)"
+        <path
+          v-for="(edge, index) in graph.edges"
+          :key="index"
+          :d="`M${point(edge.from).x + boxWidth},${point(edge.from).y} H${point(edge.to).x - 10} V${point(edge.to).y} H${point(edge.to).x}`"
+          fill="none"
+          stroke="currentColor"
         />
-        <text
-          x="8"
-          y="4"
-          fill="currentColor"
-          :font-size="node.label.length > 24 ? 8 : 11"
+        <g
+          v-for="node in layout.nodes"
+          :key="node.id"
+          :transform="`translate(${node.x},${node.y})`"
+          :aria-label="node.label"
         >
-          {{ node.label }}
-        </text>
-      </g>
-    </svg>
+          <title>{{ node.label }}</title>
+          <rect
+            :width="boxWidth"
+            :height="node.height"
+            :y="-node.height / 2"
+            rx="5"
+            fill="var(--oba-bg-panel)"
+            stroke="var(--oba-brand-orange)"
+          />
+          <text
+            x="12"
+            fill="currentColor"
+            font-size="12"
+            :aria-label="node.label"
+            class="node-label"
+          >
+            <tspan
+              v-for="(line, index) in node.lines"
+              :key="index"
+              x="12"
+              :y="4 - ((node.lines.length - 1) * 16) / 2 + index * 16"
+            >
+              {{ line }}
+            </tspan>
+          </text>
+        </g>
+      </svg>
+    </div>
     <figcaption v-if="purpose === 'eligibility'">
       Inputs → arithmetic and comparisons → eligibility. Only true permits
       assessment; false or unknown yields an unassessed output.
@@ -91,6 +146,10 @@ const point = (id: string) =>
       Inputs → arithmetic and comparisons → raw predicate. Gates, windows and
       confirmation are separate pipeline stages.
     </figcaption>
+    <p :id="instructionsId" class="pan-instructions">
+      Scroll to inspect the full graph. Focus the diagram and use left/right or
+      up/down arrow keys to pan; labels retain their readable size.
+    </p>
     <details>
       <summary>Text alternative</summary>
       <ul>
@@ -110,3 +169,21 @@ const point = (id: string) =>
     </details>
   </figure>
 </template>
+<style scoped lang="scss">
+.logic-scroll {
+  width: 100%;
+  max-width: 100%;
+  max-height: min(70vh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  svg {
+    display: block;
+  }
+}
+.node-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.pan-instructions {
+  font-size: 0.85rem;
+}
+</style>

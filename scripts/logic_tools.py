@@ -89,6 +89,15 @@ def _expression(card, expression) -> dict[str, Any]:
                 errors.append(f"undeclared {key}: {name}")
             stage = expr.get("stage")
             text = name.replace("_", r"\_")
+            if key == "parameter" and (qualified_symbols or "inputEligibility" in card["pipeline"]):
+                text = next(
+                    (
+                        symbol["symbol"]
+                        for symbol in card["math"]["symbols"]
+                        if symbol.get("parameter") == name
+                    ),
+                    text,
+                )
             if (
                 stage is None
                 and key == "role"

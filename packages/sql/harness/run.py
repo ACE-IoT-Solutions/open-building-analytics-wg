@@ -25,6 +25,7 @@ RULES = {
     "g36.mzvav.fc03": "g36/mzvav/fc03",
     "g36.mzvav.fc04": "g36/mzvav/fc04",
     "g36.mzvav.fc05": "g36/mzvav/fc05",
+    "g36.mzvav.fc06": "g36/mzvav/fc06",
     "oba.sensor.flatline": "oba/sensor/flatline",
 }
 ROLES = [

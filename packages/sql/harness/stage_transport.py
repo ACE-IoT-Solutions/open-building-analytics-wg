@@ -132,6 +132,17 @@ def execute(plan, timestamps, columns, engine="duckdb", dsn=None):
                 None if row[0] is None else float(row[0]) for row in controls
             ]
             diagnostics["testModeActive"] = [float(row[1]) for row in controls]
+        extra = plan.get("kernelDiagnostics", {})
+        if extra:
+            # Column aliases are fixed handwritten kernel metadata, never card expressions.
+            cursor.execute(
+                "SELECT "
+                + ",".join(extra.values())
+                + " FROM stage_series WHERE is_original ORDER BY row_index"
+            )
+            extra_rows = cursor.fetchall()
+            for index, name in enumerate(extra):
+                diagnostics[name] = [row[index] for row in extra_rows]
         cursor.execute("SELECT t, raw, confirmed FROM stage_series ORDER BY row_index")
         timeline = cursor.fetchall()
         return {

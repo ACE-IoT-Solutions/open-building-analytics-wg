@@ -52,7 +52,10 @@ def main():
             expected = json.loads((case_path.parent / "expected.json").read_text())
             errors = []
             try:
-                frame = pd.read_csv(case_path.parent / "input.csv")
+                # Preserve authored decimal-to-f64 inputs across pandas/platform parsers.
+                # pandas supports round_trip; bundled parser stubs omit that valid option.
+                # pyrefly: ignore [no-matching-overload]
+                frame = pd.read_csv(case_path.parent / "input.csv", float_precision="round_trip")
                 frame.index = utc_index(frame.pop("timestamp_utc"))
                 actual = run(card["id"], frame, case.get("params")).as_dict()
                 diagnostics.append(

@@ -310,3 +310,84 @@ fn plans_reject_invalid_bindings_and_batch_checks_extra_column_lengths() {
     };
     assert!(stages::evaluate(plan, &inputs, |_| Some(true)).is_err());
 }
+
+#[test]
+fn native_kernels_reject_colliding_names_before_observations() {
+    struct Named(&'static [&'static str]);
+    impl stages::Kernel for Named {
+        fn evaluate(&mut self, _: &Operands<'_>) -> Option<bool> {
+            Some(true)
+        }
+        fn diagnostic_names(&self) -> &'static [&'static str] {
+            self.0
+        }
+    }
+    let plan = Plan::compile(simple_config()).unwrap();
+    for names in [
+        &["averagedTemperature"][..],
+        &["modeSuppressed"][..],
+        &["testModeActive"][..],
+        &["extra", "extra"][..],
+        &[""][..],
+    ] {
+        assert!(stages::State::with_kernel(plan.clone(), Named(names)).is_err());
+    }
+    assert!(stages::State::with_kernel(plan, Named(&["extra"])).is_ok());
+}
+
+#[test]
+fn original_constructor_accepts_mutable_callbacks_without_extra_diagnostics() {
+    let mut config = simple_config();
+    config.windows[0].seconds = 0.;
+    let plan = Plan::compile(config).unwrap();
+    let row = observations(&plan, Some(1.), Some(2.));
+    let mut calls = 0;
+    {
+        let mut state = stages::State::new(plan, |_: &Operands<'_>| {
+            calls += 1;
+            Some(true)
+        });
+        state.step(0., &row).unwrap();
+        state.step(60., &row).unwrap();
+        assert_eq!(state.finish().diagnostics.len(), 1);
+    }
+    assert_eq!(calls, 2);
+}
+
+#[test]
+fn declared_fraction_eligibility_stays_true_when_fraction_arithmetic_is_unrepresentable() {
+    use oba_rules::{rules::g36::mzvav::fc06::ThermalFraction, stages::Kernel};
+    let mut config = simple_config();
+    config.windows = vec![];
+    config.current_required = [
+        "mixed_air_temperature",
+        "return_air_temperature",
+        "outdoor_air_temperature_reference",
+        "active_minimum_outdoor_air_volume_flow_rate_setpoint",
+        "air_handling_unit_total_air_volume_flow_rate",
+    ]
+    .into_iter()
+    .map(String::from)
+    .collect();
+    let plan = Plan::compile(config).unwrap();
+    let mut current = vec![None; plan.roles().len()];
+    for (name, value) in [
+        ("mixed_air_temperature", 1e308),
+        ("return_air_temperature", 20.),
+        ("outdoor_air_temperature_reference", 10.),
+        ("active_minimum_outdoor_air_volume_flow_rate_setpoint", 0.2),
+        ("air_handling_unit_total_air_volume_flow_rate", 1.),
+    ] {
+        current[plan.index(name).unwrap()] = Some(value);
+    }
+    let mut kernel = ThermalFraction::new(&plan, 6., 30.).unwrap();
+    let values = Operands {
+        current: &current,
+        processed: &current,
+    };
+    assert_eq!(kernel.evaluate(&values), None);
+    assert_eq!(kernel.diagnostic_value(0), Some(10.));
+    assert_eq!(kernel.diagnostic_value(1), None);
+    assert_eq!(kernel.diagnostic_value(2), Some(20.));
+    assert_eq!(kernel.diagnostic_value(3), Some(1.));
+}
