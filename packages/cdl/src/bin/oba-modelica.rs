@@ -20,6 +20,13 @@ fn run() -> Result<(), String> {
         return fs::write(&args[3], serde_json::to_string_pretty(&snapshot).unwrap())
             .map_err(|e| e.to_string());
     }
+    // Imported CXF has no canonical override API. Validate and emit declarations
+    // directly; the bounded writer rejects root assignments and unsupported input.
+    if args.len() == 4 && args[1] == "--reexport" {
+        let text = fs::read_to_string(&args[2]).map_err(|e| e.to_string())?;
+        let output = writer::reexport_cxf(&text).map_err(|e| e.0)?;
+        return fs::write(&args[3], output).map_err(|e| e.to_string());
+    }
     if args.len() != 3 {
         return Err("usage: oba-modelica graph.jsonld output.mo".into());
     }

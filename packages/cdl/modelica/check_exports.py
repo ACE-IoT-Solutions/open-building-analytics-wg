@@ -4,8 +4,15 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
+import sys
+from typing import Any
 from pathlib import Path
 import subprocess
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from packages.cdl.modelica.final_constraints import recover, PROFILE  # noqa: E402
 
 
 def sha(path):
@@ -105,6 +112,11 @@ def constraint_roundtrip(original, returned):
         for k in original["class"]["meta"]["annotations"]
         if k.startswith("urn:oba:cdl:profileParameter:")
     }
+    expected |= {
+        p["name"]
+        for p in original["class"]["parameters"]
+        if p.get("meta", {}).get("annotations", {}).get("S231:isFinal") is True
+    }
     actual = {
         p["name"]
         for p in returned["class"]["parameters"]
@@ -114,7 +126,8 @@ def constraint_roundtrip(original, returned):
         "expectedFinal": sorted(expected),
         "retainedFinal": sorted(actual & expected),
         "missingFinal": sorted(expected - actual),
-        "complete": expected <= actual,
+        "unexpectedFinal": sorted(actual - expected),
+        "complete": expected == actual,
     }
 
 
@@ -128,6 +141,11 @@ def main():
     parser.add_argument("--msl", type=Path, required=True)
     parser.add_argument("--graphs", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--recover-final-from-ast",
+        action="store_true",
+        help="Explicit OBA raw-AST compatibility layer; preserve bare output",
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     env = {
@@ -143,7 +161,7 @@ def main():
         output = args.output / identifier.replace(".", "_")
         output.mkdir(exist_ok=True)
         model = output / (name + ".mo")
-        record = {
+        record: dict[str, Any] = {
             "ruleId": identifier,
             "source": str(source),
             "sourceSha256": sha(source),
@@ -182,6 +200,8 @@ def main():
             )
             if not record["translated"]:
                 raise RuntimeError("OpenModelica load/check/translate failed")
+            if (output / "roundtrip").exists():
+                shutil.rmtree(output / "roundtrip")
             call(
                 [
                     "node",
@@ -229,12 +249,130 @@ def main():
                     key for key in original if original[key] != roundtrip[key]
                 ]
                 raise RuntimeError("Roundtrip structural difference")
-            record["profileConstraintRoundtrip"] = constraint_roundtrip(
+            record["bareProfileConstraintRoundtrip"] = constraint_roundtrip(
                 original_snapshot, returned_snapshot
             )
+            record["profileConstraintRoundtrip"] = record["bareProfileConstraintRoundtrip"]
+            if args.recover_final_from_ast:
+                raw_directory = output / "raw-parser"
+                if raw_directory.exists():
+                    shutil.rmtree(raw_directory)
+                call(
+                    [
+                        "node",
+                        "app.js",
+                        "-f",
+                        str(model),
+                        "-o",
+                        "raw-json",
+                        "-d",
+                        str(raw_directory),
+                        "-p",
+                    ],
+                    args.modelica_json,
+                    output / "raw-parser.log",
+                    env,
+                )
+                paths = list(raw_directory.rglob("*.json"))
+                if len(paths) != 1:
+                    raise RuntimeError("Expected exactly one actual raw Modelica AST")
+                raw = json.loads(paths[0].read_text())
+                if Path(raw.get("modelicaFile", "")).resolve() != model.resolve():
+                    raise RuntimeError("Raw AST source path differs from parsed model")
+                if (
+                    raw.get("checksum")
+                    != hashlib.md5(model.read_bytes(), usedforsecurity=False).hexdigest()
+                ):
+                    raise RuntimeError("Raw AST/source checksum mismatch")
+                if sha(model) != record["modelSha256"]:
+                    raise RuntimeError("Modelica source changed during external checks")
+                compatible = output / "compatibility.jsonld"
+                compatible.write_text(
+                    json.dumps(recover(raw, json.loads(returned.read_text())), indent=2) + "\n"
+                )
+                call(
+                    [str(args.cli), "validate", str(compatible), "--format", "json"],
+                    output,
+                    output / "compatibility-validation.log",
+                )
+                call(
+                    [
+                        str(args.exporter),
+                        "--snapshot",
+                        str(compatible),
+                        str(output / "compatible.json"),
+                    ],
+                    output,
+                    output / "compatibility-read.log",
+                )
+                recovered_snapshot = json.loads((output / "compatible.json").read_text())
+                if structure(original_snapshot) != structure(recovered_snapshot):
+                    raise RuntimeError("Compatibility layer changed structure/value/unit/bounds")
+                record["profileConstraintRoundtrip"] = constraint_roundtrip(
+                    original_snapshot, recovered_snapshot
+                )
+                record["compatibility"] = {
+                    "profile": PROFILE,
+                    "rawAstSha256": sha(paths[0]),
+                    "outputSha256": sha(compatible),
+                    "authority": "actual parsed Modelica AST only",
+                    "reexportFinalFlagsRetained": False,
+                }
+                # A further export must retain recovered standard constraints too.
+                reexport = output / "reexport" / (name + ".mo")
+                reexport.parent.mkdir(exist_ok=True)
+                call(
+                    [str(args.exporter), "--reexport", str(compatible), str(reexport)],
+                    output,
+                    output / "reexport.log",
+                )
+                reparse = output / "reexport-raw"
+                if reparse.exists():
+                    shutil.rmtree(reparse)
+                call(
+                    [
+                        "node",
+                        "app.js",
+                        "-f",
+                        str(reexport),
+                        "-o",
+                        "raw-json",
+                        "-d",
+                        str(reparse),
+                        "-p",
+                    ],
+                    args.modelica_json,
+                    output / "reexport-raw.log",
+                    env,
+                )
+                parsed = list(reparse.rglob("*.json"))
+                if len(parsed) != 1:
+                    raise RuntimeError("Expected exactly one re-export raw AST")
+                from packages.cdl.modelica.final_constraints import parameter_flags
+
+                if parameter_flags(json.loads(parsed[0].read_text())) != parameter_flags(raw):
+                    raise RuntimeError("Re-export changed recovered final constraints")
+                record["compatibility"]["reexportFinalFlagsRetained"] = True
+                reexport_script = output / "reexport-check.mos"
+                reexport_script.write_text(
+                    script.replace(json.dumps(str(model)), json.dumps(str(reexport)))
+                )
+                checked = call(
+                    [str(args.omc), str(reexport_script)],
+                    reexport.parent,
+                    output / "reexport-compiler.log",
+                )
+                if not (
+                    checked.splitlines()[:5] == ["true"] * 5
+                    and "completed successfully" in checked
+                    and "\ntrue\n" in checked.rsplit("completed successfully", 1)[-1]
+                    and "Error:" not in checked
+                ):
+                    raise RuntimeError("Re-exported Modelica failed load/check/translate")
+                record["compatibility"]["reexportTranslated"] = True
             if not record["profileConstraintRoundtrip"]["complete"]:
                 raise RuntimeError("Published roundtrip loses final profile-parameter constraints")
-        except (RuntimeError, subprocess.TimeoutExpired) as failure:
+        except (RuntimeError, ValueError, subprocess.TimeoutExpired) as failure:
             record["failure"] = str(failure)
         records.append(record)
         print(identifier, record.get("failure", "PASS"), flush=True)
@@ -243,7 +381,11 @@ def main():
         "total": len(records),
         "passed": sum("failure" not in r for r in records),
         "numericExecution": False,
-        "scope": "card-default semantic profiles; locked parameters final",
+        "scope": "card-default semantic profiles; exact final constraints; no numerical Modelica execution",
+        "compatibilityLayer": PROFILE if args.recover_final_from_ast else None,
+        "bareConstraintPassed": sum(
+            r.get("bareProfileConstraintRoundtrip", {}).get("complete", False) for r in records
+        ),
     }
     (args.output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     if result["passed"] != result["total"]:

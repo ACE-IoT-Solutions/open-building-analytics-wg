@@ -1,0 +1,54 @@
+name: Modelica structural roundtrip
+on:
+  pull_request:
+    paths:
+      - 'packages/cdl/**'
+      - 'rules/**'
+      - 'spec/**'
+      - 'docs/evidence/cdl-final-compatibility/linux-toolchain.json'
+      - 'docs/evidence/cdl4-modelica/toolchain/**'
+      - '.github/workflows/modelica.yml'
+      - 'scripts/check_modelica_linux.py'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/cdl/**'
+      - 'rules/**'
+      - 'spec/**'
+      - '.github/workflows/modelica.yml'
+      - 'scripts/check_modelica_linux.py'
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  modelica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: 'packages/cdl -> target'
+      - run: uv sync --locked
+      - name: Build the bounded native exporter and pinned independent validator
+        run: |
+          cargo build --manifest-path packages/cdl/Cargo.toml --locked --bin oba-modelica
+          cargo install cdl-cli --version '=0.2.0' --locked --root "$RUNNER_TEMP/oba-modelica-cli"
+          test "$("$RUNNER_TEMP/oba-modelica-cli/bin/cdl" --version)" = 'cdl 0.2.0'
+      - name: Execute actual pinned Linux parser and compiler
+        run: |
+          uv run python scripts/check_modelica_linux.py \
+            --context "$RUNNER_TEMP/oba-modelica-ci" \
+            --cli "$RUNNER_TEMP/oba-modelica-cli/bin/cdl" \
+            --exporter "$PWD/packages/cdl/target/debug/oba-modelica"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modelica-structural-roundtrip
+          path: ${{ runner.temp }}/oba-modelica-ci/output/
+          if-no-files-found: error
