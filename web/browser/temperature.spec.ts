@@ -98,6 +98,10 @@ for (const id of ["g36.mzvav.fc02", "g36.mzvav.fc03"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/#rules/${id}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Exercise a wider fallback font: Linux source-path text previously exceeded 390px.
+    await page.addStyleTag({
+      content: "body { font-family: Arial, sans-serif; font-size: 18px; }",
+    });
     const viewer = page.getByRole("region", {
       name: "Air handler diagram viewer",
       exact: true,
@@ -120,7 +124,43 @@ for (const id of ["g36.mzvav.fc02", "g36.mzvav.fc03"]) {
     expect(geometry.svg).toBeGreaterThanOrEqual(860);
     expect(geometry.labelPixels).toBeGreaterThanOrEqual(12);
     expect(geometry.content).toBeGreaterThan(geometry.viewer);
-    expect(geometry.page).toBeLessThanOrEqual(geometry.viewport);
+    const overflowText = await page.evaluate(() => {
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      );
+      const offenders: { text: string; right: number }[] = [];
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const right = range.getBoundingClientRect().right;
+        if (right <= innerWidth) continue;
+        let clipped = false;
+        for (
+          let parent = node.parentElement;
+          parent;
+          parent = parent.parentElement
+        )
+          if (
+            ["auto", "scroll", "hidden"].includes(
+              getComputedStyle(parent).overflowX,
+            )
+          ) {
+            clipped = true;
+            break;
+          }
+        if (!clipped)
+          offenders.push({
+            text: node.textContent?.slice(0, 300) || "",
+            right,
+          });
+      }
+      return offenders;
+    });
+    expect(geometry.page, JSON.stringify(overflowText)).toBeLessThanOrEqual(
+      geometry.viewport,
+    );
     // Reach the labeled region through actual tab navigation, then let the browser scroll it.
     for (
       let index = 0;

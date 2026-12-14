@@ -27,12 +27,15 @@ for (const id of ["g36.mzvav.fc01", "g36.mzvav.fc04", "oba.sensor.flatline"]) {
 }
 test("no third-party requests during local example evaluation", async ({
   page,
+  baseURL,
 }) => {
+  if (!baseURL) throw new Error("Privacy check requires an explicit baseURL");
+  const localOrigin = new URL(baseURL).origin;
   const external: string[] = [];
   page.on("request", (request) => {
     if (
-      !request.url().startsWith("http://127.0.0.1:4173") &&
-      !request.url().startsWith("data:")
+      !request.url().startsWith("data:") &&
+      new URL(request.url()).origin !== localOrigin
     )
       external.push(request.url());
   });

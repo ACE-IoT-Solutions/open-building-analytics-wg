@@ -84,3 +84,16 @@ budgets are unchanged. Mobile pages fit390px before/after notes expansion, with1
 labels in an860px native-scroll region; desktop/mobile light/dark screenshots were inspected. Remote CI and public
 deployment for this integration remain pending. These results do not accept the entire milestone
 or workplan.
+
+## Remote mobile correction
+
+The [first PR9 CI run](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/actions/runs/49196067964)
+passed six native/metadata jobs and20 browser tests; FC03 mobile width was395px rather than390.
+The worker/chart gates passed at p950.90ms and8.90/7.60ms. An isolated wider Arial18px
+regression reproduced the overflowing source-locator path. Allowing article text to wrap anywhere
+fixes the layout without hiding overflow or relaxing the390px assertion.
+
+The corrected isolated production build passes all21 browser checks, including the wider-font
+mobile checks. Worker p95 is0.40ms; constant/alternating chart p95 values are3.40/2.10ms within
+unchanged cohorts/budgets. The privacy test now checks the exact configured origin, allowing a
+private preview port while still rejecting third-party requests. Corrected remote CI remains pending.
