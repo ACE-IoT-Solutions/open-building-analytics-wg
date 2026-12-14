@@ -15,11 +15,32 @@ def registry(root):
     return {identifier: record[0] for identifier, record in catalog(root).items()}
 
 
-def bind(card, case_id, frames, overrides, expected=None, tolerance=0):
-    if "profile" in card["pipeline"]:
+CANONICAL_IDS = {f"g36.mzvav.fc{number:02}" for number in range(1, 16)} | {"oba.sensor.flatline"}
+CANONICAL_REQUIRED = {"runProof", "holdoff", "smoothing", "confirmation", "coverageFloor", "maxGap"}
+CANONICAL_OPTIONAL = {"modeChangeSuppression", "testMode", "operatingStateGate", "inputEligibility"}
+
+
+def supported_canonical_contract(card):
+    """Mirror the compiler's explicit execution profiles, not generic math expressibility."""
+    pipeline = card.get("pipeline")
+    return (
+        card.get("id") in CANONICAL_IDS
+        and card.get("specVersion") == "0.2.0"
+        and isinstance(pipeline, dict)
+        and CANONICAL_REQUIRED <= pipeline.keys() <= CANONICAL_REQUIRED | CANONICAL_OPTIONAL
+        and card.get("logic", {}).get("kind") == "expression"
+    )
+
+
+def require_canonical_contract(card):
+    if not supported_canonical_contract(card):
         raise InputError(
-            "not_implemented", "/rule", "No approved CDL mapping for this source profile"
+            "not_implemented", "/rule", "No approved CDL execution contract for this definition"
         )
+
+
+def bind(card, case_id, frames, overrides, expected=None, tolerance=0):
+    require_canonical_contract(card)
     value = case(card, case_id, frames, overrides, expected, tolerance)
     value.update(card=card, generated=True, source="typed-card-compiler")
     return value
@@ -33,9 +54,18 @@ def collect(root, pattern, candidate=False):
             continue
         found = True
         entry = card["implementations"]["cdl"]
-        if entry["status"] == "not_implemented" and (
-            not candidate or entry.get("expressible") is False
-        ):
+        claimed = entry["status"] != "not_implemented"
+        if not supported_canonical_contract(card):
+            if claimed:
+                require_canonical_contract(card)  # Fail before any CSV or report write.
+            continue
+        if entry.get("expressible") is False:
+            if claimed:
+                raise InputError(
+                    "unsupported_profile", "/rule", "Claimed CDL capability is marked inexpressible"
+                )
+            continue
+        if not claimed and not candidate:
             continue
         for source, definition in case_sources(directory):
             tolerance = definition.get("tolerance", 0)
@@ -94,15 +124,14 @@ def main(argv=None):
         before = begin(root, __file__, "generator/run.py")
         if args.command == "conformance":
             bundle = collect(root, args.rules, args.candidate_generated)
+            if not bundle:
+                raise InputError("not_implemented", "/rules", "Selector has no supported CDL cases")
         else:
             cards = registry(root)
             if args.rule not in cards:
                 raise InputError("not_implemented", "/rule", "Unknown card")
             card = cards[args.rule]
-            if "profile" in card["pipeline"]:
-                raise InputError(
-                    "not_implemented", "/rule", "No approved CDL mapping for this source profile"
-                )
+            require_canonical_contract(card)
             bundle = [
                 bind(
                     card,

@@ -12,6 +12,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.source_profiles import ROOT as PROFILE_ROOT, definition, symbol_errors
+from scripts.apar_profiles import definition as apar_definition, symbol_errors as apar_symbol_errors
 
 ARITY = {
     "add": (2, None),
@@ -114,10 +115,33 @@ def _expression(card, expression, root=PROFILE_ROOT) -> dict[str, Any]:
             errors.append(f"ambiguous qualified symbol: {key[0]} [{key[1]}]")
         qualified_symbols[key] = symbol["symbol"]
 
+    try:
+        apar = apar_definition(card, root)
+    except (OSError, ValueError, KeyError) as error:
+        errors.append(str(error))
+        apar = None
+    if apar:
+        errors.extend(apar_symbol_errors(card))
+
     def walk(expr):
         index = len(nodes)
         node_id = f"n{index}"
         nodes.append({"id": node_id, "label": ""})
+        if "aparOperand" in expr:
+            name = expr["aparOperand"]
+            operand = apar["operands"].get(name) if apar else None
+            symbol = next(
+                (s for s in card["math"]["symbols"] if s.get("aparOperand") == name), None
+            )
+            if operand is None or symbol is None:
+                errors.append(f"undeclared APAR operand/symbol: {name}")
+            stage = operand.get("stage", "unknown") if operand else "unknown"
+            nodes[index]["label"] = name + f" [APAR {stage}]"
+            return (
+                dimension(operand["unit"]) if operand else "unknown",
+                symbol["symbol"] if symbol else name,
+                node_id,
+            )
         if "sourceOperand" in expr:
             name = expr["sourceOperand"]
             operand = operands.get(name)
@@ -264,6 +288,14 @@ def analyse(card, root=PROFILE_ROOT) -> dict[str, Any]:
     else:
         result = _expression(card, logic["expression"], root)
     eligibility = card["pipeline"].get("inputEligibility")
+    try:
+        apar = apar_definition(card, root)
+    except (OSError, ValueError, KeyError) as error:
+        if str(error) not in result["errors"]:
+            result["errors"].append(str(error))
+        apar = None
+    if apar:
+        eligibility = apar.get("inputEligibility")
     if eligibility is not None:
         gate = _expression(card, eligibility, root)
         result["errors"].extend(f"inputEligibility: {error}" for error in gate["errors"])

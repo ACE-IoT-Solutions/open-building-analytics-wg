@@ -1,0 +1,15 @@
+flowchart TD
+  A[Explicit occupied-operation proof] --> B{Known occupied?}
+  B -->|off| Z[Inactive; reset temporal state]
+  B -->|unknown| U[No proof; unassessed]
+  B -->|yes| C[APAR current-command context or qualified supplied mode]
+  C --> D{Known context 1-5?}
+  D -->|no| X[Active/uncovered; preserve occupancy clock]
+  D -->|yes| E[Concurrent occupancy and mode clocks]
+  E --> F[Normalize then update role-local EWMAs]
+  F --> G[Mode applicability and current-input prerequisites]
+  G --> H[Table predicate: native handwritten implementation]
+  H --> I[Per-rule persistence for rules 1-27]
+  E --> J[Rule28 known-hour transition count; no persistence]
+  I --> K[Native raw/confirmed outputs and explicit coverage]
+  J --> K

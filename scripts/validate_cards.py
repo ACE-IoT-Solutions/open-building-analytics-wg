@@ -14,6 +14,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.logic_tools import analyse
 from scripts.source_profiles import validate_profile
+from scripts.apar_profiles import validate_apar
 
 ROOT = Path(__file__).resolve().parents[1]
 MINIMUM_KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate_off", "irregular"}
@@ -29,6 +30,13 @@ def validator(name, root=ROOT):
             ("logic.schema.json", resource),
         ]
     )
+    apar_path = root / "spec/apar-binding.schema.json"
+    if apar_path.exists():
+        apar_schema = json.loads(apar_path.read_text())
+        resource = referencing.Resource.from_contents(apar_schema)
+        registry = registry.with_resources(
+            [(apar_schema["$id"], resource), ("apar-binding.schema.json", resource)]
+        )
     validator_class = jsonschema.validators.validator_for(schema)
     return cast(Any, validator_class)(schema, registry=registry)
 
@@ -73,6 +81,7 @@ def validate(root=ROOT):
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
         errors.extend(f"{label}: profile: {error}" for error in validate_profile(card, root))
+        errors.extend(f"{label}: APAR: {error}" for error in validate_apar(card, root))
         for source in card["sources"]:
             if source["id"] not in sources:
                 errors.append(f"{label}: unknown source {source['id']}")
@@ -102,7 +111,8 @@ def validate(root=ROOT):
             if not (path.parent / figure["path"]).is_file():
                 errors.append(f"{label}: missing figure {figure['path']}")
         qualified_presentation = (
-            "profile" in card["pipeline"]
+            "apar" in card["pipeline"]
+            or "profile" in card["pipeline"]
             or "inputEligibility" in card["pipeline"]
             or any("stage" in symbol for symbol in card["math"]["symbols"])
         )
@@ -209,6 +219,11 @@ def validate(root=ROOT):
                 kinds.add(case["kind"])
             if case["basis"]["source"] is not None and case["basis"]["source"] not in sources:
                 errors.append(f"{case_path}: unknown vector basis source")
+            from scripts.apar_profiles import validate_case_binding
+
+            errors.extend(
+                f"{case_path}: APAR binding: {e}" for e in validate_case_binding(card, case)
+            )
             summary = expected["summary"]
             source_profile = card["pipeline"].get("profile")
             if source_profile:

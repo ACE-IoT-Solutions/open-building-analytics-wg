@@ -1,0 +1,9 @@
+{
+  "contract":"oba-apar-default-timing-v1-draft",
+  "scope":"Hand run-length traces with all current temperature operands10 and test comparison mean>5; no native FDD/stage evaluator used. RLE expansion only repeats literals.",
+  "parameters":{"occupancyDelaySeconds":5400,"modeDelaySeconds":3600,"ruleDelaySeconds":3600,"smoothingWeight":0.1,"allowedModes":[1,2]},
+  "cases":[
+    {"id":"published-timing-concurrent","times":{"start":0,"step":60,"count":152},"occupied":[{"value":1,"count":152}],"mode":[{"value":1,"count":152}],"temperature":[{"value":10,"count":152}],"expectedMean":[{"value":10,"count":152}],"expectedRaw":[{"value":null,"count":90},{"value":true,"count":62}],"expectedConfirmed":[{"value":null,"count":90},{"value":false,"count":60},{"value":true,"count":2}],"summary":{"activeSeconds":9060,"coveredSeconds":3660,"faultSeconds":60,"status":"fault","reason":null},"basis":"Current known mode/EWMA and both clocks start0. Raw first5400(90min); confirmed first9000(150min). Only9000..9060 adds fault time."},
+    {"id":"mode-change-at-occupancy-boundary","times":{"start":0,"step":60,"count":212},"occupied":[{"value":1,"count":212}],"mode":[{"value":1,"count":90},{"value":2,"count":122}],"temperature":[{"value":10,"count":212}],"expectedRaw":[{"value":null,"count":150},{"value":true,"count":62}],"expectedConfirmed":[{"value":null,"count":150},{"value":false,"count":60},{"value":true,"count":2}],"summary":{"activeSeconds":12660,"coveredSeconds":3660,"faultSeconds":60,"status":"fault","reason":null},"basis":"Mode changes5400, precisely when occupancy delay completes. New mode must persist through9000; confirms12600. Occupancy clock is preserved."}
+  ]
+}

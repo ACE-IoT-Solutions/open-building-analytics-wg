@@ -1,0 +1,3490 @@
+{
+  "id": "apar.r28",
+  "family": "apar",
+  "title": "Operating context changes too often",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "nistir-6964",
+      "locator": "NISTIR 6964 Table 3.1 row28, printed25/PDF30; Table 3.2 applicability; section3.2.3 default allowances",
+      "basis": "government-report"
+    },
+    {
+      "id": "nist-tn1924",
+      "locator": "TN 1924 Table2 row28, printed3/PDF8; later correction for Rule 18 and all-occupied mode5",
+      "basis": "government-report"
+    },
+    {
+      "id": "nistir-7365",
+      "locator": "Table 4.1 and Appendix 1; EWMA/delay context only, not literal pseudocode parity",
+      "basis": "government-report"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/apar/README.md; approved concurrent-clock, missing-data, cadence and summary policy",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [],
+  "licenceNote": "Original explanation, symbolic metadata and independent hand vectors. Government report facts are attributed; no report table or licensed guideline text copied.",
+  "equipment": [
+    "single-duct-hydronic-ahu"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "requiredGates": [
+      "Explicit controller occupied proof",
+      "APAR classifier identity and exact tolerance provenance",
+      "Fixed60s sequence and policy-specific warm-up"
+    ],
+    "limitations": "APAR modes are not G36 states. This OBA table policy differs from literal NISTIR 7365 Appendix 1; no controller writes or field-accuracy claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "ahu_occupied_operation_status",
+        "quantityKind": "status",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "apar_operating_mode",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "maximumTransitionsPerHour",
+      "label": "Allowed changes in one continuous known hour",
+      "description": "Allowed changes in one continuous known hour",
+      "unit": "1",
+      "default": 6,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "heatingTolerance",
+      "label": "Heating command classification/comparison tolerance",
+      "description": "Heating command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "coolingTolerance",
+      "label": "Cooling command classification/comparison tolerance",
+      "description": "Cooling command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "damperTolerance",
+      "label": "Normalized mixing command tolerance",
+      "description": "Normalized mixing command tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "occupancyDelaySeconds",
+      "label": "Concurrent occupied warm-up; OBA timing interpretation",
+      "description": "Concurrent occupied warm-up; OBA timing interpretation",
+      "unit": "s",
+      "default": 5400,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "aparOperand": "transitionsPerHour"
+        },
+        {
+          "aparOperand": "maximumTransitionsPerHour"
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "(N_{\\Delta OS} > N_{max})",
+    "symbols": [
+      {
+        "symbol": "N_{max}",
+        "meaning": "Allowed changes in one continuous known hour",
+        "unit": "1",
+        "aparOperand": "maximumTransitionsPerHour"
+      },
+      {
+        "symbol": "N_{\\Delta OS}",
+        "meaning": "Real known APAR mode changes in the left-open rolling hour",
+        "unit": "1",
+        "aparOperand": "transitionsPerHour"
+      }
+    ]
+  },
+  "pipeline": {
+    "apar": {
+      "policyId": "oba-apar-table-v1",
+      "ruleNumber": 28
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "In APAR modes 1,2,3,4,5, screen the published relationship modeTransitionCount > maximumTransitionsPerHour. Read every allowance and input qualification before interpreting a result.",
+  "whyItMatters": "Frequent control-context changes can merit investigation of loop sequencing and command stability. A transition count alone does not diagnose a mechanical failure.",
+  "likelyCauses": [
+    "Unstable control sequencing or changing command thresholds",
+    "Intentional operating transitions that require site context",
+    "An inconsistent classifier or equipment binding"
+  ],
+  "falsePositiveNotes": [
+    "Classifier identity, tolerances and hardware provenance must be stable and qualified; changing their meaning can manufacture apparent transitions.",
+    "Incomplete known-hour history is unassessed. A completed calendar-hour count is not this rolling-window convention.",
+    "A high count is a screening condition; intentional sequencing may also explain the changes."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Verify every binding against the declared hardware and APAR classifier provenance.",
+    "Inspect the independent worked example and missing/cadence cases.",
+    "Native implementations remain unavailable pending independent card/vector review."
+  ],
+  "vectors": [
+    {
+      "case": {
+        "id": "boundary",
+        "title": "Boundary",
+        "kind": "boundary",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Literal reviewed transition-hour oracle: initial mode is baseline, changes count in(t-3600,t]. No assessment until3600. Seven changes at60..420 give7 at3600 and6 at3660; six-change boundary stayshealthy. Only3600..3660 covered; Rule28 bypasses mode/persistence delay.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:08:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:09:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:11:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:12:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:14:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:16:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:17:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:18:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:19:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:21:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:22:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:23:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:24:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:25:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:26:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:27:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:28:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:29:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:30:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:31:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:32:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:33:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:34:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:35:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:36:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:37:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:38:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:39:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:40:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:41:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:42:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:43:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:44:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:45:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:46:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:47:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:48:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:49:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:50:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:51:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:52:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:53:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:54:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:55:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:56:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:57:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:58:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:59:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 3660,
+          "coveredSeconds": 60,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "fault",
+        "title": "Fault",
+        "kind": "fault",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Literal reviewed transition-hour oracle: initial mode is baseline, changes count in(t-3600,t]. No assessment until3600. Seven changes at60..420 give7 at3600 and6 at3660; six-change boundary stayshealthy. Only3600..3660 covered; Rule28 bypasses mode/persistence delay.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:08:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:09:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:11:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:12:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:14:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:16:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:17:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:18:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:19:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:21:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:22:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:23:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:24:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:25:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:26:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:27:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:28:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:29:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:30:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:31:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:32:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:33:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:34:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:35:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:36:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:37:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:38:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:39:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:40:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:41:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:42:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:43:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:44:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:45:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:46:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:47:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:48:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:49:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:50:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:51:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:52:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:53:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:54:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:55:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:56:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:57:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:58:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:59:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          false
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 3660,
+          "coveredSeconds": 60,
+          "faultSeconds": 60
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap",
+        "title": "Gap",
+        "kind": "gap",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Only one60s interval is admitted. No complete continuous known hour exists after sequence resets; zero occupancy delay does not bypass the hour requirement.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "transition_window_warmup",
+          "activeSeconds": 60,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap-restarts-known-hour",
+        "title": "Gap restarts known hour",
+        "kind": "gap",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Independent literal rolling-hour reset trace. Seven changes60..420 give known true at3600, but3600..3720 is a120s gap and contributes no held time.3720 is a new baseline; changes3780..4140 give seven within(3720,7320]. All post-gap rows before7320 are unassessed. At7320 true holds60s; at7380 the first change is excluded and six remain(false final). Admitted time3600+3660=7260; covered/fault60.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:08:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:09:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:11:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:12:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:14:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:16:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:17:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:18:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:19:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:21:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:22:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:23:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:24:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:25:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:26:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:27:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:28:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:29:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:30:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:31:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:32:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:33:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:34:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:35:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:36:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:37:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:38:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:39:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:40:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:41:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:42:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:43:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:44:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:45:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:46:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:47:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:48:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:49:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:50:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:51:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:52:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:53:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:54:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:55:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:56:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:57:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:58:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:59:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:04:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:05:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:06:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:07:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:08:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:09:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:10:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:11:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:12:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:13:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:14:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:15:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:16:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:17:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:18:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:19:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:20:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:21:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:22:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:23:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:24:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:25:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:26:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:27:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:28:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:29:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:30:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:31:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:32:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:33:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:34:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:35:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:36:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:37:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:38:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:39:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:40:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:41:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:42:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:43:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:44:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:45:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:46:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:47:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:48:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:49:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:50:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:51:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:52:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:53:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:54:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:55:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:56:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:57:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:58:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:59:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T02:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T02:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T02:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T02:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          false
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 7260,
+          "coveredSeconds": 60,
+          "faultSeconds": 60
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gate-off",
+        "title": "Gate off",
+        "kind": "gate_off",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known controller unoccupied rows reset transition history and provide no active time.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "0",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "0",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "0",
+          "apar_operating_mode": "1"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unoccupied",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "healthy",
+        "title": "Healthy",
+        "kind": "healthy",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Literal reviewed transition-hour oracle: initial mode is baseline, changes count in(t-3600,t]. No assessment until3600. Seven changes at60..420 give7 at3600 and6 at3660; six-change boundary stayshealthy. Only3600..3660 covered; Rule28 bypasses mode/persistence delay.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "2"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:08:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:09:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:11:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:12:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:14:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:16:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:17:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:18:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:19:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:21:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:22:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:23:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:24:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:25:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:26:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:27:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:28:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:29:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:30:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:31:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:32:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:33:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:34:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:35:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:36:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:37:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:38:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:39:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:40:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:41:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:42:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:43:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:44:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:45:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:46:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:47:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:48:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:49:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:50:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:51:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:52:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:53:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:54:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:55:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:56:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:57:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:58:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:59:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 3660,
+          "coveredSeconds": 60,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "irregular",
+        "title": "Irregular",
+        "kind": "irregular",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Only one60s interval is admitted. No complete continuous known hour exists after sequence resets; zero occupancy delay does not bypass the hour requirement.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:30Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:30Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "transition_window_warmup",
+          "activeSeconds": 60,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing",
+        "title": "Missing",
+        "kind": "missing",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing occupancy has no active proof; known occupied with missing context remains active/uncovered. Neither establishes a continuous known hour.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "",
+          "apar_operating_mode": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "",
+          "apar_operating_mode": "1"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_occupancy",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-mode",
+        "title": "Missing mode",
+        "kind": "missing",
+        "params": {
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "maximumTransitionsPerHour": 6,
+          "occupancyDelaySeconds": 0
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {},
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing occupancy has no active proof; known occupied with missing context remains active/uncovered. Neither establishes a continuous known hour.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": ""
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_context",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    }
+  ],
+  "figureData": {
+    "equipment": {
+      "highlightRoles": [
+        "ahu_occupied_operation_status",
+        "apar_operating_mode"
+      ],
+      "textAlternative": "Required APAR references for apar.r28: ahu_occupied_operation_status, apar_operating_mode. Bind every point to the declared AHU. Commands and configured references do not establish physical actuator response or sensor mounting."
+    },
+    "logic": {
+      "expressible": true,
+      "errors": [],
+      "latex": "(N_{\\Delta OS} > N_{max})",
+      "latexMatches": true,
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "gt"
+          },
+          {
+            "id": "n1",
+            "label": "transitionsPerHour [APAR left-open-known-hour-count]"
+          },
+          {
+            "id": "n2",
+            "label": "maximumTransitionsPerHour [APAR parameter]"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n0"
+          },
+          {
+            "from": "n2",
+            "to": "n0"
+          }
+        ]
+      }
+    },
+    "timing": {
+      "textAlternative": "After occupied delay and a complete continuous known hour, compare real mode changes in(t-3600,t] against the configured maximum. Initial entry is not a transition. Mode-delay, persistence and EWMA parameters do not apply to this rule.",
+      "occupancyDelaySeconds": 5400,
+      "transitionWindowSeconds": 3600,
+      "cadenceSeconds": 60
+    }
+  },
+  "code": {},
+  "notes": "# Operating context changes too often\n\nThe source comparison is `changes > maximum`, with published maximum6 in\nNISTIR6964. A current context is one of the qualified APAR modes1–5, not a G36\noperating state. Changes of classifier configuration or equipment identity are\nnot evidence of physical mode instability.\n\nThe named OBA policy requires occupied elapsed time and a complete continuous\nknown hour. Count real changes in `(t-3600,t]`; the initial known mode is a baseline.\nUnknown context or a sampling discontinuity breaks that hour. Occupied delay and\nhour history start concurrently. This rule has no EWMA, mode-delay or persistence\nparameter; a known comparison directly supplies the confirmed result.\n\n## Numeric example\n\nThe fault vector changes modes at60,120,180,240,300,360 and420 seconds. At3600,\nall seven destination changes lie inside the left-open hour, and7>6 is true. At\n3660 the first change is exactly at the excluded left edge, leaving6;6>6 is false.\nThe3600..3660 interval alone contributes60 covered/fault seconds. The final row\nadds no duration. The fixture explicitly reduces only the occupancy delay.\n\n## Inputs and limits\n\nUse explicit controller occupied proof, qualified supplied or derived APAR mode\nand the declared hardware ID. Required current evidence cannot be inferred from a\ncontroller name or an unrelated mode enum. NISTIR 7365 Appendix 1 and other families use different defaults or counter\ncompletion rules; no equivalence is asserted here. The governing source is\nNISTIR 6964; the 7365 maximum 7 is a named variant, not this default.\n\nThe [source intake and crosswalk](../../../docs/evidence/apar-intake/README.md)\nrecord the independent table and timing review. The native implementation is\nabsent: these figures and literal vectors demonstrate a contract, not execution.\n",
+  "notesSourcePath": "rules/apar/r28/notes.md",
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><msub><mi>N</mi><mrow><mi mathvariant=\"normal\">Δ</mi><mi>O</mi><mi>S</mi></mrow></msub><mo>&gt;</mo><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">(N_{\\Delta OS} &gt; N_{max})</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">Δ</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">O</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0576em;\">S</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span><span class=\"mord mathnormal mtight\">x</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span></span></span></span>",
+  "symbolHtml": {
+    "N_{max}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>N</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">N_{max}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span><span class=\"mord mathnormal mtight\">x</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "N_{\\Delta OS}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant=\"normal\">Δ</mi><mi>O</mi><mi>S</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">N_{\\Delta OS}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">N</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:-0.109em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">Δ</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">O</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0576em;\">S</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Operating context changes too often</h1>\n<p>The source comparison is <code>changes &gt; maximum</code>, with published maximum6 in\nNISTIR6964. A current context is one of the qualified APAR modes1–5, not a G36\noperating state. Changes of classifier configuration or equipment identity are\nnot evidence of physical mode instability.</p>\n<p>The named OBA policy requires occupied elapsed time and a complete continuous\nknown hour. Count real changes in <code>(t-3600,t]</code>; the initial known mode is a baseline.\nUnknown context or a sampling discontinuity breaks that hour. Occupied delay and\nhour history start concurrently. This rule has no EWMA, mode-delay or persistence\nparameter; a known comparison directly supplies the confirmed result.</p>\n<h2>Numeric example</h2>\n<p>The fault vector changes modes at60,120,180,240,300,360 and420 seconds. At3600,\nall seven destination changes lie inside the left-open hour, and7&gt;6 is true. At\n3660 the first change is exactly at the excluded left edge, leaving6;6&gt;6 is false.\nThe3600..3660 interval alone contributes60 covered/fault seconds. The final row\nadds no duration. The fixture explicitly reduces only the occupancy delay.</p>\n<h2>Inputs and limits</h2>\n<p>Use explicit controller occupied proof, qualified supplied or derived APAR mode\nand the declared hardware ID. Required current evidence cannot be inferred from a\ncontroller name or an unrelated mode enum. NISTIR 7365 Appendix 1 and other families use different defaults or counter\ncompletion rules; no equivalence is asserted here. The governing source is\nNISTIR 6964; the 7365 maximum 7 is a named variant, not this default.</p>\n<p>The <a href=\"https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/docs/evidence/apar-intake/README.md\">source intake and crosswalk</a>\nrecord the independent table and timing review. The native implementation is\nabsent: these figures and literal vectors demonstrate a contract, not execution.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "5037f9afc5817a790ed48d8df14e8a8e2bfbe15ca34659bcde708248d01975cd"
+}

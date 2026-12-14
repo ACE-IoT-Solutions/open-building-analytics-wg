@@ -1,0 +1,55 @@
+[WebServer] (node:8158) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:8180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:8183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 browser/apar-metadata.spec.ts:12:1 › all 28 APAR definitions remain draft metadata without live execution (401ms)
+(node:8206) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 browser/glossary.spec.ts:9:1 › first-use links preserve lesson text and keyboard-navigate to exact authority (421ms)
+  ✓   3 browser/glossary.spec.ts:51:1 › all authoritative terms remain readable on mobile and unknown links are explicit (296ms)
+  ✓   4 browser/source-profile.spec.ts:5:3 › openfdd.fc1: inspect source semantics with actual native batch capture (212ms)
+  ✓   5 browser/source-profile.spec.ts:5:3 › openfdd.fc4: inspect source semantics with actual native batch capture (183ms)
+  ✓   6 browser/source-profile.spec.ts:5:3 › openfdd.fc6: inspect source semantics with actual native batch capture (191ms)
+  ✓   7 browser/source-profile.spec.ts:61:1 › source bindings remain readable and keyboard scrollable on a 390px page (1.4s)
+  ✓   8 browser/source-profile.spec.ts:84:1 › every source-profile definition has a rendered library page (821ms)
+  ✓   9 browser/source-worker.spec.ts:74:1 › actual worker exposes the exact maintained catalog and evaluates all 413 Source witnesses (1.5s)
+  ✓  10 browser/source-worker.spec.ts:176:1 › Source worker validates UTC lexical precision before floating clock conversion (199ms)
+  ✓  11 browser/source-worker.spec.ts:227:1 › Source bundled playground example preserves explicit overrides and native capture (410ms)
+  ✓  12 browser/source-worker.spec.ts:262:1 › Source-only CSV playground retains frozen one-microsecond rows (504ms)
+  ✓  13 browser/source-worker.spec.ts:321:1 › Source playground preserves reserved numeric-looking equipment labels for native refusal (448ms)
+
+
+  1) browser/apar-metadata.spec.ts:12:1 › all 28 APAR definitions remain draft metadata without live execution 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('article')
+    Expected substring: "APAR modes are not G36 states"
+    Error: strict mode violation: locator('article') resolved to 2 elements:
+        1) <article>…</article> aka getByText('apar · single-duct-hydronic-ahuSupply air too cool during heatingapar.r01draft')
+        2) <article>…</article> aka getByRole('article').filter({ hasText: /^APAR r1: Supply air too cool during heating$/ })
+
+    Call log:
+      - Expect "toContainText" locator('article') with timeout 5000ms
+      - waiting for locator('article')
+
+
+      41 |       article.locator(".badge").filter({ hasText: /^draft/ }),
+      42 |     ).toBeVisible();
+    > 43 |     await expect(article).toContainText("APAR modes are not G36 states");
+         |                           ^
+      44 |     await expect(article).toContainText(
+      45 |       "starts occupied and mode clocks concurrently",
+      46 |     );
+        at /private/tmp/oba-apar-current-admission-20261214/web/browser/apar-metadata.spec.ts:43:27
+
+    Error Context: test-results/apar-metadata-all-28-APAR--09a9f-data-without-live-execution/error-context.md
+
+  1 failed
+    browser/apar-metadata.spec.ts:12:1 › all 28 APAR definitions remain draft metadata without live execution 
+  12 passed (9.3s)

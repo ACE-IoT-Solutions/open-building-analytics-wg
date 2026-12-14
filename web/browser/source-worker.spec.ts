@@ -71,11 +71,13 @@ const cases = cards
     }),
   );
 
-test("actual worker exposes 31 exact definitions and evaluates all 413 Source witnesses", async ({
+test("actual worker exposes the exact maintained catalog and evaluates all 413 Source witnesses", async ({
   page,
 }) => {
   test.setTimeout(120000);
-  expect(cards).toHaveLength(31);
+  expect(cards.length).toBeGreaterThan(0);
+  expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length);
+  expect(cards.filter((card) => card.pipeline.profile)).toHaveLength(15);
   expect(cases).toHaveLength(413);
   let url = "";
   page.on("worker", (worker) => {
@@ -321,15 +323,13 @@ test("Source playground preserves reserved numeric-looking equipment labels for 
 }) => {
   await page.goto("/#playground");
   await expect(page.getByLabel("Local UTF-8 CSV")).toBeEnabled();
-  await page
-    .getByLabel("Local UTF-8 CSV")
-    .setInputFiles({
-      name: "equipment.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(
-        "timestamp_utc,equipment_id,discharge_air_static_pressure,discharge_air_static_pressure_setpoint,supply_fan_speed_command\n2026-01-01T00:00:00Z,01,200,250,100\n2026-01-01T00:05:00Z,1,200,250,100\n",
-      ),
-    });
+  await page.getByLabel("Local UTF-8 CSV").setInputFiles({
+    name: "equipment.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "timestamp_utc,equipment_id,discharge_air_static_pressure,discharge_air_static_pressure_setpoint,supply_fan_speed_command\n2026-01-01T00:00:00Z,01,200,250,100\n2026-01-01T00:05:00Z,1,200,250,100\n",
+    ),
+  });
   await page
     .getByRole("combobox", { name: "Equipment type", exact: true })
     .selectOption("air-handling-unit");

@@ -1,0 +1,55 @@
+{
+  "id": "missing-effective-minimum-mixing-command-position",
+  "title": "Missing effective minimum mixing command position",
+  "kind": "missing",
+  "params": {
+    "heatingTolerance": 0.125,
+    "coolingTolerance": 0.125,
+    "damperTolerance": 0.125,
+    "occupancyDelaySeconds": 0,
+    "modeDelaySeconds": 0,
+    "ruleDelaySeconds": 0,
+    "smoothingWeight": 1
+  },
+  "pollSeconds": 60,
+  "aparBinding": {
+    "classifierId": "oba-apar-context-v1",
+    "equipmentId": "AHU-APAR",
+    "topology": "single-duct-hydronic-ahu",
+    "occupancyColumn": "ahu_occupied_operation_status",
+    "tolerances": {
+      "heating": 0.125,
+      "cooling": 0.125,
+      "mixing": 0.125
+    },
+    "commands": {
+      "heatingColumn": "heating_valve_position_command",
+      "coolingColumn": "cooling_valve_position_command",
+      "mixingColumn": "outdoor_air_intake_damper_position_command",
+      "minimumMixingCommand": {
+        "column": "effective_minimum_mixing_command_position"
+      }
+    },
+    "mode": {
+      "column": "apar_operating_mode",
+      "provenance": {
+        "classifierId": "oba-apar-context-v1",
+        "policyId": "oba-apar-table-v1",
+        "tolerances": {
+          "heating": 0.125,
+          "cooling": 0.125,
+          "mixing": 0.125
+        }
+      },
+      "kind": "supplied"
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Current required effective_minimum_mixing_command_position is absent. Known occupied remains active but comparison is unassessed. No stale bank supplies the missing current evidence.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

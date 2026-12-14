@@ -95,7 +95,14 @@ def main():
             raise SystemExit(
                 f"{family}: {row['authoredCount']}/{row['plannedCount']} authored cards; milestone incomplete"
             )
-    content = json.dumps(index, indent=2, ensure_ascii=False) + "\n"
+    # One generated rule per line keeps a growing catalog reviewable below500lines.
+    fields = [
+        "  " + json.dumps(key) + ": " + json.dumps(value, ensure_ascii=False)
+        for key, value in index.items()
+        if key != "rules"
+    ]
+    rows = ["    " + json.dumps(row, ensure_ascii=False) for row in index["rules"]]
+    content = "{\n" + ",\n".join(fields) + ',\n  "rules": [\n' + ",\n".join(rows) + "\n  ]\n}\n"
     if args.check:
         if not TARGET.exists() or TARGET.read_text() != content:
             raise SystemExit("Stale rule index: run scripts/build_rule_index.py")

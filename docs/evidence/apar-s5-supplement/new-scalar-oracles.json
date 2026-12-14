@@ -1,0 +1,88 @@
+{
+  "scope": "Independent hand scalar controls written before native APAR code; no expression evaluator",
+  "parameters": {
+    "et": 2,
+    "eh": 0.125,
+    "ec": 0.125,
+    "ed": 0.125,
+    "ef": 0.125,
+    "deltaMin": 6,
+    "fmin": 0.25
+  },
+  "cases": [
+    {
+      "id": "r21-heating-equality",
+      "rule": 21,
+      "processedOperands": {
+        "c": 0.5,
+        "h": 0.125,
+        "d": 0.5
+      },
+      "expectedComparison": false,
+      "basis": "Only h>eh fails:0.125 equals0.125; cooling and intermediate mixing are strictly inside their valid conjunct ranges."
+    },
+    {
+      "id": "r21-cooling-equality",
+      "rule": 21,
+      "processedOperands": {
+        "c": 0.125,
+        "h": 0.5,
+        "d": 0.5
+      },
+      "expectedComparison": false,
+      "basis": "Only c>ec fails at0.125 equality; heating and both mixing bounds hold."
+    },
+    {
+      "id": "r22-cooling-equality",
+      "rule": 22,
+      "processedOperands": {
+        "h": 0.5,
+        "c": 0.125
+      },
+      "expectedComparison": false,
+      "basis": "Heating0.5>0.125 holds, but cooling0.125>0.125 is false."
+    },
+    {
+      "id": "r23-heating-equality",
+      "rule": 23,
+      "processedOperands": {
+        "h": 0.125,
+        "d": 0.5
+      },
+      "expectedComparison": false,
+      "basis": "Mixing0.5>0.125 holds, but heating equality fails its strict test."
+    },
+    {
+      "id": "r24-cooling-equality",
+      "rule": 24,
+      "processedOperands": {
+        "d": 0.5,
+        "c": 0.125
+      },
+      "expectedComparison": false,
+      "basis": "Both mixing bounds hold, but cooling equality fails its strict test."
+    },
+    {
+      "id": "r02-separation-equality",
+      "rule": 2,
+      "processedOperands": {
+        "R": 20,
+        "O": 14,
+        "M": 18.5
+      },
+      "expectedComparison": false,
+      "basis": "Return/outdoor separation is exactly6, so >=6 eligibility is known true.(-1.5)/(-6)=0.25 equals the commissioned example target; deviation0 does not exceed1/8. A wrong strict guard would give unknown, not this healthy comparison."
+    },
+    {
+      "id": "r18-separation-equality",
+      "rule": 18,
+      "processedOperands": {
+        "R": 20,
+        "O": 14,
+        "M": 18.5
+      },
+      "expectedComparison": false,
+      "basis": "Later-completed Rule18 uses the same exact6 separation eligibility and0.25 thermal fraction, evaluated in its own mode4."
+    }
+  ]
+}

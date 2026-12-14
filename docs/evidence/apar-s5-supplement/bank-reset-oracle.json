@@ -1,0 +1,72 @@
+{
+  "scope": "Independent shared temporal hand control, not a new catalog predicate or runtime-generated output",
+  "case": {
+    "id": "gap-reseeds-nonconstant-bank",
+    "times": [
+      0,
+      60,
+      180,
+      240,
+      300
+    ],
+    "occupied": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "mode": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "temperature": [
+      10,
+      20,
+      100,
+      200,
+      300
+    ],
+    "parameters": {
+      "smoothingWeight": 0.5,
+      "occupancyDelaySeconds": 0,
+      "modeDelaySeconds": 0,
+      "ruleDelaySeconds": 0
+    },
+    "comparison": "mean(temperature)>80",
+    "expected": {
+      "mean": [
+        10,
+        15,
+        100,
+        150,
+        225
+      ],
+      "raw": [
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "confirmed": [
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "summary": {
+        "status": "fault",
+        "reason": null,
+        "activeSeconds": 180,
+        "coveredSeconds": 180,
+        "faultSeconds": 120
+      }
+    },
+    "basis": "Seed10, then15. Gap60..180 clears the bank; reseed100 rather than retaining57.5 from the old15. Subsequent half-weight means150,225. Only0..60,180..240,240..300 are admitted; last two are fault intervals(120s). No interpolation."
+  }
+}
