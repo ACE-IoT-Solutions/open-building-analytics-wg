@@ -38,15 +38,17 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         identifier
         for identifier in identifiers
         if describe(identifier)["implementations"]["python"]["status"] != "not_implemented"
-    } == existing
+    } == existing | APAR_IDS
     for identifier in APAR_IDS:
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["specVersion"] == "0.4.0" and card["status"] == "draft"
-        assert all(
-            entry["status"] == "not_implemented" and entry["path"] is None
-            for entry in card["implementations"].values()
-        )
+        for language,entry in card["implementations"].items():
+            if language in {"python","rust"}:
+                assert entry["status"] == "implemented"
+                assert (ROOT / entry["path"]).is_file()
+            else:
+                assert entry["status"] == "not_implemented" and entry["path"] is None
     assert {card["id"] for card in sql.catalog_cards()} == identifiers
     assert {card["id"] for card in axon.catalog_cards(ROOT)} == identifiers
     assert set(cdl.registry(ROOT)) == identifiers

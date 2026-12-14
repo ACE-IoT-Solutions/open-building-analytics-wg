@@ -15,6 +15,12 @@ pub enum RuleState {
 impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
+        if crate::describe(id)?["pipeline"].get("apar").is_some() {
+            crate::require_native(id)?;
+            return Err(
+                "batch_only: APAR requires explicit apar_binding and batch evaluation".into(),
+            );
+        }
         if crate::describe(id)?["pipeline"].get("profile").is_some() {
             return Err(
                 "batch_only: Source profiles require retrospective batch evaluation".into(),

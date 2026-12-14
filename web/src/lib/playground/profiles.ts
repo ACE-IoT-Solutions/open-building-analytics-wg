@@ -12,6 +12,8 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
       equipment: card.equipment,
       profileId:
         "profile" in card.pipeline ? card.pipeline.profile.id : undefined,
+      aparPolicyId:
+        "apar" in card.pipeline ? card.pipeline.apar.policyId : undefined,
       roles:
         "profile" in card.pipeline
           ? [

@@ -1,6 +1,8 @@
 //! Native, SI-only educational screening rules with elapsed-time semantics.
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
+/// Handwritten APAR batch evaluation with explicit qualified hardware/context binding.
+pub mod apar;
 pub mod classifier;
 // Preserve the reviewed primitive implementation; production entry points are documented below.
 pub mod core;
@@ -147,6 +149,12 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    if describe(id)?["pipeline"].get("apar").is_some() {
+        require_native(id)?;
+        return Err(
+            "invalid_configuration: APAR requires apar::evaluate and explicit apar_binding".into(),
+        );
+    }
     if describe(id)?["pipeline"].get("profile").is_some() {
         return source_profile::evaluate_f64(id, inputs, params);
     }

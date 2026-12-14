@@ -9,6 +9,7 @@ export function displayWindow(
   unit: string,
   start: number,
   maxGap: number,
+  cadenceSeconds?: number,
 ): Display {
   start = Math.max(
     0,
@@ -31,7 +32,7 @@ export function displayWindow(
     .map((v, i) =>
       !Number.isFinite(v)
         ? ""
-        : `${i && Number.isFinite(samples[i - 1]) && times[i] - times[i - 1] <= maxGap ? "L" : "M"}${x(times[i])},${y(v)}`,
+        : `${i && Number.isFinite(samples[i - 1]) && times[i] - times[i - 1] <= maxGap && (cadenceSeconds === undefined || times[i] - times[i - 1] === cadenceSeconds) ? "L" : "M"}${x(times[i])},${y(v)}`,
     )
     .join(" ");
   const paths = new Map<string, string[]>();
@@ -40,7 +41,10 @@ export function displayWindow(
     const left = Math.max(native.timestamps[i], times[0]),
       right = Math.min(native.timestamps[i + 1], times.at(-1)!);
     if (right <= left) continue;
-    const gap = native.timestamps[i + 1] - native.timestamps[i] > maxGap;
+    const delta = native.timestamps[i + 1] - native.timestamps[i];
+    const gap =
+      delta > maxGap ||
+      (cadenceSeconds !== undefined && delta !== cadenceSeconds);
     for (const [name, states, top] of [
       ["raw", native.raw, 190],
       ["confirmed", native.confirmed, 225],

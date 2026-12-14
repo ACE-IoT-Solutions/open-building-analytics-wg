@@ -10,7 +10,7 @@ const cards = readdirSync(directory)
     JSON.parse(readFileSync(resolve(directory, name, "card.yaml"), "utf8")),
   );
 
-test("all 28 APAR definitions remain draft metadata without live execution", async ({
+test("all 28 APAR draft definitions expose native Python/Rust and explicit remaining gaps", async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -26,12 +26,16 @@ test("all 28 APAR definitions remain draft metadata without live execution", asy
   page.on("pageerror", (error) => errors.push(error.message));
   for (const card of cards) {
     expect(card.status).toBe("draft");
-    for (const implementation of Object.values(card.implementations) as {
-      status: string;
-      path: string | null;
-    }[]) {
-      expect(implementation.status).toBe("not_implemented");
-      expect(implementation.path).toBeNull();
+    for (const [language, implementation] of Object.entries(
+      card.implementations,
+    ) as [string, { status: string; path: string | null }][]) {
+      if (["python", "rust"].includes(language)) {
+        expect(implementation.status).toBe("implemented");
+        expect(implementation.path).not.toBeNull();
+      } else {
+        expect(implementation.status).toBe("not_implemented");
+        expect(implementation.path).toBeNull();
+      }
     }
     await page.goto(`/#rules/${card.id}`);
     const article = page.getByRole("article").filter({
@@ -52,16 +56,15 @@ test("all 28 APAR definitions remain draft metadata without live execution", asy
       "starts occupied and mode clocks concurrently",
     );
     await expect(article).toContainText(
-      "Sampling must form exact 60-second links",
+      "Only exact 60-second links contribute duration",
     );
-    await expect(article).toContainText(
-      "Interactive evaluation awaits a native Rust implementation",
-    );
+    await expect(article.getByRole("status")).toContainText("fault seconds");
     await expect(
       article.getByRole("heading", { name: "Try the rule", exact: true }),
-    ).toHaveCount(0);
-    await expect(article.getByRole("slider")).toHaveCount(0);
-    await expect(article.getByLabel("Example", { exact: true })).toHaveCount(0);
+    ).toHaveCount(1);
+    await expect(
+      article.getByRole("combobox", { name: "Example", exact: true }),
+    ).toHaveCount(1);
     await expect(
       article.getByText("See this condition in the operating-state system", {
         exact: true,
@@ -86,7 +89,7 @@ test("all 28 APAR definitions remain draft metadata without live execution", asy
       await expect(eligibility).toHaveCount(0);
     }
   }
-  expect(workers).toEqual([]);
+  expect(workers.some((url) => url.includes("engine.worker"))).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -102,7 +105,8 @@ test("APAR availability filters retain definitions without inventing verificatio
   expect(
     apar.every(
       (rule: { verifiedLanguages: string[] }) =>
-        rule.verifiedLanguages.length === 0,
+        JSON.stringify([...rule.verifiedLanguages].sort()) ===
+        JSON.stringify(["python", "rust"]),
     ),
   ).toBe(true);
   await page.goto("/#rules");
@@ -112,7 +116,7 @@ test("APAR availability filters retain definitions without inventing verificatio
   await page
     .getByLabel("Vector-verified language", { exact: true })
     .selectOption("python");
-  await expect(page.locator(".catalog-cards article")).toHaveCount(0);
+  await expect(page.locator(".catalog-cards article")).toHaveCount(28);
   await page
     .getByLabel("Vector-verified language", { exact: true })
     .selectOption("");

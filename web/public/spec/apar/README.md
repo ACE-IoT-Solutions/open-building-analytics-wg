@@ -2,10 +2,11 @@
 
 `pipeline.apar` selects `oba-apar-table-v1` and one rule number1–28. It is a
 separate additive family: existing canonical 0.2 and faithful Source 0.3 pipelines
-retain their own meanings and bytes. APAR is batch-only at this pre-native
-checkpoint. Every target remains not implemented; an unavailable rule must be
-refused before canonical preprocessing. This specification adds definitions, not
-an executable numerical AST or an APAR runtime.
+retain their own meanings and bytes. APAR is batch-only and requires an explicit
+qualified hardware/context binding. Python and Rust expose handwritten native
+batch entrypoints; the corpus-bound conformance matrix determines verification.
+Other unavailable targets are refused before canonical preprocessing. The
+specification is declarative metadata, not an executable numerical AST.
 
 ## Source decisions
 
@@ -117,8 +118,8 @@ The [read-only registry](registry.json) binds dimensions and original symbolic
 expressions. `aparOperand` and math symbol bindings are exclusive to this family;
 a canonical or Source card cannot borrow their normalization semantics. Native
 implementations must be handwritten and reviewed separately. Current cards remain
-draft with all six target capabilities absent. Hand vectors demonstrate expected
-behavior, not execution or commissioned field accuracy.
+draft with target-specific capabilities. Hand vectors demonstrate expected
+behavior; verified execution remains separate from commissioned field accuracy.
 
 ## Configuration representation bounds
 

@@ -42,6 +42,8 @@ const diagnosticUnits: Record<string, string> = {
   inputEligibility: "1",
 };
 const isSource = computed(() => "profile" in props.rule.pipeline);
+const isApar = computed(() => "apar" in props.rule.pipeline);
+const exactClock = computed(() => isSource.value || isApar.value);
 const selectedCase = ref(props.rule.workedExample);
 const vector = computed(
   () =>
@@ -52,7 +54,7 @@ const vector = computed(
 function currentRoleValue(role: string): number | null {
   const raw = vector.value.input[sample.value]?.[role];
   if (!raw?.trim()) return null;
-  const value = isSource.value ? scalar(raw) : Number(raw);
+  const value = exactClock.value ? scalar(raw) : Number(raw);
   return Number.isFinite(value) ? value : null;
 }
 const params = ref<Record<string, number>>({
@@ -77,10 +79,10 @@ const roleNames = computed(() =>
 const input = computed(() => {
   const rows = vector.value.input;
   return {
-    timestamps: isSource.value
+    timestamps: exactClock.value
       ? new Float64Array()
       : Float64Array.from(rows, (row) => Date.parse(row.timestamp_utc) / 1000),
-    ...(isSource.value
+    ...(exactClock.value
       ? {
           timestampsUtc: rows.map((row) => row.timestamp_utc),
           ...(rows.some((row) => "equipment_id" in row)
@@ -92,7 +94,7 @@ const input = computed(() => {
       roleNames.value.map((name) => [
         name,
         Float64Array.from(rows, (row) =>
-          isSource.value
+          exactClock.value
             ? scalar(row[name] ?? "")
             : row[name] === ""
               ? NaN
@@ -113,9 +115,16 @@ async function evaluate() {
   const current = ++revision;
   try {
     const start = performance.now();
-    const output = await engine.run(props.rule.id, input.value, {
-      ...params.value,
-    });
+    const output = await engine.run(
+      props.rule.id,
+      input.value,
+      {
+        ...params.value,
+      },
+      isApar.value
+        ? structuredClone(toRaw(vector.value.case.aparBinding))
+        : undefined,
+    );
     if (current === revision) {
       result.value = output;
       elapsed.value = performance.now() - start;
@@ -148,6 +157,13 @@ watch(selectedCase, () => {
   void evaluate();
 });
 function diagnosticUnit(name: string): string {
+  if (isApar.value) {
+    if (name.endsWith("ElapsedSeconds")) return "s";
+    if (name.startsWith("averaged") && name.includes("Temperature"))
+      return "°C";
+    if (name === "transitionCount") return "count";
+    return "1";
+  }
   if (!isSource.value) return diagnosticUnits[name] || "";
   const operand = name.startsWith("effective.")
     ? "wire." + name.slice(10)
@@ -158,10 +174,12 @@ function diagnosticUnit(name: string): string {
   );
 }
 const displayGap = computed(() =>
-  isSource.value
-    ? (result.value?.sourceExecution?.fixedSourceLiterals.clockMaxGapSeconds ??
-      3600)
-    : params.value.maxGapSeconds,
+  isApar.value
+    ? 60
+    : isSource.value
+      ? (result.value?.sourceExecution?.fixedSourceLiterals
+          .clockMaxGapSeconds ?? 3600)
+      : params.value.maxGapSeconds,
 );
 </script>
 <template>
@@ -187,6 +205,16 @@ const displayGap = computed(() =>
       Each example starts with its stated parameter overrides. The table below
       lists the card defaults.
     </p>
+    <details v-if="isApar">
+      <summary>Qualified APAR example binding</summary>
+      <p>
+        This authored example supplies one hardware identity and qualified
+        operating modes. Its classifier tolerances must match the parameters. A
+        mode cannot replace missing actuator evidence. These bindings describe
+        the example, not your equipment.
+      </p>
+      <pre>{{ JSON.stringify(vector.case.aparBinding, null, 2) }}</pre>
+    </details>
     <div v-for="parameter in rule.parameters" :key="parameter.name">
       <label :for="parameter.name"
         >{{ parameter.name }}: {{ params[parameter.name] ?? parameter.default }}
@@ -194,10 +222,10 @@ const displayGap = computed(() =>
       ><input
         :id="parameter.name"
         :value="params[parameter.name] ?? parameter.default"
-        type="range"
+        :type="isApar ? 'number' : 'range'"
         :min="parameter.min"
         :max="parameter.max"
-        :step="parameter.unit === '1' ? 0.01 : 1"
+        :step="isApar ? 'any' : parameter.unit === '1' ? 0.01 : 1"
         @input="
           params[parameter.name] = Number(
             ($event.target as HTMLInputElement).value,
@@ -217,9 +245,14 @@ const displayGap = computed(() =>
       <p>
         Covered {{ result.summary.coveredSeconds }} of
         {{ result.summary.activeSeconds }}
-        {{ isSource ? "source-active" : "running" }} seconds.<span
-          v-if="result.summary.reason"
-        >
+        {{
+          isSource
+            ? "source-active"
+            : isApar
+              ? "occupied applicable or unknown-context"
+              : "running"
+        }}
+        seconds.<span v-if="result.summary.reason">
           Assessment reason:
           {{ result.summary.reason.replaceAll("_", " ") }}.</span
         ><span v-if="result.summary.reason === 'insufficient_coverage'">
@@ -249,7 +282,8 @@ const displayGap = computed(() =>
           :timeline="result.timeline"
           :sample="sample"
           :max-gap="displayGap"
-          :coordinates="isSource ? result.timeline.timestamps : undefined"
+          :coordinates="exactClock ? result.timeline.timestamps : undefined"
+          :cadence-seconds="isApar ? 60 : undefined"
         />
         <label
           >Inspect sample

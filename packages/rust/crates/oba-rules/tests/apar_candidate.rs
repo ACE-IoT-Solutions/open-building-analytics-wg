@@ -1,8 +1,6 @@
 //! Isolated candidate admission against pre-authored APAR vectors.
 
-pub use oba_rules::{metadata, Inputs, RuleOutput, Summary, Timeline};
-#[path = "../src/apar/mod.rs"]
-mod apar;
+use oba_rules::{apar, Inputs, Summary};
 
 use apar::{evaluate, AparInput};
 use serde_json::{json, Value};
@@ -10,6 +8,30 @@ use std::{collections::BTreeMap, fs, path::PathBuf};
 
 fn repository() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..")
+}
+
+#[test]
+fn public_errors_escape_dynamic_json_pointer_segments_before_input() {
+    let case: Value = serde_json::from_slice(
+        &fs::read(repository().join("rules/apar/r25/vectors/fault/case.json")).unwrap(),
+    )
+    .unwrap();
+    let mut params: BTreeMap<String, Value> =
+        serde_json::from_value(case["params"].clone()).unwrap();
+    let input = AparInput {
+        timestamps: vec![],
+        columns: BTreeMap::new(),
+    };
+    params.insert("a/b~c".into(), json!(1));
+    let error = evaluate("apar.r25", &input, &params, &case["aparBinding"]).unwrap_err();
+    assert_eq!(error.code, "invalid_configuration");
+    assert_eq!(error.path, "/parameters/a~1b~0c");
+    params.remove("a/b~c");
+    let mut binding = case["aparBinding"].clone();
+    binding["a/b~c"] = json!(1);
+    let error = evaluate("apar.r25", &input, &params, &binding).unwrap_err();
+    assert_eq!(error.code, "invalid_configuration");
+    assert_eq!(error.path, "/a~1b~0c");
 }
 
 fn csv_input(path: &std::path::Path) -> AparInput {
@@ -227,7 +249,7 @@ fn typed_cells_are_not_coerced_and_public_dispatch_stays_closed() {
     );
     assert!(oba_rules::evaluate("apar.r04", &base, &BTreeMap::new())
         .unwrap_err()
-        .contains("not_implemented"));
+        .contains("apar_binding"));
 }
 
 #[test]

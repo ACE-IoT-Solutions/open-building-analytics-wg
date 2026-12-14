@@ -4,6 +4,8 @@ import init, {
   run_source,
   list_rules,
   source_utc_seconds,
+  apar_utc_seconds,
+  run_apar,
 } from "../../pkg/oba_wasm";
 import type { RuleOutput } from "../lib/runtime";
 import type {
@@ -16,6 +18,7 @@ import type {
 import { parseCsv, scalar, clock, cell } from "../lib/playground/csv";
 import { toSi } from "../lib/playground/units";
 import { displayWindow } from "../lib/playground/display";
+import { aparBinding, jobProfile } from "../lib/playground/apar";
 const ready = init();
 let profiles = new Map<string, Profile>();
 let headers: string[] = [],
@@ -28,6 +31,7 @@ const outputs = new Map<
     output: RuleOutput;
     columns: Record<string, Float64Array>;
     times: Float64Array;
+    originalUtc?: string[];
   }
 >();
 function requiredProfile(id: string): Profile {
@@ -60,16 +64,24 @@ async function assess(mapping: Mapping, jobs: Job[]) {
   const sourceSelected = jobs.some(
     (job) => requiredProfile(job.ruleId).profileId,
   );
-  if (sourceSelected && mapping.timestamp.format !== "iso")
+  const aparSelected = jobs.some(
+    (job) => requiredProfile(job.ruleId).aparPolicyId,
+  );
+  if ((sourceSelected || aparSelected) && mapping.timestamp.format !== "iso")
     throw new Error(
-      "Source CSV clocks require explicit UTC ISO text; direct typed-f64 APIs have a separate documented clock subset.",
+      "Source and APAR CSV clocks require explicit UTC ISO text; direct typed-f64 APIs have separate documented clock subsets.",
     );
   // Validate Source lexical precision/calendar before ANY floating timestamp parsing.
   const sourceTimes = sourceSelected
     ? source_utc_seconds(rows.map((row) => row[index]))
     : undefined;
+  const aparTimes = aparSelected
+    ? apar_utc_seconds(rows.map((row) => row[index]))
+    : undefined;
   const canonicalSelected = jobs.some(
-    (job) => !requiredProfile(job.ruleId).profileId,
+    (job) =>
+      !requiredProfile(job.ruleId).profileId &&
+      !requiredProfile(job.ruleId).aparPolicyId,
   );
   times = canonicalSelected
     ? Float64Array.from(rows, (r, i) => {
@@ -79,7 +91,7 @@ async function assess(mapping: Mapping, jobs: Job[]) {
           throw new Error(`Row ${i + 2}: ${(error as Error).message}`);
         }
       })
-    : sourceTimes!;
+    : sourceTimes || aparTimes!;
   for (let i = 1; i < times.length; i++)
     if (times[i] <= times[i - 1])
       throw new Error(
@@ -90,7 +102,7 @@ async function assess(mapping: Mapping, jobs: Job[]) {
   const started = performance.now();
   // Validate every job and binding before running any rule.
   for (const job of jobs) {
-    const profile = requiredProfile(job.ruleId);
+    const profile = jobProfile(requiredProfile(job.ruleId), job);
     if (
       !profile.equipment.some((equipment) =>
         mapping.equipment.split("+").includes(equipment),
@@ -124,7 +136,7 @@ async function assess(mapping: Mapping, jobs: Job[]) {
     }
   }
   for (const job of jobs) {
-    const profile = requiredProfile(job.ruleId),
+    const profile = jobProfile(requiredProfile(job.ruleId), job),
       columns: Record<string, Float64Array> = Object.create(null);
     for (const role of profile.roles) {
       const optionalBinding = mapping.roles[role.name];
@@ -144,22 +156,45 @@ async function assess(mapping: Mapping, jobs: Job[]) {
         );
       columns[role.name] = cache.get(key)!;
     }
-    const jobTimes = profile.profileId ? sourceTimes! : times;
+    const jobTimes = profile.aparPolicyId
+      ? aparTimes!
+      : profile.profileId
+        ? sourceTimes!
+        : times;
     const identityColumn = headers.indexOf("equipment_id");
     const output = (
-      profile.profileId
-        ? run_source(
+      profile.aparPolicyId
+        ? run_apar(
             job.ruleId,
             jobTimes,
             columns,
             job.params,
+            aparBinding(job),
             identityColumn < 0
               ? undefined
               : rows.map((row) => row[identityColumn]),
           )
-        : run(job.ruleId, jobTimes, columns, job.params)
+        : profile.profileId
+          ? run_source(
+              job.ruleId,
+              jobTimes,
+              columns,
+              job.params,
+              identityColumn < 0
+                ? undefined
+                : rows.map((row) => row[identityColumn]),
+            )
+          : run(job.ruleId, jobTimes, columns, job.params)
     ) as RuleOutput;
-    outputs.set(job.id, { job, output, columns, times: jobTimes });
+    outputs.set(job.id, {
+      job,
+      output,
+      columns,
+      times: jobTimes,
+      ...(profile.aparPolicyId
+        ? { originalUtc: rows.map((row) => row[index]) }
+        : {}),
+    });
     results.push({
       id: job.id,
       ruleId: job.ruleId,
@@ -190,7 +225,8 @@ function view(id: string, role: string, start: number) {
     selected.unit,
     start,
     result.output.sourceExecution?.fixedSourceLiterals.clockMaxGapSeconds ??
-      result.job.params.maxGapSeconds,
+      (profile.aparPolicyId ? 60 : result.job.params.maxGapSeconds),
+    profile.aparPolicyId ? 60 : undefined,
   );
   const execution = result.output.sourceExecution;
   if (execution && result.output.profileId) {
@@ -231,6 +267,7 @@ function exportResult(id: string) {
   let lines = [
     [
       "timestamp_unix_seconds",
+      ...(item.originalUtc ? ["timestamp_utc_original"] : []),
       ...(output.profileId ? ["timestamp_utc_microseconds"] : []),
       "job",
       "rule",
@@ -248,6 +285,7 @@ function exportResult(id: string) {
     lines.push(
       [
         times[i],
+        ...(item.originalUtc ? [item.originalUtc[i]] : []),
         ...(output.profileId
           ? [output.sourceExecution!.clockMicroseconds[i]]
           : []),
@@ -279,15 +317,22 @@ self.onmessage = async ({ data }: MessageEvent<Envelope>) => {
         (
           list_rules() as {
             id: string;
-            pipeline: { profile?: { id: string } };
+            pipeline: { profile?: { id: string }; apar?: { policyId: string } };
           }[]
-        ).map((card) => [card.id, card.pipeline.profile?.id]),
+        ).map((card) => [
+          card.id,
+          {
+            source: card.pipeline.profile?.id,
+            apar: card.pipeline.apar?.policyId,
+          },
+        ]),
       );
       if (
         (p.profiles as Profile[]).some(
           (profile) =>
             !compiled.has(profile.id) ||
-            compiled.get(profile.id) !== profile.profileId,
+            compiled.get(profile.id)?.source !== profile.profileId ||
+            compiled.get(profile.id)?.apar !== profile.aparPolicyId,
         )
       )
         throw new Error(

@@ -15,6 +15,7 @@ export interface Parameter {
 }
 export interface Profile {
   profileId?: string;
+  aparPolicyId?: string;
   id: string;
   title: string;
   equipment: string[];
@@ -35,6 +36,7 @@ export interface Job {
   id: string;
   ruleId: string;
   params: Record<string, number>;
+  aparBindingText?: string;
 }
 export interface Dataset {
   headers: string[];

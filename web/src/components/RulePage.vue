@@ -249,8 +249,8 @@ function download(value: unknown, filename: string) {
         normalizes commands before role-local EWMA. Defaults first assess a
         stable initial mode at 90 minutes and confirm continuous true at 150
         minutes. Rule 28 instead requires occupied delay and a full known
-        rolling hour. Sampling must form exact 60-second links; unavailable
-        native examples cannot execute this policy.
+        rolling hour. Only exact 60-second links contribute duration. Native
+        examples use their explicit qualified APAR hardware and context binding.
       </p>
       <p>
         {{

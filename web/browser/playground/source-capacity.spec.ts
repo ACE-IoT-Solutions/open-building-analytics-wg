@@ -6,6 +6,7 @@ const catalog: Rule[] = readdirSync("src/data/generated")
   .map((p) => JSON.parse(readFileSync(`src/data/generated/${p}`, "utf8")))
   .filter(
     (card) =>
+      card.specVersion === "0.2.0" &&
       !("profile" in card.pipeline) &&
       card.implementations.rust.status !== "not_implemented",
   );

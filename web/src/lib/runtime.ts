@@ -6,6 +6,8 @@ export interface RuleInput {
   timestampsUtc?: string[];
   equipmentIds?: string[];
 }
+export type AparBinding =
+  import("./generated/cards").HttpsOpenBuildingAnalyticsOrgSpecAparBindingSchemaJson;
 export interface SourceExecution {
   version: string;
   clockMicroseconds: string[];
@@ -43,6 +45,7 @@ export interface EngineRequest {
   ruleId?: string;
   input?: RuleInput;
   params?: Record<string, number>;
+  aparBinding?: AparBinding;
 }
 export interface EngineResponse {
   requestId: number;
@@ -84,12 +87,14 @@ export class Engine {
     ruleId: string,
     input: RuleInput,
     params: Record<string, number>,
+    aparBinding?: AparBinding,
   ): Promise<RuleOutput> {
     return (await this.request({
       type: "run",
       ruleId,
       input,
       params,
+      aparBinding,
     })) as RuleOutput;
   }
   close() {

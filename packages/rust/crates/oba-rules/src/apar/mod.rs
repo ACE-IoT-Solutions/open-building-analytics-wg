@@ -1,4 +1,4 @@
-//! Isolated handwritten APAR candidate; normal capability dispatch stays closed.
+//! Handwritten APAR batch kernels with an explicit qualified binding.
 
 #[cfg(test)]
 mod arithmetic_controls;
@@ -12,6 +12,7 @@ mod frozen_controls;
 mod math;
 mod predicates;
 mod summary;
+pub mod transport;
 mod types;
 
 use serde_json::Value;
@@ -20,8 +21,8 @@ pub use types::{AparError, AparInput};
 
 /// Evaluate a trusted APAR definition with an explicit qualified binding.
 ///
-/// This candidate module is exercised only by its isolated admission harness;
-/// it is not registered in the public rule dispatcher or capability metadata.
+/// APAR is a separate batch policy. The generic unbound/streaming entrypoints
+/// cannot infer its equipment identity, occupancy or context provenance.
 pub fn evaluate(
     id: &str,
     input: &AparInput,

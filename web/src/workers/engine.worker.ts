@@ -5,10 +5,13 @@ import init, {
   run,
   run_source,
   source_utc_seconds,
+  apar_utc_seconds,
+  run_apar,
 } from "../../pkg/oba_wasm";
 import type { EngineRequest, RuleOutput } from "../lib/runtime";
 const ready = init();
 let sourceRules: Set<string> | undefined;
+let aparRules: Set<string> | undefined;
 self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
   try {
     await ready;
@@ -24,15 +27,32 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
           .map((card) => card.id),
       );
       const evaluate = sourceRules.has(data.ruleId) ? run_source : run;
-      result = evaluate(
-        data.ruleId,
-        data.input.timestampsUtc
-          ? source_utc_seconds(data.input.timestampsUtc)
-          : data.input.timestamps,
-        data.input.columns,
-        data.params || {},
-        data.input.equipmentIds,
+      aparRules ||= new Set(
+        (list_rules() as { id: string; pipeline: { apar?: unknown } }[])
+          .filter((card) => card.pipeline.apar)
+          .map((card) => card.id),
       );
+      const timestamps = data.input.timestampsUtc
+        ? aparRules.has(data.ruleId)
+          ? apar_utc_seconds(data.input.timestampsUtc)
+          : source_utc_seconds(data.input.timestampsUtc)
+        : data.input.timestamps;
+      result = aparRules.has(data.ruleId)
+        ? run_apar(
+            data.ruleId,
+            timestamps,
+            data.input.columns,
+            data.params || {},
+            data.aparBinding,
+            data.input.equipmentIds,
+          )
+        : evaluate(
+            data.ruleId,
+            timestamps,
+            data.input.columns,
+            data.params || {},
+            data.input.equipmentIds,
+          );
     }
     const transfers: Transferable[] = [];
     if (data.type === "run") {

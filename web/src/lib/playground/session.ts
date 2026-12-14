@@ -1,4 +1,12 @@
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from "vue";
+import { jobProfile } from "./apar";
 import { loadRule } from "../content";
 import { nativeProfiles } from "./profiles";
 import { Playground, download } from "./client";
@@ -34,9 +42,15 @@ export function usePlayground() {
   });
   const required = computed(() => {
     const roles = new Map<string, import("./types").Role>();
-    for (const job of jobs.value)
-      for (const role of profiles.value.find((p) => p.id === job.ruleId)!
-        .roles) {
+    for (const job of jobs.value) {
+      const base = profiles.value.find((p) => p.id === job.ruleId)!;
+      let profile = base;
+      try {
+        profile = jobProfile(base, job);
+      } catch {
+        /* An incomplete edited binding is reported on evaluation. */
+      }
+      for (const role of profile.roles) {
         const existing = roles.get(role.name);
         roles.set(role.name, {
           ...role,
@@ -45,8 +59,18 @@ export function usePlayground() {
             : Boolean(role.optional),
         });
       }
+    }
     return [...roles.values()];
   });
+  watch(
+    required,
+    (roles) => {
+      for (const role of roles)
+        if (!mapping.value.roles[role.name])
+          mapping.value.roles[role.name] = { column: "", unit: role.unit };
+    },
+    { flush: "sync" },
+  );
   const selectedProfile = computed(() =>
     profiles.value.find(
       (p) => p.id === jobs.value.find((j) => j.id === selected.value)?.ruleId,
@@ -111,6 +135,15 @@ export function usePlayground() {
               {
                 id: `${card.id}-1`,
                 ruleId: card.id,
+                ...("apar" in card.pipeline
+                  ? {
+                      aparBindingText: JSON.stringify(
+                        vector.case.aparBinding,
+                        null,
+                        2,
+                      ),
+                    }
+                  : {}),
                 params:
                   "profile" in card.pipeline
                     ? {

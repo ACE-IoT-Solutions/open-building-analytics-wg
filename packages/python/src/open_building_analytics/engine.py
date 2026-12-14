@@ -52,9 +52,29 @@ PREDICATES: dict[str, Callable[..., bool | None | KernelResult]] = {
 }
 
 
-def run(rule_id: str, frame: pd.DataFrame, params: dict | None = None) -> RuleResult:
+def run(
+    rule_id: str,
+    frame: pd.DataFrame,
+    params: dict | None = None,
+    *,
+    apar_binding: dict | None = None,
+) -> RuleResult:
     """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
     card = describe(rule_id)
+    if "apar" in card["pipeline"]:
+        if card["implementations"]["python"]["status"] == "not_implemented":
+            raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+        from .apar import APARError, evaluate
+
+        if apar_binding is None:
+            raise APARError(
+                "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+            )
+        return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+    if apar_binding is not None:
+        from .apar import APARError
+
+        raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
     if "profile" in card["pipeline"]:
         if card["implementations"]["python"]["status"] == "not_implemented":
             raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")

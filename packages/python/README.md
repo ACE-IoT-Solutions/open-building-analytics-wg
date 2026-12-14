@@ -4,11 +4,13 @@ Python package and preserved legacy API (PY / F).
 
 ## Catalog and batch profiles
 
-Schema 0.3 catalogs expose 31 definitions: 16 canonical rules and 15 rules in the
-separate pinned `openfdd-postgres-16b34032-v1` source profile. Both sets execute
-through `open_building_analytics.run`; source dispatch precedes canonical
-preprocessing. This is a native Python implementation of the pinned source
-semantics, not a PostgreSQL subprocess or an assertion of canonical equivalence.
+The catalog includes canonical rules, the separate pinned
+`openfdd-postgres-16b34032-v1` source profile and APAR definitions. Native Python
+supports canonical 0.2, Source 0.3 and the explicit APAR 0.4 policy. Check each
+card's declared capability before execution; a definition alone does not establish
+fresh conformance evidence. All three branches execute through
+`open_building_analytics.run`. Source dispatch precedes canonical preprocessing
+and implements the pinned semantics in native Python without a PostgreSQL subprocess.
 
 Source results add `profileId`, exact nullable decimal `sourceSummary` strings,
 and captured `sourceExecution` evidence. Numeric diagnostics remain numeric
@@ -31,3 +33,32 @@ input/profile shapes produce typed errors, not fabricated unknown assessments.
 Declared unavailable targets stay excluded from their conformance selector;
 a claimed capability without a kernel must fail. A definition or native
 implementation status does not by itself establish fresh conformance evidence.
+
+
+## APAR requires an explicit binding
+
+Pass the commissioned APAR context as a keyword, separately from numeric parameter
+overrides: `run("apar.r04", frame, params, apar_binding=binding)`. The binding uses
+`oba-apar-context-v1` for classification and `oba-apar-table-v1` for assessment,
+with exact resolved heating/cooling/mixing tolerances, AHU identity, occupancy,
+command/end-point sources and supplied-mode provenance where applicable. Supplying
+a mode does not supply missing command evidence. APAR modes are independent of
+G36 states; neither a state number nor a parameter dictionary replaces a binding.
+
+Use `apar.csv_ingress.read_apar_csv(path)` for CSV transport. It retains equipment
+labels and UTC nanoseconds, accepts ASCII RFC3339 UTC text with `T`, `Z` or
+`+00:00` and at most nine fractional digits, and parses numeric roles separately.
+Date-only, nonzero/unknown offsets, leap seconds and longer fractional tokens are
+refused. Datetime projection must preserve exact original order and the exact
+60-second adjacency classification; otherwise it raises `APARError` with a stable
+`code` and JSONPointer `path`. Raw finite binary64 clocks retain their own coordinate
+contract. Missing current measurements stay unknown; canonical CSV behavior is
+unchanged.
+
+APAR returns the existing five result fields: raw, confirmed, summary, numeric
+diagnostics and original-row timeline. The named OBA concurrent-clock policy is
+explicitly distinguished from a literal implementation of NISTIR 7365 Appendix 1.
+No synthetic timer rows, G36 fallback or numerical AST evaluation is used.
+`classify_apar_context` and `normalize_apar_commands` expose the corresponding
+current-context utilities. Passing `apar_binding` to another family is a typed
+configuration error. Unavailable capability still refuses before input processing.
