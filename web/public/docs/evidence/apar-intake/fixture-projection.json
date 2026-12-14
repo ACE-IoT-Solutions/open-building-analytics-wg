@@ -1,0 +1,39 @@
+{
+  "scope": "Explicit structural projection of historical hand-fixture names only; not runtime aliases, no numeric or expected-value transformation",
+  "contextInputs": {
+    "occupied": "ahu_occupied_operation_status",
+    "hc": "heating_valve_position_command",
+    "cc": "cooling_valve_position_command",
+    "dmp": "outdoor_air_intake_damper_position_command",
+    "minimum": "effective_minimum_mixing_command_position"
+  },
+  "historicalContextBinding": {
+    "policyId": "classifierId"
+  },
+  "historicalReviewSupplementParameters": {
+    "damperAllowance": "damperTolerance",
+    "coolingAllowance": "coolingTolerance"
+  },
+  "scalarSymbolsToParameters": {
+    "et": "temperatureAllowance",
+    "eh": "heatingTolerance",
+    "ec": "coolingTolerance",
+    "ed": "damperTolerance",
+    "ef": "fractionAllowance",
+    "fs": "supplyFanRise",
+    "fr": "returnFanRise",
+    "deltaMin": "minimumTemperatureDifference",
+    "fmin": "minimumOutdoorFraction",
+    "maximumTransitionsPerHour": "maximumTransitionsPerHour"
+  },
+  "distinctIdentities": {
+    "classifierId": "oba-apar-context-v1",
+    "policyId": "oba-apar-table-v1"
+  },
+  "notes": [
+    "Full original frozen files stay byte-exact.",
+    "The independently reviewed pointwise comparisons supply already processed operands; source-card fixtures explicitly choose unit EWMA and zero delays to isolate them.",
+    "No normalizer or rule is executed by this mapping.",
+    "Do not infer a numeric command, target, endpoint or equipment alias from a supplied mode."
+  ]
+}

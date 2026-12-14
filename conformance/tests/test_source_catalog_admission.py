@@ -1,6 +1,7 @@
 """Native capability claims match actual per-target Source dispatch."""
 
 from copy import deepcopy
+import json
 from pathlib import Path
 import sys
 
@@ -17,12 +18,35 @@ from packages.cdl.transport import InputError  # noqa: E402
 from packages.sql.harness import run as sql  # noqa: E402
 
 SOURCE_IDS = {f"openfdd.fc{number}" for number in range(1, 16)}
+APAR_IDS = {f"apar.r{number:02}" for number in range(1, 29)}
 
 
 def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
     identifiers = set(list_rules())
-    assert len(identifiers) == 31
-    assert SOURCE_IDS < identifiers
+    maintained = {
+        json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
+    }
+    assert identifiers == maintained
+    assert len(SOURCE_IDS) == 15 and len(APAR_IDS) == 28
+    assert set(engine.PREDICATES) == {f"g36.mzvav.fc{n:02}" for n in range(1, 16)} | {
+        "oba.sensor.flatline"
+    }
+    existing = SOURCE_IDS | set(engine.PREDICATES)
+    assert len(existing) == 31
+    assert existing | APAR_IDS <= identifiers
+    assert {
+        identifier
+        for identifier in identifiers
+        if describe(identifier)["implementations"]["python"]["status"] != "not_implemented"
+    } == existing
+    for identifier in APAR_IDS:
+        card = describe(identifier)
+        assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+        assert card["specVersion"] == "0.4.0" and card["status"] == "draft"
+        assert all(
+            entry["status"] == "not_implemented" and entry["path"] is None
+            for entry in card["implementations"].values()
+        )
     assert {card["id"] for card in sql.catalog_cards()} == identifiers
     assert {card["id"] for card in axon.catalog_cards(ROOT)} == identifiers
     assert set(cdl.registry(ROOT)) == identifiers

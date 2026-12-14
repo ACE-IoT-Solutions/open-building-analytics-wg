@@ -4,7 +4,7 @@ import json
 import shutil
 from pathlib import Path
 import pytest
-from packages.cdl.generator.run import bind, collect, main
+from packages.cdl.generator.run import bind, collect, main, supported_canonical_contract
 from packages.cdl.transport import InputError, read_json
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -28,10 +28,14 @@ def test_candidate_bundle_contains_each_catalog_case():
     expected = [
         case
         for path in (ROOT / "rules").rglob("card.yaml")
-        if read_json(path)["implementations"]["cdl"].get("expressible") is not False
+        if supported_canonical_contract(read_json(path))
+        and read_json(path)["implementations"]["cdl"].get("expressible") is not False
         for case in path.parent.glob("vectors/*/case.json")
     ]
-    assert len(candidate) == len(expected)
+    assert len(candidate) == len(expected) == 1005
+    assert {case["ruleId"] for case in candidate} == {
+        f"g36.mzvav.fc{number:02}" for number in range(1, 16)
+    } | {"oba.sensor.flatline"}
     assert len({(c["ruleId"], c["caseId"]) for c in candidate}) == len(expected)
 
 
@@ -107,5 +111,102 @@ def test_source_profile_single_run_refuses_before_opening_input(tmp_path, capsys
         ]
     )
     assert status == 2
+    assert json.loads(capsys.readouterr().err)["error"]["code"] == "not_implemented"
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("candidate", [False, True])
+def test_metadata_only_apar_never_reaches_canonical_transport(tmp_path, monkeypatch, candidate):
+    card = read_json(ROOT / "rules/apar/r01/card.yaml")
+    monkeypatch.setattr(
+        "packages.cdl.generator.run.catalog", lambda _: {card["id"]: (card, tmp_path)}
+    )
+
+    def forbidden(*_):
+        raise AssertionError("Metadata-only APAR reached case/CSV transport")
+
+    monkeypatch.setattr("packages.cdl.generator.run.case_sources", forbidden)
+    assert collect(tmp_path, "*", candidate=candidate) == []
+
+
+@pytest.mark.parametrize(
+    "pipeline", [{"apar": {"policyId": "oba-apar-table-v1", "ruleNumber": 1}}, {"futureFamily": {}}]
+)
+def test_unknown_execution_contract_is_not_inferred_from_expressible_math(
+    tmp_path, monkeypatch, pipeline
+):
+    card = read_json(ROOT / "rules/g36.mzvav/fc01/card.yaml")
+    card["pipeline"] = pipeline
+    card["implementations"]["cdl"]["status"] = "not_implemented"
+    monkeypatch.setattr(
+        "packages.cdl.generator.run.catalog", lambda _: {card["id"]: (card, tmp_path)}
+    )
+    assert collect(tmp_path, "*", candidate=True) == []
+    card["implementations"]["cdl"]["status"] = "implemented"
+    with pytest.raises(InputError, match="No approved CDL execution contract"):
+        collect(tmp_path, "*", candidate=True)
+
+
+@pytest.mark.parametrize("candidate", [False, True])
+def test_claimed_apar_cannot_be_silently_skipped(tmp_path, monkeypatch, candidate):
+    card = read_json(ROOT / "rules/apar/r01/card.yaml")
+    card["implementations"]["cdl"].update(status="implemented", expressible=True)
+    monkeypatch.setattr(
+        "packages.cdl.generator.run.catalog", lambda _: {card["id"]: (card, tmp_path)}
+    )
+    with pytest.raises(InputError, match="No approved CDL execution contract"):
+        collect(tmp_path, "*", candidate=candidate)
+
+
+def test_apar_single_run_refuses_before_opening_input(tmp_path, capsys):
+    out = tmp_path / "no-result.json"
+    status = main(
+        [
+            "--root",
+            str(ROOT),
+            "run",
+            "--rule",
+            "apar.r01",
+            "--input",
+            str(tmp_path / "absent.csv"),
+            "--out",
+            str(out),
+        ]
+    )
+    assert status == 2
+    assert json.loads(capsys.readouterr().err)["error"]["code"] == "not_implemented"
+    assert not out.exists()
+
+
+def test_unknown_rule_id_with_canonical_shape_still_requires_an_execution_mapping(
+    tmp_path, monkeypatch
+):
+    card = read_json(ROOT / "rules/g36.mzvav/fc01/card.yaml")
+    card["id"] = "future.family.rule"
+    card["implementations"]["cdl"]["status"] = "not_implemented"
+    monkeypatch.setattr(
+        "packages.cdl.generator.run.catalog", lambda _: {card["id"]: (card, tmp_path)}
+    )
+    assert collect(tmp_path, "*", candidate=True) == []
+    card["implementations"]["cdl"]["status"] = "implemented"
+    for candidate in (False, True):
+        with pytest.raises(InputError, match="No approved CDL execution contract"):
+            collect(tmp_path, "*", candidate=candidate)
+
+
+@pytest.mark.parametrize("candidate", [False, True])
+def test_apar_only_conformance_refuses_without_empty_success_report(
+    tmp_path, monkeypatch, capsys, candidate
+):
+    def forbidden(*_):
+        raise AssertionError("An unavailable selection reached Cargo execution")
+
+    monkeypatch.setattr("packages.cdl.generator.run.execute", forbidden)
+    output = tmp_path / "no-empty-success.json"
+    output.write_text("stale")
+    args = ["--root", str(ROOT), "conformance", "--rules", "apar.*", "--out", str(output)]
+    if candidate:
+        args.append("--candidate-generated")
+    assert main(args) == 2
     assert json.loads(capsys.readouterr().err)["error"]["code"] == "not_implemented"
     assert not output.exists()

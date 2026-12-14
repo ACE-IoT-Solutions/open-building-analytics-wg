@@ -1,0 +1,1841 @@
+{
+  "id": "apar.r13",
+  "family": "apar",
+  "title": "Full cooling does not meet the supply target",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "nistir-6964",
+      "locator": "NISTIR 6964 Table 3.1 row13, printed25/PDF30; Table 3.2 applicability; section3.2.3 default allowances",
+      "basis": "government-report"
+    },
+    {
+      "id": "nist-tn1924",
+      "locator": "TN 1924 Table2 row13, printed3/PDF8; later correction for Rule 18 and all-occupied mode5",
+      "basis": "government-report"
+    },
+    {
+      "id": "nistir-7365",
+      "locator": "Table 4.1 and Appendix 1; EWMA/delay context only, not literal pseudocode parity",
+      "basis": "government-report"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/apar/README.md; approved concurrent-clock, missing-data, cadence and summary policy",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [],
+  "licenceNote": "Original explanation, symbolic metadata and independent hand vectors. Government report facts are attributed; no report table or licensed guideline text copied.",
+  "equipment": [
+    "single-duct-hydronic-ahu"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "3"
+    ],
+    "requiredGates": [
+      "Explicit controller occupied proof",
+      "APAR classifier identity and exact tolerance provenance",
+      "Fixed60s sequence and policy-specific warm-up"
+    ],
+    "limitations": "APAR modes are not G36 states. This OBA table policy differs from literal NISTIR 7365 Appendix 1; no controller writes or field-accuracy claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "ahu_occupied_operation_status",
+        "quantityKind": "status",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "apar_operating_mode",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "name": "cooling_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "discharge_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "discharge_air_temperature_setpoint",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "coolingTolerance",
+      "label": "Cooling command classification/comparison tolerance",
+      "description": "Cooling command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "temperatureAllowance",
+      "label": "Combined temperature comparison allowance",
+      "description": "Combined temperature comparison allowance",
+      "unit": "K",
+      "default": 1.7,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "heatingTolerance",
+      "label": "Heating command classification/comparison tolerance",
+      "description": "Heating command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "damperTolerance",
+      "label": "Normalized mixing command tolerance",
+      "description": "Normalized mixing command tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "occupancyDelaySeconds",
+      "label": "Concurrent occupied warm-up; OBA timing interpretation",
+      "description": "Concurrent occupied warm-up; OBA timing interpretation",
+      "unit": "s",
+      "default": 5400,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Unchanged current mode warm-up",
+      "description": "Unchanged current mode warm-up",
+      "unit": "s",
+      "default": 3600,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    },
+    {
+      "name": "ruleDelaySeconds",
+      "label": "Continuous eligible true persistence; Rule 28 bypasses",
+      "description": "Continuous eligible true persistence; Rule 28 bypasses",
+      "unit": "s",
+      "default": 3600,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    },
+    {
+      "name": "smoothingWeight",
+      "label": "Role-local EWMA weight; normalize commands first",
+      "description": "Role-local EWMA weight; normalize commands first",
+      "unit": "1",
+      "default": 0.1,
+      "min": 5e-324,
+      "max": 1,
+      "defaultSource": "nistir-7365"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "lte",
+          "args": [
+            {
+              "op": "abs",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    {
+                      "aparOperand": "c"
+                    },
+                    {
+                      "constant": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "aparOperand": "ec"
+            }
+          ]
+        },
+        {
+          "op": "gte",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "aparOperand": "S"
+                },
+                {
+                  "aparOperand": "SP"
+                }
+              ]
+            },
+            {
+              "aparOperand": "et"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((|(\\bar c - 1)| \\le \\varepsilon_c) \\land ((\\bar T_s - \\bar T_{sp}) \\ge \\varepsilon_t))",
+    "symbols": [
+      {
+        "symbol": "\\bar T_s",
+        "meaning": "Supply air temperature EWMA",
+        "unit": "°C",
+        "aparOperand": "S"
+      },
+      {
+        "symbol": "\\bar T_{sp}",
+        "meaning": "Supply air target EWMA",
+        "unit": "°C",
+        "aparOperand": "SP"
+      },
+      {
+        "symbol": "\\bar c",
+        "meaning": "Cooling command normalized by 100 before EWMA",
+        "unit": "1",
+        "aparOperand": "c"
+      },
+      {
+        "symbol": "\\varepsilon_c",
+        "meaning": "Cooling command classification/comparison tolerance",
+        "unit": "1",
+        "aparOperand": "ec"
+      },
+      {
+        "symbol": "\\varepsilon_t",
+        "meaning": "Combined temperature comparison allowance",
+        "unit": "K",
+        "aparOperand": "et"
+      }
+    ]
+  },
+  "pipeline": {
+    "apar": {
+      "policyId": "oba-apar-table-v1",
+      "ruleNumber": 13
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "In APAR modes 3, screen the published relationship abs(c-1) <= ec AND S-SP >= et. Read every allowance and input qualification before interpreting a result.",
+  "whyItMatters": "A persistent relationship can reveal a control or sensor condition worth inspecting. A command describes controller intent; it does not prove valve, damper or coil response.",
+  "likelyCauses": [
+    "A sensor offset or incorrect physical binding",
+    "A controller target or actuator command inconsistent with current demand",
+    "Equipment response that requires a site investigation"
+  ],
+  "falsePositiveNotes": [
+    "Warm-up, changing modes or missing signals are unassessed under this policy.",
+    "A command describes controller intent, and a capacity flag alone does not establish a failed component."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Verify every binding against the declared hardware and APAR classifier provenance.",
+    "Inspect the independent worked example and missing/cadence cases.",
+    "Native implementations remain unavailable pending independent card/vector review."
+  ],
+  "vectors": [
+    {
+      "case": {
+        "id": "boundary",
+        "title": "Boundary",
+        "kind": "boundary",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Independent frozen pointwise hand arithmetic: both inclusive bounds hold. Unit-weight banks and zero delays preserve these constant operands. Two admitted60s intervals; final row has zero duration.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "87.5",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "87.5",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "87.5",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 120
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "fault",
+        "title": "Fault",
+        "kind": "fault",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Independent frozen pointwise hand arithmetic: deviation0 and temperature error2>=2. Unit-weight banks and zero delays preserve these constant operands. Two admitted60s intervals; final row has zero duration.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 120
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap",
+        "title": "Gap",
+        "kind": "gap",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Fault scalar is the independent fault oracle. The60..180 discontinuity contributes no held duration and resets sequences; zero delays permit destination assessment. Only0..60 contributes60s.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 60,
+          "coveredSeconds": 60,
+          "faultSeconds": 60
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap-pending-confirmation",
+        "title": "Gap pending confirmation",
+        "kind": "gap",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 120,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Independent hand reset trace with constant fault operands from the frozen fault vector. True starts at0 and is pending60. The60..180 gap contributes no held duration and resets the streak; new true starts180, remains pending240 and confirms300 only(final zero duration). Three admitted60s intervals give active/covered180 and no positive confirmed-fault interval.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 180,
+          "coveredSeconds": 180,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gate-off",
+        "title": "Gate off",
+        "kind": "gate_off",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known controller unoccupied proof resets clocks/banks; no active interval or numeric comparison.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "0",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "0",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "0",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unoccupied",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "healthy",
+        "title": "Healthy",
+        "kind": "healthy",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Independent frozen pointwise hand arithmetic: valve deviation0.25 fails. Unit-weight banks and zero delays preserve these constant operands. Two admitted60s intervals; final row has zero duration.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "75.0",
+          "discharge_air_temperature": "24",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "75.0",
+          "discharge_air_temperature": "24",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "75.0",
+          "discharge_air_temperature": "24",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "irregular",
+        "title": "Irregular",
+        "kind": "irregular",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Fault scalar is the independent fault oracle.0..30 is not60s, contributes no duration;30..90 is an admitted60s link. Zero delays allow assessment after reseed.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:30Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:30Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 60,
+          "coveredSeconds": 60,
+          "faultSeconds": 60
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing",
+        "title": "Missing",
+        "kind": "missing",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Current required ahu_occupied_operation_status is absent. No occupancy proof means zero active. No stale bank supplies the missing current evidence.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_occupancy",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-apar-operating-mode",
+        "title": "Missing apar operating mode",
+        "kind": "missing",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Current required apar_operating_mode is absent. Known occupied remains active but comparison is unassessed. No stale bank supplies the missing current evidence.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_context",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-cooling-valve-position-command",
+        "title": "Missing cooling valve position command",
+        "kind": "missing",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Current required cooling_valve_position_command is absent. Known occupied remains active but comparison is unassessed. No stale bank supplies the missing current evidence.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "missing_required_input",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-discharge-air-temperature",
+        "title": "Missing discharge air temperature",
+        "kind": "missing",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Current required discharge_air_temperature is absent. Known occupied remains active but comparison is unassessed. No stale bank supplies the missing current evidence.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "missing_required_input",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-discharge-air-temperature-setpoint",
+        "title": "Missing discharge air temperature setpoint",
+        "kind": "missing",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Current required discharge_air_temperature_setpoint is absent. Known occupied remains active but comparison is unassessed. No stale bank supplies the missing current evidence.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "3",
+          "cooling_valve_position_command": "100",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": ""
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "missing_required_input",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "unsupported-mode",
+        "title": "Known unsupported APAR mode",
+        "kind": "gate_off",
+        "params": {
+          "temperatureAllowance": 2,
+          "heatingTolerance": 0.125,
+          "coolingTolerance": 0.125,
+          "damperTolerance": 0.125,
+          "occupancyDelaySeconds": 0,
+          "modeDelaySeconds": 0,
+          "ruleDelaySeconds": 0,
+          "smoothingWeight": 1
+        },
+        "pollSeconds": 60,
+        "aparBinding": {
+          "classifierId": "oba-apar-context-v1",
+          "equipmentId": "AHU-APAR",
+          "topology": "single-duct-hydronic-ahu",
+          "occupancyColumn": "ahu_occupied_operation_status",
+          "tolerances": {
+            "heating": 0.125,
+            "cooling": 0.125,
+            "mixing": 0.125
+          },
+          "commands": {
+            "coolingColumn": "cooling_valve_position_command"
+          },
+          "mode": {
+            "column": "apar_operating_mode",
+            "provenance": {
+              "classifierId": "oba-apar-context-v1",
+              "policyId": "oba-apar-table-v1",
+              "tolerances": {
+                "heating": 0.125,
+                "cooling": 0.125,
+                "mixing": 0.125
+              }
+            },
+            "kind": "supplied"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known occupied but unsupported APAR context excludes both60s intervals from active time. Raw/confirmed are null, even if the numerical relation could be evaluated. Context1 usesheating50%,cooling0%,normalizedmixing0; context2 usesbothcoils0%,normalizedmixing0.5. Unbound unused actuator evidence is supplied by the qualified external classifier, never inferred by the rule.",
+          "source": "nistir-6964"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1",
+          "cooling_valve_position_command": "0",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1",
+          "cooling_valve_position_command": "0",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "equipment_id": "AHU-APAR",
+          "ahu_occupied_operation_status": "1",
+          "apar_operating_mode": "1",
+          "cooling_valve_position_command": "0",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20"
+        }
+      ],
+      "expected": {
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unsupported_operating_mode",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    }
+  ],
+  "figureData": {
+    "equipment": {
+      "highlightRoles": [
+        "ahu_occupied_operation_status",
+        "apar_operating_mode",
+        "cooling_valve_position_command",
+        "discharge_air_temperature",
+        "discharge_air_temperature_setpoint"
+      ],
+      "textAlternative": "Required APAR references for apar.r13: ahu_occupied_operation_status, apar_operating_mode, cooling_valve_position_command, discharge_air_temperature, discharge_air_temperature_setpoint. Bind every point to the declared AHU. Commands and configured references do not establish physical actuator response or sensor mounting."
+    },
+    "logic": {
+      "expressible": true,
+      "errors": [],
+      "latex": "((|(\\bar c - 1)| \\le \\varepsilon_c) \\land ((\\bar T_s - \\bar T_{sp}) \\ge \\varepsilon_t))",
+      "latexMatches": true,
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "and"
+          },
+          {
+            "id": "n1",
+            "label": "lte"
+          },
+          {
+            "id": "n2",
+            "label": "abs"
+          },
+          {
+            "id": "n3",
+            "label": "sub"
+          },
+          {
+            "id": "n4",
+            "label": "c [APAR normalized-EWMA]"
+          },
+          {
+            "id": "n5",
+            "label": "1"
+          },
+          {
+            "id": "n6",
+            "label": "ec [APAR parameter]"
+          },
+          {
+            "id": "n7",
+            "label": "gte"
+          },
+          {
+            "id": "n8",
+            "label": "sub"
+          },
+          {
+            "id": "n9",
+            "label": "S [APAR EWMA]"
+          },
+          {
+            "id": "n10",
+            "label": "SP [APAR EWMA]"
+          },
+          {
+            "id": "n11",
+            "label": "et [APAR parameter]"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n4",
+            "to": "n3"
+          },
+          {
+            "from": "n5",
+            "to": "n3"
+          },
+          {
+            "from": "n3",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n1"
+          },
+          {
+            "from": "n6",
+            "to": "n1"
+          },
+          {
+            "from": "n9",
+            "to": "n8"
+          },
+          {
+            "from": "n10",
+            "to": "n8"
+          },
+          {
+            "from": "n8",
+            "to": "n7"
+          },
+          {
+            "from": "n11",
+            "to": "n7"
+          },
+          {
+            "from": "n1",
+            "to": "n0"
+          },
+          {
+            "from": "n7",
+            "to": "n0"
+          }
+        ]
+      }
+    },
+    "timing": {
+      "textAlternative": "Concurrent occupied and mode clocks start on known occupied context. Default first assessment at 90 minutes, first persistent confirmation at 150 minutes; Rule 28 instead needs occupied delay and a full known rolling hour, bypassing mode/persistence delay. No synthetic deadline rows.",
+      "occupancyDelaySeconds": 5400,
+      "modeDelaySeconds": 3600,
+      "ruleDelaySeconds": 3600,
+      "cadenceSeconds": 60,
+      "exception": "Rule 28 bypasses mode and persistence delays"
+    }
+  },
+  "code": {},
+  "notes": "# Full cooling does not meet the supply target\n\nThe symbolic relationship is `abs(c-1) <= ec AND S-SP >= et`. APAR modes 3 determine applicability; a G36 state number cannot be substituted.\n\nThe named OBA temporal policy updates occupied known-context EWMAs during warm-up, starts clocks concurrently and assesses an initial stable mode after 90 minutes. A continuously true result first confirms at 150 minutes with defaults. Rule 28 instead uses a complete known rolling hour and bypasses mode/persistence delay. These are explicit policy choices, not literal7365 Appendix 1 parity.\n\n## Bindings and interpretation\n\nUse the declared AHU hardware ID. Supplied context must identify oba-apar-context-v1 and oba-apar-table-v1 with exact classification tolerances. Commands remain required where the equation uses them. Normalize mixing against its explicit current controller minimum before averaging; minimum outdoor fraction is independent. No feedback fallback or inferred equipment alias is accepted.\n\n## Worked arithmetic and limits\n\nThe fault and boundary vectors use independently frozen scalar arithmetic from the source-intake comparison oracles. Their reduced delays and unit-weight EWMA isolate the relationship; defaults and full temporal behavior have separate pre-native hand traces. Native code has not generated these expected outputs.\n\nRead the source/crosswalk and full temporal hand oracles in [the intake](../../../docs/evidence/apar-intake/README.md). Known unsupported modes are inactive; occupied unknown context remains active/uncovered. Missing current operands cannot be rescued by a stale average. Discontinuities contribute no held duration.\n\n## Numeric example\n\nWith the explicitly overridden example allowances (temperature 2 K, command 1/8,\nfan correction 1 K where used), the fault scalar derivation is: deviation0 and temperature error2>=2.\nThe rule fixture uses constant inputs, unit-weight EWMA and zero delays to isolate this\ncomparison. Those overrides are not the published 1.7 K/0.02/1.1 K defaults.\n\nThe processed scalar inputs in this example are `c=1`, `S=22`, `SP=20`.\nAll deliberate overrides are recorded in `vectors/fault/case.json`; where used,\nthe required target fraction is1/4 and the fraction allowance is1/8. Neither\nexample value replaces the published defaults. Raw command columns remain\npercentages; h/c/d in this arithmetic are normalized operands.\n",
+  "notesSourcePath": "rules/apar/r13/notes.md",
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">∣</mi><mo stretchy=\"false\">(</mo><mover accent=\"true\"><mi>c</mi><mo>ˉ</mo></mover><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">∣</mi><mo>≤</mo><msub><mi>ε</mi><mi>c</mi></msub><mo stretchy=\"false\">)</mo><mo>∧</mo><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><msub><mover accent=\"true\"><mi>T</mi><mo>ˉ</mo></mover><mi>s</mi></msub><mo>−</mo><msub><mover accent=\"true\"><mi>T</mi><mo>ˉ</mo></mover><mrow><mi>s</mi><mi>p</mi></mrow></msub><mo stretchy=\"false\">)</mo><mo>≥</mo><msub><mi>ε</mi><mi>t</mi></msub><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">((|(\\bar c - 1)| \\le \\varepsilon_c) \\land ((\\bar T_s - \\bar T_{sp}) \\ge \\varepsilon_t))</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">((</span><span class=\"mord\">∣</span><span class=\"mopen\">(</span><span class=\"mord accent\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.5678em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord mathnormal\">c</span></span><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"accent-body\" style=\"left:-0.1944em;\"><span class=\"mord\">ˉ</span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\">1</span><span class=\"mclose\">)</span><span class=\"mord\">∣</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">≤</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">ε</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">c</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">∧</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1.0701em;vertical-align:-0.25em;\"></span><span class=\"mopen\">((</span><span class=\"mord\"><span class=\"mord accent\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8201em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span></span><span style=\"top:-3.2523em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"accent-body\" style=\"left:-0.1667em;\"><span class=\"mord\">ˉ</span></span></span></span></span></span></span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">s</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1.1062em;vertical-align:-0.2861em;\"></span><span class=\"mord\"><span class=\"mord accent\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8201em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span></span><span style=\"top:-3.2523em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"accent-body\" style=\"left:-0.1667em;\"><span class=\"mord\">ˉ</span></span></span></span></span></span></span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">s</span><span class=\"mord mathnormal mtight\">p</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">≥</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">ε</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2806em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">t</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">))</span></span></span></span>",
+  "symbolHtml": {
+    "\\bar T_s": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mover accent=\"true\"><mi>T</mi><mo>ˉ</mo></mover><mi>s</mi></msub></mrow><annotation encoding=\"application/x-tex\">\\bar T_s</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.9701em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord accent\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8201em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span></span><span style=\"top:-3.2523em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"accent-body\" style=\"left:-0.1667em;\"><span class=\"mord\">ˉ</span></span></span></span></span></span></span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">s</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "\\bar T_{sp}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mover accent=\"true\"><mi>T</mi><mo>ˉ</mo></mover><mrow><mi>s</mi><mi>p</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">\\bar T_{sp}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1.1062em;vertical-align:-0.2861em;\"></span><span class=\"mord\"><span class=\"mord accent\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8201em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span></span><span style=\"top:-3.2523em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"accent-body\" style=\"left:-0.1667em;\"><span class=\"mord\">ˉ</span></span></span></span></span></span></span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">s</span><span class=\"mord mathnormal mtight\">p</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "\\bar c": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mover accent=\"true\"><mi>c</mi><mo>ˉ</mo></mover></mrow><annotation encoding=\"application/x-tex\">\\bar c</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5678em;\"></span><span class=\"mord accent\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.5678em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord mathnormal\">c</span></span><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"accent-body\" style=\"left:-0.1944em;\"><span class=\"mord\">ˉ</span></span></span></span></span></span></span></span></span></span>",
+    "\\varepsilon_c": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>ε</mi><mi>c</mi></msub></mrow><annotation encoding=\"application/x-tex\">\\varepsilon_c</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">ε</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">c</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "\\varepsilon_t": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>ε</mi><mi>t</mi></msub></mrow><annotation encoding=\"application/x-tex\">\\varepsilon_t</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">ε</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2806em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">t</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Full cooling does not meet the supply target</h1>\n<p>The symbolic relationship is <code>abs(c-1) &lt;= ec AND S-SP &gt;= et</code>. APAR modes 3 determine applicability; a G36 state number cannot be substituted.</p>\n<p>The named OBA temporal policy updates occupied known-context EWMAs during warm-up, starts clocks concurrently and assesses an initial stable mode after 90 minutes. A continuously true result first confirms at 150 minutes with defaults. Rule 28 instead uses a complete known rolling hour and bypasses mode/persistence delay. These are explicit policy choices, not literal7365 Appendix 1 parity.</p>\n<h2>Bindings and interpretation</h2>\n<p>Use the declared AHU hardware ID. Supplied context must identify oba-apar-context-v1 and oba-apar-table-v1 with exact classification tolerances. Commands remain required where the equation uses them. Normalize mixing against its explicit current controller minimum before averaging; minimum outdoor fraction is independent. No feedback fallback or inferred equipment alias is accepted.</p>\n<h2>Worked arithmetic and limits</h2>\n<p>The fault and boundary vectors use independently frozen scalar arithmetic from the source-intake comparison oracles. Their reduced delays and unit-weight EWMA isolate the relationship; defaults and full temporal behavior have separate pre-native hand traces. Native code has not generated these expected outputs.</p>\n<p>Read the source/crosswalk and full temporal hand oracles in <a href=\"https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/docs/evidence/apar-intake/README.md\">the intake</a>. Known unsupported modes are inactive; occupied unknown context remains active/uncovered. Missing current operands cannot be rescued by a stale average. Discontinuities contribute no held duration.</p>\n<h2>Numeric example</h2>\n<p>With the explicitly overridden example allowances (temperature 2 K, command 1/8,\nfan correction 1 K where used), the fault scalar derivation is: deviation0 and temperature error2&gt;=2.\nThe rule fixture uses constant inputs, unit-weight EWMA and zero delays to isolate this\ncomparison. Those overrides are not the published 1.7 K/0.02/1.1 K defaults.</p>\n<p>The processed scalar inputs in this example are <code>c=1</code>, <code>S=22</code>, <code>SP=20</code>.\nAll deliberate overrides are recorded in <code>vectors/fault/case.json</code>; where used,\nthe required target fraction is1/4 and the fraction allowance is1/8. Neither\nexample value replaces the published defaults. Raw command columns remain\npercentages; h/c/d in this arithmetic are normalized operands.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "225037d10ef21843b5dfa8c25c307c3f661c1a4dcd4cf4b5f41ca77ae690455b"
+}

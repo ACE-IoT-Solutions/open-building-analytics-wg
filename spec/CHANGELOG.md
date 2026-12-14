@@ -52,3 +52,11 @@ observations from independent means. Optional inputEligibility has Boolean typin
 and a separate unassessed presentation. Equal-dimension division types as a ratio.
 Existing unqualified cards and native behavior remain unchanged; native eligibility
 support requires separate implementation and conformance evidence.
+
+## 0.4.0 APAR pre-native draft
+
+Adds an exclusive APAR pipeline/operand/binding schema and read-only28-rule table
+registry. Existing canonical0.2 and Source0.3 card/vector bytes remain unchanged.
+The named concurrent-clock temporal policy and later Rule18/mode5 clarifications
+are independently reviewed; this does not claim literal7365 code parity. No APAR
+native capability is promoted in this draft.

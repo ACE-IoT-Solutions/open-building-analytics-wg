@@ -1,0 +1,46 @@
+{
+  "id": "fault",
+  "title": "Fault",
+  "kind": "fault",
+  "params": {
+    "heatingTolerance": 0.125,
+    "coolingTolerance": 0.125,
+    "damperTolerance": 0.125,
+    "maximumTransitionsPerHour": 6,
+    "occupancyDelaySeconds": 0
+  },
+  "pollSeconds": 60,
+  "aparBinding": {
+    "classifierId": "oba-apar-context-v1",
+    "equipmentId": "AHU-APAR",
+    "topology": "single-duct-hydronic-ahu",
+    "occupancyColumn": "ahu_occupied_operation_status",
+    "tolerances": {
+      "heating": 0.125,
+      "cooling": 0.125,
+      "mixing": 0.125
+    },
+    "commands": {},
+    "mode": {
+      "column": "apar_operating_mode",
+      "provenance": {
+        "classifierId": "oba-apar-context-v1",
+        "policyId": "oba-apar-table-v1",
+        "tolerances": {
+          "heating": 0.125,
+          "cooling": 0.125,
+          "mixing": 0.125
+        }
+      },
+      "kind": "supplied"
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Literal reviewed transition-hour oracle: initial mode is baseline, changes count in(t-3600,t]. No assessment until3600. Seven changes at60..420 give7 at3600 and6 at3660; six-change boundary stayshealthy. Only3600..3660 covered; Rule28 bypasses mode/persistence delay.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

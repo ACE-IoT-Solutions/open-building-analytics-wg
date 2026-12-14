@@ -1,0 +1,21 @@
+{
+  "contract":"oba-apar-config-v1-draft",
+  "scope":"Literal structural/boundary expectations before schemas or numerical code. IDs remain exact strings; invalid configuration never produces a partially assessed batch.",
+  "baseBinding":{"policyId": "oba-apar-context-v1", "equipmentId": "AHU-A", "topology": "single-duct-hydronic-ahu", "occupancyColumn": "occupied", "mode": {"kind": "derived", "heatingColumn": "hc", "coolingColumn": "cc", "mixingColumn": "dmp", "minimumMixingCommand": {"column": "minimum"}}},
+  "baseParameters":{"heatingTolerance": 0.02, "coolingTolerance": 0.02, "damperTolerance": 0.02, "smoothingWeight": 0.1},
+  "cases":[
+    {"id": "constant-minimum100", "expectedCode": "invalid_configuration", "expectedPath": "/mode/minimumMixingCommand", "bindingPatch": {"mode": {"minimumMixingCommand": {"constant": 100}}}},
+    {"id": "constant-minimum-negative", "expectedCode": "invalid_configuration", "expectedPath": "/mode/minimumMixingCommand", "bindingPatch": {"mode": {"minimumMixingCommand": {"constant": -1}}}},
+    {"id": "endpoint-two-sources", "expectedCode": "invalid_configuration", "expectedPath": "/mode/minimumMixingCommand", "bindingPatch": {"mode": {"minimumMixingCommand": {"constant": 20, "column": "minimum"}}}},
+    {"id": "smoothing-zero", "expectedCode": "invalid_configuration", "expectedPath": "/parameters/smoothingWeight", "parameterPatch": {"smoothingWeight": 0}},
+    {"id": "smoothing-above-one", "expectedCode": "invalid_configuration", "expectedPath": "/parameters/smoothingWeight", "parameterPatch": {"smoothingWeight": 1.1}},
+    {"id": "mode-deadband-half", "expectedCode": "invalid_configuration", "expectedPath": "/parameters/damperTolerance", "parameterPatch": {"damperTolerance": 0.5}},
+    {"id": "unknown-field", "expectedCode": "invalid_configuration", "expectedPath": "/imaginary", "bindingPatch": {"imaginary": 1}},
+    {"id": "other-topology", "expectedCode": "unsupported_topology", "expectedPath": "/topology", "bindingPatch": {"topology": "dx-only"}},
+    {"id": "missing-hardware-id", "expectedCode": "invalid_configuration", "expectedPath": "/equipmentId", "bindingPatch": {"equipmentId": ""}},
+    {"id": "mixed-text-ids", "equipmentId": "AHU-A", "columnValues": ["AHU-A", "AHU-B"], "expectedCode": "mixed_equipment", "expectedPath": "/columns/equipment_id"},
+    {"id": "numeric-looking-ids-distinct", "equipmentId": "01", "columnValues": ["01", "1"], "expectedCode": "mixed_equipment", "expectedPath": "/columns/equipment_id"},
+    {"id": "duplicate-clock", "timestamps": [0, 60, 60], "expectedCode": "invalid_timestamp", "expectedPath": "/rows/2/timestamp"},
+    {"id": "clock-numeric-row-order", "timestamps": [0, 60, "bad", 180, 240, 300, 360, 420, 480, 540, "also bad"], "expectedCode": "invalid_timestamp", "expectedPath": "/rows/2/timestamp"}
+  ]
+}
