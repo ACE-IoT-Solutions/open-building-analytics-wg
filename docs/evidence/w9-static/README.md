@@ -85,3 +85,14 @@ other checks. Ignore local `node_modules`, compiled WASM and build-derived publi
 Regenerate derived public content against the admitted source/matrix. If the authoritative
 README changed, review/regenerate the glossary projection before its check. No package/native
 version bump or card/report change belongs to this static teaching delta.
+
+The first remote run (49317270682) exposed a shallow-checkout provenance defect:
+Git history reported the synthetic PR merge commit even though all 15 definitions
+and the complete specification checksum were identical. The retained initial
+CI logs show the cards, Python and web failures. Source identity now uses the
+explicit reviewed commit/checksum in `web/src/data/glossary-provenance.json`; the
+checksum must match the current complete README or projection fails closed.
+The selected commit was checked against the actual Git object before admission.
+A real depth-one clone control verifies identical projection; modifying an
+authoritative definition without updating its reviewed pin is rejected. Future
+README changes require reviewing and updating both the pin and projection.

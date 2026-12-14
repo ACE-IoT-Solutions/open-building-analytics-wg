@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
+import re
 from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,18 +89,15 @@ def project(root: Path = ROOT) -> GlossaryProjection:
         )
     if {entry["term"] for entry in entries} != set(LESSONS):
         raise ValueError("Authoritative vocabulary table changed; review the presentation mapping")
-    commit = subprocess.run(
-        ["git", "log", "-1", "--format=%H", "--", "spec/README.md"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    committed = subprocess.run(
-        ["git", "show", f"{commit}:spec/README.md"], cwd=root, capture_output=True, check=True
-    ).stdout
-    if committed != raw:
-        commit = None
+    pin = json.loads((root / "web/src/data/glossary-provenance.json").read_text())
+    if (
+        set(pin) != {"commit", "sha256"}
+        or not isinstance(pin["commit"], str)
+        or re.fullmatch(r"[0-9a-f]{40}", pin["commit"]) is None
+        or pin["sha256"] != hashlib.sha256(raw).hexdigest()
+    ):
+        raise ValueError("Vocabulary source pin differs; review the source revision and checksum")
+    commit = pin["commit"]
     url = (
         f"https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/{commit}/spec/README.md#vocabulary"
         if commit

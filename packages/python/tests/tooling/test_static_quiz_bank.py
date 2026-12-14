@@ -110,6 +110,9 @@ def test_question_module_path_cannot_escape_manifest_directory(fixture_root):
 def test_unrelated_real_git_commit_preserves_authority_pin(tmp_path):
     (tmp_path / "spec").mkdir()
     shutil.copyfile(ROOT / "spec/README.md", tmp_path / "spec/README.md")
+    pin = Path("web/src/data/glossary-provenance.json")
+    (tmp_path / pin).parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / pin, tmp_path / pin)
     command = [
         "git",
         "-C",
@@ -131,16 +134,20 @@ def test_unrelated_real_git_commit_preserves_authority_pin(tmp_path):
     subprocess.run([*command, "add", "."], check=True)
     subprocess.run([*command, "commit", "-qm", "unrelated"], check=True)
     assert project(tmp_path) == before
+    shallow = tmp_path / "shallow"
+    subprocess.run(
+        ["git", "clone", "--quiet", "--depth=1", tmp_path.as_uri(), str(shallow)], check=True
+    )
+    assert (shallow / ".git/shallow").is_file()
+    assert project(shallow) == before
     path = tmp_path / "spec/README.md"
     path.write_text(
         path.read_text().replace(
             "One precisely defined diagnostic algorithm", "A changed diagnostic definition"
         )
     )
-    dirty = project(tmp_path)
-    assert dirty != before
-    assert dirty["authority"]["commit"] is None
-    assert dirty["authority"]["url"] is None
+    with pytest.raises(ValueError, match="Vocabulary source pin differs"):
+        project(tmp_path)
 
 
 @pytest.mark.parametrize("field", ["learnerResults", "receiverUrl", "scoringPolicy"])
