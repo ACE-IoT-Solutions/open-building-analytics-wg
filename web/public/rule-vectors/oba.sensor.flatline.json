@@ -1,0 +1,170 @@
+{
+  "ruleId": "oba.sensor.flatline",
+  "vectors": [
+    {
+      "id": "boundary-range",
+      "kind": "boundary",
+      "title": "Boundary range",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Every full 120 s window holds values 0 and 1; range 1 equals tolerance 1. Inclusive 1<=1 true; confirms 180, 120 fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/boundary-range/case.json",
+        "input": "../vectors/oba.sensor.flatline/boundary-range/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/boundary-range/expected.json"
+      }
+    },
+    {
+      "id": "coverage-floor-above",
+      "kind": "boundary",
+      "title": "Coverage fraction just below required floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known running proof gives 300 s of active time. Full-window warmup removes the first 120 s from coverage. The coverage fraction is 180/300=0.6. With zero confirmation delay, all covered intervals are faults. The floor of 0.61 exceeds this fraction: assessment is rejected and reported fault time becomes zero, while series, covered time and active time remain unchanged.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/coverage-floor-above/case.json",
+        "input": "../vectors/oba.sensor.flatline/coverage-floor-above/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/coverage-floor-above/expected.json"
+      }
+    },
+    {
+      "id": "coverage-floor-exact",
+      "kind": "boundary",
+      "title": "Coverage fraction equals required floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known running proof gives 300 s of active time. Full-window warmup removes the first 120 s from coverage. The coverage fraction is 180/300=0.6. With zero confirmation delay, all covered intervals are faults. The floor of 0.6 equals the fraction exactly, so assessment succeeds and faultSeconds=180.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/coverage-floor-exact/case.json",
+        "input": "../vectors/oba.sensor.flatline/coverage-floor-exact/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/coverage-floor-exact/expected.json"
+      }
+    },
+    {
+      "id": "default-timing",
+      "kind": "fault",
+      "title": "Default timing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Default window 300 completes t=300; range 0. Default confirmation 300 reaches 600; fault 600..750=150 s; covered 300..750=450 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/default-timing/case.json",
+        "input": "../vectors/oba.sensor.flatline/default-timing/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/default-timing/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Full window first at 120; every held value 10 so range 0<=0. Confirmation 60 reaches 180. Fault 180..300=120 s, coverage 120..300=180 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/fault/case.json",
+        "input": "../vectors/oba.sensor.flatline/fault/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/fault/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Gap 180..4000 contributes 0 despite instantaneous confirmed true at 180. Restart 4000; raw 4120, confirmed 4180. Covered[120, 180)+[4120, 4240)=180 s; fault 4180..4240=60 s; active 180+240=420 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/gap/case.json",
+        "input": "../vectors/oba.sensor.flatline/gap/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/gap/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known false equipment proof clears history; all outputs unknown.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/gate-off/case.json",
+        "input": "../vectors/oba.sensor.flatline/gate-off/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 120 held values 0, 1 have range 1>0; each later 120 s window also has range 1. Coverage 120..300=180 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/healthy/case.json",
+        "input": "../vectors/oba.sensor.flatline/healthy/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/healthy/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Full 120 s first observed 130. Confirmation 60 requires 190 but next sample 250, so confirmed 250;50 fault seconds to 300. Covered 130..300=170 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/irregular/case.json",
+        "input": "../vectors/oba.sensor.flatline/irregular/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/irregular/expected.json"
+      }
+    },
+    {
+      "id": "missing-sensor_value",
+      "kind": "missing",
+      "title": "Missing sensor_value",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing 60 resets history. Restart 120, warmup until 240, then raw true; confirms 300 which has no forward interval. Coverage 240..300=60 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/missing-sensor_value/case.json",
+        "input": "../vectors/oba.sensor.flatline/missing-sensor_value/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/missing-sensor_value/expected.json"
+      }
+    },
+    {
+      "id": "missing-supply_fan_operating_status",
+      "kind": "missing",
+      "title": "Missing supply_fan_operating_status",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing 60 resets history. Restart 120, warmup until 240, then raw true; confirms 300 which has no forward interval. Coverage 240..300=60 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/oba.sensor.flatline/missing-supply_fan_operating_status/case.json",
+        "input": "../vectors/oba.sensor.flatline/missing-supply_fan_operating_status/input.csv",
+        "expected": "../vectors/oba.sensor.flatline/missing-supply_fan_operating_status/expected.json"
+      }
+    }
+  ]
+}

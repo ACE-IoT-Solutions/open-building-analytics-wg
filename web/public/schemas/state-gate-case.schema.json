@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contractVersion": {
+      "const": "g36-state-gate-1"
+    },
+    "fanProof": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "status"
+            },
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "threshold": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "source",
+            "column",
+            "threshold"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "command"
+            },
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "source",
+            "column",
+            "threshold"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "allowedStates": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "smoothedRole": {
+      "type": "string",
+      "minLength": 1
+    },
+    "windowSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "smoothingWindows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "role",
+          "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "currentRequiredRoles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "confirmationSeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "coverageFloor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maxGapSeconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "predicate": {
+      "type": "string",
+      "minLength": 1
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "hand-derived"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "derivation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "derivation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "contractVersion",
+    "fanProof",
+    "confirmationSeconds",
+    "coverageFloor",
+    "maxGapSeconds",
+    "predicate",
+    "basis"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "smoothedRole",
+        "windowSeconds"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "smoothingWindows"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "smoothingWindows"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "smoothedRole"
+            ]
+          },
+          {
+            "required": [
+              "windowSeconds"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contractVersion": {
+      "const": "g36-mzvav-state-1"
+    },
+    "category": {
+      "enum": [
+        "healthy",
+        "boundary",
+        "missing",
+        "configuration",
+        "supplied"
+      ]
+    },
+    "binding": {
+      "type": "object"
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "hand-derived"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "derivation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "sources",
+        "derivation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "contractVersion",
+    "category",
+    "binding",
+    "basis"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,11 @@
+# Library and agent assets isolated checkpoint
+
+This candidate implements W6 metadata facets, declared-column matching and actual-family guides, plus W10 stable catalogs, source/spec/schema/provenance links and task files. Availability is recomputed through the existing fresh-matrix verifier; no frontend fault math is added. Column selection is explicitly distinct from qualified bindings, units, proof, state, windows and assessment. The skip link now focuses the actual main region without changing the hash route.
+
+Focused validation: seven Python generation/freshness tests, ten Node tests and eight browser checks, including every actual rule deep link, 200 synthetic metadata records, 390px wider-font layout/keyboard, mounted-base assets, axe and both skip-link routes. Build, Vue types, ESLint, Ruff, Pyrefly, format, boundary and read-only content checks pass. All canonical cards match the initial snapshot; canonical vector bytes match shared source. Existing native/whole-browser/performance cohorts were not rerun.
+
+The [machine manifest](library-agent-draft.json) binds owned source paths and raw logs. It also records inherited R changes so they are not mistaken for this feature. On admission copy only owned source paths, merge the narrow Makefile web-test addition, and regenerate assets against the then-current cards and reports. Do not copy source cards, canonical reports or this snapshot's generated matrix over newer R2 work. No commit or shared change has been made.
+
+The catalog uses current matrix verification independently of card review status. Public per-rule JSON preserves canonical card bytes. Agent task links and schema/vector links resolve under a mounted site base. The sitemap enumerates static entry documents; hash deep links remain in the machine catalog. Proposed CI wiring preserves all existing browser budgets and adds the mounted-base check separately.
+
+Card source pins use the last commit touching the card, verified against its exact bytes. A real temporary Git repository regression proves an unrelated commit leaves all generated public assets and card provenance unchanged; a dirty card has a null commit and its exact SHA. The seven Python tests and build-content write/read-only checks passed after this correction; prior browser checks remain scoped to unchanged UI source.

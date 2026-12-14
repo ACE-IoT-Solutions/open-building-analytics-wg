@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "contractVersion": {
+      "const": "g36-mzvav-state-1"
+    },
+    "mode": {
+      "enum": [
+        "supplied",
+        "derived"
+      ]
+    },
+    "fanProof": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "status"
+            },
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "threshold": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "source",
+            "column",
+            "threshold"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "command"
+            },
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "source",
+            "column",
+            "threshold"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "stateColumn": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topology": {
+      "enum": [
+        "return_fan",
+        "relief_separate_minimum",
+        "relief_common"
+      ]
+    },
+    "heatingCoil": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "installed": {
+              "const": false
+            }
+          },
+          "required": [
+            "installed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "installed": {
+              "const": true
+            },
+            "commandColumn": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "installed",
+            "commandColumn"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "coolingCoil": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "installed": {
+              "const": false
+            }
+          },
+          "required": [
+            "installed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "installed": {
+              "const": true
+            },
+            "commandColumn": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "installed",
+            "commandColumn"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "damperColumn": {
+      "type": "string",
+      "minLength": 1
+    },
+    "maxReturnAirPosition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "constantPercent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "constantPercent"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "column"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "minimumOutdoorAirPosition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "constantPercent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "constantPercent"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "column"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "contractVersion",
+    "mode",
+    "fanProof"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "supplied"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "stateColumn"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "topology"
+              ]
+            },
+            {
+              "required": [
+                "heatingCoil"
+              ]
+            },
+            {
+              "required": [
+                "coolingCoil"
+              ]
+            },
+            {
+              "required": [
+                "damperColumn"
+              ]
+            },
+            {
+              "required": [
+                "maxReturnAirPosition"
+              ]
+            },
+            {
+              "required": [
+                "minimumOutdoorAirPosition"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "topology",
+          "heatingCoil",
+          "coolingCoil",
+          "damperColumn"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "stateColumn"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "topology": {
+            "const": "return_fan"
+          }
+        },
+        "required": [
+          "topology"
+        ]
+      },
+      "then": {
+        "required": [
+          "maxReturnAirPosition"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "minimumOutdoorAirPosition"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "topology": {
+            "const": "relief_common"
+          }
+        },
+        "required": [
+          "topology"
+        ]
+      },
+      "then": {
+        "required": [
+          "minimumOutdoorAirPosition"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "maxReturnAirPosition"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "topology": {
+            "const": "relief_separate_minimum"
+          }
+        },
+        "required": [
+          "topology"
+        ]
+      },
+      "then": {
+        "required": [],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "maxReturnAirPosition"
+              ]
+            },
+            {
+              "required": [
+                "minimumOutdoorAirPosition"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

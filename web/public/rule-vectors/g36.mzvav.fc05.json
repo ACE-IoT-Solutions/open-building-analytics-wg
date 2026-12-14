@@ -1,0 +1,980 @@
+{
+  "ruleId": "g36.mzvav.fc05",
+  "vectors": [
+    {
+      "id": "all-unsupported-states",
+      "kind": "boundary",
+      "title": "All unsupported states",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both positive running intervals have known unsupported states2/3. Exclude both from active/coverage/fault; their120s elapsed evidence establishes state inapplicability.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/all-unsupported-states/case.json",
+        "input": "../vectors/g36.mzvav.fc05/all-unsupported-states/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/all-unsupported-states/expected.json"
+      }
+    },
+    {
+      "id": "comparison-equality-is-fault",
+      "kind": "boundary",
+      "title": "Comparison equality is fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "SAT17+1=18 equals MAT20−3+1=18. FC5 is INCLUSIVE: equality is a fault, unlike strict FC2/3.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/comparison-equality-is-fault/case.json",
+        "input": "../vectors/g36.mzvav.fc05/comparison-equality-is-fault/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/comparison-equality-is-fault/expected.json"
+      }
+    },
+    {
+      "id": "comparison-just-above",
+      "kind": "boundary",
+      "title": "Comparison just above",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "17.001+1=18.001 is not<=18. An accidental strict/greater comparison cannot satisfy all three boundary cases.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/comparison-just-above/case.json",
+        "input": "../vectors/g36.mzvav.fc05/comparison-just-above/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/comparison-just-above/expected.json"
+      }
+    },
+    {
+      "id": "comparison-just-below",
+      "kind": "boundary",
+      "title": "Comparison just below",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "16.999+1=17.999 <=18, so the single60s interval faults.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/comparison-just-below/case.json",
+        "input": "../vectors/g36.mzvav.fc05/comparison-just-below/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/comparison-just-below/expected.json"
+      }
+    },
+    {
+      "id": "coverage-exact-floor",
+      "kind": "boundary",
+      "title": "Coverage exact floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Coverage120/180 equals the explicit binary64 floor2/3, so assessment proceeds. Two60s fault intervals total120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/coverage-exact-floor/case.json",
+        "input": "../vectors/g36.mzvav.fc05/coverage-exact-floor/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/coverage-exact-floor/expected.json"
+      }
+    },
+    {
+      "id": "coverage-floor",
+      "kind": "boundary",
+      "title": "Coverage floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Coverage120/180=2/3 is below.75. Preserve true/null/true/true sample bands but withhold summary fault time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/coverage-floor/case.json",
+        "input": "../vectors/g36.mzvav.fc05/coverage-floor/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/coverage-floor/expected.json"
+      }
+    },
+    {
+      "id": "current-null-past-mean-known",
+      "kind": "boundary",
+      "title": "Current null past mean known",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Past SATmean at120 is10, but current SAT is null, so raw unknown. The held120..180 hole invalidates windows180/240. At300 the complete180..300 mean recovers; only300..360 adds60covered/fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/current-null-past-mean-known/case.json",
+        "input": "../vectors/g36.mzvav.fc05/current-null-past-mean-known/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/current-null-past-mean-known/expected.json"
+      }
+    },
+    {
+      "id": "default-test-two-hour-expiry",
+      "kind": "boundary",
+      "title": "Default test two hour expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Duration override is omitted: default test ends7200. Original7300s interval is eligible under maxGap10000; virtual expiry7200 restores10000s confirmation and false. Streak0 remains unbroken, but final7300 is still too early. Fault7200, active/covered7300.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/default-test-two-hour-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc05/default-test-two-hour-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/default-test-two-hour-expiry/expected.json"
+      }
+    },
+    {
+      "id": "default-timing",
+      "kind": "boundary",
+      "title": "Default timing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both300s means first complete at300, with11<=18. Raw starts at300 and default1800s persistence qualifies at2100. Covered300..2400=2100, fault2100..2400=300, active2400. State1 and historical mode0 apply throughout.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/default-timing/case.json",
+        "input": "../vectors/g36.mzvav.fc05/default-timing/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/default-timing/expected.json"
+      }
+    },
+    {
+      "id": "empty-input",
+      "kind": "boundary",
+      "title": "Empty input",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "No observations: no_data wins and all durations are0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/empty-input/case.json",
+        "input": "../vectors/g36.mzvav.fc05/empty-input/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/empty-input/expected.json"
+      }
+    },
+    {
+      "id": "false-breaks-confirmation",
+      "kind": "boundary",
+      "title": "False breaks confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Healthy SAT22 at60 clears the initial raw streak. Fault resumes120, qualifies240 after120s, and240..300 contributes60fault. All300elapsed seconds are covered.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/false-breaks-confirmation/case.json",
+        "input": "../vectors/g36.mzvav.fc05/false-breaks-confirmation/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/false-breaks-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "fan-outside-measurement-pair",
+      "kind": "boundary",
+      "title": "Fan outside measurement pair",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit synthetic placement assertion: fan lies outside the MAT/SAT pair, so fan rise0 is configured. SAT17+1=18 is not<=MAT20−3=17. No automatic negative correction is invented.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/fan-outside-measurement-pair/case.json",
+        "input": "../vectors/g36.mzvav.fc05/fan-outside-measurement-pair/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/fan-outside-measurement-pair/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "SAT10+1=11 <= MAT20−3+1=18 throughout. Raw starts at0;120s confirmation first qualifies at120. Only120..180 adds60fault seconds; active/covered180.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/fault/case.json",
+        "input": "../vectors/g36.mzvav.fc05/fault/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/fault/expected.json"
+      }
+    },
+    {
+      "id": "future-mode-not-rehabilitated",
+      "kind": "boundary",
+      "title": "Future mode not rehabilitated",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Mode claim+30 is future at original0 and becomes missing before held events. Test start60/expiry180 cannot rehabilitate it. Fresh300 validates it but holds0, leaving300active and0covered.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/future-mode-not-rehabilitated/case.json",
+        "input": "../vectors/g36.mzvav.fc05/future-mode-not-rehabilitated/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/future-mode-not-rehabilitated/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Gap60..5000 exceeds3600 and contributes nothing. Banks restart at5000, complete120s histories at5120, and5120..5180 contributes60covered/fault. Active0..60 plus5000..5180=240.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/gap/case.json",
+        "input": "../vectors/g36.mzvav.fc05/gap/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/gap/expected.json"
+      }
+    },
+    {
+      "id": "gap-exact-limit",
+      "kind": "boundary",
+      "title": "Gap exact limit",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both forward gaps equal120 and are valid. Means first complete120;120..240 adds120covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/gap-exact-limit/case.json",
+        "input": "../vectors/g36.mzvav.fc05/gap-exact-limit/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/gap-exact-limit/expected.json"
+      }
+    },
+    {
+      "id": "gap-over-limit",
+      "kind": "boundary",
+      "title": "Gap over limit",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Zero windows permit instantaneous true samples, but both121s gaps exceed120 and hold no valid elapsed time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/gap-over-limit/case.json",
+        "input": "../vectors/g36.mzvav.fc05/gap-over-limit/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/gap-over-limit/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "All original fan proofs are known false. Equipment-off precedence wins and every duration is0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/gate-off/case.json",
+        "input": "../vectors/g36.mzvav.fc05/gate-off/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "SAT22+1=23 is not<=18. Both original rows are healthy; the first holds60covered/active seconds, finalrow holds0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/healthy/case.json",
+        "input": "../vectors/g36.mzvav.fc05/healthy/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/healthy/expected.json"
+      }
+    },
+    {
+      "id": "holdoff",
+      "kind": "boundary",
+      "title": "Holdoff",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Fan activation starts0; independent holdoff120 permits raw at120. Only120..180 contributes60covered/fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/holdoff/case.json",
+        "input": "../vectors/g36.mzvav.fc05/holdoff/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/holdoff/expected.json"
+      }
+    },
+    {
+      "id": "holdoff-missing-temperature",
+      "kind": "boundary",
+      "title": "Holdoff missing temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing SAT60 does not restart fan activation0. Startup holdoff120 releases at120, giving120..180=60covered/fault with zero windows.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/holdoff-missing-temperature/case.json",
+        "input": "../vectors/g36.mzvav.fc05/holdoff-missing-temperature/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/holdoff-missing-temperature/expected.json"
+      }
+    },
+    {
+      "id": "independent-window-durations",
+      "kind": "boundary",
+      "title": "Independent window durations",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "SAT120s means12 at120 and16 at180 give13/17<=18. MAT60s mean20 is ready at60. The longer SAT window controls warmup;120..180 adds60fault/covered. CurrentSAT22 at180 would be healthy.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/independent-window-durations/case.json",
+        "input": "../vectors/g36.mzvav.fc05/independent-window-durations/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/independent-window-durations/expected.json"
+      }
+    },
+    {
+      "id": "invalid-state-domain",
+      "kind": "boundary",
+      "title": "Invalid state domain",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "0,6,1.5 and nonfinite states are unknown, not known unsupported states. All five elapsed intervals remain active/uncovered. Valid state1 returns only on finalrow300 and holds no time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/invalid-state-domain/case.json",
+        "input": "../vectors/g36.mzvav.fc05/invalid-state-domain/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/invalid-state-domain/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At120 SATmean=(10*30+14*90)/120=13, so14<=18. At180 SATmean=(14*60+18*60)/120=16, so17<=18. CurrentSAT22 would instead be healthy. Only120..180 adds60covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/irregular/case.json",
+        "input": "../vectors/g36.mzvav.fc05/irregular/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/irregular/expected.json"
+      }
+    },
+    {
+      "id": "larger-mixed-allowance",
+      "kind": "boundary",
+      "title": "Larger mixed allowance",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Mixed allowance4 lowers RHS20−4+1=17 below LHS18. The condition is false with60covered/active seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/larger-mixed-allowance/case.json",
+        "input": "../vectors/g36.mzvav.fc05/larger-mixed-allowance/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/larger-mixed-allowance/expected.json"
+      }
+    },
+    {
+      "id": "larger-supply-allowance",
+      "kind": "boundary",
+      "title": "Larger supply allowance",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Supply allowance2 raises LHS17+2=19 above RHS18, avoiding a boundary fault. Allowance is a K difference, not a Celsius offset conversion.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/larger-supply-allowance/case.json",
+        "input": "../vectors/g36.mzvav.fc05/larger-supply-allowance/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/larger-supply-allowance/expected.json"
+      }
+    },
+    {
+      "id": "missing-discharge_air_temperature",
+      "kind": "missing",
+      "title": "Missing discharge_air_temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only discharge_air_temperature is null at60. State uncertainty or missing predicate evidence leaves60..120 active but uncovered;0..60 and120..180 each add60covered/fault seconds. No missing value is converted to healthy.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/missing-discharge_air_temperature/case.json",
+        "input": "../vectors/g36.mzvav.fc05/missing-discharge_air_temperature/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/missing-discharge_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-mixed_air_temperature",
+      "kind": "missing",
+      "title": "Missing mixed_air_temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only mixed_air_temperature is null at60. State uncertainty or missing predicate evidence leaves60..120 active but uncovered;0..60 and120..180 each add60covered/fault seconds. No missing value is converted to healthy.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/missing-mixed_air_temperature/case.json",
+        "input": "../vectors/g36.mzvav.fc05/missing-mixed_air_temperature/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/missing-mixed_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-mode-keeps-means",
+      "kind": "boundary",
+      "title": "Missing mode keeps means",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown nonsmoothed mode60 does not erase temperatures. Their120s windows complete120; historical mode0 returns then, allowing120..180 fault60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/missing-mode-keeps-means/case.json",
+        "input": "../vectors/g36.mzvav.fc05/missing-mode-keeps-means/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/missing-mode-keeps-means/expected.json"
+      }
+    },
+    {
+      "id": "missing-operating_state",
+      "kind": "missing",
+      "title": "Missing operating_state",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only operating_state is null at60. State uncertainty or missing predicate evidence leaves60..120 active but uncovered;0..60 and120..180 each add60covered/fault seconds. No missing value is converted to healthy.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/missing-operating_state/case.json",
+        "input": "../vectors/g36.mzvav.fc05/missing-operating_state/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/missing-operating_state/expected.json"
+      }
+    },
+    {
+      "id": "missing-proof-resets-means",
+      "kind": "boundary",
+      "title": "Missing proof resets means",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown proof60 resets both measurement banks. New activation120 needs120s warmup, so means complete240. Active0..60 plus120..300=240; covered/fault240..300=60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/missing-proof-resets-means/case.json",
+        "input": "../vectors/g36.mzvav.fc05/missing-proof-resets-means/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/missing-proof-resets-means/expected.json"
+      }
+    },
+    {
+      "id": "missing-supply_fan_operating_status",
+      "kind": "missing",
+      "title": "Missing supply_fan_operating_status",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown fan proof makes60..120 inactive and resets banks/activation. With zero windows/delay,0..60 and120..180 contribute120active/covered/fault seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/missing-supply_fan_operating_status/case.json",
+        "input": "../vectors/g36.mzvav.fc05/missing-supply_fan_operating_status/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/missing-supply_fan_operating_status/expected.json"
+      }
+    },
+    {
+      "id": "missing-zone_group_mode_last_changed_at",
+      "kind": "missing",
+      "title": "Missing zone_group_mode_last_changed_at",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only zone_group_mode_last_changed_at is null at60. State uncertainty or missing predicate evidence leaves60..120 active but uncovered;0..60 and120..180 each add60covered/fault seconds. No missing value is converted to healthy.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/missing-zone_group_mode_last_changed_at/case.json",
+        "input": "../vectors/g36.mzvav.fc05/missing-zone_group_mode_last_changed_at/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/missing-zone_group_mode_last_changed_at/expected.json"
+      }
+    },
+    {
+      "id": "mixed-hole-independent",
+      "kind": "boundary",
+      "title": "Mixed hole independent",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only MAT has hole60..120; SAT60s history continues. MAT120s window becomes complete at240 over120..240. Only240..300 adds60covered/fault out of300active.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/mixed-hole-independent/case.json",
+        "input": "../vectors/g36.mzvav.fc05/mixed-hole-independent/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/mixed-hole-independent/expected.json"
+      }
+    },
+    {
+      "id": "mixed-mean-vs-current",
+      "kind": "boundary",
+      "title": "Mixed mean vs current",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "SAT17+1=18. MAT120s means(20+16)/2=18 at120 and(16+20)/2=18 at180 give RHS16, so both comparisons are false. Current MAT20/24 would instead give RHS18/22 and fault. Covered120..180=60; active180.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/mixed-mean-vs-current/case.json",
+        "input": "../vectors/g36.mzvav.fc05/mixed-mean-vs-current/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/mixed-mean-vs-current/expected.json"
+      }
+    },
+    {
+      "id": "mode-boundary-retains-means",
+      "kind": "boundary",
+      "title": "Mode boundary retains means",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Actual group-mode change at0 suppresses below120. Both120s means accumulate normally. Exact expiry120 and full-window readiness coincide, allowing120..180 fault60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/mode-boundary-retains-means/case.json",
+        "input": "../vectors/g36.mzvav.fc05/mode-boundary-retains-means/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/mode-boundary-retains-means/expected.json"
+      }
+    },
+    {
+      "id": "mode-change-breaks-confirmation",
+      "kind": "boundary",
+      "title": "Mode change breaks confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Initial raw0 starts a60s streak. Actual mode change60 suppresses60..180 and clears it. New streak180 confirms240, adding240..300=60fault. Covered0..60 plus180..300=180; active300.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/mode-change-breaks-confirmation/case.json",
+        "input": "../vectors/g36.mzvav.fc05/mode-change-breaks-confirmation/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/mode-change-breaks-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "negative-celsius",
+      "kind": "boundary",
+      "title": "Negative celsius",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "SAT−10+1=−9 <= MAT0−3+1=−2. Negative Celsius values are legitimate; no0°C clipping occurs.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/negative-celsius/case.json",
+        "input": "../vectors/g36.mzvav.fc05/negative-celsius/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/negative-celsius/expected.json"
+      }
+    },
+    {
+      "id": "no-timer-events-across-gap",
+      "kind": "boundary",
+      "title": "No timer events across gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Original300s gap exceeds100, so test events60/180 are never inserted. Both physical rows begin unconfirmed180s streaks and hold no eligible duration.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/no-timer-events-across-gap/case.json",
+        "input": "../vectors/g36.mzvav.fc05/no-timer-events-across-gap/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/no-timer-events-across-gap/expected.json"
+      }
+    },
+    {
+      "id": "single-sample",
+      "kind": "boundary",
+      "title": "Single sample",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A complete instantaneous fault sample has no following interval; all elapsed durations remain0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/single-sample/case.json",
+        "input": "../vectors/g36.mzvav.fc05/single-sample/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/single-sample/expected.json"
+      }
+    },
+    {
+      "id": "single-unsupported",
+      "kind": "boundary",
+      "title": "Single unsupported",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A single unsupported state2 row has no elapsed applicability evidence. It cannot establish operating_state_not_applicable.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/single-unsupported/case.json",
+        "input": "../vectors/g36.mzvav.fc05/single-unsupported/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/single-unsupported/expected.json"
+      }
+    },
+    {
+      "id": "sparse-mode-expiry",
+      "kind": "boundary",
+      "title": "Sparse mode expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A real change60s before first observation plus180s delay expires atrelative120. Virtual expiry splits0..300: suppressed0..120 is active/uncovered;120..300 adds180covered/fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/sparse-mode-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc05/sparse-mode-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/sparse-mode-expiry/expected.json"
+      }
+    },
+    {
+      "id": "sparse-test-expiry",
+      "kind": "boundary",
+      "title": "Sparse test expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Test active[0,90) confirms immediately. Expiry event90 restores180s confirmation and gives false. Ordinary180s deadline creates no event; final300 confirms but holds0. Fault90, active/covered300.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/sparse-test-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc05/sparse-test-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/sparse-test-expiry/expected.json"
+      }
+    },
+    {
+      "id": "sparse-test-start",
+      "kind": "boundary",
+      "title": "Sparse test start",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Normal240s streak starts0. Virtual test start60 confirms through180; expiry180 restores delay and false. Ordinary240 deadline creates no event. Only60..180 faults120; final300 confirms with zero hold.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/sparse-test-start/case.json",
+        "input": "../vectors/g36.mzvav.fc05/sparse-test-start/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/sparse-test-start/expected.json"
+      }
+    },
+    {
+      "id": "state-change-does-not-restart-holdoff",
+      "kind": "boundary",
+      "title": "State change does not restart holdoff",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Fan activation begins0 even though state2 is initially unsupported. State1 at60 does not restart activation; holdoff120 releases120. Active60..180=120, covered/fault120..180=60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/state-change-does-not-restart-holdoff/case.json",
+        "input": "../vectors/g36.mzvav.fc05/state-change-does-not-restart-holdoff/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/state-change-does-not-restart-holdoff/expected.json"
+      }
+    },
+    {
+      "id": "supported-then-unsupported",
+      "kind": "boundary",
+      "title": "Supported then unsupported",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only supported0..60 contributes60active/covered/fault. Unsupported60..120 is excluded; final supported row holds0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/supported-then-unsupported/case.json",
+        "input": "../vectors/g36.mzvav.fc05/supported-then-unsupported/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/supported-then-unsupported/expected.json"
+      }
+    },
+    {
+      "id": "test-expiry-preserves-streak",
+      "kind": "boundary",
+      "title": "Test expiry preserves streak",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Test active[0,120) confirms for120s. At120 normal180s delay resumes using streak0, giving false until180. Fault0..120 plus180..240=180; active/covered240.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/test-expiry-preserves-streak/case.json",
+        "input": "../vectors/g36.mzvav.fc05/test-expiry-preserves-streak/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/test-expiry-preserves-streak/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-missing-mode",
+      "kind": "missing",
+      "title": "Test keeps missing mode",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Commissioning bypasses the mode delay, not missing required mode provenance. Active60 but no coverage.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/test-keeps-missing-mode/case.json",
+        "input": "../vectors/g36.mzvav.fc05/test-keeps-missing-mode/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/test-keeps-missing-mode/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-startup-holdoff",
+      "kind": "boundary",
+      "title": "Test keeps startup holdoff",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Test cannot bypass120s startup holdoff. At120 raw becomes known and commissioning confirms immediately;120..180 faults60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/test-keeps-startup-holdoff/case.json",
+        "input": "../vectors/g36.mzvav.fc05/test-keeps-startup-holdoff/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/test-keeps-startup-holdoff/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-state-inapplicable",
+      "kind": "boundary",
+      "title": "Test keeps state inapplicable",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Commissioning does not bypass known unsupported state2. The60s running interval remains excluded and establishes state inapplicability.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/test-keeps-state-inapplicable/case.json",
+        "input": "../vectors/g36.mzvav.fc05/test-keeps-state-inapplicable/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/test-keeps-state-inapplicable/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-unknown-state",
+      "kind": "missing",
+      "title": "Test keeps unknown state",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "An active test cannot invent supplied state. Proven-running60s remains active but uncovered.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/test-keeps-unknown-state/case.json",
+        "input": "../vectors/g36.mzvav.fc05/test-keeps-unknown-state/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/test-keeps-unknown-state/expected.json"
+      }
+    },
+    {
+      "id": "test-keeps-window-warmup",
+      "kind": "boundary",
+      "title": "Test keeps window warmup",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Test cannot bypass either120s window. At120 both means complete and test mode confirms immediately, giving60fault seconds through180.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/test-keeps-window-warmup/case.json",
+        "input": "../vectors/g36.mzvav.fc05/test-keeps-window-warmup/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/test-keeps-window-warmup/expected.json"
+      }
+    },
+    {
+      "id": "unknown-state",
+      "kind": "missing",
+      "title": "Unknown state",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Running is proven for60s but supplied state is unknown, so active60 with no coverage. Unknown is not residual state5 or known inapplicability.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unknown-state/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unknown-state/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unknown-state/expected.json"
+      }
+    },
+    {
+      "id": "unknown-state-breaks-confirmation",
+      "kind": "boundary",
+      "title": "Unknown state breaks confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown state60 clears confirmation but remains active through120. The new120 streak qualifies180; fault60, covered180 of240active.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unknown-state-breaks-confirmation/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unknown-state-breaks-confirmation/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unknown-state-breaks-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "unknown-state-reduces-coverage",
+      "kind": "boundary",
+      "title": "Unknown state reduces coverage",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown-state running60..120 remains active but uncovered. Coverage60/120=.5 is below.75; summary fault time is withheld.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unknown-state-reduces-coverage/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unknown-state-reduces-coverage/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unknown-state-reduces-coverage/expected.json"
+      }
+    },
+    {
+      "id": "unknown-state-retains-means",
+      "kind": "boundary",
+      "title": "Unknown state retains means",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown state at60 suppresses raw, not measurement collection. Both means complete at120; unknown-state running time remains active. Active180, covered/fault120..180=60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unknown-state-retains-means/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unknown-state-retains-means/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unknown-state-retains-means/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-breaks-confirmation",
+      "kind": "boundary",
+      "title": "Unsupported breaks confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unsupported60 clears the raw-true streak and excludes60..120. New true streak at120 confirms180, so only180..240 faults60. Supported active/covered totals180.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-breaks-confirmation/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-breaks-confirmation/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-breaks-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-excluded-from-coverage",
+      "kind": "boundary",
+      "title": "Unsupported excluded from coverage",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known unsupported interval is excluded from the denominator: covered/active60/60=1 satisfies floor1. A false coverage failure would count the excluded60s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-excluded-from-coverage/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-excluded-from-coverage/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-excluded-from-coverage/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-final-unknown-proof",
+      "kind": "boundary",
+      "title": "Unsupported final unknown proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Positive intervals0..120 are proven running and known unsupported. Unknown proof only on finalrow120 holds zero time and cannot block established state inapplicability.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-final-unknown-proof/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-final-unknown-proof/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-final-unknown-proof/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-final-unknown-state",
+      "kind": "boundary",
+      "title": "Unsupported final unknown state",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both positive intervals are known unsupported. Unknown state only at finalrow120 has zero duration and cannot invent uncertain elapsed evidence.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-final-unknown-state/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-final-unknown-state/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-final-unknown-state/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-retains-means",
+      "kind": "boundary",
+      "title": "Unsupported retains means",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "State2 at60 does not erase either temperature history. At120 both means are complete and11<=18. Active excludes60..120 but includes0..60 and120..180; covered/fault60.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-retains-means/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-retains-means/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-retains-means/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-then-supported",
+      "kind": "boundary",
+      "title": "Unsupported then supported",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known unsupported0..60 is excluded. State1 at60 immediately allows the zero-window comparison, adding60active/covered/fault seconds through120.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-then-supported/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-then-supported/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-then-supported/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-with-off",
+      "kind": "boundary",
+      "title": "Unsupported with off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "One60s running interval is known unsupported; the other is known off. No uncertain elapsed interval exists, so state inapplicability is established.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-with-off/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-with-off/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-with-off/expected.json"
+      }
+    },
+    {
+      "id": "unsupported-with-unknown-proof",
+      "kind": "boundary",
+      "title": "Unsupported with unknown proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unsupported0..60 adds no active time, but unknown proof60..120 prevents the all-unsupported shortcut. Neither interval adds active/coverage/fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/unsupported-with-unknown-proof/case.json",
+        "input": "../vectors/g36.mzvav.fc05/unsupported-with-unknown-proof/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/unsupported-with-unknown-proof/expected.json"
+      }
+    },
+    {
+      "id": "zero-sensor-allowances",
+      "kind": "boundary",
+      "title": "Zero sensor allowances",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit zero sensor allowances give SAT20 <= MAT20+fan1=21, true. Defaults would give21<=18 false; overrides are used independently.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc05/zero-sensor-allowances/case.json",
+        "input": "../vectors/g36.mzvav.fc05/zero-sensor-allowances/input.csv",
+        "expected": "../vectors/g36.mzvav.fc05/zero-sensor-allowances/expected.json"
+      }
+    }
+  ]
+}

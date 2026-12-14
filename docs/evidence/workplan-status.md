@@ -8,6 +8,11 @@ The [first-five-lesson phase](learning-live-acceptance.md) is accepted publicly 
 
 The [FC13 LBNL illustration](lbnl-illustration.md) is accepted publicly at946750d with three actual HTTPS checks, four byte-reproduced CSV crops, retained offset-free clocks and explicit missing-assessment evidence. Other matching-condition illustrations and unresolved bias identities remain open; C2 is not closed.
 
+The [library and agent catalog](library-agent-integration.md) is locally accepted with77
+full-browser checks plus a mounted-path check. It publishes16real cards and two actual
+families; the200-record metadata benchmark is synthetic performance evidence. Broader
+catalog/native-family coverage and public acceptance remain separate.
+
 ## Package evidence and remaining acceptance
 
 | Package | State | Current evidence | Remaining acceptance / limitation |
@@ -48,11 +53,11 @@ The [FC13 LBNL illustration](lbnl-illustration.md) is accepted publicly at946750
 | W3 — Rule page | Acceptance verified for current public native pages | All fifteen G36 conditions plus flatline pass public49-UI/1005-worker checks at08d1adc. Current local70-browser suite passes, including three native R source/clipboard tabs | Other catalog pages, further dataset illustrations and later language publication retain separate gates. |
 | W4 — Diagrams | Partial | Shared AHU/logic/timing views cover all fifteen conditions. The card-derived state view is public with exact topology/unknown-state caveats; current local70 checks retain qualified-reference and mobile keyboard coverage | Wider equipment schematics and complete later-family diagram acceptance remain open. Reference badges do not assert exact coil ports or automatic MAT/SAT fallback. |
 | W5 — Lessons | First-five phase accepted publicly | Five original authored lessons, ten stable sections, figures, worked reasoning, native demos and independent source review; seven actual HTTPS checks pass atde1ab7b | The remaining nine lessons are the later phase; complete collection acceptance remains open. |
-| W6 — Rule library and browse | Partial | Portal rule list and generated index | Full browse facets/search/accessibility and catalog breadth unverified. |
+| W6 — Rule library and browse | Acceptance verified locally | Actual16-card searchable/faceted library, declared-column checklist, family guides and stable links;200syntheticmetadata filterbenchmark; seven generation tests/10Node/77browser+mounted1pass | Remote CI/public acceptance pending. Wider catalog breadth is owned by C3–C8; columnnames neverassertqualifiedbindings orassessment. |
 | W7 — Playground | Pending | Sixteen worked examples and a separate LBNL illustration are available | General CSV mapping, unit validation, rule selection,100000-row/20-rule performance and exports remain open. |
 | W8 — Conformance page | Acceptance verified for current public page | Public48 green native cells at08d1adc retain source/build/gap reasons. Local matrix includes sixteen R cells for64, with keyboard/source checks | R/other-language publication and broader catalog rows remain separate. |
 | W9 — Glossary and quiz | Pending | GlossaryLink alone; [owner decisions](owner-decisions.md) leave quiz-result alternatives unadopted | Full glossary, reviewed quiz bank and owner-selected result handling remain pending; no receiver or local-results default was authorized. |
-| W10 — Agent-facing files | Pending | Contributor AGENTS file is not public agent catalog | Public llms files and machine-readable endpoint/link audit pending. |
+| W10 — Agent-facing files | Acceptance verified locally | Stable canonical cardbytes, rules/vectorcatalogs, taskindex/capabilities/guide, source/role/spec/schema/provenance, sitemap/robots/manifest;59assets and mounted-base links verified againstfresh64-cellmatrix | Remote CI/public acceptance pending; no upload/remote evaluation capability claimed. |
 | W11 — Accessibility, performance and browser tests | Partial | Public1005 worker cases/49 UI checks at08d1adc; first-five lessons andFC13 illustration have separate HTTPS receipts. Current full70-browser suite52.0s includes1005 exact worker outputs/diagnostics; fixed FC1 worker0.20/0.20ms and chart p952.20ms constant/2.10ms alternating, unchanged5ms/16.7ms budgets | General playground and wider accessibility remain open; fixed FC1 cohorts do not certify2000-sample performance for every rule. |
 | PY0 — Package skeleton and core | Acceptance verified | All named core modules including status.py, Pydantic cards.py, packaged-card wheel hook and public API exist; numeric-stage/vector tests, Ruff and pyrefly pass; isolated installed-wheel API receipt | Current slice/package acceptance is proven; future operators and rule families retain their own work packages. |
 | PY1 — Slice rules and conformance runner | Acceptance verified | Three native predicates and actual CLI; named parametrized71-case Level2suite; Python capability/negative claim regressions; Linux CI/deploy passed | No additional prerequisite for this slice package; all15G36conditions remain PY2. |
@@ -346,9 +351,9 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [x] **W5.1** `web/src/data/lessons/*.json` and `contracts/content.md` in this repo.
 - [ ] **W5.2** Lesson outline: 1. What rule-based fault detection is, and what it is not. 2. Reading an air handler: sensors, actuators and operating states. 3. Anatomy of a rule: inputs, thresholds, tolerances, gates, persistence. 4. Sensor error and why the equations carry tolerance terms. 5. Guideline 36 fault conditions as a system. 6. Time: sampling, gaps, averaging, confirmation, batch and streaming. 7. Economizers and their faults. 8. Terminal units and zones; control charts. 9. Plants: chilled water, condenser water, hot water. 10. Sensor validation: range, flatline, spike, stale. 11. From data model to rule: roles, Brick, Haystack and 223 bindings. 12. Alarm fatigue: masking, causal chains and rollup. 13. One rule in six languages: what changes and what must not. 14. Tuning, false positives and measuring rule quality.
 - [ ] **W5.3** Each lesson embeds at least one live demo that reuses the rule-page interactive component.
-- [ ] **W6.1** `#rules`: searchable, filterable list (family, equipment, category, required roles, status, language availability).
-- [ ] **W6.2** Browse by fault idea using the crosswalk, and "rules I can run": pick the points you have and see which rules become available.
-- [ ] **W6.3** Family landing pages with the source, scope and limits of each family.
+- [x] **W6.1** `#rules`: searchable, filterable list (family, equipment, category, required roles, status, language availability).
+- [x] **W6.2** Browse by fault idea using the crosswalk, and "rules I can run": pick the points you have and see which rules become available.
+- [x] **W6.3** Family landing pages with the source, scope and limits of each family.
 - [ ] **W7.1** Upload a CSV (processed locally in the browser, never uploaded), choose equipment type, map columns to roles with unit selection and conversion to SI, choose rules, run in the worker.
 - [ ] **W7.2** Results: per-rule status and fault hours, trend view with fault bands, export of results as CSV and of the mapping as JSON.
 - [ ] **W7.3** Bundled sample datasets: the conformance worked examples and the curated LBNL extract.
@@ -357,8 +362,8 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **W9.1** `web/src/data/glossary.ts` with typed entries and inline `GlossaryLink` on first use.
 - [ ] **W9.2** Quiz bank JSON with schema, revisions, source ids and lesson links; review-table generation and `quiz:review:check`, following the siblings.
 - [ ] **W9.3** Results receiver only if the owner chooses it (decision 7); if adopted, copy the Apps Script receiver and its permission rules from `../ace-s223-explorer/AGENTS.md` unchanged.
-- [ ] **W10.1** `web/public/llms.txt` as a task index, `capabilities.json`, `agent-guide.html`, `schemas/` (rule card, vector, results), `sitemap.xml`, `robots.txt`, `site.webmanifest`.
-- [ ] **W10.2** A stable machine-readable catalog: `rules.json` and per-rule JSON at fixed paths, documented in `llms.txt`, so tools can fetch rule definitions without scraping.
+- [x] **W10.1** `web/public/llms.txt` as a task index, `capabilities.json`, `agent-guide.html`, `schemas/` (rule card, vector, results), `sitemap.xml`, `robots.txt`, `site.webmanifest`.
+- [x] **W10.2** A stable machine-readable catalog: `rules.json` and per-rule JSON at fixed paths, documented in `llms.txt`, so tools can fetch rule definitions without scraping.
 - [ ] **W11.1** Playwright tests for navigation, the rule page and the playground, with `@axe-core/playwright` checks as in the S223 explorer.
 - [ ] **W11.2** Keyboard operation of sliders, tabs and the scrubber; reduced-motion support.
 - [ ] **W11.3** Budgets: compressed WASM under 2 MiB, initial script under 300 KiB compressed, rule data loaded per page. Record measurements in `docs/evidence/web-budgets.md`.

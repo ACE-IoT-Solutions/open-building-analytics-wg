@@ -1,5 +1,10 @@
 # Browser slice verification
 
+The [library/catalog admission](library-agent-integration.md) records the current
+77-browser+mounted-base gate: initial script58,213gzip bytes, WASM126,834gzip
+bytes, worker2000sample median/p950.20/0.30ms and chart p952.20ms constant/2.10ms
+alternating. The original cohorts and5ms/16.7ms budgets remain unchanged.
+
 The [native R package admission](r/r2/integration.md) records the current full70-browser
 gate: 1,005 exact worker cases, worker median/p95 0.20/0.20ms and chart p95
 2.20ms constant / 2.10ms alternating, with unchanged cohorts and budgets.

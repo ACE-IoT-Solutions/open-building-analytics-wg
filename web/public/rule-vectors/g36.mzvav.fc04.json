@@ -1,0 +1,395 @@
+{
+  "ruleId": "g36.mzvav.fc04",
+  "vectors": [
+    {
+      "id": "boundary-count",
+      "kind": "boundary",
+      "title": "Boundary count",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At each full window only 2 events fall in(t-120,t];2>2 is false. Transition at left endpoint is excluded.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/boundary-count/case.json",
+        "input": "../vectors/g36.mzvav.fc04/boundary-count/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/boundary-count/expected.json"
+      }
+    },
+    {
+      "id": "coverage-floor-above",
+      "kind": "boundary",
+      "title": "Coverage fraction just below required floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known running proof gives 300 s of active time. Full-window warmup removes the first 120 s from coverage. The coverage fraction is 180/300=0.6. With zero confirmation delay, all covered intervals are faults. The floor of 0.61 exceeds this fraction: assessment is rejected and reported fault time becomes zero, while series, covered time and active time remain unchanged.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/coverage-floor-above/case.json",
+        "input": "../vectors/g36.mzvav.fc04/coverage-floor-above/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/coverage-floor-above/expected.json"
+      }
+    },
+    {
+      "id": "coverage-floor-exact",
+      "kind": "boundary",
+      "title": "Coverage fraction equals required floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known running proof gives 300 s of active time. Full-window warmup removes the first 120 s from coverage. The coverage fraction is 180/300=0.6. With zero confirmation delay, all covered intervals are faults. The floor of 0.6 equals the fraction exactly, so assessment succeeds and faultSeconds=180.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/coverage-floor-exact/case.json",
+        "input": "../vectors/g36.mzvav.fc04/coverage-floor-exact/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/coverage-floor-exact/expected.json"
+      }
+    },
+    {
+      "id": "default-timing",
+      "kind": "fault",
+      "title": "Default timing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Default 3600 s history first complete 3600 with 12 changes>7. Confirmation 1800 reaches 5400. Fault 5400..6000=600 s; covered 3600..6000=2400 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/default-timing/case.json",
+        "input": "../vectors/g36.mzvav.fc04/default-timing/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/default-timing/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Every 30 s state changes. At 120 transitions 30, 60, 90, 120:4>2. Full window first at 120; confirmation 60 reaches 180. Fault[180, 270)=90 s; covered[120, 270)=150 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/fault/case.json",
+        "input": "../vectors/g36.mzvav.fc04/fault/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/fault/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First warmup 0..120 gives 30 covered seconds[120, 150); gap[150, 4000) contributes 0. New full window at 4120, confirmed 4180. New covered 4120..4210=90 s; fault 4180..4210=30 s. Active 150+210=360 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/gap/case.json",
+        "input": "../vectors/g36.mzvav.fc04/gap/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/gap/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known equipment off; all raw and confirmed null.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/gate-off/case.json",
+        "input": "../vectors/g36.mzvav.fc04/gate-off/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Full 120 s history first exists t=120. Constant state has 0 transitions;0>2 false. Covered 120..300=180 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/healthy/case.json",
+        "input": "../vectors/g36.mzvav.fc04/healthy/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/healthy/expected.json"
+      }
+    },
+    {
+      "id": "invalid-state-0",
+      "kind": "missing",
+      "title": "Invalid state code clears history without coercion",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "State 0 at t=120 is outside the exact allowed set {1, 2, 3, 4, 5}. Earlier incomplete history is discarded, and new history starts at 180. At 300 the full window contains events at 240 and 300: two transitions exceed the limit of one. Confirmation is immediate. Original outputs are null before 300 and true at 300 and 360. Covered and fault time are [300, 360): 60 s; active time is 360 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/invalid-state-0/case.json",
+        "input": "../vectors/g36.mzvav.fc04/invalid-state-0/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/invalid-state-0/expected.json"
+      }
+    },
+    {
+      "id": "invalid-state-1-5",
+      "kind": "missing",
+      "title": "Invalid state code clears history without coercion",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "State 1.5 at t=120 is outside the exact allowed set {1, 2, 3, 4, 5}. Earlier incomplete history is discarded, and new history starts at 180. At 300 the full window contains events at 240 and 300: two transitions exceed the limit of one. Confirmation is immediate. Original outputs are null before 300 and true at 300 and 360. Covered and fault time are [300, 360): 60 s; active time is 360 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/invalid-state-1-5/case.json",
+        "input": "../vectors/g36.mzvav.fc04/invalid-state-1-5/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/invalid-state-1-5/expected.json"
+      }
+    },
+    {
+      "id": "invalid-state-6",
+      "kind": "missing",
+      "title": "Invalid state code clears history without coercion",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "State 6 at t=120 is outside the exact allowed set {1, 2, 3, 4, 5}. Earlier incomplete history is discarded, and new history starts at 180. At 300 the full window contains events at 240 and 300: two transitions exceed the limit of one. Confirmation is immediate. Original outputs are null before 300 and true at 300 and 360. Covered and fault time are [300, 360): 60 s; active time is 360 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/invalid-state-6/case.json",
+        "input": "../vectors/g36.mzvav.fc04/invalid-state-6/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/invalid-state-6/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 120 events 20, 50, 120 count 3>2; at 170 only 120, 170 count 2 (50 is excluded), clearing streak before 60 s. At 240 events 170, 240 count 2. Coverage 120..300=180 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/irregular/case.json",
+        "input": "../vectors/g36.mzvav.fc04/irregular/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/irregular/expected.json"
+      }
+    },
+    {
+      "id": "missing-mode-future",
+      "kind": "missing",
+      "title": "Missing mode future",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The invalid mode-change claim at t=60 clears state history. Complete history starts again at 120. At 240 the first full 120 s window contains two transitions, exceeding the limit of one. With zero confirmation delay, [240, 300) contributes 60 s of covered and fault time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/missing-mode-future/case.json",
+        "input": "../vectors/g36.mzvav.fc04/missing-mode-future/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/missing-mode-future/expected.json"
+      }
+    },
+    {
+      "id": "missing-mode-null",
+      "kind": "missing",
+      "title": "Missing mode null",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The invalid mode-change claim at t=60 clears state history. Complete history starts again at 120. At 240 the first full 120 s window contains two transitions, exceeding the limit of one. With zero confirmation delay, [240, 300) contributes 60 s of covered and fault time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/missing-mode-null/case.json",
+        "input": "../vectors/g36.mzvav.fc04/missing-mode-null/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/missing-mode-null/expected.json"
+      }
+    },
+    {
+      "id": "missing-operating_state",
+      "kind": "missing",
+      "title": "Missing operating_state",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing 60 clears full-window history. Restart 120, first full 120 s at 240. Only[240, 300) covered 60; missing proof removes 60 active seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/missing-operating_state/case.json",
+        "input": "../vectors/g36.mzvav.fc04/missing-operating_state/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/missing-operating_state/expected.json"
+      }
+    },
+    {
+      "id": "missing-supply_fan_operating_status",
+      "kind": "missing",
+      "title": "Missing supply_fan_operating_status",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing 60 clears full-window history. Restart 120, first full 120 s at 240. Only[240, 300) covered 60; missing proof removes 60 active seconds.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/missing-supply_fan_operating_status/case.json",
+        "input": "../vectors/g36.mzvav.fc04/missing-supply_fan_operating_status/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/missing-supply_fan_operating_status/expected.json"
+      }
+    },
+    {
+      "id": "mode-boundary",
+      "kind": "boundary",
+      "title": "Mode boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The complete 60 s state window contains two transitions from t=60 onward, exceeding the limit of one. Mode suppression nevertheless lasts until 120, including observations at 60 and 90. The raw-true streak starts at 120 and confirms after 60 s, at 180. Fault time is 210−180=30 s; covered time is 210−120=90 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/mode-boundary/case.json",
+        "input": "../vectors/g36.mzvav.fc04/mode-boundary/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/mode-boundary/expected.json"
+      }
+    },
+    {
+      "id": "mode-change-before-observation",
+      "kind": "gate_off",
+      "title": "Mode change before observation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The latest actual change across all served groups is at t=−60. Its 120 s suppression expires at 60, coinciding with the first complete state window. Each subsequent 60 s window contains one transition, exceeding the configured limit of zero. Covered and fault time are [60, 180): 120 s each.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/mode-change-before-observation/case.json",
+        "input": "../vectors/g36.mzvav.fc04/mode-change-before-observation/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/mode-change-before-observation/expected.json"
+      }
+    },
+    {
+      "id": "mode-history-retained",
+      "kind": "gate_off",
+      "title": "Mode history retained",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "State history from t=0 is retained across the mode change at 60 and suppression through 120. At t=120 the complete 120 s window contains four transitions, exceeding the limit of one. Confirmation is immediate; [120, 180) contributes 60 s of covered and fault time.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/mode-history-retained/case.json",
+        "input": "../vectors/g36.mzvav.fc04/mode-history-retained/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/mode-history-retained/expected.json"
+      }
+    },
+    {
+      "id": "sparse-mode-expiry",
+      "kind": "irregular",
+      "title": "Sparse mode expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A mode change at t=120 suppresses that row. Its virtual expiry at 180 uses retained history and the transition at 120 inside (60, 180], making raw true. With zero confirmation delay, the held result covers [180, 420): 240 s of covered and fault time. Per-sample arrays retain only original rows.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/sparse-mode-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc04/sparse-mode-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/sparse-mode-expiry/expected.json"
+      }
+    },
+    {
+      "id": "sparse-test-expiry",
+      "kind": "irregular",
+      "title": "Sparse test expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Window warmup ends at t=120 and commissioning confirms immediately. At the virtual expiry t=210, the transition at 120 is still inside (90, 210], so raw remains true, but its 90 s streak is younger than the normal 180 s confirmation delay. The next original row at 420 confirms. Fault time is [120, 210): 90 s; covered time is 420−120=300 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/sparse-test-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc04/sparse-test-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/sparse-test-expiry/expected.json"
+      }
+    },
+    {
+      "id": "sparse-test-start",
+      "kind": "irregular",
+      "title": "Sparse test start",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At t=120 raw becomes true while confirmation remains false. The virtual commissioning start at 180 still sees the transition at 120 inside (60, 180], and confirms. At expiry 300 the trailing window contains no transitions, so raw becomes false. The original row at 420 introduces a transition and starts a fresh, unconfirmed streak. Fault time is [180, 300): 120 s, despite no original confirmed value being true. Covered time is 420−120=300 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/sparse-test-start/case.json",
+        "input": "../vectors/g36.mzvav.fc04/sparse-test-start/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/sparse-test-start/expected.json"
+      }
+    },
+    {
+      "id": "test-default-two-hour-expiry",
+      "kind": "boundary",
+      "title": "Test default two hour expiry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The default 7200 s commissioning period bypasses mode suppression only before 7200. Window warmup makes [0, 60) unknown. Every minute change from 60 through 7140 yields raw true and immediate confirmation. The mode change at 7140 is still recent when commissioning expires, so 7200 and 7260 are unknown. Covered and fault time are 7200−60=7140 s; active time is 7260 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/test-default-two-hour-expiry/case.json",
+        "input": "../vectors/g36.mzvav.fc04/test-default-two-hour-expiry/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/test-default-two-hour-expiry/expected.json"
+      }
+    },
+    {
+      "id": "test-expiry-preserves-streak",
+      "kind": "boundary",
+      "title": "Test expiry preserves streak",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The raw-true streak begins at 60 after window warmup; commissioning confirms it immediately. At expiry t=120 the streak is only 60 s old, below the normal 180 s delay. At t=240 its age reaches 180 s and confirmation resumes without a reset. Fault time is [60, 120) plus [240, 300): 120 s; covered time is 300−60=240 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/test-expiry-preserves-streak/case.json",
+        "input": "../vectors/g36.mzvav.fc04/test-expiry-preserves-streak/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/test-expiry-preserves-streak/expected.json"
+      }
+    },
+    {
+      "id": "test-expiry-restores-mode",
+      "kind": "boundary",
+      "title": "Test expiry restores mode",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Commissioning does not bypass window warmup: t=0 is unknown, while t=60 is raw true and immediately confirmed. Expiry at 120 restores mode suppression until 180. A new raw-true streak then starts and confirms at 360, the final row. Fault time is [60, 120): 60 s. Covered time is 60+(360−180)=240 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/test-expiry-restores-mode/case.json",
+        "input": "../vectors/g36.mzvav.fc04/test-expiry-restores-mode/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/test-expiry-restores-mode/expected.json"
+      }
+    },
+    {
+      "id": "test-never-bypasses-startup-holdoff",
+      "kind": "gate_off",
+      "title": "Test never bypasses startup holdoff",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Commissioning bypasses mode suppression and confirmation only. The independent 120 s startup holdoff still suppresses t=0 and t=60. At 120 the predicate is assessable and immediately confirmed. Expiry at 180 restores the remaining mode delay. Only [120, 180) contributes covered and fault time: 60 s each. Active time is 240 s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/g36.mzvav.fc04/test-never-bypasses-startup-holdoff/case.json",
+        "input": "../vectors/g36.mzvav.fc04/test-never-bypasses-startup-holdoff/input.csv",
+        "expected": "../vectors/g36.mzvav.fc04/test-never-bypasses-startup-holdoff/expected.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1764 @@
+{
+  "schemaVersion": "1.0.0",
+  "specVersion": "0.2.0",
+  "title": "Open Building Analytics",
+  "links": {
+    "catalog": "./rules.json",
+    "spec": "./spec/index.json",
+    "capabilities": "./capabilities.json",
+    "guide": "./agent-guide.html",
+    "schema": "./schemas/catalog.schema.json",
+    "conformance": "./conformance.json",
+    "sources": "./sources.json",
+    "roles": "./roles.json",
+    "provenance": "./catalog-provenance.json"
+  },
+  "provenance": {
+    "buildCommit": "0a004ad014f65b2bd10049208a2dd56996dc728a",
+    "worktreeDirty": true,
+    "corpusDigest": "929df0b2ae5b8a4de802b6bb7b77497efbe2324fc6988af13a198388ef45de15",
+    "implementationDigests": {
+      "python": "fa5b890787c77c86584eaa607e49f3324fac4e6cbe263d07b6b056abef0475c1",
+      "rust": "d5753086e02b93463216ed95b329fd9f6646aaa382c220f224d59a70263cee6c",
+      "sql": "39aee62f686ca4295728a416e837ca7d31568df9ce407d7a39a62bd8f2edda9c",
+      "r": "5b6bae352aeb47e29656855af9f617c657e39e1b90804378adf77d51e1716b16",
+      "axon": "929df0b2ae5b8a4de802b6bb7b77497efbe2324fc6988af13a198388ef45de15",
+      "cdl": "929df0b2ae5b8a4de802b6bb7b77497efbe2324fc6988af13a198388ef45de15"
+    },
+    "upstream": {
+      "repository": "https://github.com/bbartling/open-fdd.git",
+      "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "release": "5.1.0"
+    }
+  },
+  "languages": [
+    "python",
+    "rust",
+    "sql",
+    "r",
+    "axon",
+    "cdl"
+  ],
+  "families": [
+    {
+      "id": "g36.mzvav",
+      "title": "Multi-zone VAV air handlers",
+      "scope": "Public-addendum-based screening rules for AHU pressure, temperatures and operating-state behavior. Each card names its governing witnesses and distinguishes representative-code variants.",
+      "limits": [
+        "The family name does not establish Guideline 36 compliance or replace commissioned controls.",
+        "Equipment bindings, operating-state evidence, measurement placement and timer behavior must satisfy the individual card.",
+        "Threshold defaults are reference values; they do not establish site-specific tolerances or commissioning settings."
+      ],
+      "ruleIds": [
+        "g36.mzvav.fc01",
+        "g36.mzvav.fc02",
+        "g36.mzvav.fc03",
+        "g36.mzvav.fc04",
+        "g36.mzvav.fc05",
+        "g36.mzvav.fc06",
+        "g36.mzvav.fc07",
+        "g36.mzvav.fc08",
+        "g36.mzvav.fc09",
+        "g36.mzvav.fc10",
+        "g36.mzvav.fc11",
+        "g36.mzvav.fc12",
+        "g36.mzvav.fc13",
+        "g36.mzvav.fc14",
+        "g36.mzvav.fc15"
+      ],
+      "sourceIds": [
+        "g36-2018-u",
+        "g36-2021-p",
+        "lbnl-buildings-13.0.1",
+        "oba-original",
+        "openfdd-5.1.0"
+      ]
+    },
+    {
+      "id": "oba",
+      "title": "Original screening examples",
+      "scope": "Original educational examples that make missing evidence, time coverage and simple sensor behavior explicit.",
+      "limits": [
+        "These examples are screening tools rather than a sourced control sequence or proof of a failed component.",
+        "A normalized example signal does not imply a physical sensor type, unit conversion or qualified equipment binding."
+      ],
+      "ruleIds": [
+        "oba.sensor.flatline"
+      ],
+      "sourceIds": [
+        "oba-original",
+        "openfdd-5.1.0"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "name": "active_minimum_outdoor_air_volume_flow_rate_setpoint",
+      "unit": "m³/s",
+      "quantityKind": "volumeFlowRate"
+    },
+    {
+      "name": "air_handling_unit_total_air_volume_flow_rate",
+      "unit": "m³/s",
+      "quantityKind": "volumeFlowRate"
+    },
+    {
+      "name": "cooling_coil_entering_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "cooling_coil_leaving_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "cooling_valve_position_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "discharge_air_static_pressure",
+      "unit": "Pa",
+      "quantityKind": "pressure"
+    },
+    {
+      "name": "discharge_air_static_pressure_setpoint",
+      "unit": "Pa",
+      "quantityKind": "pressure"
+    },
+    {
+      "name": "discharge_air_temperature",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "discharge_air_temperature_setpoint",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "heating_coil_entering_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "heating_coil_leaving_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "heating_valve_position_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "mixed_air_temperature",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "operating_state",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "outdoor_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "return_air_temperature",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "sensor_value",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "supply_fan_operating_status",
+      "unit": "1",
+      "quantityKind": "status"
+    },
+    {
+      "name": "supply_fan_speed_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "zone_group_mode_last_changed_at",
+      "unit": "s",
+      "quantityKind": "time"
+    }
+  ],
+  "sources": [
+    {
+      "id": "g36-2018-u",
+      "citation": "Addendum u to ASHRAE Guideline 36-2018",
+      "url": "https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2018_u_20210330.pdf",
+      "licence": "ASHRAE copyright; link and original summaries only",
+      "basis": "public-addendum",
+      "accessDate": "2026-12-13",
+      "sha256": "e3ee24ee653b971d5da1745cb424f58fa0f6b42734d39b81805a06735799dd61",
+      "pinnedFile": null,
+      "status": "selected-fc01-fc04-locators-reviewed-by-agent",
+      "resolvedUrl": "https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2018_u_20210330.pdf",
+      "pinKind": "document-bytes"
+    },
+    {
+      "id": "g36-2021-p",
+      "citation": "Addendum p to ASHRAE Guideline 36-2021",
+      "url": "https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2021_p_20240229.pdf",
+      "licence": "ASHRAE copyright; link and original summaries only",
+      "basis": "public-addendum",
+      "accessDate": "2026-12-13",
+      "sha256": "4f85b9cf96234af2ddf65ee4c223feec6a19701edcf36b5af94819d7a08189f8",
+      "pinnedFile": null,
+      "status": "retrieved-not-content-reviewed",
+      "resolvedUrl": "https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2021_p_20240229.pdf",
+      "pinKind": "document-bytes"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "citation": "Open-FDD roadmap snapshot; app5.1.0 / PyPI4.6.0",
+      "url": "https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "licence": "MIT",
+      "basis": "open-source-code",
+      "accessDate": "2026-12-13",
+      "sha256": "d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa",
+      "pinnedFile": null,
+      "status": "retrieved-not-content-reviewed",
+      "resolvedUrl": "https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "pinKind": "retrieval-snapshot",
+      "representativeSourceAccepted": "User explicitly accepts Open-FDD as faithful and representative; retain version-specific variant semantics."
+    },
+    {
+      "id": "oba-original",
+      "citation": "Open Building Analytics original educational semantics and synthetic examples",
+      "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg",
+      "licence": "Project licensing; see LICENSE and docs/THIRD_PARTY_NOTICES.md",
+      "basis": "oba-original",
+      "accessDate": "2026-12-13",
+      "sha256": null,
+      "pinnedFile": null,
+      "status": "original"
+    },
+    {
+      "id": "lbnl-buildings-13.0.1",
+      "citation": "LBNL Modelica Buildings Library 13.0.1, G36 multi-zone VAV controller and CDL operators",
+      "url": "https://raw.githubusercontent.com/lbl-srg/modelica-buildings/3a4069890867437c9d23780f289de1d01d68d442/Buildings/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Controller.mo",
+      "licence": "Revised 3-clause BSD with additional improvements grant; see Buildings/UsersGuide/License.mo",
+      "basis": "open-source-code",
+      "accessDate": "2026-12-13",
+      "sha256": "1789e00355134545e120c427de642bfb61a325cee320fca038cb1afa58bcf882",
+      "pinnedFile": null,
+      "pinKind": "document-bytes",
+      "status": "structure-and-operator-source-reviewed",
+      "commit": "3a4069890867437c9d23780f289de1d01d68d442",
+      "manifest": "spec/upstream/lbnl-buildings.lock.json",
+      "scope": "Public G36 structure and CDL operator audit; this pin does not contain an AHU FC1/FC4 AFDD implementation."
+    }
+  ],
+  "rules": [
+    {
+      "id": "g36.mzvav.fc01",
+      "title": "Duct pressure below target at full fan command",
+      "family": "g36.mzvav",
+      "category": "control",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "The fan is being asked to work near its maximum, but measured duct pressure remains below target. Check pressure sensing and air distribution before changing the pressure target.",
+      "revision": 8,
+      "status": "reviewed",
+      "requiredRoles": [
+        "discharge_air_static_pressure",
+        "discharge_air_static_pressure_setpoint",
+        "supply_fan_speed_command",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [
+        "Duct pressure below target at full fan command"
+      ],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 34,
+          "casesRequired": 34,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 34,
+          "casesRequired": 34,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 34,
+          "casesRequired": 34,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 34,
+          "casesRequired": 34,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 34,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 34,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 34,
+      "source": {
+        "path": "rules/g36.mzvav/fc01/card.yaml",
+        "sha256": "f1eb6f4a528dd2970af5a889f731b5ddd4c4902620be8bd5a236454507787d88",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc01/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc01",
+        "definition": "./rules/g36.mzvav.fc01.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc01.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc02",
+      "title": "Mixed-air temperature below its possible mixing range",
+      "family": "g36.mzvav",
+      "category": "sensor",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "The averaged mixed-air reading is colder than both adjusted source-air bounds. Check the three temperature measurements and their locations before treating this as a mechanical fault.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "mixed_air_temperature",
+        "return_air_temperature",
+        "outdoor_air_temperature_reference",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [
+        "Mixed-air temperature below its possible mixing range"
+      ],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 52,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 52,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 52,
+      "source": {
+        "path": "rules/g36.mzvav/fc02/card.yaml",
+        "sha256": "53030b9471dec23266daa55d5f8851b9d1c4a53fcd46f91fa2eb0c95db5466b9",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc02/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc02",
+        "definition": "./rules/g36.mzvav.fc02.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc02.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc03",
+      "title": "Mixed-air temperature above its possible mixing range",
+      "family": "g36.mzvav",
+      "category": "sensor",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "The averaged mixed-air reading is warmer than both adjusted source-air bounds. Check the three temperature measurements and their locations before treating this as a mechanical fault.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "mixed_air_temperature",
+        "return_air_temperature",
+        "outdoor_air_temperature_reference",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [
+        "Mixed-air temperature above its possible mixing range"
+      ],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 52,
+          "casesRequired": 52,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 52,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 52,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 52,
+      "source": {
+        "path": "rules/g36.mzvav/fc03/card.yaml",
+        "sha256": "3a8bbbadcb47d99620dcf8fbb6d35120ea4d3fa806a82688d54fde33f599dc03",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc03/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc03",
+        "definition": "./rules/g36.mzvav.fc03.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc03.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc04",
+      "title": "Frequent AHU operating-state transitions",
+      "family": "g36.mzvav",
+      "category": "control",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "This rule detects repeated changes between known AHU operating states. Frequent switching can indicate unstable control or noisy state determination rather than a single failed component.",
+      "revision": 8,
+      "status": "reviewed",
+      "requiredRoles": [
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [
+        "Frequent AHU operating-state transitions"
+      ],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 26,
+          "casesRequired": 26,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 26,
+          "casesRequired": 26,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 26,
+          "casesRequired": 26,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 26,
+          "casesRequired": 26,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 26,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 26,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 26,
+      "source": {
+        "path": "rules/g36.mzvav/fc04/card.yaml",
+        "sha256": "eaad6bb2484abda70d477018d344987ea177753ae0628dda67e4ad93a6bc88f1",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc04/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc04",
+        "definition": "./rules/g36.mzvav.fc04.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc04.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc05",
+      "title": "Supply air too cold in heating state",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "Supply air is colder than the tolerant mixed-air-plus-fan baseline while the supplied AHU state is heating.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "discharge_air_temperature",
+        "mixed_air_temperature",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 65,
+          "casesRequired": 65,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 65,
+          "casesRequired": 65,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 65,
+          "casesRequired": 65,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 65,
+          "casesRequired": 65,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 65,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 65,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 65,
+      "source": {
+        "path": "rules/g36.mzvav/fc05/card.yaml",
+        "sha256": "722f10867e1abc76147c312a043afe702f5e590f25e3d938578f0e7b8f528447",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc05/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc05",
+        "definition": "./rules/g36.mzvav.fc05.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc05.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc06",
+      "title": "Outdoor-air fraction differs from the active minimum",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In minimum-outdoor-air states, the current thermal fraction differs too much from the effective current minimum ventilation fraction.",
+      "revision": 3,
+      "status": "reviewed",
+      "requiredRoles": [
+        "mixed_air_temperature",
+        "return_air_temperature",
+        "outdoor_air_temperature_reference",
+        "active_minimum_outdoor_air_volume_flow_rate_setpoint",
+        "air_handling_unit_total_air_volume_flow_rate",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 87,
+          "casesRequired": 87,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 87,
+          "casesRequired": 87,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 87,
+          "casesRequired": 87,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 87,
+          "casesRequired": 87,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 87,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 87,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 87,
+      "source": {
+        "path": "rules/g36.mzvav/fc06/card.yaml",
+        "sha256": "afc9b46d1fe498f2ec26707a7387446804e345e1e772cfa080e38715186028ae",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc06/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc06",
+        "definition": "./rules/g36.mzvav.fc06.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc06.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc07",
+      "title": "Supply air too cold at full heating command",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "The supplied heating state is active and the current heating-valve command is full, yet averaged supply temperature remains below the tolerant current setpoint.",
+      "revision": 3,
+      "status": "reviewed",
+      "requiredRoles": [
+        "discharge_air_temperature",
+        "discharge_air_temperature_setpoint",
+        "heating_valve_position_command",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 76,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 76,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 76,
+      "source": {
+        "path": "rules/g36.mzvav/fc07/card.yaml",
+        "sha256": "3b37aa2ef774914f927866e297913cad99dd892980afbab8bd01f87a6a685c6d",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc07/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc07",
+        "definition": "./rules/g36.mzvav.fc07.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc07.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc08",
+      "title": "Supply and mixed-air temperatures disagree in free cooling",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied free-cooling state2, averaged SAT corrected for the documented fan rise differs from averaged MAT by more than the combined sensor allowance.",
+      "revision": 3,
+      "status": "reviewed",
+      "requiredRoles": [
+        "discharge_air_temperature",
+        "mixed_air_temperature",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 78,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 78,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 78,
+      "source": {
+        "path": "rules/g36.mzvav/fc08/card.yaml",
+        "sha256": "8ceff1b07018ae62234e4ccdfa8a3d89a6fec18b03d6b54752e160ee91dab717",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc08/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc08",
+        "definition": "./rules/g36.mzvav.fc08.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc08.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc09",
+      "title": "Outdoor air too warm for free cooling at the current setpoint",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied free-cooling state2, the tolerant outdoor-air mean is warmer than the current setpoint corrected for fan rise and the SAT allowance.",
+      "revision": 3,
+      "status": "reviewed",
+      "requiredRoles": [
+        "outdoor_air_temperature_reference",
+        "discharge_air_temperature_setpoint",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 75,
+          "casesRequired": 75,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 75,
+          "casesRequired": 75,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 75,
+          "casesRequired": 75,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 75,
+          "casesRequired": 75,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 75,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 75,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 75,
+      "source": {
+        "path": "rules/g36.mzvav/fc09/card.yaml",
+        "sha256": "2d5522af856b389694ab9b3bea5b44916cc7f11cad1a7d79186839780dd40fbd",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc09/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc09",
+        "definition": "./rules/g36.mzvav.fc09.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc09.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc10",
+      "title": "Mixed and outdoor air disagree during full outdoor-air cooling",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied state3, independently averaged mixed and outdoor temperatures differ beyond their root-sum-square allowances.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "mixed_air_temperature",
+        "outdoor_air_temperature_reference",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 72,
+          "casesRequired": 72,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 72,
+          "casesRequired": 72,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 72,
+          "casesRequired": 72,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 72,
+          "casesRequired": 72,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 72,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 72,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 72,
+      "source": {
+        "path": "rules/g36.mzvav/fc10/card.yaml",
+        "sha256": "f4e9a4ead5a5566a4e2194d3e3d4d6e3059900592a501941c25f5bf15a2d90d8",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc10/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc10",
+        "definition": "./rules/g36.mzvav.fc10.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc10.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc11",
+      "title": "Outdoor air too cold for the current mechanical-cooling target",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied state3, tolerant outdoor air is colder than the current target corrected for fan rise and SAT allowance.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "outdoor_air_temperature_reference",
+        "discharge_air_temperature_setpoint",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 71,
+          "casesRequired": 71,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 71,
+          "casesRequired": 71,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 71,
+          "casesRequired": 71,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 71,
+          "casesRequired": 71,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 71,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 71,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 71,
+      "source": {
+        "path": "rules/g36.mzvav/fc11/card.yaml",
+        "sha256": "0a18ea1ff6882e945cef60006e59394152fe503902b6a1c8a20dd6058fc751e2",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc11/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc11",
+        "definition": "./rules/g36.mzvav.fc11.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc11.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc12",
+      "title": "Supply air too warm relative to mixed air during cooling",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied cooling states2–4, tolerant SAT is at or above the tolerant MAT threshold after the documented fan correction.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "discharge_air_temperature",
+        "mixed_air_temperature",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 70,
+          "casesRequired": 70,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 70,
+          "casesRequired": 70,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 70,
+          "casesRequired": 70,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 70,
+          "casesRequired": 70,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 70,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 70,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 70,
+      "source": {
+        "path": "rules/g36.mzvav/fc12/card.yaml",
+        "sha256": "23479a8d3fbc7c8fe5ec6420a528d765480add8a635d67aaf3d3373fc2e4d499",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc12/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc12",
+        "definition": "./rules/g36.mzvav.fc12.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc12.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc13",
+      "title": "Supply air too warm at full cooling command",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied full-cooling states3/4, averaged SAT remains above the tolerant current setpoint while current cooling-valve command is full.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "discharge_air_temperature",
+        "discharge_air_temperature_setpoint",
+        "cooling_valve_position_command",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 82,
+          "casesRequired": 82,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 82,
+          "casesRequired": 82,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 82,
+          "casesRequired": 82,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 82,
+          "casesRequired": 82,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 82,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 82,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 82,
+      "source": {
+        "path": "rules/g36.mzvav/fc13/card.yaml",
+        "sha256": "4058195caf7b7eebcaa4746321fc4b96483717d3bce5e40d0430b4e2a9329a0c",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc13/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc13",
+        "definition": "./rules/g36.mzvav.fc13.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc13.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc14",
+      "title": "Temperature drop across an inactive cooling-coil measurement path",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied inactive-cooling states1/2, a signed drop across qualified cooling-coil reference stations meets the combined allowance minus included fan warming, following the later public correction.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "cooling_coil_entering_air_temperature_reference",
+        "cooling_coil_leaving_air_temperature_reference",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 78,
+          "casesRequired": 78,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 78,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 78,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 78,
+      "source": {
+        "path": "rules/g36.mzvav/fc14/card.yaml",
+        "sha256": "0808ffa70012314d6832b0d10894a6e17095707f3e61ed45824886cc771e2ffc",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc14/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc14",
+        "definition": "./rules/g36.mzvav.fc14.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc14.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "g36.mzvav.fc15",
+      "title": "Temperature rise across an inactive heating-coil measurement path",
+      "family": "g36.mzvav",
+      "category": "performance",
+      "equipment": [
+        "multi-zone-vav-ahu"
+      ],
+      "summary": "In supplied inactive-heating states2–4, a signed rise across qualified heating-coil reference stations meets the combined allowance plus included fan warming.",
+      "revision": 2,
+      "status": "reviewed",
+      "requiredRoles": [
+        "heating_coil_entering_air_temperature_reference",
+        "heating_coil_leaving_air_temperature_reference",
+        "operating_state",
+        "supply_fan_operating_status",
+        "zone_group_mode_last_changed_at"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 76,
+          "casesRequired": 76,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 76,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 76,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 76,
+      "source": {
+        "path": "rules/g36.mzvav/fc15/card.yaml",
+        "sha256": "4f10d2fefccb9ccfc045273083debd82bde2342bef60b814c1abd07ca2bc1cb9",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/g36.mzvav/fc15/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/g36.mzvav.fc15",
+        "definition": "./rules/g36.mzvav.fc15.json",
+        "vectors": "./rule-vectors/g36.mzvav.fc15.json",
+        "family": "./#families/g36.mzvav"
+      }
+    },
+    {
+      "id": "oba.sensor.flatline",
+      "title": "Sensor value remains unchanged",
+      "family": "oba",
+      "category": "sensor",
+      "equipment": [
+        "running-equipment"
+      ],
+      "summary": "This rule finds an input that has stopped changing while the monitored equipment is running. It is an educational normalized-signal example, not a universal test of sensor health.",
+      "revision": 6,
+      "status": "reviewed",
+      "requiredRoles": [
+        "sensor_value",
+        "supply_fan_operating_status"
+      ],
+      "faultIdeas": [
+        "Sensor value remains unchanged"
+      ],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 11,
+          "casesRequired": 11,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 11,
+          "casesRequired": 11,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 11,
+          "casesRequired": 11,
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
+        },
+        "r": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 11,
+          "casesRequired": 11,
+          "reports": [
+            "r.json"
+          ]
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 11,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 11,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust",
+        "sql",
+        "r"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 11,
+      "source": {
+        "path": "rules/oba/sensor-flatline/card.yaml",
+        "sha256": "f681ecbb0e850d3c190cb379df80cb7cf63def51c9e2d8e45b82f0a0dfe125a0",
+        "commit": "ec01d4c70452aec986f61e94dbb6ed2a428d107a",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ec01d4c70452aec986f61e94dbb6ed2a428d107a/rules/oba/sensor-flatline/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/oba.sensor.flatline",
+        "definition": "./rules/oba.sensor.flatline.json",
+        "vectors": "./rule-vectors/oba.sensor.flatline.json",
+        "family": "./#families/oba"
+      }
+    }
+  ]
+}
