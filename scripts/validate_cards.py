@@ -121,9 +121,9 @@ def validate(root=ROOT):
                 ):
                     errors.append(f"{label}: undeclared pipeline smoothing roles")
         state_gate = card["pipeline"].get("operatingStateGate")
+        required_roles = {item["name"]: item for item in card["roles"]["required"]}
         if state_gate:
             gate_role = state_gate["role"]
-            required_roles = {item["name"]: item for item in card["roles"]["required"]}
             if gate_role not in required_roles:
                 errors.append(f"{label}: operatingStateGate role must be required")
             elif required_roles[gate_role].get("allowedValues") != [1, 2, 3, 4, 5]:
@@ -134,6 +134,7 @@ def validate(root=ROOT):
                 errors.append(
                     f"{label}: operatingStateGate differs from applicability operatingStates"
                 )
+        if "windows" in card["pipeline"]["smoothing"]:
             windows = card["pipeline"]["smoothing"]["windows"]
             window_roles = [item["role"] for item in windows]
             if len(window_roles) != len(set(window_roles)):

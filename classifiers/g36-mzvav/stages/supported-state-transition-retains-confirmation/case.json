@@ -1,0 +1,24 @@
+{
+  "id": "supported-state-transition-retains-confirmation",
+  "contractVersion": "g36-state-gate-1",
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  },
+  "allowedStates": [
+    1,
+    2
+  ],
+  "smoothedRole": "temperature",
+  "windowSeconds": 0,
+  "confirmationSeconds": 60,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature > 0",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "Temperature10 is positive at every row and both states1/2 are supported. Raw true at0 starts the streak. The supported1\u21922 transition at60 neither clears confirmation nor restarts fan activation, so60seconds of continuous raw truth confirms at60. The120-second active/covered interval includes60fault seconds on60..120; the final row holds no time."
+  }
+}

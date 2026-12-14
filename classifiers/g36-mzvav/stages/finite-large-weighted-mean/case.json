@@ -1,0 +1,24 @@
+{
+  "id": "finite-large-weighted-mean",
+  "contractVersion": "g36-state-gate-1",
+  "fanProof": {
+    "source": "status",
+    "column": "fan",
+    "threshold": 0.05
+  },
+  "smoothingWindows": [
+    {
+      "role": "temperature",
+      "seconds": 60
+    }
+  ],
+  "confirmationSeconds": 0,
+  "coverageFloor": 0,
+  "maxGapSeconds": 3600,
+  "predicate": "processed_temperature > 0",
+  "basis": {
+    "kind": "hand-derived",
+    "source": "oba-original",
+    "derivation": "At60 the full trailing interval0..60 holds1e308 for60seconds. Its normalized weight is60/60=1, so the finite mean is1e308*1=1e308; at120 the interval60..120 gives the same result. Multiplying1e308 by60 before dividing would overflow although the mean is representable. Warmup at0 is unknown. Only60..120 contributes60covered/fault seconds; all120seconds are active and the final row holds no time."
+  }
+}

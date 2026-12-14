@@ -4,6 +4,7 @@
 pub mod classifier;
 pub mod core;
 pub mod rules;
+pub mod stages;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::OnceLock};

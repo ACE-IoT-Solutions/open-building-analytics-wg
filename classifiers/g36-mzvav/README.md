@@ -11,7 +11,8 @@ and hand derivation in `case.json`, original CSV observations in `input.csv`, an
 outputs or a structural error in `expected.json`. CSV blanks and explicit NaN/Infinity represent
 missing evidence; expected JSON uses ordinary null. Extra input columns do not imply bindings.
 
-`stages/<case>/` separately specifies the new gated pipeline's elapsed-time choices. These are
+`stages/<case>/` separately specifies elapsed-time processing for independent measurement
+windows and optional state gating. These are
 small, explicitly synthetic stage examples, not catalog cards. Their comparison is the literal
 predicate in case metadata, normally processed temperature >0. No existing rule generated these
 expected results. Fan proof is the explicit status threshold0.05; timestamps are UTC and the final
@@ -25,4 +26,8 @@ and show that nonsmoothed missing evidence does not erase valid measurements.
 Schemas are under spec/; run `uv run python scripts/validate_classifier_fixtures.py` for structural
 validation without executing any native classifier. Native utilities may compare against these
 literals; they must never rewrite them as an oracle. Utility results do not verify unimplemented
-fault-rule cards. Classifier and gated-stage corpus sizes are44 and21 cases respectively.
+fault-rule cards. Classifier and independent-window stage corpus sizes are 44 and 25 cases respectively.
+
+The independent-windows-without-state stage case has no allowedStates and no operating_state
+column. Independent averaging is selected by windows, without requiring a classifier or state
+gate. Gate-specific exclusions apply only when allowedStates is explicitly present.

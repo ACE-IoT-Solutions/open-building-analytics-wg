@@ -1,0 +1,202 @@
+{
+  "scope": "Independent-window and optional-state-gate primitives, not production rule/card adapter integration",
+  "observedUTC": "2026-12-14T01:37:19.118976+00:00",
+  "utilityPR7SquashCommit": "10f0078",
+  "stageWork": "separate proposed PR8",
+  "specVersion": "0.2.0",
+  "corpus": {
+    "cases": 25,
+    "files": 75,
+    "sha256": "0d4e79d0ac0b16610e9321501c4b92003e21b8bc37a2cb66923cf00c6ce05301",
+    "hashProtocol": "sorted repository-relative POSIX path + NUL + exact bytes + NUL, concatenated SHA256",
+    "original23Sha256": "997ac3c2470db0aa2966bba75d7a9ae48614e163012465e9bb60d9e6d833d958",
+    "original23FilesUnchanged": true
+  },
+  "focusedEvidence": {
+    "python": {
+      "casesPassed": 25,
+      "apiTestsPassed": 4,
+      "totalFocusedPassed": 29,
+      "evidenceOrigin": "parent observed focused test run"
+    },
+    "rust": {
+      "casesPassed": 25,
+      "stageTestFunctionsPassed": 4,
+      "batchStreamingAgreement": "entire RuleOutput at every chunk boundary",
+      "evidenceOrigin": "native agent observed final run; independent source review",
+      "workspaceTestsPassed": 27,
+      "clippy": true,
+      "rust185LockedAllTargets": true,
+      "postArithmeticWasmCheckClaimed": false
+    },
+    "sql": {
+      "oraclesPassedPerEngine": 25,
+      "engines": [
+        "duckdb",
+        "postgres"
+      ],
+      "focusedTestsPassed": 68,
+      "additionalSubsecondTestsPassed": 2,
+      "fullTypeCheckErrors": 0
+    }
+  },
+  "sqlReports": {
+    "duckdb": {
+      "path": "/tmp/sql-stages-duckdb.json",
+      "sha256": "21bf5905e7831ca3e8ad9d98571f4837dd47a26fb0b8673238fd836ff6c522f6",
+      "casesPassed": 25,
+      "exactExpectedFields": true,
+      "caseResults": {
+        "all-fan-off": "pass",
+        "all-unsupported": "pass",
+        "current-null-past-mean-known": "pass",
+        "empty-input": "pass",
+        "finite-large-weighted-mean": "pass",
+        "gap-resets-measurements": "pass",
+        "independent-measurement-hole": "pass",
+        "independent-window-durations": "pass",
+        "independent-windows-without-state": "pass",
+        "irregular-weighted-mean": "pass",
+        "max-finite-weighted-mean": "pass",
+        "missing-current-target-retains-mean": "pass",
+        "mixed-supported-unknown-state-floor": "pass",
+        "mixed-supported-unsupported": "pass",
+        "single-unsupported": "pass",
+        "supported-healthy": "pass",
+        "supported-state-transition-retains-confirmation": "pass",
+        "unknown-proof-only": "pass",
+        "unknown-state-retains-mean": "pass",
+        "unsupported-breaks-confirmation": "pass",
+        "unsupported-final-unknown-proof": "pass",
+        "unsupported-retains-mean": "pass",
+        "unsupported-with-off": "pass",
+        "unsupported-with-unknown-proof": "pass",
+        "unsupported-with-unknown-state": "pass"
+      }
+    },
+    "postgres": {
+      "path": "/tmp/sql-stages-postgres.json",
+      "sha256": "1b8f8c71b33168aad553d3371b4e6b4e4376b906a83a5f139b42b02aedaa9050",
+      "casesPassed": 25,
+      "exactExpectedFields": true,
+      "caseResults": {
+        "all-fan-off": "pass",
+        "all-unsupported": "pass",
+        "current-null-past-mean-known": "pass",
+        "empty-input": "pass",
+        "finite-large-weighted-mean": "pass",
+        "gap-resets-measurements": "pass",
+        "independent-measurement-hole": "pass",
+        "independent-window-durations": "pass",
+        "independent-windows-without-state": "pass",
+        "irregular-weighted-mean": "pass",
+        "max-finite-weighted-mean": "pass",
+        "missing-current-target-retains-mean": "pass",
+        "mixed-supported-unknown-state-floor": "pass",
+        "mixed-supported-unsupported": "pass",
+        "single-unsupported": "pass",
+        "supported-healthy": "pass",
+        "supported-state-transition-retains-confirmation": "pass",
+        "unknown-proof-only": "pass",
+        "unknown-state-retains-mean": "pass",
+        "unsupported-breaks-confirmation": "pass",
+        "unsupported-final-unknown-proof": "pass",
+        "unsupported-retains-mean": "pass",
+        "unsupported-with-off": "pass",
+        "unsupported-with-unknown-proof": "pass",
+        "unsupported-with-unknown-state": "pass"
+      }
+    }
+  },
+  "arithmeticPolicy": {
+    "zeroWindow": "current observation",
+    "ordinaryPath": "scale <= (f64MAX/2)/window: sum(value*overlap)/window",
+    "fallback": "scale*clamp(sum((value/scale)*(overlap/window)),-1,1)",
+    "zeroScale": 0,
+    "sqlSafeguards": [
+      "unsafe product guarded inside SUM",
+      "window<=0.5 avoids overflowing safety-threshold division"
+    ]
+  },
+  "knownNumericLimitations": {
+    "heterogeneousExtremePostgresUnderflowProbe": {
+      "duckdb": {
+        "diagnostics": {
+          "averagedTemperature": [
+            null,
+            null,
+            5e+307
+          ]
+        }
+      },
+      "postgres": {
+        "errorType": "NumericValueOutOfRange",
+        "message": "value out of range: underflow"
+      }
+    },
+    "fullFiniteIEEEDomainClaimed": false,
+    "fullFiniteTimestampDomainClaimed": false
+  },
+  "apiBoundaryReview": {
+    "commonTypedProofAndWindowSemantics": "agree on supplied hand corpus and supported typed configurations",
+    "sqlFixtureAdapter": "three fixed handwritten SQL kernels; canonical operating_state role; named diagnostics fixed to fixture roles",
+    "pythonRustPrimitives": "typed stage config with arbitrary bound roles and handwritten stateless predicate callbacks",
+    "sqlProductionCardAdapterImplemented": false,
+    "sharedStructuralStageErrorEnvelopeClaimed": false
+  },
+  "excludedIntegrations": [
+    "startup holdoff",
+    "mode-change suppression",
+    "commissioning test mode",
+    "production card adapter",
+    "new catalog rule implementations"
+  ],
+  "rootIntegratedGates": {
+    "state": "passed locally; remote CI pending",
+    "evidenceOrigin": "parent final integrated gate report",
+    "pytestPassed": 590,
+    "pytestSkipped": 1,
+    "additionalSqlSubsecondChecksPassed": 2,
+    "rustTestsPassed": 27,
+    "canonicalRulesPassedPerRunner": 71,
+    "canonicalRunnerCount": 4,
+    "classifierAndStageSchemaFixturesPassed": 69,
+    "lintTypesCardsPassed": true,
+    "browserTestsPassed": 15,
+    "workerBenchmarkMs": {
+      "median": 0.2,
+      "p95": 0.4,
+      "budget": 5
+    },
+    "sliderToChartMs": {
+      "constant": {
+        "median": 2.2,
+        "p95": 2.9
+      },
+      "alternating": {
+        "median": 2.0,
+        "p95": 2.1
+      },
+      "budget": 16.7
+    },
+    "budgetsAndCohortsUnchanged": true,
+    "fullPytest592PassRunClaimed": false
+  },
+  "sourceSha256": {
+    "packages/python/src/open_building_analytics/core/stages.py": "8f5b747af85d16c20821b9cc1dfcd2d9c8004a9893703fda185221b0c380b963",
+    "packages/python/tests/core/test_independent_stages.py": "060366c11a4f09caf7cb414b54f4966b48802f771254e12faae75ad54d33440c",
+    "packages/rust/crates/oba-rules/src/stages/mod.rs": "74ec8f2e5b971b5785b85122032c0b13eb43d8b0604f54025c48073f5dc3bc7b",
+    "packages/rust/crates/oba-rules/src/stages/plan.rs": "8eb230c4489efb041ace0602a821cd6555dc8d87e3472edacc82032260c59a8d",
+    "packages/rust/crates/oba-rules/src/stages/window.rs": "d581e81c15e39839cfe91745159b4403ea907623beefe617ff4cf2d149010cea",
+    "packages/rust/crates/oba-rules/tests/stages.rs": "9d64a7e3290f7ef359ed1504ec9bdf9172ed214a18e03512f1add7a42aae2792",
+    "packages/sql/harness/stages.py": "9bd4ffc3bcdb70b60c2941c9b41ce580aacb6b75576f8641170c17129c0d1fd4",
+    "packages/sql/stages/confirmation.sql": "6d4e9480bfd456bf055ca85cf71de48b1ccee31a6cef5125b6a09227064d2f9b",
+    "packages/sql/stages/context.sql": "5a0c62ee33d626b2cd3c1fa906736c0db50fcd654c199b10700f8221e5c8f9e8",
+    "packages/sql/stages/measurements.sql": "89733c8b113013ef7db168dff61a059b1ca6bf6a4facb8244c80bcee74e250a1",
+    "packages/sql/stages/summary.sql": "549966604ffe8a1ea58783db10bc1e98f067cf90f4702243dce11bc7d9769be7",
+    "packages/sql/tests/kernels/positive_conjunction.sql": "977a72b9e13666e9bd806ea03fc4d71a570ec9851ea4d2c75c500ba6e7949a99",
+    "packages/sql/tests/kernels/positive_temperature.sql": "1f6ebf064e31d943a033aa20b4ee1302bc7da0f6cbd3397be85885d10ece09b3",
+    "packages/sql/tests/kernels/temperature_above_target.sql": "9d9045d191e00c37d166fdcba50999ec98ce4a3158d5b6ca04df61962259273d",
+    "packages/sql/tests/test_sql_stages.py": "f46001ce9048948e3d7acdadfc24a9bbbc5f8e4ccd65133c72dd400d4c720e21"
+  }
+}

@@ -40,6 +40,8 @@ Intervals equal to maxGap are valid.
    The current sample contributes no time yet. With W=0 use the current observation. Smooth only
    the roles explicitly listed in the card; setpoints and fan commands remain current values.
    Example: values 100 at 0, 200 at 60, 300 at 120 give a 120-second mean of 150 at t=120.
+   Independent windows use the bounded-integral/max-scale arithmetic specified in
+   [operating-state.md](operating-state.md); the mathematical mean is unchanged.
 4. **predicate**: evaluate the typed logic tree with the processed role values. Missing any required
    role, even a short-circuited branch, yields unknown. A missing required input resets all window
    history; the next complete row starts a fresh window. A known false gate also clears history. Missing a predicate input while run proof stays true
@@ -184,9 +186,12 @@ and sparse-event behavior is explicit OBA semantics, not an assertion of univers
 
 ## Opt-in diagnostic-state applicability
 
-Cards without operatingStateGate retain the complete0.1 behavior above. New gated cards follow
+Cards with legacy smoothing.roles/secondsParameter retain the complete 0.1 behavior above.
+The smoothing.windows shape independently selects the continuous per-role policy defined in
 [operating-state.md](operating-state.md): independent continuous measurement windows, distinct
 current required-input validity, explicit unknown/unsupported/off handling and eligible active-time
-summary rules. Commissioning never bypasses this gate. The original39 classifier and18 stage
-examples were independently reviewed before native code; subsequent edge cases have literal hand
+summary rules. operatingStateGate is separately optional: without it, state eligibility is
+unconditional and no operating_state input is required. A gate requires the windows shape,
+but windows do not require a gate. Commissioning never bypasses a declared state gate.
+The original 39 classifier and 18 stage examples were independently reviewed before native code; subsequent edge cases have literal hand
 derivations and are listed in the separate fixture corpus.

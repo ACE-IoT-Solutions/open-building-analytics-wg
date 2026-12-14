@@ -106,8 +106,9 @@ def validate(root: Path = ROOT) -> tuple[int, list[str]]:
                         errors.append(f"{label}: duplicate independent smoothing roles")
                     required = set(roles + case.get("currentRequiredRoles", [])) | {
                         case["fanProof"]["column"],
-                        "operating_state",
                     }
+                    if "allowedStates" in case:
+                        required.add("operating_state")
                     if not required.issubset(columns):
                         errors.append(f"{label}: undeclared stage input column")
             except (OSError, ValueError, TypeError, KeyError) as error:
