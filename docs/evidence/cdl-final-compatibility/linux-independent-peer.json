@@ -1,0 +1,80 @@
+{
+  "scope": "Independent read review of Linux gate/CI wiring only; no Linux Docker/OpenModelica execution or numerical parity run",
+  "sourceRoot": "/private/tmp/oba-cdl4-root-admission-20261214",
+  "files": [
+    {
+      "path": "packages/cdl/modelica/linux_gate.py",
+      "sha256": "3cd94a7168f6b86c9ac4a1b77be9a88f49d0e72072830ce00c434758715e7a66"
+    },
+    {
+      "path": ".github/workflows/modelica.yml",
+      "sha256": "25a20d9c4eb21a3b7fbf2688d59d37c24fd25604853d02fbbc7303a9080ccf4a"
+    },
+    {
+      "path": "Makefile",
+      "sha256": "d4a8f32ef43b3d77ed19f9f446d985726a54562e7d4f3044d6bac6d0e1449265"
+    },
+    {
+      "path": "packages/cdl/modelica/check_exports.py",
+      "sha256": "5eef08d13379e28d14b129663d71849e45bdf9233ac2714cb4698b7f6e446537"
+    },
+    {
+      "path": "packages/cdl/modelica/check_raw_controls.py",
+      "sha256": "9afc5230598ddc29395a3e4c2d11e21e02e510a31fe7d46226a97a23d38354c4"
+    },
+    {
+      "path": "packages/cdl/modelica/check_reexport_controls.py",
+      "sha256": "00caf25c30cf4deb57167a3a2a4a68888e3a8ba9daaba40d47e606b911d7197f"
+    },
+    {
+      "path": "packages/cdl/modelica/collect_defaults.py",
+      "sha256": "7b8ef98169c40490ee90ec6cf2af26fc79589c374e5a82771b3d8a0c52185066"
+    },
+    {
+      "path": "conformance/provenance.py",
+      "sha256": "da2ec43a4ac954aa3c2c2a799859e5c3d1662edede0a5a5f2a8ab1aed5b38528"
+    },
+    {
+      "path": "docs/evidence/cdl-final-compatibility/linux-toolchain.json",
+      "sha256": "b1efb069e96b870d54e7482f02ff95bfe5d5cf00afced0a311078f64094119fa"
+    },
+    {
+      "path": "docs/evidence/cdl4-modelica/toolchain/modelica-json-package-lock.json.gz",
+      "sha256": "ff682631e847af3f0a18c237019592f54463532a00a041f67977be2d6e6b1986"
+    }
+  ],
+  "clearAreas": [
+    "Immutable OCI amd64 references and version observations",
+    "Pinned git commit/frozen npm lock/archive checksums at provisioning",
+    "One CPU/bounded memory/PIDs; no-network read-only runtime context with owned writable output",
+    "Node cwd pinned to tool; compiler cwd owned output",
+    "Exact complete rule membership/minimum sixteen and raw/CLI controls",
+    "Actual AST final compatibility plus structural/reexport translation; no simulation claim"
+  ],
+  "finding": {
+    "id": "LINUX-PIN-IDENTITY",
+    "status": "open",
+    "description": "Native source before/after identity excludes docs-based linux-toolchain.json and lockGzip; selected library archive identities are absent from final Linux receipt. Parallel local changes to these selected pin inputs are not detected. Runtime library mounts themselves are correctly read-only.",
+    "minimalActualDigestControls": [
+      {
+        "path": "docs/evidence/cdl-final-compatibility/linux-toolchain.json",
+        "beforeSha256": "b1efb069e96b870d54e7482f02ff95bfe5d5cf00afced0a311078f64094119fa",
+        "afterSha256": "5ef3582da8fdad674586ebb49102c405a421f0e34a89711c7e37f2e101bb3abd",
+        "cdlCorpusDigestUnchanged": true
+      },
+      {
+        "path": "docs/evidence/cdl4-modelica/toolchain/modelica-json-package-lock.json.gz",
+        "beforeSha256": "ff682631e847af3f0a18c237019592f54463532a00a041f67977be2d6e6b1986",
+        "afterSha256": "c1512edb34f4278eb570b8a874dd3b4c1b495f0f786aa684046f76f9ba862014",
+        "cdlCorpusDigestUnchanged": true
+      }
+    ],
+    "recommendation": "Bind the two local pin-input files before/after and record pin/library identities. No whole-library-tree hashing or hostile-attestation claim is needed."
+  },
+  "integrationNote": "31-card metadata admission separately fixes collect_defaults selection. This Linux snapshot currently has sixteen cards; carry that fix when the catalog expands.",
+  "limits": [
+    "Actual Linux CI remains pending",
+    "Published bare CXF loses final constraints; named AST compatibility adapter remains explicit",
+    "No numeric Modelica parity or host-editor stylesheet-gap closure"
+  ]
+}

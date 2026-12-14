@@ -50,3 +50,12 @@ retrieved amd64/arm64 OCI manifests. Image inspection is not a Linux compatibili
 run. Linux provisioning, remote CI execution and Linux 16-model verification
 remain explicitly unexecuted. The actual compiler here is the separately pinned
 macOS OpenModelica development build.
+
+Root admission independently reran all 1,005 canonical CDL cases, exact full
+trace comparison, 2,048 published-CLI graph validations, 80 Python tests and
+28 Rust tests. See `root-admission.json` and `root-native.log`.
+The executable `scripts/check_modelica_linux.py` and
+`.github/workflows/modelica.yml` now provision pinned Linux tools and check all
+16 complete rule roundtrips, raw-parser controls and re-export CLI controls.
+Their actual Linux execution remains pending; the peer review and fixed
+addendum record source review, not runtime acceptance.

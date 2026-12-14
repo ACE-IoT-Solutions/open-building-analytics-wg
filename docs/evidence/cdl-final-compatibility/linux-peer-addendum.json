@@ -1,0 +1,47 @@
+{
+  "scope": "Scoped independent read addendum only; no Linux/container/compiler/runtime execution",
+  "priorReviewSha256": "9ecf7830c3180dacdd4cfcf3b181e6063fbe6628e71c9015578bc9640c8a88ad",
+  "sourceRoot": "/private/tmp/oba-cdl4-root-admission-20261214",
+  "files": [
+    {
+      "path": "scripts/check_modelica_linux.py",
+      "sha256": "26582c1315a4646beb71b43c100145723c6f2ed2bc3d6dddc36ffe64b2077081"
+    },
+    {
+      "path": ".github/workflows/modelica.yml",
+      "sha256": "619ee4a0387297301a9d9617981a9cf8b749d65c993896af2c30b109f9e1679f"
+    },
+    {
+      "path": "Makefile",
+      "sha256": "d4a8f32ef43b3d77ed19f9f446d985726a54562e7d4f3044d6bac6d0e1449265"
+    },
+    {
+      "path": "docs/evidence/cdl-final-compatibility/linux-toolchain.json",
+      "sha256": "b1efb069e96b870d54e7482f02ff95bfe5d5cf00afced0a311078f64094119fa"
+    },
+    {
+      "path": "docs/evidence/cdl4-modelica/toolchain/modelica-json-package-lock.json.gz",
+      "sha256": "ff682631e847af3f0a18c237019592f54463532a00a041f67977be2d6e6b1986"
+    }
+  ],
+  "finding": {
+    "id": "LINUX-PIN-IDENTITY",
+    "status": "closed",
+    "basis": [
+      "Selected Linux pin JSON and referenced lock archive are hashed before provisioning and rechecked before success receipt",
+      "Receipt retains selected pin-file hashes and exact downloaded Buildings/MSL archive hashes with version/commit",
+      "External gate script has module-load SHA and final on-disk identity comparison alongside existing corpus/CLI/exporter guards"
+    ]
+  },
+  "wiring": [
+    "External CI orchestrator moved from native package to scripts; workflow path filters and command match actual new path",
+    "Original package orchestrator removed",
+    "Make cdl collects the complete Modelica test directory",
+    "Previously reviewed bounded provisioning/runtime mounts and full membership/control checks retained"
+  ],
+  "limits": [
+    "Actual Linux CI still pending",
+    "No numerical Modelica execution/parity claim",
+    "C3 collector capability selection remains a separately pinned metadata-admission delta"
+  ]
+}
