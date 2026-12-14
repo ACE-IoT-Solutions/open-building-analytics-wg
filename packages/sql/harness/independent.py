@@ -4,7 +4,7 @@ import csv
 from datetime import datetime, timezone
 from pathlib import Path
 
-from packages.sql.harness.classifier_config import finite
+from packages.sql.harness.classifier_config import csv_number, finite
 from packages.sql.harness.stage_transport import execute
 
 SQL = Path(__file__).resolve().parents[1]
@@ -64,7 +64,7 @@ def load_rows(path, card):
                 (
                     "equipment",
                     stamp.astimezone(timezone.utc),
-                    *(finite(row[role]) for role in required),
+                    *(csv_number(row[role]) for role in required),
                 )
             )
     return rows

@@ -1,6 +1,7 @@
 """Native, explicit G36 topology classification at the input binding boundary."""
 
 from collections.abc import Mapping, Sequence
+from numbers import Real
 from typing import Any, cast
 
 from .gates import finite
@@ -8,7 +9,7 @@ from .operating_state_binding import Binding, BindingError, parse_binding, point
 
 
 def _scalar(value: Any) -> float | None:
-    if isinstance(value, bool):
+    if isinstance(value, bool) or not isinstance(value, Real):
         return None
     try:
         return finite(value)

@@ -16,7 +16,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from packages.sql.harness.classifier_config import finite  # noqa: E402
+from packages.sql.harness.classifier_config import csv_number, finite  # noqa: E402
 from packages.sql.harness.stage_transport import execute  # noqa: E402
 
 SQL = ROOT / "packages/sql"
@@ -146,7 +146,11 @@ def evaluate_csv(case, path, engine="duckdb", dsn=None):
         except (ValueError, TypeError, KeyError, OverflowError) as failure:
             raise ValueError(f"invalid UTC timestamp at original row {index}") from failure
     return evaluate_stage(
-        case, timestamps, {role: [row[role] for row in rows] for role in roles}, engine, dsn
+        case,
+        timestamps,
+        {role: [csv_number(row[role]) for row in rows] for role in roles},
+        engine,
+        dsn,
     )
 
 

@@ -6,6 +6,7 @@ proof, value-domain, topology, state and ambiguity decisions execute in native p
 
 import argparse
 import csv
+from collections.abc import Mapping
 from datetime import datetime
 import json
 import os
@@ -17,7 +18,13 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from packages.sql.harness.classifier_config import finite, flatten, pointer, validate  # noqa: E402
+from packages.sql.harness.classifier_config import (  # noqa: E402
+    csv_number,
+    finite,
+    flatten,
+    pointer,
+    validate,
+)
 
 QUERY = ROOT / "packages/sql/classifiers/g36_mzvav.sql"
 
@@ -26,19 +33,32 @@ def error(code, path):
     return {"error": {"code": code, "path": path}}
 
 
+def _vector(value):
+    return (
+        not isinstance(value, (str, bytes, Mapping))
+        and hasattr(value, "__len__")
+        and hasattr(value, "__getitem__")
+        and getattr(value, "ndim", 1) == 1
+    )
+
+
 def classify(binding, timestamps, columns, engine="duckdb", dsn=None):
     """Return the exact classifier machine envelope for typed timestamps/aligned columns."""
     invalid = validate(binding)
     if invalid is not None:
         return error("invalid_configuration", invalid)
     config, required = flatten(binding)
+    if not isinstance(columns, Mapping):
+        return error("invalid_input_shape", "/columns")
     missing = sorted("/columns/" + pointer(name) for name in required - columns.keys())
     if missing:
         return error("missing_column", missing[0])
+    if not _vector(timestamps):
+        return error("invalid_input_shape", "/timestamps")
     lengths = sorted(
         "/columns/" + pointer(name)
         for name, values in columns.items()
-        if len(values) != len(timestamps)
+        if not _vector(values) or len(values) != len(timestamps)
     )
     if lengths:
         return error("invalid_input_shape", lengths[0])
@@ -132,7 +152,7 @@ def classify_csv(binding, path, engine="duckdb", dsn=None):
             )
         except (ValueError, TypeError, KeyError, OverflowError):
             timestamps.append(None)
-    columns = {name: [row.get(name) for row in rows] for name in names}
+    columns = {name: [csv_number(row.get(name)) for row in rows] for name in names}
     return classify(binding, timestamps, columns, engine, dsn)
 
 

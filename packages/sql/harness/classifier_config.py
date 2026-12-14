@@ -1,6 +1,7 @@
 """Structural JSON binding validation; no per-row classifier decisions live here."""
 
 import math
+from numbers import Real
 
 
 def pointer(value: str) -> str:
@@ -8,13 +9,23 @@ def pointer(value: str) -> str:
 
 
 def finite(value):
-    if isinstance(value, bool):
+    if isinstance(value, bool) or not isinstance(value, Real):
         return None
     try:
         number = float(value)
     except (ValueError, TypeError, OverflowError):
         return None
     return number if math.isfinite(number) else None
+
+
+def csv_number(value):
+    """CSV lexemes are parsed explicitly; typed input never infers numbers from text."""
+    if isinstance(value, str):
+        try:
+            value = float(value)
+        except (ValueError, OverflowError):
+            return None
+    return finite(value)
 
 
 def validate(binding):
