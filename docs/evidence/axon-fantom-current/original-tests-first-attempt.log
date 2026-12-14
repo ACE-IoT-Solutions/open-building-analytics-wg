@@ -1,0 +1,55 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+....................F................................................... [100%]
+=================================== FAILURES ===================================
+____________________ test_real_native_failure_exits_nonzero ____________________
+
+selected = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1068/test_real_native_failure_exits0/selected')
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1068/test_real_native_failure_exits0')
+
+    def test_real_native_failure_exits_nonzero(selected, tmp_path):
+        path = selected / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        card["implementations"]["axon"]["status"] = "implemented"
+        path.write_text(json.dumps(card))
+        folder = path.parent / "vectors/deliberate-mismatch"
+        folder.mkdir(parents=True)
+        (folder / "case.json").write_text(
+            json.dumps(
+                {
+                    "id": "deliberate-mismatch",
+                    "params": {"smoothingSeconds": 0, "confirmationSeconds": 0},
+                    "tolerance": {"absoluteSeconds": 0},
+                }
+            )
+        )
+        (folder / "input.csv").write_text(
+            "timestamp_utc,discharge_air_static_pressure,discharge_air_static_pressure_setpoint,supply_fan_speed_command,supply_fan_operating_status,zone_group_mode_last_changed_at\n2026-01-01T00:00:00Z,200,250,100,1,0\n2026-01-01T00:01:00Z,200,250,100,1,0\n"
+        )
+        # Deliberately contradict the hand-known fault:200<250-25 and100>=99-5.
+        (folder / "expected.json").write_text(
+            json.dumps(
+                {
+                    "raw": [False, False],
+                    "confirmed": [False, False],
+                    "summary": {
+                        "status": "pass",
+                        "reason": None,
+                        "activeSeconds": 60,
+                        "coveredSeconds": 60,
+                        "faultSeconds": 0,
+                    },
+                }
+            )
+        )
+        out = tmp_path / "report.json"
+        process = call(selected, out)
+>       assert process.returncode == 1, process.stderr
+E       AssertionError: {"error": {"code": "invalid_runtime_or_inputs", "message": "Haxall shell failed: 125"}}
+E         
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/private/tmp/oba-axon-pod-current-20261214/.venv/bin/python', '-m', 'packages.axon.runner', '-...lready in use\n\n', stderr='{"error": {"code": "invalid_runtime_or_inputs", "message": "Haxall shell failed: 125"}}\n').returncode
+
+packages/axon/tests/test_axon_report_cli.py:144: AssertionError
+=========================== short test summary info ============================
+FAILED packages/axon/tests/test_axon_report_cli.py::test_real_native_failure_exits_nonzero
+1 failed, 71 passed, 1 deselected in 3.73s

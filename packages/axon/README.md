@@ -150,3 +150,69 @@ microsecond strings, literal text/kinds, resolved keysets, source fallback prove
 and suppression/held totals. No caller numerical AST or SQL is evaluated. Source
 profiles are retrospective batch evaluations; `--streaming` is explicitly refused
 before reading observations or parameters. See [the Source API contract](docs/source-profile-api.md).
+
+## AX3 decision: packaging and typed binding
+
+`aceiotOba.pod` packages the existing `aceiot.oba` Xeto archive and exposes
+`ObaSession.run(ruleId, history, overrides)` to Fantom. Rule predicates, controls,
+window arithmetic and classifier logic remain handwritten Axon. **The pod contains no
+new numerical stage kernel.** The measured offline annual-batch profile does not establish
+an unmet latency requirement; native acceleration would be a future measured deployment
+choice with the same independent stage vectors, not an unfulfilled mandatory AX3 feature.
+
+The pinned Haxall distribution supplies the actual Fantom compiler. The pod embeds the
+byte-exact Xeto archive, MIT LICENSE, original-metadata NOTICE and fingerprints of every
+loaded Axon function body. Installation refuses a different existing archive. The typed
+session checks runtime version, loaded body fingerprints and qualified rule names before
+calling the existing canonical Axon wrappers. The typed pod currently binds16 canonical
+rules; the15 Source profiles retain their separate API described above. SI units, missing values, timestamps,
+parameter bounds and immutable generated bindings retain their existing contracts.
+The session is single-threaded; the pod is not a scheduler or a public incremental API.
+
+Build/check from the repository root after preparing the pinned runtime image:
+
+```sh
+uv run python packages/axon/fantom/compile_library.py
+uv run python packages/axon/fantom/build.py
+uv run python packages/axon/fantom/check.py
+uv run python packages/axon/fantom/parity.py
+uv run pytest packages/axon/fantom/tests -q
+```
+
+Outputs are under `packages/axon/build/fantom/`: the real compiled pod, a tar.gz with
+`lib/fan/aceiotOba.pod`, an empty `fan.props` discovery marker and notices, and source-bound
+verification receipts. Extract the tar.gz into a fresh directory, change into it and run
+`/path/to/haxall/bin/fan aceiotOba --describe`. The bundled library is installed into that
+active Fantom environment before bootstrap. No source checkout or Python is required by
+the installed pod. Its CLI accepts typed Zinc histories and override dictionaries;
+JSON is only the job envelope, not a second numerical evaluator. Zinc null dictionary
+members have Haystack's ordinary absent-tag semantics; use native typed numeric overrides.
+The original-row series, diagnostics, native summary and expanded timeline are returned.
+
+The actual pre-pod baseline used a non-leap 2026 UTC year, 525,600 one-minute intervals
+plus its endpoint (525,601 samples), one CPU and 768MiB in an offline owned container:
+
+| Existing Axon stage profile | Stage-call loop | Retained rows |
+| --- | ---: | ---: |
+| Legacy held mean / prune, 300s | 6.675s | 6 |
+| Independent held mean / prune, 300s | 11.829s | 6 |
+| Independent held mean / prune, 3600s | 86.984s | 61 |
+| Elapsed confirmation, 1800s | 1.805s | 0 |
+
+These are one cold timed run per case. The monotonic timer excludes JVM/bootstrap and
+expression parsing; it includes Axon row construction, pruning, stage calls and endpoint
+aggregation. Relative numeric coordinates correspond to the stated UTC origin; this is
+not a benchmark of full annual history-grid ingestion, unit validation, all16 rules or
+large-result serialization. Hand-derived counts/endpoints and source/image/library pins
+are checked before and after each case. Reproduce with
+`uv run python packages/axon/fantom/benchmark.py`; `--smoke` is explicitly not annual evidence.
+The 180-second timeout is a resource limit, not a newly invented performance acceptance SLO.
+See [the source-bound AX3 evidence](../../docs/evidence/axon-fantom.md).
+
+The pod CI candidate builds with the pinned Fantom toolchain and executes actual standalone
+case/contract checks. Remote CI and distribution acceptance remain separate from local
+build/check results. Other-runtime work, names/links and outreach remain owner-held.
+
+The build uses Fantom's documented [BuildPod](https://fantom.org/doc/build/BuildPod)
+compiler interface; executable toolchain evidence comes from the pinned runtime, not the
+version of the online documentation.

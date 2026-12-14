@@ -1,0 +1,12 @@
+(count, width, legacy) => do
+  hist: []
+  known: 0
+  last: null
+  (0..count).each((i) => do
+    t: i * 60
+    hist = obaPrune(hist.add({epoch: t, x: remainder(i, 5)}), t, width)
+    last = if (legacy) obaMean(hist, t, width, "x") else obaIndependentMean(hist, t, width, "x")
+    if (last != null) known = known + 1
+  end)
+  return {known: known, last: last, retained: hist.size}
+end
