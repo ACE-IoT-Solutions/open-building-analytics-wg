@@ -65,6 +65,24 @@ def literal(value, unit="") -> str:
     return repr(value) + unit
 
 
+_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def csv_number(value):
+    """Explicit ASCII decimal CSV transport; never a typed-input text fallback."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        value = value.strip()
+        if _DECIMAL.fullmatch(value) is None:
+            return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 def input_rows(path, card):
     required = [r["name"] for r in card["roles"]["required"]]
     units = {r["name"]: unit_name(r["unit"]) for r in card["roles"]["required"]}
@@ -97,11 +115,7 @@ def input_rows(path, card):
             millis = delta.days * 86400000 + delta.seconds * 1000 + delta.microseconds // 1000
             cells = ["ts: fromJavaMillis(" + repr(millis) + ', "UTC")']
             for name in required:
-                text = row[name]
-                try:
-                    value = None if text == "" else float(text)
-                except (TypeError, ValueError, OverflowError):
-                    value = None
+                value = csv_number(row[name])
                 cells.append(literal(name) + ": " + literal(value, units[name]))
             rows.append("{" + ", ".join(cells) + "}")
     return "obaInputGrid([" + ", ".join(rows) + "], " + literal(required) + ")"

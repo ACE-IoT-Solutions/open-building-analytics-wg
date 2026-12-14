@@ -8,11 +8,13 @@ import math
 import re
 from pathlib import Path
 import sys
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from packages.axon.harness.run import (  # noqa: E402
     ARTIFACTS,
     canonical,
+    csv_number,
     REPOSITORY,
     execute_script,
     literal,
@@ -38,14 +40,10 @@ def json_literal(value):
 
 
 def scalar(value):
-    try:
-        number = float(value)
-        return number if math.isfinite(number) else None
-    except (TypeError, ValueError, OverflowError):
-        return None
+    return csv_number(value)
 
 
-def csv_inputs(path):
+def csv_inputs(path) -> dict[str, Any]:
     with path.open() as stream:
         reader = csv.DictReader(stream)
         rows = list(reader)
@@ -56,6 +54,7 @@ def csv_inputs(path):
             match = re.fullmatch(
                 r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:[.,](\d{1,9}))?(Z|\+00:00)",
                 row["timestamp_utc"],
+                flags=re.ASCII,
             )
             if match is None:
                 raise ValueError("explicit UTC timestamp required")
