@@ -1,0 +1,48 @@
+{
+  "id": "rule-anatomy",
+  "revision": 1,
+  "status": "authored",
+  "title": "Anatomy of a rule",
+  "summary": "Read inputs, thresholds, gates and elapsed confirmation as separate parts of the evidence.",
+  "sources": ["oba-original", "g36-2018-u"],
+  "sections": [
+    {
+      "id": "rule-anatomy-comparison",
+      "heading": "Start with named operands",
+      "body": [
+        "An equation names the quantities being compared and their units. Some operands are current controller values; others are independently averaged sensor values. The symbol table and numeric inspector identify which stage each operand uses.",
+        "A strict less-than comparison excludes equality. An inclusive comparison includes it. Boundary vectors exist because replacing one operator with another changes the rule at exactly those readings."
+      ],
+      "figure": {
+        "kind": "ahu",
+        "caption": "Pressure and its target",
+        "alt": "The pressure sensor is separate from the controller pressure target.",
+        "roles": [
+          "discharge_air_static_pressure",
+          "discharge_air_static_pressure_setpoint"
+        ]
+      },
+      "workedExample": {
+        "prompt": "For the strict comparison p < 500 − 25 Pa, what happens at p = 475 Pa?",
+        "reasoning": [
+          "500 − 25 = 475 Pa.",
+          "475 < 475 is false; equality is excluded."
+        ],
+        "answer": "The raw comparison is false at equality. Other stages still determine whether an assessment is available."
+      }
+    },
+    {
+      "id": "rule-anatomy-stages",
+      "heading": "Gates and confirmation change what time means",
+      "body": [
+        "Run proof and state applicability determine when a check can be assessed. Sensor windows determine whether its processed observations are available. A false comparison during assessable time differs from an unavailable comparison.",
+        "Confirmation requires a continuous eligible true streak. In this reference profile, confirmed time starts after the required delay has elapsed; earlier raw-true time is not relabeled retroactively. Unknown evidence clears that confirmation streak.",
+        "The final sample has no following held interval. A gap beyond the configured limit is excluded and resets the applicable timing state. Count elapsed seconds using these boundaries rather than multiplying a row count by a presumed sampling period."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc01",
+        "instruction": "Change the confirmation delay and compare the raw and confirmed bands. Inspect an exact-boundary vector and a gap vector to see which intervals actually contribute duration."
+      }
+    }
+  ]
+}

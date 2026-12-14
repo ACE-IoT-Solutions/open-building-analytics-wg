@@ -1,0 +1,48 @@
+{
+  "id": "sensor-error",
+  "revision": 1,
+  "status": "authored",
+  "title": "Sensor error and tolerance terms",
+  "summary": "Interpret an allowance as an explicit assumption about measurement quality.",
+  "sources": ["g36-2021-p", "oba-original"],
+  "sections": [
+    {
+      "id": "sensor-error-rss",
+      "heading": "Combine the stated allowances",
+      "body": [
+        "Several G36 comparisons carry a root-sum-square term. For two declared allowances e₁ and e₂, that term is √(e₁² + e₂²). It is a comparison allowance in the cited rule; its presence alone does not establish a statistical confidence level.",
+        "Temperature differences use kelvin. Absolute temperatures in the reference data use degrees Celsius. A difference of 1 K has the same size as a difference of 1 °C; converting an absolute Celsius reading to kelvin also requires an offset.",
+        "A default is only as strong as its stated source and sensing assumptions. The dedicated station allowances on FC14 and FC15 are original commissioning examples. They are not universal published sensor uncertainties. Replace them with documented values for the actual pair."
+      ],
+      "figure": {
+        "kind": "ahu",
+        "caption": "Compare the actual reference stations",
+        "alt": "Two qualified cooling-coil reference stations are listed separately from exact coil ports and other air sensors.",
+        "roles": [
+          "cooling_coil_entering_air_temperature_reference",
+          "cooling_coil_leaving_air_temperature_reference"
+        ]
+      },
+      "workedExample": {
+        "prompt": "For an illustrative pair with allowances 3 K and 4 K, what is the root-sum-square allowance?",
+        "reasoning": [
+          "Square the allowances: 3² = 9 and 4² = 16.",
+          "√(9 + 16) = √25 = 5 K."
+        ],
+        "answer": "The combined comparison allowance is 5 K. These illustrative values are not package defaults."
+      }
+    },
+    {
+      "id": "sensor-error-path",
+      "heading": "Keep the thermal path and sign explicit",
+      "body": [
+        "A fan between sensing stations adds heat along the measured path. Its contribution belongs only where the documented station geometry supports it. A nominal fan rise is not permission to add the same term to every sensor pair.",
+        "The later public addendum p changes the inactive cooling-coil comparison to subtract included fan rise on the right-hand side. The inactive heating-coil comparison adds it. The reference cards preserve those signed expressions, including negative cooling right-hand sides; they do not replace the signed difference with an absolute value."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc14",
+        "instruction": "Inspect the signed equation and the declared station-pair assumptions. Select the fan-included and negative-bound examples. Changing the included-fan parameter is a documented placement assumption, not an automatic geometry inference."
+      }
+    }
+  ]
+}

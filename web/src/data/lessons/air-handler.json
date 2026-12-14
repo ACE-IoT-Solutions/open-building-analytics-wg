@@ -1,0 +1,52 @@
+{
+  "id": "air-handler",
+  "revision": 1,
+  "status": "authored",
+  "title": "Reading an air handler",
+  "summary": "Separate sensing locations, controller commands and diagnostic operating states.",
+  "sources": ["g36-2018-u", "oba-original"],
+  "sections": [
+    {
+      "id": "air-handler-points",
+      "heading": "Locate each observation",
+      "body": [
+        "Outdoor and return air mix upstream of conditioning equipment. A mixed-air temperature is meaningful only with a documented sensing location and a representative sample of that mixture. Stratification can make a point reading differ from the bulk stream.",
+        "A command describes what a controller asks an actuator to do. It does not prove actual damper position, valve travel, fan airflow or heat transfer. Keep controller values and measured quantities distinct when binding data to roles.",
+        "Coil reference stations can span intervening components. The coil-difference rules require an explicitly qualified station pair and documented fan inclusion; an arbitrary mixed-air or supply-air sensor is not an automatic substitute."
+      ],
+      "figure": {
+        "kind": "ahu",
+        "caption": "Sensors and controller values",
+        "alt": "Outdoor, return, mixed and supply air sensing locations appear separately from controller commands.",
+        "roles": [
+          "outdoor_air_temperature_reference",
+          "return_air_temperature",
+          "mixed_air_temperature",
+          "discharge_air_temperature",
+          "supply_fan_speed_command"
+        ]
+      },
+      "workedExample": {
+        "prompt": "A fan command is 100%, but its bound operating-status evidence is missing. Is running proven?",
+        "reasoning": [
+          "The command and status are distinct roles.",
+          "A rule bound to status must retain unknown proof when that status is missing; it cannot silently substitute the command."
+        ],
+        "answer": "Running is not proven by that binding. Obtain the required proof or choose an explicit supported binding."
+      }
+    },
+    {
+      "id": "air-handler-states",
+      "heading": "Read the commanded configuration",
+      "body": [
+        "Diagnostic states group expected valve and damper command combinations. Heating, free cooling and the two mechanical-cooling configurations support different checks. State 5 is the residual known configuration when complete valid command evidence matches no normal state.",
+        "Topology matters. A return-air damper endpoint and an outdoor-air damper endpoint do not have the same physical direction. Controller minimum-air endpoints can also change. The classifier contract requires an explicit topology and endpoint binding.",
+        "The worked examples supply operating state explicitly. Selecting a different supplied-state vector changes that evidence; the page does not infer state from temperatures."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc05",
+        "instruction": "Inspect the worked example in heating state. Choose an unsupported-state vector and observe how assessment changes even when a temperature comparison might look suspicious."
+      }
+    }
+  ]
+}

@@ -4,6 +4,8 @@ Inspected local worktree on 2026-12-14. The overall objective is **incomplete**.
 
 “Acceptance verified locally” means the package's stated local artifacts and acceptance are evidenced below; it does not complete unrelated packages or imply remote publication. “Local evidence” records checks without closing the package's remaining tasks. “Partial” means an explicit task remains incomplete. “Pending” means the main deliverables or authoritative evidence are absent. Reports must match the current corpus digest; edits invalidate older reports. Concurrent work can make this audit stale, so re-inspect before closing any requirement.
 
+The [first-five-lesson phase](learning-foundations.md) is now locally verified: five source-reviewed authored lessons, ten stable sections, five actual native demos, a card-derived operating-state view and67 passing browser tests. W5 remains partial overall (nine later lessons); C2/M2 retain dataset/page/publication gates. This teaching-only batch changes no normative card or expected output.
+
 ## Package evidence and remaining acceptance
 
 | Package | State | Current evidence | Remaining acceptance / limitation |
@@ -337,9 +339,9 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **W4.1** Equipment schematics as Vue SVG components driven by data: multi-zone AHU first, then VAV terminal, fan-coil, chilled-water plant, hot-water plant, cooling tower. Each role in `spec/roles` has an anchor id on the schematic so any rule can highlight its points. Start from the artwork approach in `../ace-hmi-primer` (`AnimatedAhu.vue`) and the S223 explorer; all artwork is original.
 - [ ] **W4.2** Logic diagram rendered from the S4 graph description: comparison and boolean blocks with inputs on the left and the fault output on the right. Reuse layout ideas from `../ace-cdl-explorer/web/src/lib/graphRouting.ts`.
 - [ ] **W4.3** Timing diagram component: raw fault, holdoff window, confirmation delay, confirmed fault, and gaps, drawn from a vector.
-- [ ] **W4.4** Operating-state diagram for the G36 AHU set, showing which fault conditions are active in which state.
+- [x] **W4.4** Operating-state diagram for the G36 AHU set, showing which fault conditions are active in which state.
 - [ ] **W4.5** Every diagram has a text alternative generated from the same data.
-- [ ] **W5.1** `web/src/data/lessons/*.json` and `contracts/content.md` in this repo.
+- [x] **W5.1** `web/src/data/lessons/*.json` and `contracts/content.md` in this repo.
 - [ ] **W5.2** Lesson outline: 1. What rule-based fault detection is, and what it is not. 2. Reading an air handler: sensors, actuators and operating states. 3. Anatomy of a rule: inputs, thresholds, tolerances, gates, persistence. 4. Sensor error and why the equations carry tolerance terms. 5. Guideline 36 fault conditions as a system. 6. Time: sampling, gaps, averaging, confirmation, batch and streaming. 7. Economizers and their faults. 8. Terminal units and zones; control charts. 9. Plants: chilled water, condenser water, hot water. 10. Sensor validation: range, flatline, spike, stale. 11. From data model to rule: roles, Brick, Haystack and 223 bindings. 12. Alarm fatigue: masking, causal chains and rollup. 13. One rule in six languages: what changes and what must not. 14. Tuning, false positives and measuring rule quality.
 - [ ] **W5.3** Each lesson embeds at least one live demo that reuses the rule-page interactive component.
 - [ ] **W6.1** `#rules`: searchable, filterable list (family, equipment, category, required roles, status, language availability).

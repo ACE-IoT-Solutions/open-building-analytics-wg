@@ -18,8 +18,17 @@ def build():
     files = {}
     public_files = {}
     index = []
+    state_rules = []
     for path in sorted((ROOT / "rules").rglob("card.yaml")):
         card = json.loads(path.read_text())
+        if card["family"] == "g36.mzvav":
+            state_rules.append(
+                {
+                    "id": card["id"],
+                    "title": card["title"],
+                    "states": card["applicability"]["operatingStates"],
+                }
+            )
         vectors = []
         for case in sorted(path.parent.glob("vectors/*/case.json")):
             for filename in ("input.csv", "case.json", "expected.json"):
@@ -74,6 +83,7 @@ def build():
             }
         )
     files["rules.json"] = encoded(index)
+    files["g36-state-rules.json"] = encoded(state_rules)
     for name, source in (("sources", "spec/sources.json"), ("roles", "spec/roles/oba-roles.json")):
         files[f"{name}.json"] = (ROOT / source).read_text()
     crosswalk = ROOT / "rules/crosswalk.yaml"
@@ -96,6 +106,7 @@ def main():
                 stored = json.loads(target.read_text())
                 for key in (
                     "mathHtml",
+                    "eligibilityMathHtml",
                     "codeHtml",
                     "symbolHtml",
                     "notesHtml",

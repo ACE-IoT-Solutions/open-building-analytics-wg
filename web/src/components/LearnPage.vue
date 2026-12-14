@@ -1,0 +1,143 @@
+<script setup lang="ts">
+import { computed, nextTick, watch } from "vue";
+import { lessons } from "../lib/lessons";
+import sources from "../data/generated/sources.json";
+import SourceBasisBadge from "./SourceBasisBadge.vue";
+import AhuSchematic from "./AhuSchematic.vue";
+import OperatingStates from "./OperatingStates.vue";
+import LessonDemo from "./LessonDemo.vue";
+const props = defineProps<{ path: string; imperial: boolean }>();
+const lesson = computed(() =>
+  lessons.find((item) => item.id === props.path.split("/")[0]),
+);
+const sourceInfo = (id: string) =>
+  sources.sources.find((item) => item.id === id);
+watch(
+  () => props.path,
+  async () => {
+    await nextTick();
+    const section = props.path.split("/")[1];
+    if (section)
+      document.getElementById(section)?.scrollIntoView({ block: "start" });
+  },
+  { immediate: true },
+);
+</script>
+<template>
+  <section v-if="!path">
+    <p class="eyebrow">Learning path · first five lessons</p>
+    <h1>Read the evidence behind a finding</h1>
+    <p>
+      Each lesson connects a physical question with an inspectable rule and a
+      live native example.
+    </p>
+    <ol class="lesson-list">
+      <li v-for="item in lessons" :key="item.id">
+        <h2>
+          <a :href="`#learn/${item.id}`">{{ item.title }}</a>
+        </h2>
+        <p>{{ item.summary }}</p>
+      </li>
+    </ol>
+    <p>
+      Later lessons on time, economizers, terminal units, plants, data bindings
+      and investigation are still being authored.
+    </p>
+  </section>
+  <article v-else-if="lesson" :key="lesson.id">
+    <a href="#learn">All lessons</a>
+    <p class="eyebrow">
+      Original explanation · revision {{ lesson.revision }} ·
+      {{ lesson.status }}
+    </p>
+    <h1>{{ lesson.title }}</h1>
+    <p>{{ lesson.summary }}</p>
+    <nav aria-label="Lesson sections">
+      <a
+        v-for="section in lesson.sections"
+        :key="section.id"
+        :href="`#learn/${lesson.id}/${section.id}`"
+        >{{ section.heading }}</a
+      >
+    </nav>
+    <section
+      v-for="section in lesson.sections"
+      :id="section.id"
+      :key="section.id"
+      class="lesson-section"
+    >
+      <h2>{{ section.heading }}</h2>
+      <p v-for="paragraph in section.body" :key="paragraph">{{ paragraph }}</p>
+      <figure v-if="section.figure">
+        <figcaption>{{ section.figure.caption }}</figcaption>
+        <OperatingStates v-if="section.figure.kind === 'states'" />
+        <AhuSchematic
+          v-else
+          :roles="section.figure.roles"
+          :text-alternative="section.figure.alt"
+          highlighted=""
+        />
+        <p>{{ section.figure.alt }}</p>
+      </figure>
+      <aside
+        v-if="section.workedExample"
+        class="worked-reasoning"
+        aria-label="Worked reasoning"
+      >
+        <h3>Work through an example</h3>
+        <p>{{ section.workedExample.prompt }}</p>
+        <ol>
+          <li v-for="step in section.workedExample.reasoning" :key="step">
+            {{ step }}
+          </li>
+        </ol>
+        <p>{{ section.workedExample.answer }}</p>
+      </aside>
+      <div v-if="section.demo" class="lesson-demo">
+        <h3>Try the rule</h3>
+        <p>{{ section.demo.instruction }}</p>
+        <LessonDemo :rule-id="section.demo.ruleId" :imperial="imperial" />
+      </div>
+    </section>
+    <h2>Sources and scope</h2>
+    <p>
+      Original teaching examples illustrate the stated assumptions. Rule pages
+      identify source variants, reviewed vectors and execution limits.
+    </p>
+    <ul>
+      <li v-for="id in lesson.sources" :key="id">
+        <SourceBasisBadge :basis="sourceInfo(id)?.basis || 'oba-original'" />
+        <a v-if="sourceInfo(id)?.url" :href="sourceInfo(id)?.url">{{
+          sourceInfo(id)?.citation
+        }}</a>
+        <span v-else>{{ sourceInfo(id)?.citation || id }}</span>
+      </li>
+    </ul>
+  </article>
+  <section v-else>
+    <h1>Lesson not found</h1>
+    <a href="#learn">Browse lessons</a>
+  </section>
+</template>
+<style scoped lang="scss">
+.lesson-section {
+  scroll-margin-top: 1rem;
+}
+figure {
+  margin: 1.5rem 0;
+}
+figcaption {
+  font-weight: 700;
+}
+.worked-reasoning {
+  padding: 1rem 1.5rem;
+  border-left: 0.25rem solid var(--oba-brand-cyan);
+  background: var(--oba-bg-panel);
+}
+.worked-reasoning h3 {
+  margin-top: 0;
+}
+.lesson-list {
+  padding-left: 1.5rem;
+}
+</style>
