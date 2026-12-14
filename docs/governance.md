@@ -11,7 +11,8 @@ contributor and organization for the work and review they provide.
 ## Bring a proposal
 
 Open an [issue](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/issues)
-or pull request describing the equipment, physical condition, source and existing
+or use the rule-proposal, rule-error or conformance-difference issue forms.
+A pull request can also describe the equipment, physical condition, source and existing
 variants. Identify what you want to contribute and any known limitations.
 The [rule contributor guide](contributing-a-rule.md) gives the concrete authoring,
 independent-vector and implementation steps. Small, reviewable contributions are
