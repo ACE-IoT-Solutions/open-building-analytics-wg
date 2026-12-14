@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-14",
+  "scope": "Isolated R0/R1 native original M1 slice only; no shared admission, CI mutation, publication or R2 claim",
+  "package": "openbuildinganalytics",
+  "packageVersion": "0.1.0",
+  "specVersion": "0.2.0",
+  "rules": [
+    "g36.mzvav.fc01",
+    "g36.mzvav.fc04",
+    "oba.sensor.flatline"
+  ],
+  "nativeImplementation": "Native R held-time fold and handwritten predicates; no Rust/Python/SQL execution implements any R predicate or stage",
+  "independentExpectedOutputs": "Existing 71 hand-authored goldens; no generated or changed expected outputs",
+  "runtimes": [
+    {
+      "version": "4.6.2",
+      "image": "docker.io/rocker/r-ver@sha256:c9ae06cf15a31232b4e24c367d080d3ec192875f27bae83d31c7c011266eacec",
+      "checks": {
+        "nativeGoldenCases": "71/71",
+        "R_CMD_check": "Status: OK; 0 errors / 0 warnings / 0 notes; --no-manual --no-vignettes",
+        "testthatAssertions": 19,
+        "lintr": "No lints found"
+      }
+    },
+    {
+      "version": "4.5.3",
+      "image": "docker.io/rocker/r-ver@sha256:3ecfbcb649ffbc6bd1eba67dff2ac873b844d55a624162b546fb8857b070377d",
+      "scope": "Previous stable minor series (oldrel-1), selected for the workplan current/previous check matrix",
+      "checks": {
+        "nativeGoldenCases": "71/71",
+        "R_CMD_check": "Status: OK; 0 errors / 0 warnings / 0 notes; --no-manual --no-vignettes",
+        "testthatAssertions": 19,
+        "lintr": "No lints found"
+      }
+    }
+  ],
+  "dependencies": {
+    "data.table": "1.18.6.1",
+    "jsonlite": "2.0.0",
+    "digest": "0.6.39",
+    "testthat": "3.3.2",
+    "roxygen2": "8.1.2",
+    "lintr": "3.4.0",
+    "styler": "1.11.0"
+  },
+  "additionalChecks": {
+    "exactPythonDiagnosticTimelineParity": "71/71 raw/confirmed/summary/diagnostics/fulltimeline; comparison only, no expected generation",
+    "packagedCardDrift": "Three cards exact source bytes",
+    "reportSchema": "Both reports validate conformance/results.schema.json",
+    "reportDigest": "Both match Python corpus_digest(root,language=r)",
+    "corpusDigest": "62cb7ee0a195f5e586c182e9daae9e6cd433256c1a78ead88c6b80289cb2f8c6",
+    "styler": "Package R files unchanged on final style pass; conformance/tools styled",
+    "shellSyntax": "bash -n container/check.sh passed; full wrapper not invoked end-to-end; equivalent explicit container commands executed"
+  },
+  "runtimeIsolation": {
+    "containers": [
+      "oba-r-m1-current",
+      "oba-r-m1-previous"
+    ],
+    "resourceCaps": "Only own tasks: 1\u20132 CPU, 2\u20133 GB, 256 pids; execution network none; copied contexts, no host write mount",
+    "derivedImageIds": {
+      "4.6.2": "b0e67546e0b7682149a3087dca44442df0ef1ebe2e601b6898396d48ce10b602",
+      "4.5.3": "64fd5d52dc6e1c66c614ba0feef73463c99667bfa6c28b6fe270807a719a5486"
+    },
+    "unrelatedResources": "No unrelated container/image inspection, stop, reconfiguration or deletion"
+  },
+  "knownBoundary": [
+    "R public API is batch-only; no public streaming, bounded-allocation or performance claim",
+    "Other 13 G36 conditions,44 classifier cases and25 independent-stage cases not implemented in R",
+    "No actual maintainer/publisher approval inferred from public Git author; reserved maintainer@example.invalid is a check-only draft placeholder",
+    "R CI integration, r-universe publication and metadata implementation status remain parent/owner admission work",
+    "ARM64 Linux runtime manifests pinned; no cross-architecture equivalence claim",
+    "Documentation PDF/manual and vignettes not built"
+  ],
+  "artifactsOutsideRepo": {
+    "currentReport": "/tmp/oba-r-m1-current.json",
+    "previousReport": "/tmp/oba-r-m1-previous.json",
+    "traceComparisonScript": "/tmp/oba-r-compare-traces.py",
+    "actualRTrace": "/tmp/oba-r-m1-traces.json"
+  }
+}

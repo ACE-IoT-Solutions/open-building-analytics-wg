@@ -1,0 +1,73 @@
+#!/usr/bin/env Rscript
+suppressPackageStartupMessages(library(openbuildinganalytics))
+args <- commandArgs(trailingOnly = TRUE)
+option <- function(name, default = NULL) {
+  index <- match(name, args)
+  if (is.na(index)) {
+    return(default)
+  }
+  if (index == length(args)) stop(paste("missing value for", name))
+  args[index + 1L]
+}
+root <- normalizePath(option("--root", "."), mustWork = TRUE)
+out <- option("--out")
+if (is.null(out)) stop("--out is required")
+namespace <- asNamespace("openbuildinganalytics")
+if (!exists(".oba_assert_source", envir = namespace, inherits = FALSE)) {
+  stop("installed R package lacks source provenance; rebuild it")
+}
+base::get(".oba_assert_source", envir = namespace, inherits = FALSE)(root)
+source(file.path(root, "packages/r/conformance/digest.R"))
+initial_digest <- corpus_digest(root)
+
+native_rules <- base::get("oba_rules", envir = namespace, inherits = FALSE)
+native_run <- base::get("oba_run", envir = namespace, inherits = FALSE)
+pattern <- utils::glob2rx(option("--rules", "*"))
+ids <- native_rules()[grepl(pattern, native_rules())]
+folders <- stats::setNames(
+  c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline"),
+  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline")
+)
+load <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)
+logical_series <- function(values) vapply(values, function(x) if (is.null(x)) NA else as.logical(x), NA)
+results <- list()
+for (id in ids) {
+  vector_path <- file.path(root, "rules", folders[[id]], "vectors")
+  cases <- sort(list.files(vector_path, pattern = "^case.json$", recursive = TRUE, full.names = TRUE))
+  for (path in cases) {
+    folder <- dirname(path)
+    test <- load(path)
+    expected <- load(file.path(folder, "expected.json"))
+    data <- base::get(".oba_csv_frame", envir = namespace, inherits = FALSE)(
+      file.path(folder, "input.csv")
+    )
+    actual <- native_run(id, data, test$params)
+    differences <- character()
+    for (key in c("raw", "confirmed")) {
+      if (!identical(actual[[key]], logical_series(expected[[key]]))) differences <- c(differences, key)
+    }
+    summary <- attr(actual, "summary")
+    tolerance <- if (is.null(test$tolerance$absoluteSeconds)) 0 else test$tolerance$absoluteSeconds
+    for (key in names(expected$summary)) {
+      a <- summary[[key]]
+      b <- expected$summary[[key]]
+      equal <- if (grepl("Seconds$", key)) isTRUE(abs(a - b) <= tolerance) else identical(a, b)
+      if (!equal) differences <- c(differences, paste0("summary.", key))
+    }
+    results[[length(results) + 1L]] <- list(
+      ruleId = id, caseId = test$id, level = 2L,
+      pass = !length(differences), differences = I(differences),
+      implementationVersion = as.character(packageVersion("openbuildinganalytics")),
+      runtimeVersion = R.version.string
+    )
+    if (length(differences)) message(id, "/", test$id, ": ", paste(differences, collapse = ", "))
+  }
+}
+if (!identical(corpus_digest(root), initial_digest)) stop("R corpus changed during evaluation")
+base::get(".oba_assert_source", envir = namespace, inherits = FALSE)(root)
+report <- list(language = "r", corpusDigest = initial_digest, results = results)
+dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
+jsonlite::write_json(report, out, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
+passed <- sum(vapply(results, `[[`, FALSE, "pass"))
+cat(sprintf("R conformance: %d/%d passed\n", passed, length(results)))
+if (!length(results) || passed != length(results)) quit(status = 1L)

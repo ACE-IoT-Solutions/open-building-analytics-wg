@@ -7,39 +7,19 @@ import {
   mkdirSync,
   writeFileSync,
 } from "node:fs";
-import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { retainWorkerBenchmark } from "./benchmark-receipt";
 
-function pythonDiagnostics(): {
-  ruleId: string;
-  caseId: string;
-  diagnostics: Record<string, (number | null)[]>;
-}[] {
-  const directory = mkdtempSync(join(tmpdir(), "oba-browser-diagnostics-"));
-  try {
-    execFileSync(
-      "uv",
-      [
-        "run",
-        "python",
-        "-m",
-        "open_building_analytics.conformance",
-        "--out",
-        join(directory, "python.json"),
-        "--diagnostics-out",
-        join(directory, "diagnostics.json"),
-      ],
-      { cwd: resolve(".."), stdio: "pipe" },
-    );
-    return JSON.parse(
-      readFileSync(join(directory, "diagnostics.json"), "utf8"),
-    );
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
-}
+import { pythonDiagnostics } from "./python-diagnostics";
+
+let referenceDiagnostics: ReturnType<typeof pythonDiagnostics>;
+test.beforeAll(() => {
+  // Generate the complete fresh oracle once, outside browser interaction deadlines.
+  // Worker and DOM performance cohorts retain their independent 5ms/16.7ms gates.
+  test.setTimeout(120_000);
+  referenceDiagnostics = pythonDiagnostics();
+});
 
 function hasRustImplementation(card: {
   implementations: { rust: { path: string | null; status: string } };
@@ -151,7 +131,7 @@ test("actual browser worker matches every independent vector and meets warm perf
   await expect(page.getByRole("status")).toContainText("fault seconds");
   expect(workerUrl).not.toBe("");
   const vectors = vectorCases();
-  const expectedDiagnostics = pythonDiagnostics();
+  const expectedDiagnostics = referenceDiagnostics;
   const evidence = await page.evaluate(
     async ({ url, cases }) => {
       const worker = new Worker(url, { type: "module" });
@@ -275,12 +255,12 @@ test("actual browser worker matches every independent vector and meets warm perf
 test("numeric scrubbers show actual Python-matching processed operands", async ({
   page,
 }) => {
-  const diagnostics = pythonDiagnostics();
   for (const ruleId of [
     "g36.mzvav.fc01",
     "g36.mzvav.fc04",
     "oba.sensor.flatline",
   ]) {
+    const diagnostics = referenceDiagnostics;
     await page.goto(`/#rules/${ruleId}`);
     await expect(page.getByRole("status")).toContainText("fault seconds");
     const values = diagnostics.find(
@@ -378,15 +358,20 @@ test("language tabs support keyboard selection, honest gaps and exact source cli
     await expect(
       page.getByRole("tab", { name: "cdl", exact: true }),
     ).toBeFocused();
-    await expect(page.getByRole("tabpanel")).toContainText("not implemented");
+    await expect(page.getByRole("tabpanel")).toContainText(
+      card.implementations.cdl.path ? "verified" : "not implemented",
+    );
     await page.getByRole("tab", { name: "cdl", exact: true }).press("Home");
     await expect(python).toBeFocused();
     await python.press("ArrowRight");
     await expect(
       page.getByRole("tab", { name: "rust", exact: true }),
     ).toHaveAttribute("aria-selected", "true");
-    for (const language of ["python", "rust", "sql"]) {
+    for (const language of Object.keys(card.implementations).filter(
+      (name) => card.implementations[name].path,
+    )) {
       await page.getByRole("tab", { name: language, exact: true }).click();
+      await expect(page.getByRole("tabpanel")).toContainText("verified");
       await page
         .getByRole("button", { name: "Copy code", exact: true })
         .click();
@@ -397,7 +382,9 @@ test("language tabs support keyboard selection, honest gaps and exact source cli
         ),
       );
     }
-    for (const language of ["r", "axon", "cdl"]) {
+    for (const language of Object.keys(card.implementations).filter(
+      (name) => !card.implementations[name].path,
+    )) {
       await page.getByRole("tab", { name: language, exact: true }).click();
       await expect(page.getByRole("tabpanel")).toContainText(
         "No native implementation evidence.",

@@ -15,6 +15,7 @@ jobs:
     outputs:
       python: ${{ steps.paths.outputs.python }}
       rust: ${{ steps.paths.outputs.rust }}
+      r: ${{ steps.paths.outputs.r }}
       sql: ${{ steps.paths.outputs.sql }}
       web: ${{ steps.paths.outputs.web }}
     steps:
@@ -33,6 +34,7 @@ jobs:
               - 'Makefile'
               - 'spec/**'
               - 'rules/**'
+              - 'classifiers/**'
             rust:
               - 'packages/rust/**'
               - 'Cargo.*'
@@ -40,6 +42,15 @@ jobs:
               - 'Makefile'
               - 'spec/**'
               - 'rules/**'
+              - 'classifiers/**'
+            r:
+              - 'packages/r/**'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+              - 'conformance/**'
+              - '.github/**'
+              - 'Makefile'
             sql:
               - 'packages/sql/**'
               - 'pyproject.toml'
@@ -47,6 +58,7 @@ jobs:
               - 'conformance/**'
               - 'spec/**'
               - 'rules/**'
+              - 'classifiers/**'
             web:
               - 'web/**'
               - 'packages/rust/**'
@@ -81,6 +93,38 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: make rust
       - run: cargo build -p oba-wasm --target wasm32-unknown-unknown
+  r:
+    needs: changes
+    if: needs.changes.outputs.r == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {version: '4.6.2', role: current}
+          - {version: '4.5.3', role: previous}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the container engine
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
+      - name: Check the native R package on the pinned runtime
+        run: bash packages/r/container/check.sh '${{ matrix.version }}' "$RUNNER_TEMP/oba-r-receipts"
+      - name: Name the current admission report
+        if: matrix.role == 'current'
+        run: cp "$RUNNER_TEMP/oba-r-receipts/results.json" "$RUNNER_TEMP/oba-r-receipts/r.json"
+      - uses: actions/upload-artifact@v4
+        if: matrix.role == 'current'
+        with:
+          name: r-conformance-current
+          path: ${{ runner.temp }}/oba-r-receipts/r.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r-check-${{ matrix.role }}-${{ matrix.version }}
+          path: ${{ runner.temp }}/oba-r-receipts/
+          if-no-files-found: ignore
   sql:
     needs: changes
     if: needs.changes.outputs.sql == 'true' || github.event_name != 'pull_request'
@@ -133,6 +177,8 @@ jobs:
           path: web/test-results/
           if-no-files-found: ignore
   conformance:
+    needs: [changes, r]
+    if: always() && needs.changes.result == 'success'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -143,11 +189,19 @@ jobs:
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
+      - name: Require a successful or legitimately skipped R check
+        if: needs.r.result != 'success' && needs.r.result != 'skipped'
+        run: exit 1
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - uses: dtolnay/rust-toolchain@stable
       - run: uv sync --locked
+      - uses: actions/download-artifact@v4
+        if: needs.r.result == 'success'
+        with:
+          name: r-conformance-current
+          path: conformance/results
       - run: make conformance
       - uses: actions/upload-artifact@v4
         with: {name: conformance, path: 'conformance/results/*.json'}

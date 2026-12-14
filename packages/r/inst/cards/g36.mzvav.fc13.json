@@ -1,0 +1,305 @@
+{
+  "id": "g36.mzvav.fc13",
+  "family": "g36.mzvav",
+  "title": "Supply air too warm at full cooling command",
+  "revision": 2,
+  "status": "reviewed",
+  "specVersion": "0.2.0",
+  "sources": [
+    {
+      "id": "g36-2021-p",
+      "locator": "5.16.14.5/.6a inputs/independent averages, Table.7 uncertainty and nominal fan rise, FC13 physicalPDF13/printed11, .10–.13 controls; full bytes freshly matched registered SHA4f85b9cf96234af2ddf65ee4c223feec6a19701edcf36b5af94819d7a08189f8",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "g36-2018-u",
+      "locator": "Earlier public witness: 5.16.14.5/.6a/.7/.8 and .11b/.14/.15; Equation/state comparison; no claim full guideline compliance",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "Commit16b34032255f76fc4ff527c094c1b63f6f7085bd notebook/cookbook/registry and native sat_high_fault.sql (registryFC13-SAT-HIGH,aliasFC13); exact hashes/default crosswalk in receipt",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "lbnl-buildings-13.0.1",
+      "locator": "Independent MovingAverage/TrueDelay operator context only; not a predicate, station-location or dedicated sensor allowance oracle",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Reference-station bindings, commissioning-example dedicated errors/included fan default and numerical availability, held-time stages and controls; explicit local extensions are not exact coil-port or pipe profile claims",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": ["openfdd.fc13-sat-high"],
+  "licenceNote": "Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.",
+  "equipment": ["multi-zone-vav-ahu"],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": ["3", "4"],
+    "requiredGates": [
+      "Supply fan proven running",
+      "Supplied diagnostic state in[3, 4] through explicit classifier/topology binding",
+      "Current required evidence finite and complete independent declared windows",
+      "Current commanded cooling opening is finite0..100%",
+      "Latest served-group mode delay elapsed except bounded commissioning"
+    ],
+    "limitations": "Requires measured own-AHU SAT and current own-AHU supply setpoint/cooling-valve COMMAND, not feedback/terminal/generic-enable or inferred fractional command. Current finite command0..100 is required; valid below99 is healthy, outside domain unknown. No fan or valve-error subtraction is introduced. Structurally absent cooling capability belongs explicit asset/topology selection, never inferred from missing readings."
+  },
+  "roles": {
+    "required": [
+      {"name": "discharge_air_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "discharge_air_temperature_setpoint", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "cooling_valve_position_command", "quantityKind": "dimensionless", "unit": "%"},
+      {"name": "operating_state", "quantityKind": "dimensionless", "unit": "1", "allowedValues": [1, 2, 3, 4, 5]},
+      {"name": "supply_fan_operating_status", "quantityKind": "status", "unit": "1"},
+      {"name": "zone_group_mode_last_changed_at", "quantityKind": "time", "unit": "s"}
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "supplyAirError",
+      "label": "Supply-air allowance",
+      "description": "Published SAT allowance added to the current setpoint. API bounds are OBA validation choices.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "fullCoolingCommand",
+      "label": "Full cooling command threshold",
+      "description": "Inclusive current percent command threshold, without valve-error subtraction. API bounds are OBA validation choices.",
+      "unit": "%",
+      "default": 99,
+      "min": 0,
+      "max": 100,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "supplyAirSmoothingSeconds",
+      "label": "Supply-air averaging window",
+      "description": "Independent SAT mean; setpoint and command remain current. API bounds are OBA validation choices.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirmation delay",
+      "description": "Uninterrupted raw-fault duration before confirmation; counts only subsequent time.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum covered sample gap",
+      "description": "Larger forward intervals are uncovered and reset state.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum active-time coverage",
+      "description": "Minimum covered-to-active fraction for assessment.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Zone-group mode-change suppression",
+      "description": "Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Commissioning test start",
+      "description": "UTC Unix seconds at test start; -1 disables the bounded commissioning override.",
+      "unit": "s",
+      "default": -1,
+      "min": -1,
+      "max": 4102444800,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Commissioning test duration",
+      "description": "Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2021-p"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "gt",
+          "args": [
+            {"role": "discharge_air_temperature", "stage": "processed"},
+            {"op": "add", "args": [{"role": "discharge_air_temperature_setpoint", "stage": "current"}, {"parameter": "supplyAirError"}]}
+          ]
+        },
+        {"op": "gte", "args": [{"role": "cooling_valve_position_command", "stage": "current"}, {"parameter": "fullCoolingCommand"}]}
+      ]
+    }
+  },
+  "math": {
+    "latex": "((\\bar T_{sa} > (T_{sp} + \\epsilon_{sa})) \\land (C \\ge C_{full}))",
+    "symbols": [
+      {
+        "role": "discharge_air_temperature",
+        "stage": "processed",
+        "symbol": "\\bar T_{sa}",
+        "meaning": "Independent own-AHU SAT mean",
+        "unit": "°C"
+      },
+      {
+        "role": "discharge_air_temperature_setpoint",
+        "stage": "current",
+        "symbol": "T_{sp}",
+        "meaning": "Current own-AHU supply setpoint",
+        "unit": "°C"
+      },
+      {
+        "role": "cooling_valve_position_command",
+        "stage": "current",
+        "symbol": "C",
+        "meaning": "Current commanded cooling-valve percent opening",
+        "unit": "%"
+      },
+      {"symbol": "\\epsilon_{sa}", "meaning": "Published SAT allowance", "unit": "K", "parameter": "supplyAirError"},
+      {"symbol": "C_{full}", "meaning": "Full-command threshold including equality", "unit": "%", "parameter": "fullCoolingCommand"}
+    ]
+  },
+  "pipeline": {
+    "runProof": {"statusRole": "supply_fan_operating_status", "threshold": 0.05},
+    "holdoff": {"secondsParameter": "holdoffSeconds"},
+    "smoothing": {"windows": [{"role": "discharge_air_temperature", "secondsParameter": "supplyAirSmoothingSeconds"}]},
+    "confirmation": {"secondsParameter": "confirmationSeconds"},
+    "coverageFloor": {"fractionParameter": "coverageFloor"},
+    "maxGap": {"secondsParameter": "maxGapSeconds"},
+    "modeChangeSuppression": {"lastChangedRole": "zone_group_mode_last_changed_at", "secondsParameter": "modeDelaySeconds"},
+    "testMode": {"startedAtParameter": "testModeStartedAt", "durationParameter": "testModeDurationSeconds"},
+    "operatingStateGate": {"role": "operating_state", "allowedStates": [3, 4]},
+    "inputEligibility": {
+      "op": "and",
+      "args": [
+        {"op": "gte", "args": [{"role": "cooling_valve_position_command", "stage": "current"}, {"constant": 0}]},
+        {"op": "lte", "args": [{"role": "cooling_valve_position_command", "stage": "current"}, {"constant": 100}]}
+      ]
+    }
+  },
+  "outputs": {
+    "series": [{"name": "raw", "unit": "boolean-or-null"}, {"name": "confirmed", "unit": "boolean-or-null"}],
+    "summary": [
+      {"name": "status", "unit": "enum"},
+      {"name": "reason", "unit": "code-or-null"},
+      {"name": "faultSeconds", "unit": "s"},
+      {"name": "coveredSeconds", "unit": "s"},
+      {"name": "activeSeconds", "unit": "s"}
+    ]
+  },
+  "summary": "In supplied full-cooling states3/4, averaged SAT remains above the tolerant current setpoint while current cooling-valve command is full.",
+  "whyItMatters": "This screen directs investigation of temperature evidence, current bindings and actual delivery; it does not identify a failed component, prove compliance or quantify energy loss.",
+  "likelyCauses": [
+    "Biased or unrepresentative temperature evidence or incorrect units/timestamps/bindings",
+    "Control state or documented physical path inconsistent with actual equipment",
+    "Unwanted or ineffective thermal delivery after sensor/binding evidence is verified"
+  ],
+  "falsePositiveNotes": [
+    "Current finite evidence remains required despite a known historic mean.",
+    "Diagnostic state and zone-group mode suppression are separate.",
+    "Missing readings do not prove structural absence or justify a fallback."
+  ],
+  "figures": [
+    {"kind": "equipment", "path": "figures/equipment.json"},
+    {"kind": "logic", "path": "figures/logic.json"},
+    {"kind": "timing", "path": "vectors/fault/expected.json"}
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/g36/mzvav/fc13.py",
+      "status": "implemented",
+      "notes": "Handwritten Python evaluation in canonical SI with explicit unknown evidence and elapsed-time stages.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc13.rs",
+      "status": "implemented",
+      "notes": "Handwritten native Rust batch/streaming evaluation; interactive examples use its compiled WebAssembly worker.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": "packages/sql/rules/g36/mzvav/fc13.sql",
+      "status": "implemented",
+      "notes": "Handwritten DuckDB/PostgreSQL queries; the harness transports inputs and results without evaluating fault logic.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {"path": "packages/r/R/rules-independent.R", "status": "implemented", "notes": "Handwritten native R kernel selected by rule identifier with compiled role bindings and continuous independent measurement banks in core-independent.R. Canonical startup, supplied-state, mode/test and confirmation stages use the same native fold. Current and previous R runtimes are checked against the corpus; no numerical AST or foreign runtime is used.", "expressible": true, "reason": null},
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Codex agent /root/spec",
+      "date": "2026-12-14",
+      "scope": "Independent pre-native public sources, bindings and all82 literal inputs/params/expected series/durations reviewed. Crosswalk-only precision correction independently confirmed. No native oracle generation, human approval or general G36 compliance claim."
+    }
+  ],
+  "nextChecks": [
+    "Verify calibration, units, timestamps and exact signal/station provenance.",
+    "Verify real equipment capability and supplied diagnostic state through the classifier boundary.",
+    "Document current target/command or physical station pair/fan inclusion as applicable.",
+    "Inspect physical delivery only after input and binding evidence is sound."
+  ]
+}

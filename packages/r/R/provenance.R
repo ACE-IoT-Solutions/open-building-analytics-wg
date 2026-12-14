@@ -1,0 +1,113 @@
+.oba_sha <- function(bytes) {
+  digest::digest(bytes, algo = "sha256", serialize = FALSE)
+}
+
+.oba_function_sha <- function(arguments, expression) {
+  text <- paste(c(
+    deparse(arguments, width.cutoff = 500L, control = c("keepNA", "keepInteger", "niceNames")),
+    deparse(expression, width.cutoff = 500L, control = c("keepNA", "keepInteger", "niceNames"))
+  ), collapse = "\n")
+  .oba_sha(charToRaw(text))
+}
+
+.oba_source_manifest <- function(root) {
+  package <- file.path(root, "packages/r")
+  runtime <- sort(
+    list.files(file.path(package, "R"), pattern = "[.]R$", full.names = TRUE),
+    method = "radix"
+  )
+  helpers <- unlist(lapply(c("conformance", "tools"), function(folder) {
+    list.files(file.path(package, folder), pattern = "[.]R$", full.names = TRUE, recursive = TRUE)
+  }), use.names = FALSE)
+  packaged <- list.files(file.path(package, "inst/cards"), pattern = "[.]json$", full.names = TRUE)
+  available <- list.files(file.path(root, "rules"),
+    pattern = "^card[.]yaml$",
+    full.names = TRUE, recursive = TRUE
+  )
+  card_id <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)$id
+  ids <- vapply(available, card_id, "")
+  wanted <- vapply(packaged, card_id, "")
+  if (!length(wanted) || anyDuplicated(ids) || anyDuplicated(wanted) || !all(wanted %in% ids)) {
+    stop("packaged R cards must resolve uniquely to canonical source", call. = FALSE)
+  }
+  cards <- available[match(wanted, ids)]
+  paths <- sort(c(
+    runtime, helpers, cards, packaged,
+    file.path(package, c("DESCRIPTION", "NAMESPACE"))
+  ), method = "radix")
+  if (!length(runtime) || any(!file.exists(paths))) stop("incomplete R source tree", call. = FALSE)
+  relative <- substring(paths, nchar(root) + 2L)
+  files <- stats::setNames(lapply(paths, function(path) {
+    .oba_sha(readBin(path, "raw", n = file.info(path)$size))
+  }), relative)
+  functions <- list()
+  for (path in runtime) {
+    for (definition in parse(path, keep.source = FALSE)) {
+      assignment <- is.call(definition) && identical(definition[[1]], as.name("<-"))
+      if (!assignment) next
+      value <- definition[[3]]
+      valid <- is.symbol(definition[[2]]) && is.call(value) &&
+        identical(value[[1]], as.name("function"))
+      if (!valid) stop("source provenance requires top-level function definitions", call. = FALSE)
+      name <- as.character(definition[[2]])
+      if (name %in% names(functions)) stop("duplicate R function definition", call. = FALSE)
+      functions[[name]] <- .oba_function_sha(value[[2]], value[[3]])
+    }
+  }
+  functions <- functions[sort(names(functions), method = "radix")]
+  list(formatVersion = 1L, files = files, functions = functions)
+}
+
+.oba_assert_package <- function(root) {
+  root <- normalizePath(root, mustWork = TRUE)
+  path <- system.file("source-manifest.json", package = "openbuildinganalytics")
+  if (!nzchar(path)) stop("installed R package has no source manifest; rebuild it", call. = FALSE)
+  installed <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+  selected <- .oba_source_manifest(root)
+  if (!identical(installed, selected)) {
+    stop("installed R package differs from selected source/cards/helpers; rebuild", call. = FALSE)
+  }
+  namespace <- asNamespace("openbuildinganalytics")
+  actual_names <- ls(namespace, all.names = TRUE)
+  actual_names <- actual_names[vapply(actual_names, function(name) {
+    is.function(get(name, envir = namespace, inherits = FALSE))
+  }, FALSE)]
+  expected_names <- sort(names(installed$functions), method = "radix")
+  if (!identical(sort(actual_names, method = "radix"), expected_names)) {
+    stop("installed R function set does not match source manifest", call. = FALSE)
+  }
+
+  for (name in names(installed$functions)) {
+    if (!exists(name, envir = namespace, inherits = FALSE)) {
+      stop("installed R function is absent from source manifest", call. = FALSE)
+    }
+    value <- get(name, envir = namespace, inherits = FALSE)
+    matches <- is.function(value) && identical(environment(value), namespace) &&
+      .oba_function_sha(formals(value), body(value)) == installed$functions[[name]]
+    if (!matches) stop("installed R function body does not match source manifest", call. = FALSE)
+  }
+  cards <- grep("^packages/r/inst/cards/", names(installed$files), value = TRUE)
+  for (relative in cards) {
+    path <- system.file(
+      "cards", basename(relative),
+      package = "openbuildinganalytics", mustWork = TRUE
+    )
+    if (.oba_sha(readBin(path, "raw", n = file.info(path)$size)) != installed$files[[relative]]) {
+      stop("installed R card does not match source manifest", call. = FALSE)
+    }
+  }
+  invisible(installed)
+}
+
+.oba_assert_source <- function(root) {
+  installed <- .oba_assert_package(root)
+  files <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+  if (length(files) != 1L) stop("conformance requires an executing Rscript file", call. = FALSE)
+  executing <- normalizePath(sub("^--file=", "", files), mustWork = TRUE)
+  actual <- .oba_sha(readBin(executing, "raw", n = file.info(executing)$size))
+  expected <- installed$files[["packages/r/conformance/run.R"]]
+  if (!identical(actual, expected)) {
+    stop("executing R CLI differs from source manifest", call. = FALSE)
+  }
+  invisible(TRUE)
+}

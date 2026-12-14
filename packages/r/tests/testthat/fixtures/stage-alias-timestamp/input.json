@@ -1,0 +1,42 @@
+{
+  "inputs": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "timestamp_utc": [
+        1,
+        0,
+        1
+      ],
+      "temperature": [
+        10,
+        20,
+        30
+      ]
+    }
+  },
+  "config": {
+    "fan": {
+      "role": "timestamp_utc",
+      "source": "status",
+      "threshold": 0.05
+    },
+    "windows": [
+      {
+        "role": "temperature",
+        "seconds": 0,
+        "diagnostic": "meanTemperature"
+      }
+    ],
+    "current_required": [
+      "temperature"
+    ],
+    "max_gap_seconds": 3600,
+    "confirmation_seconds": 0,
+    "coverage_floor": 0
+  },
+  "predicate": "current temperature >0"
+}

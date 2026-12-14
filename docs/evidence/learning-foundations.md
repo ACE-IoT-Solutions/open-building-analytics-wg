@@ -35,6 +35,7 @@ Rule data remains in separate chunks. Desktop/light and mobile/dark state-map ca
 mobile/light sensor-allowance captures have no page errors or document overflow.
 
 This meets the local first-five-lesson phase and operating-state-view checks. The other nine
-lessons, broader diagrams, rule browsing, dataset illustrations, public lesson deployment and
-remaining workplans have their own acceptance gates. No canonical card, kernel, conformance
+lessons, broader diagrams, rule browsing, dataset illustrations and
+remaining workplans have their own acceptance gates. The subsequent [public acceptance](learning-live-acceptance.md) verifies all five lessons on actual HTTPS.
+No canonical card, kernel, conformance
 input or expected output changed. Governance and quiz-result alternatives remain owner-held.
