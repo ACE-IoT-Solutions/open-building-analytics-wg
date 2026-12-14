@@ -21,6 +21,7 @@ sql:
 	uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
 
 cards:
+	uv run python scripts/check_lbnl_illustration.py
 	uv run python scripts/validate_lessons.py
 	uv run python scripts/validate_cards.py
 	uv run python scripts/validate_classifier_fixtures.py

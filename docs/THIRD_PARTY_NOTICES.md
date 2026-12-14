@@ -1,5 +1,10 @@
 # Third-party notices
 
+The portal's `datasets/lbnl-sdahu/` contains attributed cropped simulation data from the
+LBNL/PNNL FDD Data Sets, DOI10.25984/1881324, under CC BY 4.0. Its manifest identifies
+the publisher, source members, hashes, differing inventory DOI and crop/unit-conversion
+changes. These observations are illustrative, separate from original conformance vectors.
+
 Original code is provided under the root MIT license. Original teaching prose and figures are
 licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/ . Attribute the Open Building Analytics contributors,
