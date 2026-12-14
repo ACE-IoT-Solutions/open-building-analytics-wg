@@ -67,3 +67,8 @@ cohorts with zero post-ingress requests and zero main-thread long tasks, and
 pins every log. Twenty distinct rule IDs remain pending. The only temporary
 privacy-origin test adaptation is hash-restored. Earlier author cohorts remain
 unchanged. No missing first-run raw receipt or second full86 run is claimed.
+
+After rebasing onto merged Axon027dc699, all19 maintained W7 source pins
+remain exact. Catalog generation/check and seven catalog tests pass again
+in1.24s. Three generated catalog/provenance assets refresh card commit IDs;
+no second full86-browser run is claimed for that metadata-only refresh.
