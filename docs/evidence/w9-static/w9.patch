@@ -1,0 +1,2279 @@
+--- a/contracts/content.md
++++ b/contracts/content.md
+@@ -36,3 +36,16 @@
+ The six-target lesson points to current generated capability evidence instead of embedding
+ availability counts. Synthetic labeled tuning arithmetic is separate from native execution and
+ makes no field-accuracy claim. These additions preserve the original five lesson documents.
++
++The W9 glossary is a checked presentation projection of the exact Vocabulary table in
++`spec/README.md`; that table remains authoritative. `web/src/data/glossary.ts` exposes typed
++entries from the generated projection. First-use links segment lesson body text without changing
++its characters or the authored lesson JSON. They do not add a second definition or a fault rule.
++
++The static quiz bank is `web/src/data/quiz-bank.json` plus its listed question modules. Its schema
++is `contracts/quiz-bank.schema.json`. IDs remain stable; meaningful changes increment question
++revision, and changed bank content increments bankVersion. Each authored item has four choices,
++a key, rationale, source locators and an actual lesson-section link. Keys are editorial review
++material, not a learner scoring flow. `npm --prefix web run quiz:review` generates the Markdown
++review table and CSV under docs; `quiz:review:check` is read-only and rejects stale artifacts.
++No quiz player, learner response storage, receiver, analytics or result policy is implemented.
+--- /dev/null
++++ b/contracts/quiz-bank.schema.json
+@@ -0,0 +1,186 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "$id": "https://openbuildinganalytics.org/contracts/quiz-bank.schema.json",
++  "type": "object",
++  "additionalProperties": false,
++  "required": [
++    "schemaVersion",
++    "bankVersion",
++    "title",
++    "licence",
++    "scope",
++    "questions"
++  ],
++  "properties": {
++    "schemaVersion": {
++      "const": "1.0.0"
++    },
++    "bankVersion": {
++      "type": "integer",
++      "minimum": 1
++    },
++    "title": {
++      "type": "string",
++      "minLength": 1
++    },
++    "licence": {
++      "const": "CC-BY-4.0"
++    },
++    "scope": {
++      "type": "string",
++      "minLength": 1
++    },
++    "questions": {
++      "type": "array",
++      "minItems": 1,
++      "items": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "id",
++          "revision",
++          "status",
++          "topic",
++          "lessonId",
++          "sectionId",
++          "prompt",
++          "choices",
++          "correctIndex",
++          "explanation",
++          "sources"
++        ],
++        "properties": {
++          "id": {
++            "type": "string",
++            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
++            "not": {
++              "pattern": "\\s"
++            }
++          },
++          "revision": {
++            "type": "integer",
++            "minimum": 1
++          },
++          "status": {
++            "enum": [
++              "authored",
++              "reviewed"
++            ]
++          },
++          "topic": {
++            "type": "string",
++            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
++            "not": {
++              "pattern": "\\s"
++            }
++          },
++          "lessonId": {
++            "type": "string",
++            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
++            "not": {
++              "pattern": "\\s"
++            }
++          },
++          "sectionId": {
++            "type": "string",
++            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
++            "not": {
++              "pattern": "\\s"
++            }
++          },
++          "prompt": {
++            "type": "string",
++            "minLength": 1
++          },
++          "choices": {
++            "type": "array",
++            "minItems": 4,
++            "maxItems": 4,
++            "uniqueItems": true,
++            "items": {
++              "type": "string",
++              "minLength": 1
++            }
++          },
++          "correctIndex": {
++            "type": "integer",
++            "minimum": 0,
++            "maximum": 3
++          },
++          "explanation": {
++            "type": "string",
++            "minLength": 1
++          },
++          "sources": {
++            "type": "array",
++            "minItems": 1,
++            "items": {
++              "type": "object",
++              "additionalProperties": false,
++              "required": [
++                "id",
++                "locator"
++              ],
++              "properties": {
++                "id": {
++                  "type": "string",
++                  "minLength": 1
++                },
++                "locator": {
++                  "type": "string",
++                  "minLength": 1
++                }
++              }
++            }
++          }
++        }
++      }
++    }
++  },
++  "$defs": {
++    "manifest": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": [
++        "schemaVersion",
++        "bankVersion",
++        "title",
++        "licence",
++        "scope",
++        "questionFiles"
++      ],
++      "properties": {
++        "schemaVersion": {
++          "const": "1.0.0"
++        },
++        "bankVersion": {
++          "type": "integer",
++          "minimum": 1
++        },
++        "title": {
++          "type": "string",
++          "minLength": 1
++        },
++        "licence": {
++          "const": "CC-BY-4.0"
++        },
++        "scope": {
++          "type": "string",
++          "minLength": 1
++        },
++        "questionFiles": {
++          "type": "array",
++          "minItems": 1,
++          "uniqueItems": true,
++          "items": {
++            "type": "string",
++            "pattern": "^quiz-questions-[a-z-]+\\.json$",
++            "not": {
++              "pattern": "\\s"
++            }
++          }
++        }
++      }
++    }
++  }
++}
+--- /dev/null
++++ b/scripts/glossary_data.py
+@@ -0,0 +1,137 @@
++"""Present the authoritative spec vocabulary; do not create competing definitions."""
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++from typing import TypedDict
++
++ROOT = Path(__file__).resolve().parents[1]
++LESSONS = {
++    "rule": ["screening", "rule-anatomy"],
++    "family": ["six-languages"],
++    "variant": ["g36-system", "six-languages"],
++    "role": ["data-bindings"],
++    "binding": ["data-bindings"],
++    "parameter": ["rule-anatomy", "tuning-quality"],
++    "gate": ["rule-anatomy"],
++    "holdoff": ["time"],
++    "confirmation": ["time", "alarm-fatigue"],
++    "raw fault": ["rule-anatomy", "alarm-fatigue"],
++    "confirmed fault": ["rule-anatomy", "alarm-fatigue"],
++    "coverage": ["screening", "time"],
++    "status": ["screening"],
++    "vector": ["six-languages"],
++    "conformance level": ["six-languages"],
++}
++PLURALS = {"family": "families", "status": "statuses"}
++
++
++class GlossaryEntry(TypedDict):
++    id: str
++    term: str
++    definition: str
++    aliases: list[str]
++    lessonIds: list[str]
++
++
++class GlossaryAuthority(TypedDict):
++    path: str
++    sha256: str
++    commit: str | None
++    url: str | None
++    sourceId: str
++
++
++class GlossaryProjection(TypedDict):
++    revision: int
++    authority: GlossaryAuthority
++    entries: list[GlossaryEntry]
++
++
++def project(root: Path = ROOT) -> GlossaryProjection:
++    path = root / "spec/README.md"
++    raw = path.read_bytes()
++    vocabulary = raw.decode().split("## Vocabulary\n", 1)[1].split("\n## ", 1)[0]
++    entries: list[GlossaryEntry] = []
++    for line in vocabulary.splitlines():
++        if not line.startswith("|"):
++            continue
++        cells = [cell.strip() for cell in line.strip("|").split("|")]
++        if len(cells) != 2 or cells[0] in {"Term", "---"}:
++            continue
++        term, definition = cells
++        if term not in LESSONS:
++            raise ValueError(f"Unmapped authoritative vocabulary term: {term}")
++        aliases = [term]
++        if term in {
++            "rule",
++            "family",
++            "variant",
++            "role",
++            "binding",
++            "parameter",
++            "gate",
++            "status",
++            "vector",
++            "conformance level",
++        }:
++            aliases.append(PLURALS.get(term, term + "s"))
++        entries.append(
++            dict(
++                id=term.replace(" ", "-"),
++                term=term,
++                definition=definition,
++                aliases=aliases,
++                lessonIds=LESSONS[term],
++            )
++        )
++    if {entry["term"] for entry in entries} != set(LESSONS):
++        raise ValueError("Authoritative vocabulary table changed; review the presentation mapping")
++    commit = subprocess.run(
++        ["git", "log", "-1", "--format=%H", "--", "spec/README.md"],
++        cwd=root,
++        capture_output=True,
++        text=True,
++        check=True,
++    ).stdout.strip()
++    committed = subprocess.run(
++        ["git", "show", f"{commit}:spec/README.md"], cwd=root, capture_output=True, check=True
++    ).stdout
++    if committed != raw:
++        commit = None
++    url = (
++        f"https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/{commit}/spec/README.md#vocabulary"
++        if commit
++        else None
++    )
++    return {
++        "revision": 1,
++        "authority": {
++            "path": "spec/README.md#vocabulary",
++            "sha256": hashlib.sha256(raw).hexdigest(),
++            "commit": commit,
++            "url": url,
++            "sourceId": "oba-original",
++        },
++        "entries": entries,
++    }
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--check", action="store_true")
++    args = parser.parse_args()
++    path = ROOT / "web/src/data/glossary.generated.json"
++    expected = project()
++    if args.check:
++        if not path.exists() or json.loads(path.read_text()) != expected:
++            raise SystemExit("Glossary projection is stale; run python scripts/glossary_data.py")
++    else:
++        path.write_text(json.dumps(expected, indent=2) + "\n")
++    print(f"Glossary: {len(expected['entries'])} exact authoritative definitions")
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/scripts/quiz_review.py
+@@ -0,0 +1,173 @@
++"""Validate and render review-only questions; never collect or grade learner attempts."""
++
++import argparse
++import csv
++import io
++import json
++from pathlib import Path
++from typing import Any, cast
++
++from jsonschema import Draft202012Validator
++
++ROOT = Path(__file__).resolve().parents[1]
++VALIDATOR_CLASS = cast(Any, Draft202012Validator)
++
++
++def load_bank(root=ROOT):
++    directory = root / "web/src/data"
++    manifest = json.loads((directory / "quiz-bank.json").read_text())
++    schema = json.loads((root / "contracts/quiz-bank.schema.json").read_text())
++    errors = list(VALIDATOR_CLASS(schema["$defs"]["manifest"]).iter_errors(manifest))
++    if errors:
++        raise ValueError("Invalid quiz bank manifest: " + errors[0].message)
++    names = manifest.pop("questionFiles")
++    questions = []
++    for name in names:
++        module = json.loads((directory / name).read_text())
++        if not isinstance(module, list):
++            raise ValueError("Question module must be an array: " + name)
++        questions.extend(module)
++    return {**manifest, "questions": questions}
++
++
++def validate_bank(bank, root=ROOT):
++    schema = json.loads((root / "contracts/quiz-bank.schema.json").read_text())
++    errors = [error.message for error in VALIDATOR_CLASS(schema).iter_errors(bank)]
++    if errors:
++        return errors
++    sources = {
++        source["id"] for source in json.loads((root / "spec/sources.json").read_text())["sources"]
++    }
++    lessons = {
++        lesson["id"]: lesson
++        for path in (root / "web/src/data/lessons").glob("*.json")
++        for lesson in [json.loads(path.read_text())]
++    }
++    ids, coverage = set(), {id: 0 for id in lessons}
++    for question in bank["questions"]:
++        id = question["id"]
++        if id in ids:
++            errors.append(f"Duplicate question id: {id}")
++        ids.add(id)
++        lesson = lessons.get(question["lessonId"])
++        if not lesson:
++            errors.append(f"{id}: unknown lesson")
++        else:
++            coverage[lesson["id"]] += 1
++            if question["sectionId"] not in {section["id"] for section in lesson["sections"]}:
++                errors.append(f"{id}: section does not belong to lesson")
++        if question["topic"] != question["lessonId"]:
++            errors.append(f"{id}: topic differs from lesson")
++        for reference in question["sources"]:
++            if reference["id"] not in sources:
++                errors.append(f"{id}: unknown source {reference['id']}")
++            elif lesson and reference["id"] not in lesson["sources"]:
++                errors.append(f"{id}: source not declared by linked lesson")
++    for id, count in coverage.items():
++        if count < 2:
++            errors.append(f"{id}: needs at least two authored review questions")
++    return errors
++
++
++def render(bank):
++    lines = [
++        "# Static question review",
++        "",
++        f"Bank {bank['bankVersion']} · schema {bank['schemaVersion']} · {len(bank['questions'])} questions",
++        "",
++        "Original CC BY 4.0 review material. Keys and rationales are for editorial review; no learner results, scoring flow, receiver or analytics are implemented.",
++        "",
++        "Meaningful question changes increment its revision; a changed bank increments bankVersion. Authored status is not an independent review claim.",
++        "",
++        "| ID / revision | Lesson section | Key | Status |",
++        "|---|---|---|---|",
++    ]
++    output = io.StringIO(newline="")
++    writer = csv.writer(output, lineterminator="\n")
++    writer.writerow(
++        [
++            "bankVersion",
++            "id",
++            "revision",
++            "status",
++            "lessonId",
++            "sectionId",
++            "prompt",
++            "A",
++            "B",
++            "C",
++            "D",
++            "key",
++            "explanation",
++            "sources",
++        ]
++    )
++    for q in bank["questions"]:
++        key = "ABCD"[q["correctIndex"]]
++        lines.append(
++            f"| {q['id']} / {q['revision']} | {q['lessonId']} / {q['sectionId']} | {key} | {q['status']} |"
++        )
++        writer.writerow(
++            [
++                bank["bankVersion"],
++                q["id"],
++                q["revision"],
++                q["status"],
++                q["lessonId"],
++                q["sectionId"],
++                q["prompt"],
++                *q["choices"],
++                key,
++                q["explanation"],
++                "; ".join(f"{s['id']}: {s['locator']}" for s in q["sources"]),
++            ]
++        )
++    for q in bank["questions"]:
++        lines += ["", f"## {q['id']} · revision {q['revision']}", "", q["prompt"], ""]
++        lines += [
++            f"{letter}. {choice}" for letter, choice in zip("ABCD", q["choices"], strict=True)
++        ]
++        lines += [
++            "",
++            f"Key: {'ABCD'[q['correctIndex']]}. {q['explanation']}",
++            "",
++            f"Lesson: [{q['lessonId']} / {q['sectionId']}](../web/src/data/lessons/{q['lessonId']}.json).",
++            "Sources: " + "; ".join(f"{s['id']} — {s['locator']}" for s in q["sources"]) + ".",
++        ]
++    return {
++        "docs/quiz-review.md": "\n".join(lines) + "\n",
++        "docs/quiz-review.csv": output.getvalue(),
++    }
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--check", action="store_true")
++    parser.add_argument("--root", type=Path, default=ROOT)
++    args = parser.parse_args()
++    try:
++        bank = load_bank(args.root)
++    except (ValueError, OSError) as error:
++        raise SystemExit(str(error)) from error
++    errors = validate_bank(bank, args.root)
++    if errors:
++        raise SystemExit("\n".join(errors))
++    outputs = render(bank)
++    if args.check:
++        stale = [
++            name
++            for name, text in outputs.items()
++            if not (args.root / name).exists() or (args.root / name).read_text() != text
++        ]
++        if stale:
++            raise SystemExit("Stale quiz review artifact: " + ", ".join(stale))
++    else:
++        for name, text in outputs.items():
++            path = args.root / name
++            path.parent.mkdir(parents=True, exist_ok=True)
++            path.write_text(text)
++    print(f"Static quiz review: {len(bank['questions'])} source/lesson/schema references valid")
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/packages/python/tests/tooling/test_static_quiz_bank.py
+@@ -0,0 +1,150 @@
++"""Review-only material is checked without collecting or grading learner results."""
++
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++ROOT = Path(__file__).resolve().parents[4]
++sys.path.insert(0, str(ROOT))
++from scripts.glossary_data import project  # noqa: E402
++from scripts.quiz_review import load_bank, render, validate_bank  # noqa: E402
++
++
++def test_bank_has_two_questions_per_lesson_and_valid_evidence():
++    bank = load_bank(ROOT)
++    assert len(bank["questions"]) == 28
++    assert not validate_bank(bank, ROOT)
++    assert render(bank)["docs/quiz-review.md"] == (ROOT / "docs/quiz-review.md").read_text()
++
++
++@pytest.mark.parametrize(
++    "mutation", ["duplicate", "source", "lesson", "section", "key", "revision", "choices", "status"]
++)
++def test_invalid_question_is_rejected(mutation):
++    bank = load_bank(ROOT)
++    q = bank["questions"][0]
++    if mutation == "duplicate":
++        bank["questions"][1]["id"] = q["id"]
++    elif mutation == "source":
++        q["sources"][0]["id"] = "unknown-source"
++    elif mutation == "lesson":
++        q["lessonId"] = "missing-lesson"
++    elif mutation == "section":
++        q["sectionId"] = "time-events"
++    elif mutation == "key":
++        q["correctIndex"] = 4
++    elif mutation == "revision":
++        q["revision"] = 0
++    elif mutation == "choices":
++        q["choices"][1] = q["choices"][0]
++    else:
++        q["status"] = "verified"
++    assert validate_bank(bank, ROOT)
++
++
++def test_glossary_is_exact_spec_projection():
++    actual = json.loads((ROOT / "web/src/data/glossary.generated.json").read_text())
++    assert project(ROOT) == actual
++    assert len(actual["entries"]) == 15
++    assert all(entry["definition"] for entry in actual["entries"])
++    assert actual["authority"]["sha256"]
++
++
++@pytest.fixture
++def fixture_root(tmp_path):
++    for name in ["contracts", "spec"]:
++        (tmp_path / name).symlink_to(ROOT / name, target_is_directory=True)
++    directory = tmp_path / "web/src/data"
++    directory.mkdir(parents=True)
++    (directory / "lessons").symlink_to(ROOT / "web/src/data/lessons", target_is_directory=True)
++    for name in [
++        "quiz-bank.json",
++        "quiz-questions-foundations.json",
++        "quiz-questions-applications.json",
++    ]:
++        shutil.copyfile(ROOT / "web/src/data" / name, directory / name)
++    return tmp_path
++
++
++def cli(root, *args):
++    return subprocess.run(
++        [sys.executable, str(ROOT / "scripts/quiz_review.py"), "--root", str(root), *args],
++        capture_output=True,
++        text=True,
++    )
++
++
++def test_actual_review_cli_fresh_missing_stale_and_invalid_evidence(fixture_root):
++    root = fixture_root
++    assert cli(root).returncode == 0
++    assert cli(root, "--check").returncode == 0
++    csv = root / "docs/quiz-review.csv"
++    csv.write_text(csv.read_text() + "stale\n")
++    assert cli(root, "--check").returncode != 0
++    assert cli(root).returncode == 0
++    (root / "docs/quiz-review.md").unlink()
++    assert cli(root, "--check").returncode != 0
++    assert cli(root).returncode == 0
++    before = (root / "docs/quiz-review.md").read_bytes()
++    p = root / "web/src/data/quiz-questions-foundations.json"
++    module = json.loads(p.read_text())
++    module[0]["correctIndex"] = 4
++    p.write_text(json.dumps(module))
++    assert cli(root).returncode != 0
++    assert (root / "docs/quiz-review.md").read_bytes() == before
++
++
++def test_question_module_path_cannot_escape_manifest_directory(fixture_root):
++    p = fixture_root / "web/src/data/quiz-bank.json"
++    manifest = json.loads(p.read_text())
++    manifest["questionFiles"] = ["../../outside.json"]
++    p.write_text(json.dumps(manifest))
++    with pytest.raises(ValueError, match="Invalid quiz bank manifest"):
++        load_bank(fixture_root)
++
++
++def test_unrelated_real_git_commit_preserves_authority_pin(tmp_path):
++    (tmp_path / "spec").mkdir()
++    shutil.copyfile(ROOT / "spec/README.md", tmp_path / "spec/README.md")
++    command = [
++        "git",
++        "-C",
++        str(tmp_path),
++        "-c",
++        "user.name=Fixture",
++        "-c",
++        "user.email=fixture@example.invalid",
++        "-c",
++        "commit.gpgsign=false",
++        "-c",
++        "core.hooksPath=/dev/null",
++    ]
++    subprocess.run([*command, "init", "-q"], check=True)
++    subprocess.run([*command, "add", "."], check=True)
++    subprocess.run([*command, "commit", "-qm", "authority"], check=True)
++    before = project(tmp_path)
++    (tmp_path / "unrelated.txt").write_text("unrelated content\n")
++    subprocess.run([*command, "add", "."], check=True)
++    subprocess.run([*command, "commit", "-qm", "unrelated"], check=True)
++    assert project(tmp_path) == before
++    path = tmp_path / "spec/README.md"
++    path.write_text(
++        path.read_text().replace(
++            "One precisely defined diagnostic algorithm", "A changed diagnostic definition"
++        )
++    )
++    dirty = project(tmp_path)
++    assert dirty != before
++    assert dirty["authority"]["commit"] is None
++    assert dirty["authority"]["url"] is None
++
++
++@pytest.mark.parametrize("field", ["learnerResults", "receiverUrl", "scoringPolicy"])
++def test_bank_schema_rejects_pending_result_policy_fields(field):
++    bank = load_bank(ROOT)
++    bank[field] = "not adopted"
++    assert validate_bank(bank, ROOT)
+--- /dev/null
++++ b/docs/quiz-review.md
+@@ -0,0 +1,430 @@
++# Static question review
++
++Bank 1 · schema 1.0.0 · 28 questions
++
++Original CC BY 4.0 review material. Keys and rationales are for editorial review; no learner results, scoring flow, receiver or analytics are implemented.
++
++Meaningful question changes increment its revision; a changed bank increments bankVersion. Authored status is not an independent review claim.
++
++| ID / revision | Lesson section | Key | Status |
++|---|---|---|---|
++| screening-condition / 1 | screening / screening-evidence | A | authored |
++| screening-unknown / 1 | screening / screening-unknown | B | authored |
++| ahu-command / 1 | air-handler / air-handler-points | C | authored |
++| ahu-state / 1 | air-handler / air-handler-states | D | authored |
++| anatomy-allowance / 1 | rule-anatomy / rule-anatomy-comparison | A | authored |
++| anatomy-confirmation / 1 | rule-anatomy / rule-anatomy-stages | B | authored |
++| error-rss / 1 | sensor-error / sensor-error-rss | C | authored |
++| error-path-sign / 1 | sensor-error / sensor-error-path | D | authored |
++| system-applicability / 1 | g36-system / g36-system-map | A | authored |
++| system-relationships / 1 | g36-system / g36-system-investigation | B | authored |
++| time-held-weights / 1 | time / time-measurements | C | authored |
++| time-current-null / 1 | time / time-measurements | D | authored |
++| economizer-ratio / 1 | economizers / economizers-mixing | A | authored |
++| economizer-prerequisite / 1 | economizers / economizers-eligibility | B | authored |
++| terminal-chart / 1 | terminal-units / terminal-units-loop | C | authored |
++| terminal-transfer / 1 | terminal-units / terminal-units-transfer | D | authored |
++| plant-temperature / 1 | plants / plants-loops | A | authored |
++| plant-demo / 1 | plants / plants-transfer | B | authored |
++| sensor-flatness / 1 | sensor-validation / sensor-validation-questions | C | authored |
++| sensor-capabilities / 1 | sensor-validation / sensor-validation-demo | D | authored |
++| binding-identity / 1 | data-bindings / data-bindings-scope | A | authored |
++| binding-stations / 1 | data-bindings / data-bindings-scope | B | authored |
++| alarm-raw-confirmed / 1 | alarm-fatigue / alarm-fatigue-demo | C | authored |
++| alarm-cause / 1 | alarm-fatigue / alarm-fatigue-evidence | D | authored |
++| languages-browser / 1 | six-languages / six-languages-contract | A | authored |
++| languages-evidence / 1 | six-languages / six-languages-evidence | B | authored |
++| quality-precision / 1 | tuning-quality / tuning-quality-counts | C | authored |
++| quality-recall / 1 | tuning-quality / tuning-quality-counts | D | authored |
++
++## screening-condition · revision 1
++
++A native pressure finding is confirmed. Which conclusion does the rule alone support?
++
++A. The observed condition warrants a focused investigation.
++B. The fan must be replaced.
++C. The pressure sensor is correctly calibrated.
++D. The installation complies with every applicable standard.
++
++Key: A. The rule reports a stated combination of evidence. Several physical or data causes can produce it; field checks establish the cause.
++
++Lesson: [screening / screening-evidence](../web/src/data/lessons/screening.json).
++Sources: oba-original — Original lesson screening, section screening-evidence; canonical reference behavior.
++
++## screening-unknown · revision 1
++
++In the canonical example, a required measurement is missing. How should that interval be interpreted?
++
++A. As a measured zero.
++B. As unavailable evidence, distinct from a healthy assessed result.
++C. As proof the equipment was off.
++D. As a confirmed fault whenever an earlier row was true.
++
++Key: B. Missing evidence cannot establish healthy operation or proven fan-off. The native series and summary preserve assessment limits.
++
++Lesson: [screening / screening-unknown](../web/src/data/lessons/screening.json).
++Sources: oba-original — Original lesson screening, section screening-unknown; canonical reference behavior.
++
++## ahu-command · revision 1
++
++A fan speed command is 100%. What additional evidence is needed before treating the fan as proven running?
++
++A. Only the equipment display name.
++B. Only a diagnostic state label.
++C. The explicitly bound run-proof evidence and its policy.
++D. A second copy of the same command value.
++
++Key: C. Command and operating proof have different roles. The binding and proof policy must be explicit; a command is not automatically physical feedback.
++
++Lesson: [air-handler / air-handler-points](../web/src/data/lessons/air-handler.json).
++Sources: oba-original — Original lesson air-handler, section air-handler-points; canonical reference behavior.
++
++## ahu-state · revision 1
++
++Why does a supplied diagnostic AHU state need a declared classification contract?
++
++A. It must be inferred from any single temperature.
++B. It replaces the need for fan proof.
++C. It is always the same as the served zone-group mode.
++D. It identifies a commanded diagnostic configuration, distinct from those other signals.
++
++Key: D. Diagnostic state, run proof and zone-group operating mode describe different evidence. A supplied or derived state must follow its declared binding contract.
++
++Lesson: [air-handler / air-handler-states](../web/src/data/lessons/air-handler.json).
++Sources: oba-original — Original lesson air-handler, section air-handler-states; canonical reference behavior.
++
++## anatomy-allowance · revision 1
++
++A strict pressure comparison uses target 500 Pa and allowance 25 Pa. Is 470 Pa below the adjusted bound?
++
++A. Yes: the adjusted bound is 475 Pa.
++B. No: the adjusted bound is 525 Pa.
++C. Only if the allowance is dimensionless.
++D. The comparison alone proves a sustained confirmed fault.
++
++Key: A. 500−25=475 Pa and 470<475. Fan and timing stages still determine whether the full rule can assess and confirm the condition.
++
++Lesson: [rule-anatomy / rule-anatomy-comparison](../web/src/data/lessons/rule-anatomy.json).
++Sources: oba-original — Original lesson rule-anatomy, section rule-anatomy-comparison; canonical reference behavior.
++
++## anatomy-confirmation · revision 1
++
++During an uninterrupted eligible true condition, confirmation has not yet elapsed. Which canonical series combination is possible?
++
++A. Raw false, confirmed true.
++B. Raw true, confirmed false.
++C. Raw unknown, confirmed true.
++D. Raw false always means confirmation is accumulating.
++
++Key: B. The comparison can hold before its duration qualifies for confirmation. Raw and confirmed have separate meanings.
++
++Lesson: [rule-anatomy / rule-anatomy-stages](../web/src/data/lessons/rule-anatomy.json).
++Sources: oba-original — Original lesson rule-anatomy, section rule-anatomy-stages; canonical reference behavior.
++
++## error-rss · revision 1
++
++Two illustrative comparison allowances are 3 K and 4 K. What is their root-sum-square?
++
++A. 1 K.
++B. 7 K.
++C. 5 K.
++D. 25 K.
++
++Key: C. √(3²+4²)=√25=5 K. The arithmetic does not by itself establish a statistical confidence level.
++
++Lesson: [sensor-error / sensor-error-rss](../web/src/data/lessons/sensor-error.json).
++Sources: oba-original — Original lesson sensor-error, section sensor-error-rss; canonical reference behavior.
++
++## error-path-sign · revision 1
++
++What does the canonical later-addendum inactive cooling-coil card do with qualified included fan rise?
++
++A. Always adds it to every temperature pair.
++B. Infers it automatically from MAT and SAT point names.
++C. Replaces the signed temperature difference with an absolute value.
++D. Subtracts it on the right-hand side, while the inactive heating-coil card adds it.
++
++Key: D. The cards retain the published signed distinctions. Included rise requires a documented sensing path; the station-pair default is a separately labeled commissioning example.
++
++Lesson: [sensor-error / sensor-error-path](../web/src/data/lessons/sensor-error.json).
++Sources: g36-2021-p — Public addendum p, Table5.16.14.8 FC14/FC15 signed fan terms; canonical station-path qualification.
++
++## system-applicability · revision 1
++
++How should state applicability affect the questions an investigator asks?
++
++A. Use each card’s declared state membership; do not assume every condition applies in every state.
++B. Treat any known state as permission for every predicate.
++C. Replace all states with a single fan-command threshold.
++D. Assume unsupported states are sensor failures.
++
++Key: A. The generated state map is a reading aid for explicit card applicability. It is not a new state classifier or a substitute for run proof.
++
++Lesson: [g36-system / g36-system-map](../web/src/data/lessons/g36-system.json).
++Sources: oba-original — Original lesson g36-system, section g36-system-map; canonical reference behavior.
++
++## system-relationships · revision 1
++
++Two related findings overlap in time. What is the defensible next step?
++
++A. Automatically delete one as redundant.
++B. Inspect shared evidence and alternative causes before grouping them.
++C. Declare that the earlier finding caused the later one.
++D. Treat matching timestamps as a proof of identical physical cause.
++
++Key: B. Related findings guide investigation; shared timing alone does not establish a causal diagnosis.
++
++Lesson: [g36-system / g36-system-investigation](../web/src/data/lessons/g36-system.json).
++Sources: oba-original — Original lesson g36-system, section g36-system-investigation; canonical reference behavior.
++
++## time-held-weights · revision 1
++
++For allowed gaps at times 0, 60 and 180 seconds, what durations do the three original observations contribute?
++
++A. 60, 60 and 60 seconds.
++B. 180, 180 and 180 seconds.
++C. 60, 120 and 0 seconds.
++D. 0, 60 and 180 seconds.
++
++Key: C. Values hold forward to the next eligible endpoint. The last observation has no later interval, so it contributes no duration.
++
++Lesson: [time / time-measurements](../web/src/data/lessons/time.json).
++Sources: oba-original — Original lesson time, section time-measurements; canonical reference behavior.
++
++## time-current-null · revision 1
++
++For an independent per-role window, can a current null coexist with a known past average at the same endpoint?
++
++A. No: current and past values are identical concepts.
++B. Yes, and that always permits a healthy assessed result.
++C. Yes, and the current null must be converted to zero.
++D. Yes, but the required-current-input policy still makes the rule unassessed.
++
++Key: D. The past complete window can remain known at that endpoint. The rule still needs the current required input; its following held interval creates a hole.
++
++Lesson: [time / time-measurements](../web/src/data/lessons/time.json).
++Sources: oba-original — Original lesson time, section time-measurements; canonical reference behavior.
++
++## economizer-ratio · revision 1
++
++Under the stated ideal mixing assumptions, return 22 °C, outdoor 12 °C and mixed 20 °C imply what outdoor fraction?
++
++A. 20%.
++B. 10%.
++C. 80%.
++D. 200%.
++
++Key: A. (22−20)/(22−12)=2/10=20%. This diagnostic estimate still needs qualified temperatures and mixing assumptions.
++
++Lesson: [economizers / economizers-mixing](../web/src/data/lessons/economizers.json).
++Sources: oba-original — Original lesson economizers, section economizers-mixing; canonical reference behavior.
++
++## economizer-prerequisite · revision 1
++
++In canonical FC6, the averaged return/outdoor separation is below 6 K. What does this imply?
++
++A. The thermal comparison is assessed healthy.
++B. The input prerequisite fails, so raw is unknown and that interval is uncovered.
++C. The estimated fraction must be clamped to zero.
++D. Commissioning mode can bypass the separation prerequisite.
++
++Key: B. Insufficient separation makes the thermal estimate unsuitable for this assessment. Independent measurement banks can continue, but confirmation resets.
++
++Lesson: [economizers / economizers-eligibility](../web/src/data/lessons/economizers.json).
++Sources: oba-original — Original lesson economizers, section economizers-eligibility; canonical reference behavior.
++
++## terminal-chart · revision 1
++
++What does the terminal lesson’s fixed-band figure implement?
++
++A. The full published VPACC CUSUM algorithm.
++B. A statistically fitted site-specific control limit.
++C. An original illustration of process error and a declared band.
++D. A commissioned terminal airflow diagnosis.
++
++Key: C. The displayed band and five values are illustrative. VPACC uses statistical control-chart methods; no fitted VPACC kernel is claimed here.
++
++Lesson: [terminal-units / terminal-units-loop](../web/src/data/lessons/terminal-units.json).
++Sources: nistir-6964 — §4.1.1 Control Charts; §4.1.3 CUSUM; original figure explicitly separate.
++
++## terminal-transfer · revision 1
++
++What runs when the terminal lesson’s live example opens?
++
++A. A zone thermal model fitted to field data.
++B. A native VPACC terminal controller.
++C. An automatic damper-fault causal classifier.
++D. The existing native scalar flatline rule as a transfer exercise.
++
++Key: D. The demo teaches evidence and history handling. It does not implement terminal-specific diagnostics or qualify a terminal binding.
++
++Lesson: [terminal-units / terminal-units-transfer](../web/src/data/lessons/terminal-units.json).
++Sources: oba-original — Original lesson terminal-units, section terminal-units-transfer; canonical reference behavior.
++
++## plant-temperature · revision 1
++
++An illustrative chilled-water return is 12 °C and supply is 6 °C. What can the temperature pair alone establish?
++
++A. A 6 K difference, without enough information to establish cooling power.
++B. A cooling power of 6 W.
++C. A chiller coefficient of performance of 2.
++D. The condenser-water flow rate.
++
++Key: A. Power also needs qualified synchronized flow, fluid properties and a sign convention. A temperature difference alone is not a plant-performance assessment.
++
++Lesson: [plants / plants-loops](../web/src/data/lessons/plants.json).
++Sources: oba-original — Original lesson plants, section plants-loops; canonical reference behavior.
++
++## plant-demo · revision 1
++
++Which claim is supported by the plant lesson’s live demo?
++
++A. It diagnoses tower approach faults.
++B. It transfers the existing native flatline sensor exercise; it is not a plant fault kernel.
++C. It validates boiler efficiency from one scalar.
++D. It reproduces the Buildings plant simulation numerically.
++
++Key: B. The Buildings examples supply physical context only. The available scalar demo is explicitly not a chiller, boiler, tower or pump diagnosis.
++
++Lesson: [plants / plants-transfer](../web/src/data/lessons/plants.json).
++Sources: oba-original — Original lesson plants, section plants-transfer; canonical reference behavior.
++
++## sensor-flatness · revision 1
++
++Four timestamped observations all equal 10. What is the justified interpretation?
++
++A. The physical device has certainly failed.
++B. Fresh timestamps prove independent new measurements.
++C. The recorded range is zero; stable conditions, quantization or cached values remain alternatives.
++D. The measurement must be replaced with zero.
++
++Key: C. Flatness is a screening observation, not a causal proof. A controlled change or independent measurement can help distinguish alternatives.
++
++Lesson: [sensor-validation / sensor-validation-questions](../web/src/data/lessons/sensor-validation.json).
++Sources: oba-original — Original lesson sensor-validation, section sensor-validation-questions; canonical reference behavior.
++
++## sensor-capabilities · revision 1
++
++Which generic sensor capability is actually exercised by this lesson?
++
++A. A drift classifier.
++B. A spike classifier.
++C. A stale-update classifier.
++D. The native flatline rule with its documented window and gaps.
++
++Key: D. Range, spike, drift and stale-update questions are explained as different needs; this demo claims only the implemented flatline rule.
++
++Lesson: [sensor-validation / sensor-validation-demo](../web/src/data/lessons/sensor-validation.json).
++Sources: oba-original — Original lesson sensor-validation, section sensor-validation-demo; canonical reference behavior.
++
++## binding-identity · revision 1
++
++Two point display names look similar. What establishes that one meets a rule’s role?
++
++A. An explicit qualified binding with equipment scope, units and provenance.
++B. Text similarity by itself.
++C. A successful column-presence filter by itself.
++D. An ontology class match regardless of physical station.
++
++Key: A. Declared columns and semantic labels are useful clues. They do not establish the complete physical and data-quality binding.
++
++Lesson: [data-bindings / data-bindings-scope](../web/src/data/lessons/data-bindings.json).
++Sources: oba-original — Original lesson data-bindings, section data-bindings-scope; canonical reference behavior.
++
++## binding-stations · revision 1
++
++Can ordinary MAT and SAT points automatically satisfy FC14’s dedicated cooling-coil references?
++
++A. Yes, if their labels contain “temperature”.
++B. No; the actual target-coil stations and included thermal path require qualification.
++C. Yes, because every supply fan is outside every coil pair.
++D. No, because dedicated references must always be exact ontology ports.
++
++Key: B. The OBA reference roles honestly avoid exact-port claims. Physical placement and included fan heat must be documented rather than silently inferred.
++
++Lesson: [data-bindings / data-bindings-scope](../web/src/data/lessons/data-bindings.json).
++Sources: oba-original — Original lesson data-bindings, section data-bindings-scope; canonical reference behavior.
++
++## alarm-raw-confirmed · revision 1
++
++In the canonical native example, raw is true but confirmed is false. What can that mean?
++
++A. The comparison was assessed and did not hold.
++B. A required measurement is necessarily missing.
++C. The comparison holds, but its confirmation duration has not yet elapsed.
++D. The result belongs to an incompatible source profile.
++
++Key: C. Confirmed false can coexist with raw true while persistence accumulates. It is different from a raw false comparison or an unknown assessment.
++
++Lesson: [alarm-fatigue / alarm-fatigue-demo](../web/src/data/lessons/alarm-fatigue.json).
++Sources: oba-original — Original lesson alarm-fatigue, section alarm-fatigue-demo; canonical reference behavior.
++
++## alarm-cause · revision 1
++
++What should accompany an operator’s grouping of overlapping findings?
++
++A. Deletion of the original evidence.
++B. A claim that timestamp coincidence establishes causality.
++C. Automatic work-order creation by this portal.
++D. The retained individual findings and an auditable rationale for the grouping.
++
++Key: D. Grouping is an investigation hypothesis. This portal does not infer causal chains, automatically mask dependent alarms or create work orders.
++
++Lesson: [alarm-fatigue / alarm-fatigue-evidence](../web/src/data/lessons/alarm-fatigue.json).
++Sources: oba-original — Original lesson alarm-fatigue, section alarm-fatigue-evidence; canonical reference behavior.
++
++## languages-browser · revision 1
++
++Which component evaluates a live rule demo in this portal?
++
++A. The native Rust WASM worker.
++B. A duplicate TypeScript fault predicate.
++C. A static HTML answer key.
++D. A browser query to every database implementation.
++
++Key: A. TypeScript presents data and diagnostics. Native Rust evaluates the demo; other targets have independent native runners.
++
++Lesson: [six-languages / six-languages-contract](../web/src/data/lessons/six-languages.json).
++Sources: oba-original — Original lesson six-languages, section six-languages-contract; canonical reference behavior.
++
++## languages-evidence · revision 1
++
++Which evidence supports current cross-language availability?
++
++A. An old passing badge regardless of changed sources.
++B. Declared capabilities plus fresh reports tied to the current corpus and implementation sources.
++C. Matching instantaneous formulas without time semantics.
++D. The assumption that every target implements every profile.
++
++Key: B. The generated matrix separates current evidence, gaps and execution limits. One live Rust demo cannot certify five other targets.
++
++Lesson: [six-languages / six-languages-evidence](../web/src/data/lessons/six-languages.json).
++Sources: oba-original — Original lesson six-languages, section six-languages-evidence; canonical reference behavior.
++
++## quality-precision · revision 1
++
++In the synthetic exercise TP=4, FP=1, FN=2 and TN=3, what is precision?
++
++A. 4/6 ≈ 66.7%.
++B. 7/10 = 70%.
++C. 4/5 = 80%.
++D. 4/10 = 40%.
++
++Key: C. Precision counts labeled positives among predicted findings: TP/(TP+FP)=4/5. These synthetic labels establish no field-accuracy claim.
++
++Lesson: [tuning-quality / tuning-quality-counts](../web/src/data/lessons/tuning-quality.json).
++Sources: oba-original — Original lesson tuning-quality, section tuning-quality-counts; canonical reference behavior.
++
++## quality-recall · revision 1
++
++For that same synthetic exercise, how should recall and unknown assessments be handled?
++
++A. Recall is 80%, and unknown means true negative.
++B. Recall is 70%, and unavailable intervals need no record.
++C. Recall is 40%, and coverage is irrelevant.
++D. Recall is 4/6 ≈ 66.7%; unknown assessments need a separate coverage record.
++
++Key: D. Recall is TP/(TP+FN). Unknown is not silently a labeled negative; changing settings needs an independent evaluation set and explicit evidence scope.
++
++Lesson: [tuning-quality / tuning-quality-counts](../web/src/data/lessons/tuning-quality.json).
++Sources: oba-original — Original lesson tuning-quality, section tuning-quality-counts; canonical reference behavior.
+--- /dev/null
++++ b/docs/quiz-review.csv
+@@ -0,0 +1,29 @@
++bankVersion,id,revision,status,lessonId,sectionId,prompt,A,B,C,D,key,explanation,sources
++1,screening-condition,1,authored,screening,screening-evidence,A native pressure finding is confirmed. Which conclusion does the rule alone support?,The observed condition warrants a focused investigation.,The fan must be replaced.,The pressure sensor is correctly calibrated.,The installation complies with every applicable standard.,A,The rule reports a stated combination of evidence. Several physical or data causes can produce it; field checks establish the cause.,"oba-original: Original lesson screening, section screening-evidence; canonical reference behavior"
++1,screening-unknown,1,authored,screening,screening-unknown,"In the canonical example, a required measurement is missing. How should that interval be interpreted?",As a measured zero.,"As unavailable evidence, distinct from a healthy assessed result.",As proof the equipment was off.,As a confirmed fault whenever an earlier row was true.,B,Missing evidence cannot establish healthy operation or proven fan-off. The native series and summary preserve assessment limits.,"oba-original: Original lesson screening, section screening-unknown; canonical reference behavior"
++1,ahu-command,1,authored,air-handler,air-handler-points,A fan speed command is 100%. What additional evidence is needed before treating the fan as proven running?,Only the equipment display name.,Only a diagnostic state label.,The explicitly bound run-proof evidence and its policy.,A second copy of the same command value.,C,Command and operating proof have different roles. The binding and proof policy must be explicit; a command is not automatically physical feedback.,"oba-original: Original lesson air-handler, section air-handler-points; canonical reference behavior"
++1,ahu-state,1,authored,air-handler,air-handler-states,Why does a supplied diagnostic AHU state need a declared classification contract?,It must be inferred from any single temperature.,It replaces the need for fan proof.,It is always the same as the served zone-group mode.,"It identifies a commanded diagnostic configuration, distinct from those other signals.",D,"Diagnostic state, run proof and zone-group operating mode describe different evidence. A supplied or derived state must follow its declared binding contract.","oba-original: Original lesson air-handler, section air-handler-states; canonical reference behavior"
++1,anatomy-allowance,1,authored,rule-anatomy,rule-anatomy-comparison,A strict pressure comparison uses target 500 Pa and allowance 25 Pa. Is 470 Pa below the adjusted bound?,Yes: the adjusted bound is 475 Pa.,No: the adjusted bound is 525 Pa.,Only if the allowance is dimensionless.,The comparison alone proves a sustained confirmed fault.,A,500−25=475 Pa and 470<475. Fan and timing stages still determine whether the full rule can assess and confirm the condition.,"oba-original: Original lesson rule-anatomy, section rule-anatomy-comparison; canonical reference behavior"
++1,anatomy-confirmation,1,authored,rule-anatomy,rule-anatomy-stages,"During an uninterrupted eligible true condition, confirmation has not yet elapsed. Which canonical series combination is possible?","Raw false, confirmed true.","Raw true, confirmed false.","Raw unknown, confirmed true.",Raw false always means confirmation is accumulating.,B,The comparison can hold before its duration qualifies for confirmation. Raw and confirmed have separate meanings.,"oba-original: Original lesson rule-anatomy, section rule-anatomy-stages; canonical reference behavior"
++1,error-rss,1,authored,sensor-error,sensor-error-rss,Two illustrative comparison allowances are 3 K and 4 K. What is their root-sum-square?,1 K.,7 K.,5 K.,25 K.,C,√(3²+4²)=√25=5 K. The arithmetic does not by itself establish a statistical confidence level.,"oba-original: Original lesson sensor-error, section sensor-error-rss; canonical reference behavior"
++1,error-path-sign,1,authored,sensor-error,sensor-error-path,What does the canonical later-addendum inactive cooling-coil card do with qualified included fan rise?,Always adds it to every temperature pair.,Infers it automatically from MAT and SAT point names.,Replaces the signed temperature difference with an absolute value.,"Subtracts it on the right-hand side, while the inactive heating-coil card adds it.",D,The cards retain the published signed distinctions. Included rise requires a documented sensing path; the station-pair default is a separately labeled commissioning example.,"g36-2021-p: Public addendum p, Table5.16.14.8 FC14/FC15 signed fan terms; canonical station-path qualification"
++1,system-applicability,1,authored,g36-system,g36-system-map,How should state applicability affect the questions an investigator asks?,Use each card’s declared state membership; do not assume every condition applies in every state.,Treat any known state as permission for every predicate.,Replace all states with a single fan-command threshold.,Assume unsupported states are sensor failures.,A,The generated state map is a reading aid for explicit card applicability. It is not a new state classifier or a substitute for run proof.,"oba-original: Original lesson g36-system, section g36-system-map; canonical reference behavior"
++1,system-relationships,1,authored,g36-system,g36-system-investigation,Two related findings overlap in time. What is the defensible next step?,Automatically delete one as redundant.,Inspect shared evidence and alternative causes before grouping them.,Declare that the earlier finding caused the later one.,Treat matching timestamps as a proof of identical physical cause.,B,Related findings guide investigation; shared timing alone does not establish a causal diagnosis.,"oba-original: Original lesson g36-system, section g36-system-investigation; canonical reference behavior"
++1,time-held-weights,1,authored,time,time-measurements,"For allowed gaps at times 0, 60 and 180 seconds, what durations do the three original observations contribute?","60, 60 and 60 seconds.","180, 180 and 180 seconds.","60, 120 and 0 seconds.","0, 60 and 180 seconds.",C,"Values hold forward to the next eligible endpoint. The last observation has no later interval, so it contributes no duration.","oba-original: Original lesson time, section time-measurements; canonical reference behavior"
++1,time-current-null,1,authored,time,time-measurements,"For an independent per-role window, can a current null coexist with a known past average at the same endpoint?",No: current and past values are identical concepts.,"Yes, and that always permits a healthy assessed result.","Yes, and the current null must be converted to zero.","Yes, but the required-current-input policy still makes the rule unassessed.",D,The past complete window can remain known at that endpoint. The rule still needs the current required input; its following held interval creates a hole.,"oba-original: Original lesson time, section time-measurements; canonical reference behavior"
++1,economizer-ratio,1,authored,economizers,economizers-mixing,"Under the stated ideal mixing assumptions, return 22 °C, outdoor 12 °C and mixed 20 °C imply what outdoor fraction?",20%.,10%.,80%.,200%.,A,(22−20)/(22−12)=2/10=20%. This diagnostic estimate still needs qualified temperatures and mixing assumptions.,"oba-original: Original lesson economizers, section economizers-mixing; canonical reference behavior"
++1,economizer-prerequisite,1,authored,economizers,economizers-eligibility,"In canonical FC6, the averaged return/outdoor separation is below 6 K. What does this imply?",The thermal comparison is assessed healthy.,"The input prerequisite fails, so raw is unknown and that interval is uncovered.",The estimated fraction must be clamped to zero.,Commissioning mode can bypass the separation prerequisite.,B,"Insufficient separation makes the thermal estimate unsuitable for this assessment. Independent measurement banks can continue, but confirmation resets.","oba-original: Original lesson economizers, section economizers-eligibility; canonical reference behavior"
++1,terminal-chart,1,authored,terminal-units,terminal-units-loop,What does the terminal lesson’s fixed-band figure implement?,The full published VPACC CUSUM algorithm.,A statistically fitted site-specific control limit.,An original illustration of process error and a declared band.,A commissioned terminal airflow diagnosis.,C,The displayed band and five values are illustrative. VPACC uses statistical control-chart methods; no fitted VPACC kernel is claimed here.,nistir-6964: §4.1.1 Control Charts; §4.1.3 CUSUM; original figure explicitly separate
++1,terminal-transfer,1,authored,terminal-units,terminal-units-transfer,What runs when the terminal lesson’s live example opens?,A zone thermal model fitted to field data.,A native VPACC terminal controller.,An automatic damper-fault causal classifier.,The existing native scalar flatline rule as a transfer exercise.,D,The demo teaches evidence and history handling. It does not implement terminal-specific diagnostics or qualify a terminal binding.,"oba-original: Original lesson terminal-units, section terminal-units-transfer; canonical reference behavior"
++1,plant-temperature,1,authored,plants,plants-loops,An illustrative chilled-water return is 12 °C and supply is 6 °C. What can the temperature pair alone establish?,"A 6 K difference, without enough information to establish cooling power.",A cooling power of 6 W.,A chiller coefficient of performance of 2.,The condenser-water flow rate.,A,"Power also needs qualified synchronized flow, fluid properties and a sign convention. A temperature difference alone is not a plant-performance assessment.","oba-original: Original lesson plants, section plants-loops; canonical reference behavior"
++1,plant-demo,1,authored,plants,plants-transfer,Which claim is supported by the plant lesson’s live demo?,It diagnoses tower approach faults.,It transfers the existing native flatline sensor exercise; it is not a plant fault kernel.,It validates boiler efficiency from one scalar.,It reproduces the Buildings plant simulation numerically.,B,"The Buildings examples supply physical context only. The available scalar demo is explicitly not a chiller, boiler, tower or pump diagnosis.","oba-original: Original lesson plants, section plants-transfer; canonical reference behavior"
++1,sensor-flatness,1,authored,sensor-validation,sensor-validation-questions,Four timestamped observations all equal 10. What is the justified interpretation?,The physical device has certainly failed.,Fresh timestamps prove independent new measurements.,"The recorded range is zero; stable conditions, quantization or cached values remain alternatives.",The measurement must be replaced with zero.,C,"Flatness is a screening observation, not a causal proof. A controlled change or independent measurement can help distinguish alternatives.","oba-original: Original lesson sensor-validation, section sensor-validation-questions; canonical reference behavior"
++1,sensor-capabilities,1,authored,sensor-validation,sensor-validation-demo,Which generic sensor capability is actually exercised by this lesson?,A drift classifier.,A spike classifier.,A stale-update classifier.,The native flatline rule with its documented window and gaps.,D,"Range, spike, drift and stale-update questions are explained as different needs; this demo claims only the implemented flatline rule.","oba-original: Original lesson sensor-validation, section sensor-validation-demo; canonical reference behavior"
++1,binding-identity,1,authored,data-bindings,data-bindings-scope,Two point display names look similar. What establishes that one meets a rule’s role?,"An explicit qualified binding with equipment scope, units and provenance.",Text similarity by itself.,A successful column-presence filter by itself.,An ontology class match regardless of physical station.,A,Declared columns and semantic labels are useful clues. They do not establish the complete physical and data-quality binding.,"oba-original: Original lesson data-bindings, section data-bindings-scope; canonical reference behavior"
++1,binding-stations,1,authored,data-bindings,data-bindings-scope,Can ordinary MAT and SAT points automatically satisfy FC14’s dedicated cooling-coil references?,"Yes, if their labels contain “temperature”.",No; the actual target-coil stations and included thermal path require qualification.,"Yes, because every supply fan is outside every coil pair.","No, because dedicated references must always be exact ontology ports.",B,The OBA reference roles honestly avoid exact-port claims. Physical placement and included fan heat must be documented rather than silently inferred.,"oba-original: Original lesson data-bindings, section data-bindings-scope; canonical reference behavior"
++1,alarm-raw-confirmed,1,authored,alarm-fatigue,alarm-fatigue-demo,"In the canonical native example, raw is true but confirmed is false. What can that mean?",The comparison was assessed and did not hold.,A required measurement is necessarily missing.,"The comparison holds, but its confirmation duration has not yet elapsed.",The result belongs to an incompatible source profile.,C,Confirmed false can coexist with raw true while persistence accumulates. It is different from a raw false comparison or an unknown assessment.,"oba-original: Original lesson alarm-fatigue, section alarm-fatigue-demo; canonical reference behavior"
++1,alarm-cause,1,authored,alarm-fatigue,alarm-fatigue-evidence,What should accompany an operator’s grouping of overlapping findings?,Deletion of the original evidence.,A claim that timestamp coincidence establishes causality.,Automatic work-order creation by this portal.,The retained individual findings and an auditable rationale for the grouping.,D,"Grouping is an investigation hypothesis. This portal does not infer causal chains, automatically mask dependent alarms or create work orders.","oba-original: Original lesson alarm-fatigue, section alarm-fatigue-evidence; canonical reference behavior"
++1,languages-browser,1,authored,six-languages,six-languages-contract,Which component evaluates a live rule demo in this portal?,The native Rust WASM worker.,A duplicate TypeScript fault predicate.,A static HTML answer key.,A browser query to every database implementation.,A,TypeScript presents data and diagnostics. Native Rust evaluates the demo; other targets have independent native runners.,"oba-original: Original lesson six-languages, section six-languages-contract; canonical reference behavior"
++1,languages-evidence,1,authored,six-languages,six-languages-evidence,Which evidence supports current cross-language availability?,An old passing badge regardless of changed sources.,Declared capabilities plus fresh reports tied to the current corpus and implementation sources.,Matching instantaneous formulas without time semantics.,The assumption that every target implements every profile.,B,"The generated matrix separates current evidence, gaps and execution limits. One live Rust demo cannot certify five other targets.","oba-original: Original lesson six-languages, section six-languages-evidence; canonical reference behavior"
++1,quality-precision,1,authored,tuning-quality,tuning-quality-counts,"In the synthetic exercise TP=4, FP=1, FN=2 and TN=3, what is precision?",4/6 ≈ 66.7%.,7/10 = 70%.,4/5 = 80%.,4/10 = 40%.,C,Precision counts labeled positives among predicted findings: TP/(TP+FP)=4/5. These synthetic labels establish no field-accuracy claim.,"oba-original: Original lesson tuning-quality, section tuning-quality-counts; canonical reference behavior"
++1,quality-recall,1,authored,tuning-quality,tuning-quality-counts,"For that same synthetic exercise, how should recall and unknown assessments be handled?","Recall is 80%, and unknown means true negative.","Recall is 70%, and unavailable intervals need no record.","Recall is 40%, and coverage is irrelevant.",Recall is 4/6 ≈ 66.7%; unknown assessments need a separate coverage record.,D,Recall is TP/(TP+FN). Unknown is not silently a labeled negative; changing settings needs an independent evaluation set and explicit evidence scope.,"oba-original: Original lesson tuning-quality, section tuning-quality-counts; canonical reference behavior"
+--- a/web/package.json
++++ b/web/package.json
+@@ -5,7 +5,7 @@
+   "type": "module",
+   "scripts": {
+     "dev": "vite --host 127.0.0.1",
+-    "content": "uv run python ../scripts/validate_lessons.py && uv run python ../scripts/check_lbnl_illustration.py && uv run python ../scripts/sync_dependency_notices.py --web-only && uv run python ../scripts/build_content.py && sass src/styles/agent-guide.scss public/agent-guide.css --no-source-map && node ../scripts/enrich-content.mjs",
++    "content": "npm run glossary:check && npm run quiz:review:check && uv run python ../scripts/validate_lessons.py && uv run python ../scripts/check_lbnl_illustration.py && uv run python ../scripts/sync_dependency_notices.py --web-only && uv run python ../scripts/build_content.py && sass src/styles/agent-guide.scss public/agent-guide.css --no-source-map && node ../scripts/enrich-content.mjs",
+     "typecheck": "vue-tsc --noEmit",
+     "build": "npm run types:check && npm run boundary:check && npm run content && node ../scripts/check-ace-vendor.mjs && vue-tsc --noEmit && vite build",
+     "test": "tsx --test tests/*.test.ts",
+@@ -13,7 +13,10 @@
+     "format:check": "prettier --check src tests *.json *.ts *.html",
+     "types:generate": "node ../scripts/generate-card-types.mjs",
+     "types:check": "node ../scripts/generate-card-types.mjs --check",
+-    "boundary:check": "node ../scripts/check-domain-boundary.mjs"
++    "boundary:check": "node ../scripts/check-domain-boundary.mjs",
++    "quiz:review": "uv run python ../scripts/quiz_review.py",
++    "quiz:review:check": "uv run python ../scripts/quiz_review.py --check",
++    "glossary:check": "uv run python ../scripts/glossary_data.py --check"
+   },
+   "dependencies": {
+     "katex": "^0.16.0",
+--- a/web/src/App.vue
++++ b/web/src/App.vue
+@@ -7,6 +7,7 @@
+ import FamilyPage from "./components/FamilyPage.vue";
+ import ConformancePage from "./components/ConformancePage.vue";
+ import LearnPage from "./components/LearnPage.vue";
++import GlossaryPage from "./components/GlossaryPage.vue";
+ const route = useRoute();
+ const theme = ref(localStorage.getItem("oba-theme") || "dark");
+ const units = ref(localStorage.getItem("oba-units") || "SI");
+@@ -33,7 +34,7 @@
+     <nav aria-label="Main">
+       <a href="#learn">Learn</a><a href="#rules">Rule library</a
+       ><a href="#playground">Playground</a><a href="#conformance">Conformance</a
+-      ><a href="#about">About</a>
++      ><a href="#glossary">Glossary</a><a href="#about">About</a>
+     </nav>
+     <div class="preferences">
+       <label
+@@ -81,6 +82,7 @@
+     </section>
+     <PlaygroundPage v-else-if="route.page === 'playground'" />
+     <ConformancePage v-else-if="route.page === 'conformance'" />
++    <GlossaryPage v-else-if="route.page === 'glossary'" :term-id="route.id" />
+     <LearnPage
+       v-else-if="route.page === 'learn'"
+       :path="route.id"
+--- /dev/null
++++ b/web/src/components/GlossaryPage.vue
+@@ -0,0 +1,67 @@
++<script setup lang="ts">
++import { computed } from "vue";
++import { glossary, glossaryAuthority } from "../data/glossary";
++import { lessons } from "../lib/lessons";
++const props = defineProps<{ termId: string }>();
++const selected = computed(() =>
++  glossary.find((entry) => entry.id === props.termId),
++);
++const visible = computed(() => (selected.value ? [selected.value] : glossary));
++const title = (id: string) =>
++  lessons.find((lesson) => lesson.id === id)?.title || id;
++</script>
++<template>
++  <section v-if="termId && !selected">
++    <h1>Glossary term not found</h1>
++    <a href="#glossary">Browse the vocabulary</a>
++  </section>
++  <article v-else>
++    <a v-if="selected" href="#glossary">All glossary terms</a>
++    <h1>{{ selected?.term || "Glossary" }}</h1>
++    <p>
++      This is a presentation of the authoritative specification vocabulary, not
++      a second set of definitions. Rule and source-profile pages retain their
++      explicit assessment semantics.
++    </p>
++    <p>
++      <a v-if="glossaryAuthority.url" :href="glossaryAuthority.url"
++        >Read the authoritative Vocabulary table</a
++      ><span v-else>{{ glossaryAuthority.path }}</span>
++    </p>
++    <details>
++      <summary>Vocabulary source identity</summary>
++      <p class="hash">SHA256 {{ glossaryAuthority.sha256 }}</p>
++    </details>
++    <nav v-if="!selected" aria-label="Glossary terms">
++      <a
++        v-for="entry in glossary"
++        :key="entry.id"
++        :href="`#glossary/${entry.id}`"
++        >{{ entry.term }}</a
++      >
++    </nav>
++    <section v-for="entry in visible" :key="entry.id">
++      <h2 v-if="!selected">
++        <a :href="`#glossary/${entry.id}`">{{ entry.term }}</a>
++      </h2>
++      <p>{{ entry.definition }}</p>
++      <p>Read this term in context:</p>
++      <ul>
++        <li v-for="id in entry.lessonIds" :key="id">
++          <a :href="`#learn/${id}`">{{ title(id) }}</a>
++        </li>
++      </ul>
++    </section>
++  </article>
++</template>
++<style scoped lang="scss">
++.hash {
++  overflow-wrap: anywhere;
++}
++nav {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.75rem;
++  margin-block: 1rem;
++}
++</style>
+--- a/web/src/components/LearnPage.vue
++++ b/web/src/components/LearnPage.vue
+@@ -7,10 +7,21 @@
+ import OperatingStates from "./OperatingStates.vue";
+ import LessonDemo from "./LessonDemo.vue";
+ import LessonFigure from "./LessonFigure.vue";
++import GlossaryLink from "./GlossaryLink.vue";
++import { glossaryRuns } from "../lib/glossary";
+ const props = defineProps<{ path: string; imperial: boolean }>();
+ const lesson = computed(() =>
+   lessons.find((item) => item.id === props.path.split("/")[0]),
+ );
++const presentedSections = computed(() => {
++  const seen = new Set<string>();
++  return (
++    lesson.value?.sections.map((section) => ({
++      ...section,
++      paragraphs: section.body.map((text) => glossaryRuns(text, seen)),
++    })) || []
++  );
++});
+ const sourceInfo = (id: string) =>
+   sources.sources.find((item) => item.id === id);
+ watch(
+@@ -63,13 +74,20 @@
+       >
+     </nav>
+     <section
+-      v-for="section in lesson.sections"
++      v-for="section in presentedSections"
+       :id="section.id"
+       :key="section.id"
+       class="lesson-section"
+     >
+       <h2>{{ section.heading }}</h2>
+-      <p v-for="paragraph in section.body" :key="paragraph">{{ paragraph }}</p>
++      <p v-for="(paragraph, index) in section.paragraphs" :key="index">
++        <template v-for="(run, part) in paragraph" :key="part"
++          ><GlossaryLink v-if="run.term" :term="run.term">{{
++            run.text
++          }}</GlossaryLink
++          ><template v-else>{{ run.text }}</template></template
++        >
++      </p>
+       <figure v-if="section.figure">
+         <figcaption>{{ section.figure.caption }}</figcaption>
+         <OperatingStates v-if="section.figure.kind === 'states'" />
+--- /dev/null
++++ b/web/src/data/glossary.ts
+@@ -0,0 +1,12 @@
++import projection from "./glossary.generated.json";
++
++export interface GlossaryEntry {
++  id: string;
++  term: string;
++  definition: string;
++  aliases: string[];
++  lessonIds: string[];
++}
++// This checked projection is a presentation of spec/README.md, not a second authority.
++export const glossary: readonly GlossaryEntry[] = projection.entries;
++export const glossaryAuthority = projection.authority;
+--- /dev/null
++++ b/web/src/data/glossary.generated.json
+@@ -0,0 +1,117 @@
++{
++  "revision": 1,
++  "authority": {
++    "path": "spec/README.md#vocabulary",
++    "sha256": "1f8316a1083cda817317ce449096109e0d1f42d7527ee0bf9a8eb431872c21df",
++    "commit": "10f0078ed9c3a31fe48e3ab061a08f20b51ef407",
++    "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/10f0078ed9c3a31fe48e3ab061a08f20b51ef407/spec/README.md#vocabulary",
++    "sourceId": "oba-original"
++  },
++  "entries": [
++    {
++      "id": "rule",
++      "term": "rule",
++      "definition": "One precisely defined diagnostic algorithm, with one stable id.",
++      "aliases": ["rule", "rules"],
++      "lessonIds": ["screening", "rule-anatomy"]
++    },
++    {
++      "id": "family",
++      "term": "family",
++      "definition": "A set of rules sharing an authoritative origin.",
++      "aliases": ["family", "families"],
++      "lessonIds": ["six-languages"]
++    },
++    {
++      "id": "variant",
++      "term": "variant",
++      "definition": "A different rule addressing a related physical condition.",
++      "aliases": ["variant", "variants"],
++      "lessonIds": ["g36-system", "six-languages"]
++    },
++    {
++      "id": "role",
++      "term": "role",
++      "definition": "The physical meaning of an input, independent of its database name.",
++      "aliases": ["role", "roles"],
++      "lessonIds": ["data-bindings"]
++    },
++    {
++      "id": "binding",
++      "term": "binding",
++      "definition": "A mapping from a role to an ontology term or site point.",
++      "aliases": ["binding", "bindings"],
++      "lessonIds": ["data-bindings"]
++    },
++    {
++      "id": "parameter",
++      "term": "parameter",
++      "definition": "A configurable constant with a unit and declared bounds.",
++      "aliases": ["parameter", "parameters"],
++      "lessonIds": ["rule-anatomy", "tuning-quality"]
++    },
++    {
++      "id": "gate",
++      "term": "gate",
++      "definition": "Evidence that evaluation applies at a sample.",
++      "aliases": ["gate", "gates"],
++      "lessonIds": ["rule-anatomy"]
++    },
++    {
++      "id": "holdoff",
++      "term": "holdoff",
++      "definition": "An elapsed period during which evaluation is suppressed after activation.",
++      "aliases": ["holdoff"],
++      "lessonIds": ["time"]
++    },
++    {
++      "id": "confirmation",
++      "term": "confirmation",
++      "definition": "An elapsed uninterrupted raw-fault duration required before reporting.",
++      "aliases": ["confirmation"],
++      "lessonIds": ["time", "alarm-fatigue"]
++    },
++    {
++      "id": "raw-fault",
++      "term": "raw fault",
++      "definition": "A three-valued predicate result after applicability and preprocessing.",
++      "aliases": ["raw fault"],
++      "lessonIds": ["rule-anatomy", "alarm-fatigue"]
++    },
++    {
++      "id": "confirmed-fault",
++      "term": "confirmed fault",
++      "definition": "A raw fault that has satisfied confirmation.",
++      "aliases": ["confirmed fault"],
++      "lessonIds": ["rule-anatomy", "alarm-fatigue"]
++    },
++    {
++      "id": "coverage",
++      "term": "coverage",
++      "definition": "The elapsed active interval with an assessable raw result.",
++      "aliases": ["coverage"],
++      "lessonIds": ["screening", "time"]
++    },
++    {
++      "id": "status",
++      "term": "status",
++      "definition": "Summary classification: fault, pass, not_assessed or not_applicable.",
++      "aliases": ["status", "statuses"],
++      "lessonIds": ["screening"]
++    },
++    {
++      "id": "vector",
++      "term": "vector",
++      "definition": "Input and independently justified expected output for one case.",
++      "aliases": ["vector", "vectors"],
++      "lessonIds": ["six-languages"]
++    },
++    {
++      "id": "conformance-level",
++      "term": "conformance level",
++      "definition": "Level 1 compares summaries; Level 2 additionally compares series.",
++      "aliases": ["conformance level", "conformance levels"],
++      "lessonIds": ["six-languages"]
++    }
++  ]
++}
+--- /dev/null
++++ b/web/src/data/quiz-bank.json
+@@ -0,0 +1,11 @@
++{
++  "schemaVersion": "1.0.0",
++  "bankVersion": 1,
++  "title": "Open Building Analytics static question review bank",
++  "licence": "CC-BY-4.0",
++  "scope": "Authored review artifacts only; no learner results, receiver, analytics or scoring flow",
++  "questionFiles": [
++    "quiz-questions-foundations.json",
++    "quiz-questions-applications.json"
++  ]
++}
+--- /dev/null
++++ b/web/src/data/quiz-questions-foundations.json
+@@ -0,0 +1,314 @@
++[
++  {
++    "id": "screening-condition",
++    "revision": 1,
++    "status": "authored",
++    "topic": "screening",
++    "lessonId": "screening",
++    "sectionId": "screening-evidence",
++    "prompt": "A native pressure finding is confirmed. Which conclusion does the rule alone support?",
++    "choices": [
++      "The observed condition warrants a focused investigation.",
++      "The fan must be replaced.",
++      "The pressure sensor is correctly calibrated.",
++      "The installation complies with every applicable standard."
++    ],
++    "correctIndex": 0,
++    "explanation": "The rule reports a stated combination of evidence. Several physical or data causes can produce it; field checks establish the cause.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson screening, section screening-evidence; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "screening-unknown",
++    "revision": 1,
++    "status": "authored",
++    "topic": "screening",
++    "lessonId": "screening",
++    "sectionId": "screening-unknown",
++    "prompt": "In the canonical example, a required measurement is missing. How should that interval be interpreted?",
++    "choices": [
++      "As a measured zero.",
++      "As unavailable evidence, distinct from a healthy assessed result.",
++      "As proof the equipment was off.",
++      "As a confirmed fault whenever an earlier row was true."
++    ],
++    "correctIndex": 1,
++    "explanation": "Missing evidence cannot establish healthy operation or proven fan-off. The native series and summary preserve assessment limits.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson screening, section screening-unknown; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "ahu-command",
++    "revision": 1,
++    "status": "authored",
++    "topic": "air-handler",
++    "lessonId": "air-handler",
++    "sectionId": "air-handler-points",
++    "prompt": "A fan speed command is 100%. What additional evidence is needed before treating the fan as proven running?",
++    "choices": [
++      "Only the equipment display name.",
++      "Only a diagnostic state label.",
++      "The explicitly bound run-proof evidence and its policy.",
++      "A second copy of the same command value."
++    ],
++    "correctIndex": 2,
++    "explanation": "Command and operating proof have different roles. The binding and proof policy must be explicit; a command is not automatically physical feedback.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson air-handler, section air-handler-points; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "ahu-state",
++    "revision": 1,
++    "status": "authored",
++    "topic": "air-handler",
++    "lessonId": "air-handler",
++    "sectionId": "air-handler-states",
++    "prompt": "Why does a supplied diagnostic AHU state need a declared classification contract?",
++    "choices": [
++      "It must be inferred from any single temperature.",
++      "It replaces the need for fan proof.",
++      "It is always the same as the served zone-group mode.",
++      "It identifies a commanded diagnostic configuration, distinct from those other signals."
++    ],
++    "correctIndex": 3,
++    "explanation": "Diagnostic state, run proof and zone-group operating mode describe different evidence. A supplied or derived state must follow its declared binding contract.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson air-handler, section air-handler-states; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "anatomy-allowance",
++    "revision": 1,
++    "status": "authored",
++    "topic": "rule-anatomy",
++    "lessonId": "rule-anatomy",
++    "sectionId": "rule-anatomy-comparison",
++    "prompt": "A strict pressure comparison uses target 500 Pa and allowance 25 Pa. Is 470 Pa below the adjusted bound?",
++    "choices": [
++      "Yes: the adjusted bound is 475 Pa.",
++      "No: the adjusted bound is 525 Pa.",
++      "Only if the allowance is dimensionless.",
++      "The comparison alone proves a sustained confirmed fault."
++    ],
++    "correctIndex": 0,
++    "explanation": "500−25=475 Pa and 470<475. Fan and timing stages still determine whether the full rule can assess and confirm the condition.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson rule-anatomy, section rule-anatomy-comparison; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "anatomy-confirmation",
++    "revision": 1,
++    "status": "authored",
++    "topic": "rule-anatomy",
++    "lessonId": "rule-anatomy",
++    "sectionId": "rule-anatomy-stages",
++    "prompt": "During an uninterrupted eligible true condition, confirmation has not yet elapsed. Which canonical series combination is possible?",
++    "choices": [
++      "Raw false, confirmed true.",
++      "Raw true, confirmed false.",
++      "Raw unknown, confirmed true.",
++      "Raw false always means confirmation is accumulating."
++    ],
++    "correctIndex": 1,
++    "explanation": "The comparison can hold before its duration qualifies for confirmation. Raw and confirmed have separate meanings.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson rule-anatomy, section rule-anatomy-stages; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "error-rss",
++    "revision": 1,
++    "status": "authored",
++    "topic": "sensor-error",
++    "lessonId": "sensor-error",
++    "sectionId": "sensor-error-rss",
++    "prompt": "Two illustrative comparison allowances are 3 K and 4 K. What is their root-sum-square?",
++    "choices": ["1 K.", "7 K.", "5 K.", "25 K."],
++    "correctIndex": 2,
++    "explanation": "√(3²+4²)=√25=5 K. The arithmetic does not by itself establish a statistical confidence level.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson sensor-error, section sensor-error-rss; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "error-path-sign",
++    "revision": 1,
++    "status": "authored",
++    "topic": "sensor-error",
++    "lessonId": "sensor-error",
++    "sectionId": "sensor-error-path",
++    "prompt": "What does the canonical later-addendum inactive cooling-coil card do with qualified included fan rise?",
++    "choices": [
++      "Always adds it to every temperature pair.",
++      "Infers it automatically from MAT and SAT point names.",
++      "Replaces the signed temperature difference with an absolute value.",
++      "Subtracts it on the right-hand side, while the inactive heating-coil card adds it."
++    ],
++    "correctIndex": 3,
++    "explanation": "The cards retain the published signed distinctions. Included rise requires a documented sensing path; the station-pair default is a separately labeled commissioning example.",
++    "sources": [
++      {
++        "id": "g36-2021-p",
++        "locator": "Public addendum p, Table5.16.14.8 FC14/FC15 signed fan terms; canonical station-path qualification"
++      }
++    ]
++  },
++  {
++    "id": "system-applicability",
++    "revision": 1,
++    "status": "authored",
++    "topic": "g36-system",
++    "lessonId": "g36-system",
++    "sectionId": "g36-system-map",
++    "prompt": "How should state applicability affect the questions an investigator asks?",
++    "choices": [
++      "Use each card’s declared state membership; do not assume every condition applies in every state.",
++      "Treat any known state as permission for every predicate.",
++      "Replace all states with a single fan-command threshold.",
++      "Assume unsupported states are sensor failures."
++    ],
++    "correctIndex": 0,
++    "explanation": "The generated state map is a reading aid for explicit card applicability. It is not a new state classifier or a substitute for run proof.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson g36-system, section g36-system-map; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "system-relationships",
++    "revision": 1,
++    "status": "authored",
++    "topic": "g36-system",
++    "lessonId": "g36-system",
++    "sectionId": "g36-system-investigation",
++    "prompt": "Two related findings overlap in time. What is the defensible next step?",
++    "choices": [
++      "Automatically delete one as redundant.",
++      "Inspect shared evidence and alternative causes before grouping them.",
++      "Declare that the earlier finding caused the later one.",
++      "Treat matching timestamps as a proof of identical physical cause."
++    ],
++    "correctIndex": 1,
++    "explanation": "Related findings guide investigation; shared timing alone does not establish a causal diagnosis.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson g36-system, section g36-system-investigation; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "time-held-weights",
++    "revision": 1,
++    "status": "authored",
++    "topic": "time",
++    "lessonId": "time",
++    "sectionId": "time-measurements",
++    "prompt": "For allowed gaps at times 0, 60 and 180 seconds, what durations do the three original observations contribute?",
++    "choices": [
++      "60, 60 and 60 seconds.",
++      "180, 180 and 180 seconds.",
++      "60, 120 and 0 seconds.",
++      "0, 60 and 180 seconds."
++    ],
++    "correctIndex": 2,
++    "explanation": "Values hold forward to the next eligible endpoint. The last observation has no later interval, so it contributes no duration.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson time, section time-measurements; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "time-current-null",
++    "revision": 1,
++    "status": "authored",
++    "topic": "time",
++    "lessonId": "time",
++    "sectionId": "time-measurements",
++    "prompt": "For an independent per-role window, can a current null coexist with a known past average at the same endpoint?",
++    "choices": [
++      "No: current and past values are identical concepts.",
++      "Yes, and that always permits a healthy assessed result.",
++      "Yes, and the current null must be converted to zero.",
++      "Yes, but the required-current-input policy still makes the rule unassessed."
++    ],
++    "correctIndex": 3,
++    "explanation": "The past complete window can remain known at that endpoint. The rule still needs the current required input; its following held interval creates a hole.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson time, section time-measurements; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "economizer-ratio",
++    "revision": 1,
++    "status": "authored",
++    "topic": "economizers",
++    "lessonId": "economizers",
++    "sectionId": "economizers-mixing",
++    "prompt": "Under the stated ideal mixing assumptions, return 22 °C, outdoor 12 °C and mixed 20 °C imply what outdoor fraction?",
++    "choices": ["20%.", "10%.", "80%.", "200%."],
++    "correctIndex": 0,
++    "explanation": "(22−20)/(22−12)=2/10=20%. This diagnostic estimate still needs qualified temperatures and mixing assumptions.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson economizers, section economizers-mixing; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "economizer-prerequisite",
++    "revision": 1,
++    "status": "authored",
++    "topic": "economizers",
++    "lessonId": "economizers",
++    "sectionId": "economizers-eligibility",
++    "prompt": "In canonical FC6, the averaged return/outdoor separation is below 6 K. What does this imply?",
++    "choices": [
++      "The thermal comparison is assessed healthy.",
++      "The input prerequisite fails, so raw is unknown and that interval is uncovered.",
++      "The estimated fraction must be clamped to zero.",
++      "Commissioning mode can bypass the separation prerequisite."
++    ],
++    "correctIndex": 1,
++    "explanation": "Insufficient separation makes the thermal estimate unsuitable for this assessment. Independent measurement banks can continue, but confirmation resets.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson economizers, section economizers-eligibility; canonical reference behavior"
++      }
++    ]
++  }
++]
+--- /dev/null
++++ b/web/src/data/quiz-questions-applications.json
+@@ -0,0 +1,319 @@
++[
++  {
++    "id": "terminal-chart",
++    "revision": 1,
++    "status": "authored",
++    "topic": "terminal-units",
++    "lessonId": "terminal-units",
++    "sectionId": "terminal-units-loop",
++    "prompt": "What does the terminal lesson’s fixed-band figure implement?",
++    "choices": [
++      "The full published VPACC CUSUM algorithm.",
++      "A statistically fitted site-specific control limit.",
++      "An original illustration of process error and a declared band.",
++      "A commissioned terminal airflow diagnosis."
++    ],
++    "correctIndex": 2,
++    "explanation": "The displayed band and five values are illustrative. VPACC uses statistical control-chart methods; no fitted VPACC kernel is claimed here.",
++    "sources": [
++      {
++        "id": "nistir-6964",
++        "locator": "§4.1.1 Control Charts; §4.1.3 CUSUM; original figure explicitly separate"
++      }
++    ]
++  },
++  {
++    "id": "terminal-transfer",
++    "revision": 1,
++    "status": "authored",
++    "topic": "terminal-units",
++    "lessonId": "terminal-units",
++    "sectionId": "terminal-units-transfer",
++    "prompt": "What runs when the terminal lesson’s live example opens?",
++    "choices": [
++      "A zone thermal model fitted to field data.",
++      "A native VPACC terminal controller.",
++      "An automatic damper-fault causal classifier.",
++      "The existing native scalar flatline rule as a transfer exercise."
++    ],
++    "correctIndex": 3,
++    "explanation": "The demo teaches evidence and history handling. It does not implement terminal-specific diagnostics or qualify a terminal binding.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson terminal-units, section terminal-units-transfer; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "plant-temperature",
++    "revision": 1,
++    "status": "authored",
++    "topic": "plants",
++    "lessonId": "plants",
++    "sectionId": "plants-loops",
++    "prompt": "An illustrative chilled-water return is 12 °C and supply is 6 °C. What can the temperature pair alone establish?",
++    "choices": [
++      "A 6 K difference, without enough information to establish cooling power.",
++      "A cooling power of 6 W.",
++      "A chiller coefficient of performance of 2.",
++      "The condenser-water flow rate."
++    ],
++    "correctIndex": 0,
++    "explanation": "Power also needs qualified synchronized flow, fluid properties and a sign convention. A temperature difference alone is not a plant-performance assessment.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson plants, section plants-loops; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "plant-demo",
++    "revision": 1,
++    "status": "authored",
++    "topic": "plants",
++    "lessonId": "plants",
++    "sectionId": "plants-transfer",
++    "prompt": "Which claim is supported by the plant lesson’s live demo?",
++    "choices": [
++      "It diagnoses tower approach faults.",
++      "It transfers the existing native flatline sensor exercise; it is not a plant fault kernel.",
++      "It validates boiler efficiency from one scalar.",
++      "It reproduces the Buildings plant simulation numerically."
++    ],
++    "correctIndex": 1,
++    "explanation": "The Buildings examples supply physical context only. The available scalar demo is explicitly not a chiller, boiler, tower or pump diagnosis.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson plants, section plants-transfer; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "sensor-flatness",
++    "revision": 1,
++    "status": "authored",
++    "topic": "sensor-validation",
++    "lessonId": "sensor-validation",
++    "sectionId": "sensor-validation-questions",
++    "prompt": "Four timestamped observations all equal 10. What is the justified interpretation?",
++    "choices": [
++      "The physical device has certainly failed.",
++      "Fresh timestamps prove independent new measurements.",
++      "The recorded range is zero; stable conditions, quantization or cached values remain alternatives.",
++      "The measurement must be replaced with zero."
++    ],
++    "correctIndex": 2,
++    "explanation": "Flatness is a screening observation, not a causal proof. A controlled change or independent measurement can help distinguish alternatives.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson sensor-validation, section sensor-validation-questions; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "sensor-capabilities",
++    "revision": 1,
++    "status": "authored",
++    "topic": "sensor-validation",
++    "lessonId": "sensor-validation",
++    "sectionId": "sensor-validation-demo",
++    "prompt": "Which generic sensor capability is actually exercised by this lesson?",
++    "choices": [
++      "A drift classifier.",
++      "A spike classifier.",
++      "A stale-update classifier.",
++      "The native flatline rule with its documented window and gaps."
++    ],
++    "correctIndex": 3,
++    "explanation": "Range, spike, drift and stale-update questions are explained as different needs; this demo claims only the implemented flatline rule.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson sensor-validation, section sensor-validation-demo; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "binding-identity",
++    "revision": 1,
++    "status": "authored",
++    "topic": "data-bindings",
++    "lessonId": "data-bindings",
++    "sectionId": "data-bindings-scope",
++    "prompt": "Two point display names look similar. What establishes that one meets a rule’s role?",
++    "choices": [
++      "An explicit qualified binding with equipment scope, units and provenance.",
++      "Text similarity by itself.",
++      "A successful column-presence filter by itself.",
++      "An ontology class match regardless of physical station."
++    ],
++    "correctIndex": 0,
++    "explanation": "Declared columns and semantic labels are useful clues. They do not establish the complete physical and data-quality binding.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson data-bindings, section data-bindings-scope; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "binding-stations",
++    "revision": 1,
++    "status": "authored",
++    "topic": "data-bindings",
++    "lessonId": "data-bindings",
++    "sectionId": "data-bindings-scope",
++    "prompt": "Can ordinary MAT and SAT points automatically satisfy FC14’s dedicated cooling-coil references?",
++    "choices": [
++      "Yes, if their labels contain “temperature”.",
++      "No; the actual target-coil stations and included thermal path require qualification.",
++      "Yes, because every supply fan is outside every coil pair.",
++      "No, because dedicated references must always be exact ontology ports."
++    ],
++    "correctIndex": 1,
++    "explanation": "The OBA reference roles honestly avoid exact-port claims. Physical placement and included fan heat must be documented rather than silently inferred.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson data-bindings, section data-bindings-scope; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "alarm-raw-confirmed",
++    "revision": 1,
++    "status": "authored",
++    "topic": "alarm-fatigue",
++    "lessonId": "alarm-fatigue",
++    "sectionId": "alarm-fatigue-demo",
++    "prompt": "In the canonical native example, raw is true but confirmed is false. What can that mean?",
++    "choices": [
++      "The comparison was assessed and did not hold.",
++      "A required measurement is necessarily missing.",
++      "The comparison holds, but its confirmation duration has not yet elapsed.",
++      "The result belongs to an incompatible source profile."
++    ],
++    "correctIndex": 2,
++    "explanation": "Confirmed false can coexist with raw true while persistence accumulates. It is different from a raw false comparison or an unknown assessment.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson alarm-fatigue, section alarm-fatigue-demo; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "alarm-cause",
++    "revision": 1,
++    "status": "authored",
++    "topic": "alarm-fatigue",
++    "lessonId": "alarm-fatigue",
++    "sectionId": "alarm-fatigue-evidence",
++    "prompt": "What should accompany an operator’s grouping of overlapping findings?",
++    "choices": [
++      "Deletion of the original evidence.",
++      "A claim that timestamp coincidence establishes causality.",
++      "Automatic work-order creation by this portal.",
++      "The retained individual findings and an auditable rationale for the grouping."
++    ],
++    "correctIndex": 3,
++    "explanation": "Grouping is an investigation hypothesis. This portal does not infer causal chains, automatically mask dependent alarms or create work orders.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson alarm-fatigue, section alarm-fatigue-evidence; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "languages-browser",
++    "revision": 1,
++    "status": "authored",
++    "topic": "six-languages",
++    "lessonId": "six-languages",
++    "sectionId": "six-languages-contract",
++    "prompt": "Which component evaluates a live rule demo in this portal?",
++    "choices": [
++      "The native Rust WASM worker.",
++      "A duplicate TypeScript fault predicate.",
++      "A static HTML answer key.",
++      "A browser query to every database implementation."
++    ],
++    "correctIndex": 0,
++    "explanation": "TypeScript presents data and diagnostics. Native Rust evaluates the demo; other targets have independent native runners.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson six-languages, section six-languages-contract; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "languages-evidence",
++    "revision": 1,
++    "status": "authored",
++    "topic": "six-languages",
++    "lessonId": "six-languages",
++    "sectionId": "six-languages-evidence",
++    "prompt": "Which evidence supports current cross-language availability?",
++    "choices": [
++      "An old passing badge regardless of changed sources.",
++      "Declared capabilities plus fresh reports tied to the current corpus and implementation sources.",
++      "Matching instantaneous formulas without time semantics.",
++      "The assumption that every target implements every profile."
++    ],
++    "correctIndex": 1,
++    "explanation": "The generated matrix separates current evidence, gaps and execution limits. One live Rust demo cannot certify five other targets.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson six-languages, section six-languages-evidence; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "quality-precision",
++    "revision": 1,
++    "status": "authored",
++    "topic": "tuning-quality",
++    "lessonId": "tuning-quality",
++    "sectionId": "tuning-quality-counts",
++    "prompt": "In the synthetic exercise TP=4, FP=1, FN=2 and TN=3, what is precision?",
++    "choices": ["4/6 ≈ 66.7%.", "7/10 = 70%.", "4/5 = 80%.", "4/10 = 40%."],
++    "correctIndex": 2,
++    "explanation": "Precision counts labeled positives among predicted findings: TP/(TP+FP)=4/5. These synthetic labels establish no field-accuracy claim.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson tuning-quality, section tuning-quality-counts; canonical reference behavior"
++      }
++    ]
++  },
++  {
++    "id": "quality-recall",
++    "revision": 1,
++    "status": "authored",
++    "topic": "tuning-quality",
++    "lessonId": "tuning-quality",
++    "sectionId": "tuning-quality-counts",
++    "prompt": "For that same synthetic exercise, how should recall and unknown assessments be handled?",
++    "choices": [
++      "Recall is 80%, and unknown means true negative.",
++      "Recall is 70%, and unavailable intervals need no record.",
++      "Recall is 40%, and coverage is irrelevant.",
++      "Recall is 4/6 ≈ 66.7%; unknown assessments need a separate coverage record."
++    ],
++    "correctIndex": 3,
++    "explanation": "Recall is TP/(TP+FN). Unknown is not silently a labeled negative; changing settings needs an independent evaluation set and explicit evidence scope.",
++    "sources": [
++      {
++        "id": "oba-original",
++        "locator": "Original lesson tuning-quality, section tuning-quality-counts; canonical reference behavior"
++      }
++    ]
++  }
++]
+--- /dev/null
++++ b/web/src/lib/glossary.ts
+@@ -0,0 +1,32 @@
++import { glossary } from "../data/glossary";
++export interface GlossaryRun {
++  text: string;
++  term?: string;
++}
++const aliases = new Map(
++  glossary.flatMap((entry) =>
++    entry.aliases.map((alias) => [alias.toLowerCase(), entry.id] as const),
++  ),
++);
++const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
++const pattern = [...aliases.keys()]
++  .sort((a, b) => b.length - a.length)
++  .map(escape)
++  .join("|");
++
++/** Link the first narrative use per lesson, preserving every source character. */
++export function glossaryRuns(text: string, seen: Set<string>): GlossaryRun[] {
++  const runs: GlossaryRun[] = [];
++  let cursor = 0;
++  for (const match of text.matchAll(new RegExp(`\\b(${pattern})\\b`, "gi"))) {
++    const id = aliases.get(match[0].toLowerCase())!;
++    if (seen.has(id)) continue;
++    if (match.index > cursor)
++      runs.push({ text: text.slice(cursor, match.index) });
++    runs.push({ text: match[0], term: id });
++    seen.add(id);
++    cursor = match.index + match[0].length;
++  }
++  if (cursor < text.length) runs.push({ text: text.slice(cursor) });
++  return runs;
++}
+--- /dev/null
++++ b/web/tests/glossary.test.ts
+@@ -0,0 +1,39 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { glossaryRuns } from "../src/lib/glossary";
++import { glossary } from "../src/data/glossary";
++
++test("first narrative uses preserve exact text and resolve plural aliases", () => {
++  const text =
++    "A Rule has parameters; rules retain a binding. A parameter is not that binding.";
++  const runs = glossaryRuns(text, new Set());
++  assert.equal(runs.map((run) => run.text).join(""), text);
++  assert.deepEqual(
++    runs.filter((run) => run.term).map((run) => run.term),
++    ["rule", "parameter", "binding"],
++  );
++});
++
++test("seen terms persist across paragraphs without mutating glossary data", () => {
++  const before = JSON.stringify(glossary);
++  const seen = new Set<string>();
++  glossaryRuns("Raw fault and confirmed fault are different.", seen);
++  const second = glossaryRuns("A confirmed fault still has a raw fault.", seen);
++  assert.equal(second.filter((run) => run.term).length, 0);
++  assert.equal(JSON.stringify(glossary), before);
++});
++
++test("matching is whole-word text segmentation, never markup interpretation", () => {
++  const text =
++    "gatekeeper role_model parameterized <script>rules & roles</script>";
++  const runs = glossaryRuns(text, new Set());
++  assert.equal(runs.map((run) => run.text).join(""), text);
++  assert.deepEqual(
++    runs.filter((run) => run.term).map((run) => run.term),
++    ["rule", "role"],
++  );
++  assert.equal(
++    glossaryRuns("Nothing matches.", new Set())[0].text,
++    "Nothing matches.",
++  );
++});
+--- /dev/null
++++ b/web/browser/glossary.spec.ts
+@@ -0,0 +1,83 @@
++import { expect, test } from "@playwright/test";
++import AxeBuilder from "@axe-core/playwright";
++import { readFileSync } from "node:fs";
++import type { GlossaryEntry } from "../src/data/glossary";
++const glossary: GlossaryEntry[] = JSON.parse(
++  readFileSync("src/data/glossary.generated.json", "utf8"),
++).entries;
++
++test("first-use links preserve lesson text and keyboard-navigate to exact authority", async ({
++  page,
++}) => {
++  const requested: string[] = [];
++  page.on("request", (request) => requested.push(request.url()));
++  await page.goto("/#learn/time");
++  const lesson = JSON.parse(readFileSync("src/data/lessons/time.json", "utf8"));
++  expect(await page.locator(".lesson-section > p").allTextContents()).toEqual(
++    lesson.sections.flatMap((section: { body: string[] }) => section.body),
++  );
++  const links = page.locator('.lesson-section a[href^="#glossary/"]');
++  const hrefs = await links.evaluateAll((nodes) =>
++    nodes.map((node) => node.getAttribute("href")),
++  );
++  expect(new Set(hrefs).size).toBe(hrefs.length);
++  const link = page.locator('a[href="#glossary/confirmation"]').first();
++  await link.focus();
++  await page.keyboard.press("Enter");
++  await expect(page).toHaveURL(/#glossary\/confirmation$/);
++  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
++    "confirmation",
++  );
++  await expect(page.locator("main")).toContainText(
++    glossary.find((entry) => entry.id === "confirmation")!.definition,
++  );
++  await expect(
++    page.getByRole("link", { name: "Read the authoritative Vocabulary table" }),
++  ).toHaveAttribute(
++    "href",
++    /\/blob\/[a-f0-9]{40}\/spec\/README.md#vocabulary$/,
++  );
++  expect(requested.some((url) => /quiz-bank|quiz-questions/.test(url))).toBe(
++    false,
++  );
++  const audit = await new AxeBuilder({ page }).analyze();
++  expect(
++    audit.violations.filter((item) =>
++      ["serious", "critical"].includes(item.impact ?? ""),
++    ),
++  ).toEqual([]);
++});
++
++test("all authoritative terms remain readable on mobile and unknown links are explicit", async ({
++  page,
++}) => {
++  await page.setViewportSize({ width: 390, height: 844 });
++  for (const theme of ["light", "dark"]) {
++    await page.goto("/#glossary");
++    await page
++      .getByRole("combobox", { name: "Theme", exact: true })
++      .selectOption(theme);
++    await expect(
++      page
++        .getByRole("navigation", { name: "Glossary terms" })
++        .getByRole("link"),
++    ).toHaveCount(glossary.length);
++    await page
++      .getByRole("navigation", { name: "Glossary terms" })
++      .getByRole("link", { name: "coverage", exact: true })
++      .click();
++    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
++      "coverage",
++    );
++    await page.getByText("Vocabulary source identity", { exact: true }).click();
++    expect(
++      await page.evaluate(
++        () => document.documentElement.scrollWidth <= innerWidth,
++      ),
++    ).toBe(true);
++  }
++  await page.goto("/#glossary/not-a-term");
++  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
++    "Glossary term not found",
++  );
++});
+--- a/web/playwright.lessons.config.ts
++++ b/web/playwright.lessons.config.ts
+@@ -1,12 +1,12 @@
+ import { defineConfig } from "@playwright/test";
+ export default defineConfig({
+   testDir: "./browser",
+-  testMatch: ["learning.spec.ts", "later-lessons.spec.ts"],
++  testMatch: ["learning.spec.ts", "later-lessons.spec.ts", "glossary.spec.ts"],
+   workers: 1,
+-  use: { baseURL: "http://127.0.0.1:4178" },
++  use: { baseURL: "http://127.0.0.1:4179" },
+   webServer: {
+-    command: "npx vite preview --host 127.0.0.1 --port 4178 --strictPort",
+-    port: 4178,
++    command: "npx vite preview --host 127.0.0.1 --port 4179 --strictPort",
++    port: 4179,
+     reuseExistingServer: false,
+   },
+ });

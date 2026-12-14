@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "content": "uv run python ../scripts/validate_lessons.py && uv run python ../scripts/check_lbnl_illustration.py && uv run python ../scripts/check_lbnl_observations.py && uv run python ../scripts/sync_dependency_notices.py --web-only && uv run python ../scripts/build_content.py && sass src/styles/agent-guide.scss public/agent-guide.css --no-source-map && node ../scripts/enrich-content.mjs",
+    "content": "npm run glossary:check && npm run quiz:review:check && uv run python ../scripts/validate_lessons.py && uv run python ../scripts/check_lbnl_illustration.py && uv run python ../scripts/check_lbnl_observations.py && uv run python ../scripts/sync_dependency_notices.py --web-only && uv run python ../scripts/build_content.py && sass src/styles/agent-guide.scss public/agent-guide.css --no-source-map && node ../scripts/enrich-content.mjs",
     "typecheck": "vue-tsc --noEmit",
     "build": "npm run types:check && npm run boundary:check && npm run content && node ../scripts/check-ace-vendor.mjs && vue-tsc --noEmit && vite build",
     "test": "tsx --test tests/*.test.ts",
@@ -13,7 +13,10 @@
     "format:check": "prettier --check src tests *.json *.ts *.html",
     "types:generate": "node ../scripts/generate-card-types.mjs",
     "types:check": "node ../scripts/generate-card-types.mjs --check",
-    "boundary:check": "node ../scripts/check-domain-boundary.mjs"
+    "boundary:check": "node ../scripts/check-domain-boundary.mjs",
+    "quiz:review": "uv run python ../scripts/quiz_review.py",
+    "quiz:review:check": "uv run python ../scripts/quiz_review.py --check",
+    "glossary:check": "uv run python ../scripts/glossary_data.py --check"
   },
   "dependencies": {
     "katex": "^0.16.0",
