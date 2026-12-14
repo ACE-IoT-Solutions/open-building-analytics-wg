@@ -36,3 +36,16 @@ family kernel. Optional section `sourceRefs` identify a locator within a declare
 The six-target lesson points to current generated capability evidence instead of embedding
 availability counts. Synthetic labeled tuning arithmetic is separate from native execution and
 makes no field-accuracy claim. These additions preserve the original five lesson documents.
+
+The W9 glossary is a checked presentation projection of the exact Vocabulary table in
+`spec/README.md`; that table remains authoritative. `web/src/data/glossary.ts` exposes typed
+entries from the generated projection. First-use links segment lesson body text without changing
+its characters or the authored lesson JSON. They do not add a second definition or a fault rule.
+
+The static quiz bank is `web/src/data/quiz-bank.json` plus its listed question modules. Its schema
+is `contracts/quiz-bank.schema.json`. IDs remain stable; meaningful changes increment question
+revision, and changed bank content increments bankVersion. Each authored item has four choices,
+a key, rationale, source locators and an actual lesson-section link. Keys are editorial review
+material, not a learner scoring flow. `npm --prefix web run quiz:review` generates the Markdown
+review table and CSV under docs; `quiz:review:check` is read-only and rejects stale artifacts.
+No quiz player, learner response storage, receiver, analytics or result policy is implemented.

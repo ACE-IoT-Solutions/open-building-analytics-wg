@@ -7,6 +7,7 @@ import RuleLibrary from "./components/RuleLibrary.vue";
 import FamilyPage from "./components/FamilyPage.vue";
 import ConformancePage from "./components/ConformancePage.vue";
 import LearnPage from "./components/LearnPage.vue";
+import GlossaryPage from "./components/GlossaryPage.vue";
 const route = useRoute();
 const theme = ref(localStorage.getItem("oba-theme") || "dark");
 const units = ref(localStorage.getItem("oba-units") || "SI");
@@ -33,7 +34,7 @@ function focusMain() {
     <nav aria-label="Main">
       <a href="#learn">Learn</a><a href="#rules">Rule library</a
       ><a href="#playground">Playground</a><a href="#conformance">Conformance</a
-      ><a href="#about">About</a>
+      ><a href="#glossary">Glossary</a><a href="#about">About</a>
     </nav>
     <div class="preferences">
       <label
@@ -81,6 +82,7 @@ function focusMain() {
     </section>
     <PlaygroundPage v-else-if="route.page === 'playground'" />
     <ConformancePage v-else-if="route.page === 'conformance'" />
+    <GlossaryPage v-else-if="route.page === 'glossary'" :term-id="route.id" />
     <LearnPage
       v-else-if="route.page === 'learn'"
       :path="route.id"

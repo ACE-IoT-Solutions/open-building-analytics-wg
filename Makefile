@@ -29,6 +29,8 @@ cards:
 	uv run python scripts/validate_cards.py
 	uv run python scripts/review_table.py --check --require-named-reviewer 'g36.mzvav.*'
 	uv run python scripts/check_learning_tone.py --check
+	uv run python scripts/glossary_data.py --check
+	uv run python scripts/quiz_review.py --check
 	uv run python scripts/validate_classifier_fixtures.py
 	uv run python scripts/validate_roles.py
 	uv run python scripts/check_sources.py

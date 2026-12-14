@@ -7,10 +7,21 @@ import AhuSchematic from "./AhuSchematic.vue";
 import OperatingStates from "./OperatingStates.vue";
 import LessonDemo from "./LessonDemo.vue";
 import LessonFigure from "./LessonFigure.vue";
+import GlossaryLink from "./GlossaryLink.vue";
+import { glossaryRuns } from "../lib/glossary";
 const props = defineProps<{ path: string; imperial: boolean }>();
 const lesson = computed(() =>
   lessons.find((item) => item.id === props.path.split("/")[0]),
 );
+const presentedSections = computed(() => {
+  const seen = new Set<string>();
+  return (
+    lesson.value?.sections.map((section) => ({
+      ...section,
+      paragraphs: section.body.map((text) => glossaryRuns(text, seen)),
+    })) || []
+  );
+});
 const sourceInfo = (id: string) =>
   sources.sources.find((item) => item.id === id);
 watch(
@@ -63,13 +74,20 @@ watch(
       >
     </nav>
     <section
-      v-for="section in lesson.sections"
+      v-for="section in presentedSections"
       :id="section.id"
       :key="section.id"
       class="lesson-section"
     >
       <h2>{{ section.heading }}</h2>
-      <p v-for="paragraph in section.body" :key="paragraph">{{ paragraph }}</p>
+      <p v-for="(paragraph, index) in section.paragraphs" :key="index">
+        <template v-for="(run, part) in paragraph" :key="part"
+          ><GlossaryLink v-if="run.term" :term="run.term">{{
+            run.text
+          }}</GlossaryLink
+          ><template v-else>{{ run.text }}</template></template
+        >
+      </p>
       <figure v-if="section.figure">
         <figcaption>{{ section.figure.caption }}</figcaption>
         <OperatingStates v-if="section.figure.kind === 'states'" />
