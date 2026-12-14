@@ -73,3 +73,8 @@ After rebasing onto W7 b572ac8, the combined application rebuilds and all9
 focused LBNL tests pass again in11.8s. Current native implementations/cards/
 golden vectors remain untouched. Full combined92-browser CI is a separate
 required gate; no broader local92 run is claimed.
+
+After PR23 merges as39c55e4, this batch is rebased onto main. All27 C2
+maintained source/data pins remain unchanged; the inherited mounted-output
+retention fix changes no C2 application/data logic. Prior stacked CI49276407992
+passes; final retargeted CI is required independently.

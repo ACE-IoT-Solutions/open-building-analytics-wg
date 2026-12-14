@@ -79,3 +79,11 @@ An actual mounted-path run passes and both capacity-file SHA256 values remain
 byte-exact before/after; [retention receipt](playground/mounted-receipt-retention.json).
 This corrects the original cleanup issue for future CI runs, with no change to
 application code, test cohorts or performance thresholds.
+
+Final PR23 head7163ab8 passes all ten jobs in CI49277682568 and is merged
+as39c55e437567ea442a628726a8dcb236dd68010f. The actual remote web gate
+passes86 browsers in1.9min plus mounted acceptance. Its downloaded
+artifact16747036607 has SHA395178ab58133379e335ede7c142c795b62f3f69ed47f0192e604c86a212d71b;
+both raw100,000-row cohorts survive cleanup, with zero main-thread long tasks
+and no post-ingress requests. See [raw CI cohorts](playground/ci-49277682568.json).
+Actual public playground acceptance and20distinct-rule coverage remain open.
