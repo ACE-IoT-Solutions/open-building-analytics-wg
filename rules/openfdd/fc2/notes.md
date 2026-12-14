@@ -89,5 +89,6 @@ original renderer/template on PostgreSQL17.12, with projection-only access to
 original raw/confirmed/held fields. All30 independently authored raw contracts
 matched. No private production codec, new OBA fault predicate, numerical AST
 or canonical G36 engine generated these expectations. Native implementations
-and deployed teaching-page integration remain absent until complete15-card
-pre-native review and subsequent implementation/acceptance.
+and deployed teaching pages were absent at this pre-native freeze. Subsequent
+admission retains these expectations; the card and conformance matrix report
+current native capabilities and their limits.

@@ -1,0 +1,38 @@
+// Source-specific priority states and completed UTC hours, independent of canonical classifier.
+obaSourceFc4: (history,fans,proven,p) => do
+  rows: history["rows"]
+  ticks: history["ticks"]
+  bound: rows.any((row) => row["operating_mode_status"] != null)
+  known: []
+  on: []
+  lastTick: null
+  lastValue: null
+  maximum: obaSourceNumParse("3600000000")
+  rows.each((row,i) => do
+    value: row["operating_mode_status"]
+    if (value != null) do lastTick = ticks[i]; lastValue = value end
+    known = known.add(not bound or (lastTick != null and obaSourceNumCompare(obaSourceNumSub(ticks[i],lastTick),maximum) <= 0))
+    on = on.add(not bound or (lastValue != null and lastValue > 0.05))
+  end)
+  hours: ticks.map((tick) => obaSourceNumText(obaSourceHourBucket(tick)))
+  counts: {}
+  states: []
+  previous: null
+  rows.each((row,i) => do
+    if (not proven[i]) do states = states.add(null); return null end
+    cooling: row["cooling_valve_position_command"]
+    damper: row["outdoor_air_intake_damper_position_command"]
+    heating: row["heating_valve_position_command"]
+    state: if (fans[i] != true) 0 else if (cooling != null and cooling > 0.1) 3 else if (damper != null and damper > 0.5) 2 else if (heating != null and heating > 0) 4 else 1
+    states = states.add(state)
+    key: hours[i]
+    entries: if (has(counts,key)) counts[key] else [0,0,0,0]
+    if (state != 0 and previous != null and state != previous) entries = entries.set(state-1,entries[state-1]+1)
+    counts = counts.set(key,entries)
+    previous = state
+    return null
+  end)
+  rowCounts: hours.map((hour) => if (has(counts,hour)) counts[hour] else [0,0,0,0])
+  raw: rows.map((row,i) => proven[i] and known[i] and on[i] and rowCounts[i].fold(max) > p["wire"]["delta_os_max"])
+  return {raw: raw,known: known,on: on,states: states,counts: rowCounts}
+end

@@ -102,5 +102,6 @@ Every manual raw contract matched the independent source oracle.
 Final literal arrays/counters/decimal strings are honestly ORACLE-derived from
 the pinned original renderer/template, not a new OBA kernel or numerical AST.
 The numbered algorithm/figures and hand contracts precede native implementation.
-All implementations remain absent pending complete15-card pre-native review
-and subsequent runtime/page acceptance. No universal G36 compliance is claimed.
+Implementations were absent at this pre-native freeze. Subsequent admission
+retains these expectations; the card and conformance matrix report current
+capabilities and their limits. No universal G36 compliance is claimed.

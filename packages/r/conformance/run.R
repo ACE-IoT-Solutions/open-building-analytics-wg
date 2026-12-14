@@ -26,10 +26,11 @@ native_run <- base::get("oba_run", envir = namespace, inherits = FALSE)
 pattern <- utils::glob2rx(option("--rules", "*"))
 native_catalog <- base::get("oba_catalog", envir = namespace, inherits = FALSE)
 native_describe <- base::get("oba_describe", envir = namespace, inherits = FALSE)
+native_admitted <- base::get(".oba_r_admitted", envir = namespace, inherits = FALSE)
 selected <- native_catalog()[grepl(pattern, native_catalog())]
 if (!length(selected)) stop("not_implemented: selector matches no catalog card")
 claimed <- selected[vapply(selected, function(id) {
-  !identical(native_describe(id)$implementations$r$status, "not_implemented")
+  native_admitted(native_describe(id))
 }, FALSE)]
 if (length(setdiff(claimed, native_rules()))) stop("not_implemented: claimed R capability lacks a native kernel")
 if (!length(claimed)) stop("not_implemented: selected catalog cards have no native R capability")

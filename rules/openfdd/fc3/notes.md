@@ -86,5 +86,6 @@ Final literal flags, exact decimal strings and source-derived counters are label
 ORACLE in each case, not asserted to be entirely hand-derived. The exact pinned
 original renderer/template on PostgreSQL17.12 supplied those observations with
 projection-only access to original raw/confirmed/held fields. No private OBA codec,
-new fault kernel or numerical AST generated them. All implementations remain
-absent, and complete15-card pre-native review is still required before kernels.
+new fault kernel or numerical AST generated them. Implementations were absent
+at this pre-native freeze. Subsequent admission retains these expectations;
+the card and conformance matrix report current capabilities and their limits.

@@ -11,7 +11,7 @@ from pathlib import Path
 import subprocess
 import time
 import sys
-from typing import Any
+from typing import Any, Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from packages.axon.harness.metadata import EXTRAS, MEANS, diagnostics  # noqa: E402
@@ -166,7 +166,14 @@ def parse_output(stdout):
     return json.loads(encoded)
 
 
-def execute_script(script, label="batch", library=False, repository=None, isolated_inputs=False):
+def execute_script(
+    script,
+    label="batch",
+    library=False,
+    repository=None,
+    isolated_inputs=False,
+    output_error_parser: Callable[[str], Any] | None = None,
+):
     from packages.axon.harness.library_guard import verify_image, verify_library
 
     if library:
@@ -217,14 +224,16 @@ def execute_script(script, label="batch", library=False, repository=None, isolat
         raise
     (generated / (label + "-stdout.log")).write_text(process.stdout)
     (generated / (label + "-stderr.log")).write_text(process.stderr)
-    if process.returncode:
-        print(process.stdout[-6000:])
-        print(process.stderr[-3000:])
-        raise RuntimeError("Haxall shell failed: " + str(process.returncode))
     if library:
         verify_library(ROOT / "packages/axon", repository, isolated_inputs)
     else:
         verify_image(ROOT / "packages/axon")
+    if process.returncode:
+        if output_error_parser is not None:
+            output_error_parser(process.stdout)
+        print(process.stdout[-6000:])
+        print(process.stderr[-3000:])
+        raise RuntimeError("Haxall shell failed: " + str(process.returncode))
     return process.stdout
 
 

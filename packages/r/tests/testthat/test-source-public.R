@@ -1,6 +1,6 @@
 test_that("public Source calls preserve clocks and exact five fields", {
   testthat::skip_if_not(isTRUE(
-    oba_describe("openfdd.fc1")$implementations$r$status %in% c("implemented", "verified")
+    .oba_r_admitted(oba_describe("openfdd.fc1"))
   ))
   input <- data.frame(
     timestamp_utc = c("2026-01-01T00:00:00Z", "2026-01-01T00:01:00Z"),
@@ -31,7 +31,7 @@ test_that("public Source calls preserve clocks and exact five fields", {
 
 test_that("Source empty JSON includes explicit nullable sourceSummary", {
   testthat::skip_if_not(isTRUE(
-    oba_describe("openfdd.fc1")$implementations$r$status %in% c("implemented", "verified")
+    .oba_r_admitted(oba_describe("openfdd.fc1"))
   ))
   frame <- data.frame(
     timestamp_utc = character(), discharge_air_static_pressure = numeric(),
@@ -47,7 +47,7 @@ test_that("Source empty JSON includes explicit nullable sourceSummary", {
 
 test_that("public Source transport keeps large exact ISO microticks", {
   testthat::skip_if_not(isTRUE(
-    oba_describe("openfdd.fc1")$implementations$r$status %in% c("implemented", "verified")
+    .oba_r_admitted(oba_describe("openfdd.fc1"))
   ))
   clock <- c("9999-12-31T23:59:59.999998Z", "9999-12-31T23:59:59.999999Z")
   input <- data.frame(
@@ -79,7 +79,7 @@ test_that("canonical companion preserves the existing output shape", {
 
 test_that("CSV equipment identifiers survive the one-equipment guard", {
   testthat::skip_if_not(isTRUE(
-    oba_describe("openfdd.fc1")$implementations$r$status %in% c("implemented", "verified")
+    .oba_r_admitted(oba_describe("openfdd.fc1"))
   ))
   path <- tempfile(fileext = ".csv")
   on.exit(unlink(path), add = TRUE)
@@ -110,6 +110,7 @@ test_that("absent Source capability refuses before invalid inputs", {
     local <- capability
     testthat::local_mocked_bindings(oba_describe = function(id) {
       card <- original(id)
+      card$implementations$rust$status <- "verified"
       card$implementations$r <- local
       card
     })

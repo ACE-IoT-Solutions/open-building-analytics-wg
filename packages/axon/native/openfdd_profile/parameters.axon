@@ -1,0 +1,44 @@
+// Handwritten explicit-presence SI adapter and source tuner precedence.
+obaSourceParameters: (profile,overrides) => do
+  supplied: if (overrides == null) {} else overrides
+  if (not isDict(supplied)) obaSourceFail("invalid_parameter","/params","Expected override dictionary")
+  definitions: profile["parameters"]
+  wire: {}
+  definitions.each((meta) => do
+    key: meta["wireKey"]
+    if (key != "poll_seconds argument") wire = wire.set(key,meta["source"]["default"])
+  end)
+  poll: definitions["pollSeconds"]["canonicalDefault"]
+  explicit: []
+  supplied.names.each((name) => do
+    if (missing(definitions,name)) obaSourceFail("invalid_parameter","/params/"+name,"Unknown canonical control")
+    meta: definitions[name]
+    path: "/params/"+name
+    number: obaSourceInputNumber(supplied[name],meta["canonicalUnit"],path,true)
+    if (number < meta["canonicalMin"] or number > meta["canonicalMax"]) obaSourceFail("invalid_parameter",path,"Canonical control outside bounds")
+    key: meta["wireKey"]
+    explicit = explicit.add(key)
+    original: number
+    if (meta["adapter"] == "multiply1000") number = obaSourceWire(original,number*1000)
+    else if (meta["adapter"] == "divide60") number = obaSourceWire(original,number/60)
+    if (number < meta["source"]["min"] or number > meta["source"]["max"]) obaSourceFail("invalid_parameter",path,"Wire control outside source bounds")
+    if (key == "poll_seconds argument") poll = number
+    else wire = wire.set(key,number)
+  end)
+  if (explicit.contains("mix_tol")) ["eps_mat","eps_oat","eps_rat","eps_sat","eps_ccet","eps_cclt","eps_hcet","eps_hclt"].each((key) => do
+    if (not explicit.contains(key)) wire = wire.set(key,wire["mix_tol"])
+  end)
+  if (explicit.contains("supply_tol") and not explicit.contains("eps_sat")) wire = wire.set("eps_sat",wire["supply_tol"])
+  constants: obaSourceRegistry()["runtimeDefaults"].merge(profile["internalConstants"])
+  mode: max(constants["MODE_DELAY_MIN"],constants["STARTUP_DELAY_MIN"])
+  effective: wire["confirm_min"]*60
+  confirmation: obaSourceLiteral(effective)
+  threshold: null
+  id: profile["sourceRuleId"]
+  if (id == "FC1") threshold = obaSourceFanThreshold(wire["eps_vfd_spd"])
+  if (id == "FC8") threshold = obaSourceRss(wire["eps_sat"],wire["eps_mat"],null)["value"]
+  else if (id == "FC10") threshold = obaSourceRss(wire["eps_mat"],wire["eps_oat"],null)["value"]
+  else if (id == "FC14") threshold = obaSourceRss(wire["eps_ccet"],wire["eps_cclt"],wire["delta_supply_fan"])["value"]
+  else if (id == "FC15") threshold = obaSourceRss(wire["eps_hcet"],wire["eps_hclt"],wire["delta_supply_fan"])["value"]
+  return {wire: wire,canonicalKeys: supplied.names.sort,explicit: explicit.sort,poll: poll,modeRows: max(1,ceil(mode * 60 / poll)),startupRows: max(1,ceil(constants["STARTUP_DELAY_MIN"] * 60 / poll)),confirmation: confirmation,effectiveConfirmation: effective,threshold: threshold,fixed: profile["internalConstants"]}
+end

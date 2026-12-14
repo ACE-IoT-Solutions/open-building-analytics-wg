@@ -1,0 +1,29 @@
+// One correctly-rounded rational binary64 conversion; neither integer is cast first.
+obaSourceRatioFloat: (numerator,denominator) => do
+  if (numerator["scale"] != 0 or denominator["scale"] != 0) obaSourceFail("invalid_tick", "", "Exact integer ratio required")
+  a: numerator["coefficient"]
+  b: denominator["coefficient"]
+  if (obaSourceLimbZero(b)) obaSourceFail("division_by_zero", "", "Exact ratio denominator zero")
+  if (obaSourceLimbZero(a)) return 0
+  negative: numerator["negative"] != denominator["negative"]
+  n: a
+  d: b
+  exponent: 0
+  ready: false
+  (0..13660).eachWhile((i) => do
+    if (obaSourceLimbCompare(n,d) >= 0 and obaSourceLimbCompare(n,obaSourceLimbMulSmall(d,2)) < 0) do ready = true; return true end
+    if (obaSourceLimbCompare(n,d) < 0) do n = obaSourceLimbMulSmall(n,2); exponent = exponent - 1 end
+    else do d = obaSourceLimbMulSmall(d,2); exponent = exponent + 1 end
+    return null
+  end)
+  if (not ready) obaSourceFail("numeric_profile_limit", "", "Exact ratio exponent work bound")
+  if (exponent > 1023) obaSourceFail("float_overflow", "", "Exact ratio exceeds binary64")
+  shift: if (exponent < -1022) 1074 else 52 - exponent
+  if (shift >= 0) a = obaSourceLimbPower2(a,shift)
+  else b = obaSourceLimbPower2(b,-shift)
+  rounded: obaSourceLimbRoundedDiv(a,b,true)
+  significand: parseNumber(obaSourceLimbText(rounded))
+  value: significand * (if (exponent < -1022) parseNumber("5e-324") else pow(2,exponent - 52))
+  if (value == posInf()) obaSourceFail("float_overflow", "", "Exact ratio rounds beyond binary64")
+  return if (negative) -value else value
+end

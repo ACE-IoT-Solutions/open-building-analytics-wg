@@ -76,6 +76,7 @@ local({
   on.exit(writeBin(original, card_path))
   for (capability in list(NULL, list(status = "not_implemented"))) {
     card <- jsonlite::fromJSON(rawToChar(original), simplifyVector = FALSE)
+    card$implementations$rust$status <- "verified"
     card$implementations$r <- capability
     jsonlite::write_json(card, card_path, auto_unbox = TRUE, digits = I(17))
     for (name in c("oba_run", "oba_run_with_diagnostics")) {

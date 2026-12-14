@@ -1,0 +1,33 @@
+// Typed JSON transport only. Haystack's general JSON writer encodes Numbers as strings.
+obaSourceJsonString: (text) => do
+  result: "\""
+  text.each((c) => do
+    if (c == 34) result = result + "\\\""
+    else if (c == 92) result = result + "\\\\"
+    else if (c < 32) result = result + "\\u" + c.toRadix(16,4)
+    else result = result + c.toChar
+  end)
+  return result + "\""
+end
+obaSourceJson: (value) => do
+  if (value == null or value == na()) return "null"
+  if (isStr(value)) return obaSourceJsonString(value)
+  if (isBool(value)) return value.toStr
+  if (isNumber(value)) do
+    v: obaSourceKnown(value)
+    if (v == null) obaSourceFail("invalid_output", "", "Nonfinite numerical output")
+    if (v == 0 and 1 / v == negInf()) return "-0.0"
+    return v.toStr
+  end
+  if (isList(value)) do
+    result: "["
+    value.each((item,i) => result = result + (if (i == 0) "" else ",") + obaSourceJson(item))
+    return result + "]"
+  end
+  if (isDict(value)) do
+    result: "{"
+    value.names.each((name,i) => result = result + (if (i == 0) "" else ",") + obaSourceJsonString(name) + ":" + obaSourceJson(value[name]))
+    return result + "}"
+  end
+  obaSourceFail("invalid_output", "", "Unsupported output type")
+end

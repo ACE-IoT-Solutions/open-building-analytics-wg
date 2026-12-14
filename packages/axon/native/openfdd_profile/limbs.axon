@@ -1,0 +1,146 @@
+// Original OBA exact unsigned base10000 limbs, least-significant first; all products <2^53.
+obaSourceFail: (code, path, message) => throw "OBA_SOURCE_ERROR:" + obaSourceJson({code: code,path: path,message: message})
+obaSourceTrim: (a) => do
+  n: a.size
+  if (n == 0) return [0]
+  (0..n-1).eachWhile((i) => do
+    if (n <= 1 or a[n-1] != 0) return true
+    n = n - 1
+    return null
+  end)
+  return a[0..n-1]
+end
+obaSourceLimbZero: (a) => a.size == 1 and a[0] == 0
+obaSourceLimbCompare: (a, b) => do
+  if (a.size != b.size) return a.size <=> b.size
+  result: 0
+  (0..a.size-1).eachWhile((offset) => do
+    i: a.size - offset - 1
+    if (a[i] != b[i]) do result = a[i] <=> b[i]; return true end
+    return null
+  end)
+  return result
+end
+obaSourceLimbSmall: (number) => do
+  if (number < 0 or number > 9007199254740991 or floor(number) != number) obaSourceFail("numeric_profile_limit", "", "Small integer bridge bound")
+  result: []
+  n: number
+  (0..4).eachWhile((i) => do
+    result = result.add(remainder(n, 10000))
+    n = floor(n / 10000)
+    return if (n == 0) true else null
+  end)
+  return obaSourceTrim(result)
+end
+obaSourceLimbParse: (text) => do
+  if (not reMatches(r"[0-9]+", text) or text.size > 4096) obaSourceFail("invalid_numeric_text", "", "Bounded ASCII coefficient required")
+  result: []
+  groups: ceil(text.size / 4)
+  (0..groups-1).each((i) => do
+    finish: text.size - i * 4 - 1
+    start: max(0, finish - 3)
+    result = result.add(parseNumber(text[start..finish]))
+  end)
+  return obaSourceTrim(result)
+end
+obaSourceLimbText: (a) => do
+  result: a[-1].toStr
+  if (a.size > 1) (0..a.size-2).each((offset) => do
+    i: a.size - offset - 2
+    result = result + a[i].toStr.padl(4, "0")
+  end)
+  return result
+end
+obaSourceLimbAdd: (a, b) => do
+  result: []
+  carry: 0
+  n: max(a.size, b.size)
+  (0..n-1).each((i) => do
+    value: carry + (if (i < a.size) a[i] else 0) + (if (i < b.size) b[i] else 0)
+    result = result.add(remainder(value, 10000))
+    carry = floor(value / 10000)
+  end)
+  if (carry != 0) result = result.add(carry)
+  return obaSourceTrim(result)
+end
+obaSourceLimbSub: (a, b) => do
+  if (obaSourceLimbCompare(a, b) < 0) obaSourceFail("invalid_numeric", "", "Unsigned limb subtraction sign")
+  result: []
+  borrow: 0
+  (0..a.size-1).each((i) => do
+    value: a[i] - borrow - (if (i < b.size) b[i] else 0)
+    borrow = if (value < 0) 1 else 0
+    result = result.add(if (value < 0) value + 10000 else value)
+  end)
+  return obaSourceTrim(result)
+end
+obaSourceLimbMulSmall: (a, small) => do
+  if (small < 0 or small > 1000000 or floor(small) != small) obaSourceFail("numeric_profile_limit", "", "Small multiplier bound")
+  result: []
+  carry: 0
+  a.each((v) => do
+    value: v * small + carry
+    result = result.add(remainder(value, 10000))
+    carry = floor(value / 10000)
+  end)
+  (0..3).eachWhile((i) => do
+    if (carry == 0) return true
+    result = result.add(remainder(carry, 10000))
+    carry = floor(carry / 10000)
+    return null
+  end)
+  return obaSourceTrim(result)
+end
+obaSourceLimbShift: (a, places) => do
+  if (obaSourceLimbZero(a)) return [0]
+  result: []
+  if (places > 0) places.times((i) => result = result.add(0))
+  return result.addAll(a)
+end
+obaSourceLimbMul: (a, b) => do
+  result: [0]
+  a.each((v, i) => result = obaSourceLimbAdd(result, obaSourceLimbShift(obaSourceLimbMulSmall(b, v), i)))
+  return result
+end
+obaSourceLimbPower10: (a, places) => do
+  if (places < 0 or places > 32766) obaSourceFail("numeric_profile_limit", "", "Decimal shift bound")
+  result: obaSourceLimbShift(a, floor(places / 4))
+  extra: remainder(places, 4)
+  return obaSourceLimbMulSmall(result, pow(10, extra))
+end
+obaSourceLimbDivMod: (a, b) => do
+  if (obaSourceLimbZero(b)) obaSourceFail("division_by_zero", "", "Exact integer division by zero")
+  rem: [0]
+  quotient: []
+  (0..a.size-1).each((offset) => do
+    i: a.size - offset - 1
+    rem = obaSourceTrim([a[i]].addAll(rem))
+    low: 0
+    high: 9999
+    digit: 0
+    (0..14).eachWhile((attempt) => do
+      if (low > high) return true
+      middle: floor((low + high) / 2)
+      product: obaSourceLimbMulSmall(b, middle)
+      if (obaSourceLimbCompare(product, rem) <= 0) do digit = middle; low = middle + 1 end
+      else high = middle - 1
+      return null
+    end)
+    quotient = [digit].addAll(quotient)
+    rem = obaSourceLimbSub(rem, obaSourceLimbMulSmall(b, digit))
+  end)
+  return {quotient: obaSourceTrim(quotient), remainder: rem}
+end
+obaSourceLimbRoundedDiv: (a, b, even) => do
+  result: obaSourceLimbDivMod(a, b)
+  cmp: obaSourceLimbCompare(obaSourceLimbMulSmall(result["remainder"], 2), b)
+  q: result["quotient"]
+  if (cmp > 0 or (cmp == 0 and (not even or isOdd(q[0])))) q = obaSourceLimbAdd(q, [1])
+  return q
+end
+obaSourceLimbPower2: (a,places) => do
+  if (places < 0 or places > 13660 or floor(places) != places) obaSourceFail("numeric_profile_limit", "", "Binary shift bound")
+  result: a
+  if (places > 0) places.times((i) => result = obaSourceLimbMulSmall(result,2))
+  return result
+end

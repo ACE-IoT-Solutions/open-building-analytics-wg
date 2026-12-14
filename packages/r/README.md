@@ -55,9 +55,8 @@ Run `bash packages/r/container/check.sh 4.6.2 /tmp/oba-r-current` and
 package checks and conformance receipts. The script removes only its own named
 container and temporary context; it keeps its uniquely named build image.
 
-The draft uses a reserved `maintainer@example.invalid` check-only placeholder.
-A public Git author identity is not treated as consent to maintain or publish
-the R package; real maintainer metadata and distribution require the owner choice.
+The owner-confirmed maintainer is Andrew Rodgers <andrew@aceiotsolutions.com>.
+Publication follows the F7 release checklist.
 
 Before building, run `Rscript packages/r/tools/sync-cards.R ROOT` to refresh
 packaged cards and the deterministic source/card/helper SHA256 manifest. The

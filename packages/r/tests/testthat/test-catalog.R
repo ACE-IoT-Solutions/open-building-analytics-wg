@@ -7,7 +7,7 @@ test_that("catalog and actual native dispatch include the admitted Source family
   for (id in sprintf("openfdd.fc%d", 1:15)) {
     card <- oba_describe(id)
     expect_identical(card$pipeline$profile$id, "openfdd-postgres-16b34032-v1")
-    expected <- if (isTRUE(card$implementations$r$status %in% c("implemented", "verified"))) {
+    expected <- if (.oba_r_admitted(card)) {
       "oba_source_error"
     } else {
       "oba_not_implemented"

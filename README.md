@@ -4,6 +4,10 @@ An educational rule library and learning portal for building fault detection. Ru
 inputs, assumptions, equations, provenance and worked examples. Shared, independently derived
 vectors check native implementations across languages.
 
+ACE IoT Solutions has spearheaded this work and currently coordinates the repository. We welcome
+individual contributors and collaboration with other organizations. See [coordination and
+contribution](docs/governance.md) for the review process and ways to take part.
+
 The roadmap is in [docs/plans](docs/plans/README.md). The work is under development; see the
 conformance report for measured implementation coverage. These are reference screening rules,
 not commissioned controls or a claim of compliance with a standard.

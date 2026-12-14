@@ -1,0 +1,15 @@
+// Fixed primitive conformance enum, not a numeric expression interpreter.
+obaSourcePrimitive: (request) => do
+  op: request["op"]
+  if (op == "rss") return obaSourceFloatHex(obaSourceRss(request["a"],request["b"],request["fan"])["value"])
+  if (op == "ratio") return obaSourceFloatHex(obaSourceRatioFloat(obaSourceNumParse(request["a"]),obaSourceNumParse(request["b"])))
+  a: obaSourceNumParse(request["a"])
+  if (op == "parse") return obaSourceNumText(a)
+  if (op == "sqrt") return obaSourceNumText(obaSourceNumSqrt(a))
+  b: obaSourceNumParse(request["b"])
+  if (op == "add") return obaSourceNumText(obaSourceNumAdd(a,b))
+  if (op == "sub") return obaSourceNumText(obaSourceNumSub(a,b))
+  if (op == "mul") return obaSourceNumText(obaSourceNumMul(a,b))
+  if (op == "div") return obaSourceNumText(obaSourceNumDiv(a,b))
+  obaSourceFail("unsupported_primitive", "", "Unknown fixed test operation")
+end

@@ -1,0 +1,172 @@
+cargo fmt --manifest-path packages/cdl/Cargo.toml -- --check
+cargo clippy --manifest-path packages/cdl/Cargo.toml --all-targets --locked -- -D warnings
+   Compiling proc-macro2 v1.0.107
+   Compiling serde_core v1.0.230
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde v1.0.230
+    Checking hashbrown v0.17.2
+    Checking equivalent v1.0.3
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+    Checking memchr v2.8.4
+    Checking itoa v1.0.19
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Checking indexmap v2.15.0
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.230
+    Checking cdl-model v0.2.0
+    Checking cdl-blocks v0.2.0
+    Checking cdl-cxf v0.2.0
+    Checking cdl-exec v0.2.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.63s
+cargo test --manifest-path packages/cdl/Cargo.toml --locked
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.230
+   Compiling indexmap v2.15.0
+   Compiling serde_json v1.0.157
+   Compiling cdl-model v0.2.0
+   Compiling cdl-blocks v0.2.0
+   Compiling cdl-cxf v0.2.0
+   Compiling cdl-exec v0.2.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.32s
+     Running unittests src/main.rs (packages/cdl/target/debug/build/oba-cdl/0dca83601c2579a9/out/oba_cdl-0dca83601c2579a9)
+
+running 18 tests
+test generator::tests::authored_decimal_ingress_keeps_correct_binary64_bits ... ok
+test generator::tests::unknown_rule_profile_fails_before_any_pipeline_guess ... ok
+test generator::tests::unsupported_temporal_operator_is_explicit ... ok
+test generator::tests::rss_dimensions_and_equal_dimension_ratio_pass ... ok
+test transport::tests::long_horizon_fine_clock_is_refused_before_grid_projection ... ok
+test generator::tests::dimensional_and_stage_errors_fail_closed ... ok
+test transport::tests::millisecond_admission_has_no_rounding_tolerance ... ok
+test parameter_tests::root_connectors_and_card_default_parameters_have_qudt_units ... ok
+test parameter_tests::unknown_binding_and_out_of_bounds_fail_closed ... ok
+test parameter_tests::unknown_reference_fails_instead_of_guessing_scope ... ok
+test parameter_tests::structural_and_event_parameters_require_consistent_rebuild ... ok
+test generator::tests::sqrt_negative_domain_does_not_execute_invalid_input ... ok
+test generator::tests::zero_denominator_does_not_hide_valid_false_or_tiny_denominator ... ok
+test generator::tests::variadic_and_literal_boolean_are_lowered ... ok
+test generator::tests::finite_extremes_and_underflow_remain_known ... ok
+test generator::tests::arithmetic_overflow_is_unknown_without_executor_domain_failure ... ok
+test parameter_tests::root_binding_changes_actual_fc1_after_elaboration_and_compile ... ok
+test generator::tests::max_finite_hundred_slot_mean_matches_preserved_hand_arithmetic ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.24s
+
+     Running unittests src/bin/oba-modelica.rs (packages/cdl/target/debug/build/oba-cdl/bbd2966c39467350/out/oba_modelica-bbd2966c39467350)
+
+running 10 tests
+test writer::final_tests::imported_final_annotation_is_preserved ... ok
+test writer::final_tests::editable_and_locked_defaults_remain_distinct ... ok
+test writer::final_tests::contradictory_metadata_is_rejected ... ok
+test writer::final_tests::final_annotation_is_strictly_boolean ... ok
+test writer::reexport::tests::signed_zero_is_not_silently_rewritten ... ok
+test writer::reexport::tests::exact_small_integer_real_coordinate_is_allowed ... ok
+test writer::reexport::tests::exact_defaults_and_absent_bindings_project_without_overrides ... ok
+test writer::reexport::tests::changed_unknown_duplicate_and_partial_bindings_are_rejected ... ok
+test writer::reexport::tests::declared_unqualified_references_are_preserved_but_unknown_expressions_refuse ... ok
+test writer::reexport::tests::nonfinite_large_integer_and_one_ulp_mismatches_are_rejected ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+uv run pytest packages/cdl/tests packages/cdl/generator/test_runner.py packages/cdl/modelica/
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+============================= test session starts ==============================
+platform darwin -- Python 3.13.14, pytest-8.4.2, pluggy-1.6.0
+rootdir: /private/tmp/oba-source-root-integration-20261214
+configfile: pyproject.toml
+collected 84 items
+
+packages/cdl/tests/test_admission_guards.py ...............              [ 17%]
+packages/cdl/tests/test_ascii_ingress.py .......                         [ 26%]
+packages/cdl/tests/test_cli.py ...................                       [ 48%]
+packages/cdl/tests/test_execution_guards.py .......                      [ 57%]
+packages/cdl/tests/test_modelica_catalog.py ...                          [ 60%]
+packages/cdl/tests/test_provenance.py ..                                 [ 63%]
+packages/cdl/tests/test_trace_contract.py .......                        [ 71%]
+packages/cdl/generator/test_runner.py ......                             [ 78%]
+packages/cdl/modelica/test_final_constraints.py .............            [ 94%]
+packages/cdl/modelica/test_structure.py .....                            [100%]
+
+============================= 84 passed in 38.93s ==============================
+uv run python -m packages.cdl.generator.export_defaults
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Exported 16 semantic/execution profile pairs; no expected outputs
+uv run python -m packages.cdl.modelica.export_profiles
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc01.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc01.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc02.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc02.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc03.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc03.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc04.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc04.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc05.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc05.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc06.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc06.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc07.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc07.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc08.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc08.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc09.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc09.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc10.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc10.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc11.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc11.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc12.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc12.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc13.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc13.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc14.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc14.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/g36.mzvav.fc15.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/g36.mzvav.fc15.mo`
+   Compiling oba-cdl v0.1.0 (/private/tmp/oba-source-root-integration-20261214/packages/cdl)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `packages/cdl/target/debug/oba-modelica /private/tmp/oba-source-root-integration-20261214/packages/cdl/rules/oba.sensor.flatline.jsonld /private/tmp/oba-source-root-integration-20261214/packages/cdl/modelica/generated/oba.sensor.flatline.mo`
+Emitted 16 Modelica default profiles; roundtrip gaps remain separate
+uv run python -m packages.cdl.replay_hand
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+All five preserved literal hand oracles pass the admission candidate
+uv run python -m packages.cdl.generator.run --root . --artifacts packages/cdl/build/canonical conformance --out conformance/results/cdl.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+uv run python -m packages.cdl.generator.native_trace --native-root . --bundle packages/cdl/build/canonical/bundle.json --out packages/cdl/build/native-trace.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Native independent trace: 1005 cases, 85 source pins
+uv run python -m packages.cdl.generator.compare_trace packages/cdl/build/canonical/results.json packages/cdl/build/native-trace.json --bundle packages/cdl/build/canonical/bundle.json --out packages/cdl/build/native-parity.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Exact native comparison: 1005/1005
+uv run python packages/cdl/validate_graphs.py packages/cdl/build/canonical/graphs --cli "/tmp/oba-cdl0-spike-20261214/cli/bin/cdl" --out packages/cdl/build/canonical/published-cli-validation.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2010 semantic/execution CXF graphs validate with the published CLI
+uv run python packages/cdl/validate_graphs.py packages/cdl/rules --cli "/tmp/oba-cdl0-spike-20261214/cli/bin/cdl" --out packages/cdl/build/default-cli-validation.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+32 semantic/execution CXF graphs validate with the published CLI
+uv run python packages/cdl/validate_graphs.py packages/cdl/rules/handbuilt --cli "/tmp/oba-cdl0-spike-20261214/cli/bin/cdl" --out packages/cdl/build/hand-cli-validation.json
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+6 semantic/execution CXF graphs validate with the published CLI

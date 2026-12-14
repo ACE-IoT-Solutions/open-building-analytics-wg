@@ -1,0 +1,29 @@
+// Typed canonical-SI columnar transport with exact original timestamp evidence.
+obaSourceFrame: (profile,input) => do
+  if (not isDict(input) or not isList(input["timestamps"]) or not isDict(input["columns"])) obaSourceFail("invalid_input","/input","Timestamp array and column dictionary required")
+  columns: input["columns"]
+  times: input["timestamps"]
+  profile["requiredColumns"].each((name) => do
+    if (missing(columns,name)) obaSourceFail("missing_column","/columns/"+name,"Required source column absent")
+  end)
+  columns.names.each((name) => do
+    values: columns[name]
+    if (not isList(values) or values.size != times.size) obaSourceFail("invalid_input","/columns/"+name,"Every column must match timestamp length")
+  end)
+  if (has(columns,"equipment_id") and columns["equipment_id"].unique.size > 1) obaSourceFail("invalid_input","/columns/equipment_id","One equipment per history")
+  ticks: times.map((value,i) => obaSourceClock(value,"/rows/"+i.toStr+"/timestamp_utc"))
+  intervals: obaSourceIntervals(ticks)
+  roleNames: profile["requiredColumns"].addAll(profile["optionalColumns"])
+  rows: times.map((value,i) => do
+    row: {}
+    roleNames.each((name) => do
+      meta: profile["operands"]["wire."+name]
+      cell: if (has(columns,name)) columns[name][i] else null
+      number: obaSourceInputNumber(cell,meta["canonicalUnit"],"/rows/"+i.toStr+"/"+name,false)
+      if (number != null and meta["adapter"] == "multiply1000") number = obaSourceFlowWire(number)
+      row = row.set(name,number)
+    end)
+    return row
+  end)
+  return {ticks: ticks,rows: rows,intervals: intervals}
+end

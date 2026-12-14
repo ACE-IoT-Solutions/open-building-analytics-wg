@@ -1,0 +1,49 @@
+// One immutable-source batch fold. Public wrappers never accept caller numerical/gate configuration.
+obaSourceEvaluateFold: (card,input,overrides,capture) => do
+  profile: obaSourceBinding(card)
+  p: obaSourceParameters(profile,overrides)
+  history: obaSourceFrame(profile,input)
+  rows: history["rows"]
+  fans: rows.map(obaSourceOwnFan)
+  proof: rows.map((row) => row["operating_status"])
+  enabled: p["wire"]["require_run_proof"] >= 0.5
+  proven: proof.map((value) => not enabled or (value != null and value > 0.05))
+  id: profile["sourceRuleId"]
+  ready: null
+  states: null
+  known: rows.map((r) => true)
+  records: []
+  active: []
+  running: []
+  raw: []
+  if (id == "FC4") do
+    states = obaSourceFc4(history,fans,proven,p)
+    raw = states["raw"]
+    known = states["known"]
+    active = proven
+    running = fans.map((fan,i) => fan == true and known[i] and states["on"][i])
+    records = raw.map((flag) => obaSourceRaw(flag,{}))
+  end
+  else do
+    ready = obaSourceReadiness(fans,id,p)
+    active = fans.map((fan,i) => fan != null and proven[i])
+    running = fans.map((fan) => fan == true)
+    rows.each((row,i) => do
+      record: if (proven[i] and ready[i]) obaSourcePredicate(id,row,p) else obaSourceHealthy()
+      raw = raw.add(record["raw"])
+      records = records.add(record)
+    end)
+  end
+  zero: obaSourceNumParse("0")
+  holds: history["intervals"].map((interval,i) => if (known[i]) interval["ticks"] else zero)
+  confirmed: obaSourceConfirm(raw,holds,history["intervals"],p)
+  ownBound: rows.any((row) => row["supply_fan_operating_status"] != null or row["supply_fan_command"] != null)
+  resolvedBound: proof.any((value) => value != null)
+  noProof: (enabled and not resolvedBound) or not ownBound
+  summary: obaSourceSummary(holds,active,confirmed,running,noProof)
+  result: {profileId: "openfdd-postgres-16b34032-v1",raw: raw,confirmed: confirmed,summary: summary["summary"],sourceSummary: summary["sourceSummary"]}
+  if (capture) result = result.merge(obaSourceDiagnostics(profile,history,p,fans,proven,active,ready,holds,records,states,summary))
+  return result
+end
+obaSourceEvaluate: (card,input,overrides) => obaSourceEvaluateFold(card,input,overrides,false)
+obaSourceEvaluateWithDiagnostics: (card,input,overrides) => obaSourceEvaluateFold(card,input,overrides,true)

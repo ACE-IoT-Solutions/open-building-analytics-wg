@@ -1,0 +1,129 @@
+// Original OBA signed coefficient/display-scale arithmetic, implemented in Axon.
+obaSourceNum: (negative, coefficient, scale) => do
+  if (scale < 0 or scale > 16383 or floor(scale) != scale) obaSourceFail("invalid_numeric", "", "Invalid display scale")
+  c: obaSourceTrim(coefficient)
+  text: obaSourceLimbText(c)
+  if (text.size > 4096 or (text.size == 4096 and text > obaSourceCoefficientLimit())) obaSourceFail("numeric_profile_limit", "", "Coefficient work bound")
+  return {negative: negative and not obaSourceLimbZero(c), coefficient: c, scale: scale}
+end
+obaSourceNumParse: (text) => do
+  if (not isStr(text) or text.size > 20000) obaSourceFail("invalid_numeric_text", "", "Bounded ASCII decimal required")
+  groups: reGroups(r"([+-]?)([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?", text)
+  if (groups == null or groups[0] != text) obaSourceFail("invalid_numeric_text", "", "Finite ASCII decimal required")
+  mantissa: groups[2]
+  exponent: 0
+  if (groups[3] != null) do
+    raw: groups[3].replace("+", "").replace("-", "")
+    if (raw.size > 5) obaSourceFail("numeric_profile_limit", "", "Exponent work bound")
+    exponent = parseNumber(groups[3])
+  end
+  point: mantissa.index(".")
+  whole: if (point == null) mantissa else if (point == 0) "" else mantissa[0..point-1]
+  fraction: if (point == null or point == mantissa.size-1) "" else mantissa[point+1..-1]
+  digits: whole + fraction
+  left: 0
+  (0..digits.size-1).eachWhile((i) => do
+    if (digits[left..left] != "0" or left == digits.size-1) return true
+    left = left + 1
+    return null
+  end)
+  digits = digits[left..-1]
+  scale: fraction.size - exponent
+  if (digits.size > 4096 or scale > 16383 or scale < -4096 or digits.size + max(0, -scale) > 4096) obaSourceFail("numeric_profile_limit", "", "Decimal work bound")
+  c: obaSourceLimbParse(digits)
+  if (scale < 0) c = obaSourceLimbPower10(c, -scale)
+  return obaSourceNum(groups[1] == "-", c, max(0, scale))
+end
+obaSourceNumText: (a) => do
+  text: obaSourceLimbText(a["coefficient"])
+  scale: a["scale"]
+  if (scale > 0) do
+    text = text.padl(scale + 1, "0")
+    split: text.size - scale
+    text = text[0..split-1] + "." + text[split..-1]
+  end
+  return (if (a["negative"]) "-" else "") + text
+end
+obaSourceNumNegate: (a) => obaSourceNum(not a["negative"], a["coefficient"], a["scale"])
+obaSourceNumCompare: (a, b) => do
+  if (a["negative"] != b["negative"]) return if (a["negative"]) -1 else 1
+  scale: max(a["scale"], b["scale"])
+  result: obaSourceLimbCompare(obaSourceLimbPower10(a["coefficient"], scale-a["scale"]), obaSourceLimbPower10(b["coefficient"], scale-b["scale"]))
+  return if (a["negative"]) -result else result
+end
+obaSourceNumAdd: (a, b) => do
+  scale: max(a["scale"], b["scale"])
+  x: obaSourceLimbPower10(a["coefficient"], scale-a["scale"])
+  y: obaSourceLimbPower10(b["coefficient"], scale-b["scale"])
+  if (a["negative"] == b["negative"]) return obaSourceNum(a["negative"], obaSourceLimbAdd(x,y), scale)
+  if (obaSourceLimbCompare(x,y) >= 0) return obaSourceNum(a["negative"], obaSourceLimbSub(x,y), scale)
+  return obaSourceNum(b["negative"], obaSourceLimbSub(y,x), scale)
+end
+obaSourceNumSub: (a, b) => obaSourceNumAdd(a, obaSourceNumNegate(b))
+obaSourceNumMul: (a, b) => obaSourceNum(a["negative"] != b["negative"], obaSourceLimbMul(a["coefficient"], b["coefficient"]), a["scale"] + b["scale"])
+obaSourceNumWeight: (a) => do
+  if (obaSourceLimbZero(a["coefficient"])) return {weight: 0, first: 0}
+  digits: obaSourceLimbText(a["coefficient"])
+  weight: floor((digits.size - a["scale"] - 1) / 4)
+  shift: -a["scale"] - 4 * weight
+  first: if (shift >= 0) parseNumber(digits) * pow(10,shift) else parseNumber(digits[0..digits.size+shift-1])
+  return {weight: weight, first: first}
+end
+obaSourceNumDivisionScale: (a,b) => do
+  x: obaSourceNumWeight(a)
+  y: obaSourceNumWeight(b)
+  weight: x["weight"] - y["weight"] - (if (x["first"] <= y["first"]) 1 else 0)
+  return min(1000, max(max(16 - 4 * weight, a["scale"]), max(b["scale"], 0)))
+end
+obaSourceNumDiv: (a,b) => do
+  if (obaSourceLimbZero(b["coefficient"])) obaSourceFail("division_by_zero", "", "NUMERIC division by zero")
+  scale: obaSourceNumDivisionScale(a,b)
+  shift: scale + b["scale"] - a["scale"]
+  numerator: a["coefficient"]
+  denominator: b["coefficient"]
+  if (shift >= 0) numerator = obaSourceLimbPower10(numerator,shift)
+  else denominator = obaSourceLimbPower10(denominator,-shift)
+  return obaSourceNum(a["negative"] != b["negative"], obaSourceLimbRoundedDiv(numerator,denominator,false),scale)
+end
+obaSourceNumRound: (a,scale,even) => do
+  if (abs(scale) > 16383 or floor(scale) != scale) obaSourceFail("invalid_scale", "", "Unsupported decimal rounding scale")
+  if (scale >= a["scale"]) return obaSourceNum(a["negative"],obaSourceLimbPower10(a["coefficient"],scale-a["scale"]),scale)
+  divisor: obaSourceLimbPower10([1],a["scale"]-scale)
+  c: obaSourceLimbRoundedDiv(a["coefficient"],divisor,even)
+  if (scale < 0) c = obaSourceLimbPower10(c,-scale)
+  return obaSourceNum(a["negative"],c,max(0,scale))
+end
+obaSourceIntegerSqrt: (a) => do
+  if (obaSourceLimbZero(a)) return [0]
+  digits: obaSourceLimbText(a).size
+  x: obaSourceLimbPower10([1],ceil(digits/2))
+  stopped: false
+  (0..16383).eachWhile((attempt) => do
+    y: obaSourceLimbDivMod(obaSourceLimbAdd(x,obaSourceLimbDivMod(a,x)["quotient"]),[2])["quotient"]
+    if (obaSourceLimbCompare(y,x) >= 0) do stopped = true; return true end
+    x = y
+    return null
+  end)
+  if (not stopped) obaSourceFail("numeric_profile_limit", "", "Integer square root convergence bound")
+  return x
+end
+obaSourceNumSqrt: (a) => do
+  if (a["negative"]) obaSourceFail("numeric_sqrt_negative", "", "Negative NUMERIC square root")
+  weight: obaSourceNumWeight(a)["weight"]
+  scale: min(1000,max(max(16 - (2 * weight + 1),a["scale"]),0))
+  shift: 2*scale-a["scale"]
+  numerator: a["coefficient"]
+  denominator: [1]
+  if (shift >= 0) numerator = obaSourceLimbPower10(numerator,shift)
+  else denominator = obaSourceLimbPower10(denominator,-shift)
+  c: obaSourceIntegerSqrt(obaSourceLimbDivMod(numerator,denominator)["quotient"])
+  twice: obaSourceLimbAdd(obaSourceLimbMulSmall(c,2),[1])
+  if (obaSourceLimbCompare(obaSourceLimbMulSmall(numerator,4),obaSourceLimbMul(denominator,obaSourceLimbMul(twice,twice))) >= 0) c = obaSourceLimbAdd(c,[1])
+  return obaSourceNum(false,c,scale)
+end
+obaSourceNumFloat: (a) => do
+  value: parseNumber(obaSourceNumText(a))
+  if (value == posInf() or value == negInf()) obaSourceFail("float_overflow", "", "NUMERIC cannot project to finite binary64")
+  if (value == 0 and not obaSourceLimbZero(a["coefficient"])) obaSourceFail("float_underflow", "", "Nonzero NUMERIC underflows binary64")
+  return value
+end

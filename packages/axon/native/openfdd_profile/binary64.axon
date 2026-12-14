@@ -1,0 +1,130 @@
+// Original pure Axon binary64 decomposition, correctly rounded decimal projection and literals.
+obaSourceKnown: (value) => do
+  if (not isNumber(value)) return null
+  m: value.as(1)
+  if (m == nan() or m == posInf() or m == negInf()) return null
+  return m
+end
+obaSourceFloatParts: (value) => do
+  v: obaSourceKnown(value)
+  if (v == null) obaSourceFail("invalid_number", "", "Finite binary64 required")
+  negative: v < 0 or (v == 0 and 1 / v == negInf())
+  magnitude: abs(v)
+  if (magnitude == 0) return {negative: negative, significand: 0, exponent: 0, binaryExponent: 0}
+  m: magnitude
+  e: 0
+  (0..1100).eachWhile((i) => do
+    if (m >= 1 and m < 2) return true
+    if (m >= 2) do m = m / 2; e = e + 1 end
+    else do m = m * 2; e = e - 1 end
+    return null
+  end)
+  if (m < 1 or m >= 2) obaSourceFail("numeric_profile_limit", "", "Binary64 normalization bound")
+  significand: if (e < -1022) m * pow(2, e + 1074) else m * 4503599627370496
+  exponent: if (e < -1022) -1074 else e - 52
+  return {negative: negative, significand: significand, exponent: exponent, binaryExponent: e}
+end
+obaSourceExactFloat: (value) => do
+  p: obaSourceFloatParts(value)
+  c: obaSourceLimbSmall(p["significand"])
+  e: p["exponent"]
+  count: abs(e)
+  if (count > 0) count.times((i) => c = obaSourceLimbMulSmall(c, if (e < 0) 5 else 2))
+  return obaSourceNum(p["negative"], c, max(0, -e))
+end
+obaSourceShortest: (value) => do
+  exact: obaSourceExactFloat(abs(value))
+  if (obaSourceLimbZero(exact["coefficient"])) return obaSourceNum(false,[0],0)
+  digits: obaSourceLimbText(exact["coefficient"]).size
+  exponent: digits - exact["scale"] - 1
+  result: null
+  (1..17).eachWhile((n) => do
+    scale: n - exponent - 1
+    shift: exact["scale"] - scale
+    rounded: if (shift > 0) obaSourceLimbRoundedDiv(exact["coefficient"],obaSourceLimbPower10([1],shift),true) else obaSourceLimbPower10(exact["coefficient"],-shift)
+    distance: null
+    [0,-1,1].each((offset) => do
+      coefficient: rounded
+      valid: true
+      if (offset == -1) do
+        if (obaSourceLimbZero(coefficient)) valid = false
+        else coefficient = obaSourceLimbSub(coefficient,[1])
+      end
+      else if (offset == 1) coefficient = obaSourceLimbAdd(coefficient,[1])
+      if (valid and not obaSourceLimbZero(coefficient)) do
+        candidate: if (scale < 0) obaSourceNum(false,obaSourceLimbPower10(coefficient,-scale),0) else obaSourceNum(false,coefficient,scale)
+        if (parseNumber(obaSourceNumText(candidate)) == abs(value)) do
+          delta: obaSourceNumSub(candidate,exact).set("negative",false)
+          better: distance == null
+          if (not better) do
+            comparison: obaSourceNumCompare(delta,distance)
+            better = comparison < 0 or (comparison == 0 and isEven(coefficient[0]))
+          end
+          if (better) do result = candidate; distance = delta end
+        end
+      end
+    end)
+    return if (result != null) true else null
+  end)
+  if (result == null) obaSourceFail("numeric_profile_limit", "", "Shortest binary64 decimal selection")
+  c: result["coefficient"]
+  scale: result["scale"]
+  (0..1075).eachWhile((i) => do
+    if (scale == 0 or obaSourceLimbZero(c) or remainder(c[0],10) != 0) return true
+    c = obaSourceLimbDivMod(c,[10])["quotient"]
+    scale = scale - 1
+    return null
+  end)
+  return obaSourceNum(value < 0,c,scale)
+end
+obaSourceLiteral: (value) => do
+  v: obaSourceKnown(value)
+  if (v == null) obaSourceFail("invalid_number", "", "Finite numerical literal required")
+  if (floor(v) == v) do
+    exact: obaSourceExactFloat(v)
+    integer: obaSourceNumRound(exact,0,false)
+    text: obaSourceNumText(integer)
+    kind: "numeric"
+    if (obaSourceNumCompare(integer,obaSourceNumParse("-2147483648")) >= 0 and obaSourceNumCompare(integer,obaSourceNumParse("2147483647")) <= 0) kind = "integer"
+    else if (obaSourceNumCompare(integer,obaSourceNumParse("-9223372036854775808")) >= 0 and obaSourceNumCompare(integer,obaSourceNumParse("9223372036854775807")) <= 0) kind = "bigint"
+    return {value: v, text: text, kind: kind, numeric: integer}
+  end
+  decimal: obaSourceShortest(v)
+  digits: obaSourceLimbText(decimal["coefficient"])
+  exponent: digits.size - decimal["scale"] - 1
+  text: obaSourceNumText(decimal)
+  if (exponent < -4 or exponent >= 16) do
+    mantissa: digits[0..0] + (if (digits.size > 1) "." + digits[1..-1] else "")
+    text = (if (decimal["negative"]) "-" else "") + mantissa + "e" + (if (exponent < 0) "-" else "+") + abs(exponent).toStr.padl(2,"0")
+  end
+  return {value: v, text: text, kind: "numeric", numeric: decimal}
+end
+obaSourceFloatHex: (value) => do
+  p: obaSourceFloatParts(value)
+  exponent: if (p["significand"] == 0 or p["binaryExponent"] < -1022) 0 else p["binaryExponent"] + 1023
+  fraction: if (exponent == 0) p["significand"] else p["significand"] - 4503599627370496
+  head: exponent + (if (p["negative"]) 2048 else 0)
+  return head.toRadix(16,3) + fraction.toRadix(16,13)
+end
+obaSourceFloatResult: (value) => do
+  if (value == posInf() or value == negInf() or value == nan()) obaSourceFail("float_overflow", "", "Source float8 arithmetic overflow")
+  return value
+end
+obaSourceFloatAdd: (a,b) => obaSourceFloatResult(a + b)
+obaSourceFloatSub: (a,b) => obaSourceFloatResult(a - b)
+obaSourceFloatMul: (a,b) => do
+  value: obaSourceFloatResult(a*b)
+  if (value == 0 and a != 0 and b != 0) obaSourceFail("float_underflow", "", "Source float8 product underflow")
+  return value
+end
+obaSourceFloatDiv: (a,b) => do
+  if (b == 0) obaSourceFail("division_by_zero", "", "Source float8 division by zero")
+  value: obaSourceFloatResult(a/b)
+  if (value == 0 and a != 0) obaSourceFail("float_underflow", "", "Source float8 quotient underflow")
+  return value
+end
+obaSourceWire: (original,value) => do
+  if (value == posInf() or value == negInf()) obaSourceFail("wire_conversion_overflow", "", "Unrepresentable SI wire conversion")
+  if (value == 0 and original != 0) obaSourceFail("wire_conversion_underflow", "", "Nonzero SI wire underflow")
+  return value
+end

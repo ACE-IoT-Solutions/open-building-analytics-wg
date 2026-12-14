@@ -1,0 +1,34 @@
+// Handwritten source parameter-only overload routes and one-way SI transport.
+obaSourceCheckedInteger: (number,kind) => do
+  lower: if (kind == "integer") "-2147483648" else "-9223372036854775808"
+  upper: if (kind == "integer") "2147483647" else "9223372036854775807"
+  if (obaSourceNumCompare(number,obaSourceNumParse(lower)) < 0 or obaSourceNumCompare(number,obaSourceNumParse(upper)) > 0) obaSourceFail("integer_out_of_range", "", "Source integer constant arithmetic overflow")
+  return number
+end
+obaSourceSquareLiteral: (literal) => do
+  squared: obaSourceNumMul(literal["numeric"],literal["numeric"])
+  if (literal["kind"] != "numeric") squared = obaSourceCheckedInteger(squared,literal["kind"])
+  return {kind: literal["kind"],numeric: squared}
+end
+obaSourceRss: (errorA,errorB,fanRise) => do
+  a: obaSourceSquareLiteral(obaSourceLiteral(errorA))
+  b: obaSourceSquareLiteral(obaSourceLiteral(errorB))
+  squared: obaSourceNumAdd(a["numeric"],b["numeric"])
+  if (a["kind"] == "numeric" or b["kind"] == "numeric") do
+    numeric: obaSourceNumSqrt(squared)
+    if (fanRise != null) numeric = obaSourceNumAdd(numeric,obaSourceLiteral(fanRise)["numeric"])
+    return {kind: "numeric",value: obaSourceNumFloat(numeric),numericText: obaSourceNumText(numeric)}
+  end
+  kind: if (a["kind"] == "bigint" or b["kind"] == "bigint") "bigint" else "integer"
+  squared = obaSourceCheckedInteger(squared,kind)
+  value: sqrt(obaSourceNumFloat(squared))
+  if (fanRise != null) value = obaSourceFloatAdd(value,obaSourceNumFloat(obaSourceLiteral(fanRise)["numeric"]))
+  return {kind: "float8",value: value,numericText: na()}
+end
+obaSourceFlowWire: (value) => obaSourceWire(value,value*1000)
+obaSourceConfirmationWire: (value) => do
+  minutes: obaSourceWire(value,value/60)
+  effective: obaSourceWire(minutes,minutes*60)
+  return {minutes: minutes,effectiveSeconds: effective,literal: obaSourceLiteral(effective)}
+end
+obaSourceFanThreshold: (error) => obaSourceNumFloat(obaSourceNumSub(obaSourceNumParse("100.0"),obaSourceLiteral(error)["numeric"]))

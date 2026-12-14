@@ -37,6 +37,12 @@ oba_describe <- function(rule_id) {
   jsonlite::fromJSON(path, simplifyVector = FALSE)
 }
 
+.oba_r_admitted <- function(card) {
+  status <- card[["implementations", exact = TRUE]][["r", exact = TRUE]][["status", exact = TRUE]]
+  is.character(status) && length(status) == 1L && !is.na(status) &&
+    status %in% c("implemented", "verified")
+}
+
 .oba_params <- function(card, overrides) {
   named <- !length(overrides) || (!is.null(names(overrides)) && !anyDuplicated(names(overrides)))
   if (!is.list(overrides) || !named) {
@@ -79,7 +85,7 @@ oba_run <- function(rule_id, data, params = list(), streaming = FALSE) {
     return(.oba_source_public(card, data, params, streaming, FALSE))
   }
   if (!identical(streaming, FALSE)) stop("oba_run is a batch API", call. = FALSE)
-  if (!rule_id %in% oba_rules() || identical(card$implementations$r$status, "not_implemented")) {
+  if (!rule_id %in% oba_rules() || !.oba_r_admitted(card)) {
     stop(structure(
       list(message = paste("not_implemented: no native R kernel for", rule_id), call = NULL),
       class = c("oba_not_implemented", "error", "condition")

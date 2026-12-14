@@ -1,8 +1,5 @@
 .oba_source_public <- function(card, data, params, streaming, capture) {
-  status <- card$implementations$r$status
-  admitted <- is.character(status) && length(status) == 1 && !is.na(status) &&
-    status %in% c("implemented", "verified")
-  if (!admitted) {
+  if (!.oba_r_admitted(card)) {
     stop(structure(
       list(message = paste("not_implemented: no admitted R capability for", card$id), call = NULL),
       class = c("oba_not_implemented", "error", "condition")

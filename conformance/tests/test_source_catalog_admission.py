@@ -32,7 +32,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         assert card["specVersion"] == "0.3.0"
         assert card["status"] == "draft"
         for language, implementation in card["implementations"].items():
-            if language in {"python", "rust", "sql"}:
+            if language in {"python", "rust", "sql", "r", "axon"}:
                 assert implementation["status"] == "implemented"
                 assert (ROOT / implementation["path"]).is_file()
             else:

@@ -1,0 +1,53 @@
+// Actual source decimal totals and separately suppressed common projection.
+obaSourceSumTicks: (holds,mask) => do
+  total: obaSourceNumParse("0")
+  holds.each((value,i) => do
+    if (mask[i]) total = obaSourceNumAdd(total,value)
+  end)
+  return total
+end
+obaSourceSummary: (holds,active,confirmed,running,noProof) => do
+  zeroTick: obaSourceNumParse("0")
+  if (holds.isEmpty) return {summary: {status: "not_assessed",reason: "no_data",activeSeconds: 0,coveredSeconds: 0,faultSeconds: 0},sourceSummary: na(),suppression: {noRunProof: noProof,insufficientRunningSamples: false,runningSamples: 0,sampleCount: 0,runningSamplePercent: na()},totals: {unsuppressedCovered: "0",unsuppressedActive: "0",unsuppressedConfirmed: "0",covered: "0",active: "0",fault: "0"}}
+  zero: obaSourceNumParse("0.0")
+  held: zero
+  activity: zero
+  fault: zero
+  first: true
+  holds.each((tick,i) => do
+    value: if (obaSourceLimbZero(tick["coefficient"])) zero else obaSourceNum(false,tick["coefficient"],6)
+    selectedActive: if (active[i]) value else zero
+    selectedFault: if (confirmed[i]) value else zero
+    if (first) do held = value; activity = selectedActive; fault = selectedFault; first = false end
+    else do held = obaSourceNumAdd(held,value); activity = obaSourceNumAdd(activity,selectedActive); fault = obaSourceNumAdd(fault,selectedFault) end
+  end)
+  all: holds.map((v) => true)
+  heldTicks: obaSourceSumTicks(holds,all)
+  activeTicks: obaSourceSumTicks(holds,active)
+  faultTicks: obaSourceSumTicks(holds,confirmed)
+  internal: {unsuppressedCovered: obaSourceNumText(heldTicks),unsuppressedActive: obaSourceNumText(activeTicks),unsuppressedConfirmed: obaSourceNumText(faultTicks)}
+  runningSamples: running.findAll((v) => v == true).size
+  runningPercent: runningSamples / running.size * 100
+  below: runningPercent < 5
+  status: "pass"
+  reason: na()
+  source: {}
+  if (noProof) do
+    source = {faultHours: na(),coveredHours: "0.0",activeHours: "0.0",faultPercent: na()}
+    status = "not_assessed"
+    reason = "source_no_run_proof"
+    heldTicks = zeroTick
+    activeTicks = zeroTick
+    faultTicks = zeroTick
+  end
+  else do
+    hour: obaSourceNumParse("3600.0")
+    percentage: if (obaSourceLimbZero(activity["coefficient"])) zero else obaSourceNumDiv(obaSourceNumMul(obaSourceNumParse("100.0"),fault),activity)
+    source = {faultHours: obaSourceNumText(if (below) zero else obaSourceNumDiv(fault,hour)),coveredHours: obaSourceNumText(obaSourceNumDiv(held,hour)),activeHours: obaSourceNumText(obaSourceNumDiv(activity,hour)),faultPercent: obaSourceNumText(if (below) zero else percentage)}
+    if (below) do status = "not_assessed"; reason = "source_insufficient_running_samples"; faultTicks = zeroTick end
+    else if (obaSourceLimbZero(activeTicks["coefficient"])) do status = "not_assessed"; reason = "no_active_time" end
+    else if (not obaSourceLimbZero(faultTicks["coefficient"])) status = "fault"
+  end
+  totals: internal.merge({covered: obaSourceNumText(heldTicks),active: obaSourceNumText(activeTicks),fault: obaSourceNumText(faultTicks)})
+  return {summary: {status: status,reason: reason,activeSeconds: obaSourceTickSeconds(activeTicks),coveredSeconds: obaSourceTickSeconds(heldTicks),faultSeconds: obaSourceTickSeconds(faultTicks)},sourceSummary: source,suppression: {noRunProof: noProof,insufficientRunningSamples: below,runningSamples: runningSamples,sampleCount: running.size,runningSamplePercent: runningPercent},totals: totals}
+end
