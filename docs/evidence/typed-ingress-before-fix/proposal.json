@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-14",
+  "status": "Pre-fix repro/hand oracle proposal; no shared/native changes",
+  "policy": "Typed Float64 ingress does not coerce strings/booleans; numeric lexical CSV parsing is explicit adapter work",
+  "expectedOrigin": "Two expected.json files written by hand before observed-before-fix runtime calls; no generator or native-derived expected values",
+  "sourcePins": {
+    "packages/python/src/open_building_analytics/core/operating_state.py": "80071b5404b6cbe5491563c70f4cb7a144103b8298b44f519c2756718101b094",
+    "packages/python/src/open_building_analytics/core/gates.py": "e2cfcf90f59a70ebb94a1342de46cb4bc56f56d819686bfd5605103cb0e75ca8",
+    "packages/sql/harness/classifier.py": "3e7d8ca6230e86f7498ac0c7404c0f9597710d4c1c0880c0589a9ccdb5e020f3",
+    "packages/sql/harness/classifier_config.py": "cfd70376b284a831244cc7f5d17f10a5e6179560e55241250fda6d516f69eb0a",
+    "spec/operating-state.md": "cd2e4035b04a42f7267d19d32b01129f0f2139bcd7f70c33fa0386a70f6baf15"
+  },
+  "observations": "Current Python and DuckDB SQL classify numeric text state and numeric text timestamp instead of preserving missing/invalid timestamp",
+  "SQLCaution": "classify_csv passes raw strings today; change it to explicit CSV number parsing separately before making typed finite strict",
+  "RustScope": "Native Inputs uses Vec<f64>; textual cells cannot enter this typed representation. JSON configuration number as_f64 is strict. No Rust text-input execution claim.",
+  "files": {
+    "source-before-fix.json": "f68bc9465506b526f497806297a4586dd27f97927e3ad8005fce1cb0c6f61a2d",
+    "numeric-text-state/expected.json": "1c002919d4b0767316d20970a3fbb7b7e0a5f274be5d08ce5fa1e1bffa5abc53",
+    "numeric-text-state/sql-duckdb-observed-before-fix.json": "97124c4aab2a2703fbc2e001989768672c0b1c8c977d76d614c06e4d2e1e6a04",
+    "numeric-text-state/input.json": "c0592c9d3fc4dd307c6ee1e0b2ad97fe5a59f3183e71f79c4d9c2a33f3db5b2b",
+    "numeric-text-state/observed-before-fix.json": "97124c4aab2a2703fbc2e001989768672c0b1c8c977d76d614c06e4d2e1e6a04",
+    "numeric-text-state/basis.md": "d4bfa966ec1a9112b8319fa4be0ec1d6afce95114bda003bd907ef1c5c65ee0a",
+    "numeric-text-timestamp/expected.json": "0e902a58953ab13648d44ee7916e31627dfb40ad982215b116234ad65b1ffcb0",
+    "numeric-text-timestamp/sql-duckdb-observed-before-fix.json": "97124c4aab2a2703fbc2e001989768672c0b1c8c977d76d614c06e4d2e1e6a04",
+    "numeric-text-timestamp/input.json": "9e5fe2287ed9965668a013bd17bade047f4f9456393783388859c243b0c0abe2",
+    "numeric-text-timestamp/observed-before-fix.json": "97124c4aab2a2703fbc2e001989768672c0b1c8c977d76d614c06e4d2e1e6a04",
+    "numeric-text-timestamp/basis.md": "d4bfa966ec1a9112b8319fa4be0ec1d6afce95114bda003bd907ef1c5c65ee0a"
+  }
+}

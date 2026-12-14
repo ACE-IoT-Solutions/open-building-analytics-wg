@@ -13,6 +13,38 @@ from open_building_analytics import classify_operating_state
 
 ROOT = Path(__file__).resolve().parents[4]
 VECTORS = ROOT / "classifiers/g36-mzvav/vectors"
+TYPED_INPUTS = sorted((ROOT / "classifiers/g36-mzvav/typed-inputs").glob("*/input.json"))
+
+
+@pytest.mark.parametrize("path", TYPED_INPUTS, ids=lambda path: path.parent.name)
+def test_typed_numeric_text_is_not_inferred(path):
+    case = json.loads(path.read_text())
+    expected = json.loads((path.parent / "expected.json").read_text())
+    assert classify_operating_state(case["binding"], case["inputs"]) == expected
+
+
+def test_numpy_numeric_arrays_remain_supported():
+    import numpy as np
+
+    config = {
+        "contractVersion": "g36-mzvav-state-1",
+        "mode": "supplied",
+        "fanProof": {"source": "status", "column": "fan", "threshold": 0.05},
+        "stateColumn": "state",
+    }
+    result = classify_operating_state(
+        config,
+        {
+            "timestamps": np.array([0, 60], dtype=np.int64),
+            "columns": {"fan": np.array([1, 1], dtype=np.float32), "state": np.array([1, 2])},
+        },
+    )
+    assert result == {
+        "rows": [
+            {"state": state, "assessment": "classified", "reason": None, "input": None}
+            for state in [1, 2]
+        ]
+    }
 
 
 def csv_inputs(path):

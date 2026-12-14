@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from open_building_analytics.core.csv_ingress import read_numeric_csv
 from open_building_analytics.core.stages import (
     FanProof,
     StageConfig,
@@ -22,6 +23,43 @@ DIAGNOSTICS = {
     "temperature_a": "averagedTemperatureA",
     "temperature_b": "averagedTemperatureB",
 }
+
+
+def test_csv_mixed_text_keeps_neighboring_numeric_observations(tmp_path):
+    from open_building_analytics.core.timebase import timestamps, utc_index
+
+    path = tmp_path / "mixed.csv"
+    path.write_text(
+        "timestamp_utc,fan,temperature\n"
+        "1970-01-01T00:00:00Z,1,10\n"
+        "1970-01-01T00:01:00Z,True,bad\n"
+        "1970-01-01T00:02:00Z,1,12\n"
+    )
+    frame = read_numeric_csv(path)
+    frame.index = utc_index(frame.pop("timestamp_utc"))
+    config = StageConfig(
+        FanProof("fan", "status", 0.05),
+        (WindowSpec("temperature", 0, "averagedTemperature"),),
+        None,
+        ("temperature",),
+        3600,
+        0,
+        0,
+    )
+    result = evaluate_stages(
+        {"timestamps": timestamps(frame), "columns": frame.to_dict("list")},
+        config,
+        lambda operands: operands["temperature"] > 0,
+    ).as_dict()
+    assert result["raw"] == [True, None, True]
+    assert result["confirmed"] == [True, None, True]
+    assert result["summary"] == {
+        "status": "fault",
+        "reason": None,
+        "faultSeconds": 60,
+        "coveredSeconds": 60,
+        "activeSeconds": 60,
+    }
 
 
 def configuration(case):

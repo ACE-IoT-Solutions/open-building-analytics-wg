@@ -1,5 +1,11 @@
 # G36 classifier and gate fixtures
 
+`typed-inputs/` contains separate pre-fix, hand-authored API ingress examples. Numeric-looking
+text remains text at this boundary: state text is missing evidence and timestamp text is an
+invalid timestamp. CSV fixtures remain in `vectors/`, where adapters explicitly parse numeric
+lexemes first. The two sets test different boundaries; these typed examples do not change the
+original44 CSV or25 stage fixture identities.
+
 Frozen contract g36-mzvav-state-1. The original39 classifier and18 stage fixtures were authored
 and independently reviewed before native implementations. Additional reviewed branches preserve
 literal hand arithmetic. The frozen contract is

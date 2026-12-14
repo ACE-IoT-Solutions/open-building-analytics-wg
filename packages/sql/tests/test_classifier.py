@@ -17,6 +17,7 @@ assert SPEC and SPEC.loader
 CLASSIFIER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CLASSIFIER)
 CASES = sorted((ROOT / "classifiers/g36-mzvav/vectors").glob("*/case.json"))
+TYPED_INPUTS = sorted((ROOT / "classifiers/g36-mzvav/typed-inputs").glob("*/input.json"))
 
 
 @pytest.fixture(params=["duckdb", "postgres"])
@@ -24,6 +25,28 @@ def engine(request):
     if request.param == "postgres" and not os.environ.get("OBA_POSTGRES_DSN"):
         pytest.skip("PostgreSQL classifier verification requires OBA_POSTGRES_DSN")
     return request.param
+
+
+@pytest.mark.parametrize("path", TYPED_INPUTS, ids=lambda path: path.parent.name)
+def test_typed_numeric_text_is_not_inferred(engine, path):
+    case = json.loads(path.read_text())
+    expected = json.loads((path.parent / "expected.json").read_text())
+    inputs = case["inputs"]
+    assert (
+        CLASSIFIER.classify(case["binding"], inputs["timestamps"], inputs["columns"], engine)
+        == expected
+    )
+
+
+def test_csv_numeric_text_is_explicitly_parsed(engine, tmp_path):
+    path = tmp_path / "observations.csv"
+    path.write_text("timestamp_utc,fan,state\n1970-01-01T00:00:00Z,1,1\n1970-01-01T00:01:00Z,1,2\n")
+    assert CLASSIFIER.classify_csv(binding(), path, engine) == {
+        "rows": [
+            {"state": state, "assessment": "classified", "reason": None, "input": None}
+            for state in [1, 2]
+        ]
+    }
 
 
 @pytest.mark.parametrize("path", CASES, ids=lambda path: path.parent.name)
