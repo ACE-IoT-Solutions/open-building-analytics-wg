@@ -27,7 +27,7 @@
   card_id <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)$id
   ids <- vapply(available, card_id, "")
   wanted <- vapply(packaged, card_id, "")
-  if (!length(wanted) || anyDuplicated(ids) || anyDuplicated(wanted) || !all(wanted %in% ids)) {
+  if (!length(wanted) || anyDuplicated(ids) || anyDuplicated(wanted) || !setequal(wanted, ids)) {
     stop("packaged R cards must resolve uniquely to canonical source", call. = FALSE)
   }
   cards <- available[match(wanted, ids)]

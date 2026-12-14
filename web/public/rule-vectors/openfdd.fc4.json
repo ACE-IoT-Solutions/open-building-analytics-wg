@@ -1,0 +1,500 @@
+{
+  "ruleId": "openfdd.fc4",
+  "vectors": [
+    {
+      "id": "all-actuators-null",
+      "kind": "missing",
+      "title": "All actuators null",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "With fan on and all three actuator cells null, source classifier falls through to1; CASE is not canonical unknown. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/all-actuators-null/case.json",
+        "input": "../vectors/openfdd.fc4/all-actuators-null/input.csv",
+        "expected": "../vectors/openfdd.fc4/all-actuators-null/expected.json"
+      }
+    },
+    {
+      "id": "cooling-priority",
+      "kind": "boundary",
+      "title": "Cooling priority",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Cooling1 wins over damper1 and heating1. Every row is state3, so no entries despite varying lower-priority commands. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/cooling-priority/case.json",
+        "input": "../vectors/openfdd.fc4/cooling-priority/input.csv",
+        "expected": "../vectors/openfdd.fc4/cooling-priority/expected.json"
+      }
+    },
+    {
+      "id": "cooling-threshold-above",
+      "kind": "boundary",
+      "title": "Cooling threshold above",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "C0.10000000000000002 passes literal percent>0.1; it is not a10% threshold. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/cooling-threshold-above/case.json",
+        "input": "../vectors/openfdd.fc4/cooling-threshold-above/input.csv",
+        "expected": "../vectors/openfdd.fc4/cooling-threshold-above/expected.json"
+      }
+    },
+    {
+      "id": "cooling-threshold-equal",
+      "kind": "boundary",
+      "title": "Cooling threshold equal",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "C0.1 is not >0.1; replacing would-be state3 commands by exactly0.1 collapses all rows tostate1. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/cooling-threshold-equal/case.json",
+        "input": "../vectors/openfdd.fc4/cooling-threshold-equal/input.csv",
+        "expected": "../vectors/openfdd.fc4/cooling-threshold-equal/expected.json"
+      }
+    },
+    {
+      "id": "damper-threshold-above",
+      "kind": "boundary",
+      "title": "Damper threshold above",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Damper0.5000000000000001 passes literal percent>0.5 and yields two entries into2. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/damper-threshold-above/case.json",
+        "input": "../vectors/openfdd.fc4/damper-threshold-above/input.csv",
+        "expected": "../vectors/openfdd.fc4/damper-threshold-above/expected.json"
+      }
+    },
+    {
+      "id": "damper-threshold-equal",
+      "kind": "boundary",
+      "title": "Damper threshold equal",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Damper0.5 is not >0.5, so would-be state2 rows remain1. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/damper-threshold-equal/case.json",
+        "input": "../vectors/openfdd.fc4/damper-threshold-equal/input.csv",
+        "expected": "../vectors/openfdd.fc4/damper-threshold-equal/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "title": "Empty",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "No rows: grouped sourceSummary absent and common no_data0. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/empty/case.json",
+        "input": "../vectors/openfdd.fc4/empty/input.csv",
+        "expected": "../vectors/openfdd.fc4/empty/expected.json"
+      }
+    },
+    {
+      "id": "fan-off-row-retrospective",
+      "kind": "gate_off",
+      "title": "Fan off row retrospective",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Sequence1/3/0/3 has two entries into3; completed counts label EVERY row, including off row2, because base.raw has no own fan recheck. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/fan-off-row-retrospective/case.json",
+        "input": "../vectors/openfdd.fc4/fan-off-row-retrospective/input.csv",
+        "expected": "../vectors/openfdd.fc4/fan-off-row-retrospective/expected.json"
+      }
+    },
+    {
+      "id": "fan-unknown-row-retrospective",
+      "kind": "missing",
+      "title": "Fan unknown row retrospective",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Both own signals null at row2 derive0, but other rows supply global own proof. Completed counts still label unknown row2 true under resolved proof. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/fan-unknown-row-retrospective/case.json",
+        "input": "../vectors/openfdd.fc4/fan-unknown-row-retrospective/input.csv",
+        "expected": "../vectors/openfdd.fc4/fan-unknown-row-retrospective/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Default delta5: thirteen alternating1/3 rows at300s offsets. First UTC hour has six entries into3, so first12 raw labels true. Last row at3600s has only one entry into1 in its new hour, raw false. Default3600s confirmation reaches true only at row11; fault300s. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/fault/case.json",
+        "input": "../vectors/openfdd.fc4/fault/input.csv",
+        "expected": "../vectors/openfdd.fc4/fault/expected.json"
+      }
+    },
+    {
+      "id": "filtered-lag-bridge",
+      "kind": "gate_off",
+      "title": "Filtered lag bridge",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "States1/2/3/1/3 with row1 unproven give filtered1/3/1/3, two entries into3. Only unproven row1 raw false. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/filtered-lag-bridge/case.json",
+        "input": "../vectors/openfdd.fc4/filtered-lag-bridge/input.csv",
+        "expected": "../vectors/openfdd.fc4/filtered-lag-bridge/expected.json"
+      }
+    },
+    {
+      "id": "first-row-not-entry",
+      "kind": "boundary",
+      "title": "First row not entry",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Sequence3/1/3 enters3 only once because initial3 is not an entry. Both counts1 equal threshold. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/first-row-not-entry/case.json",
+        "input": "../vectors/openfdd.fc4/first-row-not-entry/input.csv",
+        "expected": "../vectors/openfdd.fc4/first-row-not-entry/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets0/4000/4060/4120, states1/3/1/3: gap zeros first hold and breaks confirmation but LAG crosses gap into new hour, whose3count2 exceeds1. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/gap/case.json",
+        "input": "../vectors/openfdd.fc4/gap/input.csv",
+        "expected": "../vectors/openfdd.fc4/gap/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved proof0 globally filters all entry rows and blocks raw; own fan remains known. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/gate-off/case.json",
+        "input": "../vectors/openfdd.fc4/gate-off/input.csv",
+        "expected": "../vectors/openfdd.fc4/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Constant state1 has no entries after first row; first row is never counted as an entry. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/healthy/case.json",
+        "input": "../vectors/openfdd.fc4/healthy/input.csv",
+        "expected": "../vectors/openfdd.fc4/healthy/expected.json"
+      }
+    },
+    {
+      "id": "heating-positive",
+      "kind": "boundary",
+      "title": "Heating positive",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Heating0.000001>0 yields source4 when cooling/damper inactive;1/4 alternation exceeds per-state count1. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/heating-positive/case.json",
+        "input": "../vectors/openfdd.fc4/heating-positive/input.csv",
+        "expected": "../vectors/openfdd.fc4/heating-positive/expected.json"
+      }
+    },
+    {
+      "id": "hour-crossing-lag",
+      "kind": "boundary",
+      "title": "Hour crossing lag",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets3540/3600/3660/3720, states1/3/1/3: LAG crosses hour boundary so new hour counts two entries into3. Prior hour0 remains false. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/hour-crossing-lag/case.json",
+        "input": "../vectors/openfdd.fc4/hour-crossing-lag/input.csv",
+        "expected": "../vectors/openfdd.fc4/hour-crossing-lag/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets0/45/110/190/240 retain the completed-hour destination counts; no poll-inferred or rolling-hour substitution. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/irregular/case.json",
+        "input": "../vectors/openfdd.fc4/irregular/input.csv",
+        "expected": "../vectors/openfdd.fc4/irregular/expected.json"
+      }
+    },
+    {
+      "id": "missing-command-status-proves",
+      "kind": "missing",
+      "title": "Missing command status proves",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Required fan command column null is permitted; own status1 supplies proof and derived states. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/missing-command-status-proves/case.json",
+        "input": "../vectors/openfdd.fc4/missing-command-status-proves/input.csv",
+        "expected": "../vectors/openfdd.fc4/missing-command-status-proves/expected.json"
+      }
+    },
+    {
+      "id": "missing-cooling",
+      "kind": "missing",
+      "title": "Missing cooling",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Null cooling falls through to damper and heating;1/2 alternation still creates two entries into each. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/missing-cooling/case.json",
+        "input": "../vectors/openfdd.fc4/missing-cooling/input.csv",
+        "expected": "../vectors/openfdd.fc4/missing-cooling/expected.json"
+      }
+    },
+    {
+      "id": "missing-damper",
+      "kind": "missing",
+      "title": "Missing damper",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Null damper cells do not add a validity gate; cooling1/0 still alternates3/1 and exceeds destination counts. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/missing-damper/case.json",
+        "input": "../vectors/openfdd.fc4/missing-damper/input.csv",
+        "expected": "../vectors/openfdd.fc4/missing-damper/expected.json"
+      }
+    },
+    {
+      "id": "missing-proof",
+      "kind": "missing",
+      "title": "Missing proof",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved proof all null with gate enabled triggers source no-run-proof global suppression. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/missing-proof/case.json",
+        "input": "../vectors/openfdd.fc4/missing-proof/input.csv",
+        "expected": "../vectors/openfdd.fc4/missing-proof/expected.json"
+      }
+    },
+    {
+      "id": "mode-expiry-observed",
+      "kind": "boundary",
+      "title": "Mode expiry observed",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Mode1 at0 only. At3600 age exactly3600 known; at3601/3660 unknown. New hour count into1=2 retrospectively permits raw at3600 only; that original row holds1s, no synthetic expiry. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/mode-expiry-observed/case.json",
+        "input": "../vectors/openfdd.fc4/mode-expiry-observed/input.csv",
+        "expected": "../vectors/openfdd.fc4/mode-expiry-observed/expected.json"
+      }
+    },
+    {
+      "id": "mode-globally-unbound",
+      "kind": "missing",
+      "title": "Mode globally unbound",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "All operating_mode_status null globally triggers source known/on fallback, without claiming measured site mode. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/mode-globally-unbound/case.json",
+        "input": "../vectors/openfdd.fc4/mode-globally-unbound/input.csv",
+        "expected": "../vectors/openfdd.fc4/mode-globally-unbound/expected.json"
+      }
+    },
+    {
+      "id": "mode-known-off",
+      "kind": "gate_off",
+      "title": "Mode known off",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Known mode0 throughout blocks raw but held time remains covered. Sample running fraction0 suppresses public fault. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/mode-known-off/case.json",
+        "input": "../vectors/openfdd.fc4/mode-known-off/input.csv",
+        "expected": "../vectors/openfdd.fc4/mode-known-off/expected.json"
+      }
+    },
+    {
+      "id": "mode-prefix-unknown",
+      "kind": "missing",
+      "title": "Mode prefix unknown",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Mode null/1/null/null/null: prefix is unknown because mode is bound later; first hold excluded and raw false, later carried mode known/on. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/mode-prefix-unknown/case.json",
+        "input": "../vectors/openfdd.fc4/mode-prefix-unknown/input.csv",
+        "expected": "../vectors/openfdd.fc4/mode-prefix-unknown/expected.json"
+      }
+    },
+    {
+      "id": "no-own-proof",
+      "kind": "missing",
+      "title": "No own proof",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Both own signals globally absent suppress summary; states0 have no counted entries. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/no-own-proof/case.json",
+        "input": "../vectors/openfdd.fc4/no-own-proof/input.csv",
+        "expected": "../vectors/openfdd.fc4/no-own-proof/expected.json"
+      }
+    },
+    {
+      "id": "one-destination-above",
+      "kind": "boundary",
+      "title": "One destination above",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Sequence1/3/1/3 has two entries into3>1 though destination1 count1; whole completed hour labels all four rows. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/one-destination-above/case.json",
+        "input": "../vectors/openfdd.fc4/one-destination-above/input.csv",
+        "expected": "../vectors/openfdd.fc4/one-destination-above/expected.json"
+      }
+    },
+    {
+      "id": "per-destination-not-total",
+      "kind": "boundary",
+      "title": "Per destination not total",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Sequence1/2/3/4/1 makes four total entries but only one into each destination; delta1 is not exceeded. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/per-destination-not-total/case.json",
+        "input": "../vectors/openfdd.fc4/per-destination-not-total/input.csv",
+        "expected": "../vectors/openfdd.fc4/per-destination-not-total/expected.json"
+      }
+    },
+    {
+      "id": "proof-disabled",
+      "kind": "gate_off",
+      "title": "Proof disabled",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved proof0 with requireRunProof0 includes all source states; hourly counts and raw fault remain. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/proof-disabled/case.json",
+        "input": "../vectors/openfdd.fc4/proof-disabled/input.csv",
+        "expected": "../vectors/openfdd.fc4/proof-disabled/expected.json"
+      }
+    },
+    {
+      "id": "single-row",
+      "kind": "irregular",
+      "title": "Single row",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "One state3 observation is not an entry; no forward held tail. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/single-row/case.json",
+        "input": "../vectors/openfdd.fc4/single-row/input.csv",
+        "expected": "../vectors/openfdd.fc4/single-row/expected.json"
+      }
+    },
+    {
+      "id": "strict-count-equality",
+      "kind": "boundary",
+      "title": "Strict count equality",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Sequence1/3/1 has one entry into each destination1/3, equal delta1 and not strictly greater. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/strict-count-equality/case.json",
+        "input": "../vectors/openfdd.fc4/strict-count-equality/input.csv",
+        "expected": "../vectors/openfdd.fc4/strict-count-equality/expected.json"
+      }
+    },
+    {
+      "id": "unproven-flaps-skipped",
+      "kind": "gate_off",
+      "title": "Unproven flaps skipped",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Filter1/3/1/3/1 by proof1/0/1/0/1; remaining1/1/1 has no entries, not four transitions. Inputs/manual raw contract frozen before exact original SQL replay. Final literal outputs and exact decimal strings are independently source-oracle derived, never new OBA predicate or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc4/unproven-flaps-skipped/case.json",
+        "input": "../vectors/openfdd.fc4/unproven-flaps-skipped/input.csv",
+        "expected": "../vectors/openfdd.fc4/unproven-flaps-skipped/expected.json"
+      }
+    }
+  ]
+}

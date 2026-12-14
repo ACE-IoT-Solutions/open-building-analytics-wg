@@ -113,3 +113,13 @@ Additional runtime naming/linking and maintainer outreach remain owner-held; non
 
 Handwritten code is MIT; generated original card prose/metadata is CC-BY-4.0. The external
 Haxall runtime remains AFL-3.0. See `LICENSE`, `NOTICE` and the pinned source records.
+
+## Catalog compatibility
+
+Schema 0.3 metadata includes the separate pinned Open-FDD PostgreSQL source
+profile. Catalog/list/describe operations expose its definitions alongside the
+canonical 0.2 cards; a definition is not a native implementation claim. Native
+execution in this package remains the canonical 16-rule set. Source-profile
+execution fails explicitly until a handwritten kernel and its evidence are
+admitted. Declared unavailable cards are excluded from native conformance; a
+claimed capability without a kernel must fail.

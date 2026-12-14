@@ -19,10 +19,7 @@ pub fn list_rules() -> Result<JsValue, JsValue> {
 /// Read one compiled rule card.
 #[wasm_bindgen]
 pub fn describe(id: &str) -> Result<JsValue, JsValue> {
-    let card = oba_rules::metadata()
-        .into_iter()
-        .find(|c| c["id"] == id)
-        .ok_or_else(|| error(format!("Unknown rule: {id}")))?;
+    let card = oba_rules::describe(id).map_err(error)?;
     card.serialize(&serde_wasm_bindgen::Serializer::json_compatible())
         .map_err(error)
 }
@@ -35,6 +32,7 @@ pub fn run(
     columns: &Object,
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
+    oba_rules::require_native(id).map_err(error)?;
     let mut input = Inputs {
         timestamps: timestamps.to_vec(),
         columns: Default::default(),

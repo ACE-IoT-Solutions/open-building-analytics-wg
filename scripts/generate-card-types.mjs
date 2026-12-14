@@ -46,7 +46,14 @@ export interface CodeAsset {
   previewHtml: string; sourceBytes: number; lineCount: number; previewLineCount: number;
 }
 /** Presentation artifacts are added by build_content.py and enrich-content.mjs. */
+export interface SourceProfilePresentation {
+  id: string; sourceRuleId: string; sourceCommit: string; sqlFile: string; sqlSha256: string;
+  clock: string; streaming: boolean; policyDetails: string; bindingDetails: string;
+  operands: { id: string; unit: string; kind: string; details: string }[];
+  parameters: { name: string; wireKey: string; adapter: string; canonicalUnit: string; sourceDefaultLiteral: string; sourceUnit: string; details: string }[];
+}
 export interface Rule extends RuleCard {
+  sourceProfile?: SourceProfilePresentation;
   code: Record<string, string>;
   notes: string;
   notesSourcePath: string;

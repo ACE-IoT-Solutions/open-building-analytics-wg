@@ -12,7 +12,7 @@ small, code { overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid #005b85; outline-offset: 2px; }
 @media print { .table-scroll { overflow: visible; } table { min-width: 0; } }
 </style></head><body>
-<h1>Rule review table</h1><p>16 cards. Source register SHA256 46d8b72cef8916832c43c5842752b38de115977c1f39df9f0483227279e0d4b3.</p>
+<h1>Rule review table</h1><p>31 cards. Source register SHA256 46d8b72cef8916832c43c5842752b38de115977c1f39df9f0483227279e0d4b3.</p>
 <p>This table preserves recorded reviewer names and scopes. An agent record is not human signoff. Register retrieval status and scoped card review are separate; this tool neither establishes original prose nor promotes any status.</p>
 <p>Follow <a href="../rule-review.md">the rule-review checklist</a>. Recompute the worked example independently and inspect source, defaults, units and original explanations.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Rule review table"><table><caption>Recorded card, equation, input, default, source and reviewer evidence</caption><thead><tr><th scope="col">Identity and purpose</th><th scope="col">Equation and inputs</th><th scope="col">Parameter units, bounds and default sources</th><th scope="col">Reviewers and source status</th></tr></thead><tbody><tr><th scope="row">g36.mzvav.fc01<br>revision 10 · reviewed<p>Duct pressure below target at full fan command</p><p>Persistent low duct pressure can leave terminals short of requested airflow. This screen directs a pressure, fan and air-path investigation; it does not identify a failed component or quantify savings.</p><small>rules/g36.mzvav/fc01/card.yaml<br>SHA256 f19d8dad4fcc575dcd19714d84597eb68bb3b9c3879f0b7524818dd2c04c6242</small></th><td><pre>\bar p_d &lt; p_{sp}-\epsilon_p\quad\land\quad u_f\ge u_{full}-\epsilon_u</pre><pre>{
@@ -3891,4 +3891,2820 @@ small, code { overflow-wrap: anywhere; }
     &quot;max&quot;: 1,
     &quot;defaultSource&quot;: &quot;oba-original&quot;
   }
-]</pre></td><td><ul><li><strong>Codex agent /root/sources</strong> · 2026-12-13<br>explicit agent record<p>Independent agent source/content review: public addendum equations/defaults and mode/confirmation/test locators where applicable; representative pinned Open-FDD variant comparison; LBNL structure/operator scope; original prose, matching math/logic/types, SI inputs, all final timer and coverage-floor hand derivations. Not human or full licensed-guideline approval.</p></li></ul><ul><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: spec/semantics.md; trailing-range original example<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: sql/fdd/postgres/rules/sv_flatline.sql and registry SV-FLATLINE at pinned commit; comparison only, not semantic equivalence<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li></ul><p>Original explanatory prose and independently authored logic. No ASHRAE table or clause text reproduced. Original normalized screening interpretation; independent agent review recorded below.</p></td></tr></tbody></table></div></body></html>
+]</pre></td><td><ul><li><strong>Codex agent /root/sources</strong> · 2026-12-13<br>explicit agent record<p>Independent agent source/content review: public addendum equations/defaults and mode/confirmation/test locators where applicable; representative pinned Open-FDD variant comparison; LBNL structure/operator scope; original prose, matching math/logic/types, SI inputs, all final timer and coverage-floor hand derivations. Not human or full licensed-guideline approval.</p></li></ul><ul><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: spec/semantics.md; trailing-range original example<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: sql/fdd/postgres/rules/sv_flatline.sql and registry SV-FLATLINE at pinned commit; comparison only, not semantic equivalence<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li></ul><p>Original explanatory prose and independently authored logic. No ASHRAE table or clause text reproduced. Original normalized screening interpretation; independent agent review recorded below.</p></td></tr><tr><th scope="row">openfdd.fc1<br>revision 1 · draft<p>Open-FDD SQL variant: low duct pressure at near-full fan command</p><p>A strong fan request without sufficient duct pressure can reveal distribution restrictions, fan problems, pressure sensing errors or a target that does not match actual system demand. Source PASS is screening output, not proof of healthy equipment.</p><small>rules/openfdd/fc1/card.yaml<br>SHA256 b2089ce9bae0d3b17f901c0bf632f1c69c3e871761c6af435b2e8432ee682057</small></th><td><pre>((P &lt; (P_{sp} - e_P)) \land (V \ge (100 - e_V)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_static_pressure&quot;,
+      &quot;quantityKind&quot;: &quot;pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_static_pressure_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_speed_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;P&quot;,
+      &quot;meaning&quot;: &quot;Current admitted source-wire duct static pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_static_pressure&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;P_{sp}&quot;,
+      &quot;meaning&quot;: &quot;Current admitted source-wire pressure target&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_static_pressure_setpoint&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_P&quot;,
+      &quot;meaning&quot;: &quot;Effective source pressure allowance after parameter resolution&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.pressureError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;V&quot;,
+      &quot;meaning&quot;: &quot;Current admitted source-wire percent speed command&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supply_fan_speed_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_V&quot;,
+      &quot;meaning&quot;: &quot;Effective source percent-command allowance&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.fanSpeedError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Source own-fan and resolved model-proof gates; no G36 state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Literal own-fan status/command fallback &gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available trailing source mode row window contains no off/unknown own-fan sample&quot;
+    ],
+    &quot;limitations&quot;: &quot;Source SQL screening semantics: current pressure, no smoothing or canonical startup/mode/test stages. Missing predicate values become CASE raw false while held time may remain covered. Source coverage counts running samples, not sensor completeness. The completed forward intervals are labeled retrospectively; no online streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC1&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Source confirmation delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds adapt to source confirm_min; the source includes the current forward interval in its streak.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pressureError&quot;,
+    &quot;label&quot;: &quot;Duct-pressure allowance&quot;,
+    &quot;description&quot;: &quot;SQL catalog allowance in Pa, not a universal sensor-accuracy specification.&quot;,
+    &quot;unit&quot;: &quot;Pa&quot;,
+    &quot;default&quot;: 29.8608,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 124.42,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;fanSpeedError&quot;,
+    &quot;label&quot;: &quot;Fan-command allowance&quot;,
+    &quot;description&quot;: &quot;Percentage-point allowance below full speed; source default 13 gives a literal 87% threshold.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 13.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require resolved model proof&quot;,
+    &quot;description&quot;: &quot;Source gate enabled at values&gt;=0.5; disabling it never fabricates own-fan evidence.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;Declared source poll cadence&quot;,
+    &quot;description&quot;: &quot;Execution cadence for fixed row-window sizes; never inferred from irregular observations. OBA upper bound 86400 s, source default 300 s.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc1_duct_static_low.sql; registry FC1; tuning_catalog.json; runtime_defaults.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc10<br>revision 1 · draft<p>Open-FDD SQL variant: current mixed/outdoor mismatch at high cooling and open damper</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc10/card.yaml<br>SHA256 36fb054438987d5cde48c0aebaf1b189cc4564497a76cb7fa034788e69291432</small></th><td><pre>((C &gt; C_{on}) \land (D &gt; D_{full}) \land (|(M - O)| &gt; \sqrt{((e_M \cdot e_M) + (e_O \cdot e_O))}))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{on}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingOnMinimum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingOnMinimum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{full}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerFullOpen; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerFullOpen&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixed_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixed_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;O&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixedAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixedAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_O&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoorAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoorAirError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available partial mode row window with no own-fan-off/unknown sample&quot;
+    ],
+    &quot;limitations&quot;: &quot;Cooling and full-open comparisons are strict. Either signed thermal residual can fault; equality at RSS is false. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC10&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;coolingOnMinimum&quot;,
+    &quot;label&quot;: &quot;Cooling valve ON minimum (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_on_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerFullOpen&quot;,
+    &quot;label&quot;: &quot;Econ damper full-open&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_full_open; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 90.0,
+    &quot;min&quot;: 50.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixedAirError&quot;,
+    &quot;label&quot;: &quot;MAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_mat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;outdoorAirError&quot;,
+    &quot;label&quot;: &quot;OAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_oat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc10_mat_oa_clg.sql; registry FC10; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc11<br>revision 1 · draft<p>Open-FDD SQL variant: current outdoor air too cold for target during high cooling</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc11/card.yaml<br>SHA256 cd853e010f050ea251a4526fd69408c2525e93d096775a05133ddfd399f2c2e7</small></th><td><pre>((C &gt; C_{on}) \land (D &gt; D_{full}) \land ((O + e_O) &lt; ((S_{sp} - f) - e_S)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{on}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingOnMinimum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingOnMinimum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{full}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerFullOpen; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerFullOpen&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;O&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_O&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoorAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoorAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S_{sp}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature_setpoint; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature_setpoint&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyFanTemperatureRise&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyAirError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available partial mode row window with no own-fan-off/unknown sample&quot;
+    ],
+    &quot;limitations&quot;: &quot;Preserve literal left-associated target subtraction and comparison of two finite sides; no unsourced difference rewrite. No measured SAT/MAT role. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC11&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;coolingOnMinimum&quot;,
+    &quot;label&quot;: &quot;Cooling valve ON minimum (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_on_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyFanTemperatureRise&quot;,
+    &quot;label&quot;: &quot;Supply-fan delta (\u0394\u00b0C)&quot;,
+    &quot;description&quot;: &quot;Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.305555556,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 2.777777778,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerFullOpen&quot;,
+    &quot;label&quot;: &quot;Econ damper full-open&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_full_open; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 90.0,
+    &quot;min&quot;: 50.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;outdoorAirError&quot;,
+    &quot;label&quot;: &quot;OAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_oat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyAirError&quot;,
+    &quot;label&quot;: &quot;SAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc11_oa_sat_sp_clg.sql; registry FC11; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc12<br>revision 1 · draft<p>Open-FDD SQL variant: current supply air too warm relative to mixed air during cooling</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc12/card.yaml<br>SHA256 8761d9625458648d65ddd7619b809daa62c9c57e4fc640708afb82c6a57ad50d</small></th><td><pre>((C &gt; C_{on}) \land ((D \le D_{min}) \lor (D &gt; D_{full})) \land (((S - e_S) - f) &gt; (M + e_M)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{on}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingOnMinimum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingOnMinimum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{min}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerMinimumPosition&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{full}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerFullOpen; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerFullOpen&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyFanTemperatureRise&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixed_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixed_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixedAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixedAirError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available partial mode row window with no own-fan-off/unknown sample&quot;
+    ],
+    &quot;limitations&quot;: &quot;Thermal comparison is STRICT &gt;, unlike canonical inclusive&gt;=. Intermediate damper commands are excluded, so source does not cover the whole canonical state2/3/4 set. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC12&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;coolingOnMinimum&quot;,
+    &quot;label&quot;: &quot;Cooling valve ON minimum (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_on_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyFanTemperatureRise&quot;,
+    &quot;label&quot;: &quot;Supply-fan delta (\u0394\u00b0C)&quot;,
+    &quot;description&quot;: &quot;Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.305555556,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 2.777777778,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerFullOpen&quot;,
+    &quot;label&quot;: &quot;Econ damper full-open&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_full_open; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 90.0,
+    &quot;min&quot;: 50.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerMinimumPosition&quot;,
+    &quot;label&quot;: &quot;Economizer OA damper minimum (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 5.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixedAirError&quot;,
+    &quot;label&quot;: &quot;MAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_mat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyAirError&quot;,
+    &quot;label&quot;: &quot;SAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyTolerance&quot;,
+    &quot;label&quot;: &quot;Supply tol (alias eps_sat)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc12_sat_mat_clg.sql; registry FC12; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc13<br>revision 1 · draft<p>Open-FDD SQL variant: current SAT above target at near-full cooling command</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc13/card.yaml<br>SHA256 1ed0cd6170d6f07ae618cc468157c6d7adc95e85477cf04c4613ec5fb1e0ca64</small></th><td><pre>((C \ge C_{full}) \land ((D \le D_{min}) \lor (D &gt; D_{full})) \land (S &gt; (S_{sp} + e_S)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{full}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire fullCoolingCommand; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.fullCoolingCommand&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{min}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerMinimumPosition&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{full}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerFullOpen; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerFullOpen&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S_{sp}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature_setpoint; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature_setpoint&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyAirError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available partial mode row window with no own-fan-off/unknown sample&quot;
+    ],
+    &quot;limitations&quot;: &quot;Source exact registry identifier is FC13-SAT-HIGH, mapped explicitly to cardopenfdd.fc13. Full cooling default90 is inclusive; no invented valve-error term or0..100 QA. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC13-SAT-HIGH&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;fullCoolingCommand&quot;,
+    &quot;label&quot;: &quot;Cooling valve full min&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_full_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 90.0,
+    &quot;min&quot;: 50.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerFullOpen&quot;,
+    &quot;label&quot;: &quot;Econ damper full-open&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_full_open; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 90.0,
+    &quot;min&quot;: 50.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerMinimumPosition&quot;,
+    &quot;label&quot;: &quot;Econ damper min pos&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 5.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyAirError&quot;,
+    &quot;label&quot;: &quot;SAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/sat_high_fault.sql; registry FC13-SAT-HIGH; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc14<br>revision 1 · draft<p>Open-FDD SQL variant: current cooling-coil temperature drop while cooling inactive</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc14/card.yaml<br>SHA256 217c7b7334341fbec5de71f02eba074695cf204696248b055201a9731b08bbd1</small></th><td><pre>((C &lt; C_{inactive}) \land ((D &gt; D_{min}) \lor (H &gt; H_{on})) \land ((E_C - L_C) \ge (\sqrt{((e_{in} \cdot e_{in}) + (e_{out} \cdot e_{out}))} + f)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_coil_inlet_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_coil_outlet_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;heating_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{inactive}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingInactiveMaximum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingInactiveMaximum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{min}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerMinimumPosition&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;H&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heating_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heating_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;H_{on}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heatingOnMinimum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heatingOnMinimum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;E_C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_coil_inlet_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_coil_inlet_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;L_C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_coil_outlet_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_coil_outlet_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_{in}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire enteringAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.enteringAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_{out}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire leavingAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.leavingAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyFanTemperatureRise&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available partial mode row window with no own-fan-off/unknown sample&quot;
+    ],
+    &quot;limitations&quot;: &quot;SIGNED inlet-minus-outlet, no absolute value. Source RHS uses PLUS fanRise, unlike later public-p canonical FC14 MINUS. Exact dedicated coil-port roles are not broad station aliases. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC14&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;coolingInactiveMaximum&quot;,
+    &quot;label&quot;: &quot;Cooling inactive max&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_inactive_max; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 10.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyFanTemperatureRise&quot;,
+    &quot;label&quot;: &quot;Supply-fan delta&quot;,
+    &quot;description&quot;: &quot;Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.305555556,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 2.777777778,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerMinimumPosition&quot;,
+    &quot;label&quot;: &quot;Econ damper min pos&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 5.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;enteringAirError&quot;,
+    &quot;label&quot;: &quot;CHW coil entering eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_ccet; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;leavingAirError&quot;,
+    &quot;label&quot;: &quot;CHW coil leaving eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_cclt; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;heatingOnMinimum&quot;,
+    &quot;label&quot;: &quot;Heating on min&quot;,
+    &quot;description&quot;: &quot;Source catalog htg_on_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc14_chw_coil_dt_inactive.sql; registry FC14; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc15<br>revision 1 · draft<p>Open-FDD SQL variant: current heating-coil temperature rise while heating inactive</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc15/card.yaml<br>SHA256 77436d01d61e010de52c780693cde4904d23d9782a4740a2220fb3625d8b2773</small></th><td><pre>(\operatorname{not}(\operatorname{isNull}(H)) \land (H \le H_{on}) \land (((D &gt; D_{min}) \land (C &lt; C_{inactive})) \lor ((C &gt; C_{on}) \land (D \le D_{min})) \lor ((C &gt; C_{on}) \land (D &gt; D_{full}))) \land ((L_H - E_H) \ge (\sqrt{((e_{in} \cdot e_{in}) + (e_{out} \cdot e_{out}))} + f)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;heating_coil_inlet_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;heating_coil_outlet_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;heating_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;H&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heating_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heating_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;H_{on}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heatingOnMinimum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heatingOnMinimum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{min}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerMinimumPosition&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{inactive}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingInactiveMaximum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingInactiveMaximum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{on}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingOnMinimum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingOnMinimum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{full}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerFullOpen; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerFullOpen&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;L_H&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heating_coil_outlet_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heating_coil_outlet_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;E_H&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heating_coil_inlet_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heating_coil_inlet_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_{in}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire enteringAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.enteringAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_{out}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire leavingAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.leavingAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyFanTemperatureRise&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available partial mode row window with no own-fan-off/unknown sample&quot;
+    ],
+    &quot;limitations&quot;: &quot;SIGNED outlet-minus-inlet with positive RHS fan term and inclusive thermal equality. Null heating remains false; not silently coalesced to inactive. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC15&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;coolingInactiveMaximum&quot;,
+    &quot;label&quot;: &quot;Cooling inactive max&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_inactive_max; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 10.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;coolingOnMinimum&quot;,
+    &quot;label&quot;: &quot;Cooling on min&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_on_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyFanTemperatureRise&quot;,
+    &quot;label&quot;: &quot;Supply-fan delta&quot;,
+    &quot;description&quot;: &quot;Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.305555556,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 2.777777778,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerFullOpen&quot;,
+    &quot;label&quot;: &quot;Econ damper full-open&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_full_open; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 90.0,
+    &quot;min&quot;: 50.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerMinimumPosition&quot;,
+    &quot;label&quot;: &quot;Econ damper min pos&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 5.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;enteringAirError&quot;,
+    &quot;label&quot;: &quot;HW coil entering eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_hcet; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;leavingAirError&quot;,
+    &quot;label&quot;: &quot;HW coil leaving eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_hclt; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;heatingOnMinimum&quot;,
+    &quot;label&quot;: &quot;Heating on min&quot;,
+    &quot;description&quot;: &quot;Source catalog htg_on_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc15_hw_coil_dt_inactive.sql; registry FC15; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc2<br>revision 1 · draft<p>Open-FDD SQL variant: current mixed air below the adjusted inlet envelope</p><p>A mixed-air reading colder than both qualified inlet streams can indicate sensor bias, an incorrect measurement location or an unmodeled thermal path. This screen does not identify a failed sensor by itself.</p><small>rules/openfdd/fc2/card.yaml<br>SHA256 343c88f96b3be34116217378d6f27fc124e9cc8b05aa99620eaa15eb27cb85d0</small></th><td><pre>((M + e_M) &lt; \operatorname{min}((R - e_R),(O - e_O)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;return_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;M&quot;,
+      &quot;meaning&quot;: &quot;Current own-AHU mixed-air observation&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixed_air_temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;R&quot;,
+      &quot;meaning&quot;: &quot;Current return-air observation&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.return_air_temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;O&quot;,
+      &quot;meaning&quot;: &quot;Current outdoor-intake observation&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_M&quot;,
+      &quot;meaning&quot;: &quot;Effective MAT allowance&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixedAirError&quot;,
+      &quot;unit&quot;: &quot;K&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_R&quot;,
+      &quot;meaning&quot;: &quot;Effective RAT allowance&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.returnAirError&quot;,
+      &quot;unit&quot;: &quot;K&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_O&quot;,
+      &quot;meaning&quot;: &quot;Effective OAT allowance&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoorAirError&quot;,
+      &quot;unit&quot;: &quot;K&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Source own-fan and resolved proof gates; no G36 state classifier&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Literal own status/command fallback &gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available current-inclusive mode row window contains no off/unknown own-fan observation&quot;
+    ],
+    &quot;limitations&quot;: &quot;Current MAT/OAT/RAT only; no independent temperature means or G36 state gate. Missing temperatures become source CASE false, not unknown. Own status can supply proof even when the required fan-command column contains null. Source covered time is not sensor completeness. Forward confirmation labels completed intervals retrospectively; no online streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC2&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds adapt one-way to source confirm_min; renderer multiplies the admitted wire minutes by60 before literal rendering.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixedAirError&quot;,
+    &quot;label&quot;: &quot;MAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Effective MAT allowance; explicit per-sensor override wins over explicitly supplied legacy mixTolerance.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;outdoorAirError&quot;,
+    &quot;label&quot;: &quot;OAT sensor eps&quot;,
+    &quot;description&quot;: &quot;OAT allowance subtracted BEFORE selecting the smaller adjusted inlet bound.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;returnAirError&quot;,
+    &quot;label&quot;: &quot;RAT sensor eps&quot;,
+    &quot;description&quot;: &quot;RAT allowance subtracted BEFORE selecting the smaller adjusted inlet bound.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Legacy master affects unsupplied sensor allowances only when this key is explicitly overridden; a default-resolved value is not an explicit override.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;At&gt;=0.5 require resolved operating_status; disabling does not fabricate own fan evidence.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence fixes the source row guard length; default300s, OBA API maximum86400s.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc2_mat_low.sql; registry FC2; cookbook_catalog.py fc2; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc3<br>revision 1 · draft<p>Open-FDD SQL variant: current mixed air above the adjusted inlet envelope</p><p>Mixed air warmer than both qualified inlet streams can reveal a biased station, an unmodeled warm path or measurements outside the intended mixing envelope. Source PASS does not establish sensor health.</p><small>rules/openfdd/fc3/card.yaml<br>SHA256 3a68b5366e8ea635962ec97d1e2768cee790c3700dd9eb3fa10b2673239c325e</small></th><td><pre>((M - e_M) &gt; \operatorname{max}((R + e_R),(O + e_O)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;return_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;M&quot;,
+      &quot;meaning&quot;: &quot;Current own-AHU mixed-air observation&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixed_air_temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;R&quot;,
+      &quot;meaning&quot;: &quot;Current return-air observation&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.return_air_temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;O&quot;,
+      &quot;meaning&quot;: &quot;Current outdoor-intake observation&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_M&quot;,
+      &quot;meaning&quot;: &quot;Effective MAT allowance&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixedAirError&quot;,
+      &quot;unit&quot;: &quot;K&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_R&quot;,
+      &quot;meaning&quot;: &quot;Effective RAT allowance&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.returnAirError&quot;,
+      &quot;unit&quot;: &quot;K&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_O&quot;,
+      &quot;meaning&quot;: &quot;Effective OAT allowance&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoorAirError&quot;,
+      &quot;unit&quot;: &quot;K&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Source own-fan and resolved proof gates; no G36 state classifier&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Literal own status/command fallback &gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Available current-inclusive mode row window contains no off/unknown own-fan observation&quot;,
+      &quot;Complete current-inclusive startup row window contains only own-fan-on observations&quot;
+    ],
+    &quot;limitations&quot;: &quot;Current MAT/OAT/RAT, not averaged temperatures. In addition to its available mode row guard this source requires the full startup row count; two rows at declared300s cadence. Missing comparisons become CASE false, while source covered time remains. Own status may supply proof when required fan command cells are null. Forward confirmation is retrospective, not online streaming.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC3&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds adapt one-way to source confirm_min; renderer multiplies the admitted wire minutes by60 before literal rendering.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixedAirError&quot;,
+    &quot;label&quot;: &quot;MAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Effective MAT allowance; explicit per-sensor override wins over explicitly supplied legacy mixTolerance.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;outdoorAirError&quot;,
+    &quot;label&quot;: &quot;OAT sensor eps&quot;,
+    &quot;description&quot;: &quot;OAT allowance added BEFORE selecting the larger adjusted inlet bound.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;returnAirError&quot;,
+    &quot;label&quot;: &quot;RAT sensor eps&quot;,
+    &quot;description&quot;: &quot;RAT allowance added BEFORE selecting the larger adjusted inlet bound.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Legacy master affects unsupplied sensor allowances only when this key is explicitly overridden; a default-resolved value is not an explicit override.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;At&gt;=0.5 require resolved operating_status; disabling does not fabricate own fan evidence.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence fixes the source row guard length; default300s, OBA API maximum86400s.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc3_mat_high.sql; registry FC3; cookbook_catalog.py fc3; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc4<br>revision 1 · draft<p>Open-FDD SQL variant: destination-state entries in completed UTC clock hours</p><p>Repeated state entries can reveal control instability or interacting loops. The observed source labels need review alongside actual commands, proof and operating mode; they are not an online transition alarm or a diagnosis of a specific controller.</p><small>rules/openfdd/fc4/card.yaml<br>SHA256 11b35b3e675cb2955dfe542a272455b952ef9d001b33d83312dcd646ed095723</small></th><td><pre>\max(N_1,N_2,N_3,N_4)&gt;\delta</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;heating_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_mode_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;N_1&quot;,
+      &quot;meaning&quot;: &quot;Completed UTC clock-hour entries into source destination state1, not all transitions&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;sourceOperand&quot;: &quot;hour.entries.state1&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;N_2&quot;,
+      &quot;meaning&quot;: &quot;Completed UTC clock-hour entries into source destination state2, not all transitions&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;sourceOperand&quot;: &quot;hour.entries.state2&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;N_3&quot;,
+      &quot;meaning&quot;: &quot;Completed UTC clock-hour entries into source destination state3, not all transitions&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;sourceOperand&quot;: &quot;hour.entries.state3&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;N_4&quot;,
+      &quot;meaning&quot;: &quot;Completed UTC clock-hour entries into source destination state4, not all transitions&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;sourceOperand&quot;: &quot;hour.entries.state4&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;\\delta&quot;,
+      &quot;meaning&quot;: &quot;Effective strict per-destination entry threshold&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.maxEntriesPerState&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Source-priority states0off/1minimum/2economizer/3cooling/4heating derived from current commands, not canonical supplied OS&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Source operating_mode_status as-of sample known and on; globally unbound mode is treated on by the literal SQL&quot;,
+      &quot;Global own fan proof binding and source running-sample floor affect summary suppression&quot;
+    ],
+    &quot;limitations&quot;: &quot;Completed per-destination clock-hour counts label all qualifying rows retrospectively. Raw does not independently gate own fan at each labeled row; fan off/unknown derives state0 but may still receive an hourly fault label. No streaming or canonical rolling transition count. Current-inclusive forward held confirmation, mode age&lt;=3600s at observations only and literal source CASE behavior are retained.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC4&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds adapt to source confirm_min. Source true streak includes the current forward hold, not elapsed past-only confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 3600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;maxEntriesPerState&quot;,
+    &quot;label&quot;: &quot;Max operating-state entries per hour&quot;,
+    &quot;description&quot;: &quot;Strict &gt; threshold on entries into EACH nonzero destination state within its completed UTC clock hour; this is not total transitions or a rolling hour.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 5.0,
+    &quot;min&quot;: 1.0,
+    &quot;max&quot;: 30.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;At&gt;=0.5 filter entry sequence and raw by resolved operating_status; turning off does not disable global own proof absence.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared source render cadence. FC4 has no source startup/mode row guard; no cadence-inferred clock-hour shift is introduced.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc4_os_hunting.sql; registry FC4; cookbook_catalog.py fc4; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc5<br>revision 1 · draft<p>Open-FDD SQL variant: current supply air too cold during commanded heating</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc5/card.yaml<br>SHA256 f93e89b66607d8181564b3e3c150499837b6d9e28c6d656f3ffffe8a1b32f5fa</small></th><td><pre>((H &gt; H_{on}) \land ((S + e_S) \le ((M - e_M) + f)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;heating_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;H&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heating_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heating_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;H_{on}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heatingOnMinimum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heatingOnMinimum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixed_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixed_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixedAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixedAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyFanTemperatureRise&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Complete current-inclusive startup row count; two rows at declared300s cadence&quot;
+    ],
+    &quot;limitations&quot;: &quot;Inclusive thermal equality and strict heating-on threshold; no canonical state input. Source positive fan term is on RHS. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC5&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyFanTemperatureRise&quot;,
+    &quot;label&quot;: &quot;Supply-fan delta (\u0394\u00b0C)&quot;,
+    &quot;description&quot;: &quot;Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.305555556,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 2.777777778,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixedAirError&quot;,
+    &quot;label&quot;: &quot;MAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_mat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyAirError&quot;,
+    &quot;label&quot;: &quot;SAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;heatingOnMinimum&quot;,
+    &quot;label&quot;: &quot;Heating-command ON threshold&quot;,
+    &quot;description&quot;: &quot;Source catalog htg_on_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 25.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc5_sat_cold_heating.sql; registry FC5; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc6<br>revision 1 · draft<p>Open-FDD SQL variant: current thermal outdoor-air fraction mismatch</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc6/card.yaml<br>SHA256 10b57c124dfd3cf09c30192c50b823ff56dabdc9dad676c75e7881761824efd9</small></th><td><pre>(\operatorname{not}(\operatorname{isNull}(M)) \land \operatorname{not}(\operatorname{isNull}(R)) \land \operatorname{not}(\operatorname{isNull}(O)) \land \operatorname{not}(\operatorname{isNull}(u_f)) \land (F_{sum} &gt; 0) \land (|(R - O)| \ge d_{min}) \land ((|(r_{OA} - (F_{design} / F_{sum}))| \cdot 100) &gt; e_{OA}))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;return_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;terminal_unit_discharge_air_total_volume_flow_rate&quot;,
+      &quot;quantityKind&quot;: &quot;volume_flow_rate&quot;,
+      &quot;unit&quot;: &quot;m\u00b3/s&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixed_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixed_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;R&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire return_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.return_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;O&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;u_f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supply_fan_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supply_fan_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;F_{sum}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire terminal_unit_discharge_air_total_volume_flow_rate; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;L/s&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.terminal_unit_discharge_air_total_volume_flow_rate&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;d_{min}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire minimumTemperatureSeparation; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.minimumTemperatureSeparation&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;r_{OA}&quot;,
+      &quot;meaning&quot;: &quot;Current thermal outdoor-air ratio with exact zero denominator mapped to SQLNULL; no clamp&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;sourceOperand&quot;: &quot;derived.currentOutdoorAirFraction&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;F_{design}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire designMinimumOutdoorAirFlow; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;L/s&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.designMinimumOutdoorAirFlow&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_{OA}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoorAirFractionError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoorAirFractionError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Complete current-inclusive startup row count; two rows at declared300s cadence&quot;
+    ],
+    &quot;limitations&quot;: &quot;Literal current ratio is unclamped. Source uses a tunable design-flow PARAMETER versus current summed terminal flow, not a measured AHU minimum-flow setpoint. Guard false, exact-zero denominator and invalid flow become CASE false. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC6&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;outdoorAirFractionError&quot;,
+    &quot;label&quot;: &quot;Airflow percent eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_airflow; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 15.0,
+    &quot;min&quot;: 5.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;designMinimumOutdoorAirFlow&quot;,
+    &quot;label&quot;: &quot;Design minimum outdoor airflow&quot;,
+    &quot;description&quot;: &quot;Canonical m\u00b3/s multiplies by1000 to source design L/s parameter. This is a design tuner, not measured AHU minimum-outdoor-air flow.&quot;,
+    &quot;unit&quot;: &quot;m\u00b3/s&quot;,
+    &quot;default&quot;: 2.359735,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 94.3894,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;minimumTemperatureSeparation&quot;,
+    &quot;label&quot;: &quot;Min |OAT-RAT|&quot;,
+    &quot;description&quot;: &quot;Source catalog oat_rat_delta_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 2.777777778,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 16.666666667,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc6_oa_frac_mismatch.sql; registry FC6; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc7<br>revision 1 · draft<p>Open-FDD SQL variant: current SAT below target at near-full heating command</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc7/card.yaml<br>SHA256 f0fb1e6cac8f4f4f5c3e1c70444642d99471d436b53c6db29a347ce718f627c9</small></th><td><pre>((S &lt; (S_{sp} - e_S)) \land (H \ge H_{full}))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;heating_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S_{sp}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature_setpoint; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature_setpoint&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;H&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire heating_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.heating_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;H_{full}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire fullHeatingCommand; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.fullHeatingCommand&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Complete current-inclusive startup row count; two rows at declared300s cadence&quot;
+    ],
+    &quot;limitations&quot;: &quot;No fan-rise or valve-error subtraction. Source full heating default90%, with no extra0..100 command-quality gate. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC7&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyAirError&quot;,
+    &quot;label&quot;: &quot;SAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;fullHeatingCommand&quot;,
+    &quot;label&quot;: &quot;Full-heating threshold (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog htg_full_min; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 90.0,
+    &quot;min&quot;: 50.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc7_sat_low_heating.sql; registry FC7; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc8<br>revision 1 · draft<p>Open-FDD SQL variant: current fan-adjusted SAT/MAT mismatch while economizing</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc8/card.yaml<br>SHA256 13d870c8674dd0d9c728f99f88166464eddecde09b381c293d6ceded0c392792</small></th><td><pre>((D &gt; D_{min}) \land (C &lt; C_{inactive}) \land (|((S - f) - M)| &gt; \sqrt{((e_S \cdot e_S) + (e_M \cdot e_M))}))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{min}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerMinimumPosition&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{inactive}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingInactiveMaximum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingInactiveMaximum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyFanTemperatureRise&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixed_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixed_air_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_M&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire mixedAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.mixedAirError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Complete current-inclusive startup row count; two rows at declared300s cadence&quot;
+    ],
+    &quot;limitations&quot;: &quot;Fan subtraction is INSIDE the absolute value. Both residual signs count; equality at RSS is false. Literal finite overflow is an execution error, not a manufactured unknown label. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC8&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;coolingInactiveMaximum&quot;,
+    &quot;label&quot;: &quot;Cooling valve inactive max (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_inactive_max; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 10.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyFanTemperatureRise&quot;,
+    &quot;label&quot;: &quot;Supply-fan delta (\u0394\u00b0C)&quot;,
+    &quot;description&quot;: &quot;Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.305555556,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 2.777777778,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerMinimumPosition&quot;,
+    &quot;label&quot;: &quot;Economizer OA damper minimum (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 5.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixedAirError&quot;,
+    &quot;label&quot;: &quot;MAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_mat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyAirError&quot;,
+    &quot;label&quot;: &quot;SAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyTolerance&quot;,
+    &quot;label&quot;: &quot;Supply tol (alias eps_sat)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc8_sat_mat_econ.sql; registry FC8; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc9<br>revision 1 · draft<p>Open-FDD SQL variant: current outdoor air too warm for the SAT target while economizing</p><p>This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.</p><small>rules/openfdd/fc9/card.yaml<br>SHA256 a5a4fbbd2e0bfab92c3603b9ec49fa650d1b09646d76352b85b8c26c612e3be2</small></th><td><pre>((D &gt; D_{min}) \land (C &lt; C_{inactive}) \land ((O - e_O) &gt; ((S_{sp} - f) + e_S)))</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;D&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_damper_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_damper_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;D_{min}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire economizerMinimumPosition; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.economizerMinimumPosition&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire cooling_valve_position_command; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.cooling_valve_position_command&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;C_{inactive}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire coolingInactiveMaximum; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.coolingInactiveMaximum&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;O&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoor_air_intake_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoor_air_intake_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_O&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire outdoorAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.outdoorAirError&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;S_{sp}&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire discharge_air_temperature_setpoint; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.discharge_air_temperature_setpoint&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;f&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyFanTemperatureRise; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyFanTemperatureRise&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e_S&quot;,
+      &quot;meaning&quot;: &quot;Effective source-wire supplyAirError; current measurement or resolved explicit tuner, not an averaged canonical operand&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;sourceOperand&quot;: &quot;wire.supplyAirError&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source current command conditions; no canonical operating_state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Own fan status/command fallback&gt;0.05&quot;,
+      &quot;Resolved operating_status when requireRunProof&gt;=0.5&quot;,
+      &quot;Complete current-inclusive startup row count; two rows at declared300s cadence&quot;
+    ],
+    &quot;limitations&quot;: &quot;Only current OAT and SAT SETPOINT are measured inputs. There is no measured SAT/MAT role; eS remains a source parameter. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;profile&quot;: {
+      &quot;id&quot;: &quot;openfdd-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;FC9&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;coolingInactiveMaximum&quot;,
+    &quot;label&quot;: &quot;Cooling valve inactive max (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog clg_inactive_max; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 10.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyFanTemperatureRise&quot;,
+    &quot;label&quot;: &quot;Supply-fan delta (\u0394\u00b0C)&quot;,
+    &quot;description&quot;: &quot;Literal positive upstream fan-rise algorithm allowance, source catalog0.305555556K. Physical placement must be qualified independently; no automatic alias or canonical correction replacement.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.305555556,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 2.777777778,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;economizerMinimumPosition&quot;,
+    &quot;label&quot;: &quot;Economizer OA damper minimum (percent)&quot;,
+    &quot;description&quot;: &quot;Source catalog econ_min_pos; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 5.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;outdoorAirError&quot;,
+    &quot;label&quot;: &quot;OAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_oat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyAirError&quot;,
+    &quot;label&quot;: &quot;SAT sensor eps&quot;,
+    &quot;description&quot;: &quot;Source catalog eps_sat; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixTolerance&quot;,
+    &quot;label&quot;: &quot;Legacy master sensor tolerance (sets all eps values)&quot;,
+    &quot;description&quot;: &quot;Explicit legacy master only affects corresponding sensor allowances not explicitly overridden. Source default resolution does not make this key touched.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 0.638888889,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 5.555555556,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;pollSeconds&quot;,
+    &quot;description&quot;: &quot;Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc9_oa_sat_sp_econ.sql; registry FC9; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr></tbody></table></div></body></html>

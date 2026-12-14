@@ -139,15 +139,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .cloned()
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    if args.get(1).map(String::as_str) == Some("list") {
+        println!("{}", serde_json::to_string(&oba_rules::metadata())?);
+        return Ok(());
+    }
+    if args.get(1).map(String::as_str) == Some("describe") {
+        let id = option("--rule").ok_or("describe requires --rule")?;
+        println!("{}", serde_json::to_string(&oba_rules::describe(&id)?)?);
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) != Some("conformance") {
-        return Err("Usage: oba-cli conformance --rules GLOB --out FILE".into());
+        return Err(
+            "Usage: oba-cli list | describe --rule ID | conformance --rules GLOB --out FILE".into(),
+        );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;
     let out = option("--out").ok_or("--out required")?;
     let mut results = vec![];
     for card in oba_rules::metadata() {
         let id = card["id"].as_str().unwrap();
-        if !pattern.matches(id) {
+        if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
             continue;
         }
         let folder = match id {
@@ -166,7 +177,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "g36.mzvav.fc13" => "g36.mzvav/fc13",
             "g36.mzvav.fc14" => "g36.mzvav/fc14",
             "g36.mzvav.fc15" => "g36.mzvav/fc15",
-            _ => "oba/sensor-flatline",
+            "oba.sensor.flatline" => "oba/sensor-flatline",
+            _ => {
+                return Err(format!(
+                    "not_implemented: claimed Rust capability lacks a kernel: {id}"
+                )
+                .into())
+            }
         };
         let path = root.join("rules").join(folder).join("vectors/*/case.json");
         let mut cases = glob::glob(path.to_str().unwrap())?.collect::<Result<Vec<_>, _>>()?;
@@ -236,6 +253,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         results.len() - failures,
         results.len()
     );
+    if results.is_empty() {
+        eprintln!("not_implemented: selector has no native Rust capability");
+    }
     if failures > 0 || results.is_empty() {
         process::exit(1);
     }

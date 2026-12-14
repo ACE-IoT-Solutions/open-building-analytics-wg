@@ -9,7 +9,7 @@ import {
   watch,
 } from "vue";
 import { Engine, type RuleOutput } from "../lib/runtime";
-import type { Rule } from "../lib/content";
+import type { CanonicalRule as Rule } from "../lib/content";
 import TrendChart from "./TrendChart.vue";
 import UnitValue from "./UnitValue.vue";
 const props = defineProps<{ rule: Rule; imperial?: boolean }>();

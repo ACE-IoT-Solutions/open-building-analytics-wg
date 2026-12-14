@@ -15,6 +15,7 @@ pub enum RuleState {
 impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
+        crate::require_native(id)?;
         if matches!(id, "g36.mzvav.fc02" | "g36.mzvav.fc03") {
             Ok(Self::MixedAir(Box::new(MixedAirState::new(id, params)?)))
         } else if matches!(

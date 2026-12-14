@@ -69,3 +69,13 @@ source scope. Dependency licenses/notices are retained verbatim under `licenses/
 original code is MIT, original teaching prose/figures CC BY4.0. Maintainer
 outreach and other owner-held actions remain pending. These are educational
 reference screening rules, not commissioned controls or a compliance claim.
+
+## Catalog compatibility
+
+Schema 0.3 metadata includes the separate pinned Open-FDD PostgreSQL source
+profile. Catalog/list/describe operations expose its definitions alongside the
+canonical 0.2 cards; a definition is not a native implementation claim. Native
+execution in this package remains the canonical 16-rule set. Source-profile
+execution fails explicitly until a handwritten kernel and its evidence are
+admitted. Declared unavailable cards are excluded from native conformance; a
+claimed capability without a kernel must fail.

@@ -1,6 +1,7 @@
 // Actual compiled-WASM golden-vector check; no native evaluator or expected-output generation.
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { resolve, dirname, join } from 'node:path';
 import { initSync, list_rules, describe, run } from '../web/pkg/oba_wasm.js';
 
@@ -17,11 +18,25 @@ function* walk(path) {
   }
 }
 let cases = 0;
+let unavailableDefinitions = 0;
 for (const cardPath of walk(join(root, 'rules'))) {
   if (!cardPath.endsWith('/card.yaml')) continue;
   const card = load(cardPath);
-  if (!folders.has(card.id)) continue;
-  if (describe(card.id).revision !== card.revision) throw Error(`Stale WASM metadata: ${card.id}`);
+  if (!folders.has(card.id) || !isDeepStrictEqual(describe(card.id), card)) {
+    throw Error(`Missing or stale WASM catalog metadata: ${card.id}`);
+  }
+  if (card.implementations.rust.status === 'not_implemented') {
+    let rejected = false;
+    try { run(card.id, new Float64Array([NaN]), {}, { invalid: true }); }
+    catch (error) {
+      if (!String(error).includes('not_implemented')) throw error;
+      rejected = true;
+    }
+    if (!rejected) throw Error(`Unavailable Rust definition executed: ${card.id}`);
+    unavailableDefinitions++;
+    continue;
+  }
+  if (!card.implementations.rust.path) throw Error(`Claimed Rust capability has no path: ${card.id}`);
   for (const casePath of walk(join(dirname(cardPath), 'vectors'))) {
     if (!casePath.endsWith('/case.json')) continue;
     const folder = dirname(casePath), test = load(casePath), expected = load(join(folder, 'expected.json'));
@@ -55,7 +70,8 @@ for(let i=0;i<25;i++) {
   const start=performance.now(); run('g36.mzvav.fc01',times,columns,{}); durations.push(performance.now()-start);
 }
 durations.sort((a,b)=>a-b);
-const report={runtime:process.version, casesPassed:cases, samples:n, iterations:25,
+const report={runtime:process.version, casesPassed:cases, catalogDefinitions:folders.size,
+  unavailableDefinitionsRejected:unavailableDefinitions, samples:n, iterations:25,
   medianMilliseconds:durations[12],p95Milliseconds:durations[23],
   scope:'Node compiled WASM; browser worker latency is a separate acceptance check'};
 if (!cases) throw Error('No cases evaluated');

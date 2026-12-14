@@ -1,0 +1,455 @@
+{
+  "ruleId": "openfdd.fc3",
+  "vectors": [
+    {
+      "id": "adjusted-oat-branch",
+      "kind": "boundary",
+      "title": "Adjusted oat branch",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "R11,O10,eR0,eO3,eM0,M13: adjustedmax(11,13)=13 equalityfalse. Raw-warmer-first would incorrectly compare13>11. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/adjusted-oat-branch/case.json",
+        "input": "../vectors/openfdd.fc3/adjusted-oat-branch/input.csv",
+        "expected": "../vectors/openfdd.fc3/adjusted-oat-branch/expected.json"
+      }
+    },
+    {
+      "id": "adjusted-rat-branch",
+      "kind": "boundary",
+      "title": "Adjusted rat branch",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "R10,O11,eR3,eO0,eM0,M13: adjustedmax(13,11)=13 equalityfalse despite raw O being warmer. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/adjusted-rat-branch/case.json",
+        "input": "../vectors/openfdd.fc3/adjusted-rat-branch/input.csv",
+        "expected": "../vectors/openfdd.fc3/adjusted-rat-branch/expected.json"
+      }
+    },
+    {
+      "id": "command-fallback",
+      "kind": "missing",
+      "title": "Command fallback",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Null own status falls back to command1; first row still fails complete startup count. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/command-fallback/case.json",
+        "input": "../vectors/openfdd.fc3/command-fallback/input.csv",
+        "expected": "../vectors/openfdd.fc3/command-fallback/expected.json"
+      }
+    },
+    {
+      "id": "covered-exceeds-active",
+      "kind": "gate_off",
+      "title": "Covered exceeds active",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved proof0/1/1 gives covered600 versus active300; row1/2 raw true after startup. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/covered-exceeds-active/case.json",
+        "input": "../vectors/openfdd.fc3/covered-exceeds-active/input.csv",
+        "expected": "../vectors/openfdd.fc3/covered-exceeds-active/expected.json"
+      }
+    },
+    {
+      "id": "current-not-mean",
+      "kind": "boundary",
+      "title": "Current not mean",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Current MAT15/30/15 after startup yieldsF/T/F; no temperature history mean is substituted. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/current-not-mean/case.json",
+        "input": "../vectors/openfdd.fc3/current-not-mean/input.csv",
+        "expected": "../vectors/openfdd.fc3/current-not-mean/expected.json"
+      }
+    },
+    {
+      "id": "declared-cadence-one-row",
+      "kind": "boundary",
+      "title": "Declared cadence one row",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Explicit pollSeconds600 makes startup/mode count1, so first row passes despite actual samples300s apart. Cadence is declared, never inferred. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/declared-cadence-one-row/case.json",
+        "input": "../vectors/openfdd.fc3/declared-cadence-one-row/input.csv",
+        "expected": "../vectors/openfdd.fc3/declared-cadence-one-row/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "title": "Empty",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "No rows: no grouped sourceSummary object, common no_data counters0. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/empty/case.json",
+        "input": "../vectors/openfdd.fc3/empty/input.csv",
+        "expected": "../vectors/openfdd.fc3/empty/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Default errors.638888889 give30-eM>max(20+eR,10+eO). Full two-row startup blocks row0. Default600s confirmation then labelsF,F,T,T and holds300fault seconds. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/fault/case.json",
+        "input": "../vectors/openfdd.fc3/fault/input.csv",
+        "expected": "../vectors/openfdd.fc3/fault/expected.json"
+      }
+    },
+    {
+      "id": "fractional-holds",
+      "kind": "irregular",
+      "title": "Fractional holds",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets0/.125/.5 produce exact held.125/.375/0s; startup row0 false, rows1/2 true at confirmation0. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/fractional-holds/case.json",
+        "input": "../vectors/openfdd.fc3/fractional-holds/input.csv",
+        "expected": "../vectors/openfdd.fc3/fractional-holds/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets0/60/3661/3721 yield held60/0/60/0. Row1 already satisfies startup; gap does not reset row guard. Gap breaks forward-confirmation streak. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/gap/case.json",
+        "input": "../vectors/openfdd.fc3/gap/input.csv",
+        "expected": "../vectors/openfdd.fc3/gap/expected.json"
+      }
+    },
+    {
+      "id": "gap-exact",
+      "kind": "gap",
+      "title": "Gap exact",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "3600s held interval at initially startup-blocked row is admitted to coverage, not fault. Row1 is ready despite elapsed spacing. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/gap-exact/case.json",
+        "input": "../vectors/openfdd.fc3/gap-exact/input.csv",
+        "expected": "../vectors/openfdd.fc3/gap-exact/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved proof0 blocks raw and active proof; own known-on rows remain source covered. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/gate-off/case.json",
+        "input": "../vectors/openfdd.fc3/gate-off/input.csv",
+        "expected": "../vectors/openfdd.fc3/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "MAT15 below warmer adjusted return envelope; raw false throughout. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/healthy/case.json",
+        "input": "../vectors/openfdd.fc3/healthy/input.csv",
+        "expected": "../vectors/openfdd.fc3/healthy/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets0/45/200 retain declared300s two-row startup. Row1 hold155s satisfies explicit120s confirmation immediately retrospectively. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/irregular/case.json",
+        "input": "../vectors/openfdd.fc3/irregular/input.csv",
+        "expected": "../vectors/openfdd.fc3/irregular/expected.json"
+      }
+    },
+    {
+      "id": "legacy-child-wins",
+      "kind": "boundary",
+      "title": "Legacy child wins",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Explicit master3 and eM0 preserve child0: M23.5>max23,13 true after startup; overwriting child would be false. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/legacy-child-wins/case.json",
+        "input": "../vectors/openfdd.fc3/legacy-child-wins/input.csv",
+        "expected": "../vectors/openfdd.fc3/legacy-child-wins/expected.json"
+      }
+    },
+    {
+      "id": "legacy-master-explicit",
+      "kind": "boundary",
+      "title": "Legacy master explicit",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Explicit master3 sets all unsupplied errors3: M25-3=22 versus max23,13, so false. Retaining defaults would fault after startup. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/legacy-master-explicit/case.json",
+        "input": "../vectors/openfdd.fc3/legacy-master-explicit/input.csv",
+        "expected": "../vectors/openfdd.fc3/legacy-master-explicit/expected.json"
+      }
+    },
+    {
+      "id": "legacy-master-zero",
+      "kind": "boundary",
+      "title": "Legacy master zero",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Explicit master0 gives M20.2>20 true after startup, whereas default allowances make it false. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/legacy-master-zero/case.json",
+        "input": "../vectors/openfdd.fc3/legacy-master-zero/input.csv",
+        "expected": "../vectors/openfdd.fc3/legacy-master-zero/expected.json"
+      }
+    },
+    {
+      "id": "missing-breaks-streak",
+      "kind": "missing",
+      "title": "Missing breaks streak",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Initial startup row false; row1 starts true streak, row2 missingMAT false breaks it; rows3/4 restart. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/missing-breaks-streak/case.json",
+        "input": "../vectors/openfdd.fc3/missing-breaks-streak/input.csv",
+        "expected": "../vectors/openfdd.fc3/missing-breaks-streak/expected.json"
+      }
+    },
+    {
+      "id": "missing-mixed_air_temperature",
+      "kind": "missing",
+      "title": "Missing mixed_air_temperature",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Null mixed_air_temperature makes source raw CASE false; source held time remains covered. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/missing-mixed_air_temperature/case.json",
+        "input": "../vectors/openfdd.fc3/missing-mixed_air_temperature/input.csv",
+        "expected": "../vectors/openfdd.fc3/missing-mixed_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-outdoor_air_intake_temperature",
+      "kind": "missing",
+      "title": "Missing outdoor_air_intake_temperature",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Null outdoor_air_intake_temperature makes source raw CASE false; source held time remains covered. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/missing-outdoor_air_intake_temperature/case.json",
+        "input": "../vectors/openfdd.fc3/missing-outdoor_air_intake_temperature/input.csv",
+        "expected": "../vectors/openfdd.fc3/missing-outdoor_air_intake_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-return_air_temperature",
+      "kind": "missing",
+      "title": "Missing return_air_temperature",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Null return_air_temperature makes source raw CASE false; source held time remains covered. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/missing-return_air_temperature/case.json",
+        "input": "../vectors/openfdd.fc3/missing-return_air_temperature/input.csv",
+        "expected": "../vectors/openfdd.fc3/missing-return_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "no-own-proof",
+      "kind": "missing",
+      "title": "No own proof",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Both own signals all null globally: CASE false, fault fields null, public counters0. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/no-own-proof/case.json",
+        "input": "../vectors/openfdd.fc3/no-own-proof/input.csv",
+        "expected": "../vectors/openfdd.fc3/no-own-proof/expected.json"
+      }
+    },
+    {
+      "id": "no-resolved-proof",
+      "kind": "missing",
+      "title": "No resolved proof",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved proof globally absent with gate enabled yields source_no_run_proof suppression. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/no-resolved-proof/case.json",
+        "input": "../vectors/openfdd.fc3/no-resolved-proof/input.csv",
+        "expected": "../vectors/openfdd.fc3/no-resolved-proof/expected.json"
+      }
+    },
+    {
+      "id": "one-step-above",
+      "kind": "boundary",
+      "title": "One step above",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "MAT20.000000000000004 is binary64 successor of20; zero errors give strict true after full startup. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/one-step-above/case.json",
+        "input": "../vectors/openfdd.fc3/one-step-above/input.csv",
+        "expected": "../vectors/openfdd.fc3/one-step-above/expected.json"
+      }
+    },
+    {
+      "id": "proof-disabled",
+      "kind": "gate_off",
+      "title": "Proof disabled",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "requireRunProof0 disables resolved gate only, preserving complete own-fan startup. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/proof-disabled/case.json",
+        "input": "../vectors/openfdd.fc3/proof-disabled/input.csv",
+        "expected": "../vectors/openfdd.fc3/proof-disabled/expected.json"
+      }
+    },
+    {
+      "id": "restart-row-window",
+      "kind": "gate_off",
+      "title": "Restart row window",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Own status1/1/0/1/1 has complete startup at row1, off at2, blocked restart at3 and ready4. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/restart-row-window/case.json",
+        "input": "../vectors/openfdd.fc3/restart-row-window/input.csv",
+        "expected": "../vectors/openfdd.fc3/restart-row-window/expected.json"
+      }
+    },
+    {
+      "id": "single-row",
+      "kind": "irregular",
+      "title": "Single row",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Single row fails full two-row startup even with confirmation0; no forward hold exists. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/single-row/case.json",
+        "input": "../vectors/openfdd.fc3/single-row/input.csv",
+        "expected": "../vectors/openfdd.fc3/single-row/expected.json"
+      }
+    },
+    {
+      "id": "status-overrides-command",
+      "kind": "gate_off",
+      "title": "Status overrides command",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Status0 overrides command1; own fan off blocks raw. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/status-overrides-command/case.json",
+        "input": "../vectors/openfdd.fc3/status-overrides-command/input.csv",
+        "expected": "../vectors/openfdd.fc3/status-overrides-command/expected.json"
+      }
+    },
+    {
+      "id": "status-proves-null-command",
+      "kind": "missing",
+      "title": "Status proves null command",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Own status1 supplies proof despite required fan-command column cells null; full startup still blocks first row. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/status-proves-null-command/case.json",
+        "input": "../vectors/openfdd.fc3/status-proves-null-command/input.csv",
+        "expected": "../vectors/openfdd.fc3/status-proves-null-command/expected.json"
+      }
+    },
+    {
+      "id": "strict-equality",
+      "kind": "boundary",
+      "title": "Strict equality",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Zero allowances make MAT20 equal adjusted return20, so strict > is false after startup too. Inputs and manual raw contract frozen before independent exact pinned original SQL replay; final arrays and exact decimal/counter outputs are source-oracle derived, never an OBA kernel or numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc3/strict-equality/case.json",
+        "input": "../vectors/openfdd.fc3/strict-equality/input.csv",
+        "expected": "../vectors/openfdd.fc3/strict-equality/expected.json"
+      }
+    }
+  ]
+}

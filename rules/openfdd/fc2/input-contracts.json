@@ -1,0 +1,272 @@
+{
+  "authorship": "Original individually authored inputs and manual raw discriminators before any source-query replay; expected files not yet present.",
+  "cases": [
+    {
+      "id": "fault",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Default eM=eR=eO=.638888889:5+eM<10-eO. Default600s confirmation includes current hold; true holds300,300,0 give confirmed[F,T,T],fault300s."
+    },
+    {
+      "id": "healthy",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "15+eM exceeds adjusted colder inlet; CASE false all rows."
+    },
+    {
+      "id": "strict-equality",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "With all allowances0, MAT10 equals adjusted outdoor10: strict comparison false."
+    },
+    {
+      "id": "one-step-below",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "MAT9.999999999999998 is binary64 predecessor of10; with allowances0 strict lower bound passes."
+    },
+    {
+      "id": "missing-mixed_air_temperature",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Missing mixed_air_temperature makes source raw CASE false; covered intervals remain present."
+    },
+    {
+      "id": "missing-outdoor_air_intake_temperature",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Missing outdoor_air_intake_temperature makes source raw CASE false; covered intervals remain present."
+    },
+    {
+      "id": "missing-return_air_temperature",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Missing return_air_temperature makes source raw CASE false; covered intervals remain present."
+    },
+    {
+      "id": "status-proves-null-command",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Required command column is present but null; status1 supplies own proof. No raw command-null gate exists in FC2."
+    },
+    {
+      "id": "command-fallback",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Null status falls back to command1, preserving raw true."
+    },
+    {
+      "id": "status-overrides-command",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Known status0 wins over command1; fan is off and raw false."
+    },
+    {
+      "id": "gate-off",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Resolved operating_status0 blocks raw and active proof despite known own fan on."
+    },
+    {
+      "id": "proof-disabled",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Explicit requireRunProof0 disables resolved gate only; own fan still known on."
+    },
+    {
+      "id": "no-own-proof",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Both own proof columns all null globally; raw false, source fault fields null and public counters zero."
+    },
+    {
+      "id": "no-resolved-proof",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Resolved column all null with gate enabled triggers global source no-run-proof suppression."
+    },
+    {
+      "id": "gap",
+      "handRaw": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "contract": "Offsets0/60/3661/3721 create held60,0,60,0; oversized gap resets streak but does not reset available mode rows."
+    },
+    {
+      "id": "gap-exact",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Exactly3600s first held interval is admitted, then60,0; no arbitrary final tail."
+    },
+    {
+      "id": "irregular",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Offsets0/45/200 produce held45,155,0 with declared poll300; current-inclusive streak reaches confirmation120 at row1."
+    },
+    {
+      "id": "missing-breaks-streak",
+      "handRaw": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "contract": "Null MAT at row1 makes raw false and breaks true streak; future true rows restart confirmation."
+    },
+    {
+      "id": "restart-row-window",
+      "handRaw": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "contract": "Fan status[1,0,1,1] uses two-row current-inclusive mode guard; first returning-on row blocked, next passes."
+    },
+    {
+      "id": "current-not-mean",
+      "handRaw": [
+        false,
+        true,
+        false
+      ],
+      "contract": "MAT[15,5,15] selects current values each row; no300s temperature bank may replace them."
+    },
+    {
+      "id": "adjusted-oat-branch",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "R10,O11,eR0,eO3,eM0,M8: adjusted min(10,8)=8; equality false. Selecting raw R10 first would incorrectly fault."
+    },
+    {
+      "id": "adjusted-rat-branch",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "R11,O10,eR3,eO0,eM0,M8: adjusted min(8,10)=8; equality false despite raw outdoor being colder."
+    },
+    {
+      "id": "legacy-master-explicit",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "Explicit mixTolerance3 fans out to all unsupplied children: M7+3=10 versus min(20-3,10-3)=7, false."
+    },
+    {
+      "id": "legacy-master-zero",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Explicit master0 sets all unsupplied errors0: M9.8<min(20,10) true; retaining source defaults would be false."
+    },
+    {
+      "id": "legacy-child-wins",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "Explicit master3 plus explicit eM0 preserves eM0; M6.5<min(17,7) true, whereas overwriting the child gives false."
+    },
+    {
+      "id": "covered-exceeds-active",
+      "handRaw": [
+        false,
+        true,
+        true
+      ],
+      "contract": "Resolved proof[0,1,1]: covered600 versus active300; only rows1/2 raw true and confirmed at0delay."
+    },
+    {
+      "id": "empty",
+      "handRaw": [],
+      "contract": "No input rows: source grouped summary absent, common no_data counters0."
+    },
+    {
+      "id": "single-row",
+      "handRaw": [
+        true
+      ],
+      "contract": "One true row has no forward held interval; confirmation0 true but no active elapsed time."
+    },
+    {
+      "id": "fractional-holds",
+      "handRaw": [
+        true,
+        true,
+        true
+      ],
+      "contract": "UTC offsets0,.125,.5 seconds produce exact held125000/375000/0 microticks, confirmation0 labels all true."
+    },
+    {
+      "id": "raw-false-does-not-remove-coverage",
+      "handRaw": [
+        false,
+        false,
+        false
+      ],
+      "contract": "All MAT cells null keep covered600 and active600: literal source CASE false is a screening PASS, not sensor-quality completeness."
+    }
+  ]
+}

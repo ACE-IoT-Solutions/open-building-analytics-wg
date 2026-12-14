@@ -1,0 +1,17 @@
+{
+  "id": "parameter-numeric-fan-threshold",
+  "title": "Parameter numeric fan threshold",
+  "kind": "boundary",
+  "params": {
+    "fanSpeedError": 13.000000000000021
+  },
+  "pollSeconds": null,
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The renderer preserves nonintegral literal13.000000000000021 as NUMERIC. Parameter-only100\u2212literal is exact86.999999999999979, then comparison to float8 speed casts it to87\u22122^\u221246=86.99999999999999. Supplied speed87\u22122*2^\u221246=86.99999999999997 is smaller, so raw false. In contrast the parameter f64 is13+12*2^\u221249; f64 subtraction100\u2212that lands at87\u22121.5*2^\u221246 and ties-to-even rounds down to supplied speed, incorrectly passing>=. Literal type and cast boundary therefore matter. All derivation is hand-authored before any source-profile kernel.",
+    "source": "oba-original"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

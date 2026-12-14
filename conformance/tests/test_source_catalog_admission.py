@@ -1,0 +1,85 @@
+"""Metadata availability must not imply an installed source-profile kernel."""
+
+from copy import deepcopy
+from pathlib import Path
+import sys
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from open_building_analytics import engine  # noqa: E402
+from open_building_analytics.cards import describe, list_rules  # noqa: E402
+from packages.axon import runner as axon  # noqa: E402
+from packages.cdl.generator import run as cdl  # noqa: E402
+from packages.cdl.transport import InputError  # noqa: E402
+from packages.sql.harness import run as sql  # noqa: E402
+
+SOURCE_IDS = {f"openfdd.fc{number}" for number in range(1, 16)}
+
+
+def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+    identifiers = set(list_rules())
+    assert len(identifiers) == 31
+    assert SOURCE_IDS < identifiers
+    assert {card["id"] for card in sql.catalog_cards()} == identifiers
+    assert {card["id"] for card in axon.catalog_cards(ROOT)} == identifiers
+    assert set(cdl.registry(ROOT)) == identifiers
+    for identifier in SOURCE_IDS:
+        card = describe(identifier)
+        assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+        assert card["specVersion"] == "0.3.0"
+        assert card["status"] == "draft"
+        for implementation in card["implementations"].values():
+            assert implementation["status"] == "not_implemented"
+            assert implementation["path"] is None
+        assert card["implementations"]["cdl"]["expressible"] is False
+
+
+@pytest.mark.parametrize("identifier", sorted(SOURCE_IDS))
+def test_unimplemented_profiles_are_rejected_before_canonical_input_processing(identifier):
+    card = describe(identifier)
+    # Intentionally malformed observations/parameters prove early capability refusal.
+    with pytest.raises(NotImplementedError, match="not_implemented"):
+        engine.run(identifier, pd.DataFrame(), {"not_a_parameter": True})
+    with pytest.raises(NotImplementedError, match="not_implemented"):
+        sql.evaluate(card, [], {"not_a_parameter": True})
+    with pytest.raises(InputError) as error:
+        cdl.bind(card, "metadata-only", [], {})
+    assert error.value.record["code"] == "not_implemented"
+
+
+def test_unknown_claimed_kernel_cannot_be_silently_treated_as_unimplemented(monkeypatch):
+    card = deepcopy(describe("g36.mzvav.fc01"))
+    card["id"] = "example.claimed"
+    monkeypatch.setattr(engine, "describe", lambda _: card)
+    with pytest.raises(NotImplementedError, match="example.claimed"):
+        engine.run(card["id"], pd.DataFrame())
+    with pytest.raises(NotImplementedError, match="example.claimed"):
+        sql.evaluate(card, [], {})
+
+
+def test_agent_assets_preserve_source_contract_and_compatibility_bytes():
+    import json
+    from scripts.agent_assets import build_agent_assets
+
+    catalog = {"specVersion": "0.3.0", "rules": [], "languages": [], "links": {}, "provenance": {}}
+    site = {
+        "title": "OBA",
+        "sourceRepository": "https://example.invalid/source",
+        "canonicalUrl": "https://example.invalid/oba/",
+    }
+    assets = build_agent_assets(ROOT, catalog, site)
+    for relative in [
+        "spec/compatibility.json",
+        "spec/staged-operands.md",
+        "spec/profiles/openfdd-postgres-16b34032-v1/registry.json",
+        "docs/evidence/openfdd-profile-proposal/profile-proposal.md",
+    ]:
+        assert assets[relative] == (ROOT / relative).read_bytes()
+    index = json.loads(assets["spec/index.json"])
+    assert index["sourceProfileContract"] == (
+        "../docs/evidence/openfdd-profile-proposal/profile-proposal.md"
+    )
+    assert b"CSV playground parses and evaluates locally" in assets["agent-guide.html"]

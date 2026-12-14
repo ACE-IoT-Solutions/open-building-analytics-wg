@@ -4,10 +4,14 @@ import argparse
 from dataclasses import dataclass
 from fractions import Fraction
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.source_profiles import ROOT as PROFILE_ROOT, definition, symbol_errors
 
 ARITY = {
     "add": (2, None),
@@ -84,7 +88,7 @@ def dimension(unit):
     return _Dimension(()) if name == "ratio" else _Dimension(((name, Fraction(1)),))
 
 
-def _expression(card, expression) -> dict[str, Any]:
+def _expression(card, expression, root=PROFILE_ROOT) -> dict[str, Any]:
     """Return independently checkable presentation and error detail for one card."""
     roles = {
         r["name"]: dimension(r["unit"])
@@ -92,7 +96,15 @@ def _expression(card, expression) -> dict[str, Any]:
     }
     parameters = {p["name"]: dimension(p["unit"]) for p in card["parameters"]}
     nodes, edges, errors = [], [], []
-    window_roles = {w["role"] for w in card["pipeline"]["smoothing"].get("windows", [])}
+    window_roles = {w["role"] for w in card["pipeline"].get("smoothing", {}).get("windows", [])}
+    try:
+        source = definition(card, root)
+    except (OSError, ValueError, KeyError) as error:
+        errors.append(str(error))
+        source = None
+    operands = source["operands"] if source else {}
+    if source:
+        errors.extend(symbol_errors(card))
     qualified_symbols = {}
     for symbol in card["math"]["symbols"]:
         if "stage" not in symbol:
@@ -106,6 +118,21 @@ def _expression(card, expression) -> dict[str, Any]:
         index = len(nodes)
         node_id = f"n{index}"
         nodes.append({"id": node_id, "label": ""})
+        if "sourceOperand" in expr:
+            name = expr["sourceOperand"]
+            operand = operands.get(name)
+            symbol = next(
+                (s for s in card["math"]["symbols"] if s.get("sourceOperand") == name), None
+            )
+            if operand is None or symbol is None:
+                errors.append(f"undeclared source operand/symbol: {name}")
+            stage = "derived" if operand and operand.get("kind") == "derived" else "wire"
+            nodes[index]["label"] = name + f" [source {stage}]"
+            return (
+                dimension(operand["unit"]) if operand else "unknown",
+                symbol["symbol"] if symbol else name,
+                node_id,
+            )
         if "role" in expr or "parameter" in expr:
             key = "role" if "role" in expr else "parameter"
             name = expr[key]
@@ -221,7 +248,7 @@ def _expression(card, expression) -> dict[str, Any]:
     }
 
 
-def analyse(card) -> dict[str, Any]:
+def analyse(card, root=PROFILE_ROOT) -> dict[str, Any]:
     """Present the fault predicate and optional independent eligibility gate."""
     logic = card["logic"]
     result: dict[str, Any]
@@ -229,16 +256,16 @@ def analyse(card) -> dict[str, Any]:
         result = {
             "expressible": False,
             "reason": logic["cdlReason"],
-            "errors": [],
+            "errors": symbol_errors(card),
             "latex": None,
             "latexMatches": None,
             "graph": None,
         }
     else:
-        result = _expression(card, logic["expression"])
+        result = _expression(card, logic["expression"], root)
     eligibility = card["pipeline"].get("inputEligibility")
     if eligibility is not None:
-        gate = _expression(card, eligibility)
+        gate = _expression(card, eligibility, root)
         result["errors"].extend(f"inputEligibility: {error}" for error in gate["errors"])
         result["eligibility"] = {"latex": gate["latex"], "graph": gate["graph"]}
     return result

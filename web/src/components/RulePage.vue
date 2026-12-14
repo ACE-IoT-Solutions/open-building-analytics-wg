@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from "vue";
-import { loadRule, type Rule } from "../lib/content";
+import { loadRule, isCanonicalRule, type Rule } from "../lib/content";
 import RuleStatusBadge from "./RuleStatusBadge.vue";
 import SourceBasisBadge from "./SourceBasisBadge.vue";
 import UnitValue from "./UnitValue.vue";
 import InteractiveExample from "./InteractiveExample.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
+import SourceProfileDetails from "./SourceProfileDetails.vue";
 import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
 import ImplementationCode from "./ImplementationCode.vue";
@@ -88,7 +89,14 @@ function download(value: unknown, filename: string) {
       <OperatingStates :rule-id="rule.id" />
     </details>
     <h2>Measurements in context</h2>
+    <SourceProfileDetails
+      v-if="rule.sourceProfile"
+      :rule="rule"
+      :profile="rule.sourceProfile"
+      :highlighted="highlighted"
+    />
     <AhuSchematic
+      v-else
       :roles="rule.figureData.equipment.highlightRoles"
       :text-alternative="rule.figureData.equipment.textAlternative"
       :highlighted="highlighted"
@@ -128,11 +136,32 @@ function download(value: unknown, filename: string) {
       <code>{{ rule.math.latex }}</code>
     </details>
     <h2>Logic</h2>
-    <p>
-      Read each operator as a combination of its input nodes. Temporal stages
-      apply before confirmation.
-    </p>
-    <LogicDiagram :graph="rule.figureData.logic.graph" />
+    <template v-if="rule.logic.kind === 'procedural'">
+      <p>
+        This source condition is an explicitly numbered procedure. It has no
+        substitute Boolean or CDL expression.
+      </p>
+      <ol class="source-procedure">
+        <li v-for="(step, index) in rule.logic.steps" :key="index">
+          {{ step }}
+        </li>
+      </ol>
+      <p>{{ rule.logic.cdlReason }}</p>
+    </template>
+    <template v-else>
+      <p v-if="rule.sourceProfile">
+        Expression labels refer to the source-wire bindings above. Assessment
+        follows the separate source-profile timing and numeric contract.
+      </p>
+      <p v-else>
+        Read each operator as a combination of its input nodes. Temporal stages
+        apply before confirmation.
+      </p>
+      <LogicDiagram
+        :purpose="rule.sourceProfile ? 'source' : undefined"
+        :graph="rule.figureData.logic.graph"
+      />
+    </template>
     <InputEligibility
       v-if="rule.figureData.logic.eligibility"
       :graph="rule.figureData.logic.eligibility.graph"
@@ -155,9 +184,15 @@ function download(value: unknown, filename: string) {
             v-for="symbol in rule.math.symbols"
             :key="symbol.symbol"
             tabindex="0"
-            @mouseenter="highlighted = symbol.role || symbol.parameter || ''"
+            @mouseenter="
+              highlighted =
+                symbol.role || symbol.parameter || symbol.sourceOperand || ''
+            "
             @mouseleave="highlighted = ''"
-            @focus="highlighted = symbol.role || symbol.parameter || ''"
+            @focus="
+              highlighted =
+                symbol.role || symbol.parameter || symbol.sourceOperand || ''
+            "
             @blur="highlighted = ''"
           >
             <!-- eslint-disable-next-line vue/no-v-html -->
@@ -172,12 +207,40 @@ function download(value: unknown, filename: string) {
       </table>
     </div>
     <h2>Timing example</h2>
-    <p>
+    <template v-if="rule.sourceProfile">
+      <p>
+        This source profile counts forward-held row durations and can label a
+        row retrospectively after its completed hold. FC4 additionally uses
+        completed UTC clock-hour destination counts. Source CASE outcomes,
+        row-window readiness and source summary suppression differ from the
+        canonical profile.
+      </p>
+      <p>
+        Exact source summary decimals and nulls are preserved in downloadable
+        expected files. Common SI counters use the profile's separate documented
+        assessment; covered time can exceed active time in this source profile.
+      </p>
+      <figure>
+        <figcaption>Authored source-profile timing witness</figcaption>
+        <p>
+          {{
+            (rule.figureData.timing as { textAlternative?: string })
+              ?.textAlternative
+          }}
+        </p>
+        <details>
+          <summary>Literal timing figure data</summary>
+          <pre>{{ JSON.stringify(rule.figureData.timing, null, 2) }}</pre>
+        </details>
+      </figure>
+    </template>
+    <p v-else>
       Unknown intervals are unassessed. Confirmation begins after the required
       elapsed duration; it does not add fault time retroactively.
     </p>
     <InteractiveExample
       v-if="
+        isCanonicalRule(rule) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
         rule.implementations.rust.status !== 'not_implemented'

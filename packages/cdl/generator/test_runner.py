@@ -25,7 +25,12 @@ def test_declared_absence_is_not_a_capability_claim(tmp_path):
 
 def test_candidate_bundle_contains_each_catalog_case():
     candidate = collect(ROOT, "*", candidate=True)
-    expected = list((ROOT / "rules").rglob("vectors/*/case.json"))
+    expected = [
+        case
+        for path in (ROOT / "rules").rglob("card.yaml")
+        if read_json(path)["implementations"]["cdl"].get("expressible") is not False
+        for case in path.parent.glob("vectors/*/case.json")
+    ]
     assert len(candidate) == len(expected)
     assert len({(c["ruleId"], c["caseId"]) for c in candidate}) == len(expected)
 
@@ -84,3 +89,23 @@ def test_empty_commissioning_run_has_no_fabricated_timeline(tmp_path):
         "coveredSeconds": 0,
         "faultSeconds": 0,
     }
+
+
+def test_source_profile_single_run_refuses_before_opening_input(tmp_path, capsys):
+    output = tmp_path / "report.json"
+    status = main(
+        [
+            "--root",
+            str(ROOT),
+            "run",
+            "--rule",
+            "openfdd.fc1",
+            "--input",
+            str(tmp_path / "does-not-exist.csv"),
+            "--out",
+            str(output),
+        ]
+    )
+    assert status == 2
+    assert json.loads(capsys.readouterr().err)["error"]["code"] == "not_implemented"
+    assert not output.exists()

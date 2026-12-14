@@ -6,12 +6,25 @@ oba_rules <- function() {
   c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline")
 }
 
-#' Describe a native rule
-#' @param rule_id A value returned by [oba_rules()].
-#' @return The packaged rule card as a named list.
+#' List catalog identifiers, including definitions without native kernels
+#' @return A character vector of all packaged card identifiers.
+#'   Use [oba_rules()] for native kernels.
+#' @export
+oba_catalog <- function() {
+  paths <- list.files(system.file("cards", package = "openbuildinganalytics"),
+    pattern = "[.]json$", full.names = TRUE
+  )
+  sort(vapply(paths, function(path) {
+    jsonlite::fromJSON(path, simplifyVector = FALSE)$id
+  }, ""), method = "radix")
+}
+
+#' Describe a catalog rule
+#' @param rule_id A value returned by [oba_catalog()].
+#' @return The packaged rule card as a named list, including honest capability gaps.
 #' @export
 oba_describe <- function(rule_id) {
-  if (length(rule_id) != 1L || is.na(rule_id) || !rule_id %in% oba_rules()) {
+  if (length(rule_id) != 1L || is.na(rule_id) || !rule_id %in% oba_catalog()) {
     stop("unsupported rule_id", call. = FALSE)
   }
   path <- system.file("cards", paste0(rule_id, ".json"),
@@ -53,6 +66,12 @@ oba_describe <- function(rule_id) {
 #' oba_describe("g36.mzvav.fc01")$id
 oba_run <- function(rule_id, data, params = list()) {
   card <- oba_describe(rule_id)
+  if (!rule_id %in% oba_rules() || identical(card$implementations$r$status, "not_implemented")) {
+    stop(structure(
+      list(message = paste("not_implemented: no native R kernel for", rule_id), call = NULL),
+      class = c("oba_not_implemented", "error", "condition")
+    ))
+  }
   p <- .oba_params(card, params)
   if (!is.data.frame(data) || anyDuplicated(names(data))) {
     stop("data must be a data frame with unique column names", call. = FALSE)

@@ -70,6 +70,65 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        profile = card["pipeline"].get("profile")
+        if profile:
+            registry_path = ROOT / f"spec/profiles/{profile['id']}/registry.json"
+            registry = json.loads(registry_path.read_text())
+            definition = next(item for item in registry["rules"] if item["cardId"] == card["id"])
+            payload["sourceProfile"] = {
+                "id": registry["id"],
+                "sourceRuleId": definition["sourceRuleId"],
+                "sourceCommit": registry["sourceCommit"],
+                "sqlFile": definition["sqlFile"],
+                "sqlSha256": definition["sqlSha256"],
+                "clock": registry["clock"],
+                "streaming": registry["streaming"],
+                "operands": [
+                    {
+                        "id": name,
+                        "unit": value["unit"],
+                        "kind": value["kind"],
+                        "details": json.dumps(value, indent=2, ensure_ascii=False),
+                    }
+                    for name, value in definition["operands"].items()
+                ],
+                "parameters": [
+                    {
+                        "name": name,
+                        "wireKey": value["wireKey"],
+                        "adapter": value["adapter"],
+                        "canonicalUnit": value["canonicalUnit"],
+                        "sourceDefaultLiteral": repr(value["source"]["default"]),
+                        "sourceUnit": value["source"].get("unit", "unrecorded"),
+                        "details": json.dumps(value, indent=2, ensure_ascii=False),
+                    }
+                    for name, value in definition["parameters"].items()
+                ],
+                "bindingDetails": json.dumps(
+                    {
+                        key: value
+                        for key, value in definition.items()
+                        if key not in {"parameters", "operands"}
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+                "policyDetails": json.dumps(
+                    {
+                        key: registry[key]
+                        for key in (
+                            "numberCodec",
+                            "adapter",
+                            "clock",
+                            "streaming",
+                            "runtimeDefaults",
+                            "sourceSummary",
+                        )
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+            }
         files[f"rule-{card['id']}.json"] = encoded(payload)
         index.append(
             {

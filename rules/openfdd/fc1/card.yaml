@@ -1,0 +1,323 @@
+{
+  "id": "openfdd.fc1",
+  "family": "openfdd",
+  "title": "Open-FDD SQL variant: low duct pressure at near-full fan command",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.3.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc1_duct_static_low.sql; registry FC1; tuning_catalog.json; runtime_defaults.json; render_rule.py",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD FC1 PostgreSQL template at 16b34032"
+  ],
+  "variants": [
+    "g36.mzvav.fc01"
+  ],
+  "licenceNote": "Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "Source own-fan and resolved model-proof gates; no G36 state input"
+    ],
+    "requiredGates": [
+      "Literal own-fan status/command fallback >0.05",
+      "Resolved operating_status when requireRunProof>=0.5",
+      "Available trailing source mode row window contains no off/unknown own-fan sample"
+    ],
+    "limitations": "Source SQL screening semantics: current pressure, no smoothing or canonical startup/mode/test stages. Missing predicate values become CASE raw false while held time may remain covered. Source coverage counts running samples, not sensor completeness. The completed forward intervals are labeled retrospectively; no online streaming claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_static_pressure",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "discharge_air_static_pressure_setpoint",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "supply_fan_speed_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "Source confirmation delay",
+      "description": "Canonical seconds adapt to source confirm_min; the source includes the current forward interval in its streak.",
+      "unit": "s",
+      "default": 300.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pressureError",
+      "label": "Duct-pressure allowance",
+      "description": "SQL catalog allowance in Pa, not a universal sensor-accuracy specification.",
+      "unit": "Pa",
+      "default": 29.8608,
+      "min": 0.0,
+      "max": 124.42,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "fanSpeedError",
+      "label": "Fan-command allowance",
+      "description": "Percentage-point allowance below full speed; source default 13 gives a literal 87% threshold.",
+      "unit": "%",
+      "default": 13.0,
+      "min": 0.0,
+      "max": 50.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "Require resolved model proof",
+      "description": "Source gate enabled at values>=0.5; disabling it never fabricates own-fan evidence.",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared source poll cadence",
+      "description": "Execution cadence for fixed row-window sizes; never inferred from irregular observations. OBA upper bound 86400 s, source default 300 s.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "lt",
+          "args": [
+            {
+              "sourceOperand": "wire.discharge_air_static_pressure"
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "sourceOperand": "wire.discharge_air_static_pressure_setpoint"
+                },
+                {
+                  "sourceOperand": "wire.pressureError"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "gte",
+          "args": [
+            {
+              "sourceOperand": "wire.supply_fan_speed_command"
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "constant": 100
+                },
+                {
+                  "sourceOperand": "wire.fanSpeedError"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((P < (P_{sp} - e_P)) \\land (V \\ge (100 - e_V)))",
+    "symbols": [
+      {
+        "symbol": "P",
+        "meaning": "Current admitted source-wire duct static pressure",
+        "unit": "Pa",
+        "sourceOperand": "wire.discharge_air_static_pressure"
+      },
+      {
+        "symbol": "P_{sp}",
+        "meaning": "Current admitted source-wire pressure target",
+        "unit": "Pa",
+        "sourceOperand": "wire.discharge_air_static_pressure_setpoint"
+      },
+      {
+        "symbol": "e_P",
+        "meaning": "Effective source pressure allowance after parameter resolution",
+        "unit": "Pa",
+        "sourceOperand": "wire.pressureError"
+      },
+      {
+        "symbol": "V",
+        "meaning": "Current admitted source-wire percent speed command",
+        "unit": "%",
+        "sourceOperand": "wire.supply_fan_speed_command"
+      },
+      {
+        "symbol": "e_V",
+        "meaning": "Effective source percent-command allowance",
+        "unit": "%",
+        "sourceOperand": "wire.fanSpeedError"
+      }
+    ]
+  },
+  "pipeline": {
+    "profile": {
+      "id": "openfdd-postgres-16b34032-v1",
+      "sourceRuleId": "FC1",
+      "pollSecondsParameter": "pollSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "The pinned SQL flags current duct pressure below its error-adjusted target while speed command is near full. Its operational guards, forward confirmation and source summary are preserved as an explicit source profile.",
+  "whyItMatters": "A strong fan request without sufficient duct pressure can reveal distribution restrictions, fan problems, pressure sensing errors or a target that does not match actual system demand. Source PASS is screening output, not proof of healthy equipment.",
+  "likelyCauses": [
+    "Restricted distribution path or insufficient fan delivery",
+    "Biased pressure observation or an inappropriate current pressure target",
+    "Incorrect fan-command or run-proof binding"
+  ],
+  "falsePositiveNotes": [
+    "No source temperature/pressure smoothing is added. Fast current fluctuations can reset the literal raw streak.",
+    "Source missing-value CASE and elapsed coverage do not establish complete sensor evidence.",
+    "Own status takes precedence over start/stop command; fan-speed percent is not substituted for run proof.",
+    "Cadence fixes row-window size even when actual samples are irregular. Clock-hour/source precision rules are explicit."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": false,
+      "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Qualify the own pressure, pressure target, speed percent, fan status/start-stop and resolved proof bindings independently.",
+    "Inspect effective source-wire parameters and explicit override keys; distinguish the source defaults from the canonical G36 variant.",
+    "Review source raw/confirmed observations alongside nullable sourceSummary; do not treat source CASE false or coverage as sensor health.",
+    "Check the actual poll cadence and source row-window behavior before using this educational screen at a site."
+  ]
+}

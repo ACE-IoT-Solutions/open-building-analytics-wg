@@ -253,6 +253,126 @@
       "haystack": {"markers": null, "scope": null, "reason": "Declared leaving-side AIR measurement station for the target heating coil and documented thermal path; not an assertion of actual S223 coil-port temperature. Record location, intervening components and whether a fan lies between stations. No automatic MAT/SAT or pinned-port fallback. Pinned entering/leaving tags denote pipe sections; no exact air-station profile asserted."},
       "brick": {"class": null, "scope": null, "reason": "Declared leaving-side AIR measurement station for the target heating coil and documented thermal path; not an assertion of actual S223 coil-port temperature. Record location, intervening components and whether a fan lies between stations. No automatic MAT/SAT or pinned-port fallback. No exact bracketing-air-station class asserted; water-temperature classes are inappropriate."},
       "extensionStatus": "Local OBA reference-station proposal, not submitted upstream. Exact pinned coil-port roles are qualified binding witnesses only when physical station identity is documented."
+    },
+    {
+      "name": "supply_fan_command",
+      "quantityKind": "dimensionless",
+      "canonicalUnit": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit": "1",
+      "valueType": "boolean",
+      "grounding": "s223",
+      "upstreamRole": "supply_fan_command",
+      "s223": {"property_class": "s223:EnumeratedActuatableProperty", "equipment_role": "s223:Role-Supply", "equipment": "s223:Fan", "enumeration_kind": "s223:Binary-OnOff", "applies_to": ["s223:AirHandlingUnit", "s223:FanCoilUnit", "s223:FanPoweredTerminal"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "operating_status",
+      "quantityKind": "dimensionless",
+      "canonicalUnit": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit": "1",
+      "valueType": "boolean",
+      "grounding": "s223",
+      "upstreamRole": "operating_status",
+      "s223": {"property_class": "s223:EnumeratedObservableProperty", "enumeration_kind": "s223:Binary-OnOff", "aspects": ["s223:Aspect-OperatingStatus"], "applies_to": ["s223:AirHandlingUnit", "s223:TerminalUnit", "s223:Chiller", "s223:Pump"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "operating_mode_status",
+      "quantityKind": "dimensionless",
+      "canonicalUnit": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit": "1",
+      "valueType": "boolean",
+      "grounding": "s223",
+      "upstreamRole": "operating_mode_status",
+      "s223": {"property_class": "s223:EnumeratedObservableProperty", "enumeration_kind": "s223:Binary-OnOff", "aspects": ["s223:Aspect-OperatingMode"], "applies_to": ["s223:AirHandlingUnit", "s223:TerminalUnit", "s223:Chiller"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "outdoor_air_intake_temperature",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "°C",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "outdoor_air_intake_temperature",
+      "s223": {"property_class": "s223:QuantifiableObservableProperty", "roles": ["s223:Role-OutdoorAirIntake"], "medium": "s223:Fluid-Air", "quantity_kind": "quantitykind:Temperature", "applies_to": ["s223:AirHandlingUnit"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "outdoor_air_intake_damper_position_command",
+      "quantityKind": "dimensionless",
+      "canonicalUnit": "http://qudt.org/vocab/unit/PERCENT",
+      "unit": "%",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "outdoor_air_intake_damper_position_command",
+      "s223": {"property_class": "s223:QuantifiableActuatableProperty", "equipment_role": "s223:Role-OutdoorAirIntake", "equipment": "s223:Damper", "quantity_kind": "quantitykind:DimensionlessRatio", "aspects": ["s223:Binary-Position"], "applies_to": ["s223:AirHandlingUnit"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "terminal_unit_discharge_air_total_volume_flow_rate",
+      "quantityKind": "volume_flow_rate",
+      "canonicalUnit": "http://qudt.org/vocab/unit/M3-PER-SEC",
+      "unit": "m³/s",
+      "valueType": "number",
+      "grounding": "extension",
+      "upstreamRole": "terminal_unit_discharge_air_total_volume_flow_rate",
+      "s223": {"property_class": "s223:QuantifiableObservableProperty", "scope": "s223:TerminalUnit", "roles": ["s223:Role-Discharge"], "medium": "s223:Fluid-Air", "qualifier": "ext:Total", "quantity_kind": "quantitykind:VolumeFlowRate", "applies_to": ["s223:AirHandlingUnit"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "cooling_coil_inlet_air_temperature",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "°C",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "cooling_coil_inlet_air_temperature",
+      "s223": {"property_class": "s223:QuantifiableObservableProperty", "equipment": "s223:CoolingCoil", "connection_point": "s223:InletConnectionPoint", "medium": "s223:Fluid-Air", "quantity_kind": "quantitykind:Temperature", "applies_to": ["s223:AirHandlingUnit"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "cooling_coil_outlet_air_temperature",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "°C",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "cooling_coil_outlet_air_temperature",
+      "s223": {"property_class": "s223:QuantifiableObservableProperty", "equipment": "s223:CoolingCoil", "connection_point": "s223:OutletConnectionPoint", "medium": "s223:Fluid-Air", "quantity_kind": "quantitykind:Temperature", "applies_to": ["s223:AirHandlingUnit"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "heating_coil_inlet_air_temperature",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "°C",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "heating_coil_inlet_air_temperature",
+      "s223": {"property_class": "s223:QuantifiableObservableProperty", "equipment": "s223:HeatingCoil", "connection_point": "s223:InletConnectionPoint", "medium": "s223:Fluid-Air", "quantity_kind": "quantitykind:Temperature", "applies_to": ["s223:AirHandlingUnit"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
+    },
+    {
+      "name": "heating_coil_outlet_air_temperature",
+      "quantityKind": "temperature",
+      "canonicalUnit": "http://qudt.org/vocab/unit/DEG_C",
+      "unit": "°C",
+      "valueType": "number",
+      "grounding": "s223",
+      "upstreamRole": "heating_coil_outlet_air_temperature",
+      "s223": {"property_class": "s223:QuantifiableObservableProperty", "equipment": "s223:HeatingCoil", "connection_point": "s223:OutletConnectionPoint", "medium": "s223:Fluid-Air", "quantity_kind": "quantitykind:Temperature", "applies_to": ["s223:AirHandlingUnit"]},
+      "haystack": {"markers": null, "scope": "Exact own-equipment/aggregate or coil-port binding must be independently qualified; no automatic MAT/SAT, actuator-feedback or run-proof inference.", "reason": "Source vocabulary role retained; no exact whole-role Haystack mapping is asserted by this OBA source profile."},
+      "brick": {"class": null, "scope": "Exact source role and physical scope required.", "reason": "No pinned exact whole-role Brick class asserted; do not replace with a merely related measurement."}
     }
   ]
 }

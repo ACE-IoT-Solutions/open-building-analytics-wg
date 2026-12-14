@@ -1,0 +1,2899 @@
+{
+  "id": "openfdd.fc2",
+  "family": "openfdd",
+  "title": "Open-FDD SQL variant: current mixed air below the adjusted inlet envelope",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.3.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc2_mat_low.sql; registry FC2; cookbook_catalog.py fc2; tuning_catalog.json; render_rule.py",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD FC2 PostgreSQL template at16b34032"
+  ],
+  "variants": [
+    "g36.mzvav.fc02"
+  ],
+  "licenceNote": "Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "Source own-fan and resolved proof gates; no G36 state classifier"
+    ],
+    "requiredGates": [
+      "Literal own status/command fallback >0.05",
+      "Resolved operating_status when requireRunProof>=0.5",
+      "Available current-inclusive mode row window contains no off/unknown own-fan observation"
+    ],
+    "limitations": "Current MAT/OAT/RAT only; no independent temperature means or G36 state gate. Missing temperatures become source CASE false, not unknown. Own status can supply proof even when the required fan-command column contains null. Source covered time is not sensor completeness. Forward confirmation labels completed intervals retrospectively; no online streaming claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "mixed_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "outdoor_air_intake_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "return_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirm delay",
+      "description": "Canonical seconds adapt one-way to source confirm_min; renderer multiplies the admitted wire minutes by60 before literal rendering.",
+      "unit": "s",
+      "default": 600,
+      "min": 0,
+      "max": 3600,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "mixedAirError",
+      "label": "MAT sensor eps",
+      "description": "Effective MAT allowance; explicit per-sensor override wins over explicitly supplied legacy mixTolerance.",
+      "unit": "K",
+      "default": 0.638888889,
+      "min": 0,
+      "max": 5.555555556,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "outdoorAirError",
+      "label": "OAT sensor eps",
+      "description": "OAT allowance subtracted BEFORE selecting the smaller adjusted inlet bound.",
+      "unit": "K",
+      "default": 0.638888889,
+      "min": 0,
+      "max": 5.555555556,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "returnAirError",
+      "label": "RAT sensor eps",
+      "description": "RAT allowance subtracted BEFORE selecting the smaller adjusted inlet bound.",
+      "unit": "K",
+      "default": 0.638888889,
+      "min": 0,
+      "max": 5.555555556,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "mixTolerance",
+      "label": "Legacy master sensor tolerance (sets all eps values)",
+      "description": "Legacy master affects unsupplied sensor allowances only when this key is explicitly overridden; a default-resolved value is not an explicit override.",
+      "unit": "K",
+      "default": 0.638888889,
+      "min": 0,
+      "max": 5.555555556,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "Require motor status",
+      "description": "At>=0.5 require resolved operating_status; disabling does not fabricate own fan evidence.",
+      "unit": "1",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "pollSeconds",
+      "description": "Declared cadence fixes the source row guard length; default300s, OBA API maximum86400s.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "lt",
+      "args": [
+        {
+          "op": "add",
+          "args": [
+            {
+              "sourceOperand": "wire.mixed_air_temperature"
+            },
+            {
+              "sourceOperand": "wire.mixedAirError"
+            }
+          ]
+        },
+        {
+          "op": "min",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "sourceOperand": "wire.return_air_temperature"
+                },
+                {
+                  "sourceOperand": "wire.returnAirError"
+                }
+              ]
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "sourceOperand": "wire.outdoor_air_intake_temperature"
+                },
+                {
+                  "sourceOperand": "wire.outdoorAirError"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((M + e_M) < \\operatorname{min}((R - e_R),(O - e_O)))",
+    "symbols": [
+      {
+        "symbol": "M",
+        "meaning": "Current own-AHU mixed-air observation",
+        "sourceOperand": "wire.mixed_air_temperature",
+        "unit": "°C"
+      },
+      {
+        "symbol": "R",
+        "meaning": "Current return-air observation",
+        "sourceOperand": "wire.return_air_temperature",
+        "unit": "°C"
+      },
+      {
+        "symbol": "O",
+        "meaning": "Current outdoor-intake observation",
+        "sourceOperand": "wire.outdoor_air_intake_temperature",
+        "unit": "°C"
+      },
+      {
+        "symbol": "e_M",
+        "meaning": "Effective MAT allowance",
+        "sourceOperand": "wire.mixedAirError",
+        "unit": "K"
+      },
+      {
+        "symbol": "e_R",
+        "meaning": "Effective RAT allowance",
+        "sourceOperand": "wire.returnAirError",
+        "unit": "K"
+      },
+      {
+        "symbol": "e_O",
+        "meaning": "Effective OAT allowance",
+        "sourceOperand": "wire.outdoorAirError",
+        "unit": "K"
+      }
+    ]
+  },
+  "pipeline": {
+    "profile": {
+      "id": "openfdd-postgres-16b34032-v1",
+      "sourceRuleId": "FC2",
+      "pollSecondsParameter": "pollSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "The pinned SQL screens current mixed air against the smaller independently error-adjusted return and outdoor observations. Adjusting each inlet before choosing the bound is essential when allowances differ.",
+  "whyItMatters": "A mixed-air reading colder than both qualified inlet streams can indicate sensor bias, an incorrect measurement location or an unmodeled thermal path. This screen does not identify a failed sensor by itself.",
+  "likelyCauses": [
+    "MAT observation biased low",
+    "Return/outdoor observations biased high or bound to different air paths",
+    "Unmodeled cold-air entry or mixed-air stratification at the selected station"
+  ],
+  "falsePositiveNotes": [
+    "Every temperature is current: importing canonical300s means changes this variant.",
+    "Selecting the raw colder inlet first is wrong when RAT/OAT allowances differ.",
+    "Legacy mixTolerance only fans out when explicitly supplied; explicit child allowances win.",
+    "Source CASE false and covered time do not prove valid sensors; no all-required-nonnull assessment gate is added.",
+    "Required-wins column dedup preserves the registry duplicate fan-command metadata without requiring nonnull command values when own status supplies proof."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": false,
+      "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Confirm MAT/RAT/outdoor-intake stations serve the same own AHU air path.",
+    "Review effective eM/eR/eO and explicit override keys before comparing inlet bounds.",
+    "Inspect missing observations, own fan proof and resolved model proof separately from source PASS.",
+    "Compare current SQL operands with the canonical G36 variant’s independent means and elapsed timers before choosing a rule."
+  ],
+  "vectors": [
+    {
+      "case": {
+        "id": "adjusted-oat-branch",
+        "title": "Adjusted oat branch",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "mixedAirError": 0,
+          "returnAirError": 0,
+          "outdoorAirError": 3
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "R10,O11,eR0,eO3,eM0,M8: adjusted min(10,8)=8; equality false. Selecting raw R10 first would incorrectly fault. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "8",
+          "outdoor_air_intake_temperature": "11",
+          "return_air_temperature": "10",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "8",
+          "outdoor_air_intake_temperature": "11",
+          "return_air_temperature": "10",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "8",
+          "outdoor_air_intake_temperature": "11",
+          "return_air_temperature": "10",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "adjusted-rat-branch",
+        "title": "Adjusted rat branch",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "mixedAirError": 0,
+          "returnAirError": 3,
+          "outdoorAirError": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "R11,O10,eR3,eO0,eM0,M8: adjusted min(8,10)=8; equality false despite raw outdoor being colder. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "8",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "11",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "8",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "11",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "8",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "11",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "command-fallback",
+        "title": "Command fallback",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Null status falls back to command1, preserving raw true. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "covered-exceeds-active",
+        "title": "Covered exceeds active",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Resolved proof[0,1,1]: covered600 versus active300; only rows1/2 raw true and confirmed at0delay. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 600,
+          "activeSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.08333333333333333333",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "current-not-mean",
+        "title": "Current not mean",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "MAT[15,5,15] selects current values each row; no300s temperature bank may replace them. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "15",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "15",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          false
+        ],
+        "confirmed": [
+          false,
+          true,
+          false
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "empty",
+        "title": "Empty",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "No input rows: source grouped summary absent, common no_data counters0. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [],
+        "confirmed": [],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_data",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": null
+      }
+    },
+    {
+      "case": {
+        "id": "fault",
+        "title": "Fault",
+        "kind": "fault",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Default eM=eR=eO=.638888889:5+eM<10-eO. Default600s confirmation includes current hold; true holds300,300,0 give confirmed[F,T,T],fault300s. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "fractional-holds",
+        "title": "Fractional holds",
+        "kind": "irregular",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "UTC offsets0,.125,.5 seconds produce exact held125000/375000/0 microticks, confirmation0 labels all true. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.125000Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.500000Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 0.5,
+          "coveredSeconds": 0.5,
+          "activeSeconds": 0.5
+        },
+        "sourceSummary": {
+          "faultHours": "0.00013888888888888889",
+          "coveredHours": "0.00013888888888888889",
+          "activeHours": "0.00013888888888888889",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap",
+        "title": "Gap",
+        "kind": "gap",
+        "params": {
+          "confirmationSeconds": 120
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Offsets0/60/3661/3721 create held60,0,60,0; oversized gap resets streak but does not reset available mode rows. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:01:01Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:02:01Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 120,
+          "activeSeconds": 120
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.03333333333333333333",
+          "activeHours": "0.03333333333333333333",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap-exact",
+        "title": "Gap exact",
+        "kind": "gap",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Exactly3600s first held interval is admitted, then60,0; no arbitrary final tail. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:01:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 3660,
+          "coveredSeconds": 3660,
+          "activeSeconds": 3660
+        },
+        "sourceSummary": {
+          "faultHours": "1.0166666666666667",
+          "coveredHours": "1.0166666666666667",
+          "activeHours": "1.0166666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gate-off",
+        "title": "Gate off",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Resolved operating_status0 blocks raw and active proof despite known own fan on. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "0"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "healthy",
+        "title": "Healthy",
+        "kind": "healthy",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "15+eM exceeds adjusted colder inlet; CASE false all rows. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "15",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "15",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "15",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "irregular",
+        "title": "Irregular",
+        "kind": "irregular",
+        "params": {
+          "confirmationSeconds": 120
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Offsets0/45/200 produce held45,155,0 with declared poll300; current-inclusive streak reaches confirmation120 at row1. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:45Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:20Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 155,
+          "coveredSeconds": 200,
+          "activeSeconds": 200
+        },
+        "sourceSummary": {
+          "faultHours": "0.04305555555555555556",
+          "coveredHours": "0.05555555555555555556",
+          "activeHours": "0.05555555555555555556",
+          "faultPercent": "77.5000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "legacy-child-wins",
+        "title": "Legacy child wins",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "mixTolerance": 3,
+          "mixedAirError": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Explicit master3 plus explicit eM0 preserves eM0; M6.5<min(17,7) true, whereas overwriting the child gives false. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "6.5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "6.5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "6.5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "legacy-master-explicit",
+        "title": "Legacy master explicit",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "mixTolerance": 3
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Explicit mixTolerance3 fans out to all unsupplied children: M7+3=10 versus min(20-3,10-3)=7, false. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "7",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "7",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "7",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "legacy-master-zero",
+        "title": "Legacy master zero",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "mixTolerance": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Explicit master0 sets all unsupplied errors0: M9.8<min(20,10) true; retaining source defaults would be false. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "9.8",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "9.8",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "9.8",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-breaks-streak",
+        "title": "Missing breaks streak",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 600
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Null MAT at row1 makes raw false and breaks true streak; future true rows restart confirmation. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 900,
+          "activeSeconds": 900
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.25000000000000000000",
+          "activeHours": "0.25000000000000000000",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-mixed_air_temperature",
+        "title": "Missing mixed_air_temperature",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Missing mixed_air_temperature makes source raw CASE false; covered intervals remain present. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-outdoor_air_intake_temperature",
+        "title": "Missing outdoor_air_intake_temperature",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Missing outdoor_air_intake_temperature makes source raw CASE false; covered intervals remain present. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-return_air_temperature",
+        "title": "Missing return_air_temperature",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Missing return_air_temperature makes source raw CASE false; covered intervals remain present. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "no-own-proof",
+        "title": "No own proof",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Both own proof columns all null globally; raw false, source fault fields null and public counters zero. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "",
+          "supply_fan_operating_status": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "",
+          "supply_fan_operating_status": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "",
+          "supply_fan_operating_status": "",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_no_run_proof",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": null,
+          "coveredHours": "0.0",
+          "activeHours": "0.0",
+          "faultPercent": null
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "no-resolved-proof",
+        "title": "No resolved proof",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Resolved column all null with gate enabled triggers global source no-run-proof suppression. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": ""
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_no_run_proof",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": null,
+          "coveredHours": "0.0",
+          "activeHours": "0.0",
+          "faultPercent": null
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "one-step-below",
+        "title": "One step below",
+        "kind": "boundary",
+        "params": {
+          "mixTolerance": 0,
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "MAT9.999999999999998 is binary64 predecessor of10; with allowances0 strict lower bound passes. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "9.999999999999998",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "9.999999999999998",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "9.999999999999998",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "proof-disabled",
+        "title": "Proof disabled",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0,
+          "requireRunProof": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Explicit requireRunProof0 disables resolved gate only; own fan still known on. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "0"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "raw-false-does-not-remove-coverage",
+        "title": "Raw false does not remove coverage",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "All MAT cells null keep covered600 and active600: literal source CASE false is a screening PASS, not sensor-quality completeness. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "restart-row-window",
+        "title": "Restart row window",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Fan status[1,0,1,1] uses two-row current-inclusive mode guard; first returning-on row blocked, next passes. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "0",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "confirmed": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 900,
+          "activeSeconds": 900
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.25000000000000000000",
+          "activeHours": "0.25000000000000000000",
+          "faultPercent": "33.3333333333333333"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "single-row",
+        "title": "Single row",
+        "kind": "irregular",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "One true row has no forward held interval; confirmation0 true but no active elapsed time. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true
+        ],
+        "confirmed": [
+          true
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.00000000000000000000",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "status-overrides-command",
+        "title": "Status overrides command",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Known status0 wins over command1; fan is off and raw false. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "0",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "0",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "0",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_insufficient_running_samples",
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.0",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "status-proves-null-command",
+        "title": "Status proves null command",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "Required command column is present but null; status1 supplies own proof. No raw command-null gate exists in FC2. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "5",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "strict-equality",
+        "title": "Strict equality",
+        "kind": "boundary",
+        "params": {
+          "mixTolerance": 0,
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "derivation": "With all allowances0, MAT10 equals adjusted outdoor10: strict comparison false. Inputs and this qualitative/hand raw contract frozen before independent pinned upstream SQL execution. Final literal arrays, decimal strings and counters will be recorded from that source oracle, never from an OBA kernel or numerical AST.",
+          "source": "openfdd-5.1.0"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "mixed_air_temperature": "10",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "mixed_air_temperature": "10",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "mixed_air_temperature": "10",
+          "outdoor_air_intake_temperature": "10",
+          "return_air_temperature": "20",
+          "supply_fan_command": "1",
+          "supply_fan_operating_status": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    }
+  ],
+  "figureData": {
+    "equipment": {
+      "kind": "ahu",
+      "highlightRoles": [
+        "mixed_air_temperature",
+        "outdoor_air_intake_temperature",
+        "return_air_temperature"
+      ],
+      "nodes": [
+        {
+          "id": "mixed_air_temperature",
+          "label": "mixed_air_temperature",
+          "unit": "°C"
+        },
+        {
+          "id": "outdoor_air_intake_temperature",
+          "label": "outdoor_air_intake_temperature",
+          "unit": "°C"
+        },
+        {
+          "id": "return_air_temperature",
+          "label": "return_air_temperature",
+          "unit": "°C"
+        },
+        {
+          "id": "supply_fan_command",
+          "label": "supply_fan_command",
+          "unit": "1"
+        },
+        {
+          "id": "supply_fan_operating_status",
+          "label": "supply_fan_operating_status",
+          "unit": "1"
+        },
+        {
+          "id": "operating_status",
+          "label": "operating_status",
+          "unit": "1"
+        }
+      ],
+      "edges": [],
+      "textAlternative": "Own-AHU outdoor-intake and return streams join at mixed air. Qualify physical station locations independently; current observations, not averages, feed this source variant. Fan command, own fan status and resolved operating_status have distinct proof scopes."
+    },
+    "logic": {
+      "expressible": true,
+      "errors": [],
+      "latex": "((M + e_M) < \\operatorname{min}((R - e_R),(O - e_O)))",
+      "latexMatches": true,
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "lt"
+          },
+          {
+            "id": "n1",
+            "label": "add"
+          },
+          {
+            "id": "n2",
+            "label": "wire.mixed_air_temperature [source wire]"
+          },
+          {
+            "id": "n3",
+            "label": "wire.mixedAirError [source wire]"
+          },
+          {
+            "id": "n4",
+            "label": "min"
+          },
+          {
+            "id": "n5",
+            "label": "sub"
+          },
+          {
+            "id": "n6",
+            "label": "wire.return_air_temperature [source wire]"
+          },
+          {
+            "id": "n7",
+            "label": "wire.returnAirError [source wire]"
+          },
+          {
+            "id": "n8",
+            "label": "sub"
+          },
+          {
+            "id": "n9",
+            "label": "wire.outdoor_air_intake_temperature [source wire]"
+          },
+          {
+            "id": "n10",
+            "label": "wire.outdoorAirError [source wire]"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n2",
+            "to": "n1"
+          },
+          {
+            "from": "n3",
+            "to": "n1"
+          },
+          {
+            "from": "n6",
+            "to": "n5"
+          },
+          {
+            "from": "n7",
+            "to": "n5"
+          },
+          {
+            "from": "n9",
+            "to": "n8"
+          },
+          {
+            "from": "n10",
+            "to": "n8"
+          },
+          {
+            "from": "n5",
+            "to": "n4"
+          },
+          {
+            "from": "n8",
+            "to": "n4"
+          },
+          {
+            "from": "n1",
+            "to": "n0"
+          },
+          {
+            "from": "n4",
+            "to": "n0"
+          }
+        ]
+      }
+    },
+    "timing": {
+      "kind": "source-forward-confirmation",
+      "profileId": "openfdd-postgres-16b34032-v1",
+      "title": "Current forward hold participates in600s confirmation",
+      "rows": [
+        {
+          "offsetSeconds": 0,
+          "raw": true,
+          "heldSeconds": 300,
+          "streakSeconds": 300,
+          "confirmed": false
+        },
+        {
+          "offsetSeconds": 300,
+          "raw": true,
+          "heldSeconds": 300,
+          "streakSeconds": 600,
+          "confirmed": true
+        },
+        {
+          "offsetSeconds": 600,
+          "raw": true,
+          "heldSeconds": 0,
+          "streakSeconds": 600,
+          "confirmed": true
+        }
+      ],
+      "confirmationSeconds": 600,
+      "faultSeconds": 300,
+      "inputSource": "../vectors/fault/input.csv",
+      "expectedSource": "../vectors/fault/expected.json",
+      "textAlternative": "Completed source history labels rows0/300/600 with forward holds300/300/0. Confirmed false/true/true counts300fault seconds. There is no invented last tail or online alarm at the first timestamp.",
+      "authorship": "Original OBA hand timing explanation; final literal case independently replayed through exact pinned upstream SQL, not an OBA implementation."
+    }
+  },
+  "code": {},
+  "notes": "# Open-FDD FC2: current mixed air below the adjusted envelope\n\nThe primary witness is `sql/fdd/postgres/rules/fc2_mat_low.sql` at Open-FDD\ncommit16b34032255f76fc4ff527c094c1b63f6f7085bd, SHA256\n`ee2d347c785a29b98b330cd5aaf56356d7741862d24ad42662f83f030c99a58b`.\nThe exact renderer, registry and tuning catalog are separately pinned in the\nsource-profile registry. This is an attributed SQL variant with original OBA\nteaching prose, not a claim that every Open-FDD artifact or G36 edition agrees.\n\n## Current values and the adjusted minimum\n\nFor current own-AHU mixed, return and outdoor-intake observations M,R,O in °C,\nthe source fault predicate is M+eM < min(R−eR,O−eO). Temperature differences eM,\neR,eO use K. The executable SQL chooses between the adjusted inlet bounds.\nNeither inlet selection nor any observation uses a trailing temperature mean.\nEquality is healthy under the literal strict comparison.\n\nSource catalog defaults are eM=eR=eO=0.638888889K and confirmation600s. The\nlegacy master mixTolerance has the same catalog default, but only an EXPLICIT\nmaster override fans out to unsupplied per-sensor allowances. An explicit child\noverride always wins. Sending all resolved defaults as explicit inputs would\nchange this behavior; source-wire metadata must retain the touched key set.\n\nA hand discriminator uses M8,R10,O11,eM0,eR0,eO3. Adjusted bounds are10 and8,\nso M8 is equal to the chosen8: no fault. Selecting the raw colder return10\nfirst would incorrectly compare8<10 and report a fault. The reverse inlet\nordering is separately covered. These distinguish the SQL/cookbook adjusted\nminimum from a raw-first interpretation of the notebook presentation.\n\n## Proof, timing and missing observations\n\nOwn nonnull fan status takes precedence over start/stop command. When status\nis null, command supplies proof; proof must be strictly above0.05. Resolved\noperating_status is a separate model-derived input, required when the control\nrequireRunProof>=0.5. No speed command is substituted for either signal.\n\nThe source registry lists supply_fan_command as both required and optional.\nThe versioned profile uses required-wins column shape, retaining both original\nlists as source evidence. It does not add a nonnull command gate. Status1 with\na null command column can still produce a fault. Null temperatures instead\nmake the SQL CASE false, while source held time remains covered. Source PASS\nis screening output, not proof of valid sensors or healthy mixing.\n\nThe fixed mode guard is a current-inclusive row window, sized from10min and\nthe declared poll cadence300s: two rows. The available partial beginning is\naccepted. A fan-off row followed by one on row is still blocked by the trailing\noff observation; the next on row passes. This is not the latest served-group\nmode timer. No canonical G36 startup/test suppression or synthetic events are\nadded. The fixed maximum forward gap is3600s; a larger gap breaks confirmation\nbut does not reset the source row-window history.\n\n## Worked timing and exact summary\n\nAt offsets0/300/600s choose M5,R20,O10, own status1, command1 and resolved proof1.\nThe thermal inequality is true at all three rows. Held durations300/300/0s\nmake true-streak totals300/600/600s. With default600s confirmation the labels\nare false/true/true, so only the second interval contributes: fault300s,\ncovered600s, active600s, with no final tail. The original SQL prints\nfaultHours`0.08333333333333333333`, coveredHours and activeHours\n`0.16666666666666666667`, and faultPercent`50.0000000000000000`.\n\nThe common counters project the exact suppressed held totals before hours\nconversion. They do not multiply rounded hours back to seconds. Source coverage\nmay exceed active time; neither counter establishes sensor completeness.\nA source-global absence of proof preserves nullable fault fields and projects\nzero common counters with source_no_run_proof. Empty history has no grouped\nsource summary row and uses no_data. Exact decimal strings retain PG scale.\n\n## Variant and evidence boundaries\n\nCanonical g36.mzvav.fc02 uses independently smoothed temperatures, elapsed\nstartup/group-mode controls and unknown assessment for missing evidence. This\nSQL variant uses current temperatures, the row guard, CASE false and\nretrospective forward confirmation. Do not silently share the canonical fold.\nThe paired cookbook implements an adjusted minimum too; direct function output\nis not the full pandas runner's proof, delay and coverage behavior. The notebook\nraw-first branch is a distinct artifact, not grounds to misstate executable SQL.\n\nThirty individually authored input histories and manual raw contracts were\nfrozen before any source-query replay. They cover all seven vector kinds,\neach temperature missing, null command with status proof, proof fallback and\ndisabling, missing-streak resets, row restart, exact/oversized gaps, irregular\nand fractional holds, empty/single input, coverage exceeding active time,\ncurrent-vs-mean discrimination and explicit legacy-master/child precedence.\n\nFinal literal expected arrays, exact decimal sourceSummary strings and counters\nare honestly labeled ORACLE in the case basis. They come from the exact pinned\noriginal renderer/template on PostgreSQL17.12, with projection-only access to\noriginal raw/confirmed/held fields. All30 independently authored raw contracts\nmatched. No private production codec, new OBA fault predicate, numerical AST\nor canonical G36 engine generated these expectations. Native implementations\nand deployed teaching-page integration remain absent until complete15-card\npre-native review and subsequent implementation/acceptance.\n",
+  "notesSourcePath": "rules/openfdd/fc2/notes.md",
+  "sourceProfile": {
+    "id": "openfdd-postgres-16b34032-v1",
+    "sourceRuleId": "FC2",
+    "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+    "sqlFile": "sql/fdd/postgres/rules/fc2_mat_low.sql",
+    "sqlSha256": "ee2d347c785a29b98b330cd5aaf56356d7741862d24ad42662f83f030c99a58b",
+    "clock": "UTC integer microsecond ticks; exact integer strings at JSON boundaries",
+    "streaming": false,
+    "operands": [
+      {
+        "id": "wire.mixed_air_temperature",
+        "unit": "°C",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"mixed_air_temperature\",\n  \"unit\": \"°C\",\n  \"canonicalUnit\": \"°C\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.outdoor_air_intake_temperature",
+        "unit": "°C",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"outdoor_air_intake_temperature\",\n  \"unit\": \"°C\",\n  \"canonicalUnit\": \"°C\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.return_air_temperature",
+        "unit": "°C",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"return_air_temperature\",\n  \"unit\": \"°C\",\n  \"canonicalUnit\": \"°C\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.supply_fan_command",
+        "unit": "1",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"supply_fan_command\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.supply_fan_operating_status",
+        "unit": "1",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"supply_fan_operating_status\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.operating_status",
+        "unit": "1",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"operating_status\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.confirmationSeconds",
+        "unit": "s",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"confirmationSeconds\",\n  \"unit\": \"s\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"divide60\",\n  \"wireKey\": \"confirm_min\",\n  \"effectiveLiteral\": \"CONFIRM_SECONDS after renderer multiply60\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.mixedAirError",
+        "unit": "K",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"mixedAirError\",\n  \"unit\": \"K\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"eps_mat\",\n  \"effectiveLiteral\": \"EPS_MAT\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.outdoorAirError",
+        "unit": "K",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"outdoorAirError\",\n  \"unit\": \"K\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"eps_oat\",\n  \"effectiveLiteral\": \"EPS_OAT\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.returnAirError",
+        "unit": "K",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"returnAirError\",\n  \"unit\": \"K\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"eps_rat\",\n  \"effectiveLiteral\": \"EPS_RAT\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.mixTolerance",
+        "unit": "K",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"mixTolerance\",\n  \"unit\": \"K\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"mix_tol\",\n  \"effectiveLiteral\": \"MIX_TOL\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.requireRunProof",
+        "unit": "1",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"requireRunProof\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"require_run_proof\",\n  \"effectiveLiteral\": \"REQUIRE_RUN_PROOF\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.pollSeconds",
+        "unit": "s",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"pollSeconds\",\n  \"unit\": \"s\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"poll_seconds argument\",\n  \"effectiveLiteral\": \"poll_seconds argument\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      }
+    ],
+    "parameters": [
+      {
+        "name": "confirmationSeconds",
+        "wireKey": "confirm_min",
+        "adapter": "divide60",
+        "canonicalUnit": "s",
+        "sourceDefaultLiteral": "10.0",
+        "sourceUnit": "MIN",
+        "details": "{\n  \"wireKey\": \"confirm_min\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"divide60\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 10.0,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"key\": \"confirm_min\",\n    \"kind\": \"duration_minutes\",\n    \"label\": \"Fault confirm delay\",\n    \"max\": 60.0,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"CONFIRM_SECONDS\",\n    \"step\": 5.0,\n    \"unit\": \"MIN\"\n  },\n  \"canonicalDefault\": 600.0,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 3600.0\n}"
+      },
+      {
+        "name": "mixedAirError",
+        "wireKey": "eps_mat",
+        "adapter": "identity",
+        "canonicalUnit": "K",
+        "sourceDefaultLiteral": "0.638888889",
+        "sourceUnit": "K",
+        "details": "{\n  \"wireKey\": \"eps_mat\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 0.638888889,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"eps_mat\",\n    \"kind\": \"temperature_difference\",\n    \"label\": \"MAT sensor eps\",\n    \"max\": 5.555555556,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"EPS_MAT\",\n    \"step\": 0.138888889,\n    \"unit\": \"K\"\n  },\n  \"canonicalDefault\": 0.638888889,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 5.555555556\n}"
+      },
+      {
+        "name": "outdoorAirError",
+        "wireKey": "eps_oat",
+        "adapter": "identity",
+        "canonicalUnit": "K",
+        "sourceDefaultLiteral": "0.638888889",
+        "sourceUnit": "K",
+        "details": "{\n  \"wireKey\": \"eps_oat\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 0.638888889,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"eps_oat\",\n    \"kind\": \"temperature_difference\",\n    \"label\": \"OAT sensor eps\",\n    \"max\": 5.555555556,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"EPS_OAT\",\n    \"step\": 0.138888889,\n    \"unit\": \"K\"\n  },\n  \"canonicalDefault\": 0.638888889,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 5.555555556\n}"
+      },
+      {
+        "name": "returnAirError",
+        "wireKey": "eps_rat",
+        "adapter": "identity",
+        "canonicalUnit": "K",
+        "sourceDefaultLiteral": "0.638888889",
+        "sourceUnit": "K",
+        "details": "{\n  \"wireKey\": \"eps_rat\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 0.638888889,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"eps_rat\",\n    \"kind\": \"temperature_difference\",\n    \"label\": \"RAT sensor eps\",\n    \"max\": 5.555555556,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"EPS_RAT\",\n    \"step\": 0.138888889,\n    \"unit\": \"K\"\n  },\n  \"canonicalDefault\": 0.638888889,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 5.555555556\n}"
+      },
+      {
+        "name": "mixTolerance",
+        "wireKey": "mix_tol",
+        "adapter": "identity",
+        "canonicalUnit": "K",
+        "sourceDefaultLiteral": "0.638888889",
+        "sourceUnit": "K",
+        "details": "{\n  \"wireKey\": \"mix_tol\",\n  \"canonicalUnit\": \"K\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 0.638888889,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"mix_tol\",\n    \"kind\": \"temperature_difference\",\n    \"label\": \"Legacy master sensor tolerance (sets all eps values)\",\n    \"max\": 5.555555556,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"MIX_TOL\",\n    \"step\": 0.138888889,\n    \"unit\": \"K\"\n  },\n  \"canonicalDefault\": 0.638888889,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 5.555555556\n}"
+      },
+      {
+        "name": "requireRunProof",
+        "wireKey": "require_run_proof",
+        "adapter": "identity",
+        "canonicalUnit": "1",
+        "sourceDefaultLiteral": "1.0",
+        "sourceUnit": "boolean",
+        "details": "{\n  \"wireKey\": \"require_run_proof\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 1.0,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"require_run_proof\",\n    \"kind\": \"boolean\",\n    \"label\": \"Require motor status\",\n    \"max\": 1.0,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"REQUIRE_RUN_PROOF\",\n    \"step\": 1.0,\n    \"unit\": \"boolean\"\n  },\n  \"canonicalDefault\": 1.0,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 1.0\n}"
+      },
+      {
+        "name": "pollSeconds",
+        "wireKey": "poll_seconds argument",
+        "adapter": "identity",
+        "canonicalUnit": "s",
+        "sourceDefaultLiteral": "300",
+        "sourceUnit": "s",
+        "details": "{\n  \"wireKey\": \"poll_seconds argument\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"default\": 300,\n    \"min\": 1,\n    \"max\": 86400,\n    \"unit\": \"s\",\n    \"boundsSource\": \"oba-original upper bound; upstream finite>=1\"\n  },\n  \"canonicalDefault\": 300,\n  \"canonicalMin\": 1,\n  \"canonicalMax\": 86400\n}"
+      }
+    ],
+    "bindingDetails": "{\n  \"sourceRuleId\": \"FC2\",\n  \"cardId\": \"openfdd.fc2\",\n  \"sqlFile\": \"sql/fdd/postgres/rules/fc2_mat_low.sql\",\n  \"sqlSha256\": \"ee2d347c785a29b98b330cd5aaf56356d7741862d24ad42662f83f030c99a58b\",\n  \"requiredColumns\": [\n    \"mixed_air_temperature\",\n    \"outdoor_air_intake_temperature\",\n    \"return_air_temperature\",\n    \"supply_fan_command\"\n  ],\n  \"optionalColumns\": [\n    \"supply_fan_operating_status\",\n    \"operating_status\"\n  ],\n  \"sourceDeclaredRequired\": [\n    \"mixed_air_temperature\",\n    \"outdoor_air_intake_temperature\",\n    \"return_air_temperature\",\n    \"supply_fan_command\"\n  ],\n  \"sourceDeclaredOptional\": [\n    \"supply_fan_operating_status\",\n    \"supply_fan_command\",\n    \"operating_status\"\n  ],\n  \"duplicateColumnPolicy\": \"required-wins; column shape only, never a nonnull sensor gate\",\n  \"coalesceZero\": [],\n  \"internalConstants\": {\n    \"MINIMUM_ACTIVE_COVERAGE_PCT\": 5.0,\n    \"MODE_DELAY_MIN\": 10.0,\n    \"STARTUP_DELAY_MIN\": 0.0\n  },\n  \"legacyParameters\": {\n    \"aliases\": {},\n    \"retired\": [\n      \"minimum_active_coverage_pct\",\n      \"mode_delay_min\",\n      \"startup_delay_min\",\n      \"fan_on_min\"\n    ],\n    \"note\": \"#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it. Boolean start/stop thresholds are retired; a saved value is ignored (#1812).\"\n  }\n}",
+    "policyDetails": "{\n  \"numberCodec\": \"pg17.12-typed-numeric-v1\",\n  \"adapter\": \"oba-si-to-openfdd-16b34032-v1\",\n  \"clock\": \"UTC integer microsecond ticks; exact integer strings at JSON boundaries\",\n  \"streaming\": false,\n  \"runtimeDefaults\": {\n    \"FIXED_FLOW_HOURS\": 1.0,\n    \"FIXED_FLOW_MAX_STD\": 7.079205,\n    \"FIXED_FLOW_MIN_MEAN\": 94.3894,\n    \"HIGH_MIN_FLOW_SP\": 117.98675,\n    \"FLOW_ON_MIN\": 11.798675,\n    \"FULL_OPEN_PCT\": 0.975,\n    \"SUSTAIN_HOURS\": 1.5,\n    \"HTG_FULL_MIN\": 0.9,\n    \"SAT_ERR\": 0.555556,\n    \"SETBACK_HI\": 20.0,\n    \"FREE_COOL_OAT\": 18.333333,\n    \"REHEAT_PCT\": 0.25,\n    \"RESET_ERR\": 1.666667,\n    \"RESET_SAT_AT_REF\": 11.111111,\n    \"RESET_SLOPE\": 0.25,\n    \"RESET_OAT_REF\": 18.333333,\n    \"ECON1_DAMPER_MAX\": 0.05,\n    \"ECON1_OAT_MIN\": 12.777778,\n    \"ECON2_OAT_HI\": 17.222222,\n    \"ECON2_DAMPER\": 0.42,\n    \"DUCT_HIGH_MARGIN\": 62.21,\n    \"PRESSURE_ON_MIN\": 49.768,\n    \"ALWAYS_ON_PCT\": 0.95,\n    \"CLG_OPEN_MIN\": 0.01,\n    \"HTG_OPEN_MIN\": 0.01,\n    \"FLOW_BIAS\": 23.59735,\n    \"DAMPER_CLOSED_MAX\": 0.1,\n    \"LOAD_SAT_HI\": 0.5,\n    \"FAN_ON_MIN\": 0.05,\n    \"EPS_MAT\": 0.638889,\n    \"EPS_OAT\": 0.638889,\n    \"EPS_RAT\": 0.638889,\n    \"EPS_SAT\": 0.638889,\n    \"MIX_TOL\": 0.638889,\n    \"SUPPLY_TOL\": 0.638889,\n    \"MODE_DELAY_MIN\": 10.0,\n    \"STARTUP_DELAY_MIN\": 0.0,\n    \"REQUIRE_OPERATIONAL_GATE\": 1.0,\n    \"REQUIRE_OCCUPIED\": 1.0,\n    \"MINIMUM_ACTIVE_COVERAGE_PCT\": 5.0,\n    \"ECON_FULL_OPEN\": 0.9,\n    \"ECON_MIN_POS\": 0.05,\n    \"CLG_INACTIVE_MAX\": 0.01,\n    \"CLG_ON_MIN\": 0.01,\n    \"HTG_ON_MIN\": 0.01,\n    \"DELTA_SUPPLY_FAN\": 0.305556,\n    \"EPS_AIRFLOW\": 0.15,\n    \"OAT_RAT_DELTA_MIN\": 2.777778,\n    \"EPS_CCET\": 0.638889,\n    \"EPS_CCLT\": 0.638889,\n    \"EPS_HCET\": 0.638889,\n    \"EPS_HCLT\": 0.638889,\n    \"CLG_FULL_MIN\": 0.9,\n    \"PUMP_HI\": 0.87,\n    \"SPIKE_SCALE\": 1.0,\n    \"SPIKE_SCALE_TEMPERATURE\": 1.0,\n    \"SPIKE_SCALE_HUMIDITY\": 1.0,\n    \"SPIKE_SCALE_PRESSURE\": 1.0,\n    \"DESIGN_FLOW\": 471.947,\n    \"MAX_GAP_HOURS\": 1.0,\n    \"MODE_HOLD_SECONDS\": 3600.0,\n    \"VAV_AIRFLOW_PROOF_LPS\": 23.59735,\n    \"SENSOR_SPAN\": 100.0,\n    \"REQUIRE_RUN_PROOF\": 1.0,\n    \"WEB_CADENCE_SECONDS\": 1200.0,\n    \"WEB_ASOF_MARGIN_SECONDS\": 300.0,\n    \"MECH_AMPS_MIN\": 5.0,\n    \"MECH_POWER_KW_MIN\": 1.0\n  },\n  \"sourceSummary\": {\n    \"encoding\": \"Exact PostgreSQL17.12 numeric_out decimal strings preserving display scale; JSON null preserved\",\n    \"nullableObject\": true,\n    \"fields\": {\n      \"faultHours\": {\n        \"wireColumn\": \"fault_hours\",\n        \"unit\": \"h\",\n        \"nullable\": true\n      },\n      \"coveredHours\": {\n        \"wireColumn\": \"covered_hours\",\n        \"unit\": \"h\",\n        \"nullable\": false\n      },\n      \"activeHours\": {\n        \"wireColumn\": \"active_hours\",\n        \"unit\": \"h\",\n        \"nullable\": false\n      },\n      \"faultPercent\": {\n        \"wireColumn\": \"fault_pct\",\n        \"unit\": \"%\",\n        \"nullable\": true\n      }\n    },\n    \"commonCounterProjection\": \"Source-suppressed exact microsecond totals /1000000 rounded once to nearest binary64, ties-to-even; no hours roundtrip\"\n  }\n}"
+  },
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mi>M</mi><mo>+</mo><msub><mi>e</mi><mi>M</mi></msub><mo stretchy=\"false\">)</mo><mo>&lt;</mo><mi mathvariant=\"normal\">min</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mi>R</mi><mo>−</mo><msub><mi>e</mi><mi>R</mi></msub><mo stretchy=\"false\">)</mo><mo separator=\"true\">,</mo><mo stretchy=\"false\">(</mo><mi>O</mi><mo>−</mo><msub><mi>e</mi><mi>O</mi></msub><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">((M + e_M) &lt; \\operatorname{min}((R - e_R),(O - e_O)))</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">((</span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">+</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.109em;\">M</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&lt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mop\"><span class=\"mord mathrm\">min</span></span><span class=\"mopen\">((</span><span class=\"mord mathnormal\" style=\"margin-right:0.0077em;\">R</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0077em;\">R</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mopen\">(</span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">O</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">O</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)))</span></span></span></span>",
+  "symbolHtml": {
+    "M": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>M</mi></mrow><annotation encoding=\"application/x-tex\">M</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span></span></span></span>",
+    "R": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>R</mi></mrow><annotation encoding=\"application/x-tex\">R</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0077em;\">R</span></span></span></span>",
+    "O": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>O</mi></mrow><annotation encoding=\"application/x-tex\">O</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">O</span></span></span></span>",
+    "e_M": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>e</mi><mi>M</mi></msub></mrow><annotation encoding=\"application/x-tex\">e_M</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.109em;\">M</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "e_R": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>e</mi><mi>R</mi></msub></mrow><annotation encoding=\"application/x-tex\">e_R</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0077em;\">R</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "e_O": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>e</mi><mi>O</mi></msub></mrow><annotation encoding=\"application/x-tex\">e_O</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">O</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Open-FDD FC2: current mixed air below the adjusted envelope</h1>\n<p>The primary witness is <code>sql/fdd/postgres/rules/fc2_mat_low.sql</code> at Open-FDD\ncommit16b34032255f76fc4ff527c094c1b63f6f7085bd, SHA256\n<code>ee2d347c785a29b98b330cd5aaf56356d7741862d24ad42662f83f030c99a58b</code>.\nThe exact renderer, registry and tuning catalog are separately pinned in the\nsource-profile registry. This is an attributed SQL variant with original OBA\nteaching prose, not a claim that every Open-FDD artifact or G36 edition agrees.</p>\n<h2>Current values and the adjusted minimum</h2>\n<p>For current own-AHU mixed, return and outdoor-intake observations M,R,O in °C,\nthe source fault predicate is M+eM &lt; min(R−eR,O−eO). Temperature differences eM,\neR,eO use K. The executable SQL chooses between the adjusted inlet bounds.\nNeither inlet selection nor any observation uses a trailing temperature mean.\nEquality is healthy under the literal strict comparison.</p>\n<p>Source catalog defaults are eM=eR=eO=0.638888889K and confirmation600s. The\nlegacy master mixTolerance has the same catalog default, but only an EXPLICIT\nmaster override fans out to unsupplied per-sensor allowances. An explicit child\noverride always wins. Sending all resolved defaults as explicit inputs would\nchange this behavior; source-wire metadata must retain the touched key set.</p>\n<p>A hand discriminator uses M8,R10,O11,eM0,eR0,eO3. Adjusted bounds are10 and8,\nso M8 is equal to the chosen8: no fault. Selecting the raw colder return10\nfirst would incorrectly compare8&lt;10 and report a fault. The reverse inlet\nordering is separately covered. These distinguish the SQL/cookbook adjusted\nminimum from a raw-first interpretation of the notebook presentation.</p>\n<h2>Proof, timing and missing observations</h2>\n<p>Own nonnull fan status takes precedence over start/stop command. When status\nis null, command supplies proof; proof must be strictly above0.05. Resolved\noperating_status is a separate model-derived input, required when the control\nrequireRunProof&gt;=0.5. No speed command is substituted for either signal.</p>\n<p>The source registry lists supply_fan_command as both required and optional.\nThe versioned profile uses required-wins column shape, retaining both original\nlists as source evidence. It does not add a nonnull command gate. Status1 with\na null command column can still produce a fault. Null temperatures instead\nmake the SQL CASE false, while source held time remains covered. Source PASS\nis screening output, not proof of valid sensors or healthy mixing.</p>\n<p>The fixed mode guard is a current-inclusive row window, sized from10min and\nthe declared poll cadence300s: two rows. The available partial beginning is\naccepted. A fan-off row followed by one on row is still blocked by the trailing\noff observation; the next on row passes. This is not the latest served-group\nmode timer. No canonical G36 startup/test suppression or synthetic events are\nadded. The fixed maximum forward gap is3600s; a larger gap breaks confirmation\nbut does not reset the source row-window history.</p>\n<h2>Worked timing and exact summary</h2>\n<p>At offsets0/300/600s choose M5,R20,O10, own status1, command1 and resolved proof1.\nThe thermal inequality is true at all three rows. Held durations300/300/0s\nmake true-streak totals300/600/600s. With default600s confirmation the labels\nare false/true/true, so only the second interval contributes: fault300s,\ncovered600s, active600s, with no final tail. The original SQL prints\nfaultHours<code>0.08333333333333333333</code>, coveredHours and activeHours\n<code>0.16666666666666666667</code>, and faultPercent<code>50.0000000000000000</code>.</p>\n<p>The common counters project the exact suppressed held totals before hours\nconversion. They do not multiply rounded hours back to seconds. Source coverage\nmay exceed active time; neither counter establishes sensor completeness.\nA source-global absence of proof preserves nullable fault fields and projects\nzero common counters with source_no_run_proof. Empty history has no grouped\nsource summary row and uses no_data. Exact decimal strings retain PG scale.</p>\n<h2>Variant and evidence boundaries</h2>\n<p>Canonical g36.mzvav.fc02 uses independently smoothed temperatures, elapsed\nstartup/group-mode controls and unknown assessment for missing evidence. This\nSQL variant uses current temperatures, the row guard, CASE false and\nretrospective forward confirmation. Do not silently share the canonical fold.\nThe paired cookbook implements an adjusted minimum too; direct function output\nis not the full pandas runner's proof, delay and coverage behavior. The notebook\nraw-first branch is a distinct artifact, not grounds to misstate executable SQL.</p>\n<p>Thirty individually authored input histories and manual raw contracts were\nfrozen before any source-query replay. They cover all seven vector kinds,\neach temperature missing, null command with status proof, proof fallback and\ndisabling, missing-streak resets, row restart, exact/oversized gaps, irregular\nand fractional holds, empty/single input, coverage exceeding active time,\ncurrent-vs-mean discrimination and explicit legacy-master/child precedence.</p>\n<p>Final literal expected arrays, exact decimal sourceSummary strings and counters\nare honestly labeled ORACLE in the case basis. They come from the exact pinned\noriginal renderer/template on PostgreSQL17.12, with projection-only access to\noriginal raw/confirmed/held fields. All30 independently authored raw contracts\nmatched. No private production codec, new OBA fault predicate, numerical AST\nor canonical G36 engine generated these expectations. Native implementations\nand deployed teaching-page integration remain absent until complete15-card\npre-native review and subsequent implementation/acceptance.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "7ebaa40b2ef700b85b0d0232e38b0007cc4fcbbf4477c6a406da959941b2c4d6"
+}

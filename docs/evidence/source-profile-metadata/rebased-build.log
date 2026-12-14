@@ -1,0 +1,145 @@
+
+> open-building-analytics-web@0.1.0 build
+> npm run types:check && npm run boundary:check && npm run content && node ../scripts/check-ace-vendor.mjs && vue-tsc --noEmit && vite build
+
+
+> open-building-analytics-web@0.1.0 types:check
+> node ../scripts/generate-card-types.mjs --check
+
+Schema-generated card types are current.
+
+> open-building-analytics-web@0.1.0 boundary:check
+> node ../scripts/check-domain-boundary.mjs
+
+Browser domain boundary passes (including rejection/display fixtures).
+
+> open-building-analytics-web@0.1.0 content
+> npm run glossary:check && npm run quiz:review:check && uv run python ../scripts/validate_lessons.py && uv run python ../scripts/check_lbnl_illustration.py && uv run python ../scripts/check_lbnl_observations.py && uv run python ../scripts/sync_dependency_notices.py --web-only && uv run python ../scripts/build_content.py && sass src/styles/agent-guide.scss public/agent-guide.css --no-source-map && node ../scripts/enrich-content.mjs
+
+
+> open-building-analytics-web@0.1.0 glossary:check
+> uv run python ../scripts/glossary_data.py --check
+
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/private/tmp/oba-c3-root-admission-20261214/.venv` and will be ignored; use `--active` to target the active environment instead
+Glossary: 15 exact authoritative definitions
+
+> open-building-analytics-web@0.1.0 quiz:review:check
+> uv run python ../scripts/quiz_review.py --check
+
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/private/tmp/oba-c3-root-admission-20261214/.venv` and will be ignored; use `--active` to target the active environment instead
+Static quiz review: 28 source/lesson/schema references valid
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/private/tmp/oba-c3-root-admission-20261214/.venv` and will be ignored; use `--active` to target the active environment instead
+Lessons: 14 schema/source/role/demo references valid
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/private/tmp/oba-c3-root-admission-20261214/.venv` and will be ignored; use `--active` to target the active environment instead
+LBNL illustration: four hashes, two 240-row crops, units and source clocks checked
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/private/tmp/oba-c3-root-admission-20261214/.venv` and will be ignored; use `--active` to target the active environment instead
+LBNL additional illustrations: 12 immutable CSV hashes, six 240-row crops, units and literal clocks checked
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/private/tmp/oba-c3-root-admission-20261214/.venv` and will be ignored; use `--active` to target the active environment instead
+Browser distribution: 151 retained notice files assembled
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/private/tmp/oba-c3-root-admission-20261214/.venv` and will be ignored; use `--active` to target the active environment instead
+Portal content: 36 files generated
+Style provenance: original theme; no ACE source distributed
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 146 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         0.72 kB │ gzip:   0.40 kB
+dist/assets/KaTeX_Size3-Regular-CTq5MqoE.woff           4.42 kB
+dist/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2          4.93 kB
+dist/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2          5.21 kB
+dist/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2          5.47 kB
+dist/assets/KaTeX_Size4-Regular-BF-4gkZK.woff           5.98 kB
+dist/assets/KaTeX_Size2-Regular-oD1tc_U0.woff           6.19 kB
+dist/assets/KaTeX_Size1-Regular-C195tn64.woff           6.50 kB
+dist/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2    6.91 kB
+dist/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2       6.91 kB
+dist/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf            7.59 kB
+dist/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff     7.66 kB
+dist/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff        7.72 kB
+dist/assets/engine.worker-C76PoMbP.js                   9.15 kB
+dist/assets/KaTeX_Script-Regular-D3wIWfF6.woff2         9.64 kB
+dist/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2     10.34 kB
+dist/assets/KaTeX_Size4-Regular-DWFBv043.ttf           10.36 kB
+dist/assets/KaTeX_Script-Regular-D5yQViql.woff         10.59 kB
+dist/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2       11.32 kB
+dist/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2          11.35 kB
+dist/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf           11.51 kB
+dist/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2      12.03 kB
+dist/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2        12.22 kB
+dist/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf           12.23 kB
+dist/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff      12.32 kB
+dist/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf     12.34 kB
+dist/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf        12.37 kB
+dist/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff        13.21 kB
+dist/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff           13.30 kB
+dist/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2    13.57 kB
+dist/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff       14.11 kB
+dist/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff         14.41 kB
+dist/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff     16.03 kB
+dist/assets/playground.worker-CNeEqFwz.js              16.04 kB
+dist/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2       16.40 kB
+dist/assets/KaTeX_Math-Italic-t53AETM-.woff2           16.44 kB
+dist/assets/KaTeX_Script-Regular-C5JkGWo-.ttf          16.65 kB
+dist/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2       16.78 kB
+dist/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2           16.99 kB
+dist/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff        18.67 kB
+dist/assets/KaTeX_Math-Italic-DA0__PXp.woff            18.75 kB
+dist/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff        19.41 kB
+dist/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf       19.44 kB
+dist/assets/KaTeX_Fraktur-Regular-CB_wures.ttf         19.57 kB
+dist/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf            19.58 kB
+dist/assets/KaTeX_Main-Italic-BMLOBm91.woff            19.68 kB
+dist/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf        22.36 kB
+dist/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf          24.50 kB
+dist/assets/KaTeX_Main-Bold-Cx986IdX.woff2             25.32 kB
+dist/assets/KaTeX_Main-Regular-B22Nviop.woff2          26.27 kB
+dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf      27.56 kB
+dist/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2           28.08 kB
+dist/assets/KaTeX_Main-Bold-Jm3AIy58.woff              29.91 kB
+dist/assets/KaTeX_Main-Regular-Dr94JaBh.woff           30.77 kB
+dist/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf         31.20 kB
+dist/assets/KaTeX_Math-Italic-flOr_0UB.ttf             31.31 kB
+dist/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf         32.97 kB
+dist/assets/KaTeX_AMS-Regular-DMm9YOAa.woff            33.52 kB
+dist/assets/KaTeX_Main-Italic-3WenGoN9.ttf             33.58 kB
+dist/assets/KaTeX_Main-Bold-waoOVXN0.ttf               51.34 kB
+dist/assets/KaTeX_Main-Regular-ypZvNtVU.ttf            53.58 kB
+dist/assets/KaTeX_AMS-Regular-DRggAlZN.ttf             63.63 kB
+dist/assets/oba_wasm_bg-CZcLg8XP.wasm                 582.38 kB │ gzip: 141.35 kB
+dist/assets/LbnlIllustration-D9avy7vS.css               1.43 kB │ gzip:   0.49 kB
+dist/assets/index-D5Xxxx09.css                         38.40 kB │ gzip:  10.53 kB
+dist/assets/LbnlIllustration-rEiuq6Xn.js               16.34 kB │ gzip:   5.33 kB
+dist/assets/rule-oba.sensor.flatline-DOYFfKPk.js       63.06 kB │ gzip:  11.03 kB
+dist/assets/rule-openfdd.fc7-Bpzgbr2m.js               80.82 kB │ gzip:  13.56 kB
+dist/assets/rule-openfdd.fc5-DMFPnWgZ.js               91.67 kB │ gzip:  16.95 kB
+dist/assets/rule-openfdd.fc3-DLb8AnrL.js               95.33 kB │ gzip:  13.72 kB
+dist/assets/rule-openfdd.fc2-CPQR0uEf.js               95.85 kB │ gzip:  13.81 kB
+dist/assets/rule-openfdd.fc13-yMCur7Ru.js             104.31 kB │ gzip:  17.59 kB
+dist/assets/rule-openfdd.fc9-Bh4byaRZ.js              104.78 kB │ gzip:  17.90 kB
+dist/assets/rule-openfdd.fc11-BWvbaAky.js             106.27 kB │ gzip:  18.01 kB
+dist/assets/rule-openfdd.fc10-BeYpsbtm.js             109.76 kB │ gzip:  18.56 kB
+dist/assets/rule-openfdd.fc12-X4LTAfd1.js             110.30 kB │ gzip:  18.52 kB
+dist/assets/rule-openfdd.fc1-CUBXErx7.js              110.72 kB │ gzip:  16.24 kB
+dist/assets/rule-openfdd.fc8-B5qqvyjE.js              113.47 kB │ gzip:  19.19 kB
+dist/assets/rule-openfdd.fc6-R5Jp7taw.js              118.23 kB │ gzip:  19.34 kB
+dist/assets/rule-openfdd.fc4-CU4LK3Xr.js              121.51 kB │ gzip:  15.22 kB
+dist/assets/rule-g36.mzvav.fc04-CUfNQ0d0.js           122.63 kB │ gzip:  17.34 kB
+dist/assets/rule-openfdd.fc14-SJ1971mu.js             132.14 kB │ gzip:  20.70 kB
+dist/assets/rule-g36.mzvav.fc01-Crou_vuZ.js           137.78 kB │ gzip:  18.56 kB
+dist/assets/rule-openfdd.fc15-CATIKjZU.js             158.80 kB │ gzip:  22.16 kB
+dist/assets/index-BpdZ3G1C.js                         265.08 kB │ gzip:  82.95 kB
+dist/assets/rule-g36.mzvav.fc12-ptnvkFh5.js           275.05 kB │ gzip:  23.80 kB
+dist/assets/rule-g36.mzvav.fc11-B8kBRG_S.js           278.92 kB │ gzip:  23.69 kB
+dist/assets/rule-g36.mzvav.fc02-B476G6HD.js           283.34 kB │ gzip:  27.58 kB
+dist/assets/rule-g36.mzvav.fc05-BNvp_WDF.js           283.38 kB │ gzip:  27.44 kB
+dist/assets/rule-g36.mzvav.fc03-BvBOI0oK.js           283.58 kB │ gzip:  27.65 kB
+dist/assets/rule-g36.mzvav.fc09-C4b46tPY.js           286.47 kB │ gzip:  24.53 kB
+dist/assets/rule-g36.mzvav.fc10-DJW3QjXP.js           292.83 kB │ gzip:  25.06 kB
+dist/assets/rule-g36.mzvav.fc07-m_cVvu9l.js           305.48 kB │ gzip:  25.67 kB
+dist/assets/rule-g36.mzvav.fc08-9mI5Q986.js           306.49 kB │ gzip:  26.76 kB
+dist/assets/rule-g36.mzvav.fc13-DVsHvL2B.js           315.14 kB │ gzip:  25.97 kB
+dist/assets/rule-g36.mzvav.fc15-Dp-nohSt.js           322.92 kB │ gzip:  28.02 kB
+dist/assets/rule-g36.mzvav.fc14-D8TK1EGm.js           327.85 kB │ gzip:  28.48 kB
+dist/assets/rule-g36.mzvav.fc06-He4GIDyZ.js           457.12 kB │ gzip:  37.36 kB
+✓ built in 1.66s

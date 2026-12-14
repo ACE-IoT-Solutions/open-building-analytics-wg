@@ -1,0 +1,425 @@
+{
+  "ruleId": "openfdd.fc6",
+  "vectors": [
+    {
+      "id": "command-fallback",
+      "kind": "missing",
+      "title": "Command fallback",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Null status falls back to known command1; other raw inputs are unchanged. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/command-fallback/case.json",
+        "input": "../vectors/openfdd.fc6/command-fallback/input.csv",
+        "expected": "../vectors/openfdd.fc6/command-fallback/expected.json"
+      }
+    },
+    {
+      "id": "current-not-mean",
+      "kind": "boundary",
+      "title": "Current not mean",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Thermal primary observation alternates healthy/fault/healthy at0/300/600s. Source uses current values directly, not canonical300s means. Supplemental input/manual raw contract frozen before originalSQLoracle. Literal final outputs are source-oracle derived, never private production codec or new fault kernel.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/current-not-mean/case.json",
+        "input": "../vectors/openfdd.fc6/current-not-mean/input.csv",
+        "expected": "../vectors/openfdd.fc6/current-not-mean/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "title": "Empty",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "No rows: absent grouped sourceSummary and common no_data zero counters. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/empty/case.json",
+        "input": "../vectors/openfdd.fc6/empty/input.csv",
+        "expected": "../vectors/openfdd.fc6/empty/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "abs(R-O)>=guard AND flow>0 AND required cells nonnull AND abs((M-R)/NULLIF(O-R,0)-design/flow)*100>error holds at authored fault observations. Default source guards Complete current-inclusive startup row count; two rows at declared300s cadence. Default600s forward confirmation; no artificial final tail. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/fault/case.json",
+        "input": "../vectors/openfdd.fc6/fault/input.csv",
+        "expected": "../vectors/openfdd.fc6/fault/expected.json"
+      }
+    },
+    {
+      "id": "fraction-above-error",
+      "kind": "boundary",
+      "title": "Fraction above error",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Same admitted fraction mismatch40pp exceeds explicit39pp. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/fraction-above-error/case.json",
+        "input": "../vectors/openfdd.fc6/fraction-above-error/input.csv",
+        "expected": "../vectors/openfdd.fc6/fraction-above-error/expected.json"
+      }
+    },
+    {
+      "id": "fraction-strict-equality",
+      "kind": "boundary",
+      "title": "Fraction strict equality",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "M14,R20,O10 give float8 ratio.6; design.2,total1 map to200/1000=.2; rounded100*abs(.6-.2)=40 equals error40, so strict comparison false. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/fraction-strict-equality/case.json",
+        "input": "../vectors/openfdd.fc6/fraction-strict-equality/input.csv",
+        "expected": "../vectors/openfdd.fc6/fraction-strict-equality/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets0/60/3661/3721: held60/0/60/0, oversized gap breaks streak but source row guard survives. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/gap/case.json",
+        "input": "../vectors/openfdd.fc6/gap/input.csv",
+        "expected": "../vectors/openfdd.fc6/gap/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved operating_status0 blocks raw; own fan is still known and source coverage remains. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/gate-off/case.json",
+        "input": "../vectors/openfdd.fc6/gate-off/input.csv",
+        "expected": "../vectors/openfdd.fc6/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Authored healthy observations make the literal thermal condition false; this is source screening, not completeness. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/healthy/case.json",
+        "input": "../vectors/openfdd.fc6/healthy/input.csv",
+        "expected": "../vectors/openfdd.fc6/healthy/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Offsets0/45/200 keep declared poll300 and literal row guard; source current-forward held durations45/155/0. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/irregular/case.json",
+        "input": "../vectors/openfdd.fc6/irregular/input.csv",
+        "expected": "../vectors/openfdd.fc6/irregular/expected.json"
+      }
+    },
+    {
+      "id": "missing-mixed_air_temperature",
+      "kind": "missing",
+      "title": "Missing mixed_air_temperature",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Required column mixed_air_temperature is present with null cells. Preserve source CASE false; do not invent canonical unknown or remove held coverage. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/missing-mixed_air_temperature/case.json",
+        "input": "../vectors/openfdd.fc6/missing-mixed_air_temperature/input.csv",
+        "expected": "../vectors/openfdd.fc6/missing-mixed_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-outdoor_air_intake_temperature",
+      "kind": "missing",
+      "title": "Missing outdoor_air_intake_temperature",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Required column outdoor_air_intake_temperature is present with null cells. Preserve source CASE false; do not invent canonical unknown or remove held coverage. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/missing-outdoor_air_intake_temperature/case.json",
+        "input": "../vectors/openfdd.fc6/missing-outdoor_air_intake_temperature/input.csv",
+        "expected": "../vectors/openfdd.fc6/missing-outdoor_air_intake_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-return_air_temperature",
+      "kind": "missing",
+      "title": "Missing return_air_temperature",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Required column return_air_temperature is present with null cells. Preserve source CASE false; do not invent canonical unknown or remove held coverage. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/missing-return_air_temperature/case.json",
+        "input": "../vectors/openfdd.fc6/missing-return_air_temperature/input.csv",
+        "expected": "../vectors/openfdd.fc6/missing-return_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "missing-supply_fan_command",
+      "kind": "missing",
+      "title": "Missing supply_fan_command",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Required column supply_fan_command is present with null cells. Preserve source CASE false; do not invent canonical unknown or remove held coverage. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/missing-supply_fan_command/case.json",
+        "input": "../vectors/openfdd.fc6/missing-supply_fan_command/input.csv",
+        "expected": "../vectors/openfdd.fc6/missing-supply_fan_command/expected.json"
+      }
+    },
+    {
+      "id": "missing-terminal_unit_discharge_air_total_volume_flow_rate",
+      "kind": "missing",
+      "title": "Missing terminal_unit_discharge_air_total_volume_flow_rate",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Required column terminal_unit_discharge_air_total_volume_flow_rate is present with null cells. Preserve source CASE false; do not invent canonical unknown or remove held coverage. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/missing-terminal_unit_discharge_air_total_volume_flow_rate/case.json",
+        "input": "../vectors/openfdd.fc6/missing-terminal_unit_discharge_air_total_volume_flow_rate/input.csv",
+        "expected": "../vectors/openfdd.fc6/missing-terminal_unit_discharge_air_total_volume_flow_rate/expected.json"
+      }
+    },
+    {
+      "id": "negative-total-flow",
+      "kind": "boundary",
+      "title": "Negative total flow",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Flow-1 fails source positive-flow guard. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/negative-total-flow/case.json",
+        "input": "../vectors/openfdd.fc6/negative-total-flow/input.csv",
+        "expected": "../vectors/openfdd.fc6/negative-total-flow/expected.json"
+      }
+    },
+    {
+      "id": "no-own-proof",
+      "kind": "missing",
+      "title": "No own proof",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Both own proof columns null globally never fabricate fan on; global source summary suppression. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/no-own-proof/case.json",
+        "input": "../vectors/openfdd.fc6/no-own-proof/input.csv",
+        "expected": "../vectors/openfdd.fc6/no-own-proof/expected.json"
+      }
+    },
+    {
+      "id": "no-resolved-proof",
+      "kind": "missing",
+      "title": "No resolved proof",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Resolved proof globally null with gate enabled triggers global source no_run_proof. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/no-resolved-proof/case.json",
+        "input": "../vectors/openfdd.fc6/no-resolved-proof/input.csv",
+        "expected": "../vectors/openfdd.fc6/no-resolved-proof/expected.json"
+      }
+    },
+    {
+      "id": "proof-disabled",
+      "kind": "gate_off",
+      "title": "Proof disabled",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Explicit requireRunProof0 disables only resolved proof; own source row guards remain. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/proof-disabled/case.json",
+        "input": "../vectors/openfdd.fc6/proof-disabled/input.csv",
+        "expected": "../vectors/openfdd.fc6/proof-disabled/expected.json"
+      }
+    },
+    {
+      "id": "restart-row-window",
+      "kind": "gate_off",
+      "title": "Restart row window",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Fan status1/1/0/1/1 clears source row readiness until final row; no extra elapsed timer. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/restart-row-window/case.json",
+        "input": "../vectors/openfdd.fc6/restart-row-window/input.csv",
+        "expected": "../vectors/openfdd.fc6/restart-row-window/expected.json"
+      }
+    },
+    {
+      "id": "si-flow-wire-equality",
+      "kind": "boundary",
+      "title": "Si flow wire equality",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Canonical total.001m³/s multiplies to1L/s; canonical design.0002m³/s multiplies to.2L/s. Current thermal ratio.6 and target.2 give float8 rounded40pp, equal explicit40, so strict false. Supplemental input/manual raw contract frozen before originalSQLoracle. Literal final outputs are source-oracle derived, never private production codec or new fault kernel.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/si-flow-wire-equality/case.json",
+        "input": "../vectors/openfdd.fc6/si-flow-wire-equality/input.csv",
+        "expected": "../vectors/openfdd.fc6/si-flow-wire-equality/expected.json"
+      }
+    },
+    {
+      "id": "single-row",
+      "kind": "irregular",
+      "title": "Single row",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Single row has no forward hold; source row readiness requires another observation. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/single-row/case.json",
+        "input": "../vectors/openfdd.fc6/single-row/input.csv",
+        "expected": "../vectors/openfdd.fc6/single-row/expected.json"
+      }
+    },
+    {
+      "id": "status-overrides-command",
+      "kind": "gate_off",
+      "title": "Status overrides command",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Own nonnull status0 wins over command1; source own fan is off. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/status-overrides-command/case.json",
+        "input": "../vectors/openfdd.fc6/status-overrides-command/input.csv",
+        "expected": "../vectors/openfdd.fc6/status-overrides-command/expected.json"
+      }
+    },
+    {
+      "id": "temperature-guard-below",
+      "kind": "boundary",
+      "title": "Temperature guard below",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Current separation10 below guard10.000000000000002 makes raw CASE false, not canonical assessment unknown. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/temperature-guard-below/case.json",
+        "input": "../vectors/openfdd.fc6/temperature-guard-below/input.csv",
+        "expected": "../vectors/openfdd.fc6/temperature-guard-below/expected.json"
+      }
+    },
+    {
+      "id": "temperature-guard-equality",
+      "kind": "boundary",
+      "title": "Temperature guard equality",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Current |20-10|=10 equals explicit guard10: admitted; thermal mismatch remains. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/temperature-guard-equality/case.json",
+        "input": "../vectors/openfdd.fc6/temperature-guard-equality/input.csv",
+        "expected": "../vectors/openfdd.fc6/temperature-guard-equality/expected.json"
+      }
+    },
+    {
+      "id": "unclamped-estimate",
+      "kind": "boundary",
+      "title": "Unclamped estimate",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "M30,R20,O10 give estimated fraction-1, preserved without physical clamp. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/unclamped-estimate/case.json",
+        "input": "../vectors/openfdd.fc6/unclamped-estimate/input.csv",
+        "expected": "../vectors/openfdd.fc6/unclamped-estimate/expected.json"
+      }
+    },
+    {
+      "id": "zero-denominator",
+      "kind": "boundary",
+      "title": "Zero denominator",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "O=R=20 and guard0 reaches exact NULLIF zero denominator; resulting condition is NULL and CASE false. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/zero-denominator/case.json",
+        "input": "../vectors/openfdd.fc6/zero-denominator/input.csv",
+        "expected": "../vectors/openfdd.fc6/zero-denominator/expected.json"
+      }
+    },
+    {
+      "id": "zero-total-flow",
+      "kind": "boundary",
+      "title": "Zero total flow",
+      "basis": {
+        "kind": "oracle",
+        "derivation": "Flow0 fails explicit current flow>0; no clipped target fraction. Inputs/manual raw contract frozen before permitted original upstream SQL replay. Final literals will be source-oracle derived, never production OBA codec/fault kernel/numerical AST.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc6/zero-total-flow/case.json",
+        "input": "../vectors/openfdd.fc6/zero-total-flow/input.csv",
+        "expected": "../vectors/openfdd.fc6/zero-total-flow/expected.json"
+      }
+    }
+  ]
+}

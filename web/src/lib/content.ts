@@ -8,3 +8,11 @@ export async function loadRule(id: string): Promise<Rule> {
   const module = (await load()) as { default: Rule };
   return module.default;
 }
+
+export type CanonicalRule = Rule & {
+  pipeline: Exclude<Rule["pipeline"], { profile: unknown }>;
+};
+/** Metadata distinction only; never evaluate source AST or timing in the browser. */
+export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
+  return !("profile" in rule.pipeline);
+}

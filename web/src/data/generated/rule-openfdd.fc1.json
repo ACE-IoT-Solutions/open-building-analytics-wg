@@ -1,0 +1,3615 @@
+{
+  "id": "openfdd.fc1",
+  "family": "openfdd",
+  "title": "Open-FDD SQL variant: low duct pressure at near-full fan command",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.3.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc1_duct_static_low.sql; registry FC1; tuning_catalog.json; runtime_defaults.json; render_rule.py",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD FC1 PostgreSQL template at 16b34032"
+  ],
+  "variants": [
+    "g36.mzvav.fc01"
+  ],
+  "licenceNote": "Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "Source own-fan and resolved model-proof gates; no G36 state input"
+    ],
+    "requiredGates": [
+      "Literal own-fan status/command fallback >0.05",
+      "Resolved operating_status when requireRunProof>=0.5",
+      "Available trailing source mode row window contains no off/unknown own-fan sample"
+    ],
+    "limitations": "Source SQL screening semantics: current pressure, no smoothing or canonical startup/mode/test stages. Missing predicate values become CASE raw false while held time may remain covered. Source coverage counts running samples, not sensor completeness. The completed forward intervals are labeled retrospectively; no online streaming claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_static_pressure",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "discharge_air_static_pressure_setpoint",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "supply_fan_speed_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "Source confirmation delay",
+      "description": "Canonical seconds adapt to source confirm_min; the source includes the current forward interval in its streak.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 3600,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pressureError",
+      "label": "Duct-pressure allowance",
+      "description": "SQL catalog allowance in Pa, not a universal sensor-accuracy specification.",
+      "unit": "Pa",
+      "default": 29.8608,
+      "min": 0,
+      "max": 124.42,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "fanSpeedError",
+      "label": "Fan-command allowance",
+      "description": "Percentage-point allowance below full speed; source default 13 gives a literal 87% threshold.",
+      "unit": "%",
+      "default": 13,
+      "min": 0,
+      "max": 50,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "Require resolved model proof",
+      "description": "Source gate enabled at values>=0.5; disabling it never fabricates own-fan evidence.",
+      "unit": "1",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared source poll cadence",
+      "description": "Execution cadence for fixed row-window sizes; never inferred from irregular observations. OBA upper bound 86400 s, source default 300 s.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "lt",
+          "args": [
+            {
+              "sourceOperand": "wire.discharge_air_static_pressure"
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "sourceOperand": "wire.discharge_air_static_pressure_setpoint"
+                },
+                {
+                  "sourceOperand": "wire.pressureError"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "gte",
+          "args": [
+            {
+              "sourceOperand": "wire.supply_fan_speed_command"
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "constant": 100
+                },
+                {
+                  "sourceOperand": "wire.fanSpeedError"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((P < (P_{sp} - e_P)) \\land (V \\ge (100 - e_V)))",
+    "symbols": [
+      {
+        "symbol": "P",
+        "meaning": "Current admitted source-wire duct static pressure",
+        "unit": "Pa",
+        "sourceOperand": "wire.discharge_air_static_pressure"
+      },
+      {
+        "symbol": "P_{sp}",
+        "meaning": "Current admitted source-wire pressure target",
+        "unit": "Pa",
+        "sourceOperand": "wire.discharge_air_static_pressure_setpoint"
+      },
+      {
+        "symbol": "e_P",
+        "meaning": "Effective source pressure allowance after parameter resolution",
+        "unit": "Pa",
+        "sourceOperand": "wire.pressureError"
+      },
+      {
+        "symbol": "V",
+        "meaning": "Current admitted source-wire percent speed command",
+        "unit": "%",
+        "sourceOperand": "wire.supply_fan_speed_command"
+      },
+      {
+        "symbol": "e_V",
+        "meaning": "Effective source percent-command allowance",
+        "unit": "%",
+        "sourceOperand": "wire.fanSpeedError"
+      }
+    ]
+  },
+  "pipeline": {
+    "profile": {
+      "id": "openfdd-postgres-16b34032-v1",
+      "sourceRuleId": "FC1",
+      "pollSecondsParameter": "pollSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "The pinned SQL flags current duct pressure below its error-adjusted target while speed command is near full. Its operational guards, forward confirmation and source summary are preserved as an explicit source profile.",
+  "whyItMatters": "A strong fan request without sufficient duct pressure can reveal distribution restrictions, fan problems, pressure sensing errors or a target that does not match actual system demand. Source PASS is screening output, not proof of healthy equipment.",
+  "likelyCauses": [
+    "Restricted distribution path or insufficient fan delivery",
+    "Biased pressure observation or an inappropriate current pressure target",
+    "Incorrect fan-command or run-proof binding"
+  ],
+  "falsePositiveNotes": [
+    "No source temperature/pressure smoothing is added. Fast current fluctuations can reset the literal raw streak.",
+    "Source missing-value CASE and elapsed coverage do not establish complete sensor evidence.",
+    "Own status takes precedence over start/stop command; fan-speed percent is not substituted for run proof.",
+    "Cadence fixes row-window size even when actual samples are irregular. Clock-hour/source precision rules are explicit."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.",
+      "expressible": false,
+      "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Qualify the own pressure, pressure target, speed percent, fan status/start-stop and resolved proof bindings independently.",
+    "Inspect effective source-wire parameters and explicit override keys; distinguish the source defaults from the canonical G36 variant.",
+    "Review source raw/confirmed observations alongside nullable sourceSummary; do not treat source CASE false or coverage as sensor health.",
+    "Check the actual poll cadence and source row-window behavior before using this educational screen at a site."
+  ],
+  "vectors": [
+    {
+      "case": {
+        "id": "below-fan",
+        "title": "Below fan",
+        "kind": "healthy",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "86<100−13=87, so the full-fan predicate is false even at low pressure200. All raw/confirmed false; source covered/active600s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "86",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "86",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "86",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "covered-exceeds-active",
+        "title": "Covered exceeds active",
+        "kind": "gate_off",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Resolved proof0 suppresses first raw interval and active mask, not source held coverage. Later true row300 holds300s and meets confirmation300. Covered600>active300 is an intentional source-profile result; fault300/active300 is100%.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 600,
+          "activeSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.08333333333333333333",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "delayed-forward",
+        "title": "Delayed forward",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 600
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Held300/300/0 produces true-streak300/600/600. Confirmation600 labels the row300 interval, before an elapsed-at-observation timer would confirm. Fault300s, total600s and50%.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "empty",
+        "title": "Empty",
+        "kind": "missing",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "An empty history creates no equipment GROUP BY output row. Arrays empty, common counters0 and sourceSummary null; do not fabricate a present four-zero source row.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [],
+        "confirmed": [],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_data",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": null
+      }
+    },
+    {
+      "case": {
+        "id": "fan-boundary",
+        "title": "Fan boundary",
+        "kind": "boundary",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The SQL literal100.0 selects NUMERIC subtraction:100.0−13=87.0 exactly, then comparison with the float8 fan command casts the threshold to exactly87. Inclusive87>=87 passes with200Pa below target. Forward held/streak totals and source summary equal the fault case.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "87",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "87",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "87",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "fault",
+        "title": "Fault",
+        "kind": "fault",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "200<250−29.8608 and100>=100−13. The partial two-row mode window passes immediately. Held300/300/0 gives streak300/600/600, meeting confirmation300 at row0. Fault/covered/active600s; hours1/6 scale20, percentage100 scale16.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap",
+        "title": "Gap",
+        "kind": "gap",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "4000>3600 contributes0 held and breaks the next streak. Held0/300/0 gives confirmed false/true/true. All three totals300s;300/3600=1/12 rounded to20 decimals.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:06:40Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:11:40Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 300,
+          "activeSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.08333333333333333333",
+          "activeHours": "0.08333333333333333333",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap-exact",
+        "title": "Gap exact",
+        "kind": "gap",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Exactly3600s is not oversized: the source rejects onlydt>3600. Held3600/0 meets confirmation300 at first row and retains3600s fault/covered/active.3600.000000/3600.0 selects scale20, yielding exact1h with20decimals; percentage100 scale16.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 3600,
+          "coveredSeconds": 3600,
+          "activeSeconds": 3600
+        },
+        "sourceSummary": {
+          "faultHours": "1.00000000000000000000",
+          "coveredHours": "1.00000000000000000000",
+          "activeHours": "1.00000000000000000000",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap-one-microsecond-above",
+        "title": "Gap one microsecond above",
+        "kind": "gap",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Exact admitted ticks differ by3600000001µs, strictly above3600s. Both held durations0; raw true/true but confirmation300 never met. Good fan/proof/sample coverage precedes no-active-time projection. Zero hours scale20; NULLIF-zero percentage falls back to0.0.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00.000001Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.00000000000000000000",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gate-off",
+        "title": "Gate off",
+        "kind": "gate_off",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Nonnull own status0 overrides command1, so raw false. Source proof_active checks own fan KNOWN and resolved proof1, so active600s; covered600s. Running-sample coverage0% forces source fault values0.0 and the explicit insufficient-running projection.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_insufficient_running_samples",
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.0",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "healthy",
+        "title": "Healthy",
+        "kind": "healthy",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "230Pa is above250−29.8608Pa, so all raw/confirmed false. Both600s held totals divided by3600 give1/6 rounded to20 decimals; fault percent0 at scale20.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "230",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "230",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "230",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "irregular",
+        "title": "Irregular",
+        "kind": "irregular",
+        "params": {
+          "confirmationSeconds": 600
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Declared poll300 keeps two source mode rows. Held200/450/150/0 and streak200/650/800/800 confirm at row200 because its forward interval is included. Confirmed holds450+150=600s; total800s; hours1/6 and2/9, percentage75.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:20Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:50Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:20Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 800,
+          "activeSeconds": 800
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.22222222222222222222",
+          "activeHours": "0.22222222222222222222",
+          "faultPercent": "75.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "microsecond-intervals",
+        "title": "Microsecond intervals",
+        "kind": "irregular",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Exact admitted ticks at modern epoch differ by1µs/1µs/0, not f64 epoch subtraction. Confirmation0 passes all rows. Exact total2µs/3600 is1/1800000000 hours, rounded at PG scale28 as frozen primitive witness; percentage100 at scale16.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.000001Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.000002Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 0.000002,
+          "coveredSeconds": 0.000002,
+          "activeSeconds": 0.000002
+        },
+        "sourceSummary": {
+          "faultHours": "0.0000000005555555555555555556",
+          "coveredHours": "0.0000000005555555555555555556",
+          "activeHours": "0.0000000005555555555555555556",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-breaks-streak",
+        "title": "Missing breaks streak",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 600
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Pressure NULL at300 becomes raw false, breaking the source streak while coverage remains. New true holds300+300 meet600 only at900. Fault900–1200=300s; total1200s=1/3h; percentage25.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 1200,
+          "activeSeconds": 1200
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.33333333333333333333",
+          "activeHours": "0.33333333333333333333",
+          "faultPercent": "25.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-pressure",
+        "title": "Missing pressure",
+        "kind": "missing",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "NULL pressure makes the predicate comparison unknown and SQL CASE ELSE0 returns raw false. The source still covers600s with known proof; this source PASS does not mean valid pressure sensing.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-speed",
+        "title": "Missing speed",
+        "kind": "missing",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "NULL speed makes the near-full comparison unknown; source CASE returns false despite good pressure/proof. Held/active600s remain. Speed is not replaced by binary status1.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-target",
+        "title": "Missing target",
+        "kind": "missing",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "NULL target makes P<Psp−eP unknown; source CASE returns false, not canonical unknown. Source still has600s covered/active; numeric zero fault hours and percent have scale20.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "no-own-proof",
+        "title": "No own proof",
+        "kind": "missing",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "No own status or start-stop value is known anywhere, even though resolved proof is1. The source global no_run_proof flag returns null fault values and zero0.0 hours; raw/confirmed remain CASE false.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_no_run_proof",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": null,
+          "coveredHours": "0.0",
+          "activeHours": "0.0",
+          "faultPercent": null
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "no-resolved-proof",
+        "title": "No resolved proof",
+        "kind": "missing",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Default requireRunProof1 and globally unbound resolved operating_status trigger no_run_proof even with own fan1. Raw guards return false; public fault values null and covered/active0.0, not a fabricated healthy result.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_no_run_proof",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": null,
+          "coveredHours": "0.0",
+          "activeHours": "0.0",
+          "faultPercent": null
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "own-status-fallback",
+        "title": "Own status fallback",
+        "kind": "gate_off",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "With own status NULL, known binary start-stop command1 supplies fan_on. Resolved proof1 remains separate; partial mode window passes and forward confirmation300 gives600s fault.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "parameter-numeric-fan-threshold",
+        "title": "Parameter numeric fan threshold",
+        "kind": "boundary",
+        "params": {
+          "fanSpeedError": 13.000000000000021
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The renderer preserves nonintegral literal13.000000000000021 as NUMERIC. Parameter-only100−literal is exact86.999999999999979, then comparison to float8 speed casts it to87−2^−46=86.99999999999999. Supplied speed87−2*2^−46=86.99999999999997 is smaller, so raw false. In contrast the parameter f64 is13+12*2^−49; f64 subtraction100−that lands at87−1.5*2^−46 and ties-to-even rounds down to supplied speed, incorrectly passing>=. Literal type and cast boundary therefore matter. All derivation is hand-authored before any source-profile kernel.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "86.99999999999997",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "86.99999999999997",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "86.99999999999997",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-own-command-threshold-above",
+        "title": "Peer own command threshold above",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Absent status falls back to command successor of0.05, proving on at allrows."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "0.05000000000000001",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "0.05000000000000001",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "0.05000000000000001",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-own-command-threshold-equal",
+        "title": "Peer own command threshold equal",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Absent status falls back to known command0.05; strict >0.05 false. No global unknown-proof suppression."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "0.05",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "0.05",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "0.05",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_insufficient_running_samples",
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.0",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-own-status-threshold-above",
+        "title": "Peer own status threshold above",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Own status binary64successor0.05000000000000001 is >0.05; allrows on, no full startup requirement."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0.05000000000000001",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0.05000000000000001",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0.05000000000000001",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-own-status-threshold-equal",
+        "title": "Peer own status threshold equal",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Own status0.05 equals strict on threshold; command1 cannot override known status. Sample-running floor0; own status is known, so active remains600."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0.05",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0.05",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0.05",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_insufficient_running_samples",
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.0",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-resolved-proof-threshold-above",
+        "title": "Peer resolved proof threshold above",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Resolved proof successor of0.05 passes enabled gate; own fan on; alltrue holds600."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05000000000000001"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05000000000000001"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05000000000000001"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-resolved-proof-threshold-equal",
+        "title": "Peer resolved proof threshold equal",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Known resolved proof0.05 is not >0.05; fan remains on and source covered600,active0,no_active_time."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-run-proof-control-below-half",
+        "title": "Peer run proof control below half",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "requireRunProof": 0.49999999999999994
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: requireRunProof0.49999999999999994 is below0.5, disables resolved gate only; own fan on and alltrue holds600."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "peer-run-proof-control-half",
+        "title": "Peer run proof control half",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "requireRunProof": 0.5
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "oracle",
+          "source": "openfdd-5.1.0",
+          "derivation": "Independent peer hand contract frozen before permitted original-source oracle: requireRunProof0.5 enables resolved proof gate, so known proof0 blocks raw/active while covered600."
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "pressure-boundary",
+        "title": "Pressure boundary",
+        "kind": "boundary",
+        "params": {
+          "pressureError": 25
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Explicit25Pa allowance makes250−25=225 exactly. Strict225<225 is false. All input/held evidence remains source-covered.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "225",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "225",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "225",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "resolved-proof-disabled",
+        "title": "Resolved proof disabled",
+        "kind": "gate_off",
+        "params": {
+          "requireRunProof": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Explicitly disable only the resolved model gate. Known own status1 remains required by raw guards; its count prevents the separate no-own-proof global skip. Other literal fault timing remains600s.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 600,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.16666666666666666667",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "restart-row-window",
+        "title": "Restart row window",
+        "kind": "gate_off",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "At poll300 the fixed mode window has two rows. Off0 blocks row300; rows300/600 are both on, so raw true first at600. Its current300s hold meets confirmation. All own states are known and resolved proof1, so active/covered900s; fault300s gives100/3 percent scale16.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 300,
+          "coveredSeconds": 900,
+          "activeSeconds": 900
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.25000000000000000000",
+          "activeHours": "0.25000000000000000000",
+          "faultPercent": "33.3333333333333333"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "running-floor-below",
+        "title": "Running floor below",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "1/21 fan-on samples is below5%, although the running held-time fraction60/1200 is exactly5%. Source floor therefore suppresses public fault fields to0.0 and common faultSeconds0; raw/confirmed retain the first true60s interval. Covered/active1200s=1/3h at scale20. This discriminates sample-count from elapsed coverage.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:08:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:09:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:11:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:12:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:14:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:16:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:17:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:18:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:19:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:20:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_insufficient_running_samples",
+          "faultSeconds": 0,
+          "coveredSeconds": 1200,
+          "activeSeconds": 1200
+        },
+        "sourceSummary": {
+          "faultHours": "0.0",
+          "coveredHours": "0.33333333333333333333",
+          "activeHours": "0.33333333333333333333",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "running-floor-exact",
+        "title": "Running floor exact",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Exactly1/20 fan-on samples gives5%; strict coverage<5 does not suppress. The first partial mode window passes and confirmation0 labels its60s interval. All own states are KNOWN and resolved proof1, so covered/active19*60=1140s. Hours are1/60 and19/60 rounded scale20;100*60/1140=100/19 rounds scale16.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:01:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:02:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:03:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:04:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:07:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:08:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:09:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:11:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:12:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:13:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:14:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:16:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:17:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:18:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:19:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "faultSeconds": 60,
+          "coveredSeconds": 1140,
+          "activeSeconds": 1140
+        },
+        "sourceSummary": {
+          "faultHours": "0.01666666666666666667",
+          "coveredHours": "0.31666666666666666667",
+          "activeHours": "0.31666666666666666667",
+          "faultPercent": "5.2631578947368421"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "sensor-float8-subtraction",
+        "title": "Sensor float8 subtraction",
+        "kind": "boundary",
+        "params": {
+          "pressureError": 0.1
+        },
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Sensor Psp is float8. Numeric allowance literal0.1 coerces to float8 before subtraction: binary0.3=5404319552844595/2^54 and binary0.1=3602879701896397/2^55, so exact representable difference=7205759403792793/2^55=0.19999999999999998. P equals that difference, making strict<false. Forcing all operands into exact decimal0.3−0.1=0.2 would incorrectly fault. No native/FDD/codec was evaluated to author this case.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "0.19999999999999998",
+          "discharge_air_static_pressure_setpoint": "0.3",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "discharge_air_static_pressure": "0.19999999999999998",
+          "discharge_air_static_pressure_setpoint": "0.3",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "discharge_air_static_pressure": "0.19999999999999998",
+          "discharge_air_static_pressure_setpoint": "0.3",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "faultSeconds": 0,
+          "coveredSeconds": 600,
+          "activeSeconds": 600
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "single-row",
+        "title": "Single row",
+        "kind": "boundary",
+        "params": {},
+        "pollSeconds": null,
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Current predicate true but last/only row has held0.0 and cannot meet confirmation300. Numeric0.0/3600.0 has scale20; percentage NULLIF zero denominator falls back to0.0. Proof and sample floor pass, then no-active-time projection applies.",
+          "source": "oba-original"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "discharge_air_static_pressure": "200",
+          "discharge_air_static_pressure_setpoint": "250",
+          "supply_fan_speed_command": "100",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-postgres-16b34032-v1",
+        "raw": [
+          true
+        ],
+        "confirmed": [
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "faultSeconds": 0,
+          "coveredSeconds": 0,
+          "activeSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.00000000000000000000",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    }
+  ],
+  "figureData": {
+    "equipment": {
+      "kind": "ahu",
+      "highlightRoles": [
+        "discharge_air_static_pressure",
+        "discharge_air_static_pressure_setpoint",
+        "supply_fan_speed_command",
+        "supply_fan_operating_status"
+      ],
+      "nodes": [
+        {
+          "id": "discharge_air_static_pressure",
+          "label": "discharge_air_static_pressure",
+          "unit": "Pa"
+        },
+        {
+          "id": "discharge_air_static_pressure_setpoint",
+          "label": "discharge_air_static_pressure_setpoint",
+          "unit": "Pa"
+        },
+        {
+          "id": "supply_fan_speed_command",
+          "label": "supply_fan_speed_command",
+          "unit": "%"
+        },
+        {
+          "id": "supply_fan_operating_status",
+          "label": "supply_fan_operating_status",
+          "unit": "1"
+        },
+        {
+          "id": "supply_fan_command",
+          "label": "supply_fan_command",
+          "unit": "1"
+        },
+        {
+          "id": "operating_status",
+          "label": "operating_status",
+          "unit": "1"
+        }
+      ],
+      "edges": [],
+      "textAlternative": "Own AHU current duct static pressure and target, percent speed command, own fan status/start-stop and separately resolved model proof. No role substitutes silently for another."
+    },
+    "logic": {
+      "expressible": true,
+      "errors": [],
+      "latex": "((P < (P_{sp} - e_P)) \\land (V \\ge (100 - e_V)))",
+      "latexMatches": true,
+      "graph": {
+        "nodes": [
+          {
+            "id": "n0",
+            "label": "and"
+          },
+          {
+            "id": "n1",
+            "label": "lt"
+          },
+          {
+            "id": "n2",
+            "label": "wire.discharge_air_static_pressure [source wire]"
+          },
+          {
+            "id": "n3",
+            "label": "sub"
+          },
+          {
+            "id": "n4",
+            "label": "wire.discharge_air_static_pressure_setpoint [source wire]"
+          },
+          {
+            "id": "n5",
+            "label": "wire.pressureError [source wire]"
+          },
+          {
+            "id": "n6",
+            "label": "gte"
+          },
+          {
+            "id": "n7",
+            "label": "wire.supply_fan_speed_command [source wire]"
+          },
+          {
+            "id": "n8",
+            "label": "sub"
+          },
+          {
+            "id": "n9",
+            "label": "100"
+          },
+          {
+            "id": "n10",
+            "label": "wire.fanSpeedError [source wire]"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n4",
+            "to": "n3"
+          },
+          {
+            "from": "n5",
+            "to": "n3"
+          },
+          {
+            "from": "n2",
+            "to": "n1"
+          },
+          {
+            "from": "n3",
+            "to": "n1"
+          },
+          {
+            "from": "n9",
+            "to": "n8"
+          },
+          {
+            "from": "n10",
+            "to": "n8"
+          },
+          {
+            "from": "n7",
+            "to": "n6"
+          },
+          {
+            "from": "n8",
+            "to": "n6"
+          },
+          {
+            "from": "n1",
+            "to": "n0"
+          },
+          {
+            "from": "n6",
+            "to": "n0"
+          }
+        ]
+      }
+    },
+    "timing": {
+      "kind": "source-forward-confirmation",
+      "profileId": "openfdd-postgres-16b34032-v1",
+      "title": "Confirmation labels the current forward interval retrospectively",
+      "rows": [
+        {
+          "offsetSeconds": 0,
+          "raw": true,
+          "heldSeconds": 300,
+          "streakSeconds": 300,
+          "confirmed": true
+        },
+        {
+          "offsetSeconds": 300,
+          "raw": true,
+          "heldSeconds": 300,
+          "streakSeconds": 600,
+          "confirmed": true
+        },
+        {
+          "offsetSeconds": 600,
+          "raw": true,
+          "heldSeconds": 0,
+          "streakSeconds": 600,
+          "confirmed": true
+        }
+      ],
+      "confirmationSeconds": 300,
+      "faultSeconds": 600,
+      "inputSource": "../vectors/fault/input.csv",
+      "expectedSource": "../vectors/fault/expected.json",
+      "textAlternative": "After the completed history is available, current held intervals300,300,0s yield cumulative true holds300,600,600s; every source confirmed label is true. This is not an online alarm at the first observation and no last-row tail is invented.",
+      "authorship": "Original OBA hand derivation before source-profile FDD kernels; not generated from native or numerical AST evaluation."
+    }
+  },
+  "code": {},
+  "notes": "# Open-FDD FC1: faithful SQL screening variant\n\nThe primary witness is `fc1_duct_static_low.sql` at Open-FDD commit\n16b34032255f76fc4ff527c094c1b63f6f7085bd, SHA256\n248466ca4b47bfb4ae5ca37367ca271dafb57f5641d6d524be621d575fa850ee.\nThe source catalog and renderer are pinned separately in the profile evidence.\nThis is an original teaching crosswalk, not copied standard text or a claim of\nuniversal Guideline 36 compliance.\n\n## Current measurements and precise controls\n\nWith current own-AHU pressure P and target Psp in Pa, current fan-speed command V\nin percent, the source predicate is P < Psp−eP AND V >=100−eV. Both comparisons\nare literal: pressure equality is healthy; command equality passes the full-fan\ncondition. Pressure is not averaged by this template. The speed command is not\nthe binary fan start/stop command and is not substituted for run proof.\n\nThe SQL catalog defaults are eP=29.8608 Pa and eV=13 percentage points. Thus the\nsource near-full threshold is 87%, not the canonical G36 variant's threshold.\nConfirmation defaults 300 s, adapted to source confirm_min=5. The source fixes\nmode delay 10 min, startup delay 0, maximum held gap 1 h and sample running floor 5%.\nThe declared poll cadence defaults 300 s, so the mode window spans two rows.\nIts available partial beginning is accepted; it is not a ten-minute elapsed\nstartup or latest served-group mode-change timer. No commissioning override or\nsynthetic deadline observations are added.\n\nOwn nonnull fan status takes precedence over start/stop command; otherwise the\ncommand supplies proof, and both absent means unknown. The resolved model\noperating_status is separate, with an explicit requireRunProof control. Turning\nthat control off does not supply missing own-fan evidence. A source inline comment\nabout using status for the full-load test is stale: executable SQL uses the speed\ncommand. The actual column/operator controls the attributed primary variant.\n\nRequired card roles are column shape, not a nonnull sensor-quality gate. SQL\nCASE maps a missing pressure comparison to raw false. Held time remains source\ncovered even when a required observation is missing; a source PASS therefore\ndoes not establish complete pressure evidence or healthy equipment.\n\n## Worked hand derivation\n\nAt offsets 0,300,600 s, choose P 200 Pa, Psp 250 Pa, V 100%, own status 1 and resolved\nproof 1. Then 200 <250−29.8608 and100>=100−13. The partial mode row window passes\nat the first sample. Forward held durations are 300,300,0 s; the source true-streak\nsums are 300,600,600 s. Confirmation 300 labels all three rows true, including the\nfirst interval. Fault/covered/active time is 600 s, with no final held tail.\n\nFor NUMERIC division, 600.000000/3600.0 uses result scale 20. Each hours field is\n`0.16666666666666666667`. The source percentage uses 100.0*600/600 before any\nhours conversion; its scale 16 output is `100.0000000000000000`. The common\ncounters are projected directly from source-suppressed exact microsecond totals,\nnot those rounded hours multiplied back to seconds.\n\nThe microsecond case separately uses explicit confirmation 0 and source offsets\n0,1,2 µs at a modern epoch. Exact held ticks are 1,1,0, so total 2 µs is retained.\nThe exact quotient is 1/1800000000 h, rounded at scale 28 to\n`0.0000000005555555555555555556`. Large epoch f64 subtraction is not substituted\nfor PostgreSQL timestamp differences. These literal values follow the approved\nprimitive number/clock contract; no FDD kernel or numerical AST generated them.\n\n## Variant crosswalk\n\nCanonical `g36.mzvav.fc01` has its own public-source basis, smoothing, elapsed\nholdoff, group-mode suppression and bounded test controls. Its missing predicate\nevidence is unknown. This Open-FDD variant instead preserves current pressure,\nrow-count restart guard, forward-confirmation labels, source CASE behavior and\nnullable exact decimal sourceSummary. These algorithms remain distinct IDs.\n\nThe paired cookbook function exists, but direct fc1 execution is not the whole\npandas runner: operational gating, alias normalization and proof/sample-floor\nhandling live outside the function. The registry points to fc1; its independent\ncounterpart is evidence to compare later, not a substitute for the primary SQL\nor an authority to silently normalize this profile toward canonical G36.\n\n## Independent pre-native cases and review boundary\n\nTwenty-eight literal cases cover all seven required kinds plus pressure and fan\nboundaries, source forward confirmation, row restart, proof absence/disable,\ncovered greater than active, empty/single histories, microsecond intervals and\nmissing evidence breaking a streak, each required sensor column null, own-status fallback, resolved-proof absence and exact/below running-sample floors and exact/one-microsecond-above maximum gaps and both directions of the mixed NUMERIC/float8 boundary. Every expected flag, counter and decimal\nsourceSummary value was specified from hand arithmetic before any source-profile\nFDD predicate implementation. Schema/type/presentation tooling does not evaluate\nfaults. Existing 1005 canonical expected files are unchanged.\n\nThese cases and draft card require independent source/arithmetic review before\nany new native source-profile kernel. No native implementation or deployed page\nis claimed here. Next checks are qualified bindings, effective source literals,\ncurrent observations and source-versus-canonical timing/coverage differences.\n\n## Hand discriminators for mixed SQL numerical types\n\nIn sensor-float8-subtraction, Psp0.3 is float8 and the allowance literal0.1\ncoerces before subtraction. The exact binary64 operand fractions subtract to\n7205759403792793/2^55, the supplied P0.19999999999999998. Equality is not a\nfault. Replacing sensor arithmetic by exact decimal0.3−0.1 would be incorrect.\n\nIn parameter-numeric-fan-threshold, literal13.000000000000021 remains NUMERIC\nin100−literal. Its exact decimal threshold86.999999999999979 casts to the\nfloat8 immediately below87. Supplied speed is two float8 steps below87, so\nits>=test is false. Computing100−f64(parameter) instead lands exactly halfway\nbetween those two values and rounds to the lower even significand, wrongly\npassing equality. The per-case basis gives exact powers-of-two derivation. No\nprivate codec or FDD implementation generated either expected result.\n",
+  "notesSourcePath": "rules/openfdd/fc1/notes.md",
+  "sourceProfile": {
+    "id": "openfdd-postgres-16b34032-v1",
+    "sourceRuleId": "FC1",
+    "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+    "sqlFile": "sql/fdd/postgres/rules/fc1_duct_static_low.sql",
+    "sqlSha256": "248466ca4b47bfb4ae5ca37367ca271dafb57f5641d6d524be621d575fa850ee",
+    "clock": "UTC integer microsecond ticks; exact integer strings at JSON boundaries",
+    "streaming": false,
+    "operands": [
+      {
+        "id": "wire.discharge_air_static_pressure",
+        "unit": "Pa",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"discharge_air_static_pressure\",\n  \"unit\": \"Pa\",\n  \"canonicalUnit\": \"Pa\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.discharge_air_static_pressure_setpoint",
+        "unit": "Pa",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"discharge_air_static_pressure_setpoint\",\n  \"unit\": \"Pa\",\n  \"canonicalUnit\": \"Pa\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.supply_fan_speed_command",
+        "unit": "%",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"supply_fan_speed_command\",\n  \"unit\": \"%\",\n  \"canonicalUnit\": \"%\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.supply_fan_operating_status",
+        "unit": "1",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"supply_fan_operating_status\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.supply_fan_command",
+        "unit": "1",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"supply_fan_command\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.operating_status",
+        "unit": "1",
+        "kind": "role",
+        "details": "{\n  \"kind\": \"role\",\n  \"binding\": \"operating_status\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"missing\": \"sql-null\",\n  \"sqlType\": \"float8\"\n}"
+      },
+      {
+        "id": "wire.confirmationSeconds",
+        "unit": "s",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"confirmationSeconds\",\n  \"unit\": \"s\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"divide60\",\n  \"wireKey\": \"confirm_min\",\n  \"effectiveLiteral\": \"CONFIRM_SECONDS after renderer multiply60\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.pressureError",
+        "unit": "Pa",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"pressureError\",\n  \"unit\": \"Pa\",\n  \"canonicalUnit\": \"Pa\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"eps_dsp\",\n  \"effectiveLiteral\": \"EPS_DSP\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.fanSpeedError",
+        "unit": "%",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"fanSpeedError\",\n  \"unit\": \"%\",\n  \"canonicalUnit\": \"%\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"eps_vfd_spd\",\n  \"effectiveLiteral\": \"EPS_VFD_SPD\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.requireRunProof",
+        "unit": "1",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"requireRunProof\",\n  \"unit\": \"1\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"require_run_proof\",\n  \"effectiveLiteral\": \"REQUIRE_RUN_PROOF\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      },
+      {
+        "id": "wire.pollSeconds",
+        "unit": "s",
+        "kind": "parameter",
+        "details": "{\n  \"kind\": \"parameter\",\n  \"binding\": \"pollSeconds\",\n  \"unit\": \"s\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"identity\",\n  \"wireKey\": \"poll_seconds argument\",\n  \"effectiveLiteral\": \"poll_seconds argument\",\n  \"sqlType\": \"rendered-literal route\"\n}"
+      }
+    ],
+    "parameters": [
+      {
+        "name": "confirmationSeconds",
+        "wireKey": "confirm_min",
+        "adapter": "divide60",
+        "canonicalUnit": "s",
+        "sourceDefaultLiteral": "5.0",
+        "sourceUnit": "MIN",
+        "details": "{\n  \"wireKey\": \"confirm_min\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"divide60\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 5.0,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"key\": \"confirm_min\",\n    \"kind\": \"duration_minutes\",\n    \"label\": \"Fault confirm delay\",\n    \"max\": 60.0,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"CONFIRM_SECONDS\",\n    \"step\": 5.0,\n    \"unit\": \"MIN\"\n  },\n  \"canonicalDefault\": 300.0,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 3600.0\n}"
+      },
+      {
+        "name": "pressureError",
+        "wireKey": "eps_dsp",
+        "adapter": "identity",
+        "canonicalUnit": "Pa",
+        "sourceDefaultLiteral": "29.8608",
+        "sourceUnit": "PA",
+        "details": "{\n  \"wireKey\": \"eps_dsp\",\n  \"canonicalUnit\": \"Pa\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 29.8608,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"eps_dsp\",\n    \"kind\": \"air_pressure\",\n    \"label\": \"Duct-static error epsDSP (Pa)\",\n    \"max\": 124.42,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"EPS_DSP\",\n    \"step\": 2.4884,\n    \"unit\": \"PA\"\n  },\n  \"canonicalDefault\": 29.8608,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 124.42\n}"
+      },
+      {
+        "name": "fanSpeedError",
+        "wireKey": "eps_vfd_spd",
+        "adapter": "identity",
+        "canonicalUnit": "%",
+        "sourceDefaultLiteral": "13.0",
+        "sourceUnit": "PERCENT",
+        "details": "{\n  \"wireKey\": \"eps_vfd_spd\",\n  \"canonicalUnit\": \"%\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 13.0,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"eps_vfd_spd\",\n    \"kind\": \"percent\",\n    \"label\": \"VFD speed error epsVFDSPD (percent; G36-2018 lists 0.05)\",\n    \"max\": 50.0,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"EPS_VFD_SPD\",\n    \"step\": 1.0,\n    \"unit\": \"PERCENT\"\n  },\n  \"canonicalDefault\": 13.0,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 50.0\n}"
+      },
+      {
+        "name": "requireRunProof",
+        "wireKey": "require_run_proof",
+        "adapter": "identity",
+        "canonicalUnit": "1",
+        "sourceDefaultLiteral": "1.0",
+        "sourceUnit": "boolean",
+        "details": "{\n  \"wireKey\": \"require_run_proof\",\n  \"canonicalUnit\": \"1\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"control\": \"slider\",\n    \"default\": 1.0,\n    \"effect\": \"branch_sensitive\",\n    \"effect_in_sql\": true,\n    \"frontend_control\": \"slider\",\n    \"key\": \"require_run_proof\",\n    \"kind\": \"boolean\",\n    \"label\": \"Require motor status\",\n    \"max\": 1.0,\n    \"min\": 0.0,\n    \"sql_placeholder\": \"REQUIRE_RUN_PROOF\",\n    \"step\": 1.0,\n    \"unit\": \"boolean\"\n  },\n  \"canonicalDefault\": 1.0,\n  \"canonicalMin\": 0.0,\n  \"canonicalMax\": 1.0\n}"
+      },
+      {
+        "name": "pollSeconds",
+        "wireKey": "poll_seconds argument",
+        "adapter": "identity",
+        "canonicalUnit": "s",
+        "sourceDefaultLiteral": "300",
+        "sourceUnit": "s",
+        "details": "{\n  \"wireKey\": \"poll_seconds argument\",\n  \"canonicalUnit\": \"s\",\n  \"adapter\": \"identity\",\n  \"source\": {\n    \"default\": 300,\n    \"min\": 1,\n    \"max\": 86400,\n    \"unit\": \"s\",\n    \"boundsSource\": \"oba-original upper bound; upstream finite>=1\"\n  },\n  \"canonicalDefault\": 300,\n  \"canonicalMin\": 1,\n  \"canonicalMax\": 86400\n}"
+      }
+    ],
+    "bindingDetails": "{\n  \"sourceRuleId\": \"FC1\",\n  \"cardId\": \"openfdd.fc1\",\n  \"sqlFile\": \"sql/fdd/postgres/rules/fc1_duct_static_low.sql\",\n  \"sqlSha256\": \"248466ca4b47bfb4ae5ca37367ca271dafb57f5641d6d524be621d575fa850ee\",\n  \"requiredColumns\": [\n    \"discharge_air_static_pressure\",\n    \"discharge_air_static_pressure_setpoint\",\n    \"supply_fan_speed_command\"\n  ],\n  \"optionalColumns\": [\n    \"supply_fan_operating_status\",\n    \"supply_fan_command\",\n    \"operating_status\"\n  ],\n  \"sourceDeclaredRequired\": [\n    \"discharge_air_static_pressure\",\n    \"discharge_air_static_pressure_setpoint\",\n    \"supply_fan_speed_command\"\n  ],\n  \"sourceDeclaredOptional\": [\n    \"supply_fan_operating_status\",\n    \"supply_fan_command\",\n    \"operating_status\"\n  ],\n  \"duplicateColumnPolicy\": \"required-wins; column shape only, never a nonnull sensor gate\",\n  \"coalesceZero\": [],\n  \"internalConstants\": {\n    \"MINIMUM_ACTIVE_COVERAGE_PCT\": 5.0,\n    \"MODE_DELAY_MIN\": 10.0,\n    \"STARTUP_DELAY_MIN\": 0.0\n  },\n  \"legacyParameters\": {\n    \"aliases\": {},\n    \"retired\": [\n      \"minimum_active_coverage_pct\",\n      \"mode_delay_min\",\n      \"startup_delay_min\",\n      \"fan_on_min\"\n    ],\n    \"note\": \"#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it. Boolean start/stop thresholds are retired; a saved value is ignored (#1812).\"\n  }\n}",
+    "policyDetails": "{\n  \"numberCodec\": \"pg17.12-typed-numeric-v1\",\n  \"adapter\": \"oba-si-to-openfdd-16b34032-v1\",\n  \"clock\": \"UTC integer microsecond ticks; exact integer strings at JSON boundaries\",\n  \"streaming\": false,\n  \"runtimeDefaults\": {\n    \"FIXED_FLOW_HOURS\": 1.0,\n    \"FIXED_FLOW_MAX_STD\": 7.079205,\n    \"FIXED_FLOW_MIN_MEAN\": 94.3894,\n    \"HIGH_MIN_FLOW_SP\": 117.98675,\n    \"FLOW_ON_MIN\": 11.798675,\n    \"FULL_OPEN_PCT\": 0.975,\n    \"SUSTAIN_HOURS\": 1.5,\n    \"HTG_FULL_MIN\": 0.9,\n    \"SAT_ERR\": 0.555556,\n    \"SETBACK_HI\": 20.0,\n    \"FREE_COOL_OAT\": 18.333333,\n    \"REHEAT_PCT\": 0.25,\n    \"RESET_ERR\": 1.666667,\n    \"RESET_SAT_AT_REF\": 11.111111,\n    \"RESET_SLOPE\": 0.25,\n    \"RESET_OAT_REF\": 18.333333,\n    \"ECON1_DAMPER_MAX\": 0.05,\n    \"ECON1_OAT_MIN\": 12.777778,\n    \"ECON2_OAT_HI\": 17.222222,\n    \"ECON2_DAMPER\": 0.42,\n    \"DUCT_HIGH_MARGIN\": 62.21,\n    \"PRESSURE_ON_MIN\": 49.768,\n    \"ALWAYS_ON_PCT\": 0.95,\n    \"CLG_OPEN_MIN\": 0.01,\n    \"HTG_OPEN_MIN\": 0.01,\n    \"FLOW_BIAS\": 23.59735,\n    \"DAMPER_CLOSED_MAX\": 0.1,\n    \"LOAD_SAT_HI\": 0.5,\n    \"FAN_ON_MIN\": 0.05,\n    \"EPS_MAT\": 0.638889,\n    \"EPS_OAT\": 0.638889,\n    \"EPS_RAT\": 0.638889,\n    \"EPS_SAT\": 0.638889,\n    \"MIX_TOL\": 0.638889,\n    \"SUPPLY_TOL\": 0.638889,\n    \"MODE_DELAY_MIN\": 10.0,\n    \"STARTUP_DELAY_MIN\": 0.0,\n    \"REQUIRE_OPERATIONAL_GATE\": 1.0,\n    \"REQUIRE_OCCUPIED\": 1.0,\n    \"MINIMUM_ACTIVE_COVERAGE_PCT\": 5.0,\n    \"ECON_FULL_OPEN\": 0.9,\n    \"ECON_MIN_POS\": 0.05,\n    \"CLG_INACTIVE_MAX\": 0.01,\n    \"CLG_ON_MIN\": 0.01,\n    \"HTG_ON_MIN\": 0.01,\n    \"DELTA_SUPPLY_FAN\": 0.305556,\n    \"EPS_AIRFLOW\": 0.15,\n    \"OAT_RAT_DELTA_MIN\": 2.777778,\n    \"EPS_CCET\": 0.638889,\n    \"EPS_CCLT\": 0.638889,\n    \"EPS_HCET\": 0.638889,\n    \"EPS_HCLT\": 0.638889,\n    \"CLG_FULL_MIN\": 0.9,\n    \"PUMP_HI\": 0.87,\n    \"SPIKE_SCALE\": 1.0,\n    \"SPIKE_SCALE_TEMPERATURE\": 1.0,\n    \"SPIKE_SCALE_HUMIDITY\": 1.0,\n    \"SPIKE_SCALE_PRESSURE\": 1.0,\n    \"DESIGN_FLOW\": 471.947,\n    \"MAX_GAP_HOURS\": 1.0,\n    \"MODE_HOLD_SECONDS\": 3600.0,\n    \"VAV_AIRFLOW_PROOF_LPS\": 23.59735,\n    \"SENSOR_SPAN\": 100.0,\n    \"REQUIRE_RUN_PROOF\": 1.0,\n    \"WEB_CADENCE_SECONDS\": 1200.0,\n    \"WEB_ASOF_MARGIN_SECONDS\": 300.0,\n    \"MECH_AMPS_MIN\": 5.0,\n    \"MECH_POWER_KW_MIN\": 1.0\n  },\n  \"sourceSummary\": {\n    \"encoding\": \"Exact PostgreSQL17.12 numeric_out decimal strings preserving display scale; JSON null preserved\",\n    \"nullableObject\": true,\n    \"fields\": {\n      \"faultHours\": {\n        \"wireColumn\": \"fault_hours\",\n        \"unit\": \"h\",\n        \"nullable\": true\n      },\n      \"coveredHours\": {\n        \"wireColumn\": \"covered_hours\",\n        \"unit\": \"h\",\n        \"nullable\": false\n      },\n      \"activeHours\": {\n        \"wireColumn\": \"active_hours\",\n        \"unit\": \"h\",\n        \"nullable\": false\n      },\n      \"faultPercent\": {\n        \"wireColumn\": \"fault_pct\",\n        \"unit\": \"%\",\n        \"nullable\": true\n      }\n    },\n    \"commonCounterProjection\": \"Source-suppressed exact microsecond totals /1000000 rounded once to nearest binary64, ties-to-even; no hours roundtrip\"\n  }\n}"
+  },
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mi>P</mi><mo>&lt;</mo><mo stretchy=\"false\">(</mo><msub><mi>P</mi><mrow><mi>s</mi><mi>p</mi></mrow></msub><mo>−</mo><msub><mi>e</mi><mi>P</mi></msub><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo><mo>∧</mo><mo stretchy=\"false\">(</mo><mi>V</mi><mo>≥</mo><mo stretchy=\"false\">(</mo><mn>100</mn><mo>−</mo><msub><mi>e</mi><mi>V</mi></msub><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">((P &lt; (P_{sp} - e_P)) \\land (V \\ge (100 - e_V)))</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">((</span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">P</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&lt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1.0361em;vertical-align:-0.2861em;\"></span><span class=\"mopen\">(</span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">P</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">s</span><span class=\"mord mathnormal mtight\">p</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">P</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">))</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">∧</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord mathnormal\" style=\"margin-right:0.2222em;\">V</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">≥</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord\">100</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.2222em;\">V</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)))</span></span></span></span>",
+  "symbolHtml": {
+    "P": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>P</mi></mrow><annotation encoding=\"application/x-tex\">P</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">P</span></span></span></span>",
+    "P_{sp}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>P</mi><mrow><mi>s</mi><mi>p</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">P_{sp}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.9694em;vertical-align:-0.2861em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">P</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">s</span><span class=\"mord mathnormal mtight\">p</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "e_P": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>e</mi><mi>P</mi></msub></mrow><annotation encoding=\"application/x-tex\">e_P</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">P</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "V": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>V</mi></mrow><annotation encoding=\"application/x-tex\">V</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.2222em;\">V</span></span></span></span>",
+    "e_V": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>e</mi><mi>V</mi></msub></mrow><annotation encoding=\"application/x-tex\">e_V</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.2222em;\">V</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Open-FDD FC1: faithful SQL screening variant</h1>\n<p>The primary witness is <code>fc1_duct_static_low.sql</code> at Open-FDD commit\n16b34032255f76fc4ff527c094c1b63f6f7085bd, SHA256\n248466ca4b47bfb4ae5ca37367ca271dafb57f5641d6d524be621d575fa850ee.\nThe source catalog and renderer are pinned separately in the profile evidence.\nThis is an original teaching crosswalk, not copied standard text or a claim of\nuniversal Guideline 36 compliance.</p>\n<h2>Current measurements and precise controls</h2>\n<p>With current own-AHU pressure P and target Psp in Pa, current fan-speed command V\nin percent, the source predicate is P &lt; Psp−eP AND V &gt;=100−eV. Both comparisons\nare literal: pressure equality is healthy; command equality passes the full-fan\ncondition. Pressure is not averaged by this template. The speed command is not\nthe binary fan start/stop command and is not substituted for run proof.</p>\n<p>The SQL catalog defaults are eP=29.8608 Pa and eV=13 percentage points. Thus the\nsource near-full threshold is 87%, not the canonical G36 variant's threshold.\nConfirmation defaults 300 s, adapted to source confirm_min=5. The source fixes\nmode delay 10 min, startup delay 0, maximum held gap 1 h and sample running floor 5%.\nThe declared poll cadence defaults 300 s, so the mode window spans two rows.\nIts available partial beginning is accepted; it is not a ten-minute elapsed\nstartup or latest served-group mode-change timer. No commissioning override or\nsynthetic deadline observations are added.</p>\n<p>Own nonnull fan status takes precedence over start/stop command; otherwise the\ncommand supplies proof, and both absent means unknown. The resolved model\noperating_status is separate, with an explicit requireRunProof control. Turning\nthat control off does not supply missing own-fan evidence. A source inline comment\nabout using status for the full-load test is stale: executable SQL uses the speed\ncommand. The actual column/operator controls the attributed primary variant.</p>\n<p>Required card roles are column shape, not a nonnull sensor-quality gate. SQL\nCASE maps a missing pressure comparison to raw false. Held time remains source\ncovered even when a required observation is missing; a source PASS therefore\ndoes not establish complete pressure evidence or healthy equipment.</p>\n<h2>Worked hand derivation</h2>\n<p>At offsets 0,300,600 s, choose P 200 Pa, Psp 250 Pa, V 100%, own status 1 and resolved\nproof 1. Then 200 &lt;250−29.8608 and100&gt;=100−13. The partial mode row window passes\nat the first sample. Forward held durations are 300,300,0 s; the source true-streak\nsums are 300,600,600 s. Confirmation 300 labels all three rows true, including the\nfirst interval. Fault/covered/active time is 600 s, with no final held tail.</p>\n<p>For NUMERIC division, 600.000000/3600.0 uses result scale 20. Each hours field is\n<code>0.16666666666666666667</code>. The source percentage uses 100.0*600/600 before any\nhours conversion; its scale 16 output is <code>100.0000000000000000</code>. The common\ncounters are projected directly from source-suppressed exact microsecond totals,\nnot those rounded hours multiplied back to seconds.</p>\n<p>The microsecond case separately uses explicit confirmation 0 and source offsets\n0,1,2 µs at a modern epoch. Exact held ticks are 1,1,0, so total 2 µs is retained.\nThe exact quotient is 1/1800000000 h, rounded at scale 28 to\n<code>0.0000000005555555555555555556</code>. Large epoch f64 subtraction is not substituted\nfor PostgreSQL timestamp differences. These literal values follow the approved\nprimitive number/clock contract; no FDD kernel or numerical AST generated them.</p>\n<h2>Variant crosswalk</h2>\n<p>Canonical <code>g36.mzvav.fc01</code> has its own public-source basis, smoothing, elapsed\nholdoff, group-mode suppression and bounded test controls. Its missing predicate\nevidence is unknown. This Open-FDD variant instead preserves current pressure,\nrow-count restart guard, forward-confirmation labels, source CASE behavior and\nnullable exact decimal sourceSummary. These algorithms remain distinct IDs.</p>\n<p>The paired cookbook function exists, but direct fc1 execution is not the whole\npandas runner: operational gating, alias normalization and proof/sample-floor\nhandling live outside the function. The registry points to fc1; its independent\ncounterpart is evidence to compare later, not a substitute for the primary SQL\nor an authority to silently normalize this profile toward canonical G36.</p>\n<h2>Independent pre-native cases and review boundary</h2>\n<p>Twenty-eight literal cases cover all seven required kinds plus pressure and fan\nboundaries, source forward confirmation, row restart, proof absence/disable,\ncovered greater than active, empty/single histories, microsecond intervals and\nmissing evidence breaking a streak, each required sensor column null, own-status fallback, resolved-proof absence and exact/below running-sample floors and exact/one-microsecond-above maximum gaps and both directions of the mixed NUMERIC/float8 boundary. Every expected flag, counter and decimal\nsourceSummary value was specified from hand arithmetic before any source-profile\nFDD predicate implementation. Schema/type/presentation tooling does not evaluate\nfaults. Existing 1005 canonical expected files are unchanged.</p>\n<p>These cases and draft card require independent source/arithmetic review before\nany new native source-profile kernel. No native implementation or deployed page\nis claimed here. Next checks are qualified bindings, effective source literals,\ncurrent observations and source-versus-canonical timing/coverage differences.</p>\n<h2>Hand discriminators for mixed SQL numerical types</h2>\n<p>In sensor-float8-subtraction, Psp0.3 is float8 and the allowance literal0.1\ncoerces before subtraction. The exact binary64 operand fractions subtract to\n7205759403792793/2^55, the supplied P0.19999999999999998. Equality is not a\nfault. Replacing sensor arithmetic by exact decimal0.3−0.1 would be incorrect.</p>\n<p>In parameter-numeric-fan-threshold, literal13.000000000000021 remains NUMERIC\nin100−literal. Its exact decimal threshold86.999999999999979 casts to the\nfloat8 immediately below87. Supplied speed is two float8 steps below87, so\nits&gt;=test is false. Computing100−f64(parameter) instead lands exactly halfway\nbetween those two values and rounds to the lower even significand, wrongly\npassing equality. The per-case basis gives exact powers-of-two derivation. No\nprivate codec or FDD implementation generated either expected result.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "980b95174ce245ff5d1dadb37dc6edd99e939f15eb99a80641d31ad48cbd0d80"
+}

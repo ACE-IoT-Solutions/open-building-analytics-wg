@@ -16,6 +16,22 @@ PACKAGE = ROOT / "packages/axon"
 EXECUTING_DRIVER = Path(__file__).resolve()
 
 
+def catalog_cards(repository):
+    cards = [
+        json.loads(path.read_text()) for path in sorted((repository / "rules").rglob("card.yaml"))
+    ]
+    if len({card["id"] for card in cards}) != len(cards):
+        raise ValueError("Duplicate catalog card id")
+    return cards
+
+
+def describe(repository, rule_id):
+    for card in catalog_cards(repository):
+        if card["id"] == rule_id:
+            return card
+    raise KeyError("Unknown rule: " + rule_id)
+
+
 def collect(repository, pattern):
     matched, claimed = [], []
     seen = set()
@@ -70,9 +86,9 @@ def conformance(repository, pattern, out):
     out.unlink(missing_ok=True)
     if EXECUTING_DRIVER.read_bytes() != (PACKAGE / "runner.py").read_bytes():
         raise ValueError("Executing Axon report driver differs from selected runtime source")
+    claims = collect(repository, pattern)
     verify_library(PACKAGE, repository)
     before = corpus_digest(repository)
-    claims = collect(repository, pattern)
     known = {rule for rule, _ in claims if rule in RULES}
     rows = []
     if known:
@@ -112,12 +128,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--rules", default="*")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    metadata = parser.add_mutually_exclusive_group()
+    metadata.add_argument("--list", action="store_true")
+    metadata.add_argument("--describe", metavar="RULE_ID")
     args = parser.parse_args()
     try:
+        if args.list or args.describe:
+            print(
+                json.dumps(
+                    catalog_cards(args.root) if args.list else describe(args.root, args.describe),
+                    indent=2,
+                )
+            )
+            return 0
+        if args.out is None:
+            parser.error("--out is required for conformance")
         return conformance(args.root.resolve(), args.rules, args.out)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
-        args.out.unlink(missing_ok=True)
+        if args.out is not None:
+            args.out.unlink(missing_ok=True)
         print(
             json.dumps({"error": {"code": "invalid_runtime_or_inputs", "message": str(error)}}),
             file=sys.stderr,

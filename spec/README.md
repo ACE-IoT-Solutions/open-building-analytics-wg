@@ -52,3 +52,17 @@ Spec 1.0 remains unfrozen until the M6 gate proves the G36 set in all six langua
 The [G36 operating-state contract](operating-state.md) defines explicit input binding and the
 opt-in state applicability stage introduced in0.2.0. Its independent examples live under
 [classifiers/g36-mzvav](../classifiers/g36-mzvav/README.md), outside catalog cards.
+
+## Additive source-profile card compatibility
+
+Current schema 0.3 also reads the original canonical 0.2 cards without editing their bytes.
+[compatibility.json](compatibility.json) records the readable versions. The new
+[Open-FDD PostgreSQL source profile](profiles/openfdd-postgres-16b34032-v1/README.md) is an explicit
+separate pipeline and family, with qualified source operands and an SI adapter. Its row/time,
+numeric and source-summary contracts do not replace the canonical stages above. Read the
+profile's limits and pinned SQL witnesses before comparing variants.
+
+Catalog/list/describe support does not establish a numeric kernel. Definitions without native
+capabilities remain inspectable; evaluation refuses them explicitly. The source cards remain
+draft until their own source review and native acceptance steps are admitted. Package metadata
+separates current readable card schemas from the unchanged native canonical 0.2 behavior.

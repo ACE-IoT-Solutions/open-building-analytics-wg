@@ -1,11 +1,20 @@
 #!/usr/bin/env Rscript
 args <- commandArgs(trailingOnly = TRUE)
 root <- normalizePath(if (length(args)) args[1] else ".")
-ids <- c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline")
-folders <- c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline")
+paths <- sort(list.files(file.path(root, "rules"),
+  pattern = "^card[.]yaml$",
+  full.names = TRUE, recursive = TRUE
+), method = "radix")
+ids <- vapply(paths, function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)$id, "")
+if (!length(ids) || anyDuplicated(ids)) stop("catalog ids must be unique")
+directory <- file.path(root, "packages/r/inst/cards")
+dir.create(directory, recursive = TRUE, showWarnings = FALSE)
+expected <- paste0(ids, ".json")
+existing <- list.files(directory, pattern = "[.]json$")
+if ("--check" %in% args && !setequal(existing, expected)) stop("packaged catalog set differs from source")
 for (i in seq_along(ids)) {
-  from <- file.path(root, "rules", folders[i], "card.yaml")
-  to <- file.path(root, "packages/r/inst/cards", paste0(ids[i], ".json"))
+  from <- paths[i]
+  to <- file.path(directory, expected[i])
   if ("--check" %in% args) {
     if (!file.exists(to) || !identical(
       readBin(from, "raw", file.info(from)$size),
@@ -13,11 +22,10 @@ for (i in seq_along(ids)) {
     )) {
       stop(paste("stale packaged card", ids[i]))
     }
-  } else {
-    if (!file.copy(from, to, overwrite = TRUE)) stop("card copy failed")
-  }
+  } else if (!file.copy(from, to, overwrite = TRUE)) stop("card copy failed")
 }
-cat("Sixteen packaged cards match source bytes\n")
+if (!"--check" %in% args) unlink(file.path(directory, setdiff(existing, expected)))
+cat(sprintf("%d packaged catalog cards match source bytes\n", length(ids)))
 
 source(file.path(root, "packages/r/R/provenance.R"))
 manifest <- .oba_source_manifest(root)

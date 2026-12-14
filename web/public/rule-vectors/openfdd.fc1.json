@@ -1,0 +1,545 @@
+{
+  "ruleId": "openfdd.fc1",
+  "vectors": [
+    {
+      "id": "below-fan",
+      "kind": "healthy",
+      "title": "Below fan",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "86<100−13=87, so the full-fan predicate is false even at low pressure200. All raw/confirmed false; source covered/active600s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/below-fan/case.json",
+        "input": "../vectors/openfdd.fc1/below-fan/input.csv",
+        "expected": "../vectors/openfdd.fc1/below-fan/expected.json"
+      }
+    },
+    {
+      "id": "covered-exceeds-active",
+      "kind": "gate_off",
+      "title": "Covered exceeds active",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Resolved proof0 suppresses first raw interval and active mask, not source held coverage. Later true row300 holds300s and meets confirmation300. Covered600>active300 is an intentional source-profile result; fault300/active300 is100%.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/covered-exceeds-active/case.json",
+        "input": "../vectors/openfdd.fc1/covered-exceeds-active/input.csv",
+        "expected": "../vectors/openfdd.fc1/covered-exceeds-active/expected.json"
+      }
+    },
+    {
+      "id": "delayed-forward",
+      "kind": "boundary",
+      "title": "Delayed forward",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Held300/300/0 produces true-streak300/600/600. Confirmation600 labels the row300 interval, before an elapsed-at-observation timer would confirm. Fault300s, total600s and50%.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/delayed-forward/case.json",
+        "input": "../vectors/openfdd.fc1/delayed-forward/input.csv",
+        "expected": "../vectors/openfdd.fc1/delayed-forward/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "title": "Empty",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "An empty history creates no equipment GROUP BY output row. Arrays empty, common counters0 and sourceSummary null; do not fabricate a present four-zero source row.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/empty/case.json",
+        "input": "../vectors/openfdd.fc1/empty/input.csv",
+        "expected": "../vectors/openfdd.fc1/empty/expected.json"
+      }
+    },
+    {
+      "id": "fan-boundary",
+      "kind": "boundary",
+      "title": "Fan boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The SQL literal100.0 selects NUMERIC subtraction:100.0−13=87.0 exactly, then comparison with the float8 fan command casts the threshold to exactly87. Inclusive87>=87 passes with200Pa below target. Forward held/streak totals and source summary equal the fault case.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/fan-boundary/case.json",
+        "input": "../vectors/openfdd.fc1/fan-boundary/input.csv",
+        "expected": "../vectors/openfdd.fc1/fan-boundary/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "200<250−29.8608 and100>=100−13. The partial two-row mode window passes immediately. Held300/300/0 gives streak300/600/600, meeting confirmation300 at row0. Fault/covered/active600s; hours1/6 scale20, percentage100 scale16.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/fault/case.json",
+        "input": "../vectors/openfdd.fc1/fault/input.csv",
+        "expected": "../vectors/openfdd.fc1/fault/expected.json"
+      }
+    },
+    {
+      "id": "gap",
+      "kind": "gap",
+      "title": "Gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "4000>3600 contributes0 held and breaks the next streak. Held0/300/0 gives confirmed false/true/true. All three totals300s;300/3600=1/12 rounded to20 decimals.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/gap/case.json",
+        "input": "../vectors/openfdd.fc1/gap/input.csv",
+        "expected": "../vectors/openfdd.fc1/gap/expected.json"
+      }
+    },
+    {
+      "id": "gap-exact",
+      "kind": "gap",
+      "title": "Gap exact",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exactly3600s is not oversized: the source rejects onlydt>3600. Held3600/0 meets confirmation300 at first row and retains3600s fault/covered/active.3600.000000/3600.0 selects scale20, yielding exact1h with20decimals; percentage100 scale16.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/gap-exact/case.json",
+        "input": "../vectors/openfdd.fc1/gap-exact/input.csv",
+        "expected": "../vectors/openfdd.fc1/gap-exact/expected.json"
+      }
+    },
+    {
+      "id": "gap-one-microsecond-above",
+      "kind": "gap",
+      "title": "Gap one microsecond above",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exact admitted ticks differ by3600000001µs, strictly above3600s. Both held durations0; raw true/true but confirmation300 never met. Good fan/proof/sample coverage precedes no-active-time projection. Zero hours scale20; NULLIF-zero percentage falls back to0.0.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/gap-one-microsecond-above/case.json",
+        "input": "../vectors/openfdd.fc1/gap-one-microsecond-above/input.csv",
+        "expected": "../vectors/openfdd.fc1/gap-one-microsecond-above/expected.json"
+      }
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "title": "Gate off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Nonnull own status0 overrides command1, so raw false. Source proof_active checks own fan KNOWN and resolved proof1, so active600s; covered600s. Running-sample coverage0% forces source fault values0.0 and the explicit insufficient-running projection.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/gate-off/case.json",
+        "input": "../vectors/openfdd.fc1/gate-off/input.csv",
+        "expected": "../vectors/openfdd.fc1/gate-off/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "230Pa is above250−29.8608Pa, so all raw/confirmed false. Both600s held totals divided by3600 give1/6 rounded to20 decimals; fault percent0 at scale20.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/healthy/case.json",
+        "input": "../vectors/openfdd.fc1/healthy/input.csv",
+        "expected": "../vectors/openfdd.fc1/healthy/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Declared poll300 keeps two source mode rows. Held200/450/150/0 and streak200/650/800/800 confirm at row200 because its forward interval is included. Confirmed holds450+150=600s; total800s; hours1/6 and2/9, percentage75.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/irregular/case.json",
+        "input": "../vectors/openfdd.fc1/irregular/input.csv",
+        "expected": "../vectors/openfdd.fc1/irregular/expected.json"
+      }
+    },
+    {
+      "id": "microsecond-intervals",
+      "kind": "irregular",
+      "title": "Microsecond intervals",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exact admitted ticks at modern epoch differ by1µs/1µs/0, not f64 epoch subtraction. Confirmation0 passes all rows. Exact total2µs/3600 is1/1800000000 hours, rounded at PG scale28 as frozen primitive witness; percentage100 at scale16.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/microsecond-intervals/case.json",
+        "input": "../vectors/openfdd.fc1/microsecond-intervals/input.csv",
+        "expected": "../vectors/openfdd.fc1/microsecond-intervals/expected.json"
+      }
+    },
+    {
+      "id": "missing-breaks-streak",
+      "kind": "missing",
+      "title": "Missing breaks streak",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Pressure NULL at300 becomes raw false, breaking the source streak while coverage remains. New true holds300+300 meet600 only at900. Fault900–1200=300s; total1200s=1/3h; percentage25.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/missing-breaks-streak/case.json",
+        "input": "../vectors/openfdd.fc1/missing-breaks-streak/input.csv",
+        "expected": "../vectors/openfdd.fc1/missing-breaks-streak/expected.json"
+      }
+    },
+    {
+      "id": "missing-pressure",
+      "kind": "missing",
+      "title": "Missing pressure",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "NULL pressure makes the predicate comparison unknown and SQL CASE ELSE0 returns raw false. The source still covers600s with known proof; this source PASS does not mean valid pressure sensing.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/missing-pressure/case.json",
+        "input": "../vectors/openfdd.fc1/missing-pressure/input.csv",
+        "expected": "../vectors/openfdd.fc1/missing-pressure/expected.json"
+      }
+    },
+    {
+      "id": "missing-speed",
+      "kind": "missing",
+      "title": "Missing speed",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "NULL speed makes the near-full comparison unknown; source CASE returns false despite good pressure/proof. Held/active600s remain. Speed is not replaced by binary status1.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/missing-speed/case.json",
+        "input": "../vectors/openfdd.fc1/missing-speed/input.csv",
+        "expected": "../vectors/openfdd.fc1/missing-speed/expected.json"
+      }
+    },
+    {
+      "id": "missing-target",
+      "kind": "missing",
+      "title": "Missing target",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "NULL target makes P<Psp−eP unknown; source CASE returns false, not canonical unknown. Source still has600s covered/active; numeric zero fault hours and percent have scale20.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/missing-target/case.json",
+        "input": "../vectors/openfdd.fc1/missing-target/input.csv",
+        "expected": "../vectors/openfdd.fc1/missing-target/expected.json"
+      }
+    },
+    {
+      "id": "no-own-proof",
+      "kind": "missing",
+      "title": "No own proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "No own status or start-stop value is known anywhere, even though resolved proof is1. The source global no_run_proof flag returns null fault values and zero0.0 hours; raw/confirmed remain CASE false.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/no-own-proof/case.json",
+        "input": "../vectors/openfdd.fc1/no-own-proof/input.csv",
+        "expected": "../vectors/openfdd.fc1/no-own-proof/expected.json"
+      }
+    },
+    {
+      "id": "no-resolved-proof",
+      "kind": "missing",
+      "title": "No resolved proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Default requireRunProof1 and globally unbound resolved operating_status trigger no_run_proof even with own fan1. Raw guards return false; public fault values null and covered/active0.0, not a fabricated healthy result.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/no-resolved-proof/case.json",
+        "input": "../vectors/openfdd.fc1/no-resolved-proof/input.csv",
+        "expected": "../vectors/openfdd.fc1/no-resolved-proof/expected.json"
+      }
+    },
+    {
+      "id": "own-status-fallback",
+      "kind": "gate_off",
+      "title": "Own status fallback",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "With own status NULL, known binary start-stop command1 supplies fan_on. Resolved proof1 remains separate; partial mode window passes and forward confirmation300 gives600s fault.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/own-status-fallback/case.json",
+        "input": "../vectors/openfdd.fc1/own-status-fallback/input.csv",
+        "expected": "../vectors/openfdd.fc1/own-status-fallback/expected.json"
+      }
+    },
+    {
+      "id": "parameter-numeric-fan-threshold",
+      "kind": "boundary",
+      "title": "Parameter numeric fan threshold",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The renderer preserves nonintegral literal13.000000000000021 as NUMERIC. Parameter-only100−literal is exact86.999999999999979, then comparison to float8 speed casts it to87−2^−46=86.99999999999999. Supplied speed87−2*2^−46=86.99999999999997 is smaller, so raw false. In contrast the parameter f64 is13+12*2^−49; f64 subtraction100−that lands at87−1.5*2^−46 and ties-to-even rounds down to supplied speed, incorrectly passing>=. Literal type and cast boundary therefore matter. All derivation is hand-authored before any source-profile kernel.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/parameter-numeric-fan-threshold/case.json",
+        "input": "../vectors/openfdd.fc1/parameter-numeric-fan-threshold/input.csv",
+        "expected": "../vectors/openfdd.fc1/parameter-numeric-fan-threshold/expected.json"
+      }
+    },
+    {
+      "id": "peer-own-command-threshold-above",
+      "kind": "boundary",
+      "title": "Peer own command threshold above",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Absent status falls back to command successor of0.05, proving on at allrows."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-own-command-threshold-above/case.json",
+        "input": "../vectors/openfdd.fc1/peer-own-command-threshold-above/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-own-command-threshold-above/expected.json"
+      }
+    },
+    {
+      "id": "peer-own-command-threshold-equal",
+      "kind": "boundary",
+      "title": "Peer own command threshold equal",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Absent status falls back to known command0.05; strict >0.05 false. No global unknown-proof suppression."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-own-command-threshold-equal/case.json",
+        "input": "../vectors/openfdd.fc1/peer-own-command-threshold-equal/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-own-command-threshold-equal/expected.json"
+      }
+    },
+    {
+      "id": "peer-own-status-threshold-above",
+      "kind": "boundary",
+      "title": "Peer own status threshold above",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Own status binary64successor0.05000000000000001 is >0.05; allrows on, no full startup requirement."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-own-status-threshold-above/case.json",
+        "input": "../vectors/openfdd.fc1/peer-own-status-threshold-above/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-own-status-threshold-above/expected.json"
+      }
+    },
+    {
+      "id": "peer-own-status-threshold-equal",
+      "kind": "boundary",
+      "title": "Peer own status threshold equal",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Own status0.05 equals strict on threshold; command1 cannot override known status. Sample-running floor0; own status is known, so active remains600."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-own-status-threshold-equal/case.json",
+        "input": "../vectors/openfdd.fc1/peer-own-status-threshold-equal/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-own-status-threshold-equal/expected.json"
+      }
+    },
+    {
+      "id": "peer-resolved-proof-threshold-above",
+      "kind": "boundary",
+      "title": "Peer resolved proof threshold above",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Resolved proof successor of0.05 passes enabled gate; own fan on; alltrue holds600."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-resolved-proof-threshold-above/case.json",
+        "input": "../vectors/openfdd.fc1/peer-resolved-proof-threshold-above/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-resolved-proof-threshold-above/expected.json"
+      }
+    },
+    {
+      "id": "peer-resolved-proof-threshold-equal",
+      "kind": "boundary",
+      "title": "Peer resolved proof threshold equal",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: Known resolved proof0.05 is not >0.05; fan remains on and source covered600,active0,no_active_time."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-resolved-proof-threshold-equal/case.json",
+        "input": "../vectors/openfdd.fc1/peer-resolved-proof-threshold-equal/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-resolved-proof-threshold-equal/expected.json"
+      }
+    },
+    {
+      "id": "peer-run-proof-control-below-half",
+      "kind": "boundary",
+      "title": "Peer run proof control below half",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: requireRunProof0.49999999999999994 is below0.5, disables resolved gate only; own fan on and alltrue holds600."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-run-proof-control-below-half/case.json",
+        "input": "../vectors/openfdd.fc1/peer-run-proof-control-below-half/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-run-proof-control-below-half/expected.json"
+      }
+    },
+    {
+      "id": "peer-run-proof-control-half",
+      "kind": "boundary",
+      "title": "Peer run proof control half",
+      "basis": {
+        "kind": "oracle",
+        "source": "openfdd-5.1.0",
+        "derivation": "Independent peer hand contract frozen before permitted original-source oracle: requireRunProof0.5 enables resolved proof gate, so known proof0 blocks raw/active while covered600."
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/peer-run-proof-control-half/case.json",
+        "input": "../vectors/openfdd.fc1/peer-run-proof-control-half/input.csv",
+        "expected": "../vectors/openfdd.fc1/peer-run-proof-control-half/expected.json"
+      }
+    },
+    {
+      "id": "pressure-boundary",
+      "kind": "boundary",
+      "title": "Pressure boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit25Pa allowance makes250−25=225 exactly. Strict225<225 is false. All input/held evidence remains source-covered.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/pressure-boundary/case.json",
+        "input": "../vectors/openfdd.fc1/pressure-boundary/input.csv",
+        "expected": "../vectors/openfdd.fc1/pressure-boundary/expected.json"
+      }
+    },
+    {
+      "id": "resolved-proof-disabled",
+      "kind": "gate_off",
+      "title": "Resolved proof disabled",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicitly disable only the resolved model gate. Known own status1 remains required by raw guards; its count prevents the separate no-own-proof global skip. Other literal fault timing remains600s.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/resolved-proof-disabled/case.json",
+        "input": "../vectors/openfdd.fc1/resolved-proof-disabled/input.csv",
+        "expected": "../vectors/openfdd.fc1/resolved-proof-disabled/expected.json"
+      }
+    },
+    {
+      "id": "restart-row-window",
+      "kind": "gate_off",
+      "title": "Restart row window",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At poll300 the fixed mode window has two rows. Off0 blocks row300; rows300/600 are both on, so raw true first at600. Its current300s hold meets confirmation. All own states are known and resolved proof1, so active/covered900s; fault300s gives100/3 percent scale16.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/restart-row-window/case.json",
+        "input": "../vectors/openfdd.fc1/restart-row-window/input.csv",
+        "expected": "../vectors/openfdd.fc1/restart-row-window/expected.json"
+      }
+    },
+    {
+      "id": "running-floor-below",
+      "kind": "gate_off",
+      "title": "Running floor below",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "1/21 fan-on samples is below5%, although the running held-time fraction60/1200 is exactly5%. Source floor therefore suppresses public fault fields to0.0 and common faultSeconds0; raw/confirmed retain the first true60s interval. Covered/active1200s=1/3h at scale20. This discriminates sample-count from elapsed coverage.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/running-floor-below/case.json",
+        "input": "../vectors/openfdd.fc1/running-floor-below/input.csv",
+        "expected": "../vectors/openfdd.fc1/running-floor-below/expected.json"
+      }
+    },
+    {
+      "id": "running-floor-exact",
+      "kind": "boundary",
+      "title": "Running floor exact",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exactly1/20 fan-on samples gives5%; strict coverage<5 does not suppress. The first partial mode window passes and confirmation0 labels its60s interval. All own states are KNOWN and resolved proof1, so covered/active19*60=1140s. Hours are1/60 and19/60 rounded scale20;100*60/1140=100/19 rounds scale16.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/running-floor-exact/case.json",
+        "input": "../vectors/openfdd.fc1/running-floor-exact/input.csv",
+        "expected": "../vectors/openfdd.fc1/running-floor-exact/expected.json"
+      }
+    },
+    {
+      "id": "sensor-float8-subtraction",
+      "kind": "boundary",
+      "title": "Sensor float8 subtraction",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Sensor Psp is float8. Numeric allowance literal0.1 coerces to float8 before subtraction: binary0.3=5404319552844595/2^54 and binary0.1=3602879701896397/2^55, so exact representable difference=7205759403792793/2^55=0.19999999999999998. P equals that difference, making strict<false. Forcing all operands into exact decimal0.3−0.1=0.2 would incorrectly fault. No native/FDD/codec was evaluated to author this case.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/sensor-float8-subtraction/case.json",
+        "input": "../vectors/openfdd.fc1/sensor-float8-subtraction/input.csv",
+        "expected": "../vectors/openfdd.fc1/sensor-float8-subtraction/expected.json"
+      }
+    },
+    {
+      "id": "single-row",
+      "kind": "boundary",
+      "title": "Single row",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current predicate true but last/only row has held0.0 and cannot meet confirmation300. Numeric0.0/3600.0 has scale20; percentage NULLIF zero denominator falls back to0.0. Proof and sample floor pass, then no-active-time projection applies.",
+        "source": "oba-original"
+      },
+      "links": {
+        "case": "../vectors/openfdd.fc1/single-row/case.json",
+        "input": "../vectors/openfdd.fc1/single-row/input.csv",
+        "expected": "../vectors/openfdd.fc1/single-row/expected.json"
+      }
+    }
+  ]
+}

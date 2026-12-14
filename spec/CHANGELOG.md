@@ -1,5 +1,20 @@
 # Specification changes
 
+## 0.3.0 — additive pinned source-profile definitions
+
+Adds the explicit `openfdd-postgres-16b34032-v1` card/profile branch, read-only source operand
+bindings and exact nullable source-summary decimal strings. The profile uses the approved
+SI-to-source-wire adapter and PostgreSQL 17.12 numeric/UTC microsecond clock contract. It retains
+source row windows, forward-held confirmation and FC4 retrospective clock hours as distinct
+semantics; it is not a hidden mode of the canonical G36 cards.
+
+Compatibility permits existing 0.2.0 cards unchanged. All original 16 canonical cards, their
+parameters, logic and 1,005 vector cases remain byte-identical. The 15 new definitions remain
+draft with no native capability claimed; 413 independently authored/source-oracle cases precede
+any native source-profile kernel. Package schema readers expose 0.3 metadata while retaining
+canonical 0.2 native behavior. Every native report must be regenerated against the expanded
+corpus; source definitions and unavailable selectors cannot manufacture verification.
+
 ## 0.2.0 — explicit G36 state binding and opt-in applicability
 
 Frozen classifier contract g36-mzvav-state-1: explicit supplied/derived binding, three topologies,
