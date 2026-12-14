@@ -1,5 +1,10 @@
 # Browser slice verification
 
+The [learning-foundations follow-up](learning-foundations.md) measures the current local
+fifteen-condition/first-five-lesson build:54,944 gzip bytes initial script and126,578 WASM,
+both within the unchanged budgets. Its67-browser suite retains the fixed worker/chart
+cohorts; older measurements below describe the original slice only.
+
 Measured locally on 2026-12-13 with the production Vite build and Playwright Chromium.
 
 `cd web && npx playwright test` exercises actual Rust/WASM execution in a Web Worker,

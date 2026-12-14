@@ -12,6 +12,7 @@ import LanguageTabs from "./LanguageTabs.vue";
 import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
+import OperatingStates from "./OperatingStates.vue";
 const props = defineProps<{ ruleId: string; imperial: boolean }>();
 const rule = ref<Rule | null>(null);
 const error = ref("");
@@ -76,6 +77,10 @@ async function copy() {
     <h2>When to assess</h2>
     <p>{{ rule.applicability.limitations }}</p>
     <p>Run proof: {{ rule.applicability.requiredGates.join(", ") }}</p>
+    <details v-if="rule.family === 'g36.mzvav'">
+      <summary>See this condition in the operating-state system</summary>
+      <OperatingStates :rule-id="rule.id" />
+    </details>
     <h2>Measurements in context</h2>
     <AhuSchematic
       :roles="rule.figureData.equipment.highlightRoles"

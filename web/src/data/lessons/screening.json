@@ -1,0 +1,44 @@
+{
+  "id": "screening",
+  "revision": 1,
+  "status": "authored",
+  "title": "What rule-based fault detection tells you",
+  "summary": "Turn a repeatable observation into a focused investigation, with explicit limits.",
+  "sources": ["oba-original"],
+  "sections": [
+    {
+      "id": "screening-evidence",
+      "heading": "A finding starts a question",
+      "body": [
+        "A screening rule compares observations with a stated expectation. A pressure rule can identify a fan command near its upper limit while duct pressure remains low. That combination gives an investigator a useful place to start.",
+        "The same combination can have several explanations: a pressure sensor problem, a distribution restriction, an open path or insufficient fan capacity. The rule reports the observed condition; field checks establish the cause."
+      ],
+      "figure": {
+        "kind": "ahu",
+        "caption": "Follow the pressure evidence",
+        "alt": "The supply fan command and duct pressure are separate observations on the air handler.",
+        "roles": ["supply_fan_speed_command", "discharge_air_static_pressure"]
+      },
+      "workedExample": {
+        "prompt": "A hypothetical rule uses pressure target 500 Pa and allowance 25 Pa. Is 470 Pa below its adjusted bound?",
+        "reasoning": [
+          "The adjusted bound is 500 − 25 = 475 Pa.",
+          "470 Pa is strictly below 475 Pa. This establishes only the pressure comparison; fan command and timing gates still have to pass."
+        ],
+        "answer": "The pressure comparison is true. A cause and a final fault assessment need further evidence."
+      }
+    },
+    {
+      "id": "screening-unknown",
+      "heading": "Keep unavailable evidence visible",
+      "body": [
+        "A missing measurement is unavailable evidence. It cannot support a healthy finding or a positive fault finding. Proven equipment-off time is a different condition: the equipment is known not to be running.",
+        "Read fault duration together with covered and active duration. Ten assessed minutes during a longer period do not describe the unobserved remainder. The conformance examples make those boundaries visible."
+      ],
+      "demo": {
+        "ruleId": "g36.mzvav.fc01",
+        "instruction": "Run the worked example. Inspect the raw and confirmed bands, then choose a missing-data vector. Compare the summary and coverage before interpreting the fault duration."
+      }
+    }
+  ]
+}

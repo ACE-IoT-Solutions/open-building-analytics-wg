@@ -5,6 +5,7 @@ import rules from "./data/generated/rules.json";
 import RulePage from "./components/RulePage.vue";
 import RuleStatusBadge from "./components/RuleStatusBadge.vue";
 import ConformancePage from "./components/ConformancePage.vue";
+import LearnPage from "./components/LearnPage.vue";
 import specVersion from "../../spec/VERSION?raw";
 const route = useRoute();
 const search = ref("");
@@ -26,8 +27,8 @@ watch(units, (value) => localStorage.setItem("oba-units", value));
     <a href="#rules" class="brand">Open Building Analytics</a>
     <p>Understand the rule. Inspect the evidence. Investigate the building.</p>
     <nav aria-label="Main">
-      <a href="#rules">Rule library</a><a href="#conformance">Conformance</a
-      ><a href="#about">About</a>
+      <a href="#learn">Learn</a><a href="#rules">Rule library</a
+      ><a href="#conformance">Conformance</a><a href="#about">About</a>
     </nav>
     <div class="preferences">
       <label
@@ -100,11 +101,16 @@ watch(units, (value) => localStorage.setItem("oba-units", value));
       >
     </section>
     <ConformancePage v-else-if="route.page === 'conformance'" />
+    <LearnPage
+      v-else-if="route.page === 'learn'"
+      :path="route.id"
+      :imperial="units === 'Imperial'"
+    />
     <section v-else>
       <h1>{{ route.page }}</h1>
       <p>
-        This section is still being authored. Browse the three reviewed rule
-        cards to inspect the current vertical slice.
+        This section is still being authored. Browse the reviewed rule cards or
+        the learning path to inspect the available examples.
       </p>
       <a href="#rules">Browse rules</a>
     </section>
