@@ -177,6 +177,79 @@ def fc9_mistake(kind):
     return mutant
 
 
+def fc10_mistake(kind):
+    def mutant(values, params):
+        mixed = (values.current if kind == "current-mixed" else values.processed)[
+            "mixed_air_temperature"
+        ]
+        outdoor = (values.current if kind == "current-outdoor" else values.processed)[
+            "outdoor_air_temperature_reference"
+        ]
+        difference = mixed - outdoor
+        if not isfinite(difference) and kind != "overflow-fault":
+            return None
+        if kind != "omit-absolute":
+            difference = abs(difference)
+        errors = [params["mixedAirError"], params["outdoorAirError"]]
+        allowance = (
+            sum(errors)
+            if kind == "rss-as-sum"
+            else max(errors)
+            if kind == "rss-as-max"
+            else sqrt(sum(error * error for error in errors))
+        )
+        return difference >= allowance if kind == "comparison-inclusive" else difference > allowance
+
+    return mutant
+
+
+def fc11_mistake(kind):
+    def mutant(values, params):
+        outdoor = (values.current if kind == "current-outdoor" else values.processed)[
+            "outdoor_air_temperature_reference"
+        ]
+        setpoint = values.current["discharge_air_temperature_setpoint"]
+        fan, supply_error = params["supplyFanTemperatureRise"], params["supplyAirError"]
+        outdoor_error = params["outdoorAirError"]
+        if kind == "difference-rewrite":
+            difference = outdoor - setpoint
+            return (
+                difference + outdoor_error < -fan - supply_error if isfinite(difference) else None
+            )
+        left = outdoor + (-outdoor_error if kind == "outdoor-error-sign" else outdoor_error)
+        right = (
+            setpoint
+            + (fan if kind == "fan-sign" else -fan)
+            + (supply_error if kind == "supply-error-sign" else -supply_error)
+        )
+        return left <= right if kind == "comparison-inclusive" else left < right
+
+    return mutant
+
+
+def fc12_mistake(kind):
+    def mutant(values, params):
+        supply = (values.current if kind == "current-supply" else values.processed)[
+            "discharge_air_temperature"
+        ]
+        mixed = (values.current if kind == "current-mixed" else values.processed)[
+            "mixed_air_temperature"
+        ]
+        fan = params["supplyFanTemperatureRise"]
+        if kind == "difference-rewrite":
+            difference = supply - mixed
+            return (
+                difference - params["supplyAirError"] - fan >= params["mixedAirError"]
+                if isfinite(difference)
+                else None
+            )
+        left = supply - params["supplyAirError"] + (fan if kind == "fan-sign" else -fan)
+        right = mixed + params["mixedAirError"]
+        return left > right if kind == "comparison-strict" else left >= right
+
+    return mutant
+
+
 MUTANTS = [
     ("g36.mzvav.fc01", "pressure-inclusive", fc1_inclusive),
     ("g36.mzvav.fc01", "drop-pressure-tolerance", fc1_drop_tolerance),
@@ -261,6 +334,39 @@ MUTANTS = [
             "omit-outdoor-error",
             "fan-sign",
             "supply-error-sign",
+        )
+    ],
+    *[
+        ("g36.mzvav.fc10", kind, fc10_mistake(kind))
+        for kind in (
+            "comparison-inclusive",
+            "rss-as-sum",
+            "rss-as-max",
+            "current-mixed",
+            "current-outdoor",
+            "omit-absolute",
+            "overflow-fault",
+        )
+    ],
+    *[
+        ("g36.mzvav.fc11", kind, fc11_mistake(kind))
+        for kind in (
+            "comparison-inclusive",
+            "current-outdoor",
+            "outdoor-error-sign",
+            "fan-sign",
+            "supply-error-sign",
+            "difference-rewrite",
+        )
+    ],
+    *[
+        ("g36.mzvav.fc12", kind, fc12_mistake(kind))
+        for kind in (
+            "comparison-strict",
+            "fan-sign",
+            "current-supply",
+            "current-mixed",
+            "difference-rewrite",
         )
     ],
     ("oba.sensor.flatline", "range-strict", lambda v, p: v["rolling_range"] < p["rangeTolerance"]),

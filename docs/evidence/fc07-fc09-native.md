@@ -128,3 +128,8 @@ The generated ten-row public matrix reaches599 lines. A final maintenance follow
 exact path to the length scanner's generated-artifact exclusions, with the generating script
 identified in a comment. Authored files retain the500-line cap. Scanner, Ruff and Pyrefly checks
 pass; no native, card, matrix or package bytes change and no extra whole-suite run is inferred.
+
+PR14 subsequently passed all seven CI jobs and deployed as `037ecdb`; actual public556-worker
+and26-UI verification passes. See the separate [public acceptance](fc07-fc09-live-acceptance.md).
+This later evidence supersedes the earlier pending remote/public state without claiming publication
+of the Python wheel or completion of M2.

@@ -148,7 +148,35 @@ chart changes: worker median/p95 .20/.20ms, constant chart1.90/2.20ms and altern
 1.90/2.30ms, with six paths/3998 exact intervals and unchanged5ms/16.7ms budgets. These
 regression fixtures do not establish a separate2000-sample benchmark for FC07–FC09.
 
-Nine of15 multi-zone conditions are now locally implemented; six remain. New-batch remote CI
-and publication acceptance are pending. Additional languages, lessons and
-source-verified LBNL illustrations remain open. No general G36 compliance or complete
-numerical-portability claim follows from these local educational screening checks.
+The FC07–FC09 publication is now accepted at `037ecdb`, deployment49213096508: ten actual
+HTTPS pages,556 exact worker cases,30 green native cells, ten downloads and26 public UI
+checks pass. This extends the earlier FC06 public record without rewriting its scope.
+
+## FC10–FC12 local native batch
+
+Independent pre-native reviews cover [FC10's72 cases](fc10-draft-review.md),
+[FC11's71](fc11-draft-review.md) and [FC12's70](fc12-draft-review.md). FC10 compares the
+absolute difference of MAT/OAT means strictly with RSS allowances in state3; its pre-native
+overflow cases assess unknown while measurement banks survive. FC11 compares OATmean plus
+its allowance strictly below the current own-AHU setpoint minus fan rise and SAT allowance
+in state3. It requires no measured SAT/MAT. FC12 compares separately corrected SAT/MAT means
+inclusively in states2/3/4; supported-state changes preserve the confirmation streak.
+Finite separately corrected sides remain assessed in FC11/FC12, without a difference rewrite.
+
+The [local batch receipt](fc10-fc12-native.md) records769 cases across thirteen reviewed
+cards,15 roles,55 killed configured mutants,2836 pytest passes/one preserved skip and48 Rust
+tests. All four native reports pass769 cases and the matrix has39 green cells. The fresh
+wheel rebuilt from sdist passes769 cases with both CSV loaders outside the checkout, with
+full-output/diagnostic/timeline parity and thirteen exact bundled card descriptions.
+The final49-browser suite passes in49.4s, matching all769 worker outputs and diagnostics.
+The new checks exercise RSS/strict/inclusive state boundaries, retained histories and
+current-versus-processed operands; mobile logic pans at readable native12px within390px.
+Two presentation regressions also cover finite extreme chart ranges and empty input without
+invented observations. Fixed FC1 worker median/p95 is .20/.20ms; constant chart is2.00/2.10ms and alternating
+chart1.90/2.30ms with six paths/3998 exact intervals. Existing cohorts and budgets are unchanged;
+these are not separate2000-sample performance claims for every new rule.
+New-batch remote CI/publication acceptance remains pending.
+
+Twelve of15 multi-zone conditions are locally implemented; three remain. Additional
+languages, lessons and source-verified LBNL illustrations remain open. No general G36
+compliance or complete numerical-portability claim follows from these educational checks.

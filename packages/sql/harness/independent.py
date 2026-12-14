@@ -16,6 +16,9 @@ RULES = {
     "g36.mzvav.fc07": "fc07",
     "g36.mzvav.fc08": "fc08",
     "g36.mzvav.fc09": "fc09",
+    "g36.mzvav.fc10": "fc10",
+    "g36.mzvav.fc11": "fc11",
+    "g36.mzvav.fc12": "fc12",
 }
 DIAGNOSTICS = {
     "discharge_air_temperature": "averagedSupplyAirTemperature",

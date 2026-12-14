@@ -1,0 +1,441 @@
+{
+  "id": "g36.mzvav.fc11",
+  "family": "g36.mzvav",
+  "title": "Outdoor air too cold for the current mechanical-cooling target",
+  "revision": 1,
+  "status": "reviewed",
+  "specVersion": "0.2.0",
+  "sources": [
+    {
+      "id": "g36-2018-u",
+      "locator": "5.16.14.5/.6a inputs and independently adjustable means; Table.7 defaults; Table.8 FC11 operators/state/omission and placementnote; .11b/.14/.15 controls",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "g36-2021-p",
+      "locator": "PhysicalPDFpage13/printed11 FC11 strictbelow/state3; existingregisteredpin/contentcorroboration",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "Commit16b34032255f76fc4ff527c094c1b63f6f7085bd notebookFC11/cookbookfc11/native fc11_oa_sat_sp_clg.sql/registry; exactvariantdifferences innotes",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "lbnl-buildings-13.0.1",
+      "locator": "MovingAverage/TrueDelay operator context only; not an FC11 predicate/placement oracle",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Explicit staged operands, held-time histories and assessment controls; literal arithmetic availability policy as documented in notes",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "openfdd.fc11"
+  ],
+  "licenceNote": "Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.",
+  "equipment": [
+    "multi-zone-vav-ahu"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "3"
+    ],
+    "requiredGates": [
+      "Supply fan proven running",
+      "Supplied diagnostic state belongs to[3] through explicit classifier/topology binding",
+      "Finite current required evidence and complete independent declared windows",
+      "Mode-change delay elapsed except bounded commissioning"
+    ],
+    "limitations": "Requires representative OAT and current own-AHU supply setpoint, but NO measured SAT/MAT columns. SAT allowance remains a parameter. Fan-rise correction follows the documented outdoor-to-controlled-temperature path;0 requires explicit outside-path provenance."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "outdoor_air_temperature_reference",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "discharge_air_temperature_setpoint",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "operating_state",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "zone_group_mode_last_changed_at",
+        "quantityKind": "time",
+        "unit": "s"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "supplyAirError",
+      "label": "Supply-air sensor allowance",
+      "description": "Published SAT allowance; FC11 retains it without requiring measured SAT. API bounds are OBA validation choices.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "outdoorAirError",
+      "label": "Outdoor-reference allowance",
+      "description": "Local intake default1K; choose3K only with explicit shared-reference provenance. API bounds are OBA validation choices.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "supplyFanTemperatureRise",
+      "label": "Supply-fan rise",
+      "description": "Positive fan rise is subtracted on the published side. Use0 only with documented outside-path provenance. API bounds are OBA validation choices.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 10,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "outdoorAirSmoothingSeconds",
+      "label": "Outdoor-air averaging window",
+      "description": "Independent complete held-time mean; current evidence remains required. API bounds are OBA validation choices.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirmation delay",
+      "description": "Uninterrupted raw-fault duration before confirmation; counts only subsequent time.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum covered sample gap",
+      "description": "Larger forward intervals are uncovered and reset state.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum active-time coverage",
+      "description": "Minimum covered-to-active fraction for assessment.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Zone-group mode-change suppression",
+      "description": "Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Commissioning test start",
+      "description": "UTC Unix seconds at test start; -1 disables the bounded commissioning override.",
+      "unit": "s",
+      "default": -1,
+      "min": -1,
+      "max": 4102444800,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Commissioning test duration",
+      "description": "Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2018-u"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "lt",
+      "args": [
+        {
+          "op": "add",
+          "args": [
+            {
+              "role": "outdoor_air_temperature_reference",
+              "stage": "processed"
+            },
+            {
+              "parameter": "outdoorAirError"
+            }
+          ]
+        },
+        {
+          "op": "sub",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "role": "discharge_air_temperature_setpoint",
+                  "stage": "current"
+                },
+                {
+                  "parameter": "supplyFanTemperatureRise"
+                }
+              ]
+            },
+            {
+              "parameter": "supplyAirError"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((\\bar T_{oa} + \\epsilon_{oa}) < ((T_{sp} - \\Delta T_{sf}) - \\epsilon_{sa}))",
+    "symbols": [
+      {
+        "role": "outdoor_air_temperature_reference",
+        "stage": "processed",
+        "symbol": "\\bar T_{oa}",
+        "meaning": "Independent representative OAT mean",
+        "unit": "°C"
+      },
+      {
+        "role": "discharge_air_temperature_setpoint",
+        "stage": "current",
+        "symbol": "T_{sp}",
+        "meaning": "Current own-AHU supply setpoint",
+        "unit": "°C"
+      },
+      {
+        "symbol": "\\epsilon_{sa}",
+        "meaning": "Published SAT allowance",
+        "unit": "K",
+        "parameter": "supplyAirError"
+      },
+      {
+        "symbol": "\\epsilon_{oa}",
+        "meaning": "Configured local/shared outdoor allowance",
+        "unit": "K",
+        "parameter": "outdoorAirError"
+      },
+      {
+        "symbol": "\\Delta T_{sf}",
+        "meaning": "Positive fan rise for documented control/sensor path",
+        "unit": "K",
+        "parameter": "supplyFanTemperatureRise"
+      }
+    ]
+  },
+  "pipeline": {
+    "runProof": {
+      "statusRole": "supply_fan_operating_status",
+      "threshold": 0.05
+    },
+    "holdoff": {
+      "secondsParameter": "holdoffSeconds"
+    },
+    "smoothing": {
+      "windows": [
+        {
+          "role": "outdoor_air_temperature_reference",
+          "secondsParameter": "outdoorAirSmoothingSeconds"
+        }
+      ]
+    },
+    "confirmation": {
+      "secondsParameter": "confirmationSeconds"
+    },
+    "coverageFloor": {
+      "fractionParameter": "coverageFloor"
+    },
+    "maxGap": {
+      "secondsParameter": "maxGapSeconds"
+    },
+    "modeChangeSuppression": {
+      "lastChangedRole": "zone_group_mode_last_changed_at",
+      "secondsParameter": "modeDelaySeconds"
+    },
+    "testMode": {
+      "startedAtParameter": "testModeStartedAt",
+      "durationParameter": "testModeDurationSeconds"
+    },
+    "operatingStateGate": {
+      "role": "operating_state",
+      "allowedStates": [
+        3
+      ]
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "boolean-or-null"
+      },
+      {
+        "name": "confirmed",
+        "unit": "boolean-or-null"
+      }
+    ],
+    "summary": [
+      {
+        "name": "status",
+        "unit": "enum"
+      },
+      {
+        "name": "reason",
+        "unit": "code-or-null"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "In supplied state3, tolerant outdoor air is colder than the current target corrected for fan rise and SAT allowance.",
+  "whyItMatters": "This screen directs investigation of representative measurements, control bindings and actual thermal delivery; it does not identify a failed component, prove compliance or quantify energy loss.",
+  "likelyCauses": [
+    "Biased or unrepresentative temperature evidence or incorrect binding/time alignment",
+    "Control state or thermal path inconsistent with the documented topology",
+    "Damper or conditioning-path problems after input evidence is verified"
+  ],
+  "falsePositiveNotes": [
+    "Current required measurements remain necessary even when past means are known.",
+    "Independent windows can describe different transient histories; supplied diagnostic state is separate.",
+    "No arbitrary input-temperature clamp, inferred command gate or component-absence inference is introduced.",
+    "Shared/global OAT needs explicit applicability and configured3K allowance; location is not inferred automatically."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "vectors/fault/expected.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/g36/mzvav/fc11.py",
+      "status": "implemented",
+      "notes": "Handwritten Python evaluation in canonical SI with explicit unknown evidence and elapsed-time stages.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc11.rs",
+      "status": "implemented",
+      "notes": "Handwritten native Rust batch/streaming evaluation; interactive examples use its compiled WebAssembly worker.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": "packages/sql/rules/g36/mzvav/fc11.sql",
+      "status": "implemented",
+      "notes": "Handwritten DuckDB/PostgreSQL queries; the harness transports inputs and results without evaluating fault logic.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Isolated pre-native source/card/literal hand-vector draft only; no execution claim.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Codex agent /root/spec",
+      "date": "2026-12-14",
+      "scope": "Independent pre-native source and all71 literal inputs/params/expected series/durations reviewed. No native oracle generation, human approval or general G36 compliance claim."
+    }
+  ],
+  "nextChecks": [
+    "Verify calibration, placement, timestamps and exact own-AHU/reference bindings.",
+    "Verify supplied state against actual topology/controller commands through the classifier boundary.",
+    "Document applicable uncertainty/fan correction and commissioned averaging/delays.",
+    "Inspect physical delivery only after measurement and binding evidence is sound."
+  ]
+}

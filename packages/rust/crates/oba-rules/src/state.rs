@@ -24,6 +24,9 @@ impl RuleState {
                 | "g36.mzvav.fc07"
                 | "g36.mzvav.fc08"
                 | "g36.mzvav.fc09"
+                | "g36.mzvav.fc10"
+                | "g36.mzvav.fc11"
+                | "g36.mzvav.fc12"
         ) {
             Ok(Self::Independent(Box::new(IndependentState::new(
                 id, params,
