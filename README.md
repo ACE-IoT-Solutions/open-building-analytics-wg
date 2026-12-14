@@ -58,3 +58,6 @@ review. Agent conventions are in [AGENTS.md](AGENTS.md).
 Code is MIT licensed. Original prose and figures use CC BY 4.0; see
 [the source policy](docs/content-source-policy.md) and
 [third-party notices](docs/THIRD_PARTY_NOTICES.md) for exceptions.
+
+The additive 0.2 [staged operand and input-eligibility contract](spec/staged-operands.md)
+distinguishes current sensors from processed means without adding generated native logic.

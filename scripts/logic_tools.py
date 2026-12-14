@@ -59,24 +59,23 @@ def dimension(unit):
     }.get(unit, unit)
 
 
-def analyse(card) -> dict[str, Any]:
+def _expression(card, expression) -> dict[str, Any]:
     """Return independently checkable presentation and error detail for one card."""
-    logic = card["logic"]
-    if logic["kind"] == "procedural":
-        return {
-            "expressible": False,
-            "reason": logic["cdlReason"],
-            "errors": [],
-            "latex": None,
-            "latexMatches": None,
-            "graph": None,
-        }
     roles = {
         r["name"]: dimension(r["unit"])
         for r in card["roles"]["required"] + card["roles"]["optional"]
     }
     parameters = {p["name"]: dimension(p["unit"]) for p in card["parameters"]}
     nodes, edges, errors = [], [], []
+    window_roles = {w["role"] for w in card["pipeline"]["smoothing"].get("windows", [])}
+    qualified_symbols = {}
+    for symbol in card["math"]["symbols"]:
+        if "stage" not in symbol:
+            continue
+        key = (symbol.get("role"), symbol["stage"])
+        if key in qualified_symbols:
+            errors.append(f"ambiguous qualified symbol: {key[0]} [{key[1]}]")
+        qualified_symbols[key] = symbol["symbol"]
 
     def walk(expr):
         index = len(nodes)
@@ -88,8 +87,26 @@ def analyse(card) -> dict[str, Any]:
             mapping = roles if key == "role" else parameters
             if name not in mapping:
                 errors.append(f"undeclared {key}: {name}")
-            nodes[index]["label"] = name
-            return mapping.get(name, "unknown"), name.replace("_", r"\_"), node_id
+            stage = expr.get("stage")
+            text = name.replace("_", r"\_")
+            if (
+                stage is None
+                and key == "role"
+                and any(role == name for role, _ in qualified_symbols)
+            ):
+                errors.append(f"ambiguous unstaged role: {name}")
+            if stage is not None:
+                if key != "role" or stage not in {"current", "processed"}:
+                    errors.append(f"unsupported stage reference: {name} [{stage}]")
+                if stage == "processed" and name not in window_roles:
+                    errors.append(f"processed role has no declared window: {name}")
+                symbol = qualified_symbols.get((name, stage))
+                if symbol is None:
+                    errors.append(f"missing qualified symbol: {name} [{stage}]")
+                else:
+                    text = symbol
+            nodes[index]["label"] = name + (f" [{stage}]" if stage is not None else "")
+            return mapping.get(name, "unknown"), text, node_id
         if "constant" in expr:
             value = expr["constant"]
             nodes[index]["label"] = str(value)
@@ -142,7 +159,14 @@ def analyse(card) -> dict[str, Any]:
             result = "boolean" if op in COMPARISONS else next(iter(concrete), "constant")
             if op == "rateOfChange":
                 result += "/time"
-            if op in {"mul", "div"} and len(concrete) > 1:
+            if (
+                op == "div"
+                and len(types) == 2
+                and types[0] == types[1]
+                and types[0] not in {"constant", "unknown"}
+            ):
+                result = "ratio"
+            elif op in {"mul", "div"} and len(concrete) > 1:
                 result = ("*" if op == "mul" else "/").join(types)
         if op in INFIX:
             latex = "(" + (" " + INFIX[op] + " ").join(texts) + ")"
@@ -154,7 +178,7 @@ def analyse(card) -> dict[str, Any]:
             latex = r"\operatorname{" + op + "}(" + ",".join(texts) + ")"
         return result, latex, node_id
 
-    result, latex, _ = walk(logic["expression"])
+    result, latex, _ = walk(expression)
     if result != "boolean":
         errors.append(f"rule predicate must be boolean, got {result}")
     return {
@@ -164,6 +188,29 @@ def analyse(card) -> dict[str, Any]:
         "latexMatches": latex == card["math"]["latex"],
         "graph": {"nodes": nodes, "edges": edges},
     }
+
+
+def analyse(card) -> dict[str, Any]:
+    """Present the fault predicate and optional independent eligibility gate."""
+    logic = card["logic"]
+    result: dict[str, Any]
+    if logic["kind"] == "procedural":
+        result = {
+            "expressible": False,
+            "reason": logic["cdlReason"],
+            "errors": [],
+            "latex": None,
+            "latexMatches": None,
+            "graph": None,
+        }
+    else:
+        result = _expression(card, logic["expression"])
+    eligibility = card["pipeline"].get("inputEligibility")
+    if eligibility is not None:
+        gate = _expression(card, eligibility)
+        result["errors"].extend(f"inputEligibility: {error}" for error in gate["errors"])
+        result["eligibility"] = {"latex": gate["latex"], "graph": gate["graph"]}
+    return result
 
 
 def main():
