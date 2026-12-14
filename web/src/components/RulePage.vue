@@ -166,6 +166,7 @@ function download(value: unknown, filename: string) {
       v-if="rule.figureData.logic.eligibility"
       :graph="rule.figureData.logic.eligibility.graph"
       :math-html="rule.eligibilityMathHtml || ''"
+      :policy="'apar' in rule.pipeline ? 'apar' : 'canonical'"
     />
     <div class="table-scroll">
       <table>
@@ -186,12 +187,20 @@ function download(value: unknown, filename: string) {
             tabindex="0"
             @mouseenter="
               highlighted =
-                symbol.role || symbol.parameter || symbol.sourceOperand || ''
+                symbol.role ||
+                symbol.parameter ||
+                symbol.sourceOperand ||
+                symbol.aparOperand ||
+                ''
             "
             @mouseleave="highlighted = ''"
             @focus="
               highlighted =
-                symbol.role || symbol.parameter || symbol.sourceOperand || ''
+                symbol.role ||
+                symbol.parameter ||
+                symbol.sourceOperand ||
+                symbol.aparOperand ||
+                ''
             "
             @blur="highlighted = ''"
           >
@@ -233,6 +242,22 @@ function download(value: unknown, filename: string) {
           <pre>{{ JSON.stringify(rule.figureData.timing, null, 2) }}</pre>
         </details>
       </figure>
+    </template>
+    <template v-else-if="'apar' in rule.pipeline">
+      <p>
+        This APAR table policy starts occupied and mode clocks concurrently and
+        normalizes commands before role-local EWMA. Defaults first assess a
+        stable initial mode at 90 minutes and confirm continuous true at 150
+        minutes. Rule 28 instead requires occupied delay and a full known
+        rolling hour. Sampling must form exact 60-second links; unavailable
+        native examples cannot execute this policy.
+      </p>
+      <p>
+        {{
+          (rule.figureData.timing as { textAlternative?: string })
+            ?.textAlternative
+        }}
+      </p>
     </template>
     <p v-else>
       Unknown intervals are unassessed. Confirmation begins after the required

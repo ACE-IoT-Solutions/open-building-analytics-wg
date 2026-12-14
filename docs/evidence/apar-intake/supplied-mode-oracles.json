@@ -1,0 +1,131 @@
+{
+  "scope": "Additional independent supplied-mode hand controls before any APAR normalizer code; temperature-only rules require no predicate commands",
+  "binding": {
+    "classifierId": "oba-apar-context-v1",
+    "policyId": "oba-apar-table-v1",
+    "tolerances": {
+      "heating": 0.02,
+      "cooling": 0.02,
+      "mixing": 0.02
+    }
+  },
+  "cases": [
+    {
+      "id": "supplied-known-heating",
+      "input": {
+        "occupied": 1,
+        "mode": 1
+      },
+      "expected": {
+        "mode": 1,
+        "normalized": {},
+        "reason": null
+      },
+      "basis": "A qualified supplied context may omit unused actuator columns for a temperature-only rule."
+    },
+    {
+      "id": "supplied-known-residual",
+      "input": {
+        "occupied": 1,
+        "mode": 5
+      },
+      "expected": {
+        "mode": 5,
+        "normalized": {},
+        "reason": null
+      },
+      "basis": "Known externally classified residual5 remains distinct from unknown; no actuator values are manufactured."
+    },
+    {
+      "id": "supplied-zero-invalid",
+      "input": {
+        "occupied": 1,
+        "mode": 0
+      },
+      "expected": {
+        "mode": null,
+        "normalized": {},
+        "reason": "invalid_mode"
+      },
+      "basis": "Finite nonmember0 is unknown context, never a known unsupported mode."
+    },
+    {
+      "id": "supplied-six-invalid",
+      "input": {
+        "occupied": 1,
+        "mode": 6
+      },
+      "expected": {
+        "mode": null,
+        "normalized": {},
+        "reason": "invalid_mode"
+      },
+      "basis": "Finite nonmember6 is outside APAR1..5."
+    },
+    {
+      "id": "supplied-fractional-invalid",
+      "input": {
+        "occupied": 1,
+        "mode": 1.5
+      },
+      "expected": {
+        "mode": null,
+        "normalized": {},
+        "reason": "invalid_mode"
+      },
+      "basis": "Finite supplied mode must be an integer member, not rounded to a nearby mode."
+    },
+    {
+      "id": "supplied-null-missing",
+      "input": {
+        "occupied": 1,
+        "mode": null
+      },
+      "expected": {
+        "mode": null,
+        "normalized": {},
+        "reason": "missing_mode"
+      },
+      "basis": "Missing current mode gives unknown context."
+    },
+    {
+      "id": "supplied-text-not-number",
+      "input": {
+        "occupied": 1,
+        "mode": "1"
+      },
+      "expected": {
+        "mode": null,
+        "normalized": {},
+        "reason": "missing_mode"
+      },
+      "basis": "Typed text does not become numeric mode. An explicit ASCII CSV transport parser is a different boundary."
+    },
+    {
+      "id": "supplied-boolean-not-number",
+      "input": {
+        "occupied": 1,
+        "mode": true
+      },
+      "expected": {
+        "mode": null,
+        "normalized": {},
+        "reason": "missing_mode"
+      },
+      "basis": "Typed Boolean is missing numeric evidence, not mode1."
+    },
+    {
+      "id": "unoccupied-precedes-invalid-supplied-mode",
+      "input": {
+        "occupied": 0,
+        "mode": 9
+      },
+      "expected": {
+        "mode": null,
+        "normalized": {},
+        "reason": "unoccupied"
+      },
+      "basis": "Known off resets the sequence before mode validity is relevant."
+    }
+  ]
+}

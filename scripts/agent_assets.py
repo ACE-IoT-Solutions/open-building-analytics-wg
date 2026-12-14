@@ -24,7 +24,7 @@ def build_agent_assets(root: Path, catalog, site):
         if path.is_file():
             assets["spec/" + name] = path.read_bytes()
             documents.append({"name": name, "href": "./" + name})
-    for path in sorted((root / "spec/profiles").rglob("*")):
+    for path in sorted([*(root / "spec/profiles").rglob("*"), *(root / "spec/apar").rglob("*")]):
         if path.is_file() and path.suffix in {".json", ".md"}:
             relative = path.relative_to(root / "spec").as_posix()
             assets["spec/" + relative] = path.read_bytes()
@@ -33,6 +33,9 @@ def build_agent_assets(root: Path, catalog, site):
     for path in sorted(contract_directory.glob("*")):
         if path.is_file() and path.suffix in {".md", ".json", ".sql", ".log"}:
             assets[path.relative_to(root).as_posix()] = path.read_bytes()
+    for path in sorted((root / "docs/evidence/apar-intake").rglob("*")):
+        if path.is_file() and path.suffix in {".md", ".json", ".mmd"}:
+            assets[path.relative_to(root).as_posix()] = path.read_bytes()
     assets["spec/index.json"] = encoded(
         {
             "specVersion": catalog["specVersion"],
@@ -40,6 +43,9 @@ def build_agent_assets(root: Path, catalog, site):
             "schemas": "../schemas/index.json",
             "sourceProfileContract": "../docs/evidence/openfdd-profile-proposal/profile-proposal.md"
             if contract_directory.is_dir()
+            else None,
+            "aparPolicyContract": "./apar/README.md"
+            if (root / "spec/apar/README.md").is_file()
             else None,
             "pathConvention": "Paths inside copied source documents retain their repository meaning.",
         }

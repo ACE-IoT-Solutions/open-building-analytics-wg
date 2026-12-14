@@ -27,6 +27,14 @@ def test_independent_shapes(control):
 def test_factoring_preserves_all_nonoperator_structure():
     old = json.loads((EVIDENCE / "old-logic.schema.json").read_text())
     new = copy.deepcopy(SCHEMA)
+    # Project away the additive0.4 family guards; the complete0.3 core stays exact.
+    for name in ("aparExpression", "aparOperation", "nonAparExpression", "nonAparOperation"):
+        new["$defs"].pop(name)
+    new["$defs"]["expression"]["oneOf"] = [
+        branch
+        for branch in new["$defs"]["expression"]["oneOf"]
+        if "aparOperand" not in branch.get("properties", {})
+    ]
     operation = new["$defs"].pop("operation")
     new["$defs"]["expression"]["oneOf"][-1] = old["$defs"]["expression"]["oneOf"][-1]
     assert new == old

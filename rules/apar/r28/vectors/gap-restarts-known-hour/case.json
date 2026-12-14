@@ -1,0 +1,46 @@
+{
+  "id": "gap-restarts-known-hour",
+  "title": "Gap restarts known hour",
+  "kind": "gap",
+  "params": {
+    "heatingTolerance": 0.125,
+    "coolingTolerance": 0.125,
+    "damperTolerance": 0.125,
+    "maximumTransitionsPerHour": 6,
+    "occupancyDelaySeconds": 0
+  },
+  "pollSeconds": 60,
+  "aparBinding": {
+    "classifierId": "oba-apar-context-v1",
+    "equipmentId": "AHU-APAR",
+    "topology": "single-duct-hydronic-ahu",
+    "occupancyColumn": "ahu_occupied_operation_status",
+    "tolerances": {
+      "heating": 0.125,
+      "cooling": 0.125,
+      "mixing": 0.125
+    },
+    "commands": {},
+    "mode": {
+      "column": "apar_operating_mode",
+      "provenance": {
+        "classifierId": "oba-apar-context-v1",
+        "policyId": "oba-apar-table-v1",
+        "tolerances": {
+          "heating": 0.125,
+          "cooling": 0.125,
+          "mixing": 0.125
+        }
+      },
+      "kind": "supplied"
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Independent literal rolling-hour reset trace. Seven changes60..420 give known true at3600, but3600..3720 is a120s gap and contributes no held time.3720 is a new baseline; changes3780..4140 give seven within(3720,7320]. All post-gap rows before7320 are unassessed. At7320 true holds60s; at7380 the first change is excluded and six remain(false final). Admitted time3600+3660=7260; covered/fault60.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "policyId": "oba-apar-table-v1",
+  "expression": "abs(command - 1) <= allowance",
+  "basis": "Independent exact-integer binary64 derivation; no APAR kernel or expression evaluator",
+  "scope": "Resolved scalar operands only; no temporal or mode assessment claim",
+  "cases": [
+    {
+      "id": "default-decimal-98-percent",
+      "commandHex": "0x1.f5c28f5c28f5cp-1",
+      "commandLiteral": 0.98,
+      "allowanceHex": "0x1.47ae147ae147bp-6",
+      "allowanceLiteral": 0.02,
+      "absoluteDifferenceNumerator": "5764607523034240",
+      "denominator": "288230376151711744",
+      "allowanceNumerator": "5764607523034235",
+      "expectedFullCommand": false,
+      "nongoverningRewrittenComparison": true
+    },
+    {
+      "id": "default-allowance-next-lower-command",
+      "commandHex": "0x1.f5c28f5c28f5bp-1",
+      "allowanceHex": "0x1.47ae147ae147bp-6",
+      "absoluteDifferenceNumerator": "5764607523034272",
+      "denominator": "288230376151711744",
+      "allowanceNumerator": "5764607523034235",
+      "expectedFullCommand": false
+    },
+    {
+      "id": "default-allowance-next-higher-command",
+      "commandHex": "0x1.f5c28f5c28f5dp-1",
+      "allowanceHex": "0x1.47ae147ae147bp-6",
+      "absoluteDifferenceNumerator": "5764607523034208",
+      "denominator": "288230376151711744",
+      "allowanceNumerator": "5764607523034235",
+      "expectedFullCommand": true
+    },
+    {
+      "id": "exact-binary-inclusive-boundary",
+      "commandHex": "0x1.c000000000000p-1",
+      "commandLiteral": 0.875,
+      "allowanceHex": "0x1.0000000000000p-3",
+      "allowanceLiteral": 0.125,
+      "absoluteDifferenceNumerator": "1",
+      "denominator": "8",
+      "allowanceNumerator": "1",
+      "expectedFullCommand": true
+    },
+    {
+      "id": "fully-open-default-allowance",
+      "commandHex": "0x1.0000000000000p+0",
+      "commandLiteral": 1,
+      "allowanceHex": "0x1.47ae147ae147bp-6",
+      "allowanceLiteral": 0.02,
+      "absoluteDifferenceNumerator": "0",
+      "denominator": "288230376151711744",
+      "allowanceNumerator": "5764607523034235",
+      "expectedFullCommand": true
+    }
+  ]
+}

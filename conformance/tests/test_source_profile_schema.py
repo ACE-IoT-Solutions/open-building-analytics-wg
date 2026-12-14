@@ -24,7 +24,11 @@ def profile_card():
 
 def test_original_canonical_cards_still_satisfy_unchanged_schema_branch():
     check = validator("rule-card.schema.json", root=ROOT)
-    cards = [p for p in (ROOT / "rules").glob("*/*/card.yaml") if "openfdd" not in p.parts]
+    cards = [
+        p
+        for p in (ROOT / "rules").glob("*/*/card.yaml")
+        if any(family in p.parts for family in ("g36.mzvav", "oba"))
+    ]
     assert len(cards) == 16
     for path in cards:
         check.validate(yaml.safe_load(path.read_text()))
@@ -113,7 +117,9 @@ def test_canonical_expected_branch_stays_closed_to_source_extensions():
 def test_legacy_expected_files_still_validate_without_conversion():
     check = validator("vector-expected.schema.json", root=ROOT)
     files = [
-        p for p in (ROOT / "rules").glob("*/*/vectors/*/expected.json") if "openfdd" not in p.parts
+        p
+        for p in (ROOT / "rules").glob("*/*/vectors/*/expected.json")
+        if any(family in p.parts for family in ("g36.mzvav", "oba"))
     ]
     assert len(files) == 1005
     for path in files:

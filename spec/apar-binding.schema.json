@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-building-analytics.org/spec/apar-binding.schema.json",
+  "type": "object",
+  "properties": {
+    "classifierId": {
+      "const": "oba-apar-context-v1"
+    },
+    "equipmentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topology": {
+      "const": "single-duct-hydronic-ahu"
+    },
+    "occupancyColumn": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tolerances": {
+      "type": "object",
+      "properties": {
+        "heating": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 0.5
+        },
+        "cooling": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 0.5
+        },
+        "mixing": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 0.5
+        }
+      },
+      "required": [
+        "heating",
+        "cooling",
+        "mixing"
+      ],
+      "additionalProperties": false
+    },
+    "commands": {
+      "type": "object",
+      "properties": {
+        "heatingColumn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coolingColumn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mixingColumn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimumMixingCommand": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "constant": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMaximum": 100
+                }
+              },
+              "required": [
+                "constant"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "column"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "mode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "provenance": {
+              "type": "object",
+              "properties": {
+                "classifierId": {
+                  "const": "oba-apar-context-v1"
+                },
+                "policyId": {
+                  "const": "oba-apar-table-v1"
+                },
+                "tolerances": {
+                  "type": "object",
+                  "properties": {
+                    "heating": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMaximum": 0.5
+                    },
+                    "cooling": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMaximum": 0.5
+                    },
+                    "mixing": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMaximum": 0.5
+                    }
+                  },
+                  "required": [
+                    "heating",
+                    "cooling",
+                    "mixing"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "classifierId",
+                "policyId",
+                "tolerances"
+              ],
+              "additionalProperties": false
+            },
+            "kind": {
+              "const": "supplied"
+            }
+          },
+          "required": [
+            "kind",
+            "column",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heatingColumn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "coolingColumn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mixingColumn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minimumMixingCommand": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "constant": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMaximum": 100
+                    }
+                  },
+                  "required": [
+                    "constant"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "column": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "column"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "kind": {
+              "const": "derived"
+            }
+          },
+          "required": [
+            "kind",
+            "heatingColumn",
+            "coolingColumn",
+            "mixingColumn",
+            "minimumMixingCommand"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "classifierId",
+    "equipmentId",
+    "topology",
+    "occupancyColumn",
+    "tolerances",
+    "commands",
+    "mode"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,328 @@
+{
+  "id": "apar.r23",
+  "family": "apar",
+  "title": "Heating accompanies increased outdoor mixing",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "nistir-6964",
+      "locator": "NISTIR 6964 Table 3.1 row23, printed25/PDF30; Table 3.2 applicability; section3.2.3 default allowances",
+      "basis": "government-report"
+    },
+    {
+      "id": "nist-tn1924",
+      "locator": "TN 1924 Table2 row23, printed3/PDF8; later correction for Rule 18 and all-occupied mode5",
+      "basis": "government-report"
+    },
+    {
+      "id": "nistir-7365",
+      "locator": "Table 4.1 and Appendix 1; EWMA/delay context only, not literal pseudocode parity",
+      "basis": "government-report"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/apar/README.md; approved concurrent-clock, missing-data, cadence and summary policy",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [],
+  "licenceNote": "Original explanation, symbolic metadata and independent hand vectors. Government report facts are attributed; no report table or licensed guideline text copied.",
+  "equipment": [
+    "single-duct-hydronic-ahu"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "5"
+    ],
+    "requiredGates": [
+      "Explicit controller occupied proof",
+      "APAR classifier identity and exact tolerance provenance",
+      "Fixed60s sequence and policy-specific warm-up"
+    ],
+    "limitations": "APAR modes are not G36 states. This OBA table policy differs from literal NISTIR 7365 Appendix 1; no controller writes or field-accuracy claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "ahu_occupied_operation_status",
+        "quantityKind": "status",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "apar_operating_mode",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "name": "effective_minimum_mixing_command_position",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "heating_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "outdoor_air_intake_damper_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "damperTolerance",
+      "label": "Normalized mixing command tolerance",
+      "description": "Normalized mixing command tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "heatingTolerance",
+      "label": "Heating command classification/comparison tolerance",
+      "description": "Heating command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "coolingTolerance",
+      "label": "Cooling command classification/comparison tolerance",
+      "description": "Cooling command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "occupancyDelaySeconds",
+      "label": "Concurrent occupied warm-up; OBA timing interpretation",
+      "description": "Concurrent occupied warm-up; OBA timing interpretation",
+      "unit": "s",
+      "default": 5400,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Unchanged current mode warm-up",
+      "description": "Unchanged current mode warm-up",
+      "unit": "s",
+      "default": 3600,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    },
+    {
+      "name": "ruleDelaySeconds",
+      "label": "Continuous eligible true persistence; Rule 28 bypasses",
+      "description": "Continuous eligible true persistence; Rule 28 bypasses",
+      "unit": "s",
+      "default": 3600,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    },
+    {
+      "name": "smoothingWeight",
+      "label": "Role-local EWMA weight; normalize commands first",
+      "description": "Role-local EWMA weight; normalize commands first",
+      "unit": "1",
+      "default": 0.1,
+      "min": 5.0e-324,
+      "max": 1,
+      "defaultSource": "nistir-7365"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "gt",
+          "args": [
+            {
+              "aparOperand": "h"
+            },
+            {
+              "aparOperand": "eh"
+            }
+          ]
+        },
+        {
+          "op": "gt",
+          "args": [
+            {
+              "aparOperand": "d"
+            },
+            {
+              "aparOperand": "ed"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((\\bar h > \\varepsilon_h) \\land (\\bar d > \\varepsilon_d))",
+    "symbols": [
+      {
+        "symbol": "\\bar d",
+        "meaning": "Mixing command normalized against its current minimum before EWMA",
+        "unit": "1",
+        "aparOperand": "d"
+      },
+      {
+        "symbol": "\\varepsilon_d",
+        "meaning": "Normalized mixing command tolerance",
+        "unit": "1",
+        "aparOperand": "ed"
+      },
+      {
+        "symbol": "\\varepsilon_h",
+        "meaning": "Heating command classification/comparison tolerance",
+        "unit": "1",
+        "aparOperand": "eh"
+      },
+      {
+        "symbol": "\\bar h",
+        "meaning": "Heating command normalized by 100 before EWMA",
+        "unit": "1",
+        "aparOperand": "h"
+      }
+    ]
+  },
+  "pipeline": {
+    "apar": {
+      "policyId": "oba-apar-table-v1",
+      "ruleNumber": 23
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "In APAR modes 5, screen the published relationship h > eh AND d > ed. Read every allowance and input qualification before interpreting a result.",
+  "whyItMatters": "A persistent relationship can reveal a control or sensor condition worth inspecting. A command describes controller intent; it does not prove valve, damper or coil response.",
+  "likelyCauses": [
+    "A sensor offset or incorrect physical binding",
+    "A controller target or actuator command inconsistent with current demand",
+    "Equipment response that requires a site investigation"
+  ],
+  "falsePositiveNotes": [
+    "Warm-up, changing modes or missing signals are unassessed under this policy.",
+    "Residual mode5 requires complete valid context. Missing commands or invalid normalization cannot be labeled residual5."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Verify every binding against the declared hardware and APAR classifier provenance.",
+    "Inspect the independent worked example and missing/cadence cases.",
+    "Native implementations remain unavailable pending independent card/vector review."
+  ]
+}
