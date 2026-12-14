@@ -63,6 +63,7 @@ cdl:
 	uv run python -m packages.cdl.generator.compare_trace packages/cdl/build/canonical/results.json packages/cdl/build/native-trace.json --bundle packages/cdl/build/canonical/bundle.json --out packages/cdl/build/native-parity.json
 	uv run python packages/cdl/validate_graphs.py packages/cdl/build/canonical/graphs --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/canonical/published-cli-validation.json
 	uv run python packages/cdl/validate_graphs.py packages/cdl/rules --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/default-cli-validation.json
+	uv run python packages/cdl/validate_graphs.py packages/cdl/rules/handbuilt --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/hand-cli-validation.json
 
 conformance:
 	uv run python -m open_building_analytics.conformance --rules '*' --out conformance/results/python.json

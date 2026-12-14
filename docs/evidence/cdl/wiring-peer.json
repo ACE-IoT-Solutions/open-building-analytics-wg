@@ -1,0 +1,146 @@
+{
+  "scope": "Read-only peer review of current CDL integration CI/Makefile/provenance/report/frontend wiring; forthcoming Modelica adapter excluded",
+  "verdict": "CLEAR within scope; no blocking issue found",
+  "sourceRoot": "/tmp/oba-cdl-root-admission-20261214",
+  "checks": [
+    {
+      "area": "Cold Linux tooling and MSRV",
+      "observation": "Ubuntu job installs exact published cdl-cli 0.2.0 with --locked into runner-owned prefix, checks cdl 0.2.0 version, caches by OS/architecture/own Cargo.lock, runs make cdl, then cargo +1.85.0 locked tests. Cached published package declares Rust 1.85 and cdl binary.",
+      "limit": "Source and workflow review only; this peer did not execute Linux CI or install the CLI."
+    },
+    {
+      "area": "Filters and report artifact dependencies",
+      "observation": "CDL paths/spec/rules/classifiers/conformance/uv/CI/Makefile changes select CDL job. Conformance awaits changes/R/Axon/CDL, explicitly fails failed/cancelled native prerequisites, downloads only successful fresh artifacts and rejects missing upload reports. Legitimate skips use tracked digest-checked evidence."
+    },
+    {
+      "area": "Canonical binary and result identity",
+      "observation": "Locked Cargo build explicitly selects oba-cdl compiler artifact and actual own src/main.rs. Exact binary is copied/hashed, source snapshots checked before/after, debug binaries forbidden for conformance, result identities/counters/pass-differences checked, output is atomic and stale outputs removed after parsing."
+    },
+    {
+      "area": "Runtime/corpus provenance",
+      "observation": "Symmetric selected/imported runtime sets include CDL JSON/JSON-LD/lock sources while outputs/build caches are excluded. Actual entrypoint bytes and own helper/schema bytes match. Corpus digest and execution custody are rechecked before report write. Matrix requires fresh complete Level 2 cases and real implementation paths; failing cells make CLI fail."
+    },
+    {
+      "area": "Published structural/native checks",
+      "observation": "make cdl orders Cargo fmt/clippy/tests, Python controls, semantic/default exports, handwritten replay, canonical 1,005-case execution, full native trace comparison and independent published CLI validation. Failed later checks fail the CDL job before conformance artifact upload."
+    },
+    {
+      "area": "Frontend build and deferred assets",
+      "observation": "make web generates content before Node tests. Build excludes eager CDL source from rule JSON and emits content-addressed base-relative assets. Viewer loads on tab, verifies full bytes/hash/metadata before preview HTML, bounds preview, retains full-copy source and guards async generation. Source tests cover lazy/mounted/missing/corrupt/keyboard cases."
+    }
+  ],
+  "executionClaims": "No tests, builds, FDD evaluation, timing cohort or remote CI executed by this peer; Root99/99 observation was supplied separately, not reclassified as independent execution.",
+  "mutations": "None in sourceRoot/shared/sibling repositories",
+  "limitations": [
+    "This is local integrity review, not malicious toolchain/PATH attestation.",
+    "No new Modelica numerical or full-constraint-roundtrip acceptance claim.",
+    "Final source hashes must be refreshed after the forthcoming adapter delta."
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "49cb65e26f0c34d289fcefa9be1ff70728e986a26093ff8e76a5f92517d84ed2"
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "sha256": "9e34dab5d3577d1a81e43e9bd2d42c30972dd6733d1877fd198db154bb52947e"
+    },
+    {
+      "path": "Makefile",
+      "sha256": "d8c67eb0208bee1969e0d2b5d87cdf1922b025f36a9ee97c8268a2150db01ba0"
+    },
+    {
+      "path": "conformance/provenance.py",
+      "sha256": "da2ec43a4ac954aa3c2c2a799859e5c3d1662edede0a5a5f2a8ab1aed5b38528"
+    },
+    {
+      "path": "conformance/build_matrix.py",
+      "sha256": "318db2aaaa8ad5a1a26f8d00cbc3103ed8b5a2584f88de4ecae4c85b23f6b0d4"
+    },
+    {
+      "path": "conformance/results.schema.json",
+      "sha256": "cf03b9aea84c7f8b75a4f3d170d2ba4d532734cb52a6d5c44b542aada33737b1"
+    },
+    {
+      "path": "packages/cdl/Cargo.toml",
+      "sha256": "9503a5552ede3b14e7c25f0040db0fd4b402f554185b63305bfe4c1d4ce8ce4d"
+    },
+    {
+      "path": "packages/cdl/Cargo.lock",
+      "sha256": "3c0ae057f6501fb08662685f09f2261c56ad1896c9d494fbaedec6dc17131dc6"
+    },
+    {
+      "path": "packages/cdl/provenance.py",
+      "sha256": "3ebeb4f7e7f820c840cb59390c82594450d61adf44b1c103f2fec15430e5b54e"
+    },
+    {
+      "path": "packages/cdl/admission.py",
+      "sha256": "2a728964b804544278380e41d6add0fb0cc77c2994d985e2fc2385626e3edfe3"
+    },
+    {
+      "path": "packages/cdl/execution.py",
+      "sha256": "31dbd8bed6dcd130a587cfbec0ecd759836593290d653b042f5e36639a6de22e"
+    },
+    {
+      "path": "packages/cdl/runner.py",
+      "sha256": "3c680be8695a93a43e48f333b597cde5e5dca4d4b8b09e7d3e8b8e6e4639bbc1"
+    },
+    {
+      "path": "packages/cdl/generator/run.py",
+      "sha256": "fa4659af620d163d633c34349726075beb6f3b922cd73152060710b58c4ffc2f"
+    },
+    {
+      "path": "packages/cdl/validate_graphs.py",
+      "sha256": "b2eea3b1d8fdf4cff3070c1084ce67a0f4cb982509301f760ef9963b92f97bca"
+    },
+    {
+      "path": "packages/cdl/build.rs",
+      "sha256": "b02317e645e8a5f23031466c6c8559b38338e803dc57229da9b5007062217620"
+    },
+    {
+      "path": "scripts/build_content.py",
+      "sha256": "27f3f19697f421b22e389ca474018f2acbddb935985cf39b1c077e2452963c54"
+    },
+    {
+      "path": "scripts/enrich-content.mjs",
+      "sha256": "bf1924e0d82c7b826b7efd332b52143ef33b149a2ab70c63264bb2826f48cd16"
+    },
+    {
+      "path": "scripts/code-assets.mjs",
+      "sha256": "f8e3fd61e25f9a03e4c832905175a0ac7473dbef493ee2a84df0dcf8aea186bb"
+    },
+    {
+      "path": "web/package.json",
+      "sha256": "3a00ba4b57c85ab192c8754c3699cdb4027d0c2b3695b355d86ca30e14eb42bf"
+    },
+    {
+      "path": "web/src/lib/code-assets.ts",
+      "sha256": "5d59ccb12f14448eca9a811d0394cc712daa5d5618508d5622866ad75998bef7"
+    },
+    {
+      "path": "web/src/components/ImplementationCode.vue",
+      "sha256": "107997a37de5503a60b54bbe5bad291951114288794769c247c9a885ead6df0c"
+    },
+    {
+      "path": "web/browser/code-assets/source.spec.ts",
+      "sha256": "e130ffbf5e53a4daa2078d8d49b43d28ac122d97ea885cc044cd19872482fb9e"
+    },
+    {
+      "upstream": "published crates.io cdl-cli 0.2.0 cached source",
+      "path": "/Users/acedrew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cdl-cli-0.2.0/Cargo.toml",
+      "sha256": "91fabc485eeaa1984662077c37e69c03a208d64f24ab29aff327ffa649330a0f"
+    },
+    {
+      "upstream": "published crates.io cdl-cli 0.2.0 cached source",
+      "path": "/Users/acedrew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cdl-cli-0.2.0/Cargo.lock",
+      "sha256": "a5849ab26c96a1c828d679a622ee9898acc6666bd0f73757ceeb24f1ac3f32c3"
+    },
+    {
+      "upstream": "published crates.io cdl-cli 0.2.0 cached source",
+      "path": "/Users/acedrew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cdl-cli-0.2.0/src/main.rs",
+      "sha256": "f47efa99df156dc3d6aaa0fafce251a733e5378444159f43eca5866c404c5870"
+    }
+  ],
+  "observedCommitAfterRebase": "fd22f02c13e89ba1776c7c05f0aa3d6f1a66eb3e",
+  "rebasedSourcePinsRecheckedUnchanged": true
+}

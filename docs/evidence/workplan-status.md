@@ -7,14 +7,16 @@ below. The current published native baseline027dc699 has16 reviewed0.2 cards,
 Python, Rust, SQL, R and Axon (six reports including both SQL engines).
 [Actual Axon HTTPS acceptance](axon/live-acceptance.md) verifies all16 exact
 source copies,1,005 worker outcomes and16 original downloads without errors.
-Merged playground PR23/39c55e4 passes all ten CI jobs,86 browsers and mounted
-acceptance; actual public playground and20distinct-rule acceptance remain open.
-The separately staged ASCII transport correction passes3,720 pytest cases with
-one historical skip,51 Rust tests,77 mutation controls and six fresh1,005-case
-reports; its [installed wheel](ascii-csv/installed-wheel.json) passes both full
-loaders and exact bundled metadata. Those staged checks do not claim publication.
-Source-verified additional LBNL illustrations, broader catalogs/lessons, CDL,
-release/distribution and other package gates remain revision-scoped below.
+Merged playground PR23/39c55e4 passes all ten CI jobs and nine actual public
+checks; see [public receipt](playground/live-acceptance.md). Twenty distinct-rule
+acceptance still awaits catalog expansion. ASCII transport PR25/1ecc80f passes
+main CI and3,720 pytest/one skip,51 Rust tests and77 mutation controls; its
+[installed wheel](ascii-csv/installed-wheel.json) passes both full loaders.
+The staged [CDL admission](cdl/root-integration.md) passes3,777 pytest/one skip,
+seven fresh1,005-case reports and96 local verified cells,99 production browser
+checks plus mounted acceptance. CDL remote/public acceptance, Modelica metadata
+compatibility and the editor CSS gap remain separate; no publication is implied.
+Broader catalogs/lessons, release/distribution and other package gates remain open.
 [Owner-pending decisions](owner-decisions.md) remain open; no archive, private
 runtime publication, maintainer outreach, governance or quiz alternative is implied.
 
@@ -78,7 +80,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | W4 — Diagrams | Partial | Shared AHU/logic/timing views cover all fifteen conditions. The card-derived state view is public with exact topology/unknown-state caveats; current local70 checks retain qualified-reference and mobile keyboard coverage | Wider equipment schematics and complete later-family diagram acceptance remain open. Reference badges do not assert exact coil ports or automatic MAT/SAT fallback. |
 | W5 — Lessons | First-five phase accepted publicly | Five original authored lessons, ten stable sections, figures, worked reasoning, native demos and independent source review; seven actual HTTPS checks pass atde1ab7b | The remaining nine lessons are the later phase; complete collection acceptance remains open. |
 | W6 — Rule library and browse | Acceptance verified locally | Actual16-card searchable/faceted library, declared-column checklist, family guides and stable links;200syntheticmetadata filterbenchmark; seven generation tests/10Node/77browser+mounted1pass | Remote CI/public acceptance pending. Wider catalog breadth is owned by C3–C8; columnnames neverassertqualifiedbindings orassessment. |
-| W7 — Playground | Partial; local feature verification passes | Explicit local CSV/clock/equipment/role/SI mapping, native worker,16 worked examples, observation-only LBNL samples, exact exports and privacy;86 combined browsers pass; [root evidence](playground/root-integration.json) |100,000 rows pass16 distinct rules and20 configured jobs without main-thread long tasks. Twenty distinct IDs await catalog expansion; remote CI/public acceptance pending. |
+| W7 — Playground | Partial; public feature verification passes | Explicit local CSV/clock/equipment/role/SI mapping, native worker,16 worked examples, observation-only LBNL samples, exact exports/privacy; nine actual HTTPS checks at39c55e4; [public evidence](playground/live-acceptance.md) |100,000 rows pass16 distinct rules and20 configured jobs without main-thread long tasks; twenty distinct IDs await catalog expansion. |
 | W8 — Conformance page | Acceptance verified for current public page | Public48 green native cells at08d1adc retain source/build/gap reasons. Local matrix includes sixteen R cells for64, with keyboard/source checks | R/other-language publication and broader catalog rows remain separate. |
 | W9 — Glossary and quiz | Pending | GlossaryLink alone; [owner decisions](owner-decisions.md) leave quiz-result alternatives unadopted | Full glossary, reviewed quiz bank and owner-selected result handling remain pending; no receiver or local-results default was authorized. |
 | W10 — Agent-facing files | Acceptance verified locally | Stable canonical cardbytes, rules/vectorcatalogs, taskindex/capabilities/guide, source/role/spec/schema/provenance, sitemap/robots/manifest;59assets and mounted-base links verified againstfresh64-cellmatrix | Remote CI/public acceptance pending; no upload/remote evaluation capability claimed. |
@@ -109,11 +111,11 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | AX3 — Fantom pod | Pending | No Fantom pod | Packaging decision, year-history benchmark and justified kernels absent. |
 | AX4 — Coldxall conformance | Pending | No second Axon runtime evidence | Coldxall harness/results/issues and owner public-naming decision absent. |
 | AX5 — Remaining families | Pending | No Axon family catalog | Open-FDD/APAR/VPACC/AIRCx functions absent. |
-| CDL0 — Scope, reuse and expressibility rules | Pending | packages/cdl/README.md scaffold | Prior-art/source-content audit, connectors/sample convention, crate integration and15-card expressibility review absent. |
-| CDL1 — Hand-built slice rules as CXF | Pending | No CXF slice artifacts | Three hand-built standard-block graphs and cdl validate execution absent. |
-| CDL2 — Generator from the logic tree | Pending | Logic tree exists only as input foundation | Native graph generator/mapping/layout and15-rule equivalence absent. |
-| CDL3 — Verification by execution | Pending | No CDL execution evidence | Resampling/validity/skip reasons, graph execution runner and verified matrix column absent. |
-| CDL4 — Modelica output and Buildings library check | Pending | No Modelica artifacts | Generated.mo output, Buildings translation and structural round-trip gate absent. |
+| CDL0 — Scope, reuse and expressibility rules | Partial; owner-held contact | Pinned prior-art and full Buildings content audit, explicit connectors/clock bounds, locked published0.2 crates and16card expressibility decisions; [integration](cdl/root-integration.md) | Maintainer contact remains owner-held; local scope acceptance is evidenced. |
+| CDL1 — Hand-built slice rules as CXF | Acceptance verified locally | Original three standard-block semantic/execution pairs preserved byte exact; five literal hand cases pass, all six graphs validate with published CLI | Remote CI/publication remain separate. |
+| CDL2 — Generator from the logic tree | Partial; visual host gap | Native Rust typed-card generator/operator mapping,16default profiles,1005cases and full independent trace parity | Sibling editor misses its component CSS; layout metadata alone cannot close glyph sizing defect. |
+| CDL3 — Verification by execution | Acceptance verified locally | Actual locked cdl-exec graphs pass1005cases; complete trace/summary/diagnostics parity, bounded refusal controls and fresh96-cell matrix | Remote CI/public CDL acceptance remain separate. |
+| CDL4 — Modelica output and Buildings library check | Partial |16.mo exports and actual external16translations; structure/values/units/bounds retained | Bare extractor loses final constraints; bounded compatibility adapter, exact constraints and CI roundtrip still pending admission. |
 | CDL5 — Remaining expressible rules | Pending | No CDL wider catalog | All expressible remaining families and public inexpressible list absent. |
 
 ## Accepted M1 milestone
@@ -461,17 +463,17 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [ ] **AX4.4** Portal wording about Coldxall follows owner decision 4 while its repository is private.
 - [ ] **AX5.1** Open-FDD family, APAR, VPACC, AIRCx. The GPL-licensed 2016 SkySpark APAR repository is not a code source (F3).
 - [ ] **CDL0.1** Evaluate `jscott3201/open-control-library` (137 fault rules as CXF with vectors, Apache-2.0, early access) and its Rust engine: which of our rules it already covers, block vocabulary, vector format. Decide per rule family whether to link, to contribute, or to author our own. Record in `docs/evidence/cdl-prior-art.md`. Contact the maintainer (owner decision 6).
-- [ ] **CDL0.2** Confirm by reading file contents that the Modelica Buildings Library has no Guideline 36 fault condition blocks (planning found only alarm blocks, by path). If any exist, use them as the reference.
-- [ ] **CDL0.3** `packages/cdl/README.md`: the expressibility rules above, the input and output connector convention (one real input per role in SI, one boolean valid input per role, parameters as CDL parameters with card defaults, boolean outputs `raw` and `confirmed`), and the fixed sample period assumption.
-- [ ] **CDL0.4** Depend on the published `cdl-model`, `cdl-cxf`, `cdl-blocks` and `cdl-exec` crates (0.2.0) from `../ace-cdl-explorer` for parsing, CXF import and export, and execution.
-- [ ] **CDL1.1** Author FC1 and the flatline rule as CDL composites by hand; export CXF to `packages/cdl/rules/<id>.jsonld`. FC4 (state-change counting in a trailing hour) is the test of the counter and timer blocks.
-- [ ] **CDL1.2** Validate each against the bundled CXF core vocabulary with `cdl validate`.
-- [ ] **CDL2.1** `packages/cdl/generator/` (Rust, using `cdl-model`): translate an S4 logic tree and the card's pipeline stages into a CDL composite. Mapping table from each S4 operator to elementary blocks lives in `packages/cdl/docs/operator-mapping.md`.
-- [ ] **CDL2.2** Generated output for the slice rules must be equivalent to the hand-built versions under execution (CDL3).
+- [x] **CDL0.2** Confirm by reading file contents that the Modelica Buildings Library has no Guideline 36 fault condition blocks (planning found only alarm blocks, by path). If any exist, use them as the reference.
+- [x] **CDL0.3** `packages/cdl/README.md`: the expressibility rules above, the input and output connector convention (one real input per role in SI, one boolean valid input per role, parameters as CDL parameters with card defaults, boolean outputs `raw` and `confirmed`), and the fixed sample period assumption.
+- [x] **CDL0.4** Depend on the published `cdl-model`, `cdl-cxf`, `cdl-blocks` and `cdl-exec` crates (0.2.0) from `../ace-cdl-explorer` for parsing, CXF import and export, and execution.
+- [x] **CDL1.1** Author FC1 and the flatline rule as CDL composites by hand; export CXF to `packages/cdl/rules/<id>.jsonld`. FC4 (state-change counting in a trailing hour) is the test of the counter and timer blocks.
+- [x] **CDL1.2** Validate each against the bundled CXF core vocabulary with `cdl validate`.
+- [x] **CDL2.1** `packages/cdl/generator/` (Rust, using `cdl-model`): translate an S4 logic tree and the card's pipeline stages into a CDL composite. Mapping table from each S4 operator to elementary blocks lives in `packages/cdl/docs/operator-mapping.md`.
+- [x] **CDL2.2** Generated output for the slice rules must be equivalent to the hand-built versions under execution (CDL3).
 - [ ] **CDL2.3** Layout hints so the generated diagram is readable in `../ace-cdl-explorer`'s editor.
-- [ ] **CDL3.1** Conformance runner: resample each vector to the fixed period, execute the CXF graph with `cdl-exec` (`cdl run graph.jsonld --inputs x.csv --dt <period> --trace`), and compare the boolean outputs with the expected series. Vectors with irregular sampling or gaps are run only where the valid inputs can represent them; skipped cases are reported as skipped, with reason.
-- [ ] **CDL3.2** Results feed the matrix as the CDL column.
-- [ ] **CDL4.1** Emit `.mo` for each rule using the approach in `../ace-s223-explorer/crates/cdl-modelica` (`Buildings.Controls.OBC.CDL.Interfaces` connectors, units, a `uses(Buildings(...))` annotation).
+- [x] **CDL3.1** Conformance runner: resample each vector to the fixed period, execute the CXF graph with `cdl-exec` (`cdl run graph.jsonld --inputs x.csv --dt <period> --trace`), and compare the boolean outputs with the expected series. Vectors with irregular sampling or gaps are run only where the valid inputs can represent them; skipped cases are reported as skipped, with reason.
+- [x] **CDL3.2** Results feed the matrix as the CDL column.
+- [x] **CDL4.1** Emit `.mo` for each rule using the approach in `../ace-s223-explorer/crates/cdl-modelica` (`Buildings.Controls.OBC.CDL.Interfaces` connectors, units, a `uses(Buildings(...))` annotation).
 - [ ] **CDL4.2** CI check that generated Modelica translates with `modelica-json` (v2.0.0 at planning time) to CXF, and that the result is structurally equal to ours.
 - [ ] **CDL5.1** Open-FDD family where expressible, APAR, VPACC (CUSUM), AIRCx.
 - [ ] **CDL5.2** Publish the list of inexpressible rules with reasons on the conformance page.
