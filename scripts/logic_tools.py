@@ -1,6 +1,8 @@
 """Type-check and present rule logic; never generate a native implementation."""
 
 import argparse
+from dataclasses import dataclass
+from fractions import Fraction
 import json
 from pathlib import Path
 from typing import Any
@@ -47,8 +49,30 @@ INFIX = {
 }
 
 
+@dataclass(frozen=True)
+class _Dimension:
+    # Unit names are opaque atoms: do not parse '/' inside canonical role units.
+    factors: tuple[tuple[str, Fraction], ...]
+
+    def __str__(self):
+        return (
+            "*".join(name if power == 1 else f"{name}^({power})" for name, power in self.factors)
+            or "ratio"
+        )
+
+
+def _compose(types, powers):
+    """Canonical dimensional exponents; this never evaluates a numeric expression."""
+    factors: dict[str, Fraction] = {}
+    for kind, power in zip(types, powers):
+        if isinstance(kind, _Dimension):
+            for name, exponent in kind.factors:
+                factors[name] = factors.get(name, Fraction(0)) + exponent * power
+    return _Dimension(tuple(sorted((name, power) for name, power in factors.items() if power)))
+
+
 def dimension(unit):
-    return {
+    name = {
         "%": "ratio",
         "1": "ratio",
         "K": "temperature",
@@ -57,6 +81,7 @@ def dimension(unit):
         "Pa": "pressure",
         "s": "time",
     }.get(unit, unit)
+    return _Dimension(()) if name == "ratio" else _Dimension(((name, Fraction(1)),))
 
 
 def _expression(card, expression) -> dict[str, Any]:
@@ -141,7 +166,7 @@ def _expression(card, expression) -> dict[str, Any]:
         elif op == "isNull":
             result = "boolean"
         elif op == "heldFor":
-            if types != ["boolean", "time"]:
+            if types != ["boolean", dimension("s")]:
                 errors.append("heldFor requires boolean and duration in seconds")
             result = "boolean"
         elif op in {
@@ -151,11 +176,11 @@ def _expression(card, expression) -> dict[str, Any]:
             "rollingMean",
             "rollingStd",
         }:
-            if len(types) > 1 and types[1] not in {"time", "constant"}:
+            if len(types) > 1 and types[1] not in {dimension("s"), "constant"}:
                 errors.append(f"{op}: window must be seconds")
             if types and types[0] == "boolean" and op not in {"startsPerWindow"}:
                 errors.append(f"{op}: numeric signal required")
-            result = "ratio" if op in {"countTransitions", "startsPerWindow"} else types[0]
+            result = dimension("1") if op in {"countTransitions", "startsPerWindow"} else types[0]
         elif op == "cusum":
             if len(concrete) > 1 or "boolean" in concrete:
                 errors.append("cusum requires compatible numeric operands")
@@ -164,19 +189,16 @@ def _expression(card, expression) -> dict[str, Any]:
             if "boolean" in concrete:
                 errors.append(f"{op}: numeric operands required")
             if op in set(COMPARISONS).union({"add", "sub", "min", "max"}) and len(concrete) > 1:
-                errors.append(f"{op}: incompatible dimensions {sorted(concrete)}")
+                errors.append(f"{op}: incompatible dimensions {sorted(map(str, concrete))}")
             result = "boolean" if op in COMPARISONS else next(iter(concrete), "constant")
             if op == "rateOfChange":
-                result += "/time"
-            if (
-                op == "div"
-                and len(types) == 2
-                and types[0] == types[1]
-                and types[0] not in {"constant", "unknown"}
-            ):
-                result = "ratio"
-            elif op in {"mul", "div"} and len(concrete) > 1:
-                result = ("*" if op == "mul" else "/").join(types)
+                result = _compose([types[0], dimension("s")], [1, -1])
+            elif op == "mul":
+                result = _compose(types, [1] * len(types))
+            elif op == "div":
+                result = _compose(types, [1, -1])
+            elif op == "sqrt":
+                result = _compose(types, [Fraction(1, 2)])
         if op in INFIX:
             latex = "(" + (" " + INFIX[op] + " ").join(texts) + ")"
         elif op == "sqrt":
