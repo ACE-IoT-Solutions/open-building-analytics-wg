@@ -30,4 +30,10 @@ The [independent review](typed-ingress-peer-review.md) is clear: 90 focused
 Python classifier/stage checks were rerun and all 3,222 original fixture files
 match HEAD. The complete local suites pass 1,231 Python tests (one preserved
 legacy skip) and 2,172 SQL tests on DuckDB/PostgreSQL. Types, lint, formatting
-and reference checks pass. Current canonical admission remains a later step.
+and reference checks pass. Current admission is based on merged R package ec01d4c: the full repository
+gate passes 3,586 tests plus one preserved skip, 51 Rust tests and 77 killed
+mutants. All five reports are fresh with 1,005 cases each and 64 verified
+cells. A [fresh installed wheel](typed-ingress-installed-wheel.json) passes
+both full CSV loaders, all five typed API fixtures and the mixed CSV boundary.
+No frontend or WASM source changes; the final CI web gate covers refreshed
+matrix metadata. No additional local full browser run is claimed.
