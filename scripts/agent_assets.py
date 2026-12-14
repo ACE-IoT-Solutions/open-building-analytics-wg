@@ -78,8 +78,10 @@ def build_agent_assets(root: Path, catalog, site):
                 "reason": "This static site has no server-side evaluation endpoint.",
             },
             "bringYourOwnCsv": {
-                "supported": False,
-                "reason": "The upload-and-map playground is not implemented.",
+                "supported": True,
+                "execution": "Local CSV parsing, explicit SI mapping and native Rust/WASM evaluation in a browser worker; no remote evaluation API.",
+                "url": "./#playground",
+                "limits": f"64 MiB / 250000 rows / 256 columns / 20 configured jobs; {len(examples)} distinct native rules currently available. Explicit clock, role, unit and equipment evidence required.",
             },
         },
         "verifiedRuleIdsByLanguage": verified,

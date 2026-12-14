@@ -1,0 +1,348 @@
+{
+  "id": "W7-local-csv-playground",
+  "date": "2026-12-14",
+  "status": "locally-reviewed-functional-feature; twenty-distinct-rule acceptance pending",
+  "scope": {
+    "route": "#playground",
+    "nativeRuleIds": [
+      "g36.mzvav.fc01",
+      "g36.mzvav.fc02",
+      "g36.mzvav.fc03",
+      "g36.mzvav.fc04",
+      "g36.mzvav.fc05",
+      "g36.mzvav.fc06",
+      "g36.mzvav.fc07",
+      "g36.mzvav.fc08",
+      "g36.mzvav.fc09",
+      "g36.mzvav.fc10",
+      "g36.mzvav.fc11",
+      "g36.mzvav.fc12",
+      "g36.mzvav.fc13",
+      "g36.mzvav.fc14",
+      "g36.mzvav.fc15",
+      "oba.sensor.flatline"
+    ],
+    "distinctNativeRules": 16,
+    "configuredJobLimit": 20,
+    "equipment": "One qualified equipment time series per file; explicit equipment declaration, including optional AHU+running-sensor set.",
+    "nativeExecution": "Handwritten Rust/WASM rules; TypeScript only parses, converts SI units, transports native results and formats display/exports. No AST evaluation.",
+    "schemaSpecVersion": "0.2.0",
+    "limits": {
+      "maxBytes": 67108864,
+      "maxRows": 250000,
+      "maxColumns": 256,
+      "minimumObservations": 1,
+      "displayMaxOriginalObservations": 1001
+    },
+    "exportScope": "Selected job: every original timestamp, native raw/confirmed value and native diagnostic; JSON: explicit equipment/clock/role/unit mappings and all configured numeric parameters. No observation rows in mapping JSON. Expanded native event timelines remain in worker memory and exact bounded trend windows; the original-row CSV is not a full RuleOutput serialization."
+  },
+  "snapshot": {
+    "description": "Isolated copy of current root working tree, including uncommitted W6/W10. No shared edits, commits or publication.",
+    "baselinePaths": 7448,
+    "baselineSha256": "5bfa16c1d5be7ea44f39ed79b602eebab3d4ba2417cde4d51f3c1ebc47abcb58",
+    "baselineUnchangedPaths": 7439,
+    "baselineChanges": {
+      "ownedMaintainedPaths": 4,
+      "generatedLocalOnlyPaths": [
+        "web/public/capabilities.json",
+        "web/public/catalog-assets.json",
+        "web/public/catalog-provenance.json",
+        "web/public/rules.json",
+        "conformance/diagnostics/python.json"
+      ]
+    },
+    "handoffDoesNotIncludeGeneratedForeignAssets": true,
+    "allNativeSourcesCardsRolesVectorsPreserved": true,
+    "inputExpectedFileAggregateSha256": "d0bcfe6b79158baf79452b3ce3cd68c071b40420105ca97a5cee8eb36f04173c"
+  },
+  "checks": {
+    "freshPinnedWasmBuild": {
+      "tool": "wasm-pack 0.15.1",
+      "artifactSha256": "e7de906520e6e64b371371b3e33b9bb224efbe3a727d7431bfcd822121e1a60c",
+      "bytes": 422351,
+      "gzipBytes": 126830
+    },
+    "productionIntegration": {
+      "passed": 86,
+      "durationPrinted": "1.2m",
+      "inheritedTests": 77,
+      "newPlaygroundTests": 9,
+      "actualNativeWorkerGoldenCases": 1005,
+      "worker2000": {
+        "medianMs": 0.2,
+        "p95Ms": 0.2,
+        "budgetMs": 5
+      },
+      "slider2000": {
+        "constantMedianMs": 2,
+        "constantP95Ms": 2.2,
+        "alternatingMedianMs": 2,
+        "alternatingP95Ms": 2.2,
+        "budgetMs": 16.7,
+        "bandPaths": 6,
+        "exactSegments": 3998
+      },
+      "temporaryProtocolOnlyChanges": [
+        "base URL and preview port 4173 to 54170; local preview startup uses already-built artifact",
+        "one inherited LBNL privacy-origin literal 4173 to 54170; restored and baseline hash verified"
+      ],
+      "noThresholdWarmupOrTimedCohortChanges": true
+    },
+    "afterWholeRunTestStrengtheningOnly": {
+      "strictTransportTestsPassed": 2,
+      "nativeKpaToPaAliasedUploadTestPassed": 1,
+      "applicationCodeChangedAfterWholeRun": true,
+      "navigationOnlyFollowup": {
+        "scope": "After whole86: corrected nonexistent LBNL lesson href and notice to the existing FC13 LBNL illustration; focused actual production href test1/1 passed. No parser, worker, numerical, evaluation or lifecycle changes.",
+        "passed": 1,
+        "durationPrinted": "2.2s"
+      }
+    },
+    "nodeTestsPassed": 19,
+    "catalogPytestPassed": 7,
+    "pythonTypeErrors": 0,
+    "typecheckRuffEslintFormatBoundaryAuthoredLengthProductionBuild": "pass",
+    "noNewFullBackendSuiteClaim": true
+  },
+  "transport": {
+    "canonicalCases": 1005,
+    "nonemptyExactCases": 992,
+    "emptyDatasetsExplicitlyRefused": 13,
+    "nativeRawConfirmedAndSummary": "Compared against independent literal golden expectations; numeric finite checks and authored tolerances enforced.",
+    "nativeDiagnostics": "Exact comparison of every exported diagnostic against a fresh independent Python runner report, generated outside browser deadlines.",
+    "emptyRefused": [
+      "g36.mzvav.fc02/empty-input",
+      "g36.mzvav.fc03/empty-input",
+      "g36.mzvav.fc05/empty-input",
+      "g36.mzvav.fc06/empty-input",
+      "g36.mzvav.fc07/empty-input",
+      "g36.mzvav.fc08/empty-input",
+      "g36.mzvav.fc09/empty-input",
+      "g36.mzvav.fc10/empty-input",
+      "g36.mzvav.fc11/empty-input",
+      "g36.mzvav.fc12/empty-input",
+      "g36.mzvav.fc13/empty-input",
+      "g36.mzvav.fc14/empty-input",
+      "g36.mzvav.fc15/empty-input"
+    ],
+    "errors": []
+  },
+  "privacyAndBoundaries": {
+    "assetsPreloadedBeforeFileInputEnabled": true,
+    "networkRequestsAfterIngress": 0,
+    "storageUnchangedThroughUploadAssessmentExports": true,
+    "manualDownloadOnly": true,
+    "clearAndUnmountReleaseSession": true,
+    "trustedBundledSamples": 16,
+    "curatedLbnlSamples": 2,
+    "lbnlScope": "Raw source observations only; offset-free clocks and incomplete qualified evidence explicitly block unsupported assessment. No timezone/state/proof/mode/fan-rise inference.",
+    "actualBrowserChecks": [
+      "quoted CSV and ts/epoch/__proto__ header binding",
+      "native kPa-to-Pa conversion",
+      "duplicate headers",
+      "missing roles and incompatible units",
+      "duplicate/decreasing/offset-free clocks",
+      "text proof stays missing",
+      "success then oversized replacement clears old results before File I/O",
+      "success then File.arrayBuffer rejection clears old results",
+      "keyboard operation and axe in both themes",
+      "390px viewport without document overflow"
+    ],
+    "nodeBoundaryChecks": [
+      "fatal UTF-8 and BOM",
+      "quoted commas, embedded newlines and escaped quotes",
+      "strict decimal numeric ingress; empty/text/boolean/nonfinite unknown",
+      "calendar/offset validity and explicit Unix selection",
+      "both signed-offset f64 exponent-boundary fractional-clock regressions",
+      "absolute Celsius/Fahrenheit/Kelvin versus temperature differences",
+      "incremental row/column caps",
+      "implemented and verified native metadata admission"
+    ]
+  },
+  "performanceProtocol": {
+    "rows": 100000,
+    "cohorts": "16 distinct native rules; 20 configured jobs using those same 16 IDs",
+    "input": "One explicit wide qualified mapping; constant finite physical values and 60-second observations; all card numeric defaults shown. Representative capacity, not worst-case timing for arbitrary parameter settings.",
+    "fileIngress": "Actual filesystem-backed File; parsing, strict clock/numeric decoding, SI conversion, native evaluation, full output retention and chunked export all in worker.",
+    "interactionBoundMs": 250,
+    "measurement": "Real UI counter click, rAF samples and PerformanceObserver long-task entries through parse/evaluation; wall time includes Playwright interaction and result DOM.",
+    "finalIntegratedResults": {
+      "16": {
+        "parseWallMs": 65,
+        "evaluationWallMs": 388,
+        "workerNativeSiMs": 317.9,
+        "interactionMs": 30,
+        "maximumFrameMs": 16.8,
+        "longTasks": 0
+      },
+      "20": {
+        "parseWallMs": 70,
+        "evaluationWallMs": 906,
+        "workerNativeSiMs": 370.7,
+        "interactionMs": 32,
+        "maximumFrameMs": 16.8,
+        "longTasks": 0
+      }
+    },
+    "selectedJobExportOriginalRows": 100000,
+    "displayOnlyWindowAndMaximumColorPaths": 6,
+    "initialAutomationFinding": "Initial Buffer-based Playwright file materialization recorded 222ms main-thread work before parsing. A diagnostic duplicate of that Buffer run is retained. The unchanged CSV/job workloads were then measured using the browser-backed filesystem File path; no application optimization or threshold/case relaxation was used to erase the finding. All initial/final raw cohorts retained below."
+  },
+  "independentReview": {
+    "agent": "/root/sources",
+    "status": "CLEAR; source/lifecycle/native-boundary read review plus actual pure-clock probes; author execution evidence read, not independently rerun",
+    "receiptPath": "/tmp/oba-playground-independent-review-20261214/review.json",
+    "receiptSha256": "a9a81a86019c52ba4107573fdbd8ea0331bf381f7ff353011d5de0d2eebd6b30",
+    "reviewedSourceManifestSha256": "134b13a936421fc86205da617348921b87247d56b9abc7e7413d99ab2a434aad",
+    "findingsClosed": [
+      "fractional clock rounding after integral UTC offset normalization",
+      "Clear resets complete mapping and selections",
+      "verified native metadata remains admitted",
+      "early replacement size/File-I/O failure clears prior session/results"
+    ]
+  },
+  "remainingAcceptance": [
+    "W7 twenty-distinct-native-rule capacity remains pending: the catalog currently has only sixteen distinct native IDs. Twenty configured jobs is explicitly a separate capacity check.",
+    "Integrated-root CI, publication and deployed public-URL verification are pending owner integration.",
+    "No claim that M3 or the whole workplan is complete. No governance, archive, outreach or owner-held action was performed."
+  ],
+  "logs": {
+    "/tmp/oba-playground-node-final.log": "cd0392020fd0bf2054ef02fb53e079c2fd8d7a84d184239aceed4d26111d4dcd",
+    "/tmp/oba-playground-catalog-tests.log": "5e0d2c627838c8514dfa5ae15b86847c7d540eebe32c93707e6de9d84f559816",
+    "/tmp/oba-playground-build-final.log": "296193a40e8c676afa5f923cdcf60551d6c8285fa9e7e908d49d122f15fe4b9d",
+    "/tmp/oba-playground-wasm.log": "509ae1e58e4d41332bfc26bc026c1d36d0a7e16fdd7b1b0f6e2485f5ae363e68",
+    "/tmp/oba-playground-integrated-browser.log": "7d90fe04115874b33d360481acc310f882ae81f217cb2f17a0264418faaf85d8",
+    "/tmp/oba-playground-transport-strict.log": "cec193a3db37b734d2822abe4959c928f3a21217c09b62545ce92e1a56c3c710",
+    "/tmp/oba-playground-si-native.log": "fd2d3ef55a5a7f30570b7983091012a93fb998270d4b95fd21d808275e166670",
+    "/tmp/oba-playground-format.log": "38c3d573b230351f634dfbd05c970e3b367eb452a0ea05725f2a437a30f4d01d",
+    "/tmp/oba-playground-python-types.log": "2d992f0dee65902ed2fe5c2fe6cfef26177a0e15a430eaa2e5cb856392842e8a",
+    "/tmp/oba-playground-lbnl-navigation.log": "3a8ba26b414e20fee496815bcc3b17a69950caec5f6fec844bab1e5de8409101"
+  },
+  "maintainedSourcePins": {
+    "conformance/tests/test_catalog.py": {
+      "sha256": "78ac591f80092774e4707c09e61f872d3d7641118620d0143cd8669f0475c3cc",
+      "baselineSha256": "1bb1ac47d6161876701bf7fb0e4e79e1c83b88e1967bea64b009b1ac07a80ff8",
+      "lines": 217
+    },
+    "scripts/agent_assets.py": {
+      "sha256": "ee5d6f1e83c842531dcdb2eb05c2926abbbf6fa17070e3f8312e63f039b36b0f",
+      "baselineSha256": "f3d38add4cb6f8ebbff4649f0fc153edd3f3cef79e4abc6c144ab8858fcf20b2",
+      "lines": 168
+    },
+    "scripts/check-domain-boundary.mjs": {
+      "sha256": "615f0ebf3ce951d88653a98f4b3e3173d20d4419bc6061590cf91bad579a400e",
+      "baselineSha256": "c6298299fdcf8845d0774fa0c8ee74d5af4a661d027370ab3207f39883e57bb6",
+      "lines": 172
+    },
+    "web/browser/playground/capacity.spec.ts": {
+      "sha256": "8c02ce2b6cf5b4619d7403b38bab05a574045caed681ef8f5b2d3113c08394d7",
+      "baselineSha256": null,
+      "lines": 221
+    },
+    "web/browser/playground/playground.spec.ts": {
+      "sha256": "d0d083612b1ed473ef94d554f3febe8bb39e60571cc2b4171e3669941e63cbe8",
+      "baselineSha256": null,
+      "lines": 197
+    },
+    "web/browser/playground/worker-transport.spec.ts": {
+      "sha256": "38d31075419a0c52ef28c7037041e1945c6610abfa8d2568ef7ecb1ea74cea04",
+      "baselineSha256": null,
+      "lines": 253
+    },
+    "web/playwright.playground.config.ts": {
+      "sha256": "693f5b5593c786e1316c70c2b85b040c430e33a3d63206ae4a17bd90965a05db",
+      "baselineSha256": null,
+      "lines": 17
+    },
+    "web/src/App.vue": {
+      "sha256": "733862f91c1f41cd96b4becb4fde161800e3bae7ee2c946ca3efe109d671b879",
+      "baselineSha256": "bfaffb51d03de107cd5cd8e2f46ad8da161a19480b93a4c53e7f172e3ad2f019",
+      "lines": 103
+    },
+    "web/src/components/PlaygroundPage.vue": {
+      "sha256": "46648feba4257d1a05bb2500d97143d47a966c3c07a1074d8e62fa61bd4f0063",
+      "baselineSha256": null,
+      "lines": 380
+    },
+    "web/src/components/PlaygroundResults.vue": {
+      "sha256": "fe617ffa1cf6135e5fb028bd3cf74419a4c1d10385ed1b10ae5d60c4ae58a7c1",
+      "baselineSha256": null,
+      "lines": 208
+    },
+    "web/src/lib/playground/client.ts": {
+      "sha256": "7feacb41188c0e921ca4bd114ad8293e2fa60d2187b7f176736c2a9b4b29fdae",
+      "baselineSha256": null,
+      "lines": 48
+    },
+    "web/src/lib/playground/csv.ts": {
+      "sha256": "cfc6a580060b3f9c2cd955df86e53426b8f76608221e6c414a5f7a03b4ada845",
+      "baselineSha256": null,
+      "lines": 113
+    },
+    "web/src/lib/playground/display.ts": {
+      "sha256": "097630c356cbb82c4a0b44c2afcd6ab199bcdd6b0aff910cbb248a470a75647c",
+      "baselineSha256": null,
+      "lines": 71
+    },
+    "web/src/lib/playground/profiles.ts": {
+      "sha256": "396cbe7d41c4d72bc14f61c48655d7aba2a37e47d51257d220b4e8af40879d97",
+      "baselineSha256": null,
+      "lines": 16
+    },
+    "web/src/lib/playground/session.ts": {
+      "sha256": "199810ddf7fdd8066aff1e1a84d5acf142ba5845d117f35935638a3876a879fe",
+      "baselineSha256": null,
+      "lines": 271
+    },
+    "web/src/lib/playground/types.ts": {
+      "sha256": "3dfa30c154c668b0bf97a43c1937af62503bc5a311f5d682fe7c86407176c0ab",
+      "baselineSha256": null,
+      "lines": 78
+    },
+    "web/src/lib/playground/units.ts": {
+      "sha256": "1d50e83c703c22fcd722f7fd6edfdb6d5c910de43162cf48f67bc9c3d6d88596",
+      "baselineSha256": null,
+      "lines": 24
+    },
+    "web/src/workers/playground.worker.ts": {
+      "sha256": "3489e7e107e51501cbe4d22e3fb4a12b14c003f795303971a4dd994d7aa49885",
+      "baselineSha256": null,
+      "lines": 231
+    },
+    "web/tests/playground-csv.test.ts": {
+      "sha256": "917a3fe2b4f7db57f096cee8a85abcb4cf439f7305c469074d15d4beed5a70aa",
+      "baselineSha256": null,
+      "lines": 142
+    }
+  },
+  "exactCaseIdsByRule": {
+    "g36.mzvav.fc01": ["below-fan", "boundary-fan", "boundary-pressure", "coverage-floor-above", "coverage-floor-exact", "default-timing", "fault", "gap", "gate-off", "healthy", "holdoff-missing", "irregular", "missing-discharge_air_static_pressure", "missing-discharge_air_static_pressure_setpoint", "missing-mode-future", "missing-mode-null", "missing-supply_fan_operating_status", "missing-supply_fan_speed_command", "mode-boundary", "mode-change-before-observation", "mode-change-clears-streak", "mode-history-retained", "no-timer-events-across-gap", "smoothing-weighted", "sparse-mode-expiry", "sparse-test-and-mode-expiry", "sparse-test-expiry", "sparse-test-start", "test-default-two-hour-expiry", "test-does-not-rehabilitate-future-mode", "test-expiry-preserves-streak", "test-expiry-restores-mode", "test-never-bypasses-startup-holdoff", "test-never-bypasses-window"],
+    "g36.mzvav.fc02": ["adjusted-bound-tie", "comparison-beyond-boundary", "comparison-equality", "comparison-inside-boundary", "coverage-exact-floor", "coverage-floor", "current-null-past-mean-known", "default-test-two-hour-expiry", "default-timing", "false-breaks-confirmation", "fault", "future-mode-not-rehabilitated-by-test", "gap", "gap-exact-limit", "gap-over-limit", "gate-off", "healthy", "holdoff", "holdoff-missing-temperature", "independent-window-durations", "irregular", "local-outdoor-allowance", "missing-mixed_air_temperature", "missing-mode-preserves-temperature-history", "missing-outdoor_air_temperature_reference", "missing-proof-resets-temperature-history", "missing-return_air_temperature", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-boundary-retains-means", "mode-change-breaks-confirmation", "negative-celsius", "no-timer-events-across-gap", "outdoor-hole-independent", "outdoor-window-required", "reference-means-vs-current", "return-bound-governs", "return-hole-independent", "return-window-required", "shared-outdoor-allowance", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "test-expiry-preserves-streak", "test-keeps-missing-input-unknown", "test-keeps-startup-holdoff", "test-keeps-window-warmup", "unequal-errors-raw-first-counterexample", "unequal-errors-reverse-branch", "unknown-fan-proof"],
+    "g36.mzvav.fc03": ["adjusted-bound-tie", "comparison-beyond-boundary", "comparison-equality", "comparison-inside-boundary", "coverage-exact-floor", "coverage-floor", "current-null-past-mean-known", "default-test-two-hour-expiry", "default-timing", "false-breaks-confirmation", "fault", "future-mode-not-rehabilitated-by-test", "gap", "gap-exact-limit", "gap-over-limit", "gate-off", "healthy", "holdoff", "holdoff-missing-temperature", "independent-window-durations", "irregular", "local-outdoor-allowance", "missing-mixed_air_temperature", "missing-mode-preserves-temperature-history", "missing-outdoor_air_temperature_reference", "missing-proof-resets-temperature-history", "missing-return_air_temperature", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-boundary-retains-means", "mode-change-breaks-confirmation", "negative-celsius", "no-timer-events-across-gap", "outdoor-hole-independent", "outdoor-window-required", "reference-means-vs-current", "return-bound-governs", "return-hole-independent", "return-window-required", "shared-outdoor-allowance", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "test-expiry-preserves-streak", "test-keeps-missing-input-unknown", "test-keeps-startup-holdoff", "test-keeps-window-warmup", "unequal-errors-raw-first-counterexample", "unequal-errors-reverse-branch", "unknown-fan-proof"],
+    "g36.mzvav.fc04": ["boundary-count", "coverage-floor-above", "coverage-floor-exact", "default-timing", "fault", "gap", "gate-off", "healthy", "invalid-state-0", "invalid-state-1-5", "invalid-state-6", "irregular", "missing-mode-future", "missing-mode-null", "missing-operating_state", "missing-supply_fan_operating_status", "mode-boundary", "mode-change-before-observation", "mode-history-retained", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "test-default-two-hour-expiry", "test-expiry-preserves-streak", "test-expiry-restores-mode", "test-never-bypasses-startup-holdoff"],
+    "g36.mzvav.fc05": ["all-unsupported-states", "comparison-equality-is-fault", "comparison-just-above", "comparison-just-below", "coverage-exact-floor", "coverage-floor", "current-null-past-mean-known", "default-test-two-hour-expiry", "default-timing", "false-breaks-confirmation", "fan-outside-measurement-pair", "fault", "future-mode-not-rehabilitated", "gap", "gap-exact-limit", "gap-over-limit", "gate-off", "healthy", "holdoff", "holdoff-missing-temperature", "independent-window-durations", "invalid-state-domain", "irregular", "larger-mixed-allowance", "larger-supply-allowance", "missing-discharge_air_temperature", "missing-mixed_air_temperature", "missing-mode-keeps-means", "missing-operating_state", "missing-proof-resets-means", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mixed-hole-independent", "mixed-mean-vs-current", "mode-boundary-retains-means", "mode-change-breaks-confirmation", "negative-celsius", "no-timer-events-across-gap", "single-sample", "single-unsupported", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "state-change-does-not-restart-holdoff", "supported-then-unsupported", "test-expiry-preserves-streak", "test-keeps-missing-mode", "test-keeps-startup-holdoff", "test-keeps-state-inapplicable", "test-keeps-unknown-state", "test-keeps-window-warmup", "unknown-state", "unknown-state-breaks-confirmation", "unknown-state-reduces-coverage", "unknown-state-retains-means", "unsupported-breaks-confirmation", "unsupported-excluded-from-coverage", "unsupported-final-unknown-proof", "unsupported-final-unknown-state", "unsupported-retains-means", "unsupported-then-supported", "unsupported-with-off", "unsupported-with-unknown-proof", "zero-sensor-allowances"],
+    "g36.mzvav.fc06": ["above-hundred-estimate-unclamped", "active-minimum-changes-currently", "actual-total-changes-currently", "all-missing-active_minimum_outdoor_air_volume_flow_rate_setpoint", "all-missing-air_handling_unit_total_air_volume_flow_rate", "all-missing-mixed_air_temperature", "all-missing-operating_state", "all-missing-outdoor_air_temperature_reference", "all-missing-return_air_temperature", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "coverage-floor-above", "coverage-floor-equality", "current-denominator-zero-with-valid-means", "current-mixed-not-mean", "current-outdoor-not-mean", "current-return-not-mean", "default-test-expiry", "default-windows", "eligibility-breaks-confirmation", "eligibility-does-not-restart-holdoff", "eligibility-preserves-banks", "fault", "future-mode-not-rehabilitated", "gap-resets-means", "gate-off", "healthy", "hundred-point-allowance-equality", "invalid-state-0", "invalid-state-1_5", "invalid-state-6", "irregular-confirmation", "lower-above", "lower-equality", "min-above-total-equality", "min-above-total-unclamped", "missing-active_minimum_outdoor_air_volume_flow_rate_setpoint", "missing-air_handling_unit_total_air_volume_flow_rate", "missing-mat-preserves-banks", "missing-mixed_air_temperature", "missing-operating_state", "missing-outdoor_air_temperature_reference", "missing-return_air_temperature", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "negative-active-minimum", "negative-estimate-unclamped", "negative-total-flow", "no-timer-events-across-gap", "oversized-gap", "proof-above-threshold", "proof-exact-threshold", "proof-off-resets-banks", "return-hole-only", "separation-below", "separation-equality", "separation-failure-preserves-banks", "single-sample", "sparse-mode-expiry", "sparse-test-expiry-restores-mode", "startup-holdoff", "state-does-not-restart-holdoff", "state-four", "supported-transition-preserves-streak", "test-bypasses-mode-confirmation", "test-does-not-bypass-eligibility", "test-does-not-bypass-separation", "test-does-not-bypass-startup", "test-does-not-bypass-state", "test-does-not-bypass-window", "tiny-nonzero-denominator", "unequal-windows", "unknown-breaks-streak", "unknown-state-preserves-banks", "unsupported-breaks-streak", "unsupported-state-2", "unsupported-state-3", "unsupported-state-5", "unsupported-state-preserves-banks", "upper-above", "upper-equality", "zero-allowance-equality", "zero-current-denominator", "zero-minimum", "zero-total-flow"],
+    "g36.mzvav.fc07": ["all-missing-discharge_air_temperature", "all-missing-discharge_air_temperature_setpoint", "all-missing-heating_valve_position_command", "all-missing-operating_state", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "command-above-hundred", "command-below", "command-eligibility-retains-mean", "command-equality", "command-infinite", "command-nan", "command-negative", "command-zero-valid", "coverage-floor-above", "coverage-floor-equality", "current-command-not-mean", "current-setpoint-not-mean", "default-sat-window", "default-test-expiry", "eligibility-false-breaks-confirmation", "fault", "future-mode-not-rehabilitated", "gap-resets-mean", "gate-off", "healthy", "hundred-full-command-threshold", "invalid-command-preserves-activation", "invalid-state-0", "invalid-state-1_5", "invalid-state-6", "irregular-confirmation", "missing-discharge_air_temperature", "missing-discharge_air_temperature_setpoint", "missing-heating_valve_position_command", "missing-operating_state", "missing-setpoint-retains-mean", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "no-events-across-gap", "no-fraction-inference", "no-valve-allowance-subtraction", "oversized-gap", "proof-off-resets-mean", "proof-threshold-above", "proof-threshold-equality", "published-defaults", "sat-hole", "sat-mean-not-current", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-unknown-breaks-confirmation", "state-unsupported-breaks-confirmation", "temperature-below", "temperature-equality", "test-cannot-bypass-command-eligibility", "test-does-not-force-low-command-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-unsupported-state", "test-keeps-window", "unknown-state-retains-mean", "unsupported-state-2", "unsupported-state-3", "unsupported-state-4", "unsupported-state-5", "unsupported-state-preserves-activation", "unsupported-state-retains-mean", "valid-low-command-breaks-confirmation", "zero-full-command-threshold", "zero-sensor-error-equality"],
+    "g36.mzvav.fc08": ["all-missing-discharge_air_temperature", "all-missing-mixed_air_temperature", "all-missing-operating_state", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "coverage-floor-above", "coverage-floor-equality", "default-test-expiry", "default-windows", "fault", "future-mode-not-rehabilitated", "gap-resets-banks", "gate-off", "healthy", "healthy-equality-breaks-confirmation", "independent-changing-means", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "mat-hole-does-not-reset-sat", "mat-mean-not-current", "missing-current-preserves-activation", "missing-current-sat-known-past-mean", "missing-discharge_air_temperature", "missing-mixed_air_temperature", "missing-mode-retains-banks", "missing-operating_state", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "negative-above", "negative-below", "negative-equality", "negative-fan-residual-direction", "negative-residual-overflow", "no-events-across-gap", "nonfinite-current-mat", "nonfinite-current-sat", "one-zero-error", "outside-pair-zero-fan-rise", "oversized-gap", "positive-above", "positive-below", "positive-equality", "positive-fan-rise-sign", "positive-residual-overflow", "proof-above", "proof-equality", "proof-off-resets-banks", "published-defaults", "rss-not-error-sum", "rss-not-maximum-error", "sat-hole-does-not-reset-mat", "sat-mean-not-current", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-preserves-activation", "test-does-not-force-equality-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-windows", "unequal-windows", "unknown-state-breaks-confirmation", "unknown-state-retains-banks", "unsupported-state-1", "unsupported-state-3", "unsupported-state-4", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-retains-banks", "zero-errors-equality", "zero-errors-nonzero-residual"],
+    "g36.mzvav.fc09": ["all-missing-discharge_air_temperature_setpoint", "all-missing-operating_state", "all-missing-outdoor_air_temperature_reference", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "coverage-floor-above", "coverage-floor-equality", "current-setpoint-not-mean", "default-outdoor-window", "default-test-expiry", "fault", "future-mode-not-rehabilitated", "gap-resets-bank", "gate-off", "healthy", "healthy-equality-breaks-confirmation", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "local-reference-one-kelvin", "missing-current-outdoor-known-mean", "missing-current-sp-breaks-confirmation", "missing-discharge_air_temperature_setpoint", "missing-operating_state", "missing-outdoor_air_temperature_reference", "missing-setpoint-retains-bank", "missing-sp-preserves-activation", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "negative-celsius-inputs", "no-events-across-gap", "no-measured-sat-or-mat-input", "nonfinite-current-setpoint", "nonfinite-outdoor", "outdoor-hole", "outdoor-mean-not-current", "oversized-gap", "positive-fan-sign", "proof-above", "proof-equality", "proof-off-resets-bank", "published-defaults", "sat-error-is-parameter-not-sensor", "shared-reference-above", "shared-reference-equality", "shared-reference-three-kelvin", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "strict-above", "strict-below", "strict-equality", "test-does-not-force-equality-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-window", "unknown-state-breaks-confirmation", "unknown-state-retains-bank", "unsupported-state-1", "unsupported-state-3", "unsupported-state-4", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-preserves-activation", "unsupported-state-retains-bank", "zero-fan-rise-outside-path", "zero-outdoor-error-above", "zero-outdoor-error-equality", "zero-sat-error"],
+    "g36.mzvav.fc10": ["all-missing-mixed_air_temperature", "all-missing-operating_state", "all-missing-outdoor_air_temperature_reference", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "arithmetic-unknown-retains-banks", "coverage-floor-above", "coverage-floor-equality", "current-null-known-past-mean", "default-test-expiry", "default-windows", "fault", "future-mode-not-rehabilitated", "gap-resets-banks", "gate-off", "healthy", "healthy-comparison-breaks-confirmation", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "local-reference-one-kelvin", "missing-current-preserves-activation", "missing-mixed_air_temperature", "missing-mode-retains-banks", "missing-operating_state", "missing-outdoor_air_temperature_reference", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mixed-mean-not-current", "mode-suppression", "negative-above", "negative-equality", "negative-residual-overflow", "no-events-across-gap", "nonfinite-current-primary", "outdoor-mean-not-current", "oversized-gap", "positive-above", "positive-equality", "positive-residual-overflow", "primary-hole", "proof-above", "proof-equality", "proof-off-resets-banks", "published-defaults", "rss-not-max", "rss-not-sum", "secondary-hole-only", "shared-reference-three-kelvin", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-preserves-activation", "test-does-not-force-healthy-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-windows", "unequal-windows", "unknown-state-breaks-confirmation", "unknown-state-retains-banks", "unsupported-state-1", "unsupported-state-2", "unsupported-state-4", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-retains-banks", "zero-errors-equality"],
+    "g36.mzvav.fc11": ["all-missing-discharge_air_temperature_setpoint", "all-missing-operating_state", "all-missing-outdoor_air_temperature_reference", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "coverage-floor-above", "coverage-floor-equality", "current-null-known-past-mean", "current-setpoint-not-mean", "default-test-expiry", "default-windows", "fault", "finite-sides-fault", "finite-sides-healthy", "future-mode-not-rehabilitated", "gap-resets-banks", "gate-off", "healthy", "healthy-comparison-breaks-confirmation", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "local-reference-one-kelvin", "missing-current-preserves-activation", "missing-discharge_air_temperature_setpoint", "missing-mode-retains-banks", "missing-operating_state", "missing-outdoor_air_temperature_reference", "missing-setpoint-retains-bank", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "no-events-across-gap", "no-measured-sat-or-mat", "nonfinite-current-primary", "outdoor-mean-not-current", "oversized-gap", "positive-fan-sign", "primary-hole", "proof-above", "proof-equality", "proof-off-resets-banks", "published-defaults", "sat-error-no-sensor", "shared-reference-equality", "shared-reference-three-kelvin", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-preserves-activation", "strict-above", "strict-below", "strict-equality", "test-does-not-force-healthy-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-windows", "unknown-state-breaks-confirmation", "unknown-state-retains-banks", "unsupported-state-1", "unsupported-state-2", "unsupported-state-4", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-retains-banks", "zero-fan-outside-path"],
+    "g36.mzvav.fc12": ["all-missing-discharge_air_temperature", "all-missing-mixed_air_temperature", "all-missing-operating_state", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "coverage-floor-above", "coverage-floor-equality", "current-null-known-past-mean", "default-test-expiry", "default-windows", "equality-state-2", "equality-state-3", "equality-state-4", "fault", "finite-sides-fault", "finite-sides-healthy", "future-mode-not-rehabilitated", "gap-resets-banks", "gate-off", "healthy", "healthy-comparison-breaks-confirmation", "inclusive-equality", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "missing-current-preserves-activation", "missing-discharge_air_temperature", "missing-mixed_air_temperature", "missing-mode-retains-banks", "missing-operating_state", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mixed-mean-not-current", "mode-suppression", "no-events-across-gap", "nonfinite-current-primary", "outside-pair-zero-fan", "oversized-gap", "positive-fan-sign", "primary-hole", "proof-above", "proof-equality", "proof-off-resets-banks", "published-defaults", "secondary-hole-only", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-preserves-activation", "strictly-above", "strictly-below", "supply-mean-not-current", "supported-transitions-preserve-streak", "test-does-not-force-healthy-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-windows", "unequal-windows", "unknown-state-breaks-confirmation", "unknown-state-retains-banks", "unsupported-state-1", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-retains-banks", "zero-errors-equality"],
+    "g36.mzvav.fc13": ["all-missing-cooling_valve_position_command", "all-missing-discharge_air_temperature", "all-missing-discharge_air_temperature_setpoint", "all-missing-operating_state", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "command-above-hundred", "command-below", "command-equality", "command-negative", "command-nonfinite", "coverage-floor-above", "coverage-floor-equality", "current-command-not-mean", "current-null-known-past-mean", "current-setpoint-not-mean", "default-test-expiry", "default-windows", "eligibility-breaks-confirmation", "fault", "finite-sides-fault", "finite-sides-healthy", "future-mode-not-rehabilitated", "gap-resets-banks", "gate-off", "healthy", "healthy-comparison-breaks-confirmation", "hundred-full-threshold", "invalid-command-retains-bank", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "missing-cooling_valve_position_command", "missing-current-preserves-activation", "missing-discharge_air_temperature", "missing-discharge_air_temperature_setpoint", "missing-mode-retains-banks", "missing-operating_state", "missing-setpoint-retains-bank", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "no-events-across-gap", "no-fraction-inference", "no-valve-error-subtraction", "nonfinite-current-primary", "oversized-gap", "primary-hole", "proof-above", "proof-equality", "proof-off-resets-banks", "published-defaults", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-preserves-activation", "strict-above", "strict-below", "strict-equality", "supply-mean-not-current", "supported-transitions-preserve-streak", "test-does-not-force-healthy-fault", "test-keeps-command-eligibility", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-valid-low-command-healthy", "test-keeps-windows", "unknown-state-breaks-confirmation", "unknown-state-retains-banks", "unsupported-state-1", "unsupported-state-2", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-retains-banks", "valid-low-command-breaks-confirmation", "zero-command-valid", "zero-full-threshold"],
+    "g36.mzvav.fc14": ["all-missing-cooling_coil_entering_air_temperature_reference", "all-missing-cooling_coil_leaving_air_temperature_reference", "all-missing-operating_state", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "arithmetic-unknown-breaks-confirmation", "arithmetic-unknown-retains-banks", "commissioning-example-defaults", "coverage-floor-above", "coverage-floor-equality", "current-null-known-past-mean", "default-test-expiry", "default-windows", "entering-mean-not-current", "equality-state-1", "equality-state-2", "fault", "future-mode-not-rehabilitated", "gap-resets-banks", "gate-off", "healthy", "healthy-comparison-breaks-confirmation", "included-fan-minus-below", "included-fan-one-canonical-minus", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "leaving-mean-not-current", "missing-cooling_coil_entering_air_temperature_reference", "missing-cooling_coil_leaving_air_temperature_reference", "missing-current-preserves-activation", "missing-mode-retains-banks", "missing-operating_state", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "negative-signed-overflow", "negative-threshold-below", "negative-threshold-equality", "negative-threshold-not-clamped", "no-events-across-gap", "nonfinite-current-primary", "oversized-gap", "positive-signed-overflow", "primary-hole", "proof-above", "proof-equality", "proof-off-resets-banks", "rss-above", "rss-below", "rss-equality", "rss-not-error-sum", "rss-not-maximum-error", "secondary-hole-only", "signed-not-absolute", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-preserves-activation", "supported-transitions-preserve-streak", "test-does-not-force-healthy-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-windows", "unequal-windows", "unknown-state-breaks-confirmation", "unknown-state-retains-banks", "unsupported-state-3", "unsupported-state-4", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-retains-banks", "zero-errors-equality"],
+    "g36.mzvav.fc15": ["all-missing-heating_coil_entering_air_temperature_reference", "all-missing-heating_coil_leaving_air_temperature_reference", "all-missing-operating_state", "all-missing-zone_group_mode_last_changed_at", "all-proof-unknown", "arithmetic-unknown-breaks-confirmation", "arithmetic-unknown-retains-banks", "commissioning-example-defaults", "coverage-floor-above", "coverage-floor-equality", "current-null-known-past-mean", "default-test-expiry", "default-windows", "entering-mean-not-current", "equality-state-2", "equality-state-3", "equality-state-4", "fault", "future-mode-not-rehabilitated", "gap-resets-banks", "gate-off", "healthy", "healthy-comparison-breaks-confirmation", "included-fan-one-below", "included-fan-one-positive", "invalid-state-0", "invalid-state-2_5", "invalid-state-6", "irregular-confirmation", "leaving-mean-not-current", "missing-current-preserves-activation", "missing-heating_coil_entering_air_temperature_reference", "missing-heating_coil_leaving_air_temperature_reference", "missing-mode-retains-banks", "missing-operating_state", "missing-supply_fan_operating_status", "missing-zone_group_mode_last_changed_at", "mode-suppression", "negative-signed-overflow", "no-events-across-gap", "nonfinite-current-primary", "oversized-gap", "positive-signed-overflow", "primary-hole", "proof-above", "proof-equality", "proof-off-resets-banks", "rss-above", "rss-below", "rss-equality", "rss-not-error-sum", "rss-not-maximum-error", "secondary-hole-only", "signed-not-absolute", "single-sample", "sparse-mode-expiry", "sparse-test-expiry", "sparse-test-start", "startup-holdoff", "state-preserves-activation", "supported-transitions-preserve-streak", "test-does-not-force-healthy-fault", "test-keeps-current-missing", "test-keeps-startup", "test-keeps-state", "test-keeps-windows", "unequal-windows", "unknown-state-breaks-confirmation", "unknown-state-retains-banks", "unsupported-state-1", "unsupported-state-5", "unsupported-state-breaks-confirmation", "unsupported-state-retains-banks", "zero-errors-equality", "zero-errors-fan-equality"],
+    "oba.sensor.flatline": ["boundary-range", "coverage-floor-above", "coverage-floor-exact", "default-timing", "fault", "gap", "gate-off", "healthy", "irregular", "missing-sensor_value", "missing-supply_fan_operating_status"]
+  },
+  "rawCapacityCohorts": {
+    "initialBuffer/16-jobs.json": {"rows":100000,"configuredJobs":16,"distinctNativeRules":16,"parseWallMs":341,"evaluateWallMs":387,"responseMs":33,"parse":{"frames":[2.500000143051153,16.69999999999999,16.700000000000003,16.700000000000003,216.5,16.80000000000001,16.599999999999966,16.700000000000045,16.69999999999999],"longTasks":[222],"running":false,"last":405.8,"started":69.89999985694885},"evaluation":{"frames":[11.966000047683792,16.634000000000015,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.59999999999991],"longTasks":[],"running":false,"last":1422.3,"started":69.89999985694885},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 315.6 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "initialBuffer/20-jobs.json": {"rows":100000,"configuredJobs":20,"distinctNativeRules":16,"parseWallMs":333,"evaluateWallMs":900,"responseMs":30,"parse":{"frames":[0.6000001430511475,16.599999999999994,16.700000000000003,16.700000000000003,216.60000000000002,16.69999999999999,16.599999999999966,16.700000000000045],"longTasks":[222],"running":false,"last":384.6,"started":67.39999985694885},"evaluation":{"frames":[12.800000095367523,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.59999999999991,16.799999999999955,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.59999999999991,16.700000000000045,16.799999999999955,16.600000000000136,16.59999999999991,16.799999999999955,16.600000000000136,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.59999999999991],"longTasks":[],"running":false,"last":2051.2,"started":67.39999985694885},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 370.5 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "bufferMaterializationDiagnosticRepeat/16-jobs-buffer-repeat.json": {"rows":100000,"configuredJobs":16,"distinctNativeRules":16,"parseWallMs":440,"evaluateWallMs":390,"responseMs":33,"parse":{"frames":[-1.0999999046325684,16.700000000000003,16.599999999999994,16.700000000000003,16.69999999999999,266.6,16.69999999999999,16.600000000000023,16.69999999999999,16.69999999999999,16.69999999999999,16.600000000000023],"longTasks":[289],"running":false,"last":507.3,"started":75.09999990463257},"evaluation":{"frames":[11.599999952316239,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.600000000000136,16.699999999999818,16.700000000000045,16.600000000000136,16.699999999999818,16.700000000000045,16.600000000000136,16.699999999999818,16.700000000000045,16.700000000000045],"longTasks":[],"running":false,"last":1524,"started":75.09999990463257},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 320.9 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "bufferMaterializationDiagnosticRepeat/20-jobs-buffer-repeat.json": {"rows":100000,"configuredJobs":20,"distinctNativeRules":16,"parseWallMs":334,"evaluateWallMs":904,"responseMs":32,"parse":{"frames":[-0.2999999523162842,16.599999999999994,16.700000000000003,16.700000000000003,216.60000000000002,16.599999999999966,16.69999999999999,16.700000000000045],"longTasks":[224],"running":false,"last":378.1,"started":61.799999952316284},"evaluation":{"frames":[12.866000047683656,16.634000000000015,16.600000000000136,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.799999999999955,16.59999999999991,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.799999999999955,16.600000000000136,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045],"longTasks":[],"running":false,"last":2061.4,"started":61.799999952316284},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 370.6 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "firstFilesystemIngress/16-jobs-file-ingress.json": {"rows":100000,"configuredJobs":16,"distinctNativeRules":16,"parseWallMs":70,"evaluateWallMs":389,"responseMs":29,"parse":{"frames":[-5.200000095367429,16.700000000000003,16.599999999999994,16.700000000000003,16.700000000000003],"longTasks":[],"running":false,"last":128.4,"started":66.90000009536743,"ingress":73.29999995231628},"evaluation":{"frames":[13.099999904632568,16.600000000000023,16.699999999999932,16.800000000000068,16.5,16.699999999999932,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999932,16.600000000000023,16.600000000000023,16.699999999999932,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991],"longTasks":[],"running":false,"last":1161.6,"started":66.90000009536743,"ingress":73.29999995231628},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 316.6 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "firstFilesystemIngress/20-jobs-file-ingress.json": {"rows":100000,"configuredJobs":20,"distinctNativeRules":16,"parseWallMs":115,"evaluateWallMs":901,"responseMs":31,"parse":{"frames":[7.199999904632563,16.700000000000003,16.700000000000003,16.599999999999994,16.599999999999994,16.700000000000017,16.599999999999994],"longTasks":[],"running":false,"last":167,"started":59.90000009536743,"ingress":63.700000047683716},"evaluation":{"frames":[12.66599995231627,16.634000000000015,16.700000000000045,16.699999999999932,16.600000000000023,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.59999999999991,16.799999999999955,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045],"longTasks":[],"running":false,"last":1833.7,"started":59.90000009536743,"ingress":63.700000047683716},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 372.6 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "firstFrozenEightTestRun/16-jobs.json": {"rows":100000,"configuredJobs":16,"distinctNativeRules":16,"parseWallMs":73,"evaluateWallMs":390,"responseMs":31,"parse":{"frames":[3.799999999999997,16.60000000000001,16.69999999999999,16.60000000000001,16.700000000000003],"longTasks":[],"running":false,"last":138.9,"started":68.5,"ingress":77.29999995231628},"evaluation":{"frames":[10.99999995231633,16.699999999999932,16.600000000000023,16.700000000000045,16.699999999999932,16.600000000000023,16.700000000000045,16.699999999999932,16.700000000000045,16.600000000000023,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045],"longTasks":[],"running":false,"last":1138.9,"started":68.5,"ingress":77.29999995231628},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 309.5 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "firstFrozenEightTestRun/20-jobs.json": {"rows":100000,"configuredJobs":20,"distinctNativeRules":16,"parseWallMs":69,"evaluateWallMs":900,"responseMs":30,"parse":{"frames":[0.49999985694885396,16.699999999999996,16.60000000000001,16.599999999999994,16.700000000000003],"longTasks":[],"running":false,"last":126.7,"started":59.60000014305115,"ingress":64.5},"evaluation":{"frames":[12.66599995231627,16.634000000000015,16.700000000000045,16.59999999999991,16.800000000000068,16.600000000000023,16.59999999999991,16.700000000000045,16.59999999999991,16.800000000000182,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.799999999999955,16.600000000000136,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.800000000000182,16.59999999999991,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991,16.800000000000182,16.59999999999991,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045,16.59999999999991],"longTasks":[],"running":false,"last":1776.6,"started":59.60000014305115,"ingress":64.5},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 364.4 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "finalIntegrated86/16-jobs.json": {"rows":100000,"configuredJobs":16,"distinctNativeRules":16,"parseWallMs":65,"evaluateWallMs":388,"responseMs":30,"parse":{"frames":[12.80000014305115,16.700000000000003,16.69999999999999,16.60000000000001],"longTasks":[],"running":false,"last":122.2,"started":59.39999985694885,"ingress":63.799999952316284},"evaluation":{"frames":[12.600000000000023,16.600000000000023,16.59999999999991,16.800000000000068,16.600000000000023,16.59999999999991,16.800000000000068,16.600000000000023,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999932,16.600000000000023,16.700000000000045,16.59999999999991,16.800000000000068,16.600000000000023,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.59999999999991,16.700000000000045],"longTasks":[],"running":false,"last":1122.2,"started":59.39999985694885,"ingress":63.799999952316284},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 317.9 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6},
+    "finalIntegrated86/20-jobs.json": {"rows":100000,"configuredJobs":20,"distinctNativeRules":16,"parseWallMs":70,"evaluateWallMs":906,"responseMs":32,"parse":{"frames":[1.1000000476837144,16.800000000000004,16.5,16.799999999999997,16.599999999999994],"longTasks":[],"running":false,"last":130.1,"started":62.299999952316284,"ingress":66.90000009536743},"evaluation":{"frames":[13.5,16.600000000000023,16.699999999999932,16.700000000000045,16.5,16.700000000000045,16.699999999999932,16.699999999999932,16.600000000000136,16.700000000000045,16.699999999999818,16.700000000000045,16.600000000000136,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.700000000000045,16.600000000000136,16.699999999999818,16.600000000000136,16.700000000000045,16.59999999999991,16.799999999999955,16.5,16.799999999999955,16.600000000000136,16.59999999999991,16.700000000000045,16.700000000000045,16.700000000000045,16.699999999999818,16.600000000000136,16.700000000000045,16.699999999999818,16.600000000000136,16.59999999999991,16.799999999999955,16.700000000000045],"longTasks":[],"running":false,"last":1796.8,"started":62.299999952316284,"ingress":66.90000009536743},"workerText":"100,000 complete observations per job; native evaluation and SI binding took 370.7 ms in the worker. Full-resolution evaluation and CSV exports are retained in memory.","noNetworkAfterIngress":[],"exportedOriginalRows":100000,"displayMaxPaths":6}
+  }
+}

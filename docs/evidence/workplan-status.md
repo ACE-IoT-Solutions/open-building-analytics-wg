@@ -61,7 +61,7 @@ earlier counts for the Axon admission without closing unrelated workplans.
 | W4 — Diagrams | Partial | Shared AHU/logic/timing views cover all fifteen conditions. The card-derived state view is public with exact topology/unknown-state caveats; current local70 checks retain qualified-reference and mobile keyboard coverage | Wider equipment schematics and complete later-family diagram acceptance remain open. Reference badges do not assert exact coil ports or automatic MAT/SAT fallback. |
 | W5 — Lessons | First-five phase accepted publicly | Five original authored lessons, ten stable sections, figures, worked reasoning, native demos and independent source review; seven actual HTTPS checks pass atde1ab7b | The remaining nine lessons are the later phase; complete collection acceptance remains open. |
 | W6 — Rule library and browse | Acceptance verified locally | Actual16-card searchable/faceted library, declared-column checklist, family guides and stable links;200syntheticmetadata filterbenchmark; seven generation tests/10Node/77browser+mounted1pass | Remote CI/public acceptance pending. Wider catalog breadth is owned by C3–C8; columnnames neverassertqualifiedbindings orassessment. |
-| W7 — Playground | Pending | Sixteen worked examples and a separate LBNL illustration are available | General CSV mapping, unit validation, rule selection,100000-row/20-rule performance and exports remain open. |
+| W7 — Playground | Partial; local feature verification passes | Explicit local CSV/clock/equipment/role/SI mapping, native worker,16 worked examples, observation-only LBNL samples, exact exports and privacy;86 combined browsers pass; [root evidence](playground/root-integration.json) |100,000 rows pass16 distinct rules and20 configured jobs without main-thread long tasks. Twenty distinct IDs await catalog expansion; remote CI/public acceptance pending. |
 | W8 — Conformance page | Acceptance verified for current public page | Public48 green native cells at08d1adc retain source/build/gap reasons. Local matrix includes sixteen R cells for64, with keyboard/source checks | R/other-language publication and broader catalog rows remain separate. |
 | W9 — Glossary and quiz | Pending | GlossaryLink alone; [owner decisions](owner-decisions.md) leave quiz-result alternatives unadopted | Full glossary, reviewed quiz bank and owner-selected result handling remain pending; no receiver or local-results default was authorized. |
 | W10 — Agent-facing files | Acceptance verified locally | Stable canonical cardbytes, rules/vectorcatalogs, taskindex/capabilities/guide, source/role/spec/schema/provenance, sitemap/robots/manifest;59assets and mounted-base links verified againstfresh64-cellmatrix | Remote CI/public acceptance pending; no upload/remote evaluation capability claimed. |
@@ -361,10 +361,10 @@ Plans: [foundation](../plans/00-foundation.md), [spec](../plans/01-rule-spec-and
 - [x] **W6.1** `#rules`: searchable, filterable list (family, equipment, category, required roles, status, language availability).
 - [x] **W6.2** Browse by fault idea using the crosswalk, and "rules I can run": pick the points you have and see which rules become available.
 - [x] **W6.3** Family landing pages with the source, scope and limits of each family.
-- [ ] **W7.1** Upload a CSV (processed locally in the browser, never uploaded), choose equipment type, map columns to roles with unit selection and conversion to SI, choose rules, run in the worker.
-- [ ] **W7.2** Results: per-rule status and fault hours, trend view with fault bands, export of results as CSV and of the mapping as JSON.
-- [ ] **W7.3** Bundled sample datasets: the conformance worked examples and the curated LBNL extract.
-- [ ] **W7.4** Clear statement that results are educational screening output.
+- [x] **W7.1** Upload a CSV (processed locally in the browser, never uploaded), choose equipment type, map columns to roles with unit selection and conversion to SI, choose rules, run in the worker.
+- [x] **W7.2** Results: per-rule status and fault hours, trend view with fault bands, export of results as CSV and of the mapping as JSON.
+- [x] **W7.3** Bundled sample datasets: the conformance worked examples and the curated LBNL extract.
+- [x] **W7.4** Clear statement that results are educational screening output.
 - [x] **W8.1** `#conformance`: the rule-by-language matrix from `conformance.json`, with reasons for gaps, the spec version, the upstream Open-FDD pin and the build commit.
 - [ ] **W9.1** `web/src/data/glossary.ts` with typed entries and inline `GlossaryLink` on first use.
 - [ ] **W9.2** Quiz bank JSON with schema, revisions, source ids and lesson links; review-table generation and `quiz:review:check`, following the siblings.
