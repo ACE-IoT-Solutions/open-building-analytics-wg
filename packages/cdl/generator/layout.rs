@@ -25,17 +25,18 @@ pub fn decorate(mut document: Document) -> Document {
             }
         }
     }
+    // The editor scene uses 280px nodes; reserve room for ports, equations and wires.
     let mut rows = std::collections::BTreeMap::new();
     for node in &mut class.body.as_mut().unwrap().instances {
         let column = depths[&node.name];
         let row = rows.entry(column).or_insert(0_u32);
         node.meta.annotations.insert(
             "urn:oba:layout:x".into(),
-            Annotation::Real(f64::from(column) * 260.),
+            Annotation::Real(f64::from(column) * 400.),
         );
         node.meta.annotations.insert(
             "urn:oba:layout:y".into(),
-            Annotation::Real(f64::from(*row) * 140.),
+            Annotation::Real(f64::from(*row) * 300.),
         );
         *row += 1;
     }

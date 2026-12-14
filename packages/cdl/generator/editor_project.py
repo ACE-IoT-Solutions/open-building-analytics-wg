@@ -13,7 +13,7 @@ args = parser.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
 seen = set()
 for source in sorted(args.directory.glob("*.execution.jsonld")):
-    identifier = source.name.split("-")[0]
+    identifier = source.name.removesuffix(".execution.jsonld").split("-", 1)[0]
     if identifier in seen:
         continue
     seen.add(identifier)
@@ -35,12 +35,13 @@ for source in sorted(args.directory.glob("*.execution.jsonld")):
         for name in ready:
             depths[name] = max([depths[a] + 1 for a, b in edges if b == name] + [0])
             pending.remove(name)
+    # Match the current 280px host nodes and leave room for ports/equations.
     rows = {}
     layout = {}
     for name in blocks:
         column = depths[name]
         row = rows.get(column, 0)
-        layout[name] = {"x": column * 260, "y": row * 140}
+        layout[name] = {"x": column * 400, "y": row * 300}
         rows[column] = row + 1
     project = {
         "version": 1,

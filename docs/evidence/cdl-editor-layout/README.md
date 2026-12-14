@@ -1,0 +1,15 @@
+# Editor placement admission
+
+The generated editor projects used 260-pixel columns while the actual host renders 280-pixel nodes. The old matched default FC6 project contains 868 nodes and 1,812 overlapping pairs. Both generator annotations and project placement now use 400-pixel columns and 300-pixel rows. Actual imported diagrams cover 16 graphs and 5,509 nodes with zero overlaps; the largest measured node height is 193.59375 pixels.
+
+The actual sibling host also omitted its installed diagram component stylesheet. Its glyphs measured 269.75 pixels inside a 54.25-pixel header. The isolated source build imports the package's MIT component stylesheet before its theme; every tested glyph measures 36 pixels and stays inside its header. `sibling-stylesheet.patch` is the one-line repair. The sibling main checkout and remote repository remain unchanged. No component or visual-system stylesheet is vendored here.
+
+Before/after editor projects come from the same default graphs and published converter. Their graph objects match after removing only the two placement annotations; all IDs match. The browser uses persistent source builds, with no runtime stylesheet injection. Existing sibling WASM bytes were copied unchanged into both builds; this is an explicitly controlled binary comparison, not a fresh sibling Rust build.
+
+All 32 semantic/execution graph files match after removing only `urn:oba:layout:x` and `urn:oba:layout:y`. All 16 Modelica files are byte-identical. The refreshed gate passes 80 Python tests, 28 Rust tests, all 1,005 cases and exact full traces, and 2,048 published-CLI validations. Seven actual source-widget browser checks pass. No predicate, expected vector or canonical card was changed.
+
+The first import run found that default project names retained `.execution.jsonld`. Removing that suffix preserves per-case grouping and yields the correct 16 IDs. The complete native gate was rerun afterward; the initial receipt remains historical. The independent peer is a source/hash review, not a second runtime execution. Host integration and later publication remain separate gates.
+
+Replay `probe.mjs` with `OBA_EDITOR_PROJECTS`, `OBA_EDITOR_BEFORE_PROJECTS`, `OBA_EDITOR_BEFORE_DIST`, `OBA_EDITOR_AFTER_DIST` and an owned `OBA_EDITOR_RECEIPTS` output directory. Build both sibling trees from the recorded commit and dependency lock; apply only the prepared stylesheet import to the after build. Export the matching default projects with the original and updated placement helpers. The two local servers bind only loopback and are closed by the probe. Component and Buildings-derived graphics retain the sibling notices.
+
+After rebasing onto the merged 31-card metadata catalog, the full gate again passes all 1,005 native cases/traces and 2,048 validations, now with 84 Python and 28 Rust tests. A fresh WASM build, 31 Node tests and 14 actual code-widget/Source-definition/glossary browser checks pass. The Source definitions remain unavailable in this placement batch.
