@@ -3,7 +3,7 @@ import {
   observeEconomizerWorker,
   nativeTransport,
 } from "./economizer-preview-client";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Locator } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(({ page }) => {
@@ -17,6 +17,23 @@ const cards = Array.from({ length: 6 }, (_, index) =>
     ),
   ),
 );
+async function chartLabelLayout(view: Locator) {
+  return view.locator("svg").evaluate((svg) => {
+    const label = [...svg.querySelectorAll("text")].find(
+      (node) => node.textContent === "confirmed",
+    )!;
+    const bounds = label.getBBox();
+    const mark = svg.querySelector<SVGCircleElement>("[data-confirmed-index]")!;
+    return {
+      clearance:
+        mark.cx.baseVal.value - mark.r.baseVal.value - bounds.x - bounds.width,
+      renderedFontPixels:
+        (parseFloat(getComputedStyle(label).fontSize) *
+          svg.getBoundingClientRect().width) /
+        svg.viewBox.baseVal.width,
+    };
+  });
+}
 async function downloadNative(page: Page) {
   const promise = page.waitForEvent("download");
   await page
@@ -26,8 +43,9 @@ async function downloadNative(page: Page) {
 }
 test("all six literal worked examples run natively with exact source sidecars and indexed marks", async ({
   page,
-}) => {
+}, info) => {
   test.skip(!positive, "Explicit negative artifact mode");
+  await page.setViewportSize({ width: 1440, height: 1000 });
   for (const card of cards) {
     await page.goto(`./#rules/${card.id}`);
     await expect(
@@ -62,6 +80,15 @@ test("all six literal worked examples run natively with exact source sidecars an
       );
     expect(raw).toEqual(actual.raw.slice(0, 200));
     expect(confirmed).toEqual(actual.confirmed.slice(0, 200));
+    expect((await chartLabelLayout(view)).clearance).toBeGreaterThan(12);
+    if (card.id === "openfdd.econ-5") {
+      const screenshot = info.outputPath("econ-chart-desktop.png");
+      await view.screenshot({ path: screenshot });
+      await info.attach("econ-chart-desktop", {
+        path: screenshot,
+        contentType: "image/png",
+      });
+    }
     await expect(view.locator("[data-original-clock]")).toHaveText(
       vector.input[0].timestamp_utc,
     );
@@ -168,7 +195,7 @@ test("worker bounded reads retain broad clocks original inputs and exact native 
 });
 test("mobile trends support keyboard and axe with bounded finite SVG geometry", async ({
   page,
-}) => {
+}, info) => {
   test.skip(!positive, "Explicit negative artifact mode");
   await page.setViewportSize({ width: 390, height: 844 });
   for (const card of cards) {
@@ -198,6 +225,29 @@ test("mobile trends support keyboard and axe with bounded finite SVG geometry", 
       ),
     ).toBe(true);
     expect(await view.locator("svg").innerHTML()).not.toMatch(/NaN|Infinity/);
+    const layout = await chartLabelLayout(view);
+    expect(layout.clearance).toBeGreaterThan(12);
+    expect(layout.renderedFontPixels).toBeGreaterThanOrEqual(14);
+    const chart = view.getByRole("region", {
+      name: "Scrollable observation-index chart",
+      exact: true,
+    });
+    const screenshot = info.outputPath(`${card.id}-mobile-chart.png`);
+    await view.screenshot({ path: screenshot });
+    await info.attach(`${card.id}-mobile-chart`, {
+      path: screenshot,
+      contentType: "image/png",
+    });
+    await chart.focus();
+    await chart.press("ArrowRight");
+    await expect
+      .poll(() => chart.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
+    await page.getByLabel("Observation scrubber", { exact: true }).focus();
+    await page
+      .getByLabel("Observation scrubber", { exact: true })
+      .press("ArrowRight");
+    await expect(view).toHaveAttribute("data-view-index", "1");
   }
 });
 
