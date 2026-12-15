@@ -1,4 +1,5 @@
 """Closed parameter, physical binding, and exact input boundaries."""
+
 from collections.abc import Mapping
 from datetime import datetime, timedelta
 import json
@@ -83,25 +84,44 @@ def binding(rule, config, value, weather):
         fail("invalid_binding", path + "/equipmentId")
     proof = value["resolvedProofProvenance"]
     exact_mapping(proof, {"role", "basis"}, path + "/resolvedProofProvenance")
-    if (not isinstance(proof["role"], str) or proof["role"] != "operating_status"
-            or not meaningful(proof["basis"])):
+    if (
+        not isinstance(proof["role"], str)
+        or proof["role"] != "operating_status"
+        or not meaningful(proof["basis"])
+    ):
         fail("invalid_binding", path + "/resolvedProofProvenance")
     if rule in (3, 6):
         assoc = value["weatherAssociation"]
-        exact_mapping(assoc, {"siteId", "historyEquipmentId", "source"}, path + "/weatherAssociation")
-        if (not all(meaningful(v) for v in assoc.values())
-                or assoc["historyEquipmentId"] != value["equipmentId"]):
+        exact_mapping(
+            assoc, {"siteId", "historyEquipmentId", "source"}, path + "/weatherAssociation"
+        )
+        if (
+            not all(meaningful(v) for v in assoc.values())
+            or assoc["historyEquipmentId"] != value["equipmentId"]
+        ):
             fail("invalid_binding", path + "/weatherAssociation")
     if rule == 5:
         coil = value["preheatCoilBinding"]
-        exact_mapping(coil, {"coilId", "heatingCommandRole", "leavingAirTemperatureRole",
-                             "sameCoil", "evidenceRef"}, path + "/preheatCoilBinding")
-        if (not meaningful(coil["coilId"]) or not meaningful(coil["evidenceRef"])
-                or coil["sameCoil"] is not True
-                or not isinstance(coil["heatingCommandRole"], str)
-                or coil["heatingCommandRole"] != "heating_valve_position_command"
-                or not isinstance(coil["leavingAirTemperatureRole"], str)
-                or coil["leavingAirTemperatureRole"] != "preheat_heating_coil_outlet_air_temperature"):
+        exact_mapping(
+            coil,
+            {
+                "coilId",
+                "heatingCommandRole",
+                "leavingAirTemperatureRole",
+                "sameCoil",
+                "evidenceRef",
+            },
+            path + "/preheatCoilBinding",
+        )
+        if (
+            not meaningful(coil["coilId"])
+            or not meaningful(coil["evidenceRef"])
+            or coil["sameCoil"] is not True
+            or not isinstance(coil["heatingCommandRole"], str)
+            or coil["heatingCommandRole"] != "heating_valve_position_command"
+            or not isinstance(coil["leavingAirTemperatureRole"], str)
+            or coil["leavingAirTemperatureRole"] != "preheat_heating_coil_outlet_air_temperature"
+        ):
             fail("invalid_binding", path + "/preheatCoilBinding")
     roles = value["sourceRoleColumns"]
     allowed = set(config["required"]) | set(config["optional"])
@@ -139,8 +159,11 @@ def clock(value, path):
 
 
 def frame_shape(frame, path):
-    if (not isinstance(frame, pd.DataFrame) or isinstance(frame.columns, pd.MultiIndex)
-            or not frame.columns.is_unique):
+    if (
+        not isinstance(frame, pd.DataFrame)
+        or isinstance(frame.columns, pd.MultiIndex)
+        or not frame.columns.is_unique
+    ):
         fail("invalid_input", path)
 
 
@@ -162,8 +185,9 @@ def history(frame, bound, config):
         ticks.append(tick)
     columns = {}
     for role in set(config["required"]) | set(config["optional"]):
-        columns[role] = ([cell(v) for v in frame[role].tolist()] if role in roles
-                         else [None] * len(ticks))
+        columns[role] = (
+            [cell(v) for v in frame[role].tolist()] if role in roles else [None] * len(ticks)
+        )
     return ticks, columns
 
 

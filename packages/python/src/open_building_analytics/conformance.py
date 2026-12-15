@@ -101,18 +101,26 @@ def main():
                     request = decode_economizer(case_path, card["id"])
                     try:
                         actual = evaluate_exact(
-                            card["id"], pandas_frame(request["frame"]), request["params"],
+                            card["id"],
+                            pandas_frame(request["frame"]),
+                            request["params"],
                             economizer_binding=request["economizerBinding"],
-                            weather=pandas_frame(request["weather"]) if "weather" in request else None,
+                            weather=pandas_frame(request["weather"])
+                            if "weather" in request
+                            else None,
                         )
                     except EconomizerError as error:
                         actual = {"error": {"code": error.code, "path": error.path}}
                         if error.sqlstate is not None:
                             actual["error"]["sqlstate"] = error.sqlstate
                     errors = compare_economizer(actual, expected)
-                    diagnostics.append({
-                        "ruleId": card["id"], "caseId": case["id"], "economizerExecution": actual,
-                    })
+                    diagnostics.append(
+                        {
+                            "ruleId": card["id"],
+                            "caseId": case["id"],
+                            "economizerExecution": actual,
+                        }
+                    )
                 except (ValueError, KeyError, NotImplementedError) as error:
                     errors = [str(error)]
                 results.append(result_record(card["id"], case["id"], errors))

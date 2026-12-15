@@ -44,7 +44,9 @@ def test_golden_vector(path):
         request = decode_case(path, card["id"])
         try:
             actual = evaluate_economizer(
-                card["id"], pandas_frame(request["frame"]), request["params"],
+                card["id"],
+                pandas_frame(request["frame"]),
+                request["params"],
                 economizer_binding=request["economizerBinding"],
                 weather=pandas_frame(request["weather"]) if "weather" in request else None,
             )

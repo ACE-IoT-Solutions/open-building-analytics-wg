@@ -40,11 +40,13 @@ def _card(rule_id: str) -> None:
             "invalid_configuration", "Expected an economizer screening profile", "/card/pipeline"
         )
     entry = next(item for item in _registry()["rules"] if item["cardId"] == rule_id)
-    pipeline = {"economizerScreening": {
-        "profileId": PROFILE,
-        "sourceId": entry["sourceId"],
-        "pollSecondsParameter": "pollSeconds",
-    }}
+    pipeline = {
+        "economizerScreening": {
+            "profileId": PROFILE,
+            "sourceId": entry["sourceId"],
+            "pollSecondsParameter": "pollSeconds",
+        }
+    }
     for field, expected in (
         ("id", entry["cardId"]),
         ("family", "openfdd"),
@@ -58,8 +60,10 @@ def _card(rule_id: str) -> None:
                 "invalid_configuration", "Card differs from immutable profile", "/card/" + field
             )
     logic = card.get("logic")
-    if not isinstance(logic, dict) or logic.get("kind") != "procedural" or not _same(
-        logic.get("steps"), entry["steps"]
+    if (
+        not isinstance(logic, dict)
+        or logic.get("kind") != "procedural"
+        or not _same(logic.get("steps"), entry["steps"])
     ):
         raise CandidateError(
             "invalid_configuration", "Card procedure differs from immutable profile", "/card/logic"

@@ -22,11 +22,13 @@ def synthetic_card(rule_id):
         "id": rule_id,
         "family": "openfdd",
         "specVersion": "0.4.0",
-        "pipeline": {"economizerScreening": {
-            "profileId": public.PROFILE,
-            "sourceId": entry["sourceId"],
-            "pollSecondsParameter": "pollSeconds",
-        }},
+        "pipeline": {
+            "economizerScreening": {
+                "profileId": public.PROFILE,
+                "sourceId": entry["sourceId"],
+                "pollSecondsParameter": "pollSeconds",
+            }
+        },
         "roles": deepcopy(entry["roles"]),
         "parameters": deepcopy(entry["parameters"]),
         "logic": {"kind": "procedural", "steps": deepcopy(entry["steps"])},
@@ -51,13 +53,17 @@ def test_unknown_id_does_not_touch_data(rule_id):
     assert error.value.code == "unknown_rule" and error.value.path == "/ruleId"
 
 
-@pytest.mark.parametrize("field", ["id", "family", "specVersion", "pipeline", "roles", "parameters", "logic"])
+@pytest.mark.parametrize(
+    "field", ["id", "family", "specVersion", "pipeline", "roles", "parameters", "logic"]
+)
 def test_card_integrity_precedes_parameters_and_input(monkeypatch, field):
     card = synthetic_card("openfdd.econ-2")
     card[field] = {"changed": True}
     monkeypatch.setattr(public, "describe", lambda _: card)
     with pytest.raises(EconomizerError) as error:
-        evaluate_exact("openfdd.econ-2", Poison(), False, economizer_binding=Poison(), weather=Poison())
+        evaluate_exact(
+            "openfdd.econ-2", Poison(), False, economizer_binding=Poison(), weather=Poison()
+        )
     assert error.value.code == "invalid_configuration"
     assert error.value.path == "/card/" + field
 

@@ -1,11 +1,18 @@
 """Handwritten fixed-source gates and batch accumulation, with exact held quantities."""
+
 from bisect import bisect_right
 from math import ceil, isfinite
 
 from .primitives.clock import confirmation_reached
 from .primitives.numeric import PgNumeric, numeric_sum
 from .validation import (
-    CONFIG, WEB, CandidateError, binding, history, parameters, weather_frame,
+    CONFIG,
+    WEB,
+    CandidateError,
+    binding,
+    history,
+    parameters,
+    weather_frame,
 )
 
 PROFILE = "openfdd-economizer-postgres-16b34032-v1"
@@ -20,8 +27,9 @@ HUNDRED = PgNumeric.from_text("100.0")
 
 def arithmetic(value):
     if not isfinite(value):
-        raise CandidateError("source_execution_error", "SQLSTATE22003: float8 overflow",
-                             sqlstate="22003")
+        raise CandidateError(
+            "source_execution_error", "SQLSTATE22003: float8 overflow", sqlstate="22003"
+        )
     return value
 
 
@@ -29,17 +37,29 @@ def predicate(rule, r, p):
     """Only called after the preceding source CASE branches have passed."""
     damper, oat = r.get(DAMPER), r.get(OAT)
     if rule == 1:
-        return (damper is not None and oat is not None
-                and damper < p["econ1_damper_max"] and oat > p["econ1_oat_min"])
+        return (
+            damper is not None
+            and oat is not None
+            and damper < p["econ1_damper_max"]
+            and oat > p["econ1_oat_min"]
+        )
     if rule == 2:
-        return (damper is not None and oat is not None
-                and oat > p["econ2_oat_hi"] and damper > p["econ2_damper"])
+        return (
+            damper is not None
+            and oat is not None
+            and oat > p["econ2_oat_hi"]
+            and damper > p["econ2_damper"]
+        )
     if rule == 3:
         db, dp, cool = r[WEB[0]], r[WEB[1]], r["cooling_valve_position_command"]
-        return (all(v is not None for v in (db, dp, cool, damper))
-                and db >= p["econ3_db_min"] and db < p["econ3_db_max"]
-                and dp < p["econ3_dp_max"] and cool > p["clg_open_min"]
-                and damper < p["econ3_damper_hi"])
+        return (
+            all(v is not None for v in (db, dp, cool, damper))
+            and db >= p["econ3_db_min"]
+            and db < p["econ3_db_max"]
+            and dp < p["econ3_dp_max"]
+            and cool > p["clg_open_min"]
+            and damper < p["econ3_damper_hi"]
+        )
     if rule == 4:
         mat, rat = r["mixed_air_temperature"], r["return_air_temperature"]
         if any(v is None for v in (mat, rat, oat)):
@@ -59,8 +79,9 @@ def predicate(rule, r, p):
             return False
         ratio = arithmetic(numerator / denominator)
         if ratio == 0 and numerator != 0:
-            raise CandidateError("source_execution_error", "SQLSTATE22003: float8 underflow",
-                                 sqlstate="22003")
+            raise CandidateError(
+                "source_execution_error", "SQLSTATE22003: float8 underflow", sqlstate="22003"
+            )
         estimate = arithmetic(ratio * 100.0)
         # SQL evaluates the selected arithmetic before its nullable comparison.
         return threshold is not None and estimate < threshold
@@ -75,8 +96,12 @@ def predicate(rule, r, p):
         if oat < target:
             return arithmetic(preheat - target) > p["preheat_over"]
         return False
-    return (r[WEB[0]] is not None and damper is not None
-            and r[WEB[0]] < p["econ6_oat_max"] and damper > p["econ6_damper_max"])
+    return (
+        r[WEB[0]] is not None
+        and damper is not None
+        and r[WEB[0]] < p["econ6_oat_max"]
+        and damper > p["econ6_damper_max"]
+    )
 
 
 def fill_weather(ticks, columns, points):
@@ -106,10 +131,13 @@ def summarize(raw, confirmed, holds, active, suppressed):
         if suppressed:
             source = dict(faultHours=None, coveredHours="0.0", activeHours="0.0", faultPercent=None)
         else:
-            percent = (HUNDRED.mul(fault).div(active_total)
-                       if active_total.coefficient else ZERO)
-            source = dict(faultHours=fault.div(HOUR).text, coveredHours=covered.div(HOUR).text,
-                          activeHours=active_total.div(HOUR).text, faultPercent=percent.text)
+            percent = HUNDRED.mul(fault).div(active_total) if active_total.coefficient else ZERO
+            source = dict(
+                faultHours=fault.div(HOUR).text,
+                coveredHours=covered.div(HOUR).text,
+                activeHours=active_total.div(HOUR).text,
+                faultPercent=percent.text,
+            )
     if suppressed:
         fault = covered = active_total = ZERO
     if not count:
@@ -120,11 +148,20 @@ def summarize(raw, confirmed, holds, active, suppressed):
         status, reason = "not_assessed", "no_active_time"
     else:
         status, reason = ("fault" if fault.coefficient > 0 else "pass"), None
+
     def seconds(value):
         return float(value.as_fraction())
-    summary = dict(status=status, reason=reason, faultSeconds=seconds(fault),
-                   coveredSeconds=seconds(covered), activeSeconds=seconds(active_total))
-    return dict(profileId=PROFILE, raw=raw, confirmed=confirmed, summary=summary, sourceSummary=source)
+
+    summary = dict(
+        status=status,
+        reason=reason,
+        faultSeconds=seconds(fault),
+        coveredSeconds=seconds(covered),
+        activeSeconds=seconds(active_total),
+    )
+    return dict(
+        profileId=PROFILE, raw=raw, confirmed=confirmed, summary=summary, sourceSummary=source
+    )
 
 
 def evaluate_candidate(canonical_id, frame, params=None, *, economizer_binding, weather=None):
