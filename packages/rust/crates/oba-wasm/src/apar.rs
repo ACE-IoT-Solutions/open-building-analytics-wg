@@ -20,7 +20,7 @@ pub fn apar_utc_seconds(values: JsValue) -> Result<Float64Array, JsValue> {
 /// Immutable native input snapshot; each run still evaluates current parameters and binding.
 #[wasm_bindgen]
 pub struct AparBatch {
-    input: oba_rules::apar::AparInput,
+    input: oba_rules::apar::PreparedAparInput,
 }
 
 #[wasm_bindgen]
@@ -35,7 +35,11 @@ impl AparBatch {
     ) -> Result<AparBatch, JsValue> {
         oba_rules::require_native(id).map_err(super::error)?;
         Ok(Self {
-            input: read_input(timestamps, columns, equipment_ids)?,
+            input: oba_rules::apar::PreparedAparInput::new(read_input(
+                timestamps,
+                columns,
+                equipment_ids,
+            )?),
         })
     }
 
@@ -54,7 +58,9 @@ impl AparBatch {
         };
         let binding: Value = serde_wasm_bindgen::from_value(apar_binding).map_err(super::error)?;
         super::encode_output(
-            oba_rules::apar::evaluate(id, &self.input, &params, &binding).map_err(super::error)?,
+            self.input
+                .evaluate(id, &params, &binding)
+                .map_err(super::error)?,
         )
     }
 }

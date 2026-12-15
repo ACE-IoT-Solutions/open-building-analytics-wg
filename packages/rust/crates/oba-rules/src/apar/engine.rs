@@ -7,7 +7,7 @@ use super::{
     math::MathError,
     predicates::{self, Operands},
     summary::summarize,
-    types::AparInput,
+    types::Observation,
 };
 use crate::{RuleOutput, Timeline};
 use std::collections::{BTreeMap, VecDeque};
@@ -88,7 +88,11 @@ impl State {
     }
 }
 
-pub(super) fn evaluate(contract: &Contract, input: &AparInput, times: Vec<f64>) -> RuleOutput {
+pub(super) fn evaluate(
+    contract: &Contract,
+    input: &impl Observation,
+    times: Vec<f64>,
+) -> RuleOutput {
     let mut state = State::new(contract);
     let mut raw = Vec::with_capacity(times.len());
     let mut confirmed = Vec::with_capacity(times.len());

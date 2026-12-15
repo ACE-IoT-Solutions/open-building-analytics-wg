@@ -133,3 +133,13 @@ impl AparInput {
             .and_then(numeric)
     }
 }
+
+/// Internal numerical reads shared by raw and immutable prepared batches.
+pub(super) trait Observation {
+    fn value(&self, column: &str, row: usize) -> Option<f64>;
+}
+impl Observation for AparInput {
+    fn value(&self, column: &str, row: usize) -> Option<f64> {
+        AparInput::value(self, column, row)
+    }
+}
