@@ -17,6 +17,20 @@ for (const id of ids) {
     await expect(
       page.getByRole("heading", { name: "Attributed SQL screening profile" }),
     ).toBeVisible();
+    const limitations = page.getByText(
+      "Draft source content. Independent source/corpus review",
+      { exact: false },
+    );
+    await expect(limitations).toContainText("Python and Rust exact batch APIs");
+    await expect(limitations).toContainText(
+      "SQL, R, Axon and CDL remain unavailable",
+    );
+    await expect(limitations).not.toContainText(
+      "No native evaluator is available",
+    );
+    await expect(limitations).not.toContainText(
+      "native implementations remain pending",
+    );
     await expect(
       page
         .getByRole("region", { name: "Draft source SQL screening contract" })

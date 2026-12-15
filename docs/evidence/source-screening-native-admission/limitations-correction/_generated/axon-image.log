@@ -1,0 +1,20 @@
+time="2026-12-15T03:36:07-05:00" level=error msg="failed to close build request body: 1 error occurred:\n\t* lstat /private/tmp/oba-source-screening-native-admission-20261215/packages/cdl/build/canonical/results.json: no such file or directory\n\n\n"
+Error: Post "http://d/v6.2.0/libpod/build?compressionFormat=gzip&cpuperiod=100000&cpuquota=100000&dockerfile=%5B%22packages%2Faxon%2Fcontainer%2FContainerfile%22%5D&forceCompressionFormat=1&forcerm=1&httpproxy=1&idmappingoptions=%7B%22HostUIDMapping%22%3Atrue%2C%22HostGIDMapping%22%3Atrue%2C%22UIDMap%22%3A%5B%5D%2C%22GIDMap%22%3A%5B%5D%2C%22AutoUserNs%22%3Afalse%2C%22AutoUserNsOpts%22%3A%7B%22Size%22%3A0%2C%22InitialSize%22%3A0%2C%22PasswdFile%22%3A%22%22%2C%22GroupFile%22%3A%22%22%2C%22AdditionalUIDMappings%22%3Anull%2C%22AdditionalGIDMappings%22%3Anull%7D%7D&inheritannotations=1&isolation=0&jobs=1&layers=1&memory=805306368&memswap=805306368&networkmode=0&nsoptions=%5B%7B%22Name%22%3A%22user%22%2C%22Host%22%3Atrue%2C%22Path%22%3A%22%22%7D%5D&omithistory=0&output=localhost%2Foba-axon-ahus%3A4.0.7&outputformat=application%2Fvnd.oci.image.manifest.v1%2Bjson&pullpolicy=missing&retry=3&retry-delay=2s&rewritetimestamp=0&rm=1&shmsize=67108864&t=localhost%2Foba-axon-ahus%3A4.0.7": io: read/write on closed pipe
+Traceback (most recent call last):
+  File "/private/tmp/oba-source-screening-native-admission-20261215/packages/axon/container/build.py", line 102, in <module>
+    main()
+    ~~~~^^
+  File "/private/tmp/oba-source-screening-native-admission-20261215/packages/axon/container/build.py", line 73, in main
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        [
+        ^
+    ...<12 lines>...
+        check=True,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['podman', 'build', '--cpu-period=100000', '--cpu-quota=100000', '--memory=768m', '--memory-swap=768m', '-t', 'localhost/oba-axon-ahus:4.0.7', '-f', '/private/tmp/oba-source-screening-native-admission-20261215/packages/axon/container/Containerfile', '/private/tmp/oba-source-screening-native-admission-20261215']' returned non-zero exit status 125.
