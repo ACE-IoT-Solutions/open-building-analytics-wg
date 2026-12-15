@@ -1,0 +1,11 @@
+# APAR immutable numeric-cell preparation
+
+The retained-input worker still stored JSON numeric cells. With the pinned serde_json arbitrary-precision feature, every Number::as_f64 call parses its decimal string. Current context, normalization and filtered operands repeatedly read these same immutable cells during every complete batch.
+
+PreparedAparInput owns the original typed input plus finite Option<f64> columns decoded once using the existing numeric policy. A private Observation trait supplies identical cell reads to the unchanged context and engine logic. Each prepared evaluation still resolves current rule, parameters and binding, validates the original input in the existing error order, creates fresh fold state, and evaluates every observation. The WASM batch constructor preserves its availability-first guard and stores this opaque prepared object. No state or output is memoized.
+
+The runtime was frozen after compilation and before the new controls executed. All six runtime pins remain unchanged. Four new tests pass: 351 full raw/prepared outputs compare exactly; fifteen typed and finite witnesses independently check missingness and original F64 bits, including negative zero and positive/negative minimum subnormals; current parameters and binding change results, mutated caller copies cannot change captured inputs; typed clock/shape/identity/configuration and unavailable-rule errors retain their original priority. Full workspace tests pass 109 cases (105 existing plus four new). Explicit Rust 1.85 all-targets and wasm32 checks, strict Clippy and formatting also pass.
+
+This is a functional/source proof. Actual prepared WASM execution and unchanged 28-rule/2,000-sample timing cohorts are pending Root’s integration. No performance or causal attribution claim is made. Source evidence identifies repeated decimal parsing as removable work, not the proven sole cause of earlier CI timing tails.
+
+The object retains original typed cells and adds decoded Option arrays, trading bounded additional input memory for fewer repeated conversions. Fresh timestamp validation and equipment identity scans are deliberately retained. No package bundle, registry, card, frozen expected value, predicate, arithmetic, temporal or summary implementation changed. Existing raw evaluate and classify_context APIs remain intact.
