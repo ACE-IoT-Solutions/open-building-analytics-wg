@@ -1,7 +1,9 @@
 //! Typed-array browser bindings for native educational rule kernels.
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
+mod aircx;
 mod apar;
+pub use aircx::{preflight_aircx, run_aircx};
 mod screening;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};
@@ -46,6 +48,11 @@ pub fn run(
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    if id.starts_with("aircx.") {
+        return Err(error(
+            "invalid_configuration: use run_aircx with explicit aircx_binding",
+        ));
+    }
     if oba_rules::describe(id).map_err(error)?["pipeline"]
         .get("sourceScreening")
         .is_some()

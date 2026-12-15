@@ -30,7 +30,11 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
     }
     paths.extend(
         root / name
-        for name in ["conformance/provenance.py", "conformance/results.schema.json"]
+        for name in [
+            "conformance/provenance.py",
+            "conformance/results.schema.json",
+            "conformance/aircx.py",
+        ]
         if (root / name).exists()
     )
     if language is not None:
@@ -68,6 +72,19 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language)
         if screening_bindings is not None:
             paths.extend(screening_bindings.glob("*.json"))
+        aircx_runtime = {
+            "python": (
+                package / "src/open_building_analytics/aircx",
+                ("_condition_data.json", "_parameter_data.json"),
+            ),
+            "rust": (
+                package / "crates/oba-rules/src/aircx/data",
+                ("conditions.json", "binding.json", "defaults.json"),
+            ),
+        }.get(language)
+        if aircx_runtime is not None:
+            directory, names = aircx_runtime
+            paths.extend(path for name in names if (path := directory / name).is_file())
         if language == "rust":
             # Exact runtime metadata/registry/notices shipped in the standalone crate.
             paths.extend((package / "crates/oba-rules/bundle").rglob("*"))
