@@ -139,7 +139,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
         v-model.number="index"
         type="range"
         min="0"
-        :max="snapshot?.timelineCount - 1"
+        :max="(snapshot?.timelineCount ?? 1) - 1"
         step="1"
     /></label>
     <label v-if="snapshot?.timelineCount || (busy && slots.length)"
@@ -147,7 +147,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
         v-model.number="index"
         type="number"
         min="0"
-        :max="snapshot?.timelineCount - 1"
+        :max="(snapshot?.timelineCount ?? 1) - 1"
         step="1"
     /></label>
     <div
@@ -185,7 +185,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
         v-model.number="summaryIndex"
         type="number"
         min="0"
-        :max="snapshot?.summaryCount - 1"
+        :max="(snapshot?.summaryCount ?? 1) - 1"
         step="1"
     /></label>
     <div
