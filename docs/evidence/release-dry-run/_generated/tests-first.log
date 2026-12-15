@@ -1,0 +1,25 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+.....F..                                                                 [100%]
+=================================== FAILURES ===================================
+_______________ test_reproducible_archive_excludes_unlisted_file _______________
+
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1240/test_reproducible_archive_excl0')
+
+    def test_reproducible_archive_excludes_unlisted_file(tmp_path):
+        source = tmp_path / "source"
+        source.mkdir()
+        (source / "source.sql").write_text("SELECT 1")
+        (source / "untracked-secret").write_text("never archive")
+        a, b = tmp_path / "a.tar.gz", tmp_path / "b.tar.gz"
+        archive(source, [source / "source.sql"], a, "package")
+        archive(source, [source / "source.sql"], b, "package")
+>       assert sha(a) == sha(b)
+E       AssertionError: assert '8eef163729d1...d0f9282bb514c' == '877a4d73399c...21f781cc31527'
+E         
+E         - 877a4d73399cead4a741c24230f063980b8c14673e39c0e0a6421f781cc31527
+E         + 8eef163729d10bcf71f772afce7fdffb423b67e91b466d3edf3d0f9282bb514c
+
+scripts/release/test_release.py:75: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/release/test_release.py::test_reproducible_archive_excludes_unlisted_file
+1 failed, 7 passed in 0.04s

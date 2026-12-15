@@ -9,3 +9,7 @@
 
 These packaging changes preserve numerical kernels and public evaluation contracts.
 Registry publication remains a separate release step.
+
+## Release preparation (unreleased)
+
+The six-package dry run reuses exact installed-artifact evidence only after source and archive checks. Core and CLI remain unpublished; a local extracted core patch proves CLI installability before registry publication.
