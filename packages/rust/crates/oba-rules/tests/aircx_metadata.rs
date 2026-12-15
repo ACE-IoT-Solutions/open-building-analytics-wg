@@ -23,9 +23,10 @@ fn all_seventeen_c6_definitions_refuse_before_bad_inputs_and_parameters() {
             timestamps: vec![f64::NAN],
             columns: BTreeMap::new(),
         };
-        assert!(evaluate(id, &input, &Params::new())
-            .unwrap_err()
-            .contains(&expected));
+        assert_eq!(
+            evaluate(id, &input, &Params::new()).unwrap_err(),
+            "not_implemented at /conditionId"
+        );
         assert!(RuleState::new(id, &Params::new())
             .err()
             .unwrap()
