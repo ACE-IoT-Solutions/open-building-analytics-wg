@@ -2,20 +2,13 @@ import {
   positive,
   observeEconomizerWorker,
   nativeTransport,
+  retainEvidence,
 } from "./economizer-preview-client";
 import { expect, test } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
 import { cards, cohort } from "./economizer-w3-fixtures";
 test.beforeEach(({ page }) => {
   observeEconomizerWorker(page);
 });
-function retain(name: string, value: unknown) {
-  mkdirSync("test-results/economizer-w3", { recursive: true });
-  writeFileSync(
-    `test-results/economizer-w3/${name}.json`,
-    JSON.stringify(value, null, 2),
-  );
-}
 test("six native economizer workers meet unchanged warm 2000-row 5ms budget", async ({
   page,
 }) => {
@@ -75,7 +68,7 @@ test("six native economizer workers meet unchanged warm 2000-row 5ms budget", as
     },
     cards.map((card) => cohort(card, 2000)),
   );
-  retain("worker-2000", evidence);
+  await retainEvidence("worker-2000", evidence);
   for (const row of evidence) expect(row.p95, row.ruleId).toBeLessThan(5);
 });
 for (const pattern of ["constant", "alternating"])
@@ -186,6 +179,6 @@ for (const pattern of ["constant", "alternating"])
         budgetMs: 16.7,
       };
     }, pattern);
-    retain(`ui-2000-${pattern}`, evidence);
+    await retainEvidence(`ui-2000-${pattern}`, evidence);
     expect(evidence.p95).toBeLessThan(16.7);
   });

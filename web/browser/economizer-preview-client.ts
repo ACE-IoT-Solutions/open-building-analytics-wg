@@ -1,6 +1,7 @@
 /** Test-only transport adaptation. Nothing here is imported into the product build. */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import ts from "typescript";
 import { test, type Page } from "@playwright/test";
 import type { EconomizerEngine } from "../src/lib/economizer/runtime";
@@ -87,12 +88,10 @@ export async function nativeTransport<T, A>(
       );
     }),
   ]).finally(() => clearTimeout(timeout));
-  await test
-    .info()
-    .attach("actual-economizer-worker-url", {
-      body: url,
-      contentType: "text/plain",
-    });
+  await test.info().attach("actual-economizer-worker-url", {
+    body: url,
+    contentType: "text/plain",
+  });
   return page.evaluate(
     async ({ transport, url, callback, argument }) => {
       const Engine = new Function(
@@ -108,4 +107,13 @@ export async function nativeTransport<T, A>(
     },
     { transport, url, callback: callback.toString(), argument },
   );
+}
+
+/** Own each capture through Playwright so a different project's cleanup cannot erase it. */
+export async function retainEvidence(name: string, value: unknown) {
+  const info = test.info();
+  const path = info.outputPath(`${name}.json`);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify(value, null, 2));
+  await info.attach(name, { path, contentType: "application/json" });
 }

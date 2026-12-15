@@ -160,7 +160,7 @@ test("actual canonical worker redirects all17 C6 contracts before invalid input"
     }
   }, workerUrl);
   expect(evidence.ids.sort()).toEqual(cards.map((card) => card.id).sort());
-  expect(maintainedCards).toHaveLength(104);
+  expect(maintainedCards).toHaveLength(110);
   expect(evidence.total).toBe(maintainedCards.length);
   expect(evidence.catalog.sort((a, b) => a.id.localeCompare(b.id))).toEqual(
     maintainedCards,

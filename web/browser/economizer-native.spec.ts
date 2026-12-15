@@ -2,11 +2,12 @@ import {
   positive,
   observeEconomizerWorker,
   nativeTransport,
+  retainEvidence,
 } from "./economizer-preview-client";
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 const corpus = fileURLToPath(
   new URL(
     "../../docs/evidence/openfdd-economizer-browser-w3-20261215/_generated/frozen-corpus/",
@@ -53,11 +54,7 @@ test("public dedicated worker replays frozen 355 exact native cases", async ({
     },
     requests,
   );
-  mkdirSync("test-results/economizer", { recursive: true });
-  writeFileSync(
-    "test-results/economizer/actual355.json",
-    JSON.stringify(actual),
-  );
+  await retainEvidence("actual355", actual);
   for (let index = 0; index < actual.length; index++)
     expect(actual[index], `frozen case ${index}`).toEqual(
       expected[index].error
@@ -259,17 +256,13 @@ test("100k CSV native evaluation, download, invalidation and local privacy", asy
   await expect(
     workspace.getByRole("region", { name: "Exact native economizer result" }),
   ).toHaveCount(0);
-  mkdirSync("test-results/economizer", { recursive: true });
-  writeFileSync(
-    "test-results/economizer/capacity.json",
-    JSON.stringify({
-      rows: 100000,
-      csvBytes: csv.length,
-      elapsedMs,
-      outboundRequests: outbound.length,
-      downloadKeys: Object.keys(result),
-    }),
-  );
+  await retainEvidence("capacity", {
+    rows: 100000,
+    csvBytes: csv.length,
+    elapsedMs,
+    outboundRequests: outbound.length,
+    downloadKeys: Object.keys(result),
+  });
 });
 
 test("history, parameter, role, identity and weather edits invalidate native snapshots", async ({
