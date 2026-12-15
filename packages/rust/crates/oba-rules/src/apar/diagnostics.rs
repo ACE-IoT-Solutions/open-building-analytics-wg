@@ -32,18 +32,18 @@ pub(super) fn averaged_name(symbol: &str) -> &'static str {
     }
 }
 
-pub(super) fn empty(contract: &Contract) -> BTreeMap<String, Vec<Option<f64>>> {
+pub(super) fn empty(contract: &Contract, capacity: usize) -> BTreeMap<String, Vec<Option<f64>>> {
     let mut result: BTreeMap<String, Vec<Option<f64>>> = BASE_KEYS
         .iter()
         .filter(|key| **key != "transitionCount" || contract.number == 28)
-        .map(|key| ((*key).to_owned(), Vec::new()))
+        .map(|key| ((*key).to_owned(), Vec::with_capacity(capacity)))
         .collect();
     for (symbol, definition) in &contract.operands {
         if matches!(
             definition["stage"].as_str(),
             Some("EWMA" | "normalized-EWMA")
         ) {
-            result.insert(averaged_name(symbol).into(), Vec::new());
+            result.insert(averaged_name(symbol).into(), Vec::with_capacity(capacity));
         }
     }
     result
