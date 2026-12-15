@@ -112,9 +112,11 @@ def test_analysis_checks_procedural_local_dimensions_and_registered_role_scope()
 def test_literal_projection_custody_and_missing_kind_map():
     projection = read(ROOT / "docs/evidence/c5-metadata-admission/fixture-projection.json")
     assert len(projection["cases"]) == 72
-    assert len(VECTORS) == 72 and len(CONTROLS) == 115
+    assert len(VECTORS) == 73 and len(CONTROLS) == 115
     assert {case["target"] + "/case.json" for case in projection["cases"]} == {
-        path.relative_to(ROOT).as_posix() for path in VECTORS
+        path.relative_to(ROOT).as_posix()
+        for path in VECTORS
+        if path.parent.name != "open-reset-nonzero-mean-discriminator"
     }
     for case in projection["cases"]:
         source = FROZEN / case["source"]

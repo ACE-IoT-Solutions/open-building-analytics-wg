@@ -1,0 +1,50 @@
+# Independent VPACC source and hand-contract review
+
+Base: `65e3d8c5e6def3cd20af3f0bc415d891ec4498a5`, 2026-12-15.
+Reviewer: `/root/vpacc_source_peer`, separate from prior numerical authors and native writers.
+Disposition: scientific hand contracts reviewed; public fixture type projection requires correction before native admission. No native candidate, capability promotion, or repository file was authored by this reviewer.
+
+## Method and custody
+
+Read all three cards/notes, README/registry/binding and vector schemas, 72 current CSV/case/expected histories, their 72 frozen literal/RLE originals, and all 115 admission controls. `_generated/segments.txt` records literal input segments and literal expected runs for inspection. It is a display of existing artifacts, not calculated expectations. `_generated/case-ledger.json` records per-case hand arithmetic and temporal facts. Read all 115 single-feature binding/calibration mutations; `_generated/admission.txt` preserves their full bindings and headers. The scalar recurrences were reasoned by hand; no evaluator/reference oracle was implemented or run and no expected outputs were generated.
+
+`metadata_review.py` performs only custody and comparison of published literals. All 72 clock lists and literal raw/confirmed/upper/lower/summary projections match frozen originals; this does not establish CSV type preservation. All 115 admission witness hashes match. A separate metadata check verifies 261 existing candidate/source/operational pins after resolving preserved historical paths into their frozen locations. Both downloaded primary PDFs match the source registry exactly. Input file hashes are in `_generated/input-manifest.json`.
+
+All seven required kinds exist separately in each family. Totals: healthy5, fault5, boundary11, missing27, gap3, gate_off9, irregular12. Nine irregular fixtures are clock refusals; three are empty histories. Counts by family: airflow21, zone24, reheat27. Admission controls: airflow37, zone40, reheat38.
+
+## Primary source conclusions
+
+NISTIR6964 sha256 `893de0846778d30289f66988c6b73a1e5cc2c51c83ad1b161c0d49545b96f550`.
+Read §4.1.1–4.1.6, printed55–60 (PDF60–65), §4.2.2–4.2.3 printed61–65, §4.3.2–4.3.3 printed67, and §4.4.2–4.4.3 printed73. Eq1 standardizes signed current error using normal-operation mean/positive standard deviation; Eq2 upper and Eq3 lower positive-magnitude sums compare strictly beyond h. Three channels belong to this governing report. Signed-negative lower accumulator in the adopted policy is the negative of its magnitude chart.
+
+NISTIR6994 sha256 `85749e94bf25a2a08b2e30875a8ea5c438ebbd2aae2eb9bb430bdbea4dc5da89`.
+Read §2.2.2–2.2.7, printed13–19. Eq2b directly gives signed-negative lower recurrence; Eq5c gives zone minus heating setpoint below the heating target, correcting the printed6964 positive cold error. Both source images were visually inspected:6964 printed59 and6994 printed17 explicitly show equality in the zero comfort band. OCR drops the equality strokes and must not govern this point.
+
+The airflow channel uses own terminal flow minus own active tracking target; it does not use absolute flow or relative target error. The qualified reheat reference pair follows its own thermal path. The report permits a serving-AHU supply-air approximation; it does not authorize nearest-temperature, zone-temperature or water-temperature substitution. Source6964 printed65 describes nonclosed reheat resetting the error and chart; this supports the adopted forcezero branch rather than normalizing zero with nonzero mu.
+
+Normal-operation statistics and threshold campaigns are context-specific:6964 ERS four controllers/eight days, simulation reuse due to low process variation, and seasonal emulation aggregate/worst-case choices. Their values are not universal defaults. Source6994's fourth absolute-airflow channel, study-specific k3/h900 and ordinary alarm-reset/event counts are expressly excluded from the governing three-channel profile. No field accuracy or commissioned-control conclusion follows from passing fixtures.
+
+## Preserved first findings
+
+1. **Typed string lost in CSV projection, native blocker.** Frozen `docs/evidence/c5-metadata-admission/frozen-candidates/reheat-differential/vectors/invalid-command-0/case.candidate.json`, `inputRle.constants.reheatCommand`, is JSON string `"0"`. Original unknown raw/confirmed and zero sums are correct for that typed input. Public `rules/vpacc/reheat-differential/vectors/invalid-command-0/input.csv` instead contains token `0`, identical to legitimate numerical command0. Its expected file still asserts unknown/missing_required_input. Ordinary numerical CSV parsing cannot recover the original type. Preserve these bytes; explicitly select a VPACC typed-JSON fixture input that preserves all column values. Keep a valid numerical0 companion. Do not special-case candidate behavior by case id or change the token into arbitrary invalid text.
+2. **Historical fractional-origin control differs from native domain.** Frozen `operational-witnesses/sampling.json` case `fractional-origin` admits `[0.5,60.5,120.5]`. Current metadata fixture validator and the newly adopted native contract admit whole seconds only. Preserve the old evidence-only control and explicitly mark its fractional-domain admission superseded for native policy. Source reports do not decide this typed boundary.
+3. **Normalization branch coverage is weaker than its title.** `open-reset-does-not-normalize-zero` has mu2/sigma1/kMinus3. Incorrectly normalizing forced0 givesz-2, which still clamps both sums0. Its outputs are sound but do not distinguish that erroneous computation. Add a separate independently hand-authored case with mu5/sigma1/kMinus3 and valid positive command: correct sums stay0; incorrect normalization grows lower by-2. Freeze this before native candidates.
+4. **Unavailable history shape is an API addition.** Existing three admission controls and original binding witnesses establish `not_applicable/structural_unavailable`, but provide no whole-history array shape. Empty arrays and zero totals before accessing frame are a consistent new explicit API choice, not a previously demonstrated history expectation.
+
+Review utility first failures are also retained here: initial display used nonexistent `timestamp` instead of `timestamp_utc`; initial original inspection/comparison omitted the original `expectedRle` branch and raised KeyError. These were display/comparison defects, not scientific discrepancies; subsequent inspection includes all branches. No file under review was changed.
+
+## Native contract resolutions communicated by Root
+
+Root explicitly adopted the preserved operational contract's exact summary order, including positive held fault duration first and known-occupied coverage denominator. Native calls are per-batch/stateless; recalibration uses a fresh call/state. Python entry point is `evaluate_candidate(canonical_id, frame, params=None, *, vpacc_binding)` with a corresponding Rust frame route. Public success retains exactly policyId/raw/confirmed/diagnostics/summary. Typed refusal carries code/path and no fabricated assessment. Root chose structural-unavailable empty arrays/zero summary before frame access while retaining common envelope requirements.
+
+Root adopted binary64 finite real cells excluding Boolean/text, explicit occupancy grammar, and recurrence order `((S+z)-kPlus)` / `((T+z)+kMinus)`. Check every intermediate before clamp; unrepresentable arithmetic clears only affected channel. Canonicalize clamped accumulator0 to positive0. Allow finite IEEE underflow; no invented database-style refusal. The forcezero reheat branch never standardizes its forced error.
+
+Root chose exact integer-valued epochseconds/UTC datetimes in years0001..9999; all integral seconds in this domain are exactly representable. Reject bool/naive/nonUTC/fractional coordinates. Grid anchored at first observation; no microtick/float-adjacent uniqueness restriction, pandas nanosecond range, host timezone, interpolation or final hold.
+
+Recommended exact ASCII string grammar, pending Root confirmation: `YYYY-MM-DDTHH:MM:SS(?:[.,]0+)?(?:Z|\+00:00)`, with real calendar validation, years0001..9999 and seconds00..59. Prior metadata tests intentionally admit comma zero tails and `+00:00`; all72 files use canonicalZ. Existing `datetime.fromisoformat` incidentally also accepts basic/week dates, non-T separators and alternate zero-offset forms; they have no fixture/test authority and should be explicitly excluded. No primitive reuse is approved yet.
+
+Remaining API decisions before blind freeze: exact typed JSON input discriminator/table shape; refusal path vocabulary and precedence for multiple simultaneous envelope/structural/role/calibration/column/clock failures; whether code/path schema requires amendment (current expected schema allows code only); accepted numeric Python scalar classes and Rust JSON overflow handling; unknown params/coverageFloor validation; row shape/duplicate-column/equipment-id identity handling. Existing single-feature controls do not settle simultaneous-failure ordering. Keep typed lexical refusal distinct from an unknown observation.
+
+## Source-only blind packet plan, not frozen
+
+After representation correction and API resolution are independently reviewed, freeze a packet containing normative prose, registry, binding/result schemas, API/clock/arithmetic/refusal contract, and source hashes/locators. Include original source PDFs by private inspection path or source URL rather than committing them. Extract operative prose without numerical worked histories. Exclude every condition/admission expected fixture, hand-basis/teaching example, operational JSON trace, candidate oracle, review ledger and prior native code. Two fresh writers should receive only that packet and approved pure-clock/literal primitives after domain-fit review. Reviewers retain all hidden histories and assess independent implementations against frozen hand expectations. No packet has been finalized by this reviewer.

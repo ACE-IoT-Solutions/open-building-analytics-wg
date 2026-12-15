@@ -34,13 +34,14 @@ def validator(name, root=ROOT):
         "apar-logic.schema.json",
         "apar-binding.schema.json",
         "vpacc-binding.schema.json",
+        "vpacc-vector-expected.schema.json",
     ):
         path = root / "spec" / filename
         if not path.exists():
             continue
         document = json.loads(path.read_text())
         resource = referencing.Resource.from_contents(document)
-        resources.extend([(document["$id"], resource), (filename, resource)])
+        resources.extend([(document.get("$id", filename), resource), (filename, resource)])
     registry = referencing.Registry().with_resources(resources)
     for schema_path in [
         *(root / "spec").glob("unitary-*.schema.json"),
@@ -264,12 +265,14 @@ def validate(root=ROOT):
                 f"{case_path}: APAR binding: {e}" for e in validate_case_binding(card, case)
             )
             if vpacc:
-                with (case_path.parent / "input.csv").open() as stream:
-                    reader = csv.DictReader(stream)
-                    vpacc_rows = list(reader)
-                    refusal = fixture_admission(
-                        card, case, reader.fieldnames or [], vpacc_rows, root
-                    )
+                from scripts.vpacc_fixture import load_fixture
+
+                try:
+                    fieldnames, vpacc_rows = load_fixture(case_path)
+                    refusal = fixture_admission(card, case, fieldnames, vpacc_rows, root)
+                except ValueError as failure:
+                    errors.append(f"{case_path}: invalid VPACC fixture: {failure}")
+                    continue
                 if "error" in expected:
                     if refusal != expected["error"]["code"]:
                         errors.append(f"{case_path}: VPACC refusal does not match structural input")

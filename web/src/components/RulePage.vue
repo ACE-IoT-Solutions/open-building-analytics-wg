@@ -441,7 +441,9 @@ function download(value: unknown, filename: string) {
         <span
           v-for="filename in rule.aircxVectors
             ? ['case.json', 'expected.json']
-            : ['input.csv', 'case.json', 'expected.json']"
+            : 'typedInput' in item.case
+              ? ['input.typed.json', 'input.csv', 'case.json', 'expected.json']
+              : ['input.csv', 'case.json', 'expected.json']"
           :key="filename"
         >
           ·
