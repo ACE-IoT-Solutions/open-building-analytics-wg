@@ -1,9 +1,10 @@
 # Release dry run and publication prerequisites
 
-The release command builds concrete downloadable distributions for all six language packages.
-It never creates a tag, release, registry entry or r-universe registration. The tag trigger and
-manual workflow both run the same no-publish path; a manual publication request fails before
-building. These are educational reference screening rules, not commissioned controls.
+The assembly command builds concrete downloadable distributions for all six language packages.
+It never creates a tag, release, registry entry or r-universe registration. Tag pushes and default
+manual runs build without publishing. Separately gated future publication jobs are defined below;
+none has been invoked by this work. These are educational reference screening rules, not
+commissioned controls.
 
 ```sh
 uv sync --locked
@@ -61,8 +62,48 @@ Before any later publication, obtain explicit authorization, reserve/confirm app
 registry permissions, register r-universe, and configure protected release credentials. PyPI
 trusted-publisher preparation uses repository `ACE-IoT-Solutions/open-building-analytics-wg`,
 workflow `release.yml` and proposed environment `pypi`; configuration was not changed by this
-work. A future reviewed publishing job needs that protected environment and narrowly scoped
-`id-token: write`. Existing workflow permissions remain read-only. Publish `oba-rules` before
+work. The prepared Python publishing job requires that protected environment and grants narrowly
+scoped `id-token: write` only to that job. Ordinary builds remain read-only with no registry
+secrets or OIDC permission. Publish `oba-rules` before
 CLI/WASM dependents, then repeat their registry-backed installs without the local Cargo patch.
 CRAN is a later owner decision. No namespace lookup or dry run is a reservation or publication.
 Old-portal archival, private-runtime public naming/linking and maintainer outreach stay held.
+
+## Prepared publication jobs (not executed)
+
+The [workflow](../.github/workflows/release.yml) now contains actual PyPI trusted-publisher,
+crates.io, R-universe registry and GitHub release attachment steps. They require a manual run
+on an existing `v*` tag with `publish=true`, successful six-package dry-run verification, this
+repository identity, and explicit repository variables `OBA_ENABLE_PUBLICATION=true` and
+`OBA_PUBLICATION_PREREQUISITES_CONFIRMED=true`. `OBA_PORTAL_ACCEPTED_COMMIT` must equal the
+exact tagged source commit. Leaving these unset keeps publishing disabled.
+
+The source commit must match the build manifest and its worktree must have been clean.
+Preflight reads actual GitHub environment configuration and rejects missing required-reviewer
+protection for `release-approval`, `pypi`, `crates-io`, `r-universe` and `github-release`.
+Those environments and reviewer rules are external prerequisites; this task creates none.
+Only the preflight gets additional Actions read access for that inspection. Only Python's
+publisher gets OIDC; only the final release attachment job gets repository contents write.
+
+Configure `CARGO_REGISTRY_TOKEN` in the crates environment after namespace permission checks.
+The Rust job publishes core first, waits for its registry visibility, then publishes CLI/WASM.
+It installs the real CLI from the registry without a local core patch and runs the installed
+artifact acceptance. Cargo performs normal registry packaging from the exact tagged source;
+local dry-run crate bytes and receipts remain their separately identified build evidence.
+
+For R, configure `OBA_R_UNIVERSE_REGISTRY` as `<org>/<org>.r-universe.dev`, install the
+R-universe app externally and grant a registry-scoped `R_UNIVERSE_REGISTRY_TOKEN` only to the
+protected R job. Its step preserves other package entries and records this exact source tag
+plus `subdir: packages/r`, then commits/pushes that registry entry. R-universe builds and actual
+public installation remain separate asynchronous acceptance, not asserted from registration.
+CRAN submission remains a separate owner decision.
+
+The final protected job attaches all verified distributions, conformance reports, notices and
+checksums to a GitHub release for the already-existing tag. No job creates the tag. All publisher
+jobs depend on successful protected preflight; rejected/missing gates prevent them running.
+Remote workflow execution, registry/r-universe configuration and actual publication remain
+pending. Authoring these definitions does not complete F7 or M6.
+
+Implementation references: [PyPA trusted publisher action](https://github.com/pypa/gh-action-pypi-publish),
+[R-universe registry format](https://docs.r-universe.dev/publish/set-up.html), and
+[GitHub environment inspection](https://docs.github.com/en/rest/deployments/environments#get-an-environment).
