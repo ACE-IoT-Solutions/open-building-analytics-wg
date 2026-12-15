@@ -1,0 +1,905 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+..............................................................s......... [ 59%]
+........................................................................ [ 60%]
+........................................................ssss............ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+...............................................................F........ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+.......s................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+...FFFFFF............................................................... [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+.............................................................F.......... [ 94%]
+......................................................................FF [ 95%]
+FFFFFF.................................................................. [ 96%]
+........................................................................ [ 98%]
+F....................................................................... [ 99%]
+.............................................                            [100%]
+=================================== FAILURES ===================================
+______ test_all_old_schema_branches_exact_from_pre_registration_snapshot _______
+
+    def test_all_old_schema_branches_exact_from_pre_registration_snapshot():
+        before = json.loads(
+            (
+                ROOT
+                / "docs/evidence/source-screening-native-admission/registration/before-rule-card.schema.json"
+            ).read_text()
+        )
+        after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+        # Project only C6's additive namespace; preserve the complete older schema below it.
+        outer = after["allOf"][0]
+        assert outer["if"] == {"properties": {"pipeline": {"required": ["aircx"]}}}
+>       assert after["properties"]["pipeline"]["oneOf"][-1]["required"] == ["aircx"]
+E       AssertionError: assert ['economizerScreening'] == ['aircx']
+E         
+E         At index 0 diff: 'economizerScreening' != 'aircx'
+E         Use -v to get more diff
+
+packages/python/tests/source_screening/test_registration.py:48: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[econ-1] _______
+
+path = PosixPath('/private/tmp/oba-economizer-python-production-20261215/rules/openfdd/econ-1/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+>           assert actual == json.loads((path.parent / figure["path"]).read_text())
+E           assert {'errors': []...x': None, ...} == {'graph': {'e... verdict"]\n'}
+E             
+E             Differing items:
+E             {'graph': None} != {'graph': {'edges': [], 'nodes': []}}
+E             Left contains 5 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'latex': None,...
+E             
+E             ...Full output truncated (18 lines hidden), use '-vv' to show
+
+conformance/tests/test_logic_dimensions.py:92: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[econ-2] _______
+
+path = PosixPath('/private/tmp/oba-economizer-python-production-20261215/rules/openfdd/econ-2/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+>           assert actual == json.loads((path.parent / figure["path"]).read_text())
+E           assert {'errors': []...x': None, ...} == {'graph': {'e...interval"]\n'}
+E             
+E             Differing items:
+E             {'graph': None} != {'graph': {'edges': [], 'nodes': []}}
+E             Left contains 5 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'latex': None,...
+E             
+E             ...Full output truncated (18 lines hidden), use '-vv' to show
+
+conformance/tests/test_logic_dimensions.py:92: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[econ-3] _______
+
+path = PosixPath('/private/tmp/oba-economizer-python-production-20261215/rules/openfdd/econ-3/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+>           assert actual == json.loads((path.parent / figure["path"]).read_text())
+E           assert {'errors': []...x': None, ...} == {'graph': {'e... verdict"]\n'}
+E             
+E             Differing items:
+E             {'graph': None} != {'graph': {'edges': [], 'nodes': []}}
+E             Left contains 5 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'latex': None,...
+E             
+E             ...Full output truncated (17 lines hidden), use '-vv' to show
+
+conformance/tests/test_logic_dimensions.py:92: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[econ-4] _______
+
+path = PosixPath('/private/tmp/oba-economizer-python-production-20261215/rules/openfdd/econ-4/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+>           assert actual == json.loads((path.parent / figure["path"]).read_text())
+E           assert {'errors': []...x': None, ...} == {'graph': {'e... verdict"]\n'}
+E             
+E             Differing items:
+E             {'graph': None} != {'graph': {'edges': [], 'nodes': []}}
+E             Left contains 5 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'latex': None,...
+E             
+E             ...Full output truncated (18 lines hidden), use '-vv' to show
+
+conformance/tests/test_logic_dimensions.py:92: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[econ-5] _______
+
+path = PosixPath('/private/tmp/oba-economizer-python-production-20261215/rules/openfdd/econ-5/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+>           assert actual == json.loads((path.parent / figure["path"]).read_text())
+E           assert {'errors': []...x': None, ...} == {'graph': {'e... verdict"]\n'}
+E             
+E             Differing items:
+E             {'graph': None} != {'graph': {'edges': [], 'nodes': []}}
+E             Left contains 5 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'latex': None,...
+E             
+E             ...Full output truncated (20 lines hidden), use '-vv' to show
+
+conformance/tests/test_logic_dimensions.py:92: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[econ-6] _______
+
+path = PosixPath('/private/tmp/oba-economizer-python-production-20261215/rules/openfdd/econ-6/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+>           assert actual == json.loads((path.parent / figure["path"]).read_text())
+E           assert {'errors': []...x': None, ...} == {'graph': {'e... verdict"]\n'}
+E             
+E             Differing items:
+E             {'graph': None} != {'graph': {'edges': [], 'nodes': []}}
+E             Left contains 5 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'latex': None,...
+E             
+E             ...Full output truncated (16 lines hidden), use '-vv' to show
+
+conformance/tests/test_logic_dimensions.py:92: AssertionError
+__________________ test_rust_package_authoritative_inventory ___________________
+
+    def test_rust_package_authoritative_inventory() -> None:
+        root = Path(__file__).resolve().parents[2]
+>       assert synchronize(root, check=True) == []
+E       AssertionError: assert ['bundle/mani...rd.yaml', ...] == []
+E         
+E         Left contains 7 more items, first extra item: 'bundle/manifest.json'
+E         Use -v to get more diff
+
+conformance/tests/test_rust_package.py:25: AssertionError
+_ test_unresolved_references_rejected_without_touching_checkout[logic-parameter-undeclared parameter: absent] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej0')
+mutation = 'logic-parameter', message = 'undeclared parameter: absent'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej0/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej0/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ test_unresolved_references_rejected_without_touching_checkout[logic-role-undeclared role: absent] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej1')
+mutation = 'logic-role', message = 'undeclared role: absent'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej1/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej1/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ test_unresolved_references_rejected_without_touching_checkout[pipeline-parameter-undeclared pipeline parameter absent] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej2')
+mutation = 'pipeline-parameter'
+message = 'undeclared pipeline parameter absent'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej2/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej2/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ test_unresolved_references_rejected_without_touching_checkout[pipeline-role-undeclared pipeline role absent] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej3')
+mutation = 'pipeline-role', message = 'undeclared pipeline role absent'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej3/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej3/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ test_unresolved_references_rejected_without_touching_checkout[role-register-unregistered role absent] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej4')
+mutation = 'role-register', message = 'unregistered role absent'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej4/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej4/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ test_unresolved_references_rejected_without_touching_checkout[symbol-role-undeclared symbol role absent] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej5')
+mutation = 'symbol-role', message = 'undeclared symbol role absent'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej5/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej5/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ test_unresolved_references_rejected_without_touching_checkout[symbol-parameter-undeclared symbol parameter absent] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej6')
+mutation = 'symbol-parameter', message = 'undeclared symbol parameter absent'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej6/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej6/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ test_unresolved_references_rejected_without_touching_checkout[smoothing-role-undeclared pipeline smoothing roles] _
+
+copied_corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej7')
+mutation = 'smoothing-role', message = 'undeclared pipeline smoothing roles'
+
+    @pytest.mark.parametrize(
+        "mutation, message",
+        [
+            ("logic-parameter", "undeclared parameter: absent"),
+            ("logic-role", "undeclared role: absent"),
+            ("pipeline-parameter", "undeclared pipeline parameter absent"),
+            ("pipeline-role", "undeclared pipeline role absent"),
+            ("role-register", "unregistered role absent"),
+            ("symbol-role", "undeclared symbol role absent"),
+            ("symbol-parameter", "undeclared symbol parameter absent"),
+            ("smoothing-role", "undeclared pipeline smoothing roles"),
+        ],
+    )
+    def test_unresolved_references_rejected_without_touching_checkout(copied_corpus, mutation, message):
+        path = copied_corpus / "rules/g36.mzvav/fc01/card.yaml"
+        card = json.loads(path.read_text())
+        if mutation == "logic-parameter":
+            card["logic"]["expression"]["args"][0]["args"][1] = {"parameter": "absent"}
+        elif mutation == "logic-role":
+            card["logic"]["expression"]["args"][0]["args"][0] = {"role": "absent"}
+        elif mutation == "pipeline-parameter":
+            card["pipeline"]["confirmation"]["secondsParameter"] = "absent"
+        elif mutation == "pipeline-role":
+            card["pipeline"]["runProof"]["statusRole"] = "absent"
+        elif mutation == "symbol-role":
+            card["math"]["symbols"][0]["role"] = "absent"
+        elif mutation == "symbol-parameter":
+            card["math"]["symbols"][0]["parameter"] = "absent"
+        elif mutation == "smoothing-role":
+            card["pipeline"]["smoothing"]["roles"] = ["absent"]
+        else:
+            card["roles"]["required"][0]["name"] = "absent"
+        path.write_text(json.dumps(card))
+>       _, errors = validate(copied_corpus)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_schemas.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_cards.py:99: in validate
+    errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/economizer_metadata.py:68: in validate_economizer
+    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej7/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1207/test_unresolved_references_rej7/docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_____________________ test_legacy_six_graphs_are_unchanged _____________________
+
+    def test_legacy_six_graphs_are_unchanged():
+        for path in (ROOT / "rules").glob("*/*/card.yaml"):
+            card = json.loads(path.read_text())
+            authored = json.loads((path.parent / "figures/logic.json").read_text())
+>           assert analyse(card) == authored, path
+E           AssertionError: PosixPath('/private/tmp/oba-economizer-python-production-20261215/rules/openfdd/econ-6/card.yaml')
+E           assert {'errors': []...x': None, ...} == {'graph': {'e... verdict"]\n'}
+E             
+E             Differing items:
+E             {'graph': None} != {'graph': {'edges': [], 'nodes': []}}
+E             Left contains 5 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'latex': None,...
+E             
+E             ...Full output truncated (16 lines hidden), use '-vv' to show
+
+conformance/tests/test_staged_operands.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED packages/python/tests/source_screening/test_registration.py::test_all_old_schema_branches_exact_from_pre_registration_snapshot
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[econ-1]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[econ-2]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[econ-3]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[econ-4]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[econ-5]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[econ-6]
+FAILED conformance/tests/test_rust_package.py::test_rust_package_authoritative_inventory
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[logic-parameter-undeclared parameter: absent]
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[logic-role-undeclared role: absent]
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[pipeline-parameter-undeclared pipeline parameter absent]
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[pipeline-role-undeclared pipeline role absent]
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[role-register-unregistered role absent]
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[symbol-role-undeclared symbol role absent]
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[symbol-parameter-undeclared symbol parameter absent]
+FAILED conformance/tests/test_schemas.py::test_unresolved_references_rejected_without_touching_checkout[smoothing-role-undeclared pipeline smoothing roles]
+FAILED conformance/tests/test_staged_operands.py::test_legacy_six_graphs_are_unchanged
+17 failed, 6142 passed, 6 skipped in 478.61s (0:07:58)

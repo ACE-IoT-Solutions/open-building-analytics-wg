@@ -61,6 +61,10 @@ def build():
                     "expected": json.loads((case.parent / "expected.json").read_text()),
                 }
             )
+            weather_csv = case.parent / "weather.csv"
+            if "economizerScreening" in card["pipeline"] and weather_csv.is_file():
+                with weather_csv.open(newline="") as stream:
+                    vectors[-1]["weather"] = list(csv.DictReader(stream))
         figures = {}
         for figure in card["figures"]:
             target = path.parent / figure["path"]

@@ -2548,6 +2548,7 @@ export interface AircxPresentation {
 export type EconomizerVector = {
   case: EconomizerCase;
   input: Record<string, string>[];
+  weather?: Record<string, string>[];
   expected: EconomizerExpected;
 };
 export interface Rule extends RuleCard {

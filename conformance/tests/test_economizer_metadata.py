@@ -17,7 +17,7 @@ CARDS = sorted(ROOT.glob("rules/openfdd/econ-*/card.yaml"))
 
 
 @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
-def test_fixed_metadata_and_custody(path):
+def test_fixed_metadata_and_portable_fixture_pins(path):
     card = json.loads(path.read_text())
     assert not list(validator("rule-card.schema.json").iter_errors(card))
     assert not validate_economizer(path, ROOT)
