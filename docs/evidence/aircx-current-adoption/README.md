@@ -31,5 +31,9 @@ and stale for the enlarged metadata corpus; the regenerated matrix honestly
 shows239 stale/failing cells,325 unimplemented and60 not expressible. Root deferred
 full report refresh until reviewed runtime layers are combined. This is not
 C6 numerical readiness, final browser/performance acceptance, publication or
-deployment. The pending PR43 index/review-table and SQL oracle-selection fix must
+deployment. Preservation tests read pinned baseline metadata and SHA ledgers rather than
+requiring old commits in a shallow CI checkout. The104-row review artifacts are
+regenerated without promoting any state.
+
+The pending PR43 index/review-table and SQL oracle-selection fix must
 be retained when the base is reconciled; it changes no numerical source.
