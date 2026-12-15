@@ -1,0 +1,1487 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: economizer-w3-performance.spec.ts >> 2000-row alternating parameter-to-complete-index-chart stays within 16.7ms
+- Location: browser/economizer-w3-performance.spec.ts:75:3
+
+# Error details
+
+```
+Error: expect(received).toBeLessThan(expected)
+
+Expected: < 16.7
+Received:   18.600000000034925
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - link "Skip to content" [ref=e3] [cursor=pointer]:
+    - /url: /#main
+  - banner [ref=e4]:
+    - link "Open Building Analytics" [ref=e5] [cursor=pointer]:
+      - /url: /#rules
+    - paragraph [ref=e6]: Understand the rule. Inspect the evidence. Investigate the building.
+    - navigation "Main" [ref=e7]:
+      - link "Learn" [ref=e8] [cursor=pointer]:
+        - /url: /#learn
+      - link "Rule library" [ref=e9] [cursor=pointer]:
+        - /url: /#rules
+      - link "Playground" [ref=e10] [cursor=pointer]:
+        - /url: /#playground
+      - link "Conformance" [ref=e11] [cursor=pointer]:
+        - /url: /#conformance
+      - link "Glossary" [ref=e12] [cursor=pointer]:
+        - /url: /#glossary
+      - link "About" [ref=e13] [cursor=pointer]:
+        - /url: /#about
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - text: Theme
+        - combobox "Theme" [ref=e16]:
+          - option "Dark" [selected]
+          - option "Light"
+      - generic [ref=e17]:
+        - text: Units
+        - combobox "Units" [ref=e18]:
+          - option "SI" [selected]
+          - option "Imperial"
+  - main [ref=e19]:
+    - article [ref=e20]:
+      - paragraph [ref=e21]: openfdd · air-handling-unit
+      - 'heading "Open-FDD SQL screen: Economizing during high outdoor temperature" [level=1] [ref=e22]'
+      - code [ref=e23]: openfdd.econ-2
+      - generic [ref=e24]: draft · revision 1
+      - list [ref=e25]:
+        - listitem [ref=e26]:
+          - generic [ref=e27]: open-source-code
+          - link "Open-FDD roadmap snapshot; app5.1.0 / PyPI4.6.0" [ref=e28] [cursor=pointer]:
+            - /url: https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd
+          - text: "· 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/economizer_fault.sql"
+        - listitem [ref=e29]:
+          - generic [ref=e30]: oba-original
+          - link "Open Building Analytics original educational semantics and synthetic examples" [ref=e31] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg
+          - text: · docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json; independently frozen355 handcases.
+      - heading "What it detects" [level=2] [ref=e32]
+      - paragraph [ref=e33]: BAS OAT >17.222222 and damper >42 percent, after resolved proof only. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.
+      - heading "Why it matters" [level=3] [ref=e34]
+      - paragraph [ref=e35]: A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.
+      - heading "When to assess" [level=2] [ref=e36]
+      - paragraph [ref=e37]: Draft source screen with native Python and Rust batch APIs and Rust/WASM examples. SQL, R and Axon remain unavailable; the current CDL profile is not expressible. Percent commands remain percent, weather remains passive qualified sidecar data, and preheat roles require same-coil evidence. Completed forward holds label retrospectively; source coverage is not sensor completeness or proof of healthy equipment.
+      - paragraph [ref=e38]: "Run proof: No own-fan or startup gate, Explicit resolved-proof provenance; required-column presence differs from nonnull row eligibility."
+      - heading "Measurements in context" [level=2] [ref=e39]
+      - region "Economizer source context" [ref=e40]:
+        - paragraph [ref=e41]: These six draft screens use explicit equipment, passive weather and same-preheat-coil qualifications. Python and Rust provide native batch APIs; the implementation table records availability for each target.
+        - figure "Physical scope and measurements · original OBA teaching diagram" [ref=e42]:
+          - figure "Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages." [ref=e44]:
+            - region "Physical scope and measurements diagram viewer" [ref=e45]:
+              - img "Rule expression graph; inputs flow left to right into comparisons and the final predicate" [ref=e46]:
+                - generic "outdoor_air_intake_temperature, °C" [ref=e51]
+                - generic "Explicit own-AHU physical scope" [ref=e54]:
+                  - generic "Explicit own-AHU physical scope" [ref=e56]: Explicit own-AHUphysical scope
+                - generic "outdoor_air_intake_damper_position_command, %" [ref=e57]
+                - generic "supply_fan_operating_status, 1" [ref=e60]
+                - generic "supply_fan_command, 1" [ref=e63]
+                - generic "operating_status, 1" [ref=e66]
+            - paragraph [ref=e70]: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+            - group [ref=e71]:
+              - generic "Text alternative" [ref=e72]
+          - group [ref=e73]:
+            - generic "Original Mermaid source" [ref=e74]
+        - figure "Literal source comparison · original OBA teaching diagram" [ref=e75]:
+          - figure "Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages." [ref=e77]:
+            - region "Literal source comparison diagram viewer" [ref=e78]:
+              - img "Rule expression graph; inputs flow left to right into comparisons and the final predicate" [ref=e79]:
+                - generic "Exact UTC microticks and qualified SI roles" [ref=e80]:
+                  - generic "Exact UTC microticks and qualified SI roles" [ref=e82]: Exact UTC microticksand qualified SI roles
+                - generic "Current operands; passive weather only where declared" [ref=e83]:
+                  - generic "Current operands; passive weather only where declared" [ref=e85]: Current operands;passive weather onlywhere declared
+                - generic "Resolved proof and literal CASE; no own-fan startup gate" [ref=e86]:
+                  - generic "Resolved proof and literal CASE; no own-fan startup gate" [ref=e88]: Resolved proof andliteral CASE; noown-fan startup gate
+                - generic "Forward holds and raw-value streaks" [ref=e89]:
+                  - generic "Forward holds and raw-value streaks" [ref=e91]: Forward holds andraw-value streaks
+                - generic "Retrospective confirmed labels; no trailing interval" [ref=e92]:
+                  - generic "Retrospective confirmed labels; no trailing interval" [ref=e94]: Retrospective confirmedlabels; no trailinginterval
+            - paragraph [ref=e96]: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+            - group [ref=e97]:
+              - generic "Text alternative" [ref=e98]
+          - group [ref=e99]:
+            - generic "Original Mermaid source" [ref=e100]
+        - figure "Completed batch processing · original OBA teaching diagram" [ref=e101]:
+          - figure "Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages." [ref=e103]:
+            - region "Completed batch processing diagram viewer" [ref=e104]:
+              - img "Rule expression graph; inputs flow left to right into comparisons and the final predicate" [ref=e105]:
+                - generic "Strictly increasing exact UTC microticks" [ref=e106]:
+                  - generic "Strictly increasing exact UTC microticks" [ref=e108]: Strictly increasingexact UTC microticks
+                - 'generic "Positive deltas through 3600 seconds: exact duration; greater deltas: zero and confirmation break; EOF: zero" [ref=e109]':
+                  - 'generic "Positive deltas through 3600 seconds: exact duration; greater deltas: zero and confirmation break; EOF: zero" [ref=e111]': "Positive deltas through3600 seconds: exactduration; greaterdeltas: zero andconfirmation break;EOF: zero"
+                - generic "Literal current-row CASE outcomes" [ref=e112]:
+                  - generic "Literal current-row CASE outcomes" [ref=e114]: Literal current-rowCASE outcomes
+                - generic "Current-inclusive forward streak; retrospective labels" [ref=e115]:
+                  - generic "Current-inclusive forward streak; retrospective labels" [ref=e117]: Current-inclusiveforward streak;retrospective labels
+                - generic "Suppression, exact NUMERIC source summaries and SI held totals" [ref=e118]:
+                  - generic "Suppression, exact NUMERIC source summaries and SI held totals" [ref=e120]: Suppression, exactNUMERIC sourcesummaries and SI heldtotals
+            - paragraph [ref=e122]: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+            - group [ref=e123]:
+              - generic "Text alternative" [ref=e124]
+          - group [ref=e125]:
+            - generic "Original Mermaid source" [ref=e126]
+      - heading "Equation" [level=2] [ref=e127]
+      - region "Fault equation" [ref=e128]:
+        - generic [ref=e129]:
+          - math [ref=e131]:
+            - generic [ref=e133]:
+              - generic [ref=e134]: "Row predicate after native gates:"
+              - generic [ref=e135]: c
+              - generic [ref=e136]: (
+              - generic [ref=e137]: t
+              - generic [ref=e138]: )
+              - generic [ref=e139]: =
+              - generic [ref=e140]: (
+              - generic [ref=e141]:
+                - generic [ref=e142]: T
+                - generic [ref=e143]:
+                  - generic [ref=e144]: o
+                  - generic [ref=e145]: a
+              - generic [ref=e146]: (
+              - generic [ref=e147]: t
+              - generic [ref=e148]: )
+              - generic [ref=e149]: ">"
+              - generic [ref=e150]:
+                - generic [ref=e151]: T
+                - generic [ref=e152]:
+                  - generic [ref=e153]: h
+                  - generic [ref=e154]: i
+              - generic [ref=e155]: )
+              - generic [ref=e156]: ∧
+              - generic [ref=e157]: (
+              - generic [ref=e158]:
+                - generic [ref=e159]: d
+                - generic [ref=e160]:
+                  - generic [ref=e161]: o
+                  - generic [ref=e162]: a
+              - generic [ref=e163]: (
+              - generic [ref=e164]: t
+              - generic [ref=e165]: )
+              - generic [ref=e166]: ">"
+              - generic [ref=e167]:
+                - generic [ref=e168]: d
+                - generic [ref=e169]:
+                  - generic [ref=e170]: h
+                  - generic [ref=e171]: i
+              - generic [ref=e172]: )
+          - generic [aria-hidden] [ref=e173]:
+            - generic [ref=e174]:
+              - generic [ref=e175]: "Row predicate after native gates:"
+              - text: c(t) =
+            - generic [ref=e176]:
+              - generic [ref=e177]: (
+              - generic [ref=e178]:
+                - text: T
+                - generic [ref=e179]: oa
+              - text: (t) >
+            - generic [ref=e188]:
+              - generic [ref=e189]:
+                - text: T
+                - generic [ref=e190]: hi
+              - generic [ref=e199]: )
+              - text: ∧
+            - generic [ref=e200]:
+              - generic [ref=e201]: (
+              - generic [ref=e202]:
+                - text: d
+                - generic [ref=e203]: oa
+              - text: (t) >
+            - generic [ref=e212]:
+              - generic [ref=e213]:
+                - text: d
+                - generic [ref=e214]: hi
+              - generic [ref=e223]: )
+      - group [ref=e224]:
+        - generic "Copyable LaTeX" [ref=e225]
+      - heading "Logic" [level=2] [ref=e226]
+      - paragraph [ref=e227]: This draft preserves the literal SQL comparison and numbered screening procedure. It does not substitute a canonical or browser evaluator.
+      - list [ref=e228]:
+        - listitem [ref=e229]: Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.
+        - listitem [ref=e230]: Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.
+        - listitem [ref=e231]: No own-fan or startup gate
+        - listitem [ref=e232]: BAS OAT >17.222222 and damper >42 percent, after resolved proof only.
+        - listitem [ref=e233]: Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.
+        - listitem [ref=e234]: Use exact UTC microticks. Positive forward deltas up to and including 3600 seconds contribute their exact duration; deltas greater than 3600 seconds contribute zero and break confirmation. The last row contributes zero. Current-inclusive forward confirmation labels completed batches retrospectively.
+        - listitem [ref=e235]: Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals.
+      - paragraph [ref=e236]: Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.
+      - region "Symbols and quantities" [ref=e237]:
+        - table "Symbols and quantities" [ref=e238]:
+          - caption [ref=e239]: Symbols and quantities
+          - rowgroup [ref=e240]:
+            - row [ref=e241]:
+              - columnheader "Symbol" [ref=e242]
+              - columnheader "Meaning" [ref=e243]
+              - columnheader "Unit" [ref=e244]
+          - rowgroup [ref=e245]:
+            - row [ref=e246]:
+              - cell [ref=e247]:
+                - generic [ref=e248]:
+                  - math [ref=e250]:
+                    - generic [ref=e252]:
+                      - generic [ref=e253]: c
+                      - generic [ref=e254]: (
+                      - generic [ref=e255]: t
+                      - generic [ref=e256]: )
+                  - generic [ref=e258]: c(t)
+              - cell "Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation." [ref=e259]
+              - cell "1" [ref=e260]
+            - row [ref=e261]:
+              - cell [ref=e262]:
+                - generic [ref=e263]:
+                  - math [ref=e265]:
+                    - generic [ref=e267]:
+                      - generic [ref=e268]:
+                        - generic [ref=e269]: T
+                        - generic [ref=e270]:
+                          - generic [ref=e271]: o
+                          - generic [ref=e272]: a
+                      - generic [ref=e273]: (
+                      - generic [ref=e274]: t
+                      - generic [ref=e275]: )
+                  - generic [ref=e277]:
+                    - generic [ref=e278]:
+                      - text: T
+                      - generic [ref=e279]: oa
+                    - text: (t)
+              - cell "Current measured BAS outdoor-intake temperature; never passive web weather." [ref=e288]
+              - cell "°C" [ref=e289]
+            - row [ref=e290]:
+              - cell [ref=e291]:
+                - generic [ref=e292]:
+                  - math [ref=e294]:
+                    - generic [ref=e296]:
+                      - generic [ref=e297]:
+                        - generic [ref=e298]: d
+                        - generic [ref=e299]:
+                          - generic [ref=e300]: o
+                          - generic [ref=e301]: a
+                      - generic [ref=e302]: (
+                      - generic [ref=e303]: t
+                      - generic [ref=e304]: )
+                  - generic [ref=e306]:
+                    - generic [ref=e307]:
+                      - text: d
+                      - generic [ref=e308]: oa
+                    - text: (t)
+              - cell "Own-AHU outdoor-air damper position command; percent, never inferred fraction." [ref=e317]
+              - cell "%" [ref=e318]
+            - row [ref=e319]:
+              - cell [ref=e320]:
+                - generic [ref=e321]:
+                  - math [ref=e323]:
+                    - generic [ref=e326]:
+                      - generic [ref=e327]: T
+                      - generic [ref=e328]:
+                        - generic [ref=e329]: h
+                        - generic [ref=e330]: i
+                  - generic [ref=e333]:
+                    - text: T
+                    - generic [ref=e334]: hi
+              - cell "Strict high measured outdoor-temperature cutoff." [ref=e343]
+              - cell "°C" [ref=e344]
+            - row [ref=e345]:
+              - cell [ref=e346]:
+                - generic [ref=e347]:
+                  - math [ref=e349]:
+                    - generic [ref=e352]:
+                      - generic [ref=e353]: d
+                      - generic [ref=e354]:
+                        - generic [ref=e355]: h
+                        - generic [ref=e356]: i
+                  - generic [ref=e359]:
+                    - text: d
+                    - generic [ref=e360]: hi
+              - cell "Strict outdoor-damper open command threshold; source default 42 percent." [ref=e369]
+              - cell "%" [ref=e370]
+      - heading "Timing example" [level=2] [ref=e371]
+      - paragraph [ref=e372]: Completed forward holds label rows retrospectively. The last hold is zero; gaps over one hour contribute zero and break confirmation. Five conditions use a current-inclusive startup row bank from the fixed 600-second constant and declared poll cadence. ECON-2 has no own-fan or startup stage.
+      - paragraph [ref=e373]: Exact source summaries retain nullable PostgreSQL decimal text. Common SI seconds come directly from suppressed held totals before hours division; covered time does not measure sensor completeness. Arithmetic overflow refuses the whole batch as source_execution_error with SQLSTATE22003. There is no timeline or immediate streaming completion.
+      - region "Native economizer workspace" [ref=e374]:
+        - heading "Qualified economizer source screen" [level=3] [ref=e375]
+        - paragraph [ref=e376]: Educational reference screening logic, not commissioned controls or a certificate of healthy equipment. Native capability availability is checked before input inspection. These draft cards have native Python and Rust batch APIs; this workspace runs Rust through WebAssembly.
+        - paragraph [ref=e377]:
+          - link "Read-only economizer requirements" [ref=e378] [cursor=pointer]:
+            - /url: /#requirements/economizer
+        - complementary "Economizer CSV privacy" [ref=e379]: History, passive weather, bindings and results stay in browser memory. Compute assets load before file ingress. No evidence locator is fetched, no weather is requested, and no data is uploaded or persisted. Only an explicit download saves a result. Clear or leave this page to release the session.
+        - status [ref=e380]: Native assets ready; local ingress enabled.
+        - generic [ref=e381]:
+          - text: Literal worked example
+          - combobox "Literal worked example" [ref=e382]:
+            - option "base both own fan sources missing"
+            - option "base command fallback equality"
+            - option "base command fallback known off"
+            - option "base comparison boundary"
+            - option "base csv boolean is missing"
+            - option "base csv nonfinite is missing"
+            - option "base csv underscore is missing"
+            - option "base csv unicode is missing"
+            - option "base custom damper cutoff"
+            - option "base custom oat cutoff"
+            - option "base damper one above"
+            - option "base empty"
+            - option "base exact hour cap"
+            - option "base fan proof equality"
+            - option "base fault" [selected]
+            - option "base gap resets confirmation"
+            - option "base globally missing resolved proof"
+            - option "base healthy"
+            - option "base irregular forward prefix"
+            - option "base legacy proof alias"
+            - option "base missing command status on"
+            - option "base missing measurement"
+            - option "base missing status command on"
+            - option "base modern microsecond holds"
+            - option "base new proof key wins legacy"
+            - option "base nondivisor startup ceiling"
+            - option "base null outdoor_air_intake_damper_position_command"
+            - option "base null outdoor_air_intake_temperature"
+            - option "base oat equality"
+            - option "base omitted source default confirmation"
+            - option "base one microsecond over cap"
+            - option "base one of 21 no running floor"
+            - option "base partial resolved proof not global suppression"
+            - option "base percent not fraction"
+            - option "base proof at half"
+            - option "base proof below half"
+            - option "base proof disabled both fan sources missing"
+            - option "base proof disabled null status"
+            - option "base raw false reentry"
+            - option "base resolved proof equality"
+            - option "base resolved proof off"
+            - option "base single endpoint"
+            - option "base status off overrides command on"
+            - option "startup proof startup resolved null"
+            - option "startup proof startup resolved off"
+            - option "startup startup recovery both null"
+            - option "startup startup recovery off"
+        - button "Load worked example and evaluate natively" [ref=e383]
+        - paragraph [ref=e384]: "Caller-owned CSV · source files: actual-2000.csv"
+        - group "Explicit caller-owned input" [ref=e386]:
+          - generic [ref=e388]:
+            - text: History CSV
+            - button "History CSV" [ref=e389]
+          - generic [ref=e390]:
+            - text: UTC calendar timestamp column
+            - textbox "UTC calendar timestamp column" [ref=e391]: timestamp_utc
+          - generic [ref=e392]:
+            - text: Equipment identity column (optional)
+            - textbox "Equipment identity column (optional)" [ref=e393]: equipment_id
+          - paragraph [ref=e394]: Calendar strings pass unchanged to the exact native microtick codec. History must be strictly increasing. Identity labels such as 01 remain exact. Use percent command units and Celsius temperatures; units and role mappings are never guessed. Optional unmapped roles stay NULL; mapped columns must exist.
+          - generic [ref=e395]:
+            - text: Explicit economizer binding JSON
+            - textbox "Explicit economizer binding JSON" [ref=e396]: "{\"equipmentId\":\"AHU-01\",\"sourceRoleColumns\":{\"outdoor_air_intake_temperature\":\"outdoor_air_intake_temperature\",\"outdoor_air_intake_damper_position_command\":\"outdoor_air_intake_damper_position_command\",\"supply_fan_operating_status\":\"supply_fan_operating_status\",\"supply_fan_command\":\"supply_fan_command\",\"operating_status\":\"operating_status\"},\"resolvedProofProvenance\":{\"role\":\"operating_status\",\"basis\":\"explicit caller-owned resolved evidence; no inferred hierarchy\"}}"
+          - paragraph [ref=e397]: Declare equipmentId, exact identity sourceRoleColumns and resolvedProofProvenance with role operating_status and a meaningful basis. Resolve one equipment explicitly; no topology or proof proxy is inferred.
+          - paragraph [ref=e398]: Weather sidecars and weatherAssociation are forbidden for this condition.
+          - generic [ref=e399]:
+            - text: Parameter overrides JSON
+            - textbox "Parameter overrides JSON" [ref=e400]: "{\"confirmationSeconds\":0,\"pollSeconds\":300,\"econ2_damper\":42}"
+          - paragraph [ref=e401]: Use canonical finite numeric parameters, including confirmationSeconds and pollSeconds. Original JSON numeric text and signed zero are retained. Native parameter and binding errors take priority over malformed CSV.
+          - paragraph [ref=e402]: "Local capacity: 64 MiB per CSV, 256 columns and 250,000 rows. Full-match finite ASCII numeric cells are admitted; other measurement cells become NULL. Raw clock and identity text are preserved."
+          - button "Evaluate native economizer" [ref=e403]
+        - group "Canonical parameter controls" [ref=e404]:
+          - paragraph [ref=e406]: Continuous finite overrides in each stated unit. An absent override displays its card default; the native worker validates bounds and resolves parameters. Every edit invalidates the prior result and reevaluates the complete loaded history. Rapid edits are coalesced; no result cache is used.
+          - generic [ref=e407]:
+            - text: Fault confirm delay (s)
+            - 'spinbutton "Fault confirm delay (s) Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind. Bounds: 0 to 3600." [ref=e408]': "0"
+            - generic [ref=e409]: "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind. Bounds: 0 to 3600."
+          - generic [ref=e410]:
+            - text: Outdoor damper open threshold (%)
+            - 'spinbutton "Outdoor damper open threshold (%) Original source tuning key econ2_damper; inclusive finite binary64 bounds; no UI-step quantization. Bounds: 20 to 90." [ref=e411]': "42"
+            - generic [ref=e412]: "Original source tuning key econ2_damper; inclusive finite binary64 bounds; no UI-step quantization. Bounds: 20 to 90."
+          - generic [ref=e413]:
+            - text: OAT high cutoff (°C)
+            - 'spinbutton "OAT high cutoff (°C) Original source tuning key econ2_oat_hi; inclusive finite binary64 bounds; no UI-step quantization. Bounds: 12.777778 to 26.666667." [ref=e414]': "17.222222"
+            - generic [ref=e415]: "Original source tuning key econ2_oat_hi; inclusive finite binary64 bounds; no UI-step quantization. Bounds: 12.777778 to 26.666667."
+          - generic [ref=e416]:
+            - text: Require motor status (1)
+            - 'spinbutton "Require motor status (1) Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization. Bounds: 0 to 1." [ref=e417]': "1"
+            - generic [ref=e418]: "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization. Bounds: 0 to 1."
+          - generic [ref=e419]:
+            - text: Declared poll cadence (s)
+            - 'spinbutton "Declared poll cadence (s) OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage. Bounds: 1 to 86400." [ref=e420]': "300"
+            - generic [ref=e421]: "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage. Bounds: 1 to 86400."
+        - button "Download exact native result JSON" [ref=e422]
+        - button "Clear economizer session" [ref=e423]
+        - region "Exact native economizer result" [ref=e424]:
+          - heading "Native five-field result" [level=4] [ref=e425]
+          - paragraph [ref=e426]:
+            - code [ref=e427]: openfdd-economizer-postgres-16b34032-v1
+            - text: · 2000 original observations
+          - paragraph [ref=e428]: Forward holds count only positive deltas ≤3600 seconds; other deltas and the endpoint hold zero. Confirmation can use a row's future interval. No EOF hold or empty timeline is fabricated.
+          - heading "summary (SI seconds)" [level=5] [ref=e429]
+          - generic [ref=e430]:
+            - term [ref=e431]: activeSeconds
+            - definition [ref=e432]: "599700"
+            - term [ref=e433]: coveredSeconds
+            - definition [ref=e434]: "599700"
+            - term [ref=e435]: faultSeconds
+            - definition [ref=e436]: "299700"
+            - term [ref=e437]: reason
+            - definition [ref=e438]: "null"
+            - term [ref=e439]: status
+            - definition [ref=e440]: fault
+          - heading "sourceSummary (exact NUMERIC text)" [level=5] [ref=e441]
+          - generic [ref=e442]:
+            - term [ref=e443]: activeHours
+            - definition [ref=e444]: "166.5833333333333333"
+            - term [ref=e445]: coveredHours
+            - definition [ref=e446]: "166.5833333333333333"
+            - term [ref=e447]: faultHours
+            - definition [ref=e448]: "83.2500000000000000"
+            - term [ref=e449]: faultPercent
+            - definition [ref=e450]: "49.9749874937468734"
+          - region "Observation-index native result view" [ref=e451]:
+            - heading "Observation-index input trend and native marks" [level=5] [ref=e452]
+            - paragraph [ref=e453]: Evenly spaced original observations, not a duration axis. At most 200 consecutive rows are displayed. Missing inputs break the line; no interpolation or held-time bands are added. Exact duration summaries above come only from the native batch.
+            - paragraph [ref=e454]: A plotted column may be unmapped; only the explicit native binding determines operands. Only caller history columns are charted. Effective weather and native as-of/MAX weather association are not returned by this five-field API and are not reconstructed here. Native outcomes still use the complete qualified passive sidecar.
+            - generic [ref=e455]:
+              - text: Caller history column
+              - combobox "Caller history column" [ref=e456]:
+                - option "outdoor_air_intake_temperature" [selected]
+                - option "outdoor_air_intake_damper_position_command"
+                - option "supply_fan_operating_status"
+                - option "supply_fan_command"
+                - option "operating_status"
+            - paragraph [ref=e457]: outdoor_air_intake_temperature · °C · display scaled to the visible finite values and zero
+            - generic [ref=e458]:
+              - text: Observation scrubber
+              - slider "Observation scrubber" [ref=e459]: "0"
+            - generic [ref=e460]:
+              - text: Original observation index (zero based)
+              - spinbutton "Original observation index (zero based)" [ref=e461]: "0"
+            - img "Observation-index input trend with native raw and confirmed per-row marks" [ref=e462]:
+              - generic [ref=e663]: raw
+              - generic [ref=e664]: confirmed
+              - generic [ref=e1065]: "0"
+              - generic [ref=e1066]: 199 (index)
+            - paragraph [ref=e1067]: Orange marks mean native true; gray marks mean native false. False CASE results can reflect missing operands and do not certify healthy equipment.
+            - paragraph [ref=e1068]:
+              - text: "Original clock:"
+              - code [ref=e1069]: 2026-01-01T00:00:00.000Z
+              - text: · equipment
+              - code [ref=e1070]: AHU-01
+            - table "Selected native observation" [ref=e1071]:
+              - caption [ref=e1072]: Selected native observation
+              - rowgroup [ref=e1073]:
+                - row [ref=e1074]:
+                  - columnheader "Index" [ref=e1075]
+                  - columnheader "raw" [ref=e1076]
+                  - columnheader "confirmed" [ref=e1077]
+              - rowgroup [ref=e1078]:
+                - row [ref=e1079]:
+                  - cell "0" [ref=e1080]
+                  - cell "false" [ref=e1081]
+                  - cell "false" [ref=e1082]
+            - region "Original admitted history inputs" [ref=e1083]:
+              - table "Original admitted history inputs (CSV numeric ingestion applied)" [ref=e1084]:
+                - caption [ref=e1085]: Original admitted history inputs (CSV numeric ingestion applied)
+                - rowgroup [ref=e1086]:
+                  - row [ref=e1087]:
+                    - columnheader "Column" [ref=e1088]
+                    - columnheader "Value" [ref=e1089]
+                - rowgroup [ref=e1090]:
+                  - row [ref=e1091]:
+                    - rowheader "outdoor_air_intake_temperature" [ref=e1092]
+                    - cell "20" [ref=e1093]
+                  - row [ref=e1094]:
+                    - rowheader "outdoor_air_intake_damper_position_command" [ref=e1095]
+                    - cell "41" [ref=e1096]
+                  - row [ref=e1097]:
+                    - rowheader "supply_fan_operating_status" [ref=e1098]
+                    - cell "1" [ref=e1099]
+                  - row [ref=e1100]:
+                    - rowheader "supply_fan_command" [ref=e1101]
+                    - cell "1" [ref=e1102]
+                  - row [ref=e1103]:
+                    - rowheader "operating_status" [ref=e1104]
+                    - cell "1" [ref=e1105]
+      - heading "Parameters" [level=2] [ref=e1106]
+      - paragraph [ref=e1107]: Display units can change. Evaluation always uses canonical SI values.
+      - region "Parameter defaults and bounds" [ref=e1108]:
+        - table [ref=e1109]:
+          - rowgroup [ref=e1110]:
+            - row [ref=e1111]:
+              - columnheader "Parameter" [ref=e1112]
+              - columnheader "Default" [ref=e1113]
+              - columnheader "Range (SI)" [ref=e1114]
+              - columnheader "Source" [ref=e1115]
+          - rowgroup [ref=e1116]:
+            - row [ref=e1117]:
+              - cell [ref=e1118]:
+                - text: confirmationSeconds
+                - paragraph [ref=e1119]: Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.
+              - cell "300 s" [ref=e1120]
+              - cell "0–3600" [ref=e1121]
+              - cell "openfdd-5.1.0" [ref=e1122]
+            - row [ref=e1123]:
+              - cell [ref=e1124]:
+                - text: econ2_damper
+                - paragraph [ref=e1125]: Original source tuning key econ2_damper; inclusive finite binary64 bounds; no UI-step quantization.
+              - cell "42 %" [ref=e1126]
+              - cell "20–90" [ref=e1127]
+              - cell "openfdd-5.1.0" [ref=e1128]
+            - row [ref=e1129]:
+              - cell [ref=e1130]:
+                - text: econ2_oat_hi
+                - paragraph [ref=e1131]: Original source tuning key econ2_oat_hi; inclusive finite binary64 bounds; no UI-step quantization.
+              - cell "17.222222 °C" [ref=e1132]
+              - cell "12.777778–26.666667" [ref=e1133]
+              - cell "openfdd-5.1.0" [ref=e1134]
+            - row [ref=e1135]:
+              - cell [ref=e1136]:
+                - text: require_run_proof
+                - paragraph [ref=e1137]: Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.
+              - cell "1" [ref=e1138]
+              - cell "0–1" [ref=e1139]
+              - cell "openfdd-5.1.0" [ref=e1140]
+            - row [ref=e1141]:
+              - cell [ref=e1142]:
+                - text: pollSeconds
+                - paragraph [ref=e1143]: OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.
+              - cell "300 s" [ref=e1144]
+              - cell "1–86400" [ref=e1145]
+              - cell "openfdd-5.1.0" [ref=e1146]
+      - heading "False positives and limits" [level=2] [ref=e1147]
+      - list [ref=e1148]:
+        - listitem [ref=e1149]: Missing source operands can yield false while held time remains covered; covered time is not sensor completeness.
+        - listitem [ref=e1150]: Point names and numeric magnitudes cannot establish equipment scope, same-coil binding, weather association or percent/fraction conversion.
+      - heading "Likely causes and next checks" [level=2] [ref=e1151]
+      - list [ref=e1152]:
+        - listitem [ref=e1153]: Control or setpoint behavior, incorrect point binding, or a physical fault requires separate investigation.
+      - heading "Next checks" [level=3] [ref=e1154]
+      - list [ref=e1155]:
+        - listitem [ref=e1156]: Review field applicability and commissioned bindings independently of literal source conformance. Other target implementations require separate admission.
+      - heading "Variants" [level=2] [ref=e1157]
+      - paragraph [ref=e1158]: No variant crosswalk has been reviewed yet.
+      - heading "Implementations" [level=2] [ref=e1159]
+      - tablist "Implementation language" [ref=e1160]:
+        - tab "python" [selected] [ref=e1161]
+        - tab "rust" [ref=e1162]
+        - tab "sql" [ref=e1163]
+        - tab "r" [ref=e1164]
+        - tab "axon" [ref=e1165]
+        - tab "cdl" [ref=e1166]
+      - tabpanel "python" [ref=e1167]:
+        - paragraph [ref=e1168]: verified · Native independently reviewed fixed-profile batch screen. Explicit equipment, weather and same-coil qualifications apply. Exact five-field results preserve UTC microseconds and nullable source NUMERIC summaries; no streaming implementation.
+        - paragraph [ref=e1169]: Every independent vector passes Level 2.
+        - generic [ref=e1170]:
+          - link "Repository file" [ref=e1171] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/packages/python/src/open_building_analytics/economizer_screening/public.py
+          - button "Copy code" [ref=e1172]
+          - region "Implementation source preview" [ref=e1173]:
+            - code [ref=e1175]:
+              - generic [ref=e1176]: "\"\"\"Availability and immutable metadata boundary; native scientific code is separate.\"\"\""
+              - generic [ref=e1177]: from functools import lru_cache
+              - generic [ref=e1178]: import json
+              - generic [ref=e1179]: from pathlib import Path
+              - generic [ref=e1180]: from typing import Any
+              - generic [ref=e1181]: from ..cards import describe
+              - generic [ref=e1182]: from .kernel import PROFILE, evaluate_candidate
+              - generic [ref=e1183]: from .validation import CONFIG, CandidateError
+              - generic [ref=e1184]: "@lru_cache(maxsize=1)"
+              - generic [ref=e1185]: "def _registry() -> dict:"
+              - generic [ref=e1186]: return json.loads(Path(__file__).with_name("_registry.json").read_text())
+              - generic [ref=e1187]: "def _same(actual: object, expected: object) -> bool:"
+              - generic [ref=e1188]: "try:"
+              - generic [ref=e1189]: return json.dumps(actual, sort_keys=True, allow_nan=False) == json.dumps(
+              - generic [ref=e1190]: expected, sort_keys=True, allow_nan=False
+              - generic [ref=e1191]: )
+              - generic [ref=e1192]: "except (TypeError, ValueError):"
+              - generic [ref=e1193]: return False
+              - generic [ref=e1194]: "def _card(rule_id: str) -> None:"
+              - generic [ref=e1195]: "if not isinstance(rule_id, str):"
+              - generic [ref=e1196]: raise CandidateError("unknown_rule", "Rule ID must be a string", "/ruleId")
+              - generic [ref=e1197]: "try:"
+              - generic [ref=e1198]: card = describe(rule_id)
+              - generic [ref=e1199]: "except KeyError as error:"
+              - generic [ref=e1200]: raise CandidateError("unknown_rule", "Unknown rule", "/ruleId") from error
+              - generic [ref=e1201]: "capability = card.get(\"implementations\", {}).get(\"python\", {})"
+              - generic [ref=e1202]: status = capability.get("status") if isinstance(capability, dict) else None
+              - generic [ref=e1203]: "if not isinstance(status, str) or status not in {\"implemented\", \"verified\"}:"
+              - generic [ref=e1204]: "raise NotImplementedError(f\"not_implemented: no native Python kernel for {rule_id}\")"
+              - generic [ref=e1205]: "if rule_id not in CONFIG:"
+              - generic [ref=e1206]: raise CandidateError(
+              - generic [ref=e1207]: "\"unknown_rule\", \"Rule is outside the economizer screening profile\", \"/ruleId\""
+              - generic [ref=e1208]: )
+              - generic [ref=e1209]: entry = next(item for item in _registry()["rules"] if item["cardId"] == rule_id)
+              - generic [ref=e1210]: "pipeline = {"
+              - generic [ref=e1211]: "\"economizerScreening\": {"
+              - generic [ref=e1212]: "\"profileId\": PROFILE,"
+              - generic [ref=e1213]: "\"sourceId\": entry[\"sourceId\"],"
+              - generic [ref=e1214]: "\"pollSecondsParameter\": \"pollSeconds\","
+              - generic [ref=e1215]: "}"
+              - generic [ref=e1216]: "}"
+              - generic [ref=e1217]: for field, expected in (
+              - generic [ref=e1218]: ("id", entry["cardId"]),
+              - generic [ref=e1219]: ("family", "openfdd"),
+              - generic [ref=e1220]: ("specVersion", "0.4.0"),
+              - generic [ref=e1221]: ("pipeline", pipeline),
+              - generic [ref=e1222]: ("roles", entry["roles"]),
+              - generic [ref=e1223]: ("parameters", entry["parameters"]),
+              - generic [ref=e1224]: "):"
+              - generic [ref=e1225]: "if not _same(card.get(field), expected):"
+              - generic [ref=e1226]: raise CandidateError(
+              - generic [ref=e1227]: "\"invalid_configuration\", \"Card differs from immutable profile\", \"/card/\" + field"
+              - generic [ref=e1228]: )
+              - generic [ref=e1229]: logic = card.get("logic")
+              - generic [ref=e1230]: if (
+              - generic [ref=e1231]: not isinstance(logic, dict)
+              - generic [ref=e1232]: or logic.get("kind") != "procedural"
+              - generic [ref=e1233]: or not _same(logic.get("steps"), entry["steps"])
+              - generic [ref=e1234]: "):"
+              - generic [ref=e1235]: raise CandidateError(
+              - generic [ref=e1236]: "\"invalid_configuration\", \"Card procedure differs from immutable profile\", \"/card/logic\""
+              - generic [ref=e1237]: )
+              - generic [ref=e1238]: def evaluate_exact(
+              - generic [ref=e1239]: "rule_id: str,"
+              - generic [ref=e1240]: "frame: object,"
+              - generic [ref=e1241]: "params: object = None,"
+              - generic [ref=e1242]: "*,"
+              - generic [ref=e1243]: "economizer_binding: object = None,"
+              - generic [ref=e1244]: "weather: object = None,"
+              - generic [ref=e1245]: ") -> dict[str, Any]:"
+              - generic [ref=e1246]: "\"\"\"Return the exact five-field batch result; no plotting or trailing hold is invented."
+              - generic [ref=e1247]: Availability precedes caller parameters, binding and observations. Weather is a
+              - generic [ref=e1248]: passive caller-owned sidecar, qualified separately for ECON-3 and ECON-6.
+              - generic [ref=e1249]: "\"\"\""
+              - generic [ref=e1250]: _card(rule_id)
+              - generic [ref=e1251]: return evaluate_candidate(
+              - generic [ref=e1252]: rule_id, frame, params, economizer_binding=economizer_binding, weather=weather
+              - generic [ref=e1253]: )
+      - heading "Hand vectors (native unavailable)" [level=2] [ref=e1254]
+      - list [ref=e1255]:
+        - listitem [ref=e1256]:
+          - text: base both own fan sources missing (missing)
+          - button "Download vector" [ref=e1257]
+          - generic [ref=e1258]:
+            - text: ·
+            - link "input.csv" [ref=e1259] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-both-own-fan-sources-missing/input.csv
+          - generic [ref=e1260]:
+            - text: ·
+            - link "case.json" [ref=e1261] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-both-own-fan-sources-missing/case.json
+          - generic [ref=e1262]:
+            - text: ·
+            - link "expected.json" [ref=e1263] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-both-own-fan-sources-missing/expected.json
+        - listitem [ref=e1264]:
+          - text: base command fallback equality (boundary)
+          - button "Download vector" [ref=e1265]
+          - generic [ref=e1266]:
+            - text: ·
+            - link "input.csv" [ref=e1267] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-command-fallback-equality/input.csv
+          - generic [ref=e1268]:
+            - text: ·
+            - link "case.json" [ref=e1269] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-command-fallback-equality/case.json
+          - generic [ref=e1270]:
+            - text: ·
+            - link "expected.json" [ref=e1271] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-command-fallback-equality/expected.json
+        - listitem [ref=e1272]:
+          - text: base command fallback known off (boundary)
+          - button "Download vector" [ref=e1273]
+          - generic [ref=e1274]:
+            - text: ·
+            - link "input.csv" [ref=e1275] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-command-fallback-known-off/input.csv
+          - generic [ref=e1276]:
+            - text: ·
+            - link "case.json" [ref=e1277] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-command-fallback-known-off/case.json
+          - generic [ref=e1278]:
+            - text: ·
+            - link "expected.json" [ref=e1279] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-command-fallback-known-off/expected.json
+        - listitem [ref=e1280]:
+          - text: base comparison boundary (boundary)
+          - button "Download vector" [ref=e1281]
+          - generic [ref=e1282]:
+            - text: ·
+            - link "input.csv" [ref=e1283] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-comparison-boundary/input.csv
+          - generic [ref=e1284]:
+            - text: ·
+            - link "case.json" [ref=e1285] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-comparison-boundary/case.json
+          - generic [ref=e1286]:
+            - text: ·
+            - link "expected.json" [ref=e1287] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-comparison-boundary/expected.json
+        - listitem [ref=e1288]:
+          - text: base csv boolean is missing (missing)
+          - button "Download vector" [ref=e1289]
+          - generic [ref=e1290]:
+            - text: ·
+            - link "input.csv" [ref=e1291] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-boolean-is-missing/input.csv
+          - generic [ref=e1292]:
+            - text: ·
+            - link "case.json" [ref=e1293] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-boolean-is-missing/case.json
+          - generic [ref=e1294]:
+            - text: ·
+            - link "expected.json" [ref=e1295] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-boolean-is-missing/expected.json
+        - listitem [ref=e1296]:
+          - text: base csv nonfinite is missing (missing)
+          - button "Download vector" [ref=e1297]
+          - generic [ref=e1298]:
+            - text: ·
+            - link "input.csv" [ref=e1299] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-nonfinite-is-missing/input.csv
+          - generic [ref=e1300]:
+            - text: ·
+            - link "case.json" [ref=e1301] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-nonfinite-is-missing/case.json
+          - generic [ref=e1302]:
+            - text: ·
+            - link "expected.json" [ref=e1303] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-nonfinite-is-missing/expected.json
+        - listitem [ref=e1304]:
+          - text: base csv underscore is missing (missing)
+          - button "Download vector" [ref=e1305]
+          - generic [ref=e1306]:
+            - text: ·
+            - link "input.csv" [ref=e1307] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-underscore-is-missing/input.csv
+          - generic [ref=e1308]:
+            - text: ·
+            - link "case.json" [ref=e1309] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-underscore-is-missing/case.json
+          - generic [ref=e1310]:
+            - text: ·
+            - link "expected.json" [ref=e1311] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-underscore-is-missing/expected.json
+        - listitem [ref=e1312]:
+          - text: base csv unicode is missing (missing)
+          - button "Download vector" [ref=e1313]
+          - generic [ref=e1314]:
+            - text: ·
+            - link "input.csv" [ref=e1315] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-unicode-is-missing/input.csv
+          - generic [ref=e1316]:
+            - text: ·
+            - link "case.json" [ref=e1317] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-unicode-is-missing/case.json
+          - generic [ref=e1318]:
+            - text: ·
+            - link "expected.json" [ref=e1319] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-csv-unicode-is-missing/expected.json
+        - listitem [ref=e1320]:
+          - text: base custom damper cutoff (boundary)
+          - button "Download vector" [ref=e1321]
+          - generic [ref=e1322]:
+            - text: ·
+            - link "input.csv" [ref=e1323] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-custom-damper-cutoff/input.csv
+          - generic [ref=e1324]:
+            - text: ·
+            - link "case.json" [ref=e1325] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-custom-damper-cutoff/case.json
+          - generic [ref=e1326]:
+            - text: ·
+            - link "expected.json" [ref=e1327] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-custom-damper-cutoff/expected.json
+        - listitem [ref=e1328]:
+          - text: base custom oat cutoff (boundary)
+          - button "Download vector" [ref=e1329]
+          - generic [ref=e1330]:
+            - text: ·
+            - link "input.csv" [ref=e1331] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-custom-oat-cutoff/input.csv
+          - generic [ref=e1332]:
+            - text: ·
+            - link "case.json" [ref=e1333] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-custom-oat-cutoff/case.json
+          - generic [ref=e1334]:
+            - text: ·
+            - link "expected.json" [ref=e1335] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-custom-oat-cutoff/expected.json
+        - listitem [ref=e1336]:
+          - text: base damper one above (boundary)
+          - button "Download vector" [ref=e1337]
+          - generic [ref=e1338]:
+            - text: ·
+            - link "input.csv" [ref=e1339] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-damper-one-above/input.csv
+          - generic [ref=e1340]:
+            - text: ·
+            - link "case.json" [ref=e1341] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-damper-one-above/case.json
+          - generic [ref=e1342]:
+            - text: ·
+            - link "expected.json" [ref=e1343] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-damper-one-above/expected.json
+        - listitem [ref=e1344]:
+          - text: base empty (missing)
+          - button "Download vector" [ref=e1345]
+          - generic [ref=e1346]:
+            - text: ·
+            - link "input.csv" [ref=e1347] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-empty/input.csv
+          - generic [ref=e1348]:
+            - text: ·
+            - link "case.json" [ref=e1349] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-empty/case.json
+          - generic [ref=e1350]:
+            - text: ·
+            - link "expected.json" [ref=e1351] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-empty/expected.json
+        - listitem [ref=e1352]:
+          - text: base exact hour cap (boundary)
+          - button "Download vector" [ref=e1353]
+          - generic [ref=e1354]:
+            - text: ·
+            - link "input.csv" [ref=e1355] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-exact-hour-cap/input.csv
+          - generic [ref=e1356]:
+            - text: ·
+            - link "case.json" [ref=e1357] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-exact-hour-cap/case.json
+          - generic [ref=e1358]:
+            - text: ·
+            - link "expected.json" [ref=e1359] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-exact-hour-cap/expected.json
+        - listitem [ref=e1360]:
+          - text: base fan proof equality (boundary)
+          - button "Download vector" [ref=e1361]
+          - generic [ref=e1362]:
+            - text: ·
+            - link "input.csv" [ref=e1363] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-fan-proof-equality/input.csv
+          - generic [ref=e1364]:
+            - text: ·
+            - link "case.json" [ref=e1365] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-fan-proof-equality/case.json
+          - generic [ref=e1366]:
+            - text: ·
+            - link "expected.json" [ref=e1367] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-fan-proof-equality/expected.json
+        - listitem [ref=e1368]:
+          - text: base fault (fault)
+          - button "Download vector" [ref=e1369]
+          - generic [ref=e1370]:
+            - text: ·
+            - link "input.csv" [ref=e1371] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-fault/input.csv
+          - generic [ref=e1372]:
+            - text: ·
+            - link "case.json" [ref=e1373] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-fault/case.json
+          - generic [ref=e1374]:
+            - text: ·
+            - link "expected.json" [ref=e1375] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-fault/expected.json
+        - listitem [ref=e1376]:
+          - text: base gap resets confirmation (gap)
+          - button "Download vector" [ref=e1377]
+          - generic [ref=e1378]:
+            - text: ·
+            - link "input.csv" [ref=e1379] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-gap-resets-confirmation/input.csv
+          - generic [ref=e1380]:
+            - text: ·
+            - link "case.json" [ref=e1381] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-gap-resets-confirmation/case.json
+          - generic [ref=e1382]:
+            - text: ·
+            - link "expected.json" [ref=e1383] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-gap-resets-confirmation/expected.json
+        - listitem [ref=e1384]:
+          - text: base globally missing resolved proof (missing)
+          - button "Download vector" [ref=e1385]
+          - generic [ref=e1386]:
+            - text: ·
+            - link "input.csv" [ref=e1387] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-globally-missing-resolved-proof/input.csv
+          - generic [ref=e1388]:
+            - text: ·
+            - link "case.json" [ref=e1389] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-globally-missing-resolved-proof/case.json
+          - generic [ref=e1390]:
+            - text: ·
+            - link "expected.json" [ref=e1391] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-globally-missing-resolved-proof/expected.json
+        - listitem [ref=e1392]:
+          - text: base healthy (healthy)
+          - button "Download vector" [ref=e1393]
+          - generic [ref=e1394]:
+            - text: ·
+            - link "input.csv" [ref=e1395] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-healthy/input.csv
+          - generic [ref=e1396]:
+            - text: ·
+            - link "case.json" [ref=e1397] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-healthy/case.json
+          - generic [ref=e1398]:
+            - text: ·
+            - link "expected.json" [ref=e1399] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-healthy/expected.json
+        - listitem [ref=e1400]:
+          - text: base irregular forward prefix (irregular)
+          - button "Download vector" [ref=e1401]
+          - generic [ref=e1402]:
+            - text: ·
+            - link "input.csv" [ref=e1403] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-irregular-forward-prefix/input.csv
+          - generic [ref=e1404]:
+            - text: ·
+            - link "case.json" [ref=e1405] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-irregular-forward-prefix/case.json
+          - generic [ref=e1406]:
+            - text: ·
+            - link "expected.json" [ref=e1407] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-irregular-forward-prefix/expected.json
+        - listitem [ref=e1408]:
+          - text: base legacy proof alias (boundary)
+          - button "Download vector" [ref=e1409]
+          - generic [ref=e1410]:
+            - text: ·
+            - link "input.csv" [ref=e1411] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-legacy-proof-alias/input.csv
+          - generic [ref=e1412]:
+            - text: ·
+            - link "case.json" [ref=e1413] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-legacy-proof-alias/case.json
+          - generic [ref=e1414]:
+            - text: ·
+            - link "expected.json" [ref=e1415] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-legacy-proof-alias/expected.json
+        - listitem [ref=e1416]:
+          - text: base missing command status on (missing)
+          - button "Download vector" [ref=e1417]
+          - generic [ref=e1418]:
+            - text: ·
+            - link "input.csv" [ref=e1419] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-command-status-on/input.csv
+          - generic [ref=e1420]:
+            - text: ·
+            - link "case.json" [ref=e1421] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-command-status-on/case.json
+          - generic [ref=e1422]:
+            - text: ·
+            - link "expected.json" [ref=e1423] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-command-status-on/expected.json
+        - listitem [ref=e1424]:
+          - text: base missing measurement (missing)
+          - button "Download vector" [ref=e1425]
+          - generic [ref=e1426]:
+            - text: ·
+            - link "input.csv" [ref=e1427] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-measurement/input.csv
+          - generic [ref=e1428]:
+            - text: ·
+            - link "case.json" [ref=e1429] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-measurement/case.json
+          - generic [ref=e1430]:
+            - text: ·
+            - link "expected.json" [ref=e1431] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-measurement/expected.json
+        - listitem [ref=e1432]:
+          - text: base missing status command on (missing)
+          - button "Download vector" [ref=e1433]
+          - generic [ref=e1434]:
+            - text: ·
+            - link "input.csv" [ref=e1435] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-status-command-on/input.csv
+          - generic [ref=e1436]:
+            - text: ·
+            - link "case.json" [ref=e1437] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-status-command-on/case.json
+          - generic [ref=e1438]:
+            - text: ·
+            - link "expected.json" [ref=e1439] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-missing-status-command-on/expected.json
+        - listitem [ref=e1440]:
+          - text: base modern microsecond holds (irregular)
+          - button "Download vector" [ref=e1441]
+          - generic [ref=e1442]:
+            - text: ·
+            - link "input.csv" [ref=e1443] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-modern-microsecond-holds/input.csv
+          - generic [ref=e1444]:
+            - text: ·
+            - link "case.json" [ref=e1445] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-modern-microsecond-holds/case.json
+          - generic [ref=e1446]:
+            - text: ·
+            - link "expected.json" [ref=e1447] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-modern-microsecond-holds/expected.json
+        - listitem [ref=e1448]:
+          - text: base new proof key wins legacy (boundary)
+          - button "Download vector" [ref=e1449]
+          - generic [ref=e1450]:
+            - text: ·
+            - link "input.csv" [ref=e1451] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-new-proof-key-wins-legacy/input.csv
+          - generic [ref=e1452]:
+            - text: ·
+            - link "case.json" [ref=e1453] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-new-proof-key-wins-legacy/case.json
+          - generic [ref=e1454]:
+            - text: ·
+            - link "expected.json" [ref=e1455] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-new-proof-key-wins-legacy/expected.json
+        - listitem [ref=e1456]:
+          - text: base nondivisor startup ceiling (boundary)
+          - button "Download vector" [ref=e1457]
+          - generic [ref=e1458]:
+            - text: ·
+            - link "input.csv" [ref=e1459] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-nondivisor-startup-ceiling/input.csv
+          - generic [ref=e1460]:
+            - text: ·
+            - link "case.json" [ref=e1461] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-nondivisor-startup-ceiling/case.json
+          - generic [ref=e1462]:
+            - text: ·
+            - link "expected.json" [ref=e1463] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-nondivisor-startup-ceiling/expected.json
+        - listitem [ref=e1464]:
+          - text: base null outdoor_air_intake_damper_position_command (missing)
+          - button "Download vector" [ref=e1465]
+          - generic [ref=e1466]:
+            - text: ·
+            - link "input.csv" [ref=e1467] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-null-outdoor_air_intake_damper_position_command/input.csv
+          - generic [ref=e1468]:
+            - text: ·
+            - link "case.json" [ref=e1469] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-null-outdoor_air_intake_damper_position_command/case.json
+          - generic [ref=e1470]:
+            - text: ·
+            - link "expected.json" [ref=e1471] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-null-outdoor_air_intake_damper_position_command/expected.json
+        - listitem [ref=e1472]:
+          - text: base null outdoor_air_intake_temperature (missing)
+          - button "Download vector" [ref=e1473]
+          - generic [ref=e1474]:
+            - text: ·
+            - link "input.csv" [ref=e1475] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-null-outdoor_air_intake_temperature/input.csv
+          - generic [ref=e1476]:
+            - text: ·
+            - link "case.json" [ref=e1477] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-null-outdoor_air_intake_temperature/case.json
+          - generic [ref=e1478]:
+            - text: ·
+            - link "expected.json" [ref=e1479] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-null-outdoor_air_intake_temperature/expected.json
+        - listitem [ref=e1480]:
+          - text: base oat equality (boundary)
+          - button "Download vector" [ref=e1481]
+          - generic [ref=e1482]:
+            - text: ·
+            - link "input.csv" [ref=e1483] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-oat-equality/input.csv
+          - generic [ref=e1484]:
+            - text: ·
+            - link "case.json" [ref=e1485] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-oat-equality/case.json
+          - generic [ref=e1486]:
+            - text: ·
+            - link "expected.json" [ref=e1487] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-oat-equality/expected.json
+        - listitem [ref=e1488]:
+          - text: base omitted source default confirmation (boundary)
+          - button "Download vector" [ref=e1489]
+          - generic [ref=e1490]:
+            - text: ·
+            - link "input.csv" [ref=e1491] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-omitted-source-default-confirmation/input.csv
+          - generic [ref=e1492]:
+            - text: ·
+            - link "case.json" [ref=e1493] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-omitted-source-default-confirmation/case.json
+          - generic [ref=e1494]:
+            - text: ·
+            - link "expected.json" [ref=e1495] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-omitted-source-default-confirmation/expected.json
+        - listitem [ref=e1496]:
+          - text: base one microsecond over cap (gap)
+          - button "Download vector" [ref=e1497]
+          - generic [ref=e1498]:
+            - text: ·
+            - link "input.csv" [ref=e1499] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-one-microsecond-over-cap/input.csv
+          - generic [ref=e1500]:
+            - text: ·
+            - link "case.json" [ref=e1501] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-one-microsecond-over-cap/case.json
+          - generic [ref=e1502]:
+            - text: ·
+            - link "expected.json" [ref=e1503] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-one-microsecond-over-cap/expected.json
+        - listitem [ref=e1504]:
+          - text: base one of 21 no running floor (boundary)
+          - button "Download vector" [ref=e1505]
+          - generic [ref=e1506]:
+            - text: ·
+            - link "input.csv" [ref=e1507] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-one-of-21-no-running-floor/input.csv
+          - generic [ref=e1508]:
+            - text: ·
+            - link "case.json" [ref=e1509] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-one-of-21-no-running-floor/case.json
+          - generic [ref=e1510]:
+            - text: ·
+            - link "expected.json" [ref=e1511] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-one-of-21-no-running-floor/expected.json
+        - listitem [ref=e1512]:
+          - text: base partial resolved proof not global suppression (missing)
+          - button "Download vector" [ref=e1513]
+          - generic [ref=e1514]:
+            - text: ·
+            - link "input.csv" [ref=e1515] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-partial-resolved-proof-not-global-suppression/input.csv
+          - generic [ref=e1516]:
+            - text: ·
+            - link "case.json" [ref=e1517] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-partial-resolved-proof-not-global-suppression/case.json
+          - generic [ref=e1518]:
+            - text: ·
+            - link "expected.json" [ref=e1519] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-partial-resolved-proof-not-global-suppression/expected.json
+        - listitem [ref=e1520]:
+          - text: base percent not fraction (boundary)
+          - button "Download vector" [ref=e1521]
+          - generic [ref=e1522]:
+            - text: ·
+            - link "input.csv" [ref=e1523] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-percent-not-fraction/input.csv
+          - generic [ref=e1524]:
+            - text: ·
+            - link "case.json" [ref=e1525] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-percent-not-fraction/case.json
+          - generic [ref=e1526]:
+            - text: ·
+            - link "expected.json" [ref=e1527] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-percent-not-fraction/expected.json
+        - listitem [ref=e1528]:
+          - text: base proof at half (boundary)
+          - button "Download vector" [ref=e1529]
+          - generic [ref=e1530]:
+            - text: ·
+            - link "input.csv" [ref=e1531] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-at-half/input.csv
+          - generic [ref=e1532]:
+            - text: ·
+            - link "case.json" [ref=e1533] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-at-half/case.json
+          - generic [ref=e1534]:
+            - text: ·
+            - link "expected.json" [ref=e1535] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-at-half/expected.json
+        - listitem [ref=e1536]:
+          - text: base proof below half (boundary)
+          - button "Download vector" [ref=e1537]
+          - generic [ref=e1538]:
+            - text: ·
+            - link "input.csv" [ref=e1539] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-below-half/input.csv
+          - generic [ref=e1540]:
+            - text: ·
+            - link "case.json" [ref=e1541] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-below-half/case.json
+          - generic [ref=e1542]:
+            - text: ·
+            - link "expected.json" [ref=e1543] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-below-half/expected.json
+        - listitem [ref=e1544]:
+          - text: base proof disabled both fan sources missing (missing)
+          - button "Download vector" [ref=e1545]
+          - generic [ref=e1546]:
+            - text: ·
+            - link "input.csv" [ref=e1547] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-disabled-both-fan-sources-missing/input.csv
+          - generic [ref=e1548]:
+            - text: ·
+            - link "case.json" [ref=e1549] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-disabled-both-fan-sources-missing/case.json
+          - generic [ref=e1550]:
+            - text: ·
+            - link "expected.json" [ref=e1551] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-disabled-both-fan-sources-missing/expected.json
+        - listitem [ref=e1552]:
+          - text: base proof disabled null status (missing)
+          - button "Download vector" [ref=e1553]
+          - generic [ref=e1554]:
+            - text: ·
+            - link "input.csv" [ref=e1555] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-disabled-null-status/input.csv
+          - generic [ref=e1556]:
+            - text: ·
+            - link "case.json" [ref=e1557] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-disabled-null-status/case.json
+          - generic [ref=e1558]:
+            - text: ·
+            - link "expected.json" [ref=e1559] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-proof-disabled-null-status/expected.json
+        - listitem [ref=e1560]:
+          - text: base raw false reentry (boundary)
+          - button "Download vector" [ref=e1561]
+          - generic [ref=e1562]:
+            - text: ·
+            - link "input.csv" [ref=e1563] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-raw-false-reentry/input.csv
+          - generic [ref=e1564]:
+            - text: ·
+            - link "case.json" [ref=e1565] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-raw-false-reentry/case.json
+          - generic [ref=e1566]:
+            - text: ·
+            - link "expected.json" [ref=e1567] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-raw-false-reentry/expected.json
+        - listitem [ref=e1568]:
+          - text: base resolved proof equality (boundary)
+          - button "Download vector" [ref=e1569]
+          - generic [ref=e1570]:
+            - text: ·
+            - link "input.csv" [ref=e1571] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-resolved-proof-equality/input.csv
+          - generic [ref=e1572]:
+            - text: ·
+            - link "case.json" [ref=e1573] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-resolved-proof-equality/case.json
+          - generic [ref=e1574]:
+            - text: ·
+            - link "expected.json" [ref=e1575] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-resolved-proof-equality/expected.json
+        - listitem [ref=e1576]:
+          - text: base resolved proof off (gate_off)
+          - button "Download vector" [ref=e1577]
+          - generic [ref=e1578]:
+            - text: ·
+            - link "input.csv" [ref=e1579] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-resolved-proof-off/input.csv
+          - generic [ref=e1580]:
+            - text: ·
+            - link "case.json" [ref=e1581] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-resolved-proof-off/case.json
+          - generic [ref=e1582]:
+            - text: ·
+            - link "expected.json" [ref=e1583] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-resolved-proof-off/expected.json
+        - listitem [ref=e1584]:
+          - text: base single endpoint (boundary)
+          - button "Download vector" [ref=e1585]
+          - generic [ref=e1586]:
+            - text: ·
+            - link "input.csv" [ref=e1587] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-single-endpoint/input.csv
+          - generic [ref=e1588]:
+            - text: ·
+            - link "case.json" [ref=e1589] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-single-endpoint/case.json
+          - generic [ref=e1590]:
+            - text: ·
+            - link "expected.json" [ref=e1591] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-single-endpoint/expected.json
+        - listitem [ref=e1592]:
+          - text: base status off overrides command on (gate_off)
+          - button "Download vector" [ref=e1593]
+          - generic [ref=e1594]:
+            - text: ·
+            - link "input.csv" [ref=e1595] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-status-off-overrides-command-on/input.csv
+          - generic [ref=e1596]:
+            - text: ·
+            - link "case.json" [ref=e1597] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-status-off-overrides-command-on/case.json
+          - generic [ref=e1598]:
+            - text: ·
+            - link "expected.json" [ref=e1599] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/base-status-off-overrides-command-on/expected.json
+        - listitem [ref=e1600]:
+          - text: startup proof startup resolved null (missing)
+          - button "Download vector" [ref=e1601]
+          - generic [ref=e1602]:
+            - text: ·
+            - link "input.csv" [ref=e1603] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-proof-startup-resolved-null/input.csv
+          - generic [ref=e1604]:
+            - text: ·
+            - link "case.json" [ref=e1605] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-proof-startup-resolved-null/case.json
+          - generic [ref=e1606]:
+            - text: ·
+            - link "expected.json" [ref=e1607] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-proof-startup-resolved-null/expected.json
+        - listitem [ref=e1608]:
+          - text: startup proof startup resolved off (gate_off)
+          - button "Download vector" [ref=e1609]
+          - generic [ref=e1610]:
+            - text: ·
+            - link "input.csv" [ref=e1611] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-proof-startup-resolved-off/input.csv
+          - generic [ref=e1612]:
+            - text: ·
+            - link "case.json" [ref=e1613] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-proof-startup-resolved-off/case.json
+          - generic [ref=e1614]:
+            - text: ·
+            - link "expected.json" [ref=e1615] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-proof-startup-resolved-off/expected.json
+        - listitem [ref=e1616]:
+          - text: startup startup recovery both null (missing)
+          - button "Download vector" [ref=e1617]
+          - generic [ref=e1618]:
+            - text: ·
+            - link "input.csv" [ref=e1619] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-startup-recovery-both-null/input.csv
+          - generic [ref=e1620]:
+            - text: ·
+            - link "case.json" [ref=e1621] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-startup-recovery-both-null/case.json
+          - generic [ref=e1622]:
+            - text: ·
+            - link "expected.json" [ref=e1623] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-startup-recovery-both-null/expected.json
+        - listitem [ref=e1624]:
+          - text: startup startup recovery off (gate_off)
+          - button "Download vector" [ref=e1625]
+          - generic [ref=e1626]:
+            - text: ·
+            - link "input.csv" [ref=e1627] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-startup-recovery-off/input.csv
+          - generic [ref=e1628]:
+            - text: ·
+            - link "case.json" [ref=e1629] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-startup-recovery-off/case.json
+          - generic [ref=e1630]:
+            - text: ·
+            - link "expected.json" [ref=e1631] [cursor=pointer]:
+              - /url: /vectors/openfdd.econ-2/startup-startup-recovery-off/expected.json
+      - group [ref=e1632]:
+        - generic "Worked-example derivation and notes" [ref=e1633]
+      - paragraph [ref=e1634]: Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.
+  - contentinfo [ref=e1635]:
+    - text: Educational screening output · SI evaluation · Explicit unknowns · Original explanations ·
+    - link "Licenses and notices" [ref=e1636] [cursor=pointer]:
+      - /url: /licenses/THIRD_PARTY_NOTICES.md
+```
+
+# Test source
+
+```ts
+  83  |       page.getByRole("button", {
+  84  |         name: "Evaluate native economizer",
+  85  |         exact: true,
+  86  |       }),
+  87  |     ).toBeEnabled();
+  88  |     await page
+  89  |       .getByLabel("Explicit economizer binding JSON", { exact: true })
+  90  |       .fill(fixture.bindingJson);
+  91  |     await page
+  92  |       .getByLabel("Parameter overrides JSON", { exact: true })
+  93  |       .fill(fixture.paramsJson);
+  94  |     await page
+  95  |       .getByLabel("UTC calendar timestamp column", { exact: true })
+  96  |       .fill("timestamp_utc");
+  97  |     await page
+  98  |       .getByLabel("Equipment identity column (optional)", { exact: true })
+  99  |       .fill("equipment_id");
+  100 |     await page.getByLabel("History CSV", { exact: true }).setInputFiles({
+  101 |       name: "actual-2000.csv",
+  102 |       mimeType: "text/csv",
+  103 |       buffer: Buffer.from(fixture.csv),
+  104 |     });
+  105 |     await page
+  106 |       .getByRole("button", { name: "Evaluate native economizer", exact: true })
+  107 |       .click();
+  108 |     await expect(
+  109 |       page.getByRole("region", {
+  110 |         name: "Observation-index native result view",
+  111 |         exact: true,
+  112 |       }),
+  113 |     ).toHaveAttribute("data-view-index", "0");
+  114 |     const evidence = await page.evaluate(async (pattern) => {
+  115 |       const root = document.querySelector("#economizer-workspace")!;
+  116 |       const input = document.querySelector<HTMLInputElement>(
+  117 |         "#econ-parameter-econ2_damper",
+  118 |       )!;
+  119 |       const measured = [];
+  120 |       for (let iteration = 0; iteration < 20; iteration++) {
+  121 |         const cutoff = iteration % 2 ? 42 : 44;
+  122 |         const elapsed = await new Promise<number>((resolve, reject) =>
+  123 |           requestAnimationFrame(() => {
+  124 |             const began = performance.now();
+  125 |             const prior = root
+  126 |               .querySelector("[data-view-index]")
+  127 |               ?.getAttribute("data-token");
+  128 |             const timeout = setTimeout(() => {
+  129 |               observer.disconnect();
+  130 |               reject(new Error("Complete native chart update timed out"));
+  131 |             }, 2000);
+  132 |             const observer = new MutationObserver(() => {
+  133 |               const ended = performance.now();
+  134 |               const view = root.querySelector('[data-view-index="0"]');
+  135 |               if (!view || view.getAttribute("data-token") === prior) return;
+  136 |               const raw = [...view.querySelectorAll("[data-raw-index]")],
+  137 |                 confirmed = [
+  138 |                   ...view.querySelectorAll("[data-confirmed-index]"),
+  139 |                 ];
+  140 |               if (raw.length !== 200 || confirmed.length !== 200) return;
+  141 |               for (let index = 0; index < 200; index++) {
+  142 |                 const expected =
+  143 |                   cutoff === 42 && (pattern === "constant" || index % 2 === 1);
+  144 |                 if (
+  145 |                   raw[index].getAttribute("data-raw-index") !== String(index) ||
+  146 |                   confirmed[index].getAttribute("data-confirmed-index") !==
+  147 |                     String(index) ||
+  148 |                   raw[index].getAttribute("data-value") !== String(expected) ||
+  149 |                   confirmed[index].getAttribute("data-value") !==
+  150 |                     String(expected)
+  151 |                 )
+  152 |                   return;
+  153 |               }
+  154 |               observer.disconnect();
+  155 |               clearTimeout(timeout);
+  156 |               resolve(ended - began);
+  157 |             });
+  158 |             observer.observe(root, {
+  159 |               subtree: true,
+  160 |               childList: true,
+  161 |               attributes: true,
+  162 |             });
+  163 |             input.value = String(cutoff);
+  164 |             input.dispatchEvent(new Event("input", { bubbles: true }));
+  165 |           }),
+  166 |         );
+  167 |         measured.push(elapsed);
+  168 |       }
+  169 |       const sorted = [...measured].sort((a, b) => a - b);
+  170 |       return {
+  171 |         pattern,
+  172 |         rows: 2000,
+  173 |         visibleConsecutiveRows: 200,
+  174 |         warmups: 0,
+  175 |         samples: 20,
+  176 |         measured,
+  177 |         median: sorted[10],
+  178 |         p95: sorted[18],
+  179 |         budgetMs: 16.7,
+  180 |       };
+  181 |     }, pattern);
+  182 |     await retainEvidence(`ui-2000-${pattern}`, evidence);
+> 183 |     expect(evidence.p95).toBeLessThan(16.7);
+      |                          ^ Error: expect(received).toBeLessThan(expected)
+  184 |   });
+  185 | 
+```

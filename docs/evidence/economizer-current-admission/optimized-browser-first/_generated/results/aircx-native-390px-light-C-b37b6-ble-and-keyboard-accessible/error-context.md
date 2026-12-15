@@ -1,0 +1,926 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: aircx-native.spec.ts >> 390px light C6 native records are readable and keyboard accessible
+- Location: browser/aircx-native.spec.ts:414:3
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - link "Skip to content" [ref=e3] [cursor=pointer]:
+    - /url: /#main
+  - banner [ref=e4]:
+    - link "Open Building Analytics" [ref=e5] [cursor=pointer]:
+      - /url: /#rules
+    - paragraph [ref=e6]: Understand the rule. Inspect the evidence. Investigate the building.
+    - navigation "Main" [ref=e7]:
+      - link "Learn" [ref=e8] [cursor=pointer]:
+        - /url: /#learn
+      - link "Rule library" [ref=e9] [cursor=pointer]:
+        - /url: /#rules
+      - link "Playground" [ref=e10] [cursor=pointer]:
+        - /url: /#playground
+      - link "Conformance" [ref=e11] [cursor=pointer]:
+        - /url: /#conformance
+      - link "Glossary" [ref=e12] [cursor=pointer]:
+        - /url: /#glossary
+      - link "About" [ref=e13] [cursor=pointer]:
+        - /url: /#about
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - text: Theme
+        - combobox "Theme" [ref=e16]:
+          - option "Dark"
+          - option "Light" [selected]
+      - generic [ref=e17]:
+        - text: Units
+        - combobox "Units" [ref=e18]:
+          - option "SI" [selected]
+          - option "Imperial"
+  - main [ref=e19]:
+    - article [ref=e20]:
+      - paragraph [ref=e21]: aircx · hot-water-loop
+      - heading "Hot-water supply and return temperatures have a small signed difference" [level=1] [ref=e22]
+      - code [ref=e23]: aircx.hw.low-water-delta-t
+      - generic [ref=e24]: draft · revision 1
+      - list [ref=e25]:
+        - listitem [ref=e26]:
+          - generic [ref=e27]: government-report
+          - link "PNNL-27338" [ref=e28] [cursor=pointer]:
+            - /url: https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-27338.pdf
+          - text: · PNNL-27338 4.6.1–4.6.2; Figure4.13; conflicts/selection recorded in C6 source contract
+        - listitem [ref=e29]:
+          - generic [ref=e30]: oba-original
+          - link "Open Building Analytics original educational semantics and synthetic examples" [ref=e31] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg
+          - text: "· Named corrected completed-window policy: explicit binding, ordered IEEE primitives, exact microsecond calendar and qualified outputs; metadata only."
+      - heading "What it detects" [level=2] [ref=e32]
+      - paragraph [ref=e33]: A shortfall from the declared supply-return difference can identify a distribution or load-matching problem. The paired difference is signed, and a negative difference is not repaired by an absolute value.
+      - heading "Why it matters" [level=3] [ref=e34]
+      - paragraph [ref=e35]: Poor temperature separation can indicate ineffective delivery or incorrect measurement and control context. See the cited PNNL section; no field savings or diagnostic-accuracy claim is made.
+      - heading "When to assess" [level=2] [ref=e36]
+      - paragraph [ref=e37]: Draft educational screening reference with native Python and Rust completed-window batch APIs. Explicit qualified cohorts, units, identities, operation proof, calendar and commissioned controls are required. Other target availability follows the implementation table. There is no G36/APAR state-number alias or canonical confirmation stage.
+      - paragraph [ref=e38]: "Run proof: explicit commissioned full-parent cohorts, selected operation-proof binding, current qualified evidence, actual completed source window/local date"
+      - heading "Measurements in context" [level=2] [ref=e39]
+      - region "Completed-window policy and qualified cohorts" [ref=e40]:
+        - paragraph [ref=e41]: Commissioned ordered hot-water cohorts supply a full parent context. Every member keeps its hardware ID, column, unit and provenance. These are qualified cohort references, not claimed exact physical sensors or automatically discovered points.
+        - paragraph [ref=e42]: PNNL completed-window screening interpreted by the named OBA policy; not commissioned controls or a code compliance determination.
+        - paragraph [ref=e43]: Native Python and Rust assessment uses the separate completed-window APIs; the browser runs Rust in its dedicated worker below. Language availability follows the implementation table; these screens do not produce per-row raw/confirmed alarms or fault-duration summaries.
+        - paragraph [ref=e44]: Each commissioned cohort has a fixed, ordered member inventory. Every required member participates; a missing member never shrinks the mean's denominator. A matching role name alone does not establish equipment ownership, units, operation proof or a qualified physical relationship.
+        - list [ref=e45]:
+          - listitem [ref=e46]: Absolute Fahrenheit = (canonical Celsius * 1.8) + 32, rounded after each primitive.
+          - listitem [ref=e47]: "Temperature differences: Kelvin * 1.8. Air pressure: Pa / 249.08891. HW pressure: Pa / 6894.757293168."
+          - listitem [ref=e48]: Declared member order precedes chronological temporal aggregation. No member dropping, interpolation or implicit resampling.
+        - paragraph [ref=e49]:
+          - link "Inspect the explicit binding schema" [ref=e50] [cursor=pointer]:
+            - /url: /schemas/aircx-binding.schema.json
+          - text: ·
+          - link "Inspect the completed-window output schema" [ref=e51] [cursor=pointer]:
+            - /url: /schemas/aircx-completed-output.schema.json
+          - text: ·
+          - link "Inspect parameter units and domains" [ref=e52] [cursor=pointer]:
+            - /url: /spec/aircx/parameter-contract.json
+      - heading "Equation" [level=2] [ref=e53]
+      - region "Fault equation" [ref=e54]:
+        - generic [ref=e55]:
+          - math [ref=e57]:
+            - generic [ref=e59]:
+              - generic [ref=e60]:
+                - generic [ref=e61]: Δ
+                - generic [ref=e62]: w
+                - generic [ref=e63]: ⋆
+              - generic [ref=e64]: −
+              - generic [ref=e65]:
+                - generic [ref=e66]:
+                  - generic [ref=e67]:
+                    - generic [ref=e68]: S
+                    - generic [ref=e69]: w
+                  - generic [ref=e70]: −
+                  - generic [ref=e71]:
+                    - generic [ref=e72]: R
+                    - generic [ref=e73]: w
+                - generic [ref=e74]: ‾
+              - generic [ref=e75]: ">"
+              - generic [ref=e76]:
+                - generic [ref=e77]: e
+                - generic [ref=e78]: Δ
+          - generic [aria-hidden] [ref=e79]:
+            - generic [ref=e80]:
+              - generic [ref=e81]:
+                - text: Δ
+                - generic [ref=e85]:
+                  - generic [ref=e86]: w
+                  - generic [ref=e87]: ⋆
+              - text: −
+            - generic [ref=e91]:
+              - generic [ref=e96]:
+                - generic [ref=e97]:
+                  - text: S
+                  - generic [ref=e98]: w
+                - text: −
+                - generic [ref=e106]:
+                  - text: R
+                  - generic [ref=e107]: w
+              - text: ">"
+            - generic [ref=e120]:
+              - text: e
+              - generic [ref=e121]: Δ
+      - group [ref=e129]:
+        - generic "Copyable LaTeX" [ref=e130]
+      - heading "Logic" [level=2] [ref=e131]
+      - paragraph [ref=e132]: This completed-window condition is a fixed procedure over qualified cohorts, collectors and local dates. Read-only labels describe stored evidence; they are not an executable Boolean or browser evaluator.
+      - list [ref=e133]:
+        - listitem [ref=e134]: Validate the selected condition, explicit boiler-status proof, ordered water/pump cohorts and exact identity before rows.
+        - listitem [ref=e135]: Admit original increasing UTC microsecond coordinates. Close a prior local date before destination quality; EOF remains pending.
+        - listitem [ref=e136]: Known boiler OFF skips unused numeric means. Unknown proof stays unknown; known ON needs every global member before strict envelope checks.
+        - listitem [ref=e137]: Use strict source bounds2.5<DP<25psi,125<S<190F and115<R<180F. OAT is required only by the pressure leaf.
+        - listitem [ref=e138]: For ordinary windows append current before readiness. Published parent7200s and at least20 observations differ from the standalone leaf timing.
+        - listitem [ref=e139]: Evaluate displayed Boolean branches left to right; only attempted arithmetic can become unavailable. Do not add a load or pump gate.
+        - listitem [ref=e140]: Daily reset streams need a complete observed date and eligible target counts; unrelated optional targets never gate collection.
+        - listitem [ref=e141]: Return selected completed records and independent companions; retain actual pending/abort and quality evidence without duration substitution.
+      - paragraph [ref=e142]: The current pinned CDL generator does not admit this completed-window/calendar/cohort/sensor-latch policy. This is a capability limit, not a mathematical impossibility claim.
+      - figure "Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages." [ref=e143]:
+        - region "Completed-window collector policy diagram" [ref=e144]:
+          - img "Rule expression graph; inputs flow left to right into comparisons and the final predicate" [ref=e145]:
+            - generic "Explicit selected condition / ordered cohorts / identity" [ref=e152]:
+              - generic "Explicit selected condition / ordered cohorts / identity" [ref=e154]: Explicit selectedcondition / orderedcohorts / identity
+            - generic "Original UTC microsecond row; close prior observed local date first" [ref=e155]:
+              - generic "Original UTC microsecond row; close prior observed local date first" [ref=e157]: Original UTCmicrosecond row; closeprior observed localdate first
+            - generic "Full parent and chosen operation proof known and eligible?" [ref=e158]:
+              - generic "Full parent and chosen operation proof known and eligible?" [ref=e160]: Full parent and chosenoperation proof knownand eligible?
+            - 'generic "NO: excluded/unknown evidence; preserve qualified reasons and actual reset/abort" [ref=e161]':
+              - 'generic "NO: excluded/unknown evidence; preserve qualified reasons and actual reset/abort" [ref=e163]': "NO: excluded/unknownevidence; preservequalified reasons andactual reset/abort"
+            - generic "Append current before readiness" [ref=e164]:
+              - generic "Append current before readiness" [ref=e166]: Append current beforereadiness
+            - generic "Actual selected window/date ready with required quality and count?" [ref=e167]:
+              - generic "Actual selected window/date ready with required quality and count?" [ref=e169]: Actual selectedwindow/date ready withrequired quality andcount?
+            - 'generic "NO: pending or specified terminal rejection; EOF never invents completion" [ref=e170]':
+              - 'generic "NO: pending or specified terminal rejection; EOF never invents completion" [ref=e172]': "NO: pending orspecified terminalrejection; EOF neverinvents completion"
+            - 'generic "YES: evaluate displayed named branches; skipped arithmetic stays not evaluated" [ref=e173]':
+              - 'generic "YES: evaluate displayed named branches; skipped arithmetic stays not evaluated" [ref=e175]': "YES: evaluate displayednamed branches; skippedarithmetic stays notevaluated"
+            - generic "Named completed record + independent companions; no raw/confirmed/duration adapter" [ref=e176]:
+              - generic "Named completed record + independent companions; no raw/confirmed/duration adapter" [ref=e178]: Named completed record+ independentcompanions; noraw/confirmed/durationadapter
+        - paragraph [ref=e180]: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+        - group [ref=e181]:
+          - generic "Text alternative" [ref=e182]
+      - region "Symbols and quantities" [ref=e183]:
+        - table "Symbols and quantities" [ref=e184]:
+          - caption [ref=e185]: Symbols and quantities
+          - rowgroup [ref=e186]:
+            - row [ref=e187]:
+              - columnheader "Symbol" [ref=e188]
+              - columnheader "Meaning" [ref=e189]
+              - columnheader "Unit" [ref=e190]
+          - rowgroup [ref=e191]:
+            - row [ref=e192]:
+              - cell [ref=e193]:
+                - generic [ref=e194]:
+                  - math [ref=e196]:
+                    - generic [ref=e199]:
+                      - generic [ref=e200]: Δ
+                      - generic [ref=e201]: w
+                      - generic [ref=e202]: ⋆
+                  - generic [ref=e205]:
+                    - text: Δ
+                    - generic [ref=e209]:
+                      - generic [ref=e210]: w
+                      - generic [ref=e211]: ⋆
+              - cell "Resolved source-wire parameter desiredWaterDifference" [ref=e215]
+              - cell "°F difference" [ref=e216]
+            - row [ref=e217]:
+              - cell [ref=e218]:
+                - generic [ref=e219]:
+                  - math [ref=e221]:
+                    - generic [ref=e224]:
+                      - generic [ref=e225]:
+                        - generic [ref=e226]:
+                          - generic [ref=e227]: S
+                          - generic [ref=e228]: w
+                        - generic [ref=e229]: −
+                        - generic [ref=e230]:
+                          - generic [ref=e231]: R
+                          - generic [ref=e232]: w
+                      - generic [ref=e233]: ‾
+                  - generic [ref=e240]:
+                    - generic [ref=e241]:
+                      - text: S
+                      - generic [ref=e242]: w
+                    - text: −
+                    - generic [ref=e250]:
+                      - text: R
+                      - generic [ref=e251]: w
+              - cell "Qualified completed-window source-unit metric meanPairedWaterDelta" [ref=e263]
+              - cell "°F difference" [ref=e264]
+            - row [ref=e265]:
+              - cell [ref=e266]:
+                - generic [ref=e267]:
+                  - math [ref=e269]:
+                    - generic [ref=e272]:
+                      - generic [ref=e273]: e
+                      - generic [ref=e274]: Δ
+                  - generic [ref=e277]:
+                    - text: e
+                    - generic [ref=e278]: Δ
+              - cell "Resolved source-wire parameter waterDifferenceDeficitAllowance" [ref=e286]
+              - cell "°F difference" [ref=e287]
+      - heading "Timing example" [level=2] [ref=e288]
+      - paragraph [ref=e289]: These are completed-window and local-date outcomes. Air ordinary collectors inspect the old bank before appending; hot-water and economizer collectors append first. Their separate readiness, count, maximum-span and sensor qualification policies are part of the condition definition. An unfinished final date stays pending; EOF never manufactures a midnight assessment.
+      - group [ref=e290]:
+        - generic "Literal hand timing bounds and actual emission observations" [ref=e291]
+      - region "Native C6 workspace" [ref=e292]:
+        - heading "Evaluate a completed-window condition" [level=3] [ref=e293]
+        - paragraph [ref=e294]: Educational screening, not commissioned controls. The native worker owns the complete ten-field result. Browser code transports clocks and displays native records; it does not calculate a verdict or fault duration.
+        - complementary "C6 data privacy" [ref=e295]: Input data, bindings and results stay in this browser session. Compute assets load before the CSV input is enabled. Nothing is uploaded, persisted or sent to an analytics receiver; only explicit downloads save a snapshot.
+        - status [ref=e296]: Native compute assets ready; inputs stay in browser memory.
+        - generic [ref=e297]:
+          - text: Input source
+          - combobox "Input source" [ref=e298]:
+            - option "Reviewed literal example" [selected]
+            - option "Qualified user CSV"
+        - generic [ref=e299]:
+          - text: Native hand example
+          - combobox "Native hand example" [ref=e300]:
+            - option "hw-5400-count19-terminal-insufficient"
+            - option "hw-5700-count20-inclusive"
+            - option "HW known-off-skips unused/required MAX°C conversion"
+            - option "HW known-on-attempts unused/required MAX°C conversion"
+            - option "DefaultHW120min has no60min leaf call"
+            - option "Paired10°F gives deficit10; equality to allowance is healthy."
+            - option "Default 120-minute append-current HW window; paired delta 5°F" [selected]
+            - option "Paired20°F gives deficit0; strict >10 does not hold."
+            - option "Missing return at first row leaves only a6900-second pending bank"
+            - option "Required loopPressure membera unknown; preserve whole cohort"
+            - option "Required loopPressure memberb unknown; preserve whole cohort"
+            - option "Required pumpCommands membera unknown; preserve whole cohort"
+            - option "Required pumpCommands memberb unknown; preserve whole cohort"
+            - option "Required returnWaterTemperature membera unknown; preserve whole cohort"
+            - option "Required returnWaterTemperature memberb unknown; preserve whole cohort"
+            - option "Required supplyWaterTemperature membera unknown; preserve whole cohort"
+            - option "Required supplyWaterTemperature memberb unknown; preserve whole cohort"
+            - option "Gap interrupts12 accepted rows; a fresh120-minute bank closes independently"
+            - option "An extra half-step adds one observed value, with no duration weighting"
+            - option "Known boiler OFF skips unused missing parent means"
+            - option "hw-parent-dp-max-equality"
+            - option "hw-parent-dp-min-equality"
+            - option "hw-parent-missing-before-outside"
+            - option "hw-parent-proof-unknown-before-outside"
+            - option "hw-parent-return-min-equality"
+            - option "hw-parent-supply-min-equality"
+            - option "hw-signed-negative-delta"
+            - option "hw-zero-pump-no-added-load-gate"
+            - option "ProofANY known0 plus unknown membera"
+            - option "ProofANY known0 plus unknown memberb"
+            - option "ProofANY known1 plus unknown membera"
+            - option "ProofANY known1 plus unknown memberb"
+            - option "Typedstatus boolean-false is unknown"
+            - option "Typedstatus finite2 is unknown"
+        - generic [ref=e301]:
+          - text: Explicit C6 binding JSON
+          - textbox "Explicit C6 binding JSON" [ref=e302]: "{ \"profileId\": \"oba-aircx-pnnl27338-corrected-v1\", \"conditionId\": \"aircx.hw.low-water-delta-t\", \"groupId\": \"hot-water\", \"equipmentId\": \"AHU-A\", \"identityColumn\": \"equipment_id\", \"reportingTimezone\": \"UTC\", \"intendedSamplePeriodSeconds\": 300, \"scopeProvenance\": \"Synthetic fixed ordered HW loop cohort; no field installation claim\", \"proof\": { \"kind\": \"status-any\", \"cohort\": { \"cohortId\": \"proof\", \"unit\": \"1\", \"members\": [ { \"memberId\": \"proof.1\", \"equipmentId\": \"AHU-A\", \"column\": \"proof\", \"provenance\": \"Shape-only authored binding, no installation claim\" } ], \"scopeProvenance\": \"Shape-only explicit cohort\" } }, \"cohorts\": { \"loopPressure\": { \"cohortId\": \"pressure\", \"unit\": \"Pa\", \"members\": [ { \"memberId\": \"pressure.1\", \"equipmentId\": \"AHU-A\", \"column\": \"pressure\", \"provenance\": \"Shape-only authored binding, no installation claim\" } ], \"scopeProvenance\": \"Shape-only explicit cohort\" }, \"supplyWaterTemperature\": { \"cohortId\": \"supply\", \"unit\": \"°C\", \"members\": [ { \"memberId\": \"supply.1\", \"equipmentId\": \"AHU-A\", \"column\": \"supply\", \"provenance\": \"Shape-only authored binding, no installation claim\" } ], \"scopeProvenance\": \"Shape-only explicit cohort\" }, \"returnWaterTemperature\": { \"cohortId\": \"return\", \"unit\": \"°C\", \"members\": [ { \"memberId\": \"return.1\", \"equipmentId\": \"AHU-A\", \"column\": \"return\", \"provenance\": \"Shape-only authored binding, no installation claim\" } ], \"scopeProvenance\": \"Shape-only explicit cohort\" }, \"pumpCommands\": { \"cohortId\": \"pumps\", \"unit\": \"%\", \"members\": [ { \"memberId\": \"pumps.1\", \"equipmentId\": \"AHU-A\", \"column\": \"pumps\", \"provenance\": \"Shape-only authored binding, no installation claim\" } ], \"scopeProvenance\": \"Shape-only explicit cohort\" } }, \"optionalTargets\": { \"loopPressureTarget\": { \"kind\": \"absent\", \"reason\": \"Not commissioned\" }, \"supplyWaterTemperatureTarget\": { \"kind\": \"absent\", \"reason\": \"Not commissioned\" } } }"
+        - generic [ref=e303]:
+          - text: Canonical SI parameter overrides JSON
+          - textbox "Canonical SI parameter overrides JSON" [ref=e304]: "{}"
+        - paragraph [ref=e305]: Overrides remain finite numeric binary64 values. Native parameter evidence exposes actual defaults, explicit overrides, source units and wireHex. Source evidence is not an override channel.
+        - group [ref=e306]:
+          - generic "Exact original observation table" [ref=e307]
+        - button "Evaluate native C6" [ref=e308]
+        - button "Export native C6 snapshot" [ref=e309]
+        - button "Clear C6 session" [ref=e310]
+        - region "Actual native completed-window result" [ref=e311]:
+          - heading "Native completed-window snapshot" [level=3] [ref=e312]
+          - paragraph [ref=e313]:
+            - text: "Native policy:"
+            - code [ref=e314]: oba-aircx-pnnl27338-corrected-v1
+          - paragraph [ref=e315]: aircx.hw.low-water-delta-t · hot-water · AHU-A · 25 original observations
+          - paragraph [ref=e316]: This is the native ten-field result. It has no raw/confirmed series or fault-duration summary. No completed record at EOF is manufactured.
+          - generic [ref=e317]:
+            - text: Native result collection
+            - combobox "Native result collection" [ref=e318]:
+              - option "completedRecords (1)" [selected]
+              - option "observationEligibility (25)"
+              - option "pendingState (0)"
+              - option "abortedBanks (0)"
+          - generic [ref=e319]:
+            - text: Native record index
+            - spinbutton "Native record index" [ref=e320]: "0"
+          - paragraph [ref=e321]: Original collection order; index 0 of 1 entries. Source units, qualification, companions and decimal microseconds are preserved.
+          - region "Selected native C6 record" [active] [ref=e322]: "{ \"bounds\": { \"firstSampleMicros\": \"0\", \"lastSampleMicros\": \"7200000000\", \"sampleCount\": 25, \"spanMicroseconds\": \"7200000000\" }, \"calendar\": null, \"collectorId\": \"hw.temperature\", \"companions\": [ { \"id\": \"supplyWaterTemperatureTracking\", \"metrics\": {}, \"reason\": \"target_unavailable\", \"state\": \"not_assessed\" } ], \"components\": [ { \"id\": \"deltaDeficitAbove\", \"reason\": null, \"state\": \"known_true\" } ], \"emittedAtMicros\": \"7200000000\", \"hourlyObservations\": [], \"kind\": \"window\", \"metrics\": { \"deltaDeficit\": { \"state\": \"available\", \"unit\": \"°F difference\", \"value\": 15, \"wireHex\": \"0x1.e000000000000p+3\" }, \"meanPairedWaterDelta\": { \"state\": \"available\", \"unit\": \"°F difference\", \"value\": 5, \"wireHex\": \"0x1.4000000000000p+2\" } }, \"reason\": null, \"status\": \"fault\" }"
+          - group [ref=e323]:
+            - generic "Native resolved parameter evidence and exact source-wire values" [ref=e324]
+      - region "Read-only completed-window hand example" [ref=e325]:
+        - heading "Read a literal hand example" [level=3] [ref=e326]
+        - paragraph [ref=e327]: These are independently reviewed, pre-native hand outcomes. Selection reads stored evidence only. It does not run a detector, edit a threshold or infer a healthy result from an incomplete window.
+        - generic [ref=e328]:
+          - text: Hand example
+          - combobox "Hand example" [ref=e329]:
+            - option "hw-5400-count19-terminal-insufficient (boundary)" [selected]
+            - option "hw-5700-count20-inclusive (boundary)"
+            - option "HW known-off-skips unused/required MAX°C conversion (gate-off)"
+            - option "HW known-on-attempts unused/required MAX°C conversion (missing)"
+            - option "DefaultHW120min has no60min leaf call (boundary)"
+            - option "Paired10°F gives deficit10; equality to allowance is healthy. (boundary)"
+            - option "Default 120-minute append-current HW window; paired delta 5°F (fault)"
+            - option "Paired20°F gives deficit0; strict >10 does not hold. (healthy)"
+            - option "Missing return at first row leaves only a6900-second pending bank (missing)"
+            - option "Required loopPressure membera unknown; preserve whole cohort (missing)"
+            - option "Required loopPressure memberb unknown; preserve whole cohort (missing)"
+            - option "Required pumpCommands membera unknown; preserve whole cohort (missing)"
+            - option "Required pumpCommands memberb unknown; preserve whole cohort (missing)"
+            - option "Required returnWaterTemperature membera unknown; preserve whole cohort (missing)"
+            - option "Required returnWaterTemperature memberb unknown; preserve whole cohort (missing)"
+            - option "Required supplyWaterTemperature membera unknown; preserve whole cohort (missing)"
+            - option "Required supplyWaterTemperature memberb unknown; preserve whole cohort (missing)"
+            - option "Gap interrupts12 accepted rows; a fresh120-minute bank closes independently (gap)"
+            - option "An extra half-step adds one observed value, with no duration weighting (irregular)"
+            - option "Known boiler OFF skips unused missing parent means (gate-off)"
+            - option "hw-parent-dp-max-equality (boundary)"
+            - option "hw-parent-dp-min-equality (boundary)"
+            - option "hw-parent-missing-before-outside (boundary)"
+            - option "hw-parent-proof-unknown-before-outside (boundary)"
+            - option "hw-parent-return-min-equality (boundary)"
+            - option "hw-parent-supply-min-equality (boundary)"
+            - option "hw-signed-negative-delta (boundary)"
+            - option "hw-zero-pump-no-added-load-gate (boundary)"
+            - option "ProofANY known0 plus unknown membera (missing)"
+            - option "ProofANY known0 plus unknown memberb (missing)"
+            - option "ProofANY known1 plus unknown membera (fault)"
+            - option "ProofANY known1 plus unknown memberb (fault)"
+            - option "Typedstatus boolean-false is unknown (missing)"
+            - option "Typedstatus finite2 is unknown (missing)"
+        - paragraph [ref=e330]: ExplicitanalysisWindowSeconds5400 is a declared adjustable control, while nominalpublished7200 stays in parameterEvidence. Complete0..5400s at300s cadence gives exactly19 acceptedrows, no gap. Readywindow count19<20 emits completed not_assessed/insufficient_count and clears. No fakepending or falsehealthy; comparisons/tracking skipped. This is not an invented clean20or19-row default7200 window, which is infeasible atmaxgap300.
+        - paragraph [ref=e331]: Input values use declared canonical SI units. Stored metrics name their source-wire units and exact binary64 wireHex. UTC microseconds are decimal strings; a repeated block declares literal observations, not interpolation.
+        - group [ref=e332]:
+          - generic "Qualified binding and parameter overrides" [ref=e333]
+        - group [ref=e334]:
+          - generic "Original input rows or repeated blocks" [ref=e335]
+        - group [ref=e336]:
+          - generic "Completed records and independent companions" [ref=e337]
+          - region "Completed record JSON" [ref=e338]: "[ { \"collectorId\": \"hw.temperature\", \"kind\": \"window\", \"bounds\": { \"firstSampleMicros\": \"0\", \"lastSampleMicros\": \"5400000000\", \"sampleCount\": 19, \"spanMicroseconds\": \"5400000000\" }, \"emittedAtMicros\": \"5400000000\", \"status\": \"not_assessed\", \"reason\": \"insufficient_count\", \"calendar\": null, \"metrics\": { \"meanPairedWaterDelta\": { \"state\": \"not_evaluated\", \"reason\": \"insufficient_count\", \"unit\": \"°F difference\" }, \"deltaDeficit\": { \"state\": \"not_evaluated\", \"reason\": \"insufficient_count\", \"unit\": \"°F difference\" } }, \"components\": [ { \"id\": \"deltaDeficitAbove\", \"state\": \"not_evaluated\", \"reason\": \"insufficient_count\" } ], \"companions\": [ { \"id\": \"supplyWaterTemperatureTracking\", \"state\": \"not_evaluated\", \"reason\": \"insufficient_count\", \"metrics\": {} } ], \"hourlyObservations\": [] } ]"
+        - group [ref=e339]:
+          - generic "Observation eligibility, sensor qualification, pending and aborted banks" [ref=e340]
+        - paragraph [ref=e341]:
+          - link "Download case and embedded input" [ref=e342] [cursor=pointer]:
+            - /url: /vectors/aircx.hw.low-water-delta-t/hw-5400-count19-terminal-insufficient/case.json
+          - text: ·
+          - link "Download literal expected result" [ref=e343] [cursor=pointer]:
+            - /url: /vectors/aircx.hw.low-water-delta-t/hw-5400-count19-terminal-insufficient/expected.json
+      - paragraph [ref=e344]: Interactive evaluation awaits a native Rust implementation. The worked vectors and available language implementations remain available below.
+      - heading "Parameters" [level=2] [ref=e345]
+      - paragraph [ref=e346]: Display units can change. Evaluation always uses canonical SI values.
+      - region "Parameter defaults and bounds" [ref=e347]:
+        - table [ref=e348]:
+          - rowgroup [ref=e349]:
+            - row [ref=e350]:
+              - columnheader "Parameter" [ref=e351]
+              - columnheader "Default" [ref=e352]
+              - columnheader "Range (SI)" [ref=e353]
+              - columnheader "Source" [ref=e354]
+          - rowgroup [ref=e355]:
+            - row [ref=e356]:
+              - cell [ref=e357]:
+                - text: analysisWindowSeconds
+                - paragraph [ref=e358]: "ordinary air default; overridden group default7200HW/1800econ. Domain: positive finite. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "7200 s" [ref=e359]
+              - cell "0–1.7976931348623157e+308" [ref=e360]
+              - cell "pnnl-27338" [ref=e361]
+            - row [ref=e362]:
+              - cell [ref=e363]:
+                - text: desiredWaterDifference
+                - paragraph [ref=e364]: "HW low-water-delta-t. Domain: nonnegative finite. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "11.11111111111111 K" [ref=e365]
+              - cell "0–1.7976931348623157e+308" [ref=e366]
+              - cell "pnnl-27338" [ref=e367]
+            - row [ref=e368]:
+              - cell [ref=e369]:
+                - text: maximumLoopPressure
+                - paragraph [ref=e370]: "HW global envelope. Domain: finite; resolved lower/upper wire bounds strictly ordered. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "172368.9323292 Pa" [ref=e371]
+              - cell "-1.7976931348623157e+308–1.7976931348623157e+308" [ref=e372]
+              - cell "pnnl-27338" [ref=e373]
+            - row [ref=e374]:
+              - cell [ref=e375]:
+                - text: maximumReturnWaterTemperature
+                - paragraph [ref=e376]: "HW global envelope. Domain: finite; resolved lower/upper wire bounds strictly ordered. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "82.22222222222221 °C" [ref=e377]
+              - cell "-1.7976931348623157e+308–1.7976931348623157e+308" [ref=e378]
+              - cell "pnnl-27338" [ref=e379]
+            - row [ref=e380]:
+              - cell [ref=e381]:
+                - text: maximumSupplyWaterTemperature
+                - paragraph [ref=e382]: "HW global envelope. Domain: finite; resolved lower/upper wire bounds strictly ordered. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "87.77777777777777 °C" [ref=e383]
+              - cell "-1.7976931348623157e+308–1.7976931348623157e+308" [ref=e384]
+              - cell "pnnl-27338" [ref=e385]
+            - row [ref=e386]:
+              - cell [ref=e387]:
+                - text: minimumLoopPressure
+                - paragraph [ref=e388]: "HW global envelope. Domain: finite; resolved lower/upper wire bounds strictly ordered. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "17236.89323292 Pa" [ref=e389]
+              - cell "-1.7976931348623157e+308–1.7976931348623157e+308" [ref=e390]
+              - cell "pnnl-27338" [ref=e391]
+            - row [ref=e392]:
+              - cell [ref=e393]:
+                - text: minimumReturnWaterTemperature
+                - paragraph [ref=e394]: "HW global envelope. Domain: finite; resolved lower/upper wire bounds strictly ordered. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "46.11111111111111 °C" [ref=e395]
+              - cell "-1.7976931348623157e+308–1.7976931348623157e+308" [ref=e396]
+              - cell "pnnl-27338" [ref=e397]
+            - row [ref=e398]:
+              - cell [ref=e399]:
+                - text: minimumSamples
+                - paragraph [ref=e400]: "air ordinary/daily; group default20HW; econ downstream10. Domain: positive finite integral value. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "20 count" [ref=e401]
+              - cell "0–1.7976931348623157e+308" [ref=e402]
+              - cell "pnnl-27338" [ref=e403]
+            - row [ref=e404]:
+              - cell [ref=e405]:
+                - text: minimumSupplyWaterTemperature
+                - paragraph [ref=e406]: "HW global envelope. Domain: finite; resolved lower/upper wire bounds strictly ordered. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "51.666666666666664 °C" [ref=e407]
+              - cell "-1.7976931348623157e+308–1.7976931348623157e+308" [ref=e408]
+              - cell "pnnl-27338" [ref=e409]
+            - row [ref=e410]:
+              - cell [ref=e411]:
+                - text: trackingAllowance
+                - paragraph [ref=e412]: "ordinary air/HW when associated target is bound. Domain: nonnegative finite. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "10 %" [ref=e413]
+              - cell "0–1.7976931348623157e+308" [ref=e414]
+              - cell "pnnl-27338" [ref=e415]
+            - row [ref=e416]:
+              - cell [ref=e417]:
+                - text: waterDifferenceDeficitAllowance
+                - paragraph [ref=e418]: "HW low-water-delta-t. Domain: nonnegative finite. Machine/API bounds only; effective conversion, strict domains and ordered envelopes are additionally checked. Conditional controls apply only to their declared binding branch."
+              - cell "5.555555555555555 K" [ref=e419]
+              - cell "0–1.7976931348623157e+308" [ref=e420]
+              - cell "pnnl-27338" [ref=e421]
+      - heading "False positives and limits" [level=2] [ref=e422]
+      - list [ref=e423]:
+        - listitem [ref=e424]: Stable operation or a legitimate load can resemble a retuning opportunity. Investigate before changing controls.
+        - listitem [ref=e425]: Unqualified cohorts, status/command confusion, missing evidence or a wrong reporting calendar invalidate interpretation.
+        - listitem [ref=e426]: Source prose, figures and VOLTTRON defaults differ in documented places; this named corrected policy is not literal source-agent execution.
+      - heading "Likely causes and next checks" [level=2] [ref=e427]
+      - list [ref=e428]:
+        - listitem [ref=e429]: Supply/return identity, calibration and alignment
+        - listitem [ref=e430]: Bypass paths and actual heat delivery
+        - listitem [ref=e431]: Boiler proof and the complete parent envelope
+      - heading "Next checks" [level=3] [ref=e432]
+      - list [ref=e433]:
+        - listitem [ref=e434]: Commissioning, operating context and field qualification remain required before operational use
+        - listitem [ref=e435]: Supply/return identity, calibration and alignment
+        - listitem [ref=e436]: Bypass paths and actual heat delivery
+        - listitem [ref=e437]: Boiler proof and the complete parent envelope
+      - heading "Variants" [level=2] [ref=e438]
+      - paragraph [ref=e439]: No variant crosswalk has been reviewed yet.
+      - heading "Implementations" [level=2] [ref=e440]
+      - tablist "Implementation language" [ref=e441]:
+        - tab "python" [selected] [ref=e442]
+        - tab "rust" [ref=e443]
+        - tab "sql" [ref=e444]
+        - tab "r" [ref=e445]
+        - tab "axon" [ref=e446]
+        - tab "cdl" [ref=e447]
+      - tabpanel "python" [ref=e448]:
+        - paragraph [ref=e449]: verified · Handwritten native completed-window batch API with explicit commissioned aircx_binding; independently reviewed454literal cases. No canonical raw/confirmed projection.
+        - paragraph [ref=e450]: Every independent vector passes Level 2.
+        - generic [ref=e451]:
+          - link "Repository file" [ref=e452] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/packages/python/src/open_building_analytics/aircx/__init__.py
+          - button "Copy code" [ref=e453]
+          - region "Implementation source preview" [ref=e454]:
+            - code [ref=e456]:
+              - generic [ref=e457]: "\"\"\"Exact AIRCx observed-window and calendar results, with explicit commissioned binding."
+              - generic [ref=e458]: The ten-field result is separate from the canonical raw/confirmed series API.
+              - generic [ref=e459]: UTC microseconds and binary64 wire witnesses retain their original exact strings.
+              - generic [ref=e460]: "\"\"\""
+              - generic [ref=e461]: from typing import Any
+              - generic [ref=e462]: from ..cards import describe
+              - generic [ref=e463]: from ._binding import GROUPS, PROFILE
+              - generic [ref=e464]: from ._engine import evaluate_condition as _evaluate
+              - generic [ref=e465]: __all__ = ["evaluate_condition"]
+              - generic [ref=e466]: def evaluate_condition(
+              - generic [ref=e467]: "condition_id: str,"
+              - generic [ref=e468]: "frame: object,"
+              - generic [ref=e469]: "*,"
+              - generic [ref=e470]: "aircx_binding: object,"
+              - generic [ref=e471]: "parameters: object = None,"
+              - generic [ref=e472]: ") -> dict[str, Any]:"
+              - generic [ref=e473]: "\"\"\"Return the exact ten-field result or a typed code/path refusal envelope."
+              - generic [ref=e474]: Availability precedes all caller data. The frame is the explicit columns/rows
+              - generic [ref=e475]: JSON table, preserving original UTC text or decimal integer microseconds;
+              - generic [ref=e476]: it is not converted through a pandas or floating-point plotting clock.
+              - generic [ref=e477]: "\"\"\""
+              - generic [ref=e478]: "if not isinstance(condition_id, str) or condition_id not in GROUPS:"
+              - generic [ref=e479]: "return {\"error\": {\"code\": \"unknown_rule\", \"path\": \"/conditionId\"}}"
+              - generic [ref=e480]: "try:"
+              - generic [ref=e481]: card = describe(condition_id)
+              - generic [ref=e482]: "except KeyError:"
+              - generic [ref=e483]: "return {\"error\": {\"code\": \"not_implemented\", \"path\": \"/conditionId\"}}"
+              - generic [ref=e484]: "capability = card.get(\"implementations\", {}).get(\"python\", {})"
+              - generic [ref=e485]: "if capability.get(\"status\") not in {\"implemented\", \"verified\"}:"
+              - generic [ref=e486]: "return {\"error\": {\"code\": \"not_implemented\", \"path\": \"/conditionId\"}}"
+              - generic [ref=e487]: "expected = {"
+              - generic [ref=e488]: "\"aircx\": {"
+              - generic [ref=e489]: "\"policyId\": PROFILE,"
+              - generic [ref=e490]: "\"conditionId\": condition_id,"
+              - generic [ref=e491]: "\"groupId\": GROUPS[condition_id],"
+              - generic [ref=e492]: "}"
+              - generic [ref=e493]: "}"
+              - generic [ref=e494]: "if card.get(\"pipeline\") != expected:"
+              - generic [ref=e495]: "return {\"error\": {\"code\": \"invalid_configuration\", \"path\": \"/card/pipeline\"}}"
+              - generic [ref=e496]: return _evaluate(condition_id, frame, aircx_binding=aircx_binding, parameters=parameters)
+      - heading "Hand vectors (native unavailable)" [level=2] [ref=e497]
+      - list [ref=e498]:
+        - listitem [ref=e499]:
+          - text: hw-5400-count19-terminal-insufficient (boundary)
+          - button "Download vector" [ref=e500]
+          - generic [ref=e501]:
+            - text: ·
+            - link "case.json" [ref=e502] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-5400-count19-terminal-insufficient/case.json
+          - generic [ref=e503]:
+            - text: ·
+            - link "expected.json" [ref=e504] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-5400-count19-terminal-insufficient/expected.json
+        - listitem [ref=e505]:
+          - text: hw-5700-count20-inclusive (boundary)
+          - button "Download vector" [ref=e506]
+          - generic [ref=e507]:
+            - text: ·
+            - link "case.json" [ref=e508] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-5700-count20-inclusive/case.json
+          - generic [ref=e509]:
+            - text: ·
+            - link "expected.json" [ref=e510] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-5700-count20-inclusive/expected.json
+        - listitem [ref=e511]:
+          - text: HW known-off-skips unused/required MAX°C conversion (gate-off)
+          - button "Download vector" [ref=e512]
+          - generic [ref=e513]:
+            - text: ·
+            - link "case.json" [ref=e514] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-current-conversion-overflow-known-off-skips/case.json
+          - generic [ref=e515]:
+            - text: ·
+            - link "expected.json" [ref=e516] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-current-conversion-overflow-known-off-skips/expected.json
+        - listitem [ref=e517]:
+          - text: HW known-on-attempts unused/required MAX°C conversion (missing)
+          - button "Download vector" [ref=e518]
+          - generic [ref=e519]:
+            - text: ·
+            - link "case.json" [ref=e520] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-current-conversion-overflow-known-on-attempts/case.json
+          - generic [ref=e521]:
+            - text: ·
+            - link "expected.json" [ref=e522] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-current-conversion-overflow-known-on-attempts/expected.json
+        - listitem [ref=e523]:
+          - text: DefaultHW120min has no60min leaf call (boundary)
+          - button "Download vector" [ref=e524]
+          - generic [ref=e525]:
+            - text: ·
+            - link "case.json" [ref=e526] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-default3600-count21-still-pending/case.json
+          - generic [ref=e527]:
+            - text: ·
+            - link "expected.json" [ref=e528] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-default3600-count21-still-pending/expected.json
+        - listitem [ref=e529]:
+          - text: Paired10°F gives deficit10; equality to allowance is healthy. (boundary)
+          - button "Download vector" [ref=e530]
+          - generic [ref=e531]:
+            - text: ·
+            - link "case.json" [ref=e532] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-default-boundary/case.json
+          - generic [ref=e533]:
+            - text: ·
+            - link "expected.json" [ref=e534] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-default-boundary/expected.json
+        - listitem [ref=e535]:
+          - text: Default 120-minute append-current HW window; paired delta 5°F (fault)
+          - button "Download vector" [ref=e536]
+          - generic [ref=e537]:
+            - text: ·
+            - link "case.json" [ref=e538] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-default-fault/case.json
+          - generic [ref=e539]:
+            - text: ·
+            - link "expected.json" [ref=e540] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-default-fault/expected.json
+        - listitem [ref=e541]:
+          - text: Paired20°F gives deficit0; strict >10 does not hold. (healthy)
+          - button "Download vector" [ref=e542]
+          - generic [ref=e543]:
+            - text: ·
+            - link "case.json" [ref=e544] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-default-healthy/case.json
+          - generic [ref=e545]:
+            - text: ·
+            - link "expected.json" [ref=e546] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-default-healthy/expected.json
+        - listitem [ref=e547]:
+          - text: Missing return at first row leaves only a6900-second pending bank (missing)
+          - button "Download vector" [ref=e548]
+          - generic [ref=e549]:
+            - text: ·
+            - link "case.json" [ref=e550] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole/case.json
+          - generic [ref=e551]:
+            - text: ·
+            - link "expected.json" [ref=e552] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole/expected.json
+        - listitem [ref=e553]:
+          - text: Required loopPressure membera unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e554]
+          - generic [ref=e555]:
+            - text: ·
+            - link "case.json" [ref=e556] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pressure-member-a/case.json
+          - generic [ref=e557]:
+            - text: ·
+            - link "expected.json" [ref=e558] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pressure-member-a/expected.json
+        - listitem [ref=e559]:
+          - text: Required loopPressure memberb unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e560]
+          - generic [ref=e561]:
+            - text: ·
+            - link "case.json" [ref=e562] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pressure-member-b/case.json
+          - generic [ref=e563]:
+            - text: ·
+            - link "expected.json" [ref=e564] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pressure-member-b/expected.json
+        - listitem [ref=e565]:
+          - text: Required pumpCommands membera unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e566]
+          - generic [ref=e567]:
+            - text: ·
+            - link "case.json" [ref=e568] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pumps-member-a/case.json
+          - generic [ref=e569]:
+            - text: ·
+            - link "expected.json" [ref=e570] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pumps-member-a/expected.json
+        - listitem [ref=e571]:
+          - text: Required pumpCommands memberb unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e572]
+          - generic [ref=e573]:
+            - text: ·
+            - link "case.json" [ref=e574] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pumps-member-b/case.json
+          - generic [ref=e575]:
+            - text: ·
+            - link "expected.json" [ref=e576] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-pumps-member-b/expected.json
+        - listitem [ref=e577]:
+          - text: Required returnWaterTemperature membera unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e578]
+          - generic [ref=e579]:
+            - text: ·
+            - link "case.json" [ref=e580] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-return-member-a/case.json
+          - generic [ref=e581]:
+            - text: ·
+            - link "expected.json" [ref=e582] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-return-member-a/expected.json
+        - listitem [ref=e583]:
+          - text: Required returnWaterTemperature memberb unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e584]
+          - generic [ref=e585]:
+            - text: ·
+            - link "case.json" [ref=e586] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-return-member-b/case.json
+          - generic [ref=e587]:
+            - text: ·
+            - link "expected.json" [ref=e588] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-return-member-b/expected.json
+        - listitem [ref=e589]:
+          - text: Required supplyWaterTemperature membera unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e590]
+          - generic [ref=e591]:
+            - text: ·
+            - link "case.json" [ref=e592] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-supply-member-a/case.json
+          - generic [ref=e593]:
+            - text: ·
+            - link "expected.json" [ref=e594] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-supply-member-a/expected.json
+        - listitem [ref=e595]:
+          - text: Required supplyWaterTemperature memberb unknown; preserve whole cohort (missing)
+          - button "Download vector" [ref=e596]
+          - generic [ref=e597]:
+            - text: ·
+            - link "case.json" [ref=e598] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-supply-member-b/case.json
+          - generic [ref=e599]:
+            - text: ·
+            - link "expected.json" [ref=e600] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-first-return-hole-cohort-supply-member-b/expected.json
+        - listitem [ref=e601]:
+          - text: Gap interrupts12 accepted rows; a fresh120-minute bank closes independently (gap)
+          - button "Download vector" [ref=e602]
+          - generic [ref=e603]:
+            - text: ·
+            - link "case.json" [ref=e604] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-gap-reseed/case.json
+          - generic [ref=e605]:
+            - text: ·
+            - link "expected.json" [ref=e606] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-gap-reseed/expected.json
+        - listitem [ref=e607]:
+          - text: An extra half-step adds one observed value, with no duration weighting (irregular)
+          - button "Download vector" [ref=e608]
+          - generic [ref=e609]:
+            - text: ·
+            - link "case.json" [ref=e610] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-irregular-count/case.json
+          - generic [ref=e611]:
+            - text: ·
+            - link "expected.json" [ref=e612] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-irregular-count/expected.json
+        - listitem [ref=e613]:
+          - text: Known boiler OFF skips unused missing parent means (gate-off)
+          - button "Download vector" [ref=e614]
+          - generic [ref=e615]:
+            - text: ·
+            - link "case.json" [ref=e616] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-proof-off/case.json
+          - generic [ref=e617]:
+            - text: ·
+            - link "expected.json" [ref=e618] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-low-delta-proof-off/expected.json
+        - listitem [ref=e619]:
+          - text: hw-parent-dp-max-equality (boundary)
+          - button "Download vector" [ref=e620]
+          - generic [ref=e621]:
+            - text: ·
+            - link "case.json" [ref=e622] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-dp-max-equality/case.json
+          - generic [ref=e623]:
+            - text: ·
+            - link "expected.json" [ref=e624] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-dp-max-equality/expected.json
+        - listitem [ref=e625]:
+          - text: hw-parent-dp-min-equality (boundary)
+          - button "Download vector" [ref=e626]
+          - generic [ref=e627]:
+            - text: ·
+            - link "case.json" [ref=e628] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-dp-min-equality/case.json
+          - generic [ref=e629]:
+            - text: ·
+            - link "expected.json" [ref=e630] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-dp-min-equality/expected.json
+        - listitem [ref=e631]:
+          - text: hw-parent-missing-before-outside (boundary)
+          - button "Download vector" [ref=e632]
+          - generic [ref=e633]:
+            - text: ·
+            - link "case.json" [ref=e634] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-missing-before-outside/case.json
+          - generic [ref=e635]:
+            - text: ·
+            - link "expected.json" [ref=e636] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-missing-before-outside/expected.json
+        - listitem [ref=e637]:
+          - text: hw-parent-proof-unknown-before-outside (boundary)
+          - button "Download vector" [ref=e638]
+          - generic [ref=e639]:
+            - text: ·
+            - link "case.json" [ref=e640] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-proof-unknown-before-outside/case.json
+          - generic [ref=e641]:
+            - text: ·
+            - link "expected.json" [ref=e642] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-proof-unknown-before-outside/expected.json
+        - listitem [ref=e643]:
+          - text: hw-parent-return-min-equality (boundary)
+          - button "Download vector" [ref=e644]
+          - generic [ref=e645]:
+            - text: ·
+            - link "case.json" [ref=e646] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-return-min-equality/case.json
+          - generic [ref=e647]:
+            - text: ·
+            - link "expected.json" [ref=e648] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-return-min-equality/expected.json
+        - listitem [ref=e649]:
+          - text: hw-parent-supply-min-equality (boundary)
+          - button "Download vector" [ref=e650]
+          - generic [ref=e651]:
+            - text: ·
+            - link "case.json" [ref=e652] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-supply-min-equality/case.json
+          - generic [ref=e653]:
+            - text: ·
+            - link "expected.json" [ref=e654] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-parent-supply-min-equality/expected.json
+        - listitem [ref=e655]:
+          - text: hw-signed-negative-delta (boundary)
+          - button "Download vector" [ref=e656]
+          - generic [ref=e657]:
+            - text: ·
+            - link "case.json" [ref=e658] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-signed-negative-delta/case.json
+          - generic [ref=e659]:
+            - text: ·
+            - link "expected.json" [ref=e660] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-signed-negative-delta/expected.json
+        - listitem [ref=e661]:
+          - text: hw-zero-pump-no-added-load-gate (boundary)
+          - button "Download vector" [ref=e662]
+          - generic [ref=e663]:
+            - text: ·
+            - link "case.json" [ref=e664] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-zero-pump-no-added-load-gate/case.json
+          - generic [ref=e665]:
+            - text: ·
+            - link "expected.json" [ref=e666] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/hw-zero-pump-no-added-load-gate/expected.json
+        - listitem [ref=e667]:
+          - text: ProofANY known0 plus unknown membera (missing)
+          - button "Download vector" [ref=e668]
+          - generic [ref=e669]:
+            - text: ·
+            - link "case.json" [ref=e670] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known0-unknown-a/case.json
+          - generic [ref=e671]:
+            - text: ·
+            - link "expected.json" [ref=e672] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known0-unknown-a/expected.json
+        - listitem [ref=e673]:
+          - text: ProofANY known0 plus unknown memberb (missing)
+          - button "Download vector" [ref=e674]
+          - generic [ref=e675]:
+            - text: ·
+            - link "case.json" [ref=e676] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known0-unknown-b/case.json
+          - generic [ref=e677]:
+            - text: ·
+            - link "expected.json" [ref=e678] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known0-unknown-b/expected.json
+        - listitem [ref=e679]:
+          - text: ProofANY known1 plus unknown membera (fault)
+          - button "Download vector" [ref=e680]
+          - generic [ref=e681]:
+            - text: ·
+            - link "case.json" [ref=e682] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known1-unknown-a/case.json
+          - generic [ref=e683]:
+            - text: ·
+            - link "expected.json" [ref=e684] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known1-unknown-a/expected.json
+        - listitem [ref=e685]:
+          - text: ProofANY known1 plus unknown memberb (fault)
+          - button "Download vector" [ref=e686]
+          - generic [ref=e687]:
+            - text: ·
+            - link "case.json" [ref=e688] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known1-unknown-b/case.json
+          - generic [ref=e689]:
+            - text: ·
+            - link "expected.json" [ref=e690] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-any-hw-low-water-delta-t-known1-unknown-b/expected.json
+        - listitem [ref=e691]:
+          - text: Typedstatus boolean-false is unknown (missing)
+          - button "Download vector" [ref=e692]
+          - generic [ref=e693]:
+            - text: ·
+            - link "case.json" [ref=e694] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-typed-hw-low-water-delta-t-boolean-false/case.json
+          - generic [ref=e695]:
+            - text: ·
+            - link "expected.json" [ref=e696] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-typed-hw-low-water-delta-t-boolean-false/expected.json
+        - listitem [ref=e697]:
+          - text: Typedstatus finite2 is unknown (missing)
+          - button "Download vector" [ref=e698]
+          - generic [ref=e699]:
+            - text: ·
+            - link "case.json" [ref=e700] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-typed-hw-low-water-delta-t-finite2/case.json
+          - generic [ref=e701]:
+            - text: ·
+            - link "expected.json" [ref=e702] [cursor=pointer]:
+              - /url: /vectors/aircx.hw.low-water-delta-t/proof-typed-hw-low-water-delta-t-finite2/expected.json
+      - group [ref=e703]:
+        - generic "Worked-example derivation and notes" [ref=e704]
+      - paragraph [ref=e705]: Original prose and diagrams CC-BY-4.0; PNNL/CEC PDFs and source artwork are not redistributed.
+  - contentinfo [ref=e706]:
+    - text: Educational screening output · SI evaluation · Explicit unknowns · Original explanations ·
+    - link "Licenses and notices" [ref=e707] [cursor=pointer]:
+      - /url: /licenses/THIRD_PARTY_NOTICES.md
+```
