@@ -121,8 +121,8 @@ function download(value: unknown, filename: string) {
     >
       <p>
         These six draft screens use explicit equipment, passive weather and
-        same-preheat-coil qualifications. All native targets remain unavailable
-        in this metadata admission.
+        same-preheat-coil qualifications. Python and Rust provide native batch
+        APIs; the implementation table records availability for each target.
       </p>
       <EconomizerFigures :figures="rule.economizerFigures || []" />
     </section>

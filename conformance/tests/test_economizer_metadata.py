@@ -1,4 +1,4 @@
-"""Economizer metadata, immutable expectations and absence of capability promotion."""
+"""Economizer metadata, immutable expectations and controlled native capability admission."""
 
 import copy
 import hashlib
@@ -21,10 +21,13 @@ def test_fixed_metadata_and_portable_fixture_pins(path):
     card = json.loads(path.read_text())
     assert not list(validator("rule-card.schema.json").iter_errors(card))
     assert not validate_economizer(path, ROOT)
-    assert all(
-        c["path"] is None and c["status"] == "not_implemented"
-        for c in card["implementations"].values()
-    )
+    for language, capability in card["implementations"].items():
+        if language in {"python", "rust"}:
+            assert capability["status"] == "implemented"
+            assert capability["path"] and (ROOT / capability["path"]).is_file()
+        else:
+            assert capability["path"] is None
+            assert capability["status"] == "not_implemented"
 
 
 @pytest.mark.parametrize("field", ["profileId", "sourceId", "pollSecondsParameter"])

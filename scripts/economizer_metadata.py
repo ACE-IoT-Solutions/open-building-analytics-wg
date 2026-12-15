@@ -45,9 +45,19 @@ def validate_economizer(path: Path, root: Path) -> list[str]:
         for key, units in (("role", role_units), ("parameter", parameter_units)):
             if key in symbol and units.get(symbol[key]) != symbol["unit"]:
                 errors.append("Presentation symbol reference/unit differs from declared input")
+    native_paths = {
+        "python": "packages/python/src/open_building_analytics/economizer_screening/public.py",
+        "rust": "packages/rust/crates/oba-rules/src/economizer_screening/mod.rs",
+    }
     for language, cap in card["implementations"].items():
-        if cap["path"] is not None or cap["status"] != "not_implemented":
-            errors.append(f"{language} metadata cannot promote capability")
+        unavailable = cap["path"] is None and cap["status"] == "not_implemented"
+        admitted = (
+            language in native_paths
+            and cap["path"] == native_paths[language]
+            and cap["status"] == "implemented"
+        )
+        if not (unavailable or admitted):
+            errors.append(f"{language} capability differs from admitted paths")
     role_defs = {
         r["name"]: r for r in json.loads((root / "spec/roles/oba-roles.json").read_text())["roles"]
     }

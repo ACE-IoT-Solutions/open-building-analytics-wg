@@ -42,8 +42,8 @@ const {
     <p>
       Educational reference screening logic, not commissioned controls or a
       certificate of healthy equipment. Native capability availability is
-      checked before input inspection. These draft cards remain unavailable
-      pending native admission.
+      checked before input inspection. These draft cards have native Python
+      and Rust batch APIs; this workspace runs Rust through WebAssembly.
     </p>
     <p>
       <a href="#requirements/economizer">Read-only economizer requirements</a>
