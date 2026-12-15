@@ -2,12 +2,19 @@
 import { ref, shallowRef, watch } from "vue";
 import type { ResetTrimEngine } from "../lib/resetTrim/runtime";
 import type { Snapshot, Page, Section } from "../lib/resetTrim/protocol";
-const props = defineProps<{ snapshot?: Snapshot; engine: ResetTrimEngine }>();
+const props = defineProps<{
+  snapshot?: Snapshot;
+  engine: ResetTrimEngine;
+  busy: boolean;
+}>();
 const index = ref(0),
   summaryIndex = ref(0),
   timeline = shallowRef<Page>(),
   summary = shallowRef<Page>(),
   error = ref("");
+// Retain only count widths so clearing the numbers does not rewrap pending prose.
+const timelineDigits = ref(0),
+  summaryDigits = ref(0);
 const slots = shallowRef<number[]>([]),
   summarySlots = shallowRef<number[]>([]);
 const timelineKeys = [
@@ -45,6 +52,8 @@ watch(
     error.value = "";
     const snapshot = props.snapshot;
     if (!snapshot) return;
+    timelineDigits.value = String(snapshot.timelineCount).length;
+    summaryDigits.value = String(snapshot.summaryCount).length;
     try {
       const read = (section: Section, start: number) =>
         start === 0
@@ -98,25 +107,34 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
 </script>
 <template>
   <section
-    v-show="snapshot"
+    v-show="snapshot || busy"
+    :class="{ pending: !snapshot }"
+    :inert="!snapshot"
+    :aria-hidden="!snapshot"
     aria-label="Exact native RESET/TRIM result"
     :data-token="timeline ? snapshot?.token : undefined"
     :data-view-index="timeline?.start"
   >
     <h4>Actual native retrospective result</h4>
     <p>
-      {{ snapshot?.timelineCount }} timeline rows;
-      {{ snapshot?.summaryCount }} equipment summaries. At most 200 consecutive
-      response rows per table are displayed; the worker retains the complete
-      native result for export. Timeline identity, timestamp and original input
-      order come directly from native output.
+      <span class="count" :style="{ width: `${timelineDigits}ch` }">{{
+        snapshot?.timelineCount
+      }}</span>
+      timeline rows;
+      <span class="count" :style="{ width: `${summaryDigits}ch` }">{{
+        snapshot?.summaryCount
+      }}</span>
+      equipment summaries. At most 200 consecutive response rows per table are
+      displayed; the worker retains the complete native result for export.
+      Timeline identity, timestamp and original input order come directly from
+      native output.
     </p>
     <p>
       Flags remain native 0/1. NULL is distinct from a decimal zero string.
       Summary strings retain every source NUMERIC digit and trailing zero; they
       are never converted to floating point.
     </p>
-    <label v-if="snapshot?.timelineCount"
+    <label v-if="snapshot?.timelineCount || (busy && slots.length)"
       >Timeline row scrubber<input
         v-model.number="index"
         type="range"
@@ -124,7 +142,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
         :max="snapshot?.timelineCount - 1"
         step="1"
     /></label>
-    <label v-if="snapshot?.timelineCount"
+    <label v-if="snapshot?.timelineCount || (busy && slots.length)"
       >Original response row index<input
         v-model.number="index"
         type="number"
@@ -162,7 +180,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
         </tbody>
       </table>
     </div>
-    <label v-if="snapshot?.summaryCount"
+    <label v-if="snapshot?.summaryCount || (busy && summarySlots.length)"
       >Summary row index<input
         v-model.number="summaryIndex"
         type="number"
@@ -202,6 +220,14 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
   </section>
 </template>
 <style scoped lang="scss">
+.count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pending {
+  visibility: hidden;
+}
 .table-scroll {
   max-width: 100%;
   overflow-x: auto;
@@ -214,6 +240,12 @@ td {
   padding: 0.35rem;
   text-align: left;
   white-space: nowrap;
+}
+.count:empty::before,
+td:empty::before,
+code:empty::before {
+  // Preserve the populated line box while invalidated DOM text remains empty.
+  content: "\00a0";
 }
 label {
   display: grid;

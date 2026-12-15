@@ -40,7 +40,8 @@ impl EconomizerBatch {
         let text = params
             .as_string()
             .ok_or_else(|| invalid("Expected raw JSON parameter string".into()))?;
-        let params = serde_json::from_str(&text).map_err(|error| invalid(error.to_string()))?;
+        let params = oba_rules::json_transport::from_str(&text)
+            .map_err(|error| invalid(error.to_string()))?;
         if let Some(request) = self.request.as_object_mut() {
             request.insert("params".into(), params);
         }
@@ -65,7 +66,7 @@ fn decode_request(id: &str, request: JsValue) -> Result<serde_json::Value, JsVal
             sqlstate: None,
         })
     })?;
-    let request = serde_json::from_str(&text).map_err(|error| {
+    let request = oba_rules::json_transport::from_str(&text).map_err(|error| {
         failure(Failure {
             code: "invalid_input".into(),
             path: "/input".into(),

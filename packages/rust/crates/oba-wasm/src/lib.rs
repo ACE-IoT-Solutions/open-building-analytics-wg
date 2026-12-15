@@ -7,6 +7,7 @@ mod apar_output;
 mod reset_trim;
 pub use reset_trim::{run_reset_trim, ResetTrimBatch};
 mod economizer;
+mod js_transport;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
 mod screening;

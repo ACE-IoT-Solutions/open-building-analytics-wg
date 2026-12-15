@@ -130,11 +130,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let id = option("--rule").ok_or("screening requires --rule")?;
         oba_rules::require_native(&id)?;
         let params: Value = match option("--params") {
-            Some(path) => serde_json::from_slice(&fs::read(path)?)?,
+            Some(path) => oba_rules::json_transport::from_slice(&fs::read(path)?)?,
             None => json!({}),
         };
         oba_rules::screening_profile::preflight_parameters(&id, Some(&params))?;
-        let binding: Value = serde_json::from_slice(&fs::read(
+        let binding: Value = oba_rules::json_transport::from_slice(&fs::read(
             option("--binding").ok_or("screening requires --binding JSON")?,
         )?)?;
         oba_rules::screening_profile::preflight_configuration(&id, Some(&params), &binding)?;
@@ -156,15 +156,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let input = apar::read(Path::new(
             &option("--input").ok_or("apar requires --input CSV")?,
         ))?;
-        let binding = serde_json::from_slice(&fs::read(
+        let binding = oba_rules::json_transport::from_slice(&fs::read(
             option("--binding").ok_or("apar requires --binding JSON")?,
         )?)?;
         let params = if let Some(path) = option("--params") {
-            serde_json::from_slice(&fs::read(path)?)?
+            oba_rules::json_transport::from_slice(&fs::read(path)?)?
         } else {
             json!({})
         };
-        let params = serde_json::from_value(params)?;
+        let params = match params {
+            // The values were already decoded with ordinary JSON kinds. Re-deserializing
+            // them as Values would re-enter serde_json's private number-map convention.
+            Value::Object(params) => params.into_iter().collect(),
+            params => serde_json::from_value(params)?,
+        };
         let output = oba_rules::apar::evaluate(&id, &input, &params, &binding)?;
         println!("{}", serde_json::to_string(&output)?);
         return Ok(());

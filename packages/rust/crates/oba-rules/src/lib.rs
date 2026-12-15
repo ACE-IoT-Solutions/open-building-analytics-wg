@@ -12,6 +12,8 @@ pub mod core;
 #[allow(missing_docs)]
 pub mod economizer_screening;
 mod independent;
+/// Kind-preserving ordinary JSON transport for lexical request APIs.
+pub mod json_transport;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
 pub mod openfdd_profile;

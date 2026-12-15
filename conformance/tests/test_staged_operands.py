@@ -120,10 +120,19 @@ def test_full_validator_symbol_bindings(tmp_path, card, mutation, expected):
 
 
 def test_legacy_six_graphs_are_unchanged():
+    from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+
+    prove_admission(ROOT)
+    legacy = 0
     for path in (ROOT / "rules").glob("*/*/card.yaml"):
         card = json.loads(path.read_text())
+        if card["id"] in IDS:
+            assert card["logic"]["kind"] == "procedural" and card["figures"] == []
+            continue
+        legacy += 1
         authored = json.loads((path.parent / "figures/logic.json").read_text())
         assert analyse(card) == authored, path
+    assert legacy == 110
 
 
 def test_thermal_fraction_uses_current_values_but_separation_uses_means(card):
