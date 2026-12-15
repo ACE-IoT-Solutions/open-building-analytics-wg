@@ -3,6 +3,7 @@
 mod aircx;
 mod aircx_conformance;
 mod apar;
+mod artifact;
 mod economizer;
 mod economizer_conformance;
 mod screening;
@@ -219,7 +220,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         aircx::run(option);
         return Ok(());
     }
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let root = artifact::fixture_root(option("--fixture-root"));
     if args.get(1).map(String::as_str) == Some("economizer") {
         let id = option("--rule").ok_or("economizer requires --rule")?;
         // Native availability is checked before the request path is opened.

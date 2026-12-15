@@ -167,12 +167,8 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
-    if catalog_card(id)?["pipeline"]
-        .get("economizerScreening")
-        .is_some()
-    {
-        require_native(id)?;
-        return Err("batch_only: use economizer_screening::evaluate with exact JSON clocks, economizerBinding and optional weather".into());
+    if economizer_screening::owns(id) {
+        economizer_screening::reject_generic(id)?;
     }
     if id.starts_with("aircx.") {
         aircx::preflight(id).map_err(|e| e.to_string())?;

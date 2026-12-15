@@ -15,12 +15,8 @@ pub enum RuleState {
 impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
-        if crate::catalog_card(id)?["pipeline"]
-            .get("economizerScreening")
-            .is_some()
-        {
-            crate::require_native(id)?;
-            return Err("batch_only: use economizer_screening::evaluate with explicit economizerBinding and retrospective exact batch evaluation".into());
+        if crate::economizer_screening::owns(id) {
+            crate::economizer_screening::reject_generic(id)?;
         }
         if crate::describe(id)?["pipeline"].get("aircx").is_some() {
             crate::aircx::preflight(id).map_err(|error| error.to_string())?;

@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -36,6 +37,18 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
             result = json.loads((folder / "expected.json").read_text())
             key = (card["id"], case["id"])
             assert key not in expected
+            if "economizerScreening" in card["pipeline"]:
+                from conformance.economizer import decode_case
+
+                expected[key] = result
+                requests.append(
+                    {
+                        "ruleId": card["id"],
+                        "caseId": case["id"],
+                        "economizerRequest": decode_case(folder / "case.json", card["id"]),
+                    }
+                )
+                continue
             if "aircx" in card["pipeline"]:
                 from conformance.aircx import decode_case, decode_expected
 
@@ -110,10 +123,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--toolchain", default="1.85.0")
+    parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
     destination = args.out.resolve()
     destination.mkdir(parents=True, exist_ok=False)
-    archive = ROOT / "target/package/oba-rules-0.1.0.crate"
+    archive = args.archive or ROOT / "target/package/oba-rules-0.1.0.crate"
     shutil.copyfile(archive, destination / archive.name)
     with tarfile.open(destination / archive.name) as package:
         package.extractall(destination, filter="data")
@@ -129,6 +143,13 @@ def main() -> None:
     )
     expected = prepare(destination)
     command = ["rustup", "run", args.toolchain, "cargo"]
+    environment = os.environ.copy()
+    environment.pop("CARGO_TARGET_DIR", None)
+    for tool in ("rustc", "rustdoc"):
+        environment[tool.upper()] = subprocess.check_output(
+            ["rustup", "which", "--toolchain", args.toolchain, tool], text=True
+        ).strip()
+    environment["PATH"] = str(Path(environment["RUSTC"]).parent) + os.pathsep + environment["PATH"]
     with (destination / "packaged-tests.log").open("w") as log:
         subprocess.run(
             command + ["test", "--offline", "--locked"],
@@ -136,10 +157,16 @@ def main() -> None:
             stdout=log,
             stderr=log,
             check=True,
+            env=environment,
         )
     with (destination / "build.log").open("w") as log:
         subprocess.run(
-            command + ["build", "--offline"], cwd=consumer, stdout=log, stderr=log, check=True
+            command + ["build", "--offline"],
+            cwd=consumer,
+            stdout=log,
+            stderr=log,
+            check=True,
+            env=environment,
         )
     with (
         (destination / "requests.jsonl").open() as source,
@@ -160,7 +187,11 @@ def main() -> None:
         key = (row["ruleId"], row["caseId"])
         assert key not in seen
         seen.add(key)
-        if key[0].startswith("aircx."):
+        if key[0].startswith("openfdd.econ-"):
+            from conformance.economizer import compare as compare_economizer
+
+            assert not compare_economizer(row["output"], expected[key]), key
+        elif key[0].startswith("aircx."):
             from conformance.aircx import compare as compare_completed
 
             assert not compare_completed(row["output"], expected[key]), key
@@ -187,7 +218,12 @@ def main() -> None:
             bundled_registry.unlink()
         with (destination / f"tamper-{name}.log").open("w") as log:
             result = subprocess.run(
-                command + ["build", "--offline"], cwd=consumer, stdout=log, stderr=log, check=False
+                command + ["build", "--offline"],
+                cwd=consumer,
+                stdout=log,
+                stderr=log,
+                check=False,
+                env=environment,
             )
         assert result.returncode != 0
         text = (destination / f"tamper-{name}.log").read_text()
@@ -201,6 +237,7 @@ def main() -> None:
             stdout=log,
             stderr=log,
             check=True,
+            env=environment,
         )
     receipt = {
         "actualArtifactTamperRefusals": tamper_checks,
@@ -212,6 +249,9 @@ def main() -> None:
         "preparedAPARFullOutputParityCases": sum(key[0].startswith("apar.") for key in seen),
         "exactExpectedFields": True,
         "completedWindowTenFieldCases": sum(key[0].startswith("aircx.") for key in seen),
+        "economizerExactSourceFiveOrTypedErrorCases": sum(
+            key[0].startswith("openfdd.econ-") for key in seen
+        ),
         "catalogCards": len(actual[0]),
         "catalogAllParsedObjectsExact": True,
         "crateSha256": digest(archive),

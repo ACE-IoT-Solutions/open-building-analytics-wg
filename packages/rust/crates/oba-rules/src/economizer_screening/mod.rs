@@ -92,6 +92,17 @@ impl Failure {
     }
 }
 pub const PROFILE_ID: &str = "openfdd-economizer-postgres-16b34032-v1";
+pub(crate) fn owns(id: &str) -> bool {
+    matches!(
+        id,
+        "openfdd.econ-1"
+            | "openfdd.econ-2"
+            | "openfdd.econ-3"
+            | "openfdd.econ-4"
+            | "openfdd.econ-5"
+            | "openfdd.econ-6"
+    )
+}
 pub fn ensure_available(id: &str) -> Result<(), Failure> {
     crate::require_native(id).map_err(|message| Failure {
         code: if message.starts_with("Unknown rule") {
@@ -217,10 +228,8 @@ pub fn preflight_request(id: &str, request: &Value) -> Result<(), Failure> {
 /// Refuse canonical/streaming transport only after ordinary catalog availability.
 pub fn reject_generic(id: &str) -> Result<(), String> {
     crate::require_native(id)?;
-    if crate::catalog_card(id)?["pipeline"]
-        .get("economizerScreening")
-        .is_some()
-    {
+    if owns(id) {
+        ensure_available(id).map_err(|error| error.to_string())?;
         return Err("batch_only: use run_economizer / economizer_screening::evaluate with exact JSON clocks and economizerBinding".into());
     }
     Ok(())
