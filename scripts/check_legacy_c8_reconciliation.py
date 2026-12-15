@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import subprocess
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,14 +55,18 @@ def main() -> int:
         entry["id"] for entry in json.loads((ROOT / "spec/sources.json").read_text())["sources"]
     }
     witnesses = {entry["id"]: entry for entry in read("card-witnesses.json")["cards"]}
+    archived = {entry["id"]: entry for entry in read("card-payload-archive.json")["cards"]}
+    assert set(archived) == set(witnesses)
     for card in witnesses.values():
+        archived_card = archived[card["id"]]
+        assert archived_card["sha256"] == card["sha256"]
+        assert archived_card["originalPath"] == card["path"]
+        assert archived_card["originalCommit"] == card["commit"]
+        payload = (EVIDENCE / archived_card["archivePath"]).read_bytes()
         if card["availability"] == "current-at-baseline":
-            payload = (ROOT / card["path"]).read_bytes()
+            assert (ROOT / card["path"]).read_bytes() == payload, card["id"]
         else:
             assert card["availability"] == "unmerged-pending-reference"
-            payload = subprocess.check_output(
-                ["git", "show", f"{card['commit']}:{card['path']}"], cwd=ROOT
-            )
         assert sha(payload) == card["sha256"], card["id"]
         assert json.loads(payload)["id"] == card["id"]
         assert all(source["id"] in source_ids for source in card["sources"])

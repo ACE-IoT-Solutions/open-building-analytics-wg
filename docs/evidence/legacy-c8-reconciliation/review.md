@@ -26,6 +26,18 @@ recorded public-addendum provenance. Each proposed current replacement has all
 seven minimum vector kinds at the baseline. That fact does not demonstrate legacy
 behavior parity or make site bindings automatic.
 
+All nine exact card payloads are preserved in [card-witness-payloads](card-witness-payloads),
+with paths and hashes in [card-payload-archive.json](card-payload-archive.json).
+The checker reads these local historical bytes without Git history, a Git binary
+or network access. It additionally compares the six current-baseline witnesses
+with their actual checkout bytes. Historical commit IDs remain provenance labels,
+not runtime dependencies of the audit.
+
+The [portable verification receipt](portable-verification.json) records a passing
+exported checkout with no `.git` directory and no Git executable on `PATH`.
+Tampering with one archived historical card makes that same checker fail; the
+fixture is then restored. This check does not fetch branches or use network tools.
+
 | Legacy module (original SHA prefix) | C8 disposition | Target or candidate |
 |---|---|---|
 | [ahu.leaking_cooling_valve](../../../packages/python/src/open_building_analytics/legacy/rules/ahu/leaking_cooling_valve.py) (`fc75302074b6`) | Proposed sourced supersession | [g36.mzvav.fc14](../../../rules/g36.mzvav/fc14/card.yaml) |
@@ -74,9 +86,14 @@ explicit **pending references**. VLV-1 has strict SAT versus SP/MAT alternative
 branches; CMD-1 is symmetric command/status disagreement without the legacy
 no-airflow conjunct; DMP-1 uses closed command and near-OAT temperature rather than
 the legacy minimum-mixture residual. None is a numerical equivalent of the
-corresponding legacy module. Their applicability prose still says no native
-implementation while their implementation maps identify Python/Rust kernels;
-that stale prose must be reconciled in its owning workstream before adoption.
+corresponding legacy module. Their historical applicability prose still says no
+native implementation while their implementation maps identify Python/Rust kernels.
+This observation is resolved in pending Source PR43 at
+`d0378a45ed82847310312f591b028aab42672f3f`: the six Source6 limitation fields now
+describe Python/Rust/WASM availability and the remaining target gaps. The
+[resolution receipt](source6-prose-resolution.json) pins all six before/after card
+hashes and records the single-field comparison. That pending fix does not rewrite
+the original `1d9` witnesses or make Source6 a legacy-equivalent replacement.
 
 The current `vpacc.reheat-differential` and `vpacc.airflow` cards are also related
 screens, not replacements for the legacy threshold classifiers. They require
