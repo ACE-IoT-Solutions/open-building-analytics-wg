@@ -28,6 +28,12 @@ function change() {
       Educational screening output. Investigate findings; this is not
       commissioned control logic or a compliance assessment.
     </p>
+    <p>
+      Completed-window C6 conditions use a
+      <a href="#families/aircx"
+        >separate cohort-bound CSV workspace on each condition page</a
+      >; they are not mapped onto this alarm-series batch interface.
+    </p>
     <aside class="privacy" aria-label="Data privacy">
       CSV data stays in this browser's memory. It is never uploaded or saved by
       this playground. Compute assets and bundled samples load before the file

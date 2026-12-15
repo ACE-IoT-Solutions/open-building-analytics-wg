@@ -10,6 +10,7 @@ import LogicDiagram from "./LogicDiagram.vue";
 import UnitaryFigures from "./UnitaryFigures.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
 import AircxDefinition from "./AircxDefinition.vue";
+import AircxInteractive from "./AircxInteractive.vue";
 import AircxExamples from "./AircxExamples.vue";
 import VpaccDefinition from "./VpaccDefinition.vue";
 import SourceScreeningDetails from "./SourceScreeningDetails.vue";
@@ -291,6 +292,15 @@ function download(value: unknown, filename: string) {
     </div>
     <h2>Timing example</h2>
     <RuleTimingPolicy :rule="rule" />
+    <AircxInteractive
+      v-if="
+        rule.aircxPresentation &&
+        rule.implementations.rust.status !== 'not_implemented' &&
+        rule.implementations.rust.path
+      "
+      :key="rule.id"
+      :rule="rule"
+    />
     <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="

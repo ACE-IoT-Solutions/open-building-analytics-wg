@@ -9,10 +9,15 @@ defineProps<{ rule: Rule }>();
   >
     <p>{{ rule.figureData.equipment.textAlternative }}</p>
     <p>{{ rule.aircxPresentation.sourceScope }}</p>
-    <p>
+    <p v-if="rule.implementations.rust.status === 'not_implemented'">
       All native implementations are unavailable. These draft definitions
       preserve completed-window and local-date screening outcomes; they do not
       produce per-row raw/confirmed alarms or fault-duration summaries.
+    </p>
+    <p v-else>
+      Native Rust assessment uses the separate completed-window interface below.
+      Language availability follows the implementation table; these screens do
+      not produce per-row raw/confirmed alarms or fault-duration summaries.
     </p>
     <p>
       Each commissioned cohort has a fixed, ordered member inventory. Every
