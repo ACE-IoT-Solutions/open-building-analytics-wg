@@ -30,7 +30,11 @@ Calendar years0001..9999 are accepted; no leap second. Up to six fractional digi
 supply exact microticks; additional digits must all bezero. Comma is accepted only
 after complete grammar validation. There is no host-timezone or pandas nanosecond
 restriction. UTC-aware datetime objects preserve their exact calendar microseconds;
-naive/nonUTC values refuse. Other ISO variants, Unicode separators and negativezero
+naive/nonUTC values refuse. Accepted datetime subclasses must first expose zero
+nanosecond remainder when that attribute exists. Reject nonzero remainder before
+calendar extraction/conversion; exactly one microsecond remains accepted. Then
+extract fields into builtin calendar arithmetic, never .value, floating timestamp()
+or subclass subtraction with a narrower nanosecond range. Other ISO variants, Unicode separators and negativezero
 offsets are outside this explicit grammar.
 
 Typed binary64 epoch coordinates use exact rational conversion to nearest microtick,
@@ -61,21 +65,41 @@ Unrepresentable arithmetic resets only that channel and gives unknown evidence.
 Clamp/reset accumulatorzero is positivezero. Finite IEEE underflow is allowed;
 no database numeric-underflow rule is imported.
 
-Adopt the exact preserved operational summary precedence unchanged: structural
-unavailable; empty no_data; positive heldfault; positive coverage with
-covered/active>=coverageFloor; unresolved reasons unknown_occupancy,
-arithmetic_unavailable, missing_required_input, input_ineligible, occupied_warmup;
-then no_coverage, heldunoccupied, no_active_time as specified there. The reporting
-coverageFloor default0 is an OBA choice, not calibration. Endpoint instantaneous
-alarm/crossing never creates future held faultduration.
+Apply the exact original summary order to positive60second forward intervals:
+
+1. After params/common-envelope admission, structuralfalse returns
+   not_applicable/structural_unavailable with empty arrays/zero totals before frame.
+2. Available empty history returns not_assessed/no_data.
+3. Positive faultSeconds returns fault/null regardless of coverage floor or other
+   unresolved evidence.
+4. coveredSeconds>0 returns pass/null iff coveredSeconds/activeSeconds >=
+   coverageFloor; otherwise not_assessed/insufficient_coverage. This branch is
+   exhaustive for positive coverage and NEVER falls through to unresolved reasons.
+5. ONLY coveredSeconds=0 and faultSeconds=0 use positive-interval unresolved
+   priority: unknown_occupancy, arithmetic_unavailable, missing_required_input,
+   input_ineligible, occupied_warmup. Return not_assessed with the first present
+   reason. A zero-duration endpoint cannot introduce unresolved held evidence.
+6. activeSeconds>0 without an earlier outcome returns not_assessed/no_coverage.
+7. Otherwise held known-unoccupied intervals return not_applicable/unoccupied;
+   other active0 histories return not_assessed/no_active_time, including single-row
+   and gap-only histories.
+
+The unchanged original operational summary.json case coverage-below-floor pins
+positive coverage60, active120 and floor0.75 to not_assessed/insufficient_coverage,
+even with a warmup interval. Its source hash/JSON Pointer are frozen in
+contract-clarification/coverage-witness-pin.json; no expectation is edited or
+recomputed. coverageFloor default0 remains an OBA reporting choice, not calibration.
+Endpoint instantaneous alarms/crossings never create future held faultduration.
 
 Success keeps policyId/raw/confirmed/diagnostics/summary. The separate vpacc-native-result.schema.json prepares the richer diagnostics ABI;
 reviewed independent rich hand expectations remain pending; the original
 72 expected files remain a projection. Adopted fields, decimal-string elapsed microticks and evaluated-pipeline reset
 choices are recorded in diagnostics-proposal.md. diagnosticsVersion is inside
 diagnostics, preserving the five top-level success fields. Peak and crossing
-aggregates include endpoint observations and persist across resets. Typed error code/path is an
-optional VPACC-only schema extension, not a change to original clock-refusal bytes.
+aggregates include endpoint observations and persist across resets. Actual native refusals MUST contain code/path in vpacc-native-result.schema.json.
+The old vpacc-vector-expected.schema.json permits optional path ONLY for legacy
+metadata expectation projection. Original code-only refusal bytes are unchanged;
+that projection schema is not the actual native ABI.
 The deterministic refusal phase order and stable pointer conventions are specified below.
 
 ## Representation correction
@@ -98,24 +122,125 @@ Python/Rust writers then receive independently frozen source-only instructions.
 
 ## Deterministic refusal and partial arithmetic facts
 
-Root adopted this phase order. Common binding envelope/schema validation precedes
-structural availability: policyId/channel/hardwareId/structural/occupancyEncoding/
-roles/calibration keys remain required. Policy/channel mismatch is
-invalid_configuration, hardware identity invalid_binding, and missing/malformed
-explicit structural qualification invalid_configuration. Explicit structuralfalse
-then returns structural_unavailable before frame access. No channel roles or
-calibration are fabricated or numerically validated for an omitted channel.
-For available channels, qualified reheat pair and exact role bindings fail as
-invalid_binding, followed by commissioned calibration failures as invalid_calibration.
-Then frame headers fail as missing_column; malformed frame shape as
-invalid_configuration; exact equipment-label mismatch as invalid_binding; clocks
-as invalid_timestamp. Parameter configuration belongs before observations and
-uses invalid_configuration. Every failure reports its first stable JSON Pointer;
-JSON frame pointers use /vpaccBinding, /frame/timestamps, /frame/columns,
-/frame/equipment_ids and /params. Escape path segments as JSON Pointer.
-Within a phase use contract/schema required-field order, then lexical order for
-unexpected fields; row/column failures follow original row order and registry
-role order. Unordered language maps cannot choose first failure.
+The exact order is fixed ID (and public availability), params, common envelope
+ONLY, structural availability, available-channel thermal pair/roles, calibration,
+frame/header/shape/identity, clock, rows. Stop at the first failure. Never apply
+the entire conditional binding schema at the common phase: that could incorrectly
+report calibration before a bad role. The combined binding schema describes full metadata bindings; it is not a
+whole-call native admission gate. This procedural contract owns native phase
+selection, structural omission and first failure.
+
+After fixed-ID selection, the existing public availability wrapper still rejects
+not_implemented before touching params, frame or binding; this overlay does not change public availability. That shared
+wrapper exception remains outside the private candidate result ABI. The private
+candidate accepts only the three fixed VPACC IDs. Unknown ID reports unknown_rule
+at /ruleId before all other arguments. The JSONL field is ruleId, even though the
+Python private argument is named canonical_id; PNNL's conditionId is unrelated.
+
+Params phase: None means no overrides. Only coverageFloor is accepted, default0.
+Nonmapping params, an unknown key, a non-real/Boolean/text/nonfinite value, or a value
+outside[0,1] reports invalid_parameter. Pointer /params identifies a wrong
+container, /params/coverageFloor a bad value, and /params/<escaped-key> an unknown
+key. Validate coverageFloor before unknown keys, which are ordered lexically.
+Params precede binding and structuralfalse; unavailable hardware cannot hide bad
+parameters. There is no calibration parameter fallback.
+
+Common envelope covers ONLY outer object, allowed/required key inventory,
+policy/channel/hardware/structural/occupancyEncoding. roles and calibration MUST
+be PRESENT, but their entire conditional values and contents are deferred.
+Optional temperaturePair content is also deferred. None of those three values
+is inspected at the common phase or for a structurally unavailable channel.
+
+| Common failure | Code | Pointer |
+|---|---|---|
+| Nonobject binding | invalid_configuration | /vpaccBinding |
+| Missing/bad policyId or channel, including selected-ID mismatch | invalid_configuration | /vpaccBinding/policyId or /vpaccBinding/channel |
+| Missing/nonstring/blank hardwareId | invalid_binding | /vpaccBinding/hardwareId |
+| Missing/nonobject structural, missing/bad own qualification, bad/extra flag | invalid_configuration | /vpaccBinding/structural or its field |
+| Missing/nonobject occupancyEncoding, missing/bad kind, or extra key | invalid_configuration | /vpaccBinding/occupancyEncoding or its field |
+| Missing roles key, not its deferred value | invalid_binding | /vpaccBinding/roles |
+| Missing calibration key, not its deferred value | invalid_calibration | /vpaccBinding/calibration |
+| Unknown outer key | invalid_configuration | /vpaccBinding/<escaped-key> |
+
+Common field order is policyId, channel, hardwareId, structural, occupancyEncoding,
+roles presence, calibration presence, then unknown outer keys lexically. Each
+field checks presence then type/domain before moving to the next field. Missing
+keys point to that missing key. Structural accepts only the schema's four Boolean
+flags; check required own flags in registry order, other known flags in schema
+order, then extras lexically. occupancyEncoding checks kind then extras lexically.
+Hardware is tested for nonblank content but is never trimmed for identity.
+temperaturePair is a known optional outer key; inspect it only for available reheat.
+
+Structural phase selects own explicit flags. False pressureIndependent or
+usableHeating, or either false reheatInstalled/dischargeSensorInstalled, returns
+not_applicable/structural_unavailable before frame access. All common requirements
+and params still apply. No conditional channel role/calibration content is checked
+or fabricated for that unavailable channel.
+
+Available phases follow validate_binding's existing semantic ordered errors in
+scripts/vpacc_profiles.py: thermal pair, role map, calibration. Reheat pair checks
+object, kind, description, servingAhuId in that order. Its full declared shape
+applies here, including required servingAhuId (null allowed for own path).
+Thermal-pair failures are invalid_binding at its object or first failing field.
+Roles first check object and exact registry inventory: missing roles in registry
+order, extras lexically, then each role in registry order. A role checks object,
+unit, column, then extras. All role-map/unit/column failures are invalid_binding
+at the failing field. With calibration PRESENT, a wrong role wins over missing or bad fields
+inside that deferred numerical calibration value. A missing outer calibration key
+has already failed the common-presence phase. Canonical column/unit identities and physical scope remain unchanged.
+
+Calibration checks object; hardwareId/channel/errorDefinition/quantity/unit/
+cadenceSeconds; mu/sigma/kPlus/kMinus/hPlus/hMinus; provenance kind/trainingInterval/
+estimator; then extras lexically. Each field checks presence then its declared
+contents before the next. All failures are invalid_calibration at that field.
+Apply calibration schema constraints ONLY in this owned phase. No commissioning
+values are fabricated. Unknown nested keys use their owning phase's code.
+
+The available-channel JSON frame is exactly an object with timestamps, columns
+and equipment_ids. All three are required; there are no aliases or broadcasting.
+timestamps and equipment_ids are arrays; columns maps string column names to
+arrays, all with the same length. Native wire timestamp cells use the exact string
+or typed binary64 coordinate domain above. The separate typed-input schema applies
+only to metadata fixture files, whose timestamp cells are raw UTC strings; it is
+not a narrower replacement for the native frame domain. The native frame requires every selected
+canonical role column; unused columns are allowed but must have aligned arrays.
+The explicit typed fixture decoder separately requires its pinned exact role
+inventory. For the native Python DataFrame, the ORIGINAL INDEX supplies timestamps in
+original order; equipment_id and the canonical role columns are required data
+columns. A UTC-aware lossless DatetimeIndex is accepted only at microsecond or
+coarser precision, using the explicit nanosecond guard. An extra timestamp_utc data
+column is NOT a clock source, alias or fallback. The CSV adapter explicitly validates
+its timestamp_utc/equipment_id headers and sets an OBJECT index from raw timestamp_utc
+tokens; the native function never infers that column. This does not change metadata
+fixture_admission's explicit CSV-header contract. JSON wire timestamps represent
+the original index; equipment_ids represent the required equipment_id column.
+No equipmentId, serving-AHU label, binding hardwareId or singleton label may replace
+or broadcast equipment_id. Preserve exact raw labels, including distinct 01 and 1.
+
+Frame checks need enough outer shape to enumerate headers; a nonobject frame
+fails invalid_configuration at /frame immediately. Check missing role columns in
+registry order, then timestamps and equipment_ids: missing_column at the missing
+mapped field. Duplicate CSV headers retain existing missing_column semantics.
+Wrong containers or unequal array lengths give invalid_configuration at the first
+offending container/array; unknown frame keys give invalid_configuration in lexical
+order after declared shape. Identity mismatch gives invalid_binding at the first
+/frame/equipment_ids/N. Check all shape/identity before clocks. Clock grammar,
+precision, nonincrease and offgrid failures give invalid_timestamp at the first
+/frame/timestamps/N in original order, before any observation is assessed.
+
+Stable pointers use /ruleId, /params, /vpaccBinding, /frame/timestamps,
+/frame/columns and /frame/equipment_ids. Escape each dynamic RFC6901 segment by
+replacing ~ with ~0, then / with ~1. No identifier normalization: key a/b~c becomes
+/vpaccBinding/a~1b~0c. Actual native error.path is REQUIRED and must be a valid
+JSON Pointer. Only the legacy metadata projection permits omission of path.
+
+Examples: private bad coverageFloor plus bad binding/clock returns
+invalid_parameter at /params/coverageFloor. With valid params, a wrong flow unit
+plus sigma0 returns invalid_binding at /vpaccBinding/roles/flow/unit; calibration
+is not reached. Structuralfalse with roles/calibration PRESENT but unusable
+conditional content returns structural_unavailable. An unknown outer key still
+fails invalid_configuration at that key before the structural return. These are
+API ordering examples; they do not author numerical outputs or rich goldens.
 
 Retain successfully computed finite current facts when a later operation fails:
 finite error survives normalization failure; finite normalized score survives

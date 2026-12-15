@@ -66,9 +66,24 @@ def coordinate_microseconds(value: object) -> int:
     if isinstance(value, str):
         return parse_utc_microseconds(value)
     if isinstance(value, datetime):
+        # Timestamp subclasses can retain extra precision absent from datetime.
+        # Inspect it before ANY calendar extraction or conversion can discard it.
+        if getattr(value, "nanosecond", 0) != 0:
+            raise ClockError("Nonzero submicrosecond datetime evidence cannot be truncated")
         if value.tzinfo is None or value.utcoffset() != timedelta(0):
             raise ClockError("Expected an aware UTC datetime")
         # Calendar subtraction preserves exact microseconds without host timezone conversion.
-        delta = value.replace(tzinfo=None) - EPOCH
+        # Use builtin calendar arithmetic after the precision guard. Subclass
+        # subtraction may otherwise impose a narrower nanosecond timedelta range.
+        calendar = datetime(
+            value.year,
+            value.month,
+            value.day,
+            value.hour,
+            value.minute,
+            value.second,
+            value.microsecond,
+        )
+        delta = calendar - EPOCH
         return (delta.days * 86400 + delta.seconds) * MICROSECONDS + delta.microseconds
     return microseconds_from_float(value)
