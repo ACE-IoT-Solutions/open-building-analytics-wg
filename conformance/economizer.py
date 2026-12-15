@@ -32,7 +32,8 @@ def read_frame(path: Path, *, identities: bool) -> dict:
         "timestamps": [row["timestamp_utc"] for row in rows],
         "columns": {
             key: [number(row[key]) for row in rows]
-            for key in headers if key not in {"timestamp_utc", "equipment_id"}
+            for key in headers
+            if key not in {"timestamp_utc", "equipment_id"}
         },
     }
     if identities and "equipment_id" in headers:
@@ -88,18 +89,34 @@ def compare(actual: object, expected: object, path: str = "") -> list[str]:
     if isinstance(expected, dict):
         if not isinstance(actual, dict) or actual.keys() != expected.keys():
             return [f"{path}: exact object key set differs"]
-        return [message for key, value in expected.items()
-                for message in compare(actual[key], value, path + "/" + key)]
+        return [
+            message
+            for key, value in expected.items()
+            for message in compare(actual[key], value, path + "/" + key)
+        ]
     if isinstance(expected, list):
         if not isinstance(actual, list) or len(actual) != len(expected):
             return [f"{path}: array type or length differs"]
-        return [message for i, value in enumerate(expected)
-                for message in compare(actual[i], value, path + "/" + str(i))]
+        return [
+            message
+            for i, value in enumerate(expected)
+            for message in compare(actual[i], value, path + "/" + str(i))
+        ]
     if expected is None or type(expected) in (str, bool):
-        return [] if type(actual) is type(expected) and actual == expected else [f"{path}: type/value differs"]
-    if isinstance(expected, (int, float)) and isinstance(actual, (int, float)) and not isinstance(actual, bool):
+        return (
+            []
+            if type(actual) is type(expected) and actual == expected
+            else [f"{path}: type/value differs"]
+        )
+    if (
+        isinstance(expected, (int, float))
+        and isinstance(actual, (int, float))
+        and not isinstance(actual, bool)
+    ):
         try:
-            if math.isfinite(float(actual)) and struct.pack(">d", float(actual)) == struct.pack(">d", float(expected)):
+            if math.isfinite(float(actual)) and struct.pack(">d", float(actual)) == struct.pack(
+                ">d", float(expected)
+            ):
                 return []
         except (OverflowError, ValueError):
             pass
