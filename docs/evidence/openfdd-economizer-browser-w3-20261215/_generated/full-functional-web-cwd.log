@@ -1,0 +1,51 @@
+
+Running 12 tests using 1 worker
+
+(node:54988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 browser/economizer-native.spec.ts:13:1 › public dedicated worker replays frozen 355 exact native cases (387ms)
+  ✓   2 browser/economizer-native.spec.ts:50:1 › six pages retain dedicated workspace, keyboard and mobile accessibility (1.7s)
+  ✓   3 browser/economizer-native.spec.ts:89:1 › CSV native preflight wins over malformed input and rejects fragment injection (118ms)
+  ✘   4 browser/economizer-native.spec.ts:254:1 › history, parameter, role, identity and weather edits invalidate native snapshots (5.4s)
+(node:55012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 browser/economizer-native.spec.ts:351:1 › all 104 prior rule pages retain their teaching headings and no economizer workspace (3.3s)
+  ✓   6 browser/economizer-native.spec.ts:376:1 › all six pages display governing mathematics and populated symbols (587ms)
+  ✓   7 browser/economizer-w3.spec.ts:20:1 › all six literal worked examples run natively with exact source sidecars and indexed marks (1.3s)
+  ✓   8 browser/economizer-w3.spec.ts:72:1 › continuous parameter controls change actual native outcome (290ms)
+  ✓   9 browser/economizer-w3.spec.ts:104:1 › worker bounded reads retain broad clocks original inputs and exact native marks (125ms)
+  ✓  10 browser/economizer-w3.spec.ts:153:1 › mobile trends support keyboard and axe with bounded finite SVG geometry (2.3s)
+  ✓  11 browser/economizer-w3.spec.ts:188:1 › real broad-calendar CSV trends break missing cells and keep extreme geometry finite (314ms)
+  ✓  12 browser/economizer-w3.spec.ts:267:1 › rapid parameter edits coalesce real native calls and every later edit computes fresh (303ms)
+
+
+  1) browser/economizer-native.spec.ts:254:1 › history, parameter, role, identity and weather edits invalidate native snapshots 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: 'Native economizer workspace' }).getByRole('region', { name: 'Exact native economizer result' })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: 'Native economizer workspace' }).getByRole('region', { name: 'Exact native economizer result' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Native economizer workspace' }).getByRole('region', { name: 'Exact native economizer result' })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      344 |     await expect(result).toBeVisible();
+      345 |     await edit();
+    > 346 |     await expect(result).toHaveCount(0);
+          |                          ^
+      347 |     await expect(download).toBeDisabled();
+      348 |   }
+      349 | });
+        at /private/tmp/oba-economizer-browser-w3-20261215/web/browser/economizer-native.spec.ts:346:26
+
+    Error Context: test-results/economizer-native-history--6243c-invalidate-native-snapshots/error-context.md
+
+  1 failed
+    browser/economizer-native.spec.ts:254:1 › history, parameter, role, identity and weather edits invalidate native snapshots 
+  11 passed (16.9s)

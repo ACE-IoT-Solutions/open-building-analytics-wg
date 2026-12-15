@@ -1,139 +1,36 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import type { Rule } from "../lib/content";
-import { EconomizerEngine } from "../lib/economizer/runtime";
-import type { Snapshot } from "../lib/economizer/protocol";
+import { useEconomizerWorkspace } from "../lib/economizer/useWorkspace";
+import EconomizerParameters from "./EconomizerParameters.vue";
+import EconomizerObservationView from "./EconomizerObservationView.vue";
 const props = defineProps<{ rule: Rule }>();
-const weatherAllowed = computed(() =>
-  ["openfdd.econ-3", "openfdd.econ-6"].includes(props.rule.id),
-);
-const binding = ref(""),
-  params = ref("{}"),
-  clock = ref(""),
-  identity = ref(""),
-  weatherClock = ref("");
-const file = shallowRef<File>(),
-  weatherFile = shallowRef<File>();
-const snapshot = shallowRef<Snapshot>(),
-  observation = shallowRef<[boolean, boolean]>();
-const engine = shallowRef<EconomizerEngine>();
-const ready = ref(false),
-  busy = ref(false),
-  error = ref("");
-const index = ref(0),
-  revision = ref(0);
-const form = ref<HTMLFormElement>();
-function invalidate() {
-  revision.value++;
-  snapshot.value = undefined;
-  observation.value = undefined;
-  error.value = "";
-  void engine.value?.clear().catch(() => {});
-}
-function choose(event: Event, weather = false) {
-  invalidate();
-  const selected = (event.target as HTMLInputElement).files?.[0];
-  if (weather) weatherFile.value = selected;
-  else file.value = selected;
-}
-async function read() {
-  const current = snapshot.value,
-    selected = index.value;
-  observation.value = undefined;
-  if (!current || !engine.value || !current.count) return;
-  try {
-    const value = await engine.value.read(current.token, selected);
-    if (snapshot.value === current && selected === index.value)
-      observation.value = value;
-  } catch (failure) {
-    error.value = String(failure);
-  }
-}
-watch(index, read);
-async function evaluate() {
-  invalidate();
-  const current = revision.value;
-  busy.value = true;
-  try {
-    if (!engine.value || !file.value)
-      throw new Error("Select a qualified history CSV.");
-    const active = file.value,
-      weather = weatherFile.value;
-    // Files are copied only into the dedicated local worker, which preflights config before CSV parsing.
-    const command = {
-      type: "csv" as const,
-      ruleId: props.rule.id,
-      clock: clock.value,
-      identity: identity.value,
-      bindingJson: binding.value,
-      paramsJson: params.value,
-      weatherClock: weatherClock.value,
-      bytes: await active.arrayBuffer(),
-      weatherBytes: weather ? await weather.arrayBuffer() : undefined,
-    };
-    if (current !== revision.value) return;
-    const result = await engine.value.csv(command);
-    if (current !== revision.value) return;
-    snapshot.value = result;
-    index.value = 0;
-    await read();
-  } catch (failure) {
-    if (current === revision.value) error.value = String(failure);
-  } finally {
-    busy.value = false;
-  }
-}
-async function download() {
-  const current = snapshot.value;
-  if (!current || !engine.value) return;
-  try {
-    const value = await engine.value.export(current.token);
-    if (snapshot.value !== current) return;
-    const url = URL.createObjectURL(
-      new Blob([value.resultJson], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${props.rule.id}-native-result.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-  } catch (failure) {
-    error.value = String(failure);
-  }
-}
-async function start() {
-  const active = new EconomizerEngine();
-  engine.value = active;
-  try {
-    await active.boot(props.rule.id);
-    if (engine.value === active) ready.value = true;
-  } catch (failure) {
-    if (engine.value === active) error.value = String(failure);
-  }
-}
-function clear() {
-  invalidate();
-  engine.value?.close();
-  ready.value = false;
-  busy.value = false;
-  file.value = undefined;
-  weatherFile.value = undefined;
-  binding.value = "";
-  params.value = "{}";
-  clock.value = "";
-  identity.value = "";
-  weatherClock.value = "";
-  form.value?.reset();
-  void start();
-}
-onMounted(start);
-onUnmounted(() => {
-  revision.value++;
-  engine.value?.close();
-  engine.value = undefined;
-  file.value = undefined;
-  weatherFile.value = undefined;
-});
+const {
+  form,
+  index,
+  weatherAllowed,
+  vectors,
+  selected,
+  binding,
+  params,
+  clock,
+  identity,
+  weatherClock,
+  snapshot,
+  engine,
+  ready,
+  busy,
+  error,
+  sourceKind,
+  loadedNames,
+  invalidate,
+  choose,
+  submit,
+  parametersEdited,
+  parameterControl,
+  loadExample,
+  download,
+  clear,
+} = useEconomizerWorkspace(props.rule);
 </script>
 <template>
   <section
@@ -165,8 +62,32 @@ onUnmounted(() => {
           : "Native workspace unavailable or loading."
       }}
     </p>
-    <form ref="form" @submit.prevent="evaluate">
-      <fieldset :disabled="!ready || busy">
+    <label
+      >Literal worked example<select
+        v-model="selected"
+        aria-label="Literal worked example"
+        :disabled="!ready || busy"
+      >
+        <option
+          v-for="vector in vectors"
+          :key="vector.case.id"
+          :value="vector.case.id"
+        >
+          {{ vector.case.title || vector.case.id }}
+        </option>
+      </select></label
+    >
+    <button :disabled="!ready || busy" @click="loadExample">
+      Load worked example and evaluate natively
+    </button>
+    <p>
+      {{ sourceKind
+      }}<template v-if="loadedNames">
+        · source files: {{ loadedNames }}</template
+      >
+    </p>
+    <form ref="form" @submit.prevent="submit">
+      <fieldset :disabled="!ready">
         <legend>Explicit caller-owned input</legend>
         <label
           >History CSV<input
@@ -247,7 +168,7 @@ onUnmounted(() => {
             v-model="params"
             rows="4"
             spellcheck="false"
-            @input="invalidate"
+            @input="parametersEdited"
           />
         </label>
         <p>
@@ -261,11 +182,17 @@ onUnmounted(() => {
           Full-match finite ASCII numeric cells are admitted; other measurement
           cells become NULL. Raw clock and identity text are preserved.
         </p>
-        <button type="submit">
+        <button type="submit" :disabled="busy">
           {{ busy ? "Evaluating…" : "Evaluate native economizer" }}
         </button>
       </fieldset>
     </form>
+    <EconomizerParameters
+      :rule="rule"
+      :params="params"
+      :disabled="!ready"
+      @edit="parameterControl"
+    />
     <button :disabled="!snapshot || busy" @click="download">
       Download exact native result JSON
     </button>
@@ -303,45 +230,13 @@ onUnmounted(() => {
           <dd>{{ value === null ? "null" : value }}</dd></template
         >
       </dl>
-      <p>
-        Raw and confirmed are Boolean observations, including the endpoint. A
-        false CASE can reflect missing measurements. The table reads native
-        values without a plotting clock conversion; broad UTC calendars and
-        microticks are evaluated exactly.
-      </p>
-      <template v-if="snapshot.count">
-        <label
-          >Original observation index (zero based)<input
-            v-model.number="index"
-            type="number"
-            :min="0"
-            :max="snapshot.count - 1"
-            step="1"
-        /></label>
-        <table v-if="observation">
-          <caption>
-            Selected native observation
-          </caption>
-          <thead>
-            <tr>
-              <th>Index</th>
-              <th>raw</th>
-              <th>confirmed</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{{ index }}</td>
-              <td>{{ observation[0] }}</td>
-              <td>{{ observation[1] }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-      <p>
-        No trend is plotted. The exact native arrays and nullable decimal
-        strings are retained in the download.
-      </p>
+      <EconomizerObservationView
+        v-if="engine"
+        v-model:index="index"
+        :rule="rule"
+        :engine="engine"
+        :snapshot="snapshot"
+      />
     </section>
   </section>
 </template>

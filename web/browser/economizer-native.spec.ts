@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-const corpus = "/tmp/oba-economizer-overlay-replay-355-20261215";
+const corpus = fileURLToPath(
+  new URL(
+    "../../docs/evidence/openfdd-economizer-browser-w3-20261215/_generated/frozen-corpus/",
+    import.meta.url,
+  ),
+);
 const requests = readFileSync(`${corpus}/requests.jsonl`, "utf8")
   .trim()
   .split("\n");
@@ -305,11 +311,6 @@ test("history, parameter, role, identity and weather edits invalidate native sna
       await history.setInputFiles(historyFile);
     },
     async () => {
-      await workspace
-        .getByLabel("Parameter overrides JSON", { exact: true })
-        .fill('{"pollSeconds":301}');
-    },
-    async () => {
       await binding.fill(
         JSON.stringify({ ...request.economizerBinding, sourceRoleColumns: {} }),
       );
@@ -346,6 +347,22 @@ test("history, parameter, role, identity and weather edits invalidate native sna
     await expect(result).toHaveCount(0);
     await expect(download).toBeDisabled();
   }
+  await workspace
+    .getByLabel("Weather UTC calendar timestamp column", { exact: true })
+    .fill("clock");
+  await evaluate.click();
+  const view = workspace.getByRole("region", {
+    name: "Observation-index native result view",
+    exact: true,
+  });
+  await expect(view).toHaveAttribute("data-view-index", "0");
+  const token = await view.getAttribute("data-token");
+  await workspace
+    .getByLabel("Parameter overrides JSON", { exact: true })
+    .fill('{"pollSeconds":301}');
+  await expect(view).not.toHaveAttribute("data-token", token!);
+  await expect(view).toHaveAttribute("data-view-index", "0");
+  await expect(download).toBeEnabled();
 });
 
 test("all 104 prior rule pages retain their teaching headings and no economizer workspace", async ({
@@ -394,13 +411,11 @@ test("all six pages display governing mathematics and populated symbols", async 
     await page
       .getByText("Worked-example derivation and notes", { exact: true })
       .click();
-    const notes = page
-      .locator("details")
-      .filter({
-        has: page.getByText("Worked-example derivation and notes", {
-          exact: true,
-        }),
-      });
+    const notes = page.locator("details").filter({
+      has: page.getByText("Worked-example derivation and notes", {
+        exact: true,
+      }),
+    });
     expect(await notes.locator(".katex-html").count()).toBeGreaterThan(0);
     for (const text of await notes.locator(".katex-html").allTextContents())
       expect(text.trim()).not.toBe("");

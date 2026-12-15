@@ -5,13 +5,46 @@ import type {
   Request,
   Snapshot,
   Reply,
+  Observation,
 } from "../lib/economizer/protocol";
 import { configJson, csvFrame, requestJson } from "../lib/economizer/transport";
 const ready = init();
 const session = crypto.randomUUID();
 let sequence = 0;
+interface Frame {
+  timestamps: unknown[];
+  columns: Record<string, unknown[]>;
+  equipment_ids?: string[];
+}
+let source:
+  | { ruleId: string; frame: string; binding: string; weather?: string }
+  | undefined;
 let stored:
-  { token: string; raw: string; request: string; output: Output } | undefined;
+  | {
+      token: string;
+      raw: string;
+      request: string;
+      output: Output;
+      frame: Frame;
+    }
+  | undefined;
+function point(index: number): Observation {
+  if (!stored) fail("stale_snapshot", "/snapshotToken");
+  const { frame, output } = stored;
+  return {
+    index,
+    timestamp: frame.timestamps[index],
+    values: Object.fromEntries(
+      Object.entries(frame.columns).map(([key, values]) => [
+        key,
+        values[index],
+      ]),
+    ),
+    ...(frame.equipment_ids ? { equipmentId: frame.equipment_ids[index] } : {}),
+    raw: output.raw[index],
+    confirmed: output.confirmed[index],
+  };
+}
 function fail(code: string, path: string, message?: string): never {
   throw { code, path, message };
 }
@@ -53,8 +86,13 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
         if (nativeError(error).code !== "invalid_binding") throw error;
       }
       result = { ready: true };
-    } else if (data.type === "evaluate" || data.type === "csv") {
+    } else if (
+      data.type === "evaluate" ||
+      data.type === "csv" ||
+      data.type === "parameters"
+    ) {
       stored = undefined;
+      if (data.type !== "parameters") source = undefined;
       // '{}' deliberately fails binding only after the native ID/capability guard.
       try {
         preflight_economizer(data.ruleId, "{}");
@@ -74,18 +112,53 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
         let frame: string, weather: string | undefined;
         try {
           frame = csvFrame(data.bytes, data.clock, data.identity);
-          if (data.weatherBytes !== undefined)
-            weather = csvFrame(data.weatherBytes, data.weatherClock);
         } catch (error) {
           fail("invalid_input", "/input/csv", String(error));
         }
+        if (data.weatherBytes !== undefined) {
+          try {
+            weather = csvFrame(data.weatherBytes, data.weatherClock, "", true);
+          } catch (error) {
+            fail("invalid_input", "/weather/csv", String(error));
+          }
+        }
+        source = {
+          ruleId: data.ruleId,
+          frame,
+          binding: data.bindingJson,
+          weather,
+        };
         request = requestJson(
           frame,
           data.bindingJson,
           data.paramsJson,
           weather,
         );
-      } else request = data.requestJson;
+      } else if (data.type === "parameters") {
+        if (!source || source.ruleId !== data.ruleId)
+          fail(
+            "invalid_input",
+            "/input",
+            "Load a qualified source before parameter reevaluation.",
+          );
+        preflight_economizer(
+          data.ruleId,
+          configJson(
+            source.binding,
+            data.paramsJson,
+            source.weather !== undefined,
+          ),
+        );
+        request = requestJson(
+          source.frame,
+          source.binding,
+          data.paramsJson,
+          source.weather,
+        );
+      } else {
+        source = undefined;
+        request = data.requestJson;
+      }
       const raw = run_economizer(data.ruleId, request);
       const output: Output = JSON.parse(raw);
       const keys = [
@@ -106,33 +179,51 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
       )
         fail("internal_output_error", "/output");
       const token = `${session}:${++sequence}`;
-      stored = { token, raw, request, output };
+      const { frame } = JSON.parse(request) as { frame: Frame };
+      stored = { token, raw, request, output, frame };
       result = {
         token,
         count: output.raw.length,
+        inputColumns: Object.keys(frame.columns),
         profileId: output.profileId,
         summary: output.summary,
         sourceSummary: output.sourceSummary,
       } satisfies Snapshot;
-    } else if (data.type === "clear") {
+    } else if (data.type === "clear" || data.type === "invalidate") {
       stored = undefined;
+      if (data.type === "clear") source = undefined;
       result = null;
     } else {
       if (!stored || stored.token !== data.token)
         fail("stale_snapshot", "/snapshotToken");
       if (data.type === "export")
         result = { resultJson: stored.raw, requestJson: stored.request };
-      else {
+      else if (data.type === "window") {
+        if (
+          !Number.isSafeInteger(data.start) ||
+          data.start < 0 ||
+          !Number.isSafeInteger(data.count) ||
+          data.count < 1 ||
+          data.count > 200
+        )
+          fail("invalid_input", "/window");
+        result = Array.from(
+          {
+            length: Math.min(
+              data.count,
+              Math.max(0, stored.output.raw.length - data.start),
+            ),
+          },
+          (_, offset) => point(data.start + offset),
+        );
+      } else {
         if (
           !Number.isSafeInteger(data.index) ||
           data.index < 0 ||
           data.index >= stored.output.raw.length
         )
           fail("invalid_input", "/index");
-        result = [
-          stored.output.raw[data.index],
-          stored.output.confirmed[data.index],
-        ];
+        result = point(data.index);
       }
     }
     self.postMessage({ id: data.id, result });

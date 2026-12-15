@@ -29,10 +29,11 @@ export function csvFrame(
   bytes: ArrayBuffer,
   clock: string,
   identity = "",
+  allowEmpty = false,
 ): string {
   if (clock === identity)
     throw new Error("Clock and equipment identity columns must differ.");
-  const { headers, rows } = parseCsv(bytes);
+  const { headers, rows } = parseCsv(bytes, allowEmpty);
   const clockIndex = headers.indexOf(clock),
     identityIndex = headers.indexOf(identity);
   if (clockIndex < 0)
