@@ -37,7 +37,7 @@ def _card(rule_id: str) -> None:
         raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
     if rule_id not in CONFIG:
         raise CandidateError(
-            "invalid_configuration", "Expected an economizer screening profile", "/card/pipeline"
+            "unknown_rule", "Rule is outside the economizer screening profile", "/ruleId"
         )
     entry = next(item for item in _registry()["rules"] if item["cardId"] == rule_id)
     pipeline = {

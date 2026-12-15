@@ -81,3 +81,17 @@ def test_binding_precedes_input(monkeypatch):
     with pytest.raises(EconomizerError) as error:
         evaluate_exact("openfdd.econ-2", Poison(), {}, economizer_binding={})
     assert error.value.code == "invalid_binding"
+
+
+@pytest.mark.parametrize(
+    "rule_id", ["g36.mzvav.fc01", "openfdd.fc1", "apar.r01", "aircx.air.high-duct-pressure"]
+)
+def test_foreign_available_rule_is_outside_this_profile_before_data(rule_id):
+    with pytest.raises(EconomizerError) as error:
+        evaluate_exact(rule_id, Poison(), Poison(), economizer_binding=Poison(), weather=Poison())
+    assert (error.value.code, error.value.path) == ("unknown_rule", "/ruleId")
+
+
+def test_foreign_unavailable_rule_retains_availability_priority():
+    with pytest.raises(NotImplementedError, match="not_implemented"):
+        evaluate_exact("vpacc.airflow", Poison(), Poison(), economizer_binding=Poison())
