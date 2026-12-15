@@ -1,0 +1,228 @@
+{
+  "case": "numeric-occupancy-no-coercion",
+  "authority": "Independent hand literals before any VPACC candidate",
+  "ruleId": "vpacc.airflow",
+  "params": {},
+  "vpaccBinding": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "channel": "vpacc.airflow",
+    "hardwareId": "toy-pressure-independent-terminal",
+    "structural": {
+      "pressureIndependent": true
+    },
+    "occupancyEncoding": {
+      "kind": "numeric-zero-one"
+    },
+    "roles": {
+      "flow": {
+        "column": "terminal_air_volume_flow_rate",
+        "unit": "m\u00b3/s"
+      },
+      "flowSetpoint": {
+        "column": "terminal_active_air_volume_flow_rate_setpoint",
+        "unit": "m\u00b3/s"
+      },
+      "occupied": {
+        "column": "terminal_occupied_operation_status",
+        "unit": "1"
+      }
+    },
+    "calibration": {
+      "hardwareId": "toy-pressure-independent-terminal",
+      "channel": "vpacc.airflow",
+      "errorDefinition": "signed-flow-minus-active-target-v1",
+      "quantity": "volumeFlowRate",
+      "unit": "m\u00b3/s",
+      "cadenceSeconds": 60,
+      "mu": 0,
+      "sigma": 1,
+      "kPlus": 0,
+      "kMinus": 0,
+      "hPlus": 1,
+      "hMinus": 1,
+      "provenance": {
+        "kind": "educational-hand-fixture",
+        "trainingInterval": "no real training data",
+        "estimator": "explicit hand choices, never fitted from assessment input"
+      }
+    }
+  },
+  "input": {
+    "timestamps": [
+      "1970-01-01T00:00:00Z",
+      "1970-01-01T00:01:00Z",
+      "1970-01-01T00:02:00Z",
+      "1970-01-01T00:03:00Z",
+      "1970-01-01T00:04:00Z",
+      "1970-01-01T00:05:00Z",
+      "1970-01-01T00:06:00Z"
+    ],
+    "columnsRle": {
+      "terminal_air_volume_flow_rate": [
+        {
+          "repeat": "ignored",
+          "count": 7
+        }
+      ],
+      "terminal_active_air_volume_flow_rate_setpoint": [
+        {
+          "repeat": null,
+          "count": 7
+        }
+      ],
+      "terminal_occupied_operation_status": [
+        {
+          "values": [
+            1,
+            0,
+            true,
+            "1",
+            -0.0,
+            null,
+            1
+          ]
+        }
+      ]
+    },
+    "equipment_idsRle": [
+      {
+        "repeat": "toy-pressure-independent-terminal",
+        "count": 7
+      }
+    ]
+  },
+  "expected": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "raw": [
+      {
+        "repeat": null,
+        "count": 7
+      }
+    ],
+    "confirmed": [
+      {
+        "repeat": null,
+        "count": 7
+      }
+    ],
+    "summary": {
+      "status": "not_assessed",
+      "reason": "unknown_occupancy",
+      "activeSeconds": 60,
+      "coveredSeconds": 0,
+      "faultSeconds": 0
+    },
+    "diagnostics": {
+      "diagnosticsVersion": "oba-vpacc-diagnostics-v1",
+      "error": [
+        {
+          "repeat": null,
+          "count": 7
+        }
+      ],
+      "normalizedScore": [
+        {
+          "repeat": null,
+          "count": 7
+        }
+      ],
+      "upperCusum": [
+        {
+          "repeat": 0.0,
+          "count": 7
+        }
+      ],
+      "lowerCusum": [
+        {
+          "repeat": 0.0,
+          "count": 7
+        }
+      ],
+      "rowReason": [
+        {
+          "values": [
+            "occupied_warmup",
+            "unoccupied",
+            "unknown_occupancy",
+            "unknown_occupancy",
+            "unoccupied",
+            "unknown_occupancy",
+            "occupied_warmup"
+          ]
+        }
+      ],
+      "resetReasons": [
+        {
+          "values": [
+            [
+              "occupied_warmup"
+            ],
+            [
+              "unoccupied"
+            ],
+            [
+              "unknown_occupancy"
+            ],
+            [
+              "unknown_occupancy"
+            ],
+            [
+              "unoccupied"
+            ],
+            [
+              "unknown_occupancy"
+            ],
+            [
+              "occupied_warmup"
+            ]
+          ]
+        }
+      ],
+      "occupiedState": [
+        {
+          "values": [
+            "warmup",
+            "unoccupied",
+            "unknown",
+            "unknown",
+            "unoccupied",
+            "unknown",
+            "warmup"
+          ]
+        }
+      ],
+      "occupiedElapsedMicroseconds": [
+        {
+          "values": [
+            "0",
+            null,
+            null,
+            null,
+            null,
+            null,
+            "0"
+          ]
+        }
+      ],
+      "upperCrossing": [
+        {
+          "repeat": false,
+          "count": 7
+        }
+      ],
+      "lowerCrossing": [
+        {
+          "repeat": false,
+          "count": 7
+        }
+      ],
+      "upperPeak": 0.0,
+      "lowerPeak": 0.0,
+      "upperCrossingCount": 0,
+      "lowerCrossingCount": 0,
+      "validSampleCount": 0,
+      "unknownOccupancySeconds": 180
+    }
+  },
+  "handDerivation": "Numeric1row0 startswarmup;0row1 unoccupied. Booleantrue/text1 rows2/3unknown. Numeric-0 row4 equals0/unoccupied;nullrow5unknown; numeric1row6newwarmupelapsed0. Nochannelinputsinspected. Activeonlyrow0hold60; unknownrows2/3/5hold180. No coverage/fault; unknownoccupancy outrankswarmup. Endpointrow6zerohold."
+}
