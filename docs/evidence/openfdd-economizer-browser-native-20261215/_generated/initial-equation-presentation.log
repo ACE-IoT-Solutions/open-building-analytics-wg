@@ -1,0 +1,37 @@
+
+Running 1 test using 1 worker
+
+(node:42062) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 browser/economizer-native.spec.ts:376:1 › all six pages display governing mathematics and populated symbols (5.1s)
+
+
+  1) browser/economizer-native.spec.ts:376:1 › all six pages display governing mathematics and populated symbols 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Fault equation', exact: true })
+    Expected substring: not "source screening procedure"
+    Received string: "ECON-1 source screening procedure\\text{ECON-1 source screening procedure}ECON-1 source screening procedure"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toContainText" getByRole('region', { name: 'Fault equation', exact: true }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Fault equation', exact: true })
+        14 × locator resolved to <div tabindex="0" role="region" class="table-scroll" aria-label="Fault equation">…</div>
+           - unexpected value "ECON-1 source screening procedure\text{ECON-1 source screening procedure}ECON-1 source screening procedure"
+
+
+      383 |       exact: true,
+      384 |     });
+    > 385 |     await expect(equation).not.toContainText("source screening procedure");
+          |                                ^
+      386 |     expect(await equation.locator(".katex-html .mrel").count()).toBeGreaterThan(
+      387 |       0,
+      388 |     );
+        at /private/tmp/oba-economizer-browser-native-20261215/web/browser/economizer-native.spec.ts:385:32
+
+    Error Context: test-results/economizer-native-all-six--d1eb4-atics-and-populated-symbols/error-context.md
+
+  1 failed
+    browser/economizer-native.spec.ts:376:1 › all six pages display governing mathematics and populated symbols 

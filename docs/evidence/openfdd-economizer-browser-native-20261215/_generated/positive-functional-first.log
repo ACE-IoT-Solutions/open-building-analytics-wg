@@ -1,0 +1,44 @@
+
+Running 4 tests using 1 worker
+
+(node:39490) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 browser/economizer-native.spec.ts:13:1 › public dedicated worker replays frozen 355 exact native cases (232ms)
+(node:39495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 browser/economizer-native.spec.ts:46:1 › six pages retain dedicated workspace, keyboard and mobile accessibility (1.3s)
+  ✓  3 browser/economizer-native.spec.ts:85:1 › CSV native preflight wins over malformed input and rejects fragment injection (111ms)
+  ✓  4 browser/economizer-native.spec.ts:133:1 › 100k CSV native evaluation, download, invalidation and local privacy (668ms)
+
+
+  1) browser/economizer-native.spec.ts:13:1 › public dedicated worker replays frozen 355 exact native cases 
+
+    Error: frozen case 188
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+        "error": Object {
+          "code": "source_execution_error",
+          "sqlstate": "22003",
+        },
+    -   "profileId": "openfdd-economizer-postgres-16b34032-v1",
+      }
+
+      42 |   );
+      43 |   for (let index = 0; index < actual.length; index++)
+    > 44 |     expect(actual[index], `frozen case ${index}`).toEqual(expected[index]);
+         |                                                   ^
+      45 | });
+      46 | test("six pages retain dedicated workspace, keyboard and mobile accessibility", async ({
+      47 |   page,
+        at /private/tmp/oba-economizer-browser-native-20261215/web/browser/economizer-native.spec.ts:44:51
+
+    Error Context: test-results/economizer-native-public-d-9125e-ozen-355-exact-native-cases/error-context.md
+
+  1 failed
+    browser/economizer-native.spec.ts:13:1 › public dedicated worker replays frozen 355 exact native cases 
+  3 passed (3.0s)

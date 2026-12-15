@@ -34,6 +34,15 @@ function change() {
         >separate cohort-bound CSV workspace on each condition page</a
       >; they are not mapped onto this alarm-series batch interface.
     </p>
+    <p>
+      Six economizer source screens use a dedicated qualified history/weather
+      workspace: <a href="#rules/openfdd.econ-1">ECON-1</a>,
+      <a href="#rules/openfdd.econ-2">ECON-2</a>,
+      <a href="#rules/openfdd.econ-3">ECON-3</a>,
+      <a href="#rules/openfdd.econ-4">ECON-4</a>,
+      <a href="#rules/openfdd.econ-5">ECON-5</a>,
+      <a href="#rules/openfdd.econ-6">ECON-6</a>.
+    </p>
     <aside class="privacy" aria-label="Data privacy">
       CSV data stays in this browser's memory. It is never uploaded or saved by
       this playground. Compute assets and bundled samples load before the file

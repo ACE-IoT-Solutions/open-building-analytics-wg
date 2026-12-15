@@ -7,6 +7,7 @@ import UnitValue from "./UnitValue.vue";
 import InteractiveExample from "./InteractiveExample.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
+import EconomizerWorkspace from "./EconomizerWorkspace.vue";
 import EconomizerFigures from "./EconomizerFigures.vue";
 import UnitaryFigures from "./UnitaryFigures.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
@@ -318,9 +319,15 @@ function download(value: unknown, filename: string) {
       :key="rule.id"
       :rule="rule"
     />
+    <EconomizerWorkspace
+      v-if="'economizerScreening' in rule.pipeline"
+      :key="rule.id"
+      :rule="rule"
+    />
     <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="
+        !('economizerScreening' in rule.pipeline) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
         rule.implementations.rust.status !== 'not_implemented'
@@ -328,7 +335,7 @@ function download(value: unknown, filename: string) {
       :rule="rule"
       :imperial="imperial"
     />
-    <p v-else>
+    <p v-else-if="!('economizerScreening' in rule.pipeline)">
       Interactive evaluation awaits a native Rust implementation. The worked
       vectors and available language implementations remain available below.
     </p>

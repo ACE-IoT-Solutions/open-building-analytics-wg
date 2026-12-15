@@ -7,7 +7,9 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
       (card) =>
         ["implemented", "verified"].includes(
           card.implementations.rust.status,
-        ) && !("aircx" in card.pipeline),
+        ) &&
+        !("aircx" in card.pipeline) &&
+        !("economizerScreening" in card.pipeline),
     )
     .map((card) => ({
       id: card.id,
