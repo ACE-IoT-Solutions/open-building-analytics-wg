@@ -4,6 +4,23 @@ A language cell verifies vector behavior, not source review or guideline complia
 
 | Rule | Review state | python | rust | sql | r | axon | cdl |
 |---|---|---|---|---|---|---|---|
+| aircx.air.high-duct-pressure | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.air.high-sat | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.air.low-duct-pressure | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.air.low-sat | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.air.no-pressure-target-reset | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.air.no-sat-target-reset | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.air.unoccupied-fan-operation | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.econ.excess-outdoor-intake | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.econ.insufficient-economizing | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.econ.insufficient-outdoor-intake | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.econ.temperature-sensor-inconsistency | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.econ.unnecessary-economizing | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.hw.high-loop-pressure | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.hw.high-supply-water-temperature | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.hw.low-water-delta-t | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.hw.no-loop-pressure-target-reset | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| aircx.hw.no-supply-water-target-reset | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | apar.r01 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
 | apar.r02 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
 | apar.r03 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |

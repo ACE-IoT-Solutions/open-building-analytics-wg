@@ -4,7 +4,8 @@
     "mixed_air_temperature",
     "discharge_air_temperature",
     "supply_fan_operating_status",
-    "operating_state"
+    "operating_state",
+    "zone_group_mode_last_changed_at"
   ],
   "nodes": [
     {
@@ -26,6 +27,11 @@
       "id": "operating_state",
       "label": "Supplied diagnostic heating state",
       "unit": "1"
+    },
+    {
+      "id": "zone_group_mode_last_changed_at",
+      "label": "Latest actual change across all served zone groups; caller-supplied UTC epoch seconds",
+      "unit": "s"
     }
   ],
   "edges": [
@@ -42,5 +48,5 @@
       "to": "discharge_air_temperature"
     }
   ],
-  "textAlternative": "Mixed air passes through the conditioning path and supply fan before the own-AHU supply sensor under the published default placement. The supplied state1 gate establishes heating applicability; the fan status supplies independent run proof. Fan heat is a positive RHS correction, not an inferred temperature sensor."
+  "textAlternative": "Mixed air passes through the conditioning path and supply fan before the own-AHU supply sensor under the published default placement. The supplied state1 gate establishes heating applicability; the fan status supplies independent run proof. Fan heat is a positive RHS correction, not an inferred temperature sensor. Required fan run proof is distinct from fan command. The latest served-zone-group mode-change time is caller-supplied controller metadata, not a sensor mounting location or a time inferred from AHU state."
 }

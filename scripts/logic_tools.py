@@ -275,6 +275,10 @@ def _expression(card, expression, root=PROFILE_ROOT) -> dict[str, Any]:
 
 def analyse(card, root=PROFILE_ROOT) -> dict[str, Any]:
     """Present the fault predicate and optional independent eligibility gate."""
+    if "aircx" in card["pipeline"]:
+        from scripts.aircx_metadata import presentation
+
+        return presentation(card, root)
     if "unitary" in card["pipeline"]:
         from scripts.unitary_metadata import presentation
 

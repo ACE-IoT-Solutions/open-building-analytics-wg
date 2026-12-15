@@ -1,0 +1,179 @@
+{
+  "id": "hw-daily-pressure-boundary",
+  "conditionId": "aircx.hw.no-loop-pressure-target-reset",
+  "kind": "boundary",
+  "title": "hw-daily-pressure boundary completed local-date outcome",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.no-loop-pressure-target-reset",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic fixed ordered full HW parent; no installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "pumps.1",
+            "equipmentId": "AHU-A",
+            "column": "pumps",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {
+        "cohortId": "target",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "target.1",
+            "equipmentId": "AHU-A",
+            "column": "target",
+            "provenance": "Explicit synthetic selected controller target, not a sensor substitute"
+          }
+        ],
+        "scopeProvenance": "Single fixed selected target cohort"
+      },
+      "supplyWaterTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "pressure",
+      "proof",
+      "pumps",
+      "return",
+      "supply",
+      "target"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 144,
+        "values": {
+          "equipment_id": "AHU-A",
+          "pressure": 68947.57293168,
+          "proof": 1,
+          "pumps": 50,
+          "supply": 65.55555555555556,
+          "return": 54.44444444444444,
+          "target": 0.0
+        }
+      },
+      {
+        "startMicroseconds": "43200000000",
+        "stepMicroseconds": "300000000",
+        "repeat": 144,
+        "values": {
+          "equipment_id": "AHU-A",
+          "pressure": 68947.57293168,
+          "proof": 1,
+          "pumps": 50,
+          "supply": 65.55555555555556,
+          "return": 54.44444444444444,
+          "target": 17236.89323292
+        }
+      },
+      {
+        "startMicroseconds": "86400000000",
+        "stepMicroseconds": "300000000",
+        "repeat": 1,
+        "values": {
+          "equipment_id": "AHU-A",
+          "pressure": 68947.57293168,
+          "proof": 1,
+          "pumps": 50,
+          "supply": 65.55555555555556,
+          "return": 54.44444444444444,
+          "target": 68947.57293168
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The289 observed rows0..86400s at300s cadence close the prior UTC date at86400 BEFORE destination-row quality. Prior observed bounds0..86100s contain288rows; the new date retains its one midnight row as pending. Parent rows are all eligible, selected target rows complete. No artificial EOF closure. Target extrema are0 and2.5psi, with exact range2.5; strict range-below threshold is false.",
+    "canonicalWireWitnessIds": [
+      "psi:10",
+      "°F:150",
+      "°F:130",
+      "psi:10",
+      "psi:0",
+      "psi:2.5"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 4.3.1–4.3.2 Figure4.6",
+      "ea926 operational daily tri-state/calendar/strict inequalities",
+      "Root-approved daily-count-registry31552 and skipped quality component convention"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

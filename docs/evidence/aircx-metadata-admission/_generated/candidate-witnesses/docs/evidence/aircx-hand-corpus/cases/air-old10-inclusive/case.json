@@ -1,0 +1,161 @@
+{
+  "id": "air-old10-inclusive",
+  "conditionId": "aircx.air.low-sat",
+  "kind": "boundary",
+  "title": "air-old10-inclusive",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.low-sat",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 3,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 100
+        }
+      },
+      {
+        "startMicroseconds": "900000000",
+        "stepMicroseconds": "100000000",
+        "repeat": 10,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 100
+        }
+      },
+      {
+        "startMicroseconds": "1900000000",
+        "stepMicroseconds": "100000000",
+        "repeat": 1,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 100
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "KnownON startup0 and warmup0/300/600; OLD10rows900..1800 every100s span900. Original1900 checks oldcount10>=10 and diagnoses lowSAT reheat100 fault before current becomes newpending1. Count equality is inclusive; no extra leaf>5 gate.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.2.2–2.2.3 Figure2.9",
+      "ea926 operational AIR OLD bank/full-parent/concurrent startup rules"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

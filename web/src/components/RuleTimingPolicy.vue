@@ -4,7 +4,25 @@ import SourceScreeningTiming from "./SourceScreeningTiming.vue";
 defineProps<{ rule: Rule }>();
 </script>
 <template>
-  <template v-if="rule.sourceProfile">
+  <template v-if="rule.aircxPresentation">
+    <p>
+      These are completed-window and local-date outcomes. Air ordinary
+      collectors inspect the old bank before appending; hot-water and economizer
+      collectors append first. Their separate readiness, count, maximum-span and
+      sensor qualification policies are part of the condition definition. An
+      unfinished final date stays pending; EOF never manufactures a midnight
+      assessment.
+    </p>
+    <details>
+      <summary>
+        Literal hand timing bounds and actual emission observations
+      </summary>
+      <pre tabindex="0" role="region" aria-label="Literal timing JSON">{{
+        JSON.stringify(rule.figureData.timing, null, 2)
+      }}</pre>
+    </details>
+  </template>
+  <template v-else-if="rule.sourceProfile">
     <p>
       This source profile counts forward-held row durations and can label a row
       retrospectively after its completed hold. FC4 additionally uses completed
@@ -27,7 +45,9 @@ defineProps<{ rule: Rule }>();
       </p>
       <details>
         <summary>Literal timing figure data</summary>
-        <pre>{{ JSON.stringify(rule.figureData.timing, null, 2) }}</pre>
+        <pre tabindex="0" role="region" aria-label="Literal timing JSON">{{
+          JSON.stringify(rule.figureData.timing, null, 2)
+        }}</pre>
       </details>
     </figure>
   </template>

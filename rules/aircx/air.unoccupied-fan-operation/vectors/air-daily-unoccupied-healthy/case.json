@@ -1,0 +1,148 @@
+{
+  "id": "air-daily-unoccupied-healthy",
+  "conditionId": "aircx.air.unoccupied-fan-operation",
+  "kind": "healthy",
+  "title": "Unoccupied healthy count-based daily screening",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.unoccupied-fan-operation",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic explicit fixed served-zone parent and weekly local schedule; no field claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    },
+    "schedule": {
+      "weekly": {
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": [],
+        "7": []
+      },
+      "dateExceptions": {}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 289,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 0,
+          "supply": 20.0,
+          "pressure": 31.13611375,
+          "dampers": 50,
+          "reheat": 0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "KnownOFF is valid AIR daily evidence with complete parents, not exclusion. All288 rows unoccupied,0ON; (100*0)/288=0, not>30, so primary pass. Chronological288 copies.125in sum36 exactly /288=.125, strictly below.2 source threshold; companion pass. All24 observed hours have12unoccupied/0ON,0%. No ordinary startup/held hours are imported.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:0.125"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+      "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+      "873080 fixed unoccupied companion/hour serialization registry"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

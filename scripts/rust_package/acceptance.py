@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,25 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
         for folder in sorted((path.parent / "vectors").iterdir()):
             case = json.loads((folder / "case.json").read_text())
             result = json.loads((folder / "expected.json").read_text())
+            key = (card["id"], case["id"])
+            assert key not in expected
+            if "aircx" in card["pipeline"]:
+                from conformance.aircx import decode_case, decode_expected
+
+                table = decode_case(case)
+                expected[key] = decode_expected(result, table)
+                requests.append(
+                    {
+                        "ruleId": card["id"],
+                        "caseId": case["id"],
+                        "aircxRequest": {
+                            "frame": table,
+                            "parameters": case["parameters"],
+                            "aircx_binding": case["binding"],
+                        },
+                    }
+                )
+                continue
             with (folder / "input.csv").open(newline="") as stream:
                 reader = csv.DictReader(stream)
                 headers = reader.fieldnames
@@ -47,14 +67,20 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
                     if name == "equipment_id":
                         values.append(row[name])
                     else:
-                        value = float(row[name]) if row[name] else None
+                        token = row[name].strip()
+                        decimal = re.fullmatch(
+                            r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", token
+                        )
+                        value = float(token) if decimal else None
                         values.append(value if value is None or math.isfinite(value) else None)
                 columns[name] = values
             key = (card["id"], case["id"])
             assert key not in expected
             expected[key] = result
             parameters = dict(case["params"])
-            if card["pipeline"].get("profile") and case.get("pollSeconds") is not None:
+            if (
+                card["pipeline"].get("profile") or card["pipeline"].get("sourceScreening")
+            ) and case.get("pollSeconds") is not None:
                 parameters["pollSeconds"] = case["pollSeconds"]
             requests.append(
                 {
@@ -64,6 +90,7 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
                     "timestampsUtc": [row["timestamp_utc"] for row in rows],
                     "columns": columns,
                     "aparBinding": case.get("aparBinding"),
+                    "screeningBinding": case.get("screeningBinding"),
                 }
             )
     (destination / "requests.jsonl").write_text(
@@ -133,8 +160,13 @@ def main() -> None:
         key = (row["ruleId"], row["caseId"])
         assert key not in seen
         seen.add(key)
-        for field, value in expected[key].items():
-            assert output_field(row["output"][field], value, field), (key, field)
+        if key[0].startswith("aircx."):
+            from conformance.aircx import compare as compare_completed
+
+            assert not compare_completed(row["output"], expected[key]), key
+        else:
+            for field, value in expected[key].items():
+                assert output_field(row["output"][field], value, field), (key, field)
     assert seen == expected.keys()
     with (destination / "guards.json").open("w") as target:
         subprocess.run(
@@ -179,6 +211,7 @@ def main() -> None:
         "nativeCases": len(expected),
         "preparedAPARFullOutputParityCases": sum(key[0].startswith("apar.") for key in seen),
         "exactExpectedFields": True,
+        "completedWindowTenFieldCases": sum(key[0].startswith("aircx.") for key in seen),
         "catalogCards": len(actual[0]),
         "catalogAllParsedObjectsExact": True,
         "crateSha256": digest(archive),

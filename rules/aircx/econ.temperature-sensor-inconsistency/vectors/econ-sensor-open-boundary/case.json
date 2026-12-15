@@ -1,0 +1,143 @@
+{
+  "id": "econ-sensor-open-boundary",
+  "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+  "kind": "boundary",
+  "title": "econ-sensor-open-boundary full-parent sensor hand case",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic ownAHU explicit aligned sensor/controller cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "outdoor.1",
+            "equipmentId": "AHU-A",
+            "column": "outdoor",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "mixed.1",
+            "equipmentId": "AHU-A",
+            "column": "mixed",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "cooling.1",
+            "equipmentId": "AHU-A",
+            "column": "cooling",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "damper.1",
+            "equipmentId": "AHU-A",
+            "column": "damper",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "60000000",
+        "repeat": 26,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 10.0,
+          "return": 26.666666666666664,
+          "mixed": 12.777777777777777,
+          "damper": 100,
+          "cooling": 0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Current damper100>90 seeds open timer0. Rows60..240 precede stabilization;300..1500s give21 poststabilization samples, strict count>20. Their constant absolute wireO-M is5°F, so mean5; strict>5 is false, including equality5. Open bank/timer clear after1500 assessment. Mixing always collected26rows0..1500/span1500 and stayspending, no mixing pass yet. Openpass alone cannot qualify downstream; a failure sets only open latch.",
+    "canonicalWireWitnessIds": [
+      "°F:50",
+      "°F:80",
+      "°F:55"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+      "ea926 append-current/independent sensor collectors/latches",
+      "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

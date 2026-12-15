@@ -4,13 +4,38 @@ test_that("catalog and actual native dispatch include the admitted Source family
   expect_length(native, 31L)
   apar <- sprintf("apar.r%02d", 1:28)
   vpacc <- paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))
-  expect_length(catalog, 87L)
+  aircx <- c(
+    "aircx.air.high-duct-pressure",
+    "aircx.air.high-sat",
+    "aircx.air.low-duct-pressure",
+    "aircx.air.low-sat",
+    "aircx.air.no-pressure-target-reset",
+    "aircx.air.no-sat-target-reset",
+    "aircx.air.unoccupied-fan-operation",
+    "aircx.econ.excess-outdoor-intake",
+    "aircx.econ.insufficient-economizing",
+    "aircx.econ.insufficient-outdoor-intake",
+    "aircx.econ.temperature-sensor-inconsistency",
+    "aircx.econ.unnecessary-economizing",
+    "aircx.hw.high-loop-pressure",
+    "aircx.hw.high-supply-water-temperature",
+    "aircx.hw.low-water-delta-t",
+    "aircx.hw.no-loop-pressure-target-reset",
+    "aircx.hw.no-supply-water-target-reset"
+  )
+  expect_length(aircx, 17L)
+  expect_length(catalog, 104L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
   ))
-  expect_setequal(setdiff(catalog, native), c(apar, vpacc, unitary, screening))
+  expect_setequal(setdiff(catalog, native), c(apar, vpacc, unitary, screening, aircx))
   expect_true(all(native %in% catalog))
+  for (id in aircx) {
+    card <- oba_describe(id)
+    expect_identical(card$implementations$r$status, "not_implemented")
+    expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")
+  }
   for (id in sprintf("openfdd.fc%d", 1:15)) {
     card <- oba_describe(id)
     expect_identical(card$pipeline$profile$id, "openfdd-postgres-16b34032-v1")

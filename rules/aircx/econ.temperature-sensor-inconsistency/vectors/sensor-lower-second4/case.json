@@ -1,0 +1,171 @@
+{
+  "id": "sensor-lower-second4",
+  "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+  "kind": "boundary",
+  "title": "sensor-lower-second4",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic ownAHU explicit aligned sensor/controller cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "outdoor.1",
+            "equipmentId": "AHU-A",
+            "column": "outdoor",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "mixed.1",
+            "equipmentId": "AHU-A",
+            "column": "mixed",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "cooling.1",
+            "equipmentId": "AHU-A",
+            "column": "cooling",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "damper.1",
+            "equipmentId": "AHU-A",
+            "column": "damper",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 10,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 21.11111111111111,
+          "return": 15.555555555555555,
+          "mixed": 15.555555555555555,
+          "damper": 50,
+          "cooling": 0
+        }
+      },
+      {
+        "startMicroseconds": "900000000",
+        "stepMicroseconds": "90000000",
+        "repeat": 9,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 15.555555555555555,
+          "return": 20.0,
+          "mixed": 15.555555555555555,
+          "damper": 50,
+          "cooling": 0
+        }
+      },
+      {
+        "startMicroseconds": "1800000000",
+        "stepMicroseconds": "90000000",
+        "repeat": 1,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 15.555555555555555,
+          "return": 20.0,
+          "mixed": 15.555555555555555,
+          "damper": 50,
+          "cooling": 0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Ten A observations0..810/90, nine B900..1620/90 plus B1800; count20/span1800. All links<=300. Sensor collection has no favorable-mode reset. Each regime has exactly ten observations, so each attempted mean is the exact average of its two integer source differences. All source temperatures and difference sums here are exactly representable, and each current O/R separation is>=8F. Evaluate displayed (O-M>4 AND R-M>4) OR (M-O>4 AND M-R>4) left to right; skipped comparisons do not force unused means. Attempted means and component states are literal entries in sensor-atomic-hand-plan.json. A matching pass qualifies the final current row; a matching fault latches the mixing problem. No detector generated either state.",
+    "canonicalWireWitnessIds": [
+      "°F:60",
+      "°F:68",
+      "°F:70"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+      "ea926 append-current/independent sensor collectors/latches",
+      "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

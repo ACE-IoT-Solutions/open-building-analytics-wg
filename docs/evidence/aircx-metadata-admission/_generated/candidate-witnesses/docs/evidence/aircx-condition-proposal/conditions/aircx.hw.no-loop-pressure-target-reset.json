@@ -1,0 +1,30 @@
+{
+  "conditionId": "aircx.hw.no-loop-pressure-target-reset",
+  "groupId": "hot-water",
+  "profileId": "oba-aircx-pnnl27338-corrected-v1",
+  "source": {
+    "checkpoint": "c40b62c7b37f904aa5cbb2c9ab818aba0a7bf6bd10e6c840ba23bee7bb036e41",
+    "file": "hot-water-diagnostics.json",
+    "section": "4.3.1–4.3.2",
+    "figure": "4.6",
+    "sourceArithmetic": "MAX(dailyPressureTarget)-MIN(dailyPressureTarget)<2.5psi"
+  },
+  "fullParent": {
+    "requiredCohorts": ["loopPressure", "supplyWaterTemperature", "returnWaterTemperature", "pumpCommands"],
+    "proof": "boiler status-any only",
+    "memberOrder": "binding order, complete mean cohorts; no point dropping"
+  },
+  "collectorIds": ["hw.daily.pressure-target"],
+  "resultKind": "local-date",
+  "parentTiming": {"closure": "observed local-date transition before new-row quality; no EOF close", "minimumCount": 20},
+  "namedComponentOrder": ["rangeBelow"],
+  "sourceUnitMetrics": {"targetRange": "psi"},
+  "companionOrder": [],
+  "status": "NONLIVE proposed condition contract; no kernel or full-condition expected file yet",
+  "dailyQuality": "All flags retained; primary data_gap > incomplete_day > missing_evidence > no_eligible_data > insufficient_count.",
+  "optionalTargets": ["loopPressureTarget", "supplyWaterTemperatureTarget"],
+  "parameterNames": ["loopPressureResetAllowance", "maximumLoopPressure", "maximumReturnWaterTemperature", "maximumSupplyWaterTemperature", "minimumLoopPressure", "minimumReturnWaterTemperature", "minimumSamples", "minimumSupplyWaterTemperature"],
+  "bindingConditionalParameters": {},
+  "defaultOverridesByGroup": {"minimumSamples": 20},
+  "fixedPolicy": {"maximumObservedGapSeconds": 300, "airStartupSeconds": 900, "sensorQualificationFreshnessSeconds": 3600}
+}

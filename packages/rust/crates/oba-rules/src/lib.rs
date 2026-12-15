@@ -1,6 +1,8 @@
 //! Native, SI-only educational screening rules with elapsed-time semantics.
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
+/// Completed-window AIRCx batch APIs with explicit commissioned cohort binding.
+pub mod aircx;
 /// Handwritten APAR batch evaluation with explicit qualified hardware/context binding.
 pub mod apar;
 pub mod classifier;
@@ -161,20 +163,9 @@ pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput
         require_native(id)?;
         return Err("batch_only: use economizer_screening::evaluate with exact JSON clocks, economizerBinding and optional weather".into());
     }
-    if describe(id)?["pipeline"].get("sourceScreening").is_some() {
-        require_native(id)?;
+    if id.starts_with("aircx.") {
+        aircx::preflight(id).map_err(|e| e.to_string())?;
         return Err(
-            "invalid_binding: screening_profile::evaluate_exact requires screening_binding".into(),
+            "batch_only: use aircx::evaluate_condition with explicit aircx_binding and completed-window output"
+                .into(),
         );
-    }
-    if describe(id)?["pipeline"].get("apar").is_some() {
-        require_native(id)?;
-        return Err(
-            "invalid_configuration: APAR requires apar::evaluate and explicit apar_binding".into(),
-        );
-    }
-    if describe(id)?["pipeline"].get("profile").is_some() {
-        return source_profile::evaluate_f64(id, inputs, params);
-    }
-    RuleState::new(id, params)?.evaluate(inputs)
-}

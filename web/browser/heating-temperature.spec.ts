@@ -12,19 +12,19 @@ test("FC05: source equation and SAT after the supply fan", async ({ page }) => {
   const diagram = page.getByRole("img", {
     name: "Air handler signal locations",
   });
-  for (const role of [
-    "discharge_air_temperature",
-    "mixed_air_temperature",
-    "operating_state",
-  ])
+  for (const role of ["discharge_air_temperature", "mixed_air_temperature"])
     await expect(diagram.locator(`#point-${role} circle`)).toHaveCount(1);
+  const state = diagram.locator("#point-operating_state");
+  await expect(state).toHaveAttribute("data-binding-kind", "controller");
+  await expect(state.locator("rect")).toHaveCount(1);
+  await expect(state.locator("circle, line")).toHaveCount(0);
   const sat = diagram.locator("#point-discharge_air_temperature circle");
   const fan = diagram.locator("circle[cx='530'][r='30']");
   expect(Number(await sat.getAttribute("cx"))).toBeGreaterThan(
     Number(await fan.getAttribute("cx")),
   );
   await expect(diagram.locator("#point-operating_state text")).toHaveText(
-    "Operating state",
+    "Supplied diagnostic state",
   );
   const violations = (
     await new AxeBuilder({ page }).analyze()

@@ -1,0 +1,26 @@
+{
+  "scope": "Additive NONLIVE output-metric clarification; no new PNNL inequality or evaluator",
+  "profileId": "oba-aircx-pnnl27338-corrected-v1",
+  "appliesTo": "Completed local-date records only; no unrelated ordinary-window metric output",
+  "preserves": ["129251 proposal", "121 abstract controls", "7c6abee prerequisite checkpoint", "3e0dc6 first seven whole cases"],
+  "metrics": [
+    {
+      "id": "parentEligibleCount",
+      "unit": "count",
+      "meaning": "Count of observed prior-date rows whose full parent eligibility is eligible, before target-specific availability. HW knownOFF/outside rows are excluded, not counted; AIR knownON/OFF with complete parent are both eligible and counted.",
+      "availability": "Always available as the observed count, including factual0 and unassessed/incomplete dates. Unknown rows do not increment this count and do not erase earlier accepted rows.",
+      "projection": "Accumulate nonnegative integer count then project once to binary64; input-count maximum9007199254740991 ensures exact integer representation."
+    },
+    {
+      "id": "targetEligibleCount",
+      "unit": "count",
+      "meaning": "Selected target-reset stream only: count of eligible-parent observations with complete finite selected target cohort accepted into that stream. Never borrow another target or count skipped/absent/missing target data.",
+      "availability": "Always available for the selected target-reset daily stream, including factual0 when the target is absent or every target observation unavailable. Its availability does not imply a known targetRange, sufficient evidence or a verdict.",
+      "projection": "Accumulate nonnegative integer count then project once to binary64; no percentage or denominator is computed by exposing this metric."
+    }
+  ],
+  "observedCount": "bounds.sampleCount retains every original prior-date observation, independently of eligibility and target counts.",
+  "existingMetrics": "Retain existing condition metric IDs first, followed by parentEligibleCount and (only for target-reset streams) targetEligibleCount. targetRange stays unavailable/target_unavailable when no selected target evidence exists; no fabricated0 range.",
+  "pending": "No new pendingState fields; a date without observed closure remains pending/incomplete_day. This registry does not fabricate completed EOF records.",
+  "review": "Approved by Root agent2026-12-14 before daily whole-condition expected authoring; independent numerical/source peer pending."
+}

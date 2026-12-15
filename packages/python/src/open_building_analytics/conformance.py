@@ -36,6 +36,18 @@ def compare(actual, expected, tolerance, *, strict=False):
     return errors
 
 
+def result_record(rule_id, case_id, errors):
+    return {
+        "ruleId": rule_id,
+        "caseId": case_id,
+        "level": 2,
+        "pass": not errors,
+        "differences": errors,
+        "implementationVersion": __version__,
+        "runtimeVersion": platform.python_version(),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rules", default="*")
@@ -58,6 +70,27 @@ def main():
             case = json.loads(case_path.read_text())
             expected = json.loads((case_path.parent / "expected.json").read_text())
             errors = []
+            if "aircx" in card["pipeline"]:
+                from conformance.aircx import compare as compare_aircx
+                from conformance.aircx import decode_case, decode_expected
+                from .aircx import evaluate_condition
+
+                try:
+                    frame = decode_case(case)
+                    actual = evaluate_condition(
+                        card["id"],
+                        frame,
+                        aircx_binding=case["binding"],
+                        parameters=case.get("parameters"),
+                    )
+                    errors = compare_aircx(actual, decode_expected(expected, frame))
+                    diagnostics.append(
+                        {"ruleId": card["id"], "caseId": case["id"], "aircxExecution": actual}
+                    )
+                except (ValueError, KeyError, NotImplementedError) as error:
+                    errors = [str(error)]
+                results.append(result_record(card["id"], case["id"], errors))
+                continue
             try:
                 if "apar" in card["pipeline"]:
                     from .apar.csv_ingress import read_apar_csv
@@ -113,17 +146,7 @@ def main():
                     errors = compare(actual, expected, tolerance, strict="apar" in card["pipeline"])
             except (ValueError, KeyError, NotImplementedError) as error:
                 errors = [str(error)]
-            results.append(
-                {
-                    "ruleId": card["id"],
-                    "caseId": case["id"],
-                    "level": 2,
-                    "pass": not errors,
-                    "differences": errors,
-                    "implementationVersion": __version__,
-                    "runtimeVersion": platform.python_version(),
-                }
-            )
+            results.append(result_record(card["id"], case["id"], errors))
     if not results:
         print("not_implemented: selector has no native Python capability", file=sys.stderr)
     args.out.parent.mkdir(parents=True, exist_ok=True)

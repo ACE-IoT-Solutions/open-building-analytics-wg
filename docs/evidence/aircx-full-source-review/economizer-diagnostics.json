@@ -1,0 +1,146 @@
+{
+  "source": "PNNL-27338",
+  "diagnostics": [
+    {
+      "id": "temperature-sensor-inconsistency",
+      "section": "3.2.1–3.2.2",
+      "figure": "3.2 +3.3",
+      "sourceArithmetic": "(AVG(O-M)>4 AND AVG(R-M)>4) OR (AVG(M-O)>4 AND AVG(M-R)>4); separately after damper>90 stabilization: AVG(abs(O-M))>5",
+      "leafInputs": [
+        "OAT/RAT/MAT",
+        "OA damper command",
+        "global fan/cooling prerequisites"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 30,
+        "maximumMinutes": 60,
+        "count": 20,
+        "mainCountComparator": ">=",
+        "fullyOpenCountComparator": "> in Fig3.3; absent from prose",
+        "differenceF": 4,
+        "openDifferenceF": 5,
+        "openDamperPercent": 90,
+        "openStabilizationMinutes": 5
+      },
+      "interpretationNotes": [
+        "Main max span prose rejects>60; figure>=60.",
+        "Fig3.2 not-ready path calls consistency then returns without clearing outer bank; ready comparison path clears outer bank without consistency call. Prose routes consistency and unconditional reinitialization even before window ready.",
+        "Fully-open count/reset/call cadence need explicit combined policy. Figure has no post-comparison clear; prose resets timer/open arrays.",
+        "Differences are aligned observations; notation with two iteration variables is not authorization for Cartesian product."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "insufficient-economizing",
+      "section": "3.3.1–3.3.2",
+      "figure": "3.4",
+      "sourceArithmetic": "meanDamper<80 OR (meanDamper>=80 AND 100*AVG((M-R)/(O-R))<60)",
+      "leafInputs": [
+        "OAT/RAT/MAT",
+        "OA damper command",
+        "optional speed only for energy estimate",
+        "coolingCall and economizerCondition from parent"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 30,
+        "maximumMinutes": 60,
+        "count": 10,
+        "countComparator": ">=",
+        "damperPercent": 80,
+        "fractionPercent": 60
+      },
+      "interpretationNotes": [
+        "Collect only coolingCall=true AND economizerCondition=true.",
+        "No clipping or fraction0..125 gate specified in this leaf.",
+        "Average per-observation ratio, not ratio of averages.",
+        "Prose rejects>max; figure>=max. Energy estimate excluded initial detector scope."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "unnecessary-economizing",
+      "section": "3.4.1–3.4.2",
+      "figure": "3.5",
+      "sourceArithmetic": "meanDamper>excessDamperThreshold, with threshold1.5*minimumDamper=30% in prose",
+      "leafInputs": [
+        "OA damper command",
+        "parent favorable-condition flag",
+        "optional speed only for energy estimate"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 30,
+        "maximumMinutes": 60,
+        "count": 10,
+        "countComparator": ">=",
+        "minimumDamperPercent": 20,
+        "excessDamperPercent": 30
+      },
+      "interpretationNotes": [
+        "Collect only economizerCondition=false; no coolingCall requirement.",
+        "Actual figure contains overlapping default boxes:20/count20 and30/count10. Both preserved; do not describe a single unambiguous figure default.",
+        "Energy equation references temperature arrays absent from this leaf collection; excluded rather than invented."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "excess-outdoor-intake",
+      "section": "3.5.1–3.5.2",
+      "figure": "3.6",
+      "sourceArithmetic": "q=100*AVG((M-R)/(O-R)); require0<q<125; separate damperFlag=meanDamper>30 and fractionFlag=q-10>30",
+      "leafInputs": [
+        "OAT/RAT/MAT",
+        "OA damper command",
+        "parent favorable-condition flag"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 30,
+        "maximumMinutes": 60,
+        "count": 10,
+        "proseCountComparator": ">",
+        "figureCountComparator": ">=",
+        "desiredFractionPercent": 10,
+        "excessFractionPoints": 30,
+        "minimumDamperPercent": 20,
+        "excessDamperPercent": 30
+      },
+      "interpretationNotes": [
+        "Collect only economizerCondition=false. Introductory sentence says data used when prerequisites not satisfied, but steps/figure explicitly exclude it.",
+        "Both independent flags may produce distinct combined messages; preserve outcomes, not one inferred damper cause.",
+        "Unreliable average q0 or125 cannot be healthy or forced fault.",
+        "Figure initializes damperFlag false on non-exceedance; prose lacks explicit assignment."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "insufficient-outdoor-intake",
+      "section": "3.6.1–3.6.2",
+      "figure": "3.7",
+      "sourceArithmetic": "q=100*AVG((M-R)/(O-R)); require0<q<125; desiredFraction10-q>5",
+      "leafInputs": [
+        "OAT/RAT/MAT",
+        "all parent prerequisites"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 30,
+        "maximumMinutes": 60,
+        "count": 10,
+        "proseCountComparator": ">=",
+        "figureCountComparator": ">",
+        "desiredFractionPercent": 10,
+        "shortfallPoints": 5
+      },
+      "interpretationNotes": [
+        "Global parent lists shortfall15%, leaf prose/figure5%; preserve conflict.",
+        "No extra economizerCondition=false or coolingCall gate in this leaf.",
+        "Unreliable q is no conclusion, not healthy.",
+        "Figure reset mentions extra uncollected damper/fan arrays; do not invent inputs."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    }
+  ]
+}

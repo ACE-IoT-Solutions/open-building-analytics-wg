@@ -1,0 +1,12 @@
+flowchart TD
+  global["Current proof, limits and separation"] --> sensor["Temperature diagnostic first"]
+  sensor --> health{"Resolved sensor condition?"}
+  health -->|known problem| clear["Suppress other leaf calls and reinitialize"]
+  health -->|eligible by reviewed policy| gate["Leaf-specific cooling/economizer prerequisite"]
+  gate -->|true| append["Append current eligible observation"]
+  append --> ready{"Count and span complete?"}
+  ready -->|yes| max["Check maximum span; boundary pending"]
+  max --> calc["Aligned ratios/means and independent messages"]
+  calc --> reset["Reset completed leaf bank"]
+  ready -->|no| retain["Retain; no synthetic samples"]
+  sensor --> open["Independent fully-open5min plus sample-count branch; call/reset policy pending"]

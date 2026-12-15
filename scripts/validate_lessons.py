@@ -120,6 +120,21 @@ def validate(root=ROOT):
                     errors.append(
                         f"{path.name}: hand-only lesson needs absent capability {rule_id}"
                     )
+        elif data["status"] == "native-completed-window":
+            if evidence != {"figure", "workedExample"}:
+                errors.append(f"{path.name}: completed-window lesson uses separate native pages")
+            for rule_id in data["nativeRules"]:
+                card = cards.get(rule_id)
+                if (
+                    not card
+                    or "aircx" not in card["pipeline"]
+                    or any(
+                        card["implementations"][lang]["status"] not in {"implemented", "verified"}
+                        or not card["implementations"][lang]["path"]
+                        for lang in ("python", "rust")
+                    )
+                ):
+                    errors.append(f"{path.name}: missing completed-window native API {rule_id}")
         elif evidence != {"figure", "workedExample", "demo"}:
             errors.append(f"{path.name}: needs a figure, worked reasoning and live demo")
     if errors:

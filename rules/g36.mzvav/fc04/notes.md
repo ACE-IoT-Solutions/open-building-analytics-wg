@@ -1,5 +1,11 @@
 # Frequent AHU operating-state transitions
 
+Current availability: this reviewed card has Python, Rust, SQL, R, Axon and CDL
+implementations. Read the current corpus-bound conformance matrix for their verified
+vector coverage and runtime limits. Any draft or native-absence statements in the
+pre-native authoring account below describe that historical checkpoint. They do not
+replace the current implementation entries or establish full-guideline verification.
+
 Status: reviewed (independent agent source/content review, 2026-12-13). Educational screening reference, not commissioned controls or a compliance claim.
 
 ## What this detects

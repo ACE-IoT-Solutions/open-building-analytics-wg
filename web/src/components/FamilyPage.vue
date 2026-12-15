@@ -31,6 +31,15 @@ onMounted(async () => {
       ><p class="eyebrow">Family guide · {{ family.id }}</p>
       <h1>{{ family.title }}</h1>
       <p>{{ family.scope }}</p>
+      <p v-if="family.id === 'aircx'">
+        <a href="#learn/aircx-completed-windows"
+          >Learn to read completed-window evidence</a
+        >
+        ·
+        <a href="#requirements/economizer"
+          >Inspect requirements and coverage gaps</a
+        >
+      </p>
       <h2>Scope and limits</h2>
       <ul>
         <li v-for="limit in family.limits" :key="limit">{{ limit }}</li>

@@ -1,0 +1,11 @@
+flowchart TD
+  cohorts["Explicit boiler/loop/all-pump cohorts"] --> envelope["Source envelope; figure/prose conflicts pending"]
+  envelope --> append["Append current per-row cohort means"]
+  append --> ready{"Span/count ready?"}
+  ready -->|no| retain["Retain and return"]
+  ready -->|yes| target{"Optional target available?"}
+  target -->|yes| track["Tracking good OR bad companion message"]
+  target -->|no| leaf["Call leaf diagnostics"]
+  track --> leaf
+  leaf --> clear["Clear completed dataset"]
+  envelope --> calendar["Daily target collector; explicit local date"]

@@ -1,0 +1,20 @@
+import { readFileSync,writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { initSync,list_rules,describe,run_aircx } from '/tmp/oba-aircx-native-current-admission-20261215/web/pkg/oba_wasm.js';
+import { c6Cards,c6Cases } from '/tmp/oba-aircx-native-current-admission-20261215/web/browser/aircx-native-fixtures.ts';
+const root='/tmp/oba-aircx-native-current-admission-20261215';
+initSync({module:readFileSync(root+'/web/pkg/oba_wasm_bg.wasm')});
+const cards=list_rules();if(cards.length!==104)throw Error('Catalog count');
+const captures=[];
+for(const card of c6Cards)if(!isDeepStrictEqual(describe(card.id),card))throw Error(card.id);
+for(const item of c6Cases()){
+ const actual=JSON.parse(run_aircx(item.conditionId,item.requestJson));
+ if(!isDeepStrictEqual(actual,item.expected))throw Error(item.id);
+ captures.push({ruleId:item.conditionId,caseId:item.id,aircxExecution:actual});
+}
+if(captures.length!==454)throw Error('Case count');
+const capture=JSON.stringify(captures)+'\n';
+writeFileSync('/tmp/oba-aircx-final-wasm-c6-capture-20261215.json',capture);
+const receipt={cases:454,conditions:17,catalog:cards.length,wasmSha256:createHash('sha256').update(readFileSync(root+'/web/pkg/oba_wasm_bg.wasm')).digest('hex'),captureSha256:createHash('sha256').update(capture).digest('hex'),scope:'Actual release WASM; all frozen literal ten-field results, no generated expected outputs.'};
+writeFileSync('/tmp/oba-aircx-final-wasm-c6-receipt-20261215.json',JSON.stringify(receipt,null,2)+'\n');console.log(receipt);

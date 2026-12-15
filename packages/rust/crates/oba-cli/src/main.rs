@@ -1,5 +1,7 @@
 //! CSV runner and shared-vector conformance CLI.
 #![forbid(unsafe_code)]
+mod aircx;
+mod aircx_conformance;
 mod apar;
 mod economizer;
 mod screening;
@@ -147,12 +149,16 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
             .map(|e| e.path().to_path_buf()),
     );
     for name in [
+        "packages/rust/crates/oba-rules/src/aircx/data/conditions.json",
+        "packages/rust/crates/oba-rules/src/aircx/data/binding.json",
+        "packages/rust/crates/oba-rules/src/aircx/data/defaults.json",
         "packages/rust/crates/oba-rules/src/openfdd_profile/bindings.json",
         "packages/rust/crates/oba-rules/src/openfdd_profile/provenance.json",
         "Cargo.toml",
         "Cargo.lock",
         "conformance/provenance.py",
         "conformance/results.schema.json",
+        "conformance/aircx.py",
     ] {
         if root.join(name).is_file() {
             paths.push(root.join(name));
@@ -202,6 +208,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .and_then(|i| args.get(i + 1))
             .cloned()
     };
+    if args.get(1).map(String::as_str) == Some("aircx") {
+        aircx::run(option);
+        return Ok(());
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     if args.get(1).map(String::as_str) == Some("economizer") {
         let id = option("--rule").ok_or("economizer requires --rule")?;
@@ -263,7 +273,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) != Some("conformance") {
         return Err(
-            "Usage: oba-cli list | describe --rule ID | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
+            "Usage: oba-cli list | describe --rule ID | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
         );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;
@@ -272,6 +282,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for card in oba_rules::metadata() {
         let id = card["id"].as_str().unwrap();
         if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
+            continue;
+        }
+        if card["pipeline"].get("aircx").is_some() {
+            results.extend(aircx_conformance::run(&root, id, env!("OBA_RUST_VERSION"))?);
             continue;
         }
         let source_profile = card["pipeline"].get("profile").is_some();

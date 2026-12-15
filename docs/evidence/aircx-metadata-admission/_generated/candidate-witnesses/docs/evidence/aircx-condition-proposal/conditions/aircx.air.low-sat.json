@@ -1,0 +1,30 @@
+{
+  "conditionId": "aircx.air.low-sat",
+  "groupId": "airside",
+  "profileId": "oba-aircx-pnnl27338-corrected-v1",
+  "source": {
+    "checkpoint": "c40b62c7b37f904aa5cbb2c9ab818aba0a7bf6bd10e6c840ba23bee7bb036e41",
+    "file": "airside-diagnostics.json",
+    "section": "2.2.2–2.2.3",
+    "figure": "2.9",
+    "sourceArithmetic": "100*AVG(perRowCount(reheat>10)/perRowZoneCount)>25 AND AVG(perRowMean(reheat))>50"
+  },
+  "fullParent": {
+    "requiredCohorts": ["supplyTemperature", "ductPressure", "zoneDampers", "zoneReheat"],
+    "proof": "explicit status-any or mean-speed; no dynamic fallback",
+    "memberOrder": "binding order, complete mean cohorts; no point dropping"
+  },
+  "collectorIds": ["air.sat"],
+  "resultKind": "window",
+  "parentTiming": {"seconds": 900, "count": 10, "currentOrder": "check old bank before current append", "warmupSeconds": 900},
+  "namedComponentOrder": ["reheatFractionAbove", "meanReheatAbove"],
+  "sourceUnitMetrics": {"reheatFractionPercent": "%", "meanReheatCommand": "%"},
+  "companionOrder": ["supplyTemperatureTracking"],
+  "status": "NONLIVE proposed condition contract; no kernel or full-condition expected file yet",
+  "optionalTargets": ["supplyTemperatureTarget", "ductPressureTarget"],
+  "boundaryFeasibility": "At25% reheat>10 and commands0..100, meanReheat<=32.5. First-atom equality is evidenced by named component, not an invented final-fault discriminator.",
+  "parameterNames": ["analysisWindowSeconds", "meanReheatThreshold", "minimumSamples", "reheatFractionThreshold", "reheatOnThreshold"],
+  "bindingConditionalParameters": {"proof.kind=mean-speed": ["operationSpeedThreshold"], "associated target cohort bound": ["trackingAllowance"]},
+  "defaultOverridesByGroup": {},
+  "fixedPolicy": {"maximumObservedGapSeconds": 300, "airStartupSeconds": 900, "sensorQualificationFreshnessSeconds": 3600}
+}

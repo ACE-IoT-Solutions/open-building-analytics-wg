@@ -10,6 +10,9 @@ const require = createRequire(resolve(root, "web/package.json"));
 const { compile } = require("json-schema-to-typescript");
 const prettier = require("prettier");
 const schemas = [
+  ["aircx-vector-case.schema.json", "AircxVectorCase"],
+  ["aircx-vector-expected.schema.json", "AircxVectorExpected"],
+  ["aircx-completed-output.schema.json", "AircxCompletedOutput"],
   ["rule-card.schema.json", "RuleCard"],
   ["vector-case.schema.json", "VectorCase"],
   ["vector-expected.schema.json", "VectorExpected"],
@@ -36,15 +39,32 @@ for (const [path, name] of schemas) {
     await readFile(resolve(root, "spec", path), "utf8"),
   );
   // The source title is presentation metadata. A stable export name is part of the TS contract.
-  generated.push(
-    await compile({ ...schema, title: name }, name, {
-      cwd: resolve(root, "spec"),
-      bannerComment: "",
-      unreachableDefinitions: true,
-      additionalProperties: false,
-      unknownAny: true,
-    }),
-  );
+  const compiled = await compile({ ...schema, title: name }, name, {
+    cwd: resolve(root, "spec"),
+    bannerComment: "",
+    unreachableDefinitions: true,
+    additionalProperties: false,
+    unknownAny: true,
+  });
+  // Scope C6's schema-local declarations without TS namespaces or global Record/Tick aliases.
+  // Preserve root export names; old schema output is unchanged.
+  let scoped = compiled;
+  if (path.startsWith("aircx-")) {
+    const declarations = [
+      ...compiled.matchAll(
+        /export (?:type|interface) ([A-Za-z_][A-Za-z_0-9]*)/g,
+      ),
+    ]
+      .map((match) => match[1])
+      .filter((identifier) => identifier !== name);
+    for (const identifier of new Set(declarations)) {
+      scoped = scoped.replace(
+        new RegExp(`\\b${identifier}\\b`, "g"),
+        `${name}_${identifier}`,
+      );
+    }
+  }
+  generated.push(scoped);
 }
 const enriched = `
 /** The portal index is a projection of the canonical card, never a second card model. */
@@ -68,7 +88,11 @@ export interface SourceProfilePresentation {
   operands: { id: string; unit: string; kind: string; details: string }[];
   parameters: { name: string; wireKey: string; adapter: string; canonicalUnit: string; sourceDefaultLiteral: string; sourceUnit: string; details: string }[];
 }
+export interface AircxVector { case: AircxVectorCase; expected: AircxVectorExpected; editorialAnnotation?: Record<string, unknown>; inputCorrection?: { originalCaseSha256: string; inputCorrectionManifestSha256: string }; }
+export interface AircxPresentation { policyId: string; condition: Record<string, unknown>; bindingSchema: string; outputSchema: string; parameterContract: string; sourceScope: string; conversion: string[]; }
 export interface Rule extends RuleCard {
+  aircxVectors?: AircxVector[];
+  aircxPresentation?: AircxPresentation;
   sourceProfile?: SourceProfilePresentation;
   code: Record<string, string>;
   notes: string;

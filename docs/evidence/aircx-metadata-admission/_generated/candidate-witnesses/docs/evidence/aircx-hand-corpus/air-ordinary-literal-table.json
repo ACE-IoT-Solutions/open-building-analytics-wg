@@ -1,0 +1,37 @@
+{
+  "scope": "Literal hand outcomes only. This table is not a predicate or numerical expression interpreter.",
+  "families": [
+    {
+      "conditionId": "aircx.air.low-sat", "prefix": "air-low-sat", "collectorId": "air.sat", "companionId": "supplyTemperatureTracking",
+      "variants": {
+        "fault": {"dampers": 50, "reheat": 100, "status": "fault", "metrics": {"reheatFractionPercent": {"state": "available", "value": 100, "wireHex": "0x1.9000000000000p+6", "unit": "%"}, "meanReheatCommand": {"state": "available", "value": 100, "wireHex": "0x1.9000000000000p+6", "unit": "%"}}, "components": [{"id": "reheatFractionAbove", "state": "known_true", "reason": null}, {"id": "meanReheatAbove", "state": "known_true", "reason": null}], "basis": "Every one-zone reheat100 is >10; ratio1 has mean1 then100%. Mean100>50: both strict clauses true."},
+        "healthy": {"dampers": 50, "reheat": 0, "status": "pass", "metrics": {"reheatFractionPercent": {"state": "available", "value": 0, "wireHex": "0x0.0p+0", "unit": "%"}, "meanReheatCommand": {"state": "not_evaluated", "reason": "short_circuit", "unit": "%"}}, "components": [{"id": "reheatFractionAbove", "state": "known_false", "reason": null}, {"id": "meanReheatAbove", "state": "not_evaluated", "reason": "short_circuit"}], "basis": "Every reheat0 is not >10, giving ratio0 and fraction0. First0>25 false; mean-reheat comparison skipped."},
+        "boundary": {"dampers": 50, "reheat": 50, "status": "pass", "metrics": {"reheatFractionPercent": {"state": "available", "value": 100, "wireHex": "0x1.9000000000000p+6", "unit": "%"}, "meanReheatCommand": {"state": "available", "value": 50, "wireHex": "0x1.9000000000000p+5", "unit": "%"}}, "components": [{"id": "reheatFractionAbove", "state": "known_true", "reason": null}, {"id": "meanReheatAbove", "state": "known_false", "reason": null}], "basis": "All reheat50>10 yield fraction100>25. Mean50 is not strictly above50, so equality passes."}
+      }
+    },
+    {
+      "conditionId": "aircx.air.high-sat", "prefix": "air-high-sat", "collectorId": "air.sat", "companionId": "supplyTemperatureTracking",
+      "variants": {
+        "fault": {"dampers": 100, "reheat": 0, "status": "fault", "metrics": {"highDamperFractionPercent": {"state": "available", "value": 100, "wireHex": "0x1.9000000000000p+6", "unit": "%"}, "reheatFractionPercent": {"state": "available", "value": 0, "wireHex": "0x0.0p+0", "unit": "%"}}, "components": [{"id": "highDamperFractionAbove", "state": "known_true", "reason": null}, {"id": "reheatFractionBelow", "state": "known_true", "reason": null}], "basis": "Every damper100>90 yields fraction100>60; every reheat0 fails >10, giving0<25. Both clauses true."},
+        "healthy": {"dampers": 0, "reheat": 0, "status": "pass", "metrics": {"highDamperFractionPercent": {"state": "available", "value": 0, "wireHex": "0x0.0p+0", "unit": "%"}, "reheatFractionPercent": {"state": "not_evaluated", "reason": "short_circuit", "unit": "%"}}, "components": [{"id": "highDamperFractionAbove", "state": "known_false", "reason": null}, {"id": "reheatFractionBelow", "state": "not_evaluated", "reason": "short_circuit"}], "basis": "Damper0 fails >90, giving0>60 false. Reheat fraction comparison is skipped."},
+        "boundary": {"dampers": 100, "reheat": 0, "status": "pass", "metrics": {"highDamperFractionPercent": {"state": "available", "value": 60, "wireHex": "0x1.e000000000000p+5", "unit": "%"}, "reheatFractionPercent": {"state": "not_evaluated", "reason": "short_circuit", "unit": "%"}}, "components": [{"id": "highDamperFractionAbove", "state": "known_false", "reason": null}, {"id": "reheatFractionBelow", "state": "not_evaluated", "reason": "short_circuit"}], "basis": "OLD20-row bank contains12 one-zone high-damper ratios1 then8 ratios0. Ordered sum12 /20 rounds to binary64.6; multiplication100 rounds exactly60. Strict60>60 false. Reheat comparison skipped. This boundary uses its separately literal irregular clock, never a fabricated default16-row60% fraction."}
+      }
+    },
+    {
+      "conditionId": "aircx.air.low-duct-pressure", "prefix": "air-low-pressure", "collectorId": "air.pressure", "companionId": "ductPressureTracking",
+      "variants": {
+        "fault": {"dampers": 100, "reheat": 0, "status": "fault", "metrics": {"upperHalfMeanDamper": {"state": "available", "value": 100, "wireHex": "0x1.9000000000000p+6", "unit": "%"}, "lowerHalfMeanDamper": {"state": "available", "value": 100, "wireHex": "0x1.9000000000000p+6", "unit": "%"}}, "components": [{"id": "upperHalfAbove", "state": "known_true", "reason": null}, {"id": "lowerHalfAbove", "state": "known_true", "reason": null}], "basis": "Sorted temporal row means are all100; upper/lower slices each have mean100.100>90 then100>25 true."},
+        "healthy": {"dampers": 20, "reheat": 0, "status": "pass", "metrics": {"upperHalfMeanDamper": {"state": "available", "value": 20, "wireHex": "0x1.4000000000000p+4", "unit": "%"}, "lowerHalfMeanDamper": {"state": "not_evaluated", "reason": "short_circuit", "unit": "%"}}, "components": [{"id": "upperHalfAbove", "state": "known_false", "reason": null}, {"id": "lowerHalfAbove", "state": "not_evaluated", "reason": "short_circuit"}], "basis": "Upper mean20>90 false. Lower-slice comparison/mean not evaluated."},
+        "boundary": {"dampers": 90, "reheat": 0, "status": "pass", "metrics": {"upperHalfMeanDamper": {"state": "available", "value": 90, "wireHex": "0x1.6800000000000p+6", "unit": "%"}, "lowerHalfMeanDamper": {"state": "not_evaluated", "reason": "short_circuit", "unit": "%"}}, "components": [{"id": "upperHalfAbove", "state": "known_false", "reason": null}, {"id": "lowerHalfAbove", "state": "not_evaluated", "reason": "short_circuit"}], "basis": "Upper mean90 is exactly threshold; strict90>90 false, lower skipped."}
+      }
+    },
+    {
+      "conditionId": "aircx.air.high-duct-pressure", "prefix": "air-high-pressure", "collectorId": "air.pressure", "companionId": "ductPressureTracking",
+      "variants": {
+        "fault": {"dampers": 20, "reheat": 0, "status": "fault", "metrics": {"upperHalfMeanDamper": {"state": "available", "value": 20, "wireHex": "0x1.4000000000000p+4", "unit": "%"}}, "components": [{"id": "upperHalfAtMost", "state": "known_true", "reason": null}], "basis": "Upper mean20<=30 true under selected prose-inclusive profile."},
+        "healthy": {"dampers": 100, "reheat": 0, "status": "pass", "metrics": {"upperHalfMeanDamper": {"state": "available", "value": 100, "wireHex": "0x1.9000000000000p+6", "unit": "%"}}, "components": [{"id": "upperHalfAtMost", "state": "known_false", "reason": null}], "basis": "Upper mean100<=30 false."},
+        "boundary": {"dampers": 30, "reheat": 0, "status": "fault", "metrics": {"upperHalfMeanDamper": {"state": "available", "value": 30, "wireHex": "0x1.e000000000000p+4", "unit": "%"}}, "components": [{"id": "upperHalfAtMost", "state": "known_true", "reason": null}], "basis": "Upper mean30<=30 true at equality, preserving selected prose comparator instead of conflicting strict figure."}
+      }
+    }
+  ]
+}

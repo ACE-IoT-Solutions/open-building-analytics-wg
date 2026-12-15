@@ -1,0 +1,498 @@
+{
+  "ruleId": "aircx.air.unoccupied-fan-operation",
+  "vectors": [
+    {
+      "id": "air-daily-unoccupied-boundary",
+      "kind": "boundary",
+      "title": "Unoccupied boundary count-based daily screening",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit occupied[150,1440) leaves first150minutes unoccupied:30 observed rows,9ON followed21OFF. All288 parents remain eligible; known occupied rows are selected-stream excluded. Source order(100*9)/30=30 exactly; strict>30 false. Thirty.125in values sum3.75 /30=.125<.2, companion pass. Hour0 has9ON/12=75%;hour1 0/12=0%;hour2 0/6=0%;remaining21hours have zero unoccupied denominator, runPercent unavailable/unobserved, not0%. Destination next midnight is unoccupiedOFF and begins pending.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:0.125"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-boundary/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-boundary/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-boundary/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-fault",
+      "kind": "fault",
+      "title": "Unoccupied fault count-based daily screening",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The full observed UTC prior day has288 complete eligible parent rows at0..86100s; original86400 midnight closes before destination quality. Explicit weekly schedule is empty occupied interval every day: all288 accepted rows are unoccupied and ON. Source count order(100*288)/288=100, strictly>30: fault. Pressure temporal mean/comparison is skipped, not invented from known current pressure. Each of24 actualUTC hours has12ON/12unoccupied observed samples,100%; hourly percentages are observations without hourly verdicts. New date remains pending.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-fault/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-fault/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-fault/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-gap",
+      "kind": "gap",
+      "title": "Unoccupied gap count-based daily screening",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Original0→600s link exceeds300; no row300 is fabricated. Prior date retains287 actual eligible/unoccupied/ON observations, with hour0 count11 and otherhours12. data_gap makes day not_assessed and skips primary/companion arithmetic. Observed hour fractions remain explicitly count-qualified100%; they are not completed hourly verdicts. Date closes at actual86400 and destination belongs new pending date.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-gap/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-gap/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-gap/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-gate-off",
+      "kind": "gate-off",
+      "title": "Unoccupied gate-off count-based daily screening",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit occupied[0,1440) covers every local minute. All288 complete parents remain eligible, but selected unoccupied stream excludes every row. Factual unoccupied/ON counts0 do not create a denominator: runPercent unavailable/unobserved, no pressure mean, primary not_assessed/no_unoccupied_data. All24actual hour buckets have zero unoccupied denominator and unavailable/unobserved percentage, never0%. Destination starts observed incomplete pending date, not an EOF result.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-gate-off/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-gate-off/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-gate-off/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-healthy",
+      "kind": "healthy",
+      "title": "Unoccupied healthy count-based daily screening",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "KnownOFF is valid AIR daily evidence with complete parents, not exclusion. All288 rows unoccupied,0ON; (100*0)/288=0, not>30, so primary pass. Chronological288 copies.125in sum36 exactly /288=.125, strictly below.2 source threshold; companion pass. All24 observed hours have12unoccupied/0ON,0%. No ordinary startup/held hours are imported.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:0.125"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-healthy/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-healthy/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-healthy/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-irregular",
+      "kind": "irregular",
+      "title": "Unoccupied irregular count-based daily screening",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "An actual150-second observation adds one sample without interpolation/duration weighting. Prior day has289eligible/unoccupied/ON samples and source(100*289)/289=100>30. Hour0 has13/13, remaininghours12/12, all100%. Primary fault skips pressure companion. Midnight closes observed date and begins new pending date.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-irregular/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-irregular/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-irregular/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing",
+      "kind": "missing",
+      "title": "Unoccupied missing count-based daily screening",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing first SAT invalidates full parent despite knownON proof. Preserve288 observed rows,287 eligible/unoccupied/ON samples. Day quality missing_evidence takes precedence: primary count percentage/comparison and companion mean/comparison are skipped. Observed counts remain factual. Hour0 reports11observed eligible unoccupied/11ON, otherhours12/12, with100% observed fractions; these do not claim complete day quality. Destination midnight valid, new pending date only.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-dampers-member-a",
+      "kind": "missing",
+      "title": "Required zoneDampers membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-dampers-member-a/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-dampers-member-a/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-dampers-member-a/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-dampers-member-b",
+      "kind": "missing",
+      "title": "Required zoneDampers memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-dampers-member-b/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-dampers-member-b/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-dampers-member-b/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-pressure-member-a",
+      "kind": "missing",
+      "title": "Required ductPressure membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-pressure-member-a/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-pressure-member-a/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-pressure-member-a/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-pressure-member-b",
+      "kind": "missing",
+      "title": "Required ductPressure memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-pressure-member-b/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-pressure-member-b/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-pressure-member-b/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-reheat-member-a",
+      "kind": "missing",
+      "title": "Required zoneReheat membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-reheat-member-a/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-reheat-member-a/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-reheat-member-a/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-reheat-member-b",
+      "kind": "missing",
+      "title": "Required zoneReheat memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-reheat-member-b/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-reheat-member-b/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-reheat-member-b/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-supply-member-a",
+      "kind": "missing",
+      "title": "Required supplyTemperature membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-supply-member-a/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-supply-member-a/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-supply-member-a/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-missing-cohort-supply-member-b",
+      "kind": "missing",
+      "title": "Required supplyTemperature memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-daily-unoccupied-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-supply-member-b/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-supply-member-b/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-missing-cohort-supply-member-b/expected.json"
+      }
+    },
+    {
+      "id": "air-daily-unoccupied-pressure-equality",
+      "kind": "boundary",
+      "title": "Primary0% pass with separate pressure.2in equality fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit occupied[150,1440) leaves30unoccupied observations. All fan statusesOFF with complete Air parents:0ON/30unoccupied gives(100*0)/30=0, so primaryruncomparison knownfalse/pass. First6unoccupied pressures are exact1in, next24 are exact0. Chronological source sum6 then division30 rounds tobinary64.2, exactly the effective declared.2 threshold. Inclusive>=.2 therefore faults ONLY the pressure companion. Remaining258occupied rows do not enter unoccupiedmean. Hours0/1/2 have0ON denominators12/12/6 and0%;remaining21hours unobserved, not0%. Actual midnight closes prior day, starts pending; no durations/health claim.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1",
+          "inH2O:0"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-pressure-equality/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-pressure-equality/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/air-daily-unoccupied-pressure-equality/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-air-unoccupied-fan-operation-known0-unknown-a",
+      "kind": "missing",
+      "title": "ProofANY known0 plus unknown membera",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known0-unknown-a/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known0-unknown-a/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known0-unknown-a/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-air-unoccupied-fan-operation-known0-unknown-b",
+      "kind": "missing",
+      "title": "ProofANY known0 plus unknown memberb",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known0-unknown-b/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known0-unknown-b/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known0-unknown-b/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-air-unoccupied-fan-operation-known1-unknown-a",
+      "kind": "fault",
+      "title": "ProofANY known1 plus unknown membera",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known1-unknown-a/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known1-unknown-a/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known1-unknown-a/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-air-unoccupied-fan-operation-known1-unknown-b",
+      "kind": "fault",
+      "title": "ProofANY known1 plus unknown memberb",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "inH2O:1"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+          "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+          "873080 fixed unoccupied companion/hour serialization registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known1-unknown-b/case.json",
+        "input": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known1-unknown-b/case.json#/input",
+        "expected": "../vectors/aircx.air.unoccupied-fan-operation/proof-any-air-unoccupied-fan-operation-known1-unknown-b/expected.json"
+      }
+    }
+  ]
+}

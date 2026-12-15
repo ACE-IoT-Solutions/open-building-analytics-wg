@@ -1,0 +1,172 @@
+{
+  "id": "econ-open80-q59-fault",
+  "conditionId": "aircx.econ.insufficient-economizing",
+  "kind": "boundary",
+  "title": "econ-open80-q59-fault",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.insufficient-economizing",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic fixed ownAHU complete aligned sensor/controller cohorts; no field claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "outdoor.1",
+            "equipmentId": "AHU-A",
+            "column": "outdoor",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "mixed.1",
+            "equipmentId": "AHU-A",
+            "column": "mixed",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "cooling.1",
+            "equipmentId": "AHU-A",
+            "column": "cooling",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "damper.1",
+            "equipmentId": "AHU-A",
+            "column": "damper",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 21,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 10.0,
+          "return": 30.0,
+          "mixed": 20.0,
+          "damper": 80,
+          "cooling": 100
+        }
+      },
+      {
+        "startMicroseconds": "1875000000",
+        "stepMicroseconds": "75000000",
+        "repeat": 15,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 10.0,
+          "return": 30.0,
+          "mixed": 20.0,
+          "damper": 80,
+          "cooling": 100
+        }
+      },
+      {
+        "startMicroseconds": "3000000000",
+        "stepMicroseconds": "75000000",
+        "repeat": 9,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 10.0,
+          "return": 30.0,
+          "mixed": 15.0,
+          "damper": 80,
+          "cooling": 100
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "21 sensor prefix rows0..1800/90 establish pass; actual1800 is also first child sample. No source child result before full1800 span. Next sensor bank remains duration-short at final3600. 16*.5+9*.75=14.75. 14.75/25 rounds to nearest0.59; multiplying100 rounds to exact59; Q59<60 fault. All ratio atoms and ordered sums are dyadic and exact. Nearest binary64 division errors are less than one half ULP; after multiply100 each error is strictly below half an ULP of the shown exact integer, so final rounding gives that integer. Source input coordinate witnesses are pinned before authoring.",
+    "canonicalWireWitnessIds": [
+      "°F:50",
+      "°F:59",
+      "°F:68",
+      "°F:86"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 3.3.1–3.3.2 Figure3.4",
+      "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+      "7fa450 and57ce18 sensor output/positive timestamp registry"
+    ]
+  },
+  "expectedPath": "expected.json"
+}
