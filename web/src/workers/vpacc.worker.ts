@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
-import init, { run_vpacc } from "../../pkg/oba_wasm";
-import { csvFrame, requestJson } from "../lib/vpacc/transport";
+import init, { run_vpacc, VpaccBatch } from "../../pkg/oba_wasm";
+import { csvFrame, fragment, requestJson } from "../lib/vpacc/transport";
 import type {
   Output,
   Reply,
@@ -13,7 +13,13 @@ const ready = init(),
   session = crypto.randomUUID();
 let sequence = 0;
 let source:
-  | { ruleId: string; binding: string; frame?: string; timestamps?: unknown[] }
+  | {
+      ruleId: string;
+      binding: string;
+      frame?: string;
+      timestamps?: unknown[];
+      batch?: VpaccBatch;
+    }
   | undefined;
 let stored:
   | {
@@ -51,6 +57,10 @@ function error(value: unknown): NonNullable<Reply["error"]> {
           : {}),
       }
     : { code: "invalid_configuration", path: "" };
+}
+function releaseBatch() {
+  source?.batch?.free();
+  if (source) source.batch = undefined;
 }
 function native(
   ruleId: string,
@@ -180,9 +190,13 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
       data.type === "parameters"
     ) {
       stored = undefined;
-      if (data.type !== "parameters") source = undefined;
+      if (data.type !== "parameters") {
+        releaseBatch();
+        source = undefined;
+      }
       guard(data.ruleId);
       let request: string;
+      let parameterText: string | undefined;
       if (data.type === "evaluate") request = data.requestJson;
       else if (data.type === "fragments") {
         request = requestJson(
@@ -220,13 +234,27 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
       } else {
         if (!source || source.ruleId !== data.ruleId)
           fail("invalid_configuration", "/frame");
-        request = requestJson(source.binding, data.paramsJson, source.frame);
+        // Preserve the original fragment validation and template coercion exactly once.
+        parameterText = `${fragment(data.paramsJson)}`;
+        // Binding/frame fragments were validated when this private source was captured.
+        request = `{"params":${parameterText},"vpaccBinding":${source.binding}${source.frame === undefined ? "" : `,"frame":${source.frame}`}}`;
       }
-      const evaluated = native(data.ruleId, request);
+      let evaluated;
+      if (source) {
+        if (!source.batch) source.batch = new VpaccBatch(data.ruleId, request);
+        const raw =
+          data.type === "parameters"
+            ? source.batch.run(data.ruleId, parameterText!)
+            : source.batch.evaluate(data.ruleId);
+        evaluated = { raw, value: JSON.parse(raw) };
+      } else evaluated = native(data.ruleId, request);
       result = retain(evaluated.raw, request, data.viewIndex, evaluated.value);
     } else if (data.type === "clear" || data.type === "invalidate") {
       stored = undefined;
-      if (data.type === "clear") source = undefined;
+      if (data.type === "clear") {
+        releaseBatch();
+        source = undefined;
+      }
       result = null;
     } else {
       if (!stored || stored.token !== data.token)
@@ -237,6 +265,15 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
     }
     self.postMessage({ id: data.id, result });
   } catch (value) {
+    releaseBatch();
+    if (typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+        if (parsed.error) value = { ...parsed.error, nativeJson: value };
+      } catch {
+        /* Ordinary errors retain the existing configuration refusal. */
+      }
+    }
     self.postMessage({ id: data.id, error: error(value) });
   }
 };
