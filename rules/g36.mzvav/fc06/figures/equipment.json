@@ -6,38 +6,50 @@
     "outdoor_air_temperature_reference",
     "active_minimum_outdoor_air_volume_flow_rate_setpoint",
     "air_handling_unit_total_air_volume_flow_rate",
-    "operating_state"
+    "operating_state",
+    "supply_fan_operating_status",
+    "zone_group_mode_last_changed_at"
   ],
   "nodes": [
     {
       "id": "mixed_air_temperature",
       "label": "Current mixed-air temperature",
-      "unit": "°C"
+      "unit": "\u00b0C"
     },
     {
       "id": "return_air_temperature",
       "label": "Current return temperature; independent mean for eligibility",
-      "unit": "°C"
+      "unit": "\u00b0C"
     },
     {
       "id": "outdoor_air_temperature_reference",
       "label": "Current entering outdoor reference; independent mean for eligibility",
-      "unit": "°C"
+      "unit": "\u00b0C"
     },
     {
       "id": "active_minimum_outdoor_air_volume_flow_rate_setpoint",
       "label": "Effective current minimum outdoor-air flow",
-      "unit": "m³/s"
+      "unit": "m\u00b3/s"
     },
     {
       "id": "air_handling_unit_total_air_volume_flow_rate",
       "label": "Actual total AHU flow with explicit station/aggregate provenance",
-      "unit": "m³/s"
+      "unit": "m\u00b3/s"
     },
     {
       "id": "operating_state",
       "label": "Supplied diagnostic state1 or4",
       "unit": "1"
+    },
+    {
+      "id": "supply_fan_operating_status",
+      "label": "Required own-AHU fan run proof",
+      "unit": "1"
+    },
+    {
+      "id": "zone_group_mode_last_changed_at",
+      "label": "Latest actual change across all served zone groups; caller-supplied UTC epoch seconds",
+      "unit": "s"
     }
   ],
   "edges": [
@@ -54,5 +66,5 @@
       "to": "air_handling_unit_total_air_volume_flow_rate"
     }
   ],
-  "textAlternative": "Current mixing temperatures estimate a fraction; current active minimum and actual total flow define its target. Only return/outdoor means gate thermal eligibility. No outdoor-flow measurement fallback or automatic state derivation is used."
+  "textAlternative": "Current mixing temperatures estimate a fraction; current active minimum and actual total flow define its target. Only return/outdoor means gate thermal eligibility. No outdoor-flow measurement fallback or automatic state derivation is used. Required fan run proof is distinct from fan command. The latest served-zone-group mode-change time is caller-supplied controller metadata, not a sensor mounting location or a time inferred from AHU state."
 }

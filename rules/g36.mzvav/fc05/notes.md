@@ -1,5 +1,11 @@
 # Supply air too cold in heating state
 
+Current availability: this reviewed card has Python, Rust, SQL, R, Axon and CDL
+implementations. Read the current corpus-bound conformance matrix for their verified
+vector coverage and runtime limits. Any draft or native-absence statements in the
+pre-native authoring account below describe that historical checkpoint. They do not
+replace the current implementation entries or establish full-guideline verification.
+
 Status: reviewed for source interpretation and all65 hand-derived cases by an independent agent.
 Python, Rust/WASM and SQL implementations pass their focused native cases; canonical reports and CI remain pending.
 This is educational screening logic, not commissioned controls or a compliance determination.

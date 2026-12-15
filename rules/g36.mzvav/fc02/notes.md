@@ -1,5 +1,11 @@
 # Mixed-air temperature below its possible mixing range
 
+Current availability: this reviewed card has Python, Rust, SQL, R, Axon and CDL
+implementations. Read the current corpus-bound conformance matrix for their verified
+vector coverage and runtime limits. Any draft or native-absence statements in the
+pre-native authoring account below describe that historical checkpoint. They do not
+replace the current implementation entries or establish full-guideline verification.
+
 Status: reviewed by independent agents within the documented scopes; current CI/matrix
 verification is separate. Independent agent review of original source/content
 and100 cases, plus peer review of the four additions, is recorded in the review receipt.

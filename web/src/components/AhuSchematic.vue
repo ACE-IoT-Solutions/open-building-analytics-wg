@@ -25,6 +25,8 @@ const controllerBindings = [
   "discharge_air_temperature_setpoint",
   "heating_valve_position_command",
   "cooling_valve_position_command",
+  "operating_state",
+  "zone_group_mode_last_changed_at",
 ];
 const hasControllerBindings = computed(() =>
   props.roles.some((role) => controllerBindings.includes(role)),
@@ -107,8 +109,14 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
   discharge_air_static_pressure_setpoint: [680, 215, "Pressure target"],
   supply_fan_speed_command: [530, 215, "Fan command"],
   supply_fan_operating_status: [530, 60, "Fan run proof"],
-  operating_state: [310, 215, "Operating state"],
-  zone_group_mode_last_changed_at: [310, 60, "Latest zone-group mode change"],
+  operating_state: [310, 215, "Supplied diagnostic state", undefined, true],
+  zone_group_mode_last_changed_at: [
+    310,
+    30,
+    "Latest zone-group mode change",
+    undefined,
+    true,
+  ],
   sensor_value: [680, 105, "Sensor value"],
   mixed_air_temperature: [285, 70, "Mixed air", 130],
   return_air_temperature: [115, 70, "Return air", 25],
@@ -327,6 +335,7 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
         >Illustrative point locations; verify the actual installation and point
         mapping before assessment.</template
       >
+      {{ " " }}
       <span id="ahu-scroll-instructions"
         >On small screens, scroll horizontally, or focus the diagram and use the
         left/right arrow keys.</span
@@ -350,9 +359,10 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
         declared stations; the default example excludes it.
       </span>
       <span v-if="hasControllerBindings">
-        Square markers identify the current own-AHU controller setpoints or
-        commands required by this rule. They are controller bindings, not
-        physical temperature or valve-position feedback sensors.
+        Square markers identify required controller setpoints, commands or
+        caller-supplied diagnostic context. The mode-change time must cover all
+        served zone groups; it is not inferred from the AHU diagnostic state.
+        These bindings do not assert a physical sensor mounting location.
       </span>
     </figcaption>
   </figure>
