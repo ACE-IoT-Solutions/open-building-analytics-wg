@@ -10,9 +10,10 @@ pub fn read(path: &Path) -> Result<AparInput, Box<dyn std::error::Error>> {
     let mut reader = csv::Reader::from_path(path)?;
     let headers = reader.headers()?.clone();
     if headers.iter().collect::<BTreeSet<_>>().len() != headers.len()
+        || headers.iter().any(str::is_empty)
         || !headers.iter().any(|h| h == "timestamp_utc")
     {
-        return Err("invalid_columns: unique headers and timestamp_utc required".into());
+        return Err("invalid_columns: unique nonempty headers and timestamp_utc required".into());
     }
     let mut columns: BTreeMap<String, Vec<Value>> = headers
         .iter()

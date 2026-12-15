@@ -52,8 +52,11 @@ Date-only, nonzero/unknown offsets, leap seconds and longer fractional tokens ar
 refused. Datetime projection must preserve exact original order and the exact
 60-second adjacency classification; otherwise it raises `APARError` with a stable
 `code` and JSONPointer `path`. Raw finite binary64 clocks retain their own coordinate
-contract. Missing current measurements stay unknown; canonical CSV behavior is
-unchanged.
+contract. Each call uses one homogeneous clock domain: pandas UTC `Timestamp`
+values (normally a `DatetimeIndex`) or numeric UTC-second coordinates. Mixing the
+two is refused. The pandas datetime/CSV adapter requires nanosecond-representable
+instants; raw numeric binary64 coordinates have a broader adapter domain. Missing
+current measurements stay unknown; canonical CSV behavior is unchanged.
 
 APAR returns the existing five result fields: raw, confirmed, summary, numeric
 diagnostics and original-row timeline. The named OBA concurrent-clock policy is

@@ -28,8 +28,10 @@ def read_apar_csv(path: str | Path) -> pd.DataFrame:
             raise APARError("missing_column", "/columns/timestamp_utc", "UTC column required")
         rows, times = [], []
         for index, row in enumerate(reader):
-            if None in row:
-                raise APARError("invalid_input", f"/rows/{index}", "too many CSV cells")
+            if None in row or any(value is None for value in row.values()):
+                raise APARError(
+                    "invalid_input", f"/rows/{index}", "CSV row width differs from headers"
+                )
             text = row.pop("timestamp_utc")
             if not isinstance(text, str) or _UTC.fullmatch(text) is None:
                 raise APARError(

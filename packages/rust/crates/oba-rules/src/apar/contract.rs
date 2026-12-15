@@ -24,6 +24,17 @@ impl Contract {
         overrides: &BTreeMap<String, Value>,
         binding: &Value,
     ) -> Result<Self, AparError> {
+        crate::require_native(id).map_err(|message| {
+            AparError::new(
+                if message.starts_with("not_implemented:") {
+                    "not_implemented"
+                } else {
+                    "unknown_rule"
+                },
+                "/ruleId",
+                &message,
+            )
+        })?;
         static REGISTRY: OnceLock<Value> = OnceLock::new();
         let registry = REGISTRY.get_or_init(|| {
             serde_json::from_str(include_str!(concat!(

@@ -11,6 +11,13 @@ use wasm_bindgen::prelude::*;
 fn error(value: impl ToString) -> JsValue {
     JsValue::from_str(&value.to_string())
 }
+fn checked_timestamps(values: &Float64Array) -> Result<Vec<f64>, JsValue> {
+    let raw: &JsValue = values.as_ref();
+    if !raw.is_instance_of::<Float64Array>() {
+        return Err(error("invalid_input: /timestamps must be Float64Array"));
+    }
+    Ok(values.to_vec())
+}
 /// List compiled rule-card metadata.
 #[wasm_bindgen]
 pub fn list_rules() -> Result<JsValue, JsValue> {
@@ -33,7 +40,7 @@ pub fn run(
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
     let mut input = Inputs {
-        timestamps: timestamps.to_vec(),
+        timestamps: checked_timestamps(timestamps)?,
         columns: Default::default(),
     };
     for key in Object::keys(columns).iter() {
@@ -144,10 +151,10 @@ pub fn run_source(
     params: JsValue,
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
+    oba_rules::require_native(id).map_err(error)?;
     use oba_rules::source_profile::{SourceInput, SourceTimestamp};
     let mut input = SourceInput {
-        timestamps: timestamps
-            .to_vec()
+        timestamps: checked_timestamps(timestamps)?
             .into_iter()
             .map(SourceTimestamp::Seconds)
             .collect(),

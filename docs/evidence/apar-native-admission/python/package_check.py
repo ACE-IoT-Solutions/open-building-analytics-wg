@@ -20,8 +20,8 @@ from open_building_analytics.core.timebase import utc_index
 from open_building_analytics.source_profile import read_source_csv
 
 ROOT = Path("/tmp/oba-apar-native-admission-20261214").resolve()
-ARTIFACTS = Path("/tmp/oba-apar-native-python-package/pointer-final")
-INSTALLED = Path("/tmp/oba-apar-native-python-installed").resolve()
+ARTIFACTS = Path("/tmp/oba-apar-native-python-package/clock-domain-typed-final")
+INSTALLED = Path("/tmp/oba-apar-native-python-installed-clock-domain-typed-final").resolve()
 assert Path.cwd() == Path("/private/tmp")
 assert Path(oba.__file__).resolve().is_relative_to(INSTALLED)
 assert Path(oba.run.__code__.co_filename).resolve().is_relative_to(INSTALLED)
@@ -151,6 +151,9 @@ receipt = {
     "executable": sys.executable,
     "scriptSha256": sha(Path(__file__)),
     "packageVersion": importlib.metadata.version("open-building-analytics"),
+    "dependencyVersions": {
+        name: importlib.metadata.version(name) for name in ("pandas", "numpy", "pydantic", "rdflib")
+    },
     "ruleIds": ids,
     "describeAndRawBundledCards": 59,
     "casesPerLoader": {"nativeExplicitCsv": 1769, "builtinFloat": 1769},

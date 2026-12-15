@@ -132,7 +132,7 @@ fn metadata_ref() -> &'static [serde_json::Value] {
         serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/cards.json"))).unwrap()
     })
 }
-/// A native rule supports identical batch and streaming evaluation.
+/// Native batch evaluation; streaming availability is specific to each policy.
 pub trait Rule {
     /// Evaluate a strictly ordered equipment history as a fold of streaming steps.
     fn evaluate(&self, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String>;

@@ -1,0 +1,31 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+F...F.                                                                   [100%]
+=================================== FAILURES ===================================
+_________ test_short_row_refuses_before_datetime_or_native_evaluation __________
+
+    def test_short_row_refuses_before_datetime_or_native_evaluation():
+>       with pytest.raises(APARError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'open_building_analytics.apar.context.APARError'>
+
+packages/python/tests/apar_public/test_apar_csv_width.py:15: Failed
+_______________ test_short_row_width_refusal_precedes_bad_clock ________________
+
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1109/test_short_row_width_refusal_p0')
+
+    def test_short_row_width_refusal_precedes_bad_clock(tmp_path):
+        path = tmp_path / "input.csv"
+        path.write_text("timestamp_utc,equipment_id,occupied,h\nnot-a-clock,AHU-A,1\n")
+        with pytest.raises(APARError) as caught:
+            read_apar_csv(path)
+>       assert (caught.value.code, caught.value.path) == ("invalid_input", "/rows/0")
+E       AssertionError: assert ('invalid_tim.../0/timestamp') == ('invalid_input', '/rows/0')
+E         
+E         At index 0 diff: 'invalid_timestamp' != 'invalid_input'
+E         Use -v to get more diff
+
+packages/python/tests/apar_public/test_apar_csv_width.py:41: AssertionError
+=========================== short test summary info ============================
+FAILED packages/python/tests/apar_public/test_apar_csv_width.py::test_short_row_refuses_before_datetime_or_native_evaluation
+FAILED packages/python/tests/apar_public/test_apar_csv_width.py::test_short_row_width_refusal_precedes_bad_clock
+2 failed, 4 passed in 0.77s

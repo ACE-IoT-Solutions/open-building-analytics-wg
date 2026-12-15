@@ -30,7 +30,10 @@ pub fn run_apar(
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(super::error)?;
     let mut input = oba_rules::apar::AparInput {
-        timestamps: timestamps.to_vec().into_iter().map(Value::from).collect(),
+        timestamps: super::checked_timestamps(timestamps)?
+            .into_iter()
+            .map(Value::from)
+            .collect(),
         columns: Default::default(),
     };
     for key in Object::keys(columns).iter() {

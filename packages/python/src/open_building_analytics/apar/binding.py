@@ -175,8 +175,10 @@ def input_rows(frame, number, binding):
             fail("/columns/equipment_id", "all labels must equal declared hardware ID", code)
     times = []
     previous_ns = None
+    clock_domain: str | None = None
     for index, value in enumerate(frame.index):
         original_ns = None
+        current_domain = "datetime" if isinstance(value, pd.Timestamp) else "numeric"
         if isinstance(value, pd.Timestamp):
             offset = value.utcoffset()
             valid = value.tzinfo is not None and offset is not None and offset.total_seconds() == 0
@@ -208,6 +210,13 @@ def input_rows(frame, number, binding):
                 "finite increasing UTC time required",
                 "invalid_timestamp",
             )
+        if clock_domain is not None and current_domain != clock_domain:
+            fail(
+                f"/rows/{index}/timestamp",
+                "one homogeneous datetime or numeric clock domain required",
+                "invalid_timestamp",
+            )
         times.append(now)
         previous_ns = original_ns
+        clock_domain = current_domain
     return times, frame.to_dict("records")
