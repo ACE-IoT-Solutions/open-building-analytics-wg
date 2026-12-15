@@ -7,6 +7,7 @@ import UnitValue from "./UnitValue.vue";
 import InteractiveExample from "./InteractiveExample.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
+import EconomizerFigures from "./EconomizerFigures.vue";
 import UnitaryFigures from "./UnitaryFigures.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
 import AircxDefinition from "./AircxDefinition.vue";
@@ -113,6 +114,17 @@ function download(value: unknown, filename: string) {
       v-else-if="'sourceScreening' in rule.pipeline"
       :rule="rule"
     />
+    <section
+      v-else-if="'economizerScreening' in rule.pipeline"
+      aria-label="Economizer source context"
+    >
+      <p>
+        These six draft screens use explicit equipment, passive weather and
+        same-preheat-coil qualifications. All native targets remain unavailable
+        in this metadata admission.
+      </p>
+      <EconomizerFigures :figures="rule.economizerFigures || []" />
+    </section>
     <VpaccDefinition v-else-if="'vpacc' in rule.pipeline" :rule="rule" />
     <section
       v-else-if="'unitary' in rule.pipeline"
@@ -186,7 +198,12 @@ function download(value: unknown, filename: string) {
         This source condition is an explicitly numbered procedure. It has no
         substitute Boolean or CDL expression.
       </p>
-      <p v-else-if="'sourceScreening' in rule.pipeline">
+      <p
+        v-else-if="
+          'sourceScreening' in rule.pipeline ||
+          'economizerScreening' in rule.pipeline
+        "
+      >
         This draft preserves the literal SQL comparison and numbered screening
         procedure. It does not substitute a canonical or browser evaluator.
       </p>
@@ -424,17 +441,20 @@ function download(value: unknown, filename: string) {
     </section>
     <h2>
       {{
-        rule.unitaryVectors || rule.aircxVectors
+        rule.economizerVectors || rule.unitaryVectors || rule.aircxVectors
           ? "Hand vectors (native unavailable)"
           : "Golden vectors"
       }}
     </h2>
     <ul>
       <li
-        v-for="item in rule.aircxVectors || rule.unitaryVectors || rule.vectors"
+        v-for="item in rule.economizerVectors ||
+        rule.aircxVectors ||
+        rule.unitaryVectors ||
+        rule.vectors"
         :key="item.case.id"
       >
-        {{ item.case.title }} ({{ item.case.kind }})
+        {{ item.case.title || item.case.id }} ({{ item.case.kind }})
         <button @click="download(item, `${rule.id}-${item.case.id}.json`)">
           Download vector
         </button>

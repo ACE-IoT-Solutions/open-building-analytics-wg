@@ -15,6 +15,7 @@ export type CanonicalRule = Rule & {
     | { profile: unknown }
     | { vpacc: unknown }
     | { sourceScreening: unknown }
+    | { economizerScreening: unknown }
     | { aircx: unknown }
   >;
 };
@@ -24,6 +25,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
     !("profile" in rule.pipeline) &&
     !("vpacc" in rule.pipeline) &&
     !("sourceScreening" in rule.pipeline) &&
+    !("economizerScreening" in rule.pipeline) &&
     !("aircx" in rule.pipeline)
   );
 }

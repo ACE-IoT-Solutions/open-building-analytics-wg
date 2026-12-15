@@ -1,0 +1,63 @@
+{
+  "id": "base-sidecar-future-not-current",
+  "kind": "irregular",
+  "ruleId": "openfdd.econ-6",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "weather_service_air_temperature": "weather_service_air_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    },
+    "weatherAssociation": {
+      "siteId": "site-01",
+      "historyEquipmentId": "AHU-01",
+      "source": "caller-owned passive web observations"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Future weather at1 cannot serve history0; it is prior at300 and600. Current0 false has a300-second hold, then one fault hold300.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "independent literal hand arithmetic and source control-flow reading; frozen before query replay",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ]
+  },
+  "title": "base sidecar future not current"
+}
