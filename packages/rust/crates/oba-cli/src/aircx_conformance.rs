@@ -34,6 +34,60 @@ fn decode_input(case: &Value) -> Result<Value, Error> {
     }
     Ok(json!({"columns":input["columns"],"rows":rows}))
 }
+fn original_microticks(row: &Value) -> Result<String, Error> {
+    if let Some(tick) = row.get("epochMicroseconds") {
+        return Ok(tick.as_str().ok_or("Literal microtick string")?.to_owned());
+    }
+    let token = row["timestampUtc"].as_str().ok_or("Literal UTC text")?;
+    let body = token
+        .strip_suffix('Z')
+        .or_else(|| token.strip_suffix("+00:00"))
+        .ok_or("Fixture UTC offset must be explicit zero")?;
+    let bytes = body.as_bytes();
+    if !body.is_ascii() || bytes.len() < 19 {
+        return Err("Fixture UTC syntax".into());
+    }
+    for (index, byte) in bytes[..19].iter().enumerate() {
+        let valid = match index {
+            4 | 7 => *byte == b'-',
+            10 => *byte == b'T',
+            13 | 16 => *byte == b':',
+            _ => byte.is_ascii_digit(),
+        };
+        if !valid {
+            return Err("Fixture UTC syntax".into());
+        }
+    }
+    if &body[..4] == "0000" || &body[17..19] == "60" {
+        return Err("Fixture UTC calendar bounds".into());
+    }
+    let fraction = if bytes.len() == 19 {
+        ""
+    } else {
+        if bytes[19] != b'.' || bytes.len() == 20 {
+            return Err("Fixture UTC fraction".into());
+        }
+        &body[20..]
+    };
+    if !fraction.bytes().all(|b| b.is_ascii_digit()) || fraction.bytes().skip(6).any(|b| b != b'0')
+    {
+        return Err("Fixture UTC has invalid or nonzero submicrosecond evidence".into());
+    }
+    let normalized = if fraction.is_empty() {
+        format!("{}+00:00", &body[..19])
+    } else {
+        format!(
+            "{}.{}+00:00",
+            &body[..19],
+            &fraction[..fraction.len().min(6)]
+        )
+    };
+    let stamp = chrono::DateTime::parse_from_rfc3339(&normalized)?;
+    if stamp.offset().local_minus_utc() != 0 || stamp.timestamp_subsec_nanos() % 1000 != 0 {
+        return Err("Fixture UTC coordinate is not an exact zero-offset microtick".into());
+    }
+    Ok(stamp.timestamp_micros().to_string())
+}
 fn decode_expected(packed: &Value, frame: &Value) -> Result<Value, Error> {
     if packed.get("encoding").is_none() {
         return Ok(packed.clone());
@@ -53,9 +107,7 @@ fn decode_expected(packed: &Value, frame: &Value) -> Result<Value, Error> {
             return Err("Expected cardinality exceeds input".into());
         }
         for _ in 0..count {
-            let tick = rows[observations.len()]["epochMicroseconds"]
-                .as_str()
-                .ok_or("RLE expected requires explicit literal microtick coordinate")?;
+            let tick = original_microticks(&rows[observations.len()])?;
             let mut observation = block["value"].clone();
             observation["timestampMicros"] = json!(tick);
             observations.push(observation);
@@ -160,5 +212,69 @@ mod tests {
             actual[key] = value;
             assert!(!same(&actual, &expected, ""), "{key}");
         }
+    }
+
+    fn packed() -> Value {
+        json!({"encoding":"rle-observations","envelope":{"observationEligibility":[]},
+               "observationBlocks":[{"repeat":1,"value":{"proof":"on"}}]})
+    }
+    #[test]
+    fn fixture_clock_exact_utc_projection() {
+        for (token, tick) in [
+            ("0001-01-01T00:00:00Z", "-62135596800000000"),
+            ("0001-01-01T00:00:00.000001+00:00", "-62135596799999999"),
+            ("1969-12-31T23:59:59.999999Z", "-1"),
+            ("1970-01-01T00:00:00Z", "0"),
+            ("1970-01-01T00:00:00.000001+00:00", "1"),
+            ("1970-01-01T00:00:00.1234560000Z", "123456"),
+            ("2000-02-29T12:34:56.123456Z", "951827696123456"),
+            ("9999-12-31T23:59:59.999999Z", "253402300799999999"),
+            (
+                "9999-12-31T23:59:59.999999000000+00:00",
+                "253402300799999999",
+            ),
+        ] {
+            let frame = json!({"rows":[{"timestampUtc":token,"values":{}}]});
+            assert_eq!(
+                decode_expected(&packed(), &frame).unwrap()["observationEligibility"][0]
+                    ["timestampMicros"],
+                tick
+            );
+        }
+        for token in [
+            "1970-01-01T00:00:00.0000001Z",
+            "1970-01-01T00:00:00.123456001Z",
+            "1970-01-01T00:00:00+01:00",
+            "1970-01-01T00:00:00-00:00",
+            "0000-01-01T00:00:00Z",
+            "10000-01-01T00:00:00Z",
+            "2019-02-29T00:00:00Z",
+            "1970-01-01T00:00:60Z",
+            "1970-01-01T00:00:00.Z",
+            "1970-01-01 00:00:00Z",
+        ] {
+            assert!(
+                decode_expected(&packed(), &json!({"rows":[{"timestampUtc":token}]})).is_err(),
+                "{token}"
+            );
+        }
+    }
+    #[test]
+    fn fixture_clock_representation_matrix_and_refusal() {
+        let literal = json!({"observationEligibility":[{"proof":"on","timestampMicros":"-1"}]});
+        for clock in [
+            json!({"epochMicroseconds":"-1"}),
+            json!({"timestampUtc":"1969-12-31T23:59:59.999999Z"}),
+        ] {
+            let frame = json!({"rows":[clock]});
+            for expected in [&literal, &packed()] {
+                assert_eq!(decode_expected(expected, &frame).unwrap(), literal);
+            }
+        }
+        let error = json!({"error":{"code":"invalid_timestamp","path":"/input/rows/0/timestamp"}});
+        assert_eq!(
+            decode_expected(&error, &json!({"rows":[{"timestampUtc":"invalid"}]})).unwrap(),
+            error
+        );
     }
 }

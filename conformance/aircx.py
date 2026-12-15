@@ -1,9 +1,32 @@
 """Decode literal AIRCx run lengths and compare complete results without detector math."""
 
 from copy import deepcopy
+from datetime import datetime
+import re
 import struct
 
 NUMERIC_FIELDS = {"value", "canonicalValue", "nominalSourceValue", "effectiveWireValue"}
+UTC_FIXTURE = re.compile(
+    r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?:\.([0-9]+))?(?:Z|\+00:00)\Z"
+)
+
+
+def _original_microticks(row: dict) -> str:
+    """Project only a fixture's original UTC coordinate, independently of native clocks."""
+    if "epochMicroseconds" in row:
+        return row["epochMicroseconds"]
+    token = row.get("timestampUtc")
+    match = UTC_FIXTURE.fullmatch(token) if isinstance(token, str) else None
+    if match is None:
+        raise ValueError("AIRCx fixture requires explicit zero-offset UTC text")
+    fraction = match[2] or ""
+    if any(digit != "0" for digit in fraction[6:]):
+        raise ValueError("AIRCx fixture has nonzero submicrosecond evidence")
+    stamp = datetime.fromisoformat(match[1])
+    delta = stamp - datetime(1970, 1, 1)
+    micros = int(fraction[:6].ljust(6, "0"))
+    return str((delta.days * 86400 + delta.seconds) * 1_000_000 + micros)
 
 
 def decode_case(case: dict) -> dict:
@@ -37,7 +60,7 @@ def decode_expected(expected: dict, frame: dict) -> dict:
     for block in expected["observationBlocks"]:
         for _ in range(block["repeat"]):
             observation = deepcopy(block["value"])
-            observation["timestampMicros"] = frame["rows"][len(observations)]["epochMicroseconds"]
+            observation["timestampMicros"] = _original_microticks(frame["rows"][len(observations)])
             observations.append(observation)
     if len(observations) != len(frame["rows"]):
         raise ValueError("AIRCx hand observations do not cover the complete input")
