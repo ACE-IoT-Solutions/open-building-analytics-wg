@@ -1,0 +1,49 @@
+{
+  "status": "FINDING_REQUIRES_NARROW_EDITORIAL_CORRECTION",
+  "candidate": "/tmp/oba-economizer-six-metadata-20261215",
+  "candidateCommit": "732a82a5c7c8870305821dd5aee715afead1d886",
+  "baselineCommit": "bbd0256adb9ca2c35ba24fb800c21758c01526a8",
+  "candidateEditedByPeer": false,
+  "scope": "Independent metadata/scientific transcription and source custody review, before capability promotion. No numerical producer, native implementation execution, full browser or standards/commissioning verification.",
+  "findings": [
+    {
+      "id": "ECON-METADATA-001",
+      "severity": "medium",
+      "title": "New public teaching text describes clipped holds instead of excluding long intervals",
+      "locations": [
+        "spec/profiles/openfdd-economizer-postgres-16b34032-v1/registry.json:99 (and corresponding step for all six rules)",
+        "rules/openfdd/econ-1/card.yaml: logic.steps[5] (and all six cards)",
+        "rules/openfdd/econ-1/figures/pipeline.mmd:2 (and all six pipeline.mmd files)",
+        "rules/openfdd/econ-1/notes.md:53 (and worked-vector introductory paragraph of all six notes)",
+        "web/src/data/generated/rule-openfdd.econ-*.json (propagated public material)"
+      ],
+      "observed": "Cards/registry say completed forward holds capped at3600seconds; diagrams say one-hour cap; notes say each held interval is capped at one hour. This suggests min(delta,3600), contrary to literal source behavior.",
+      "required": "State that positive forward deltas up to and including3600 seconds contribute their exact duration; deltas greater than3600 contribute zero and break confirmation. EOF contributes zero. Preserve all scientific fixture and historical source bytes.",
+      "minimalRepro": "rules/openfdd/econ-1/vectors/base-one-microsecond-over-cap has delta3600.000001, handHeldSeconds[0,0], confirmed[false,false], and common covered/active/fault seconds all0. Clipping would incorrectly credit3600 seconds.",
+      "sourceAuthority": "docs/evidence/openfdd-economizer-metadata-20261215/contract/SOURCE-SEMANTICS.md: delta<=0, delta>3600 or last row => held0; exactly3600 eligible."
+    }
+  ],
+  "checks": {
+    "ownedManifestSha256": "d18fc7f9d8a113381c1a3b9582b52724197339be825a6543cc60c6b63b50c5f3",
+    "ownedFilePinsVerified": 3276,
+    "finalRegistrySha256Verified": "9d58ad2adef4ee764eb15c688cf20a9671d8b95e7f994b4bffad8f7cfabaf513",
+    "editorialOverlay": "Reconstructed final registry from pinned preimage with exactly two approved parameter label changes; complete object equality.",
+    "priorCardsExactAgainstGitBaseline": 104,
+    "priorVectorFilesExactAgainstGitBaseline": 8541,
+    "priorCaseFilesExactAgainstGitBaseline": 2924,
+    "adoptedCases": 355,
+    "first354OperativeRequests": "Complete request objects equal frozen first-native-replay requests, including all54 qualification overlays.",
+    "expectedBytes": "All355 adopted expected hashes equal their original authority. Original330/supplement24 case/input/expected pins independently verified where available;137 adopted weather CSV hashes equal source authority.",
+    "case355": "Original complete request unchanged except exact epoch0 serialization as1970-01-01T00:00:00.000000Z; original typed request separately preserved. Literal source_execution_error/22003 unchanged. Read complete original-source adjudication and hypothesis provenance; no candidate-generated expectation.",
+    "publicVectorFilesExact": 1557,
+    "sourcePacketPinsVerified": 51,
+    "copiedContract": "All12 contract files exact bytes to blind source packet. All six source-metadata JSON objects equal original packet (ECON4 Unicode escaping differs only serialization).",
+    "sourceControls": "All28 source controls independently compared against original tuningCatalog defaults/bounds/units; confirmation minutes times60 exactly. Six poll controls retain explicit OBA300/default1..86400 bound. Required/optional inventories equal source with required-wins dedup.",
+    "scientificReading": "Read all six cards, all six notes, all18 diagrams, API/PARAMETERS/PREHEAT/OUTPUT/SEMANTICS/REPRESENTATION/ROLES/VARIANTS/ADOPTED-POLICY. ECON2 no own-fan/startup and42percent; ECON4 signed ratio, null-zero threshold and selected overflow; ECON5 equal-target hole/same-coil qualification; per-variable weatherMAX/asof<=1500/history preference and explicit association remain represented. No new scientific discrepancy beyond ECON-METADATA-001.",
+    "roles": "Four local proposal roles preserve absent exact ontology claims; prior role objects unchanged.",
+    "schemaCapabilityIsolation": "19 focused tests pass, including all six languages forced unavailable, fixed profile identity rejection, expected-error/success separation and prior science immutability. Additional128 existing metadata/content compatibility tests pass.",
+    "focusedTests": "19 passed in1.12s",
+    "compatibilityTests": "128 passed in11.90s"
+  },
+  "limitations": "Existing independent354 math/source review retained; no redundant full math reconstruction. This is metadata review only and cannot authorize capability promotion. Narrow overlay closure still required."
+}

@@ -57,7 +57,7 @@ export function inspectSource(source, filename) {
   );
   const worker = filename
     .replaceAll("\\", "/")
-    .match(/workers\/(engine|playground|aircx)\.worker\.ts$/);
+    .match(/workers\/(engine|playground|aircx|economizer)\.worker\.ts$/);
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
     errors.push(`${filename}:${line + 1}: ${message}`);
@@ -82,7 +82,16 @@ export function inspectSource(source, filename) {
       );
     if (
       ts.isPropertyAssignment(node) &&
-      outcomes.has(node.name.getText(ast).replaceAll(/["']/g, ""))
+      outcomes.has(node.name.getText(ast).replaceAll(/["']/g, "")) &&
+      // Indexed native fields may cross the worker boundary unchanged for bounded views.
+      !(
+        worker &&
+        ts.isElementAccessExpression(node.initializer) &&
+        ts.isPropertyAccessExpression(node.initializer.expression) &&
+        ["raw", "confirmed"].includes(node.initializer.expression.name.text) &&
+        node.name.getText(ast).replaceAll(/["']/g, "") ===
+          node.initializer.expression.name.text
+      )
     )
       report(
         node,
@@ -121,6 +130,22 @@ export function inspectSource(source, filename) {
   return errors;
 }
 function selfTest() {
+  assert.equal(
+    inspectSource(
+      "const point = {raw: output.raw[index], confirmed: output.confirmed[index]}",
+      "workers/economizer.worker.ts",
+    ).length,
+    0,
+  );
+  assert.ok(
+    inspectSource("const point = {raw: false}", "workers/economizer.worker.ts")
+      .length,
+  );
+  assert.ok(
+    inspectSource("const point = {raw: output.raw[index]}", "components/Bad.ts")
+      .length,
+  );
+
   assert.equal(
     inspectSource(
       'import {run_aircx} from "../../pkg/oba_wasm"',

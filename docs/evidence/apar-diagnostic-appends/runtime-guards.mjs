@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {initSync,AparBatch,apar_utc_seconds,list_rules,run_apar} from '/tmp/oba-apar-ci-performance-20261215/web/pkg/oba_wasm.js';
+const root='/tmp/oba-apar-ci-performance-20261215';
+initSync({module:readFileSync(root+'/web/pkg/oba_wasm_bg.wasm')});
+const folder=root+'/rules/apar/r25/vectors/fault';
+const definition=JSON.parse(readFileSync(folder+'/case.json'));
+const expected=JSON.parse(readFileSync(folder+'/expected.json'));
+const [headers,...rows]=readFileSync(folder+'/input.csv','utf8').trim().split(/\r?\n/).map(x=>x.split(','));
+const times=apar_utc_seconds(rows.map(r=>r[0]));
+const labels=rows.map(r=>r[headers.indexOf('equipment_id')]);
+const columns=Object.fromEntries(headers.slice(1).filter(x=>x!=='equipment_id').map(name=>[name,Float64Array.from(rows.map(r=>r[headers.indexOf(name)]===''?NaN:Number(r[headers.indexOf(name)])))]));
+const batch=new AparBatch('apar.r25',times,columns,labels);
+const check=output=>{assert.deepEqual(Array.from(output.raw),expected.raw.map(x=>x===null?-1:Number(x)));assert.deepEqual(Array.from(output.confirmed),expected.confirmed.map(x=>x===null?-1:Number(x)));assert.deepEqual(output.summary,expected.summary);};
+check(batch.run('apar.r25',definition.params,definition.aparBinding));
+check(run_apar('apar.r25',times,columns,definition.params,definition.aparBinding,labels));
+columns.discharge_air_temperature.fill(20);labels[0]='MUTATED';times[1]=123;
+check(batch.run('apar.r25',definition.params,definition.aparBinding));
+assert.equal(batch.run('apar.r25',{...definition.params,temperatureAllowance:4},definition.aparBinding).summary.faultSeconds,0);
+assert.throws(()=>batch.run('apar.r25',definition.params,{...definition.aparBinding,equipmentId:'OTHER'}));
+assert.throws(()=>batch.run('apar.r25',{...definition.params,temperatureAllowance:true},definition.aparBinding),/temperatureAllowance/);
+const utc=rows.map(r=>r[0]);utc[1]=utc[1].replace('Z','.000000100Z');
+assert.throws(()=>apar_utc_seconds(utc),/invalid_timestamp.*cadence classification/);
+let reads=0;const proxy=new Proxy({},{ownKeys(){reads++;return[];},get(){reads++;return undefined;}});
+const unavailable=list_rules().filter(c=>c.implementations.rust.status==='not_implemented');
+for(const card of unavailable){assert.throws(()=>new AparBatch(card.id,new Float64Array([NaN]),proxy,undefined),/not_implemented/);assert.throws(()=>batch.run(card.id,proxy,proxy),/not_implemented/);}
+assert.equal(reads,0);batch.free();
+console.log(JSON.stringify({actualWasm:true,frozenR25BothApisExact:true,callerMutationDoesNotChangeSnapshot:true,freshParametersAndBindingChecked:true,colliding100nsClockRejected:true,unavailableCalls:unavailable.length*2,proxyReads:reads}));

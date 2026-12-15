@@ -1,0 +1,875 @@
+{
+  "ruleId": "openfdd.econ-5",
+  "vectors": [
+    {
+      "id": "base-above-oat-target",
+      "kind": "boundary",
+      "title": "base above oat target",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "OAT22>target20 chooses OAT;25-22=3>1.222222.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-above-oat-target/case.json",
+        "input": "../vectors/openfdd.econ-5/base-above-oat-target/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-above-oat-target/expected.json"
+      }
+    },
+    {
+      "id": "base-below-setpoint-target",
+      "kind": "boundary",
+      "title": "base below setpoint target",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "OAT10<target20 chooses setpoint;23-20=3>1.222222.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-below-setpoint-target/case.json",
+        "input": "../vectors/openfdd.econ-5/base-below-setpoint-target/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-below-setpoint-target/expected.json"
+      }
+    },
+    {
+      "id": "base-both-own-fan-sources-missing",
+      "kind": "missing",
+      "title": "base both own fan sources missing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "ECON2 needs no own-fan source and still faults. The other five have COUNT(status)+COUNT(command)=0, globally suppressing even with resolved1.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-both-own-fan-sources-missing/case.json",
+        "input": "../vectors/openfdd.econ-5/base-both-own-fan-sources-missing/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-both-own-fan-sources-missing/expected.json"
+      }
+    },
+    {
+      "id": "base-command-fallback-equality",
+      "kind": "boundary",
+      "title": "base command fallback equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known own statusNULL selects the bound command. Command0 or .05 is known off, so the five gated templates are false but active600; ECON2 ignores own fan entirely. No global missing-fan suppression applies because command is nonnull.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-command-fallback-equality/case.json",
+        "input": "../vectors/openfdd.econ-5/base-command-fallback-equality/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-command-fallback-equality/expected.json"
+      }
+    },
+    {
+      "id": "base-command-fallback-known-off",
+      "kind": "boundary",
+      "title": "base command fallback known off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known own statusNULL selects the bound command. Command0 or .05 is known off, so the five gated templates are false but active600; ECON2 ignores own fan entirely. No global missing-fan suppression applies because command is nonnull.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-command-fallback-known-off/case.json",
+        "input": "../vectors/openfdd.econ-5/base-command-fallback-known-off/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-command-fallback-known-off/expected.json"
+      }
+    },
+    {
+      "id": "base-comparison-boundary",
+      "kind": "boundary",
+      "title": "base comparison boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Boundary operand heating=1 makes the strict SQL comparison false; ECON4 uses 30 percent against fallback21.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-comparison-boundary/case.json",
+        "input": "../vectors/openfdd.econ-5/base-comparison-boundary/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-comparison-boundary/expected.json"
+      }
+    },
+    {
+      "id": "base-csv-boolean-is-missing",
+      "kind": "missing",
+      "title": "base csv boolean is missing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Portable ASCII decimal transport normalizes this nonnumeric/nonfinite cell toNULL; neighboring finite gates remain known. It is not parsed as a valid physical observation.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-csv-boolean-is-missing/case.json",
+        "input": "../vectors/openfdd.econ-5/base-csv-boolean-is-missing/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-csv-boolean-is-missing/expected.json"
+      }
+    },
+    {
+      "id": "base-csv-nonfinite-is-missing",
+      "kind": "missing",
+      "title": "base csv nonfinite is missing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Portable ASCII decimal transport normalizes this nonnumeric/nonfinite cell toNULL; neighboring finite gates remain known. It is not parsed as a valid physical observation.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-csv-nonfinite-is-missing/case.json",
+        "input": "../vectors/openfdd.econ-5/base-csv-nonfinite-is-missing/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-csv-nonfinite-is-missing/expected.json"
+      }
+    },
+    {
+      "id": "base-csv-underscore-is-missing",
+      "kind": "missing",
+      "title": "base csv underscore is missing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Portable ASCII decimal transport normalizes this nonnumeric/nonfinite cell toNULL; neighboring finite gates remain known. It is not parsed as a valid physical observation.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-csv-underscore-is-missing/case.json",
+        "input": "../vectors/openfdd.econ-5/base-csv-underscore-is-missing/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-csv-underscore-is-missing/expected.json"
+      }
+    },
+    {
+      "id": "base-csv-unicode-is-missing",
+      "kind": "missing",
+      "title": "base csv unicode is missing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Portable ASCII decimal transport normalizes this nonnumeric/nonfinite cell toNULL; neighboring finite gates remain known. It is not parsed as a valid physical observation.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-csv-unicode-is-missing/case.json",
+        "input": "../vectors/openfdd.econ-5/base-csv-unicode-is-missing/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-csv-unicode-is-missing/expected.json"
+      }
+    },
+    {
+      "id": "base-custom-heating-cutoff",
+      "kind": "boundary",
+      "title": "base custom heating cutoff",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit cutoff50 makes current2 fail >.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-custom-heating-cutoff/case.json",
+        "input": "../vectors/openfdd.econ-5/base-custom-heating-cutoff/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-custom-heating-cutoff/expected.json"
+      }
+    },
+    {
+      "id": "base-custom-overheat",
+      "kind": "boundary",
+      "title": "base custom overheat",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current selected rise3 is not above4.444444.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-custom-overheat/case.json",
+        "input": "../vectors/openfdd.econ-5/base-custom-overheat/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-custom-overheat/expected.json"
+      }
+    },
+    {
+      "id": "base-empty",
+      "kind": "missing",
+      "title": "base empty",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "No source GROUP BY row exists; sourceSummary is explicitly null, arrays empty and common counters zero/no_data.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-empty/case.json",
+        "input": "../vectors/openfdd.econ-5/base-empty/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-empty/expected.json"
+      }
+    },
+    {
+      "id": "base-equal-target-hole",
+      "kind": "boundary",
+      "title": "base equal target hole",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both OAT>target and OAT<target are false. Do not rewrite this as preheat>max(target,OAT)+tolerance.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-equal-target-hole/case.json",
+        "input": "../vectors/openfdd.econ-5/base-equal-target-hole/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-equal-target-hole/expected.json"
+      }
+    },
+    {
+      "id": "base-equal-target-masks-unused-overflow",
+      "kind": "boundary",
+      "title": "base equal target masks unused overflow",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Equal target makes both branch selectors false, so an unused potential preheat-target subtraction must not become a batch overflow.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-equal-target-masks-unused-overflow/case.json",
+        "input": "../vectors/openfdd.econ-5/base-equal-target-masks-unused-overflow/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-equal-target-masks-unused-overflow/expected.json"
+      }
+    },
+    {
+      "id": "base-exact-hour-cap",
+      "kind": "boundary",
+      "title": "base exact hour cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A3600-second forward interval is included, reaches600 immediately and contributes3600; the endpoint contributes0.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-exact-hour-cap/case.json",
+        "input": "../vectors/openfdd.econ-5/base-exact-hour-cap/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-exact-hour-cap/expected.json"
+      }
+    },
+    {
+      "id": "base-fan-proof-equality",
+      "kind": "boundary",
+      "title": "base fan proof equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Own fan threshold is strictly>.05; equality is known off, never command fallback. ECON2 has no own-fan gate.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-fan-proof-equality/case.json",
+        "input": "../vectors/openfdd.econ-5/base-fan-proof-equality/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-fan-proof-equality/expected.json"
+      }
+    },
+    {
+      "id": "base-fault",
+      "kind": "fault",
+      "title": "base fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known passing gates, poll600 gives a one-row fan bank, confirmation0. Three literal true samples have 300+300+0 held seconds.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-fault/case.json",
+        "input": "../vectors/openfdd.econ-5/base-fault/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-fault/expected.json"
+      }
+    },
+    {
+      "id": "base-gap-resets-confirmation",
+      "kind": "gap",
+      "title": "base gap resets confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Held [300,0,300,300,0]; the 3900-second gap breaks confirmation. The new streak reaches600 at the fourth row, retaining its300-second forward interval.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-gap-resets-confirmation/case.json",
+        "input": "../vectors/openfdd.econ-5/base-gap-resets-confirmation/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-gap-resets-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "base-globally-missing-resolved-proof",
+      "kind": "missing",
+      "title": "base globally missing resolved proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Proof required and COUNT(resolved)=0; rp suppresses covered/active to literal0.0 and fault fieldsNULL. No5-percent floor.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-globally-missing-resolved-proof/case.json",
+        "input": "../vectors/openfdd.econ-5/base-globally-missing-resolved-proof/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-globally-missing-resolved-proof/expected.json"
+      }
+    },
+    {
+      "id": "base-healthy",
+      "kind": "healthy",
+      "title": "base healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known passing gates; the literal comparison is false. Covered and active each retain two 300-second intervals; no sensor-health claim.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-healthy/case.json",
+        "input": "../vectors/openfdd.econ-5/base-healthy/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-healthy/expected.json"
+      }
+    },
+    {
+      "id": "base-irregular-forward-prefix",
+      "kind": "irregular",
+      "title": "base irregular forward prefix",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Declared poll600 affects only ROWS startup. Actual irregular holds [120,480,0] reach confirmation300 at row2, so480 seconds are fault time.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-irregular-forward-prefix/case.json",
+        "input": "../vectors/openfdd.econ-5/base-irregular-forward-prefix/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-irregular-forward-prefix/expected.json"
+      }
+    },
+    {
+      "id": "base-legacy-proof-alias",
+      "kind": "boundary",
+      "title": "base legacy proof alias",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The original renderer explicitly maps legacy require_operational_gate to require_run_proof when the new key is absent; alias0 disables proof without inventing fan evidence.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-legacy-proof-alias/case.json",
+        "input": "../vectors/openfdd.econ-5/base-legacy-proof-alias/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-legacy-proof-alias/expected.json"
+      }
+    },
+    {
+      "id": "base-missing-command-status-on",
+      "kind": "missing",
+      "title": "base missing command status on",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known own status1 wins even when command cells areNULL. ECON1 still requires the command COLUMN, not nonnull command cells.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-missing-command-status-on/case.json",
+        "input": "../vectors/openfdd.econ-5/base-missing-command-status-on/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-missing-command-status-on/expected.json"
+      }
+    },
+    {
+      "id": "base-missing-measurement",
+      "kind": "missing",
+      "title": "base missing measurement",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "NULL preheat cannot satisfy the literal comparison. SQL CASE returns false but retains covered/active time.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-missing-measurement/case.json",
+        "input": "../vectors/openfdd.econ-5/base-missing-measurement/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-missing-measurement/expected.json"
+      }
+    },
+    {
+      "id": "base-missing-status-command-on",
+      "kind": "missing",
+      "title": "base missing status command on",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Own statusNULL selects command1 where fan is used; no fan-source is invented. ECON2 does not use either own fan column.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-missing-status-command-on/case.json",
+        "input": "../vectors/openfdd.econ-5/base-missing-status-command-on/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-missing-status-command-on/expected.json"
+      }
+    },
+    {
+      "id": "base-modern-microsecond-holds",
+      "kind": "irregular",
+      "title": "base modern microsecond holds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Two exact1-microsecond holds at a modern epoch sum to2 microseconds. Common seconds are a single rational-to-binary64 projection; SQL hours keep28 decimal places.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-modern-microsecond-holds/case.json",
+        "input": "../vectors/openfdd.econ-5/base-modern-microsecond-holds/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-modern-microsecond-holds/expected.json"
+      }
+    },
+    {
+      "id": "base-new-proof-key-wins-legacy",
+      "kind": "boundary",
+      "title": "base new proof key wins legacy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both keys explicit: current require_run_proof1 wins over old alias0. COUNT(resolved)=0 triggers source missing-proof suppression.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-new-proof-key-wins-legacy/case.json",
+        "input": "../vectors/openfdd.econ-5/base-new-proof-key-wins-legacy/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-new-proof-key-wins-legacy/expected.json"
+      }
+    },
+    {
+      "id": "base-nondivisor-startup-ceiling",
+      "kind": "boundary",
+      "title": "base nondivisor startup ceiling",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Declared poll400 gives ceil(600/400)=2 on rows, current row included, not floor1. The five gated templates have raw/confirmed FTT and fault300. ECON2 has no startup and retains TTT/fault600.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-nondivisor-startup-ceiling/case.json",
+        "input": "../vectors/openfdd.econ-5/base-nondivisor-startup-ceiling/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-nondivisor-startup-ceiling/expected.json"
+      }
+    },
+    {
+      "id": "base-null-discharge_air_temperature_setpoint",
+      "kind": "missing",
+      "title": "base null discharge_air_temperature_setpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current discharge_air_temperature_setpoint NULL makes this conjunction fail; all other operands/gates are bound and passing. No generic completeness assessment is added.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-null-discharge_air_temperature_setpoint/case.json",
+        "input": "../vectors/openfdd.econ-5/base-null-discharge_air_temperature_setpoint/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-null-discharge_air_temperature_setpoint/expected.json"
+      }
+    },
+    {
+      "id": "base-null-heating_valve_position_command",
+      "kind": "missing",
+      "title": "base null heating_valve_position_command",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current heating_valve_position_command NULL makes this conjunction fail; all other operands/gates are bound and passing. No generic completeness assessment is added.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-null-heating_valve_position_command/case.json",
+        "input": "../vectors/openfdd.econ-5/base-null-heating_valve_position_command/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-null-heating_valve_position_command/expected.json"
+      }
+    },
+    {
+      "id": "base-null-outdoor_air_intake_temperature",
+      "kind": "missing",
+      "title": "base null outdoor_air_intake_temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current outdoor_air_intake_temperature NULL makes this conjunction fail; all other operands/gates are bound and passing. No generic completeness assessment is added.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-null-outdoor_air_intake_temperature/case.json",
+        "input": "../vectors/openfdd.econ-5/base-null-outdoor_air_intake_temperature/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-null-outdoor_air_intake_temperature/expected.json"
+      }
+    },
+    {
+      "id": "base-null-preheat_heating_coil_outlet_air_temperature",
+      "kind": "missing",
+      "title": "base null preheat_heating_coil_outlet_air_temperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current preheat_heating_coil_outlet_air_temperature NULL makes this conjunction fail; all other operands/gates are bound and passing. No generic completeness assessment is added.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-null-preheat_heating_coil_outlet_air_temperature/case.json",
+        "input": "../vectors/openfdd.econ-5/base-null-preheat_heating_coil_outlet_air_temperature/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-null-preheat_heating_coil_outlet_air_temperature/expected.json"
+      }
+    },
+    {
+      "id": "base-oat-branch-never-setpoint",
+      "kind": "boundary",
+      "title": "base oat branch never setpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "23-22=1 fails even though23-20=3 would pass. Only selected branch operands govern.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-oat-branch-never-setpoint/case.json",
+        "input": "../vectors/openfdd.econ-5/base-oat-branch-never-setpoint/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-oat-branch-never-setpoint/expected.json"
+      }
+    },
+    {
+      "id": "base-oat-branch-overflow",
+      "kind": "boundary",
+      "title": "base oat branch overflow",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "All earlier gates pass. Selected finite float8 subtraction overflows; PostgreSQL22003 refuses the whole batch, with no partial arrays or fabricated unknown/healthy output.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-oat-branch-overflow/case.json",
+        "input": "../vectors/openfdd.econ-5/base-oat-branch-overflow/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-oat-branch-overflow/expected.json"
+      }
+    },
+    {
+      "id": "base-oat-branch-overflow-resolved-off-masks",
+      "kind": "boundary",
+      "title": "base oat branch overflow resolved off masks",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The first CASE gate returns0 before arithmetic. Known proof0 yields active0, covered600; this is not a global no-proof suppression.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-oat-branch-overflow-resolved-off-masks/case.json",
+        "input": "../vectors/openfdd.econ-5/base-oat-branch-overflow-resolved-off-masks/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-oat-branch-overflow-resolved-off-masks/expected.json"
+      }
+    },
+    {
+      "id": "base-omitted-source-default-confirmation",
+      "kind": "boundary",
+      "title": "base omitted source default confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "No confirmation override. Source defaults300 for2/3,600 otherwise. Five fan-gated templates need two on rows at poll300; ECON2 has no startup. Current forward holds count toward confirmation.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-omitted-source-default-confirmation/case.json",
+        "input": "../vectors/openfdd.econ-5/base-omitted-source-default-confirmation/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-omitted-source-default-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "base-one-microsecond-over-cap",
+      "kind": "gap",
+      "title": "base one microsecond over cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exact3600.000001 exceeds the cap; held0 on both rows and a new streak after the excluded interval. No rounded epoch subtraction.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-one-microsecond-over-cap/case.json",
+        "input": "../vectors/openfdd.econ-5/base-one-microsecond-over-cap/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-one-microsecond-over-cap/expected.json"
+      }
+    },
+    {
+      "id": "base-one-of-21-no-running-floor",
+      "kind": "boundary",
+      "title": "base one of 21 no running floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only1 of21 resolved samples is on, below5percent, but this fixed profile has no running-sample floor. First held30 is fault/active, all20 holds total600 covered.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-one-of-21-no-running-floor/case.json",
+        "input": "../vectors/openfdd.econ-5/base-one-of-21-no-running-floor/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-one-of-21-no-running-floor/expected.json"
+      }
+    },
+    {
+      "id": "base-overheat-equality-exact-binary",
+      "kind": "boundary",
+      "title": "base overheat equality exact binary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "OAT0>target-1 selects OAT;2-0=2 equals explicit tolerance2, so strict comparison false.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-overheat-equality-exact-binary/case.json",
+        "input": "../vectors/openfdd.econ-5/base-overheat-equality-exact-binary/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-overheat-equality-exact-binary/expected.json"
+      }
+    },
+    {
+      "id": "base-partial-resolved-proof-not-global-suppression",
+      "kind": "missing",
+      "title": "base partial resolved proof not global suppression",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "One nonnull resolved sample prevents the global COUNT=0 suppression. The middle row is gated false; active300 and covered600 remain distinct, source fault percent100.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-partial-resolved-proof-not-global-suppression/case.json",
+        "input": "../vectors/openfdd.econ-5/base-partial-resolved-proof-not-global-suppression/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-partial-resolved-proof-not-global-suppression/expected.json"
+      }
+    },
+    {
+      "id": "base-proof-at-half",
+      "kind": "boundary",
+      "title": "base proof at half",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Require_run_proof>=.5 enables the gate; all resolvedNULL triggers global suppression.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-proof-at-half/case.json",
+        "input": "../vectors/openfdd.econ-5/base-proof-at-half/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-proof-at-half/expected.json"
+      }
+    },
+    {
+      "id": "base-proof-below-half",
+      "kind": "boundary",
+      "title": "base proof below half",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Finite fractional numeric tuner .49 is below .5; step1 is UI metadata, not a Boolean coercion or grid restriction.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-proof-below-half/case.json",
+        "input": "../vectors/openfdd.econ-5/base-proof-below-half/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-proof-below-half/expected.json"
+      }
+    },
+    {
+      "id": "base-proof-disabled-both-fan-sources-missing",
+      "kind": "missing",
+      "title": "base proof disabled both fan sources missing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Proof disable removes resolved-status gating but cannot fabricate own fan evidence. ECON2 still has no own-fan requirement; five templates retain global fan-missing suppression.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-proof-disabled-both-fan-sources-missing/case.json",
+        "input": "../vectors/openfdd.econ-5/base-proof-disabled-both-fan-sources-missing/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-proof-disabled-both-fan-sources-missing/expected.json"
+      }
+    },
+    {
+      "id": "base-proof-disabled-null-status",
+      "kind": "missing",
+      "title": "base proof disabled null status",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit proof disable permits the known fan/current comparisons; active is the full600, no global status suppression.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-proof-disabled-null-status/case.json",
+        "input": "../vectors/openfdd.econ-5/base-proof-disabled-null-status/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-proof-disabled-null-status/expected.json"
+      }
+    },
+    {
+      "id": "base-raw-false-reentry",
+      "kind": "boundary",
+      "title": "base raw false reentry",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Each300-second hold is known. First true streak completes at row2; false row3 resets it. Reentry row4 has only300, row5 reaches600. Fault time300+300=600, not900.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-raw-false-reentry/case.json",
+        "input": "../vectors/openfdd.econ-5/base-raw-false-reentry/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-raw-false-reentry/expected.json"
+      }
+    },
+    {
+      "id": "base-resolved-proof-equality",
+      "kind": "boundary",
+      "title": "base resolved proof equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Resolved proof .05 fails strict>.05; nonnull samples avoid global suppression, active0.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-resolved-proof-equality/case.json",
+        "input": "../vectors/openfdd.econ-5/base-resolved-proof-equality/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-resolved-proof-equality/expected.json"
+      }
+    },
+    {
+      "id": "base-resolved-proof-off",
+      "kind": "gate_off",
+      "title": "base resolved proof off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known resolved0 is counted as bound evidence, so no global missing-proof suppression; its gate is false and active is zero.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-resolved-proof-off/case.json",
+        "input": "../vectors/openfdd.econ-5/base-resolved-proof-off/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-resolved-proof-off/expected.json"
+      }
+    },
+    {
+      "id": "base-setpoint-branch-overflow",
+      "kind": "boundary",
+      "title": "base setpoint branch overflow",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "All earlier gates pass. Selected finite float8 subtraction overflows; PostgreSQL22003 refuses the whole batch, with no partial arrays or fabricated unknown/healthy output.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-setpoint-branch-overflow/case.json",
+        "input": "../vectors/openfdd.econ-5/base-setpoint-branch-overflow/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-setpoint-branch-overflow/expected.json"
+      }
+    },
+    {
+      "id": "base-setpoint-branch-overflow-resolved-off-masks",
+      "kind": "boundary",
+      "title": "base setpoint branch overflow resolved off masks",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The first CASE gate returns0 before arithmetic. Known proof0 yields active0, covered600; this is not a global no-proof suppression.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-setpoint-branch-overflow-resolved-off-masks/case.json",
+        "input": "../vectors/openfdd.econ-5/base-setpoint-branch-overflow-resolved-off-masks/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-setpoint-branch-overflow-resolved-off-masks/expected.json"
+      }
+    },
+    {
+      "id": "base-single-endpoint",
+      "kind": "boundary",
+      "title": "base single endpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Confirmation0 can mark a true endpoint confirmed, but no forward interval exists; no_active_time and zero counters.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-single-endpoint/case.json",
+        "input": "../vectors/openfdd.econ-5/base-single-endpoint/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-single-endpoint/expected.json"
+      }
+    },
+    {
+      "id": "base-startup-bank-survives-gap",
+      "kind": "gap",
+      "title": "base startup bank survives gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The long preceding gap resets confirmation but not the source two-row ROWS startup bank. Each post-gap300-second interval confirms immediately.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-startup-bank-survives-gap/case.json",
+        "input": "../vectors/openfdd.econ-5/base-startup-bank-survives-gap/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-startup-bank-survives-gap/expected.json"
+      }
+    },
+    {
+      "id": "base-startup-three-row-ceiling",
+      "kind": "boundary",
+      "title": "base startup three row ceiling",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "ceil(600/200)=3 on rows, current row included; readiness starts at400 and its200-second hold is fault time.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-startup-three-row-ceiling/case.json",
+        "input": "../vectors/openfdd.econ-5/base-startup-three-row-ceiling/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-startup-three-row-ceiling/expected.json"
+      }
+    },
+    {
+      "id": "base-status-off-overrides-command-on",
+      "kind": "gate_off",
+      "title": "base status off overrides command on",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known own status0 wins over command1. Five templates gate off but source active still follows known resolved1; ECON2 never consults fan/startup.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/base-status-off-overrides-command-on/case.json",
+        "input": "../vectors/openfdd.econ-5/base-status-off-overrides-command-on/input.csv",
+        "expected": "../vectors/openfdd.econ-5/base-status-off-overrides-command-on/expected.json"
+      }
+    },
+    {
+      "id": "startup-proof-startup-resolved-null",
+      "kind": "missing",
+      "title": "startup proof startup resolved null",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The own fan is on for every row. Resolved proof is off or unknown only at row 0. It gates that raw row but never resets the separate two-row own-fan startup bank. Row 1 is ready and contributes its 300-second fault/active hold. Row 0 remains covered. ECON-2 applies the proof gate without any startup bank.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/startup-proof-startup-resolved-null/case.json",
+        "input": "../vectors/openfdd.econ-5/startup-proof-startup-resolved-null/input.csv",
+        "expected": "../vectors/openfdd.econ-5/startup-proof-startup-resolved-null/expected.json"
+      }
+    },
+    {
+      "id": "startup-proof-startup-resolved-off",
+      "kind": "gate_off",
+      "title": "startup proof startup resolved off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The own fan is on for every row. Resolved proof is off or unknown only at row 0. It gates that raw row but never resets the separate two-row own-fan startup bank. Row 1 is ready and contributes its 300-second fault/active hold. Row 0 remains covered. ECON-2 applies the proof gate without any startup bank.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/startup-proof-startup-resolved-off/case.json",
+        "input": "../vectors/openfdd.econ-5/startup-proof-startup-resolved-off/input.csv",
+        "expected": "../vectors/openfdd.econ-5/startup-proof-startup-resolved-off/expected.json"
+      }
+    },
+    {
+      "id": "startup-startup-recovery-both-null",
+      "kind": "missing",
+      "title": "startup startup recovery both null",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Eight rows at200-second intervals. The five gated rules need three consecutive fan-on rows; the current row participates. A known-off or unknown fan at row3 invalidates that window and two following windows, so recovery occurs at row6. ECON2 has no own-fan/startup gate. The final confirmed endpoint holds zero.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/startup-startup-recovery-both-null/case.json",
+        "input": "../vectors/openfdd.econ-5/startup-startup-recovery-both-null/input.csv",
+        "expected": "../vectors/openfdd.econ-5/startup-startup-recovery-both-null/expected.json"
+      }
+    },
+    {
+      "id": "startup-startup-recovery-off",
+      "kind": "gate_off",
+      "title": "startup startup recovery off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Eight rows at200-second intervals. The five gated rules need three consecutive fan-on rows; the current row participates. A known-off or unknown fan at row3 invalidates that window and two following windows, so recovery occurs at row6. ECON2 has no own-fan/startup gate. The final confirmed endpoint holds zero.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.econ-5/startup-startup-recovery-off/case.json",
+        "input": "../vectors/openfdd.econ-5/startup-startup-recovery-off/input.csv",
+        "expected": "../vectors/openfdd.econ-5/startup-startup-recovery-off/expected.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "base-command-fallback-known-off",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-5",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "preheat_heating_coil_outlet_air_temperature": "preheat_heating_coil_outlet_air_temperature",
+      "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "heating_valve_position_command": "heating_valve_position_command",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    },
+    "preheatCoilBinding": {
+      "coilId": "fixture:station-01/AHU-01/preheat-01",
+      "heatingCommandRole": "heating_valve_position_command",
+      "leavingAirTemperatureRole": "preheat_heating_coil_outlet_air_temperature",
+      "sameCoil": true,
+      "evidenceRef": "fixture://station-01/AHU-01/model/preheat-01"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Known own statusNULL selects the bound command. Command0 or .05 is known off, so the five gated templates are false but active600; ECON2 ignores own fan entirely. No global missing-fan suppression applies because command is nonnull.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "Independent source/row-count hand discriminator, frozen before this new input is queried. No source oracle or native function generated the expected values.",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        3
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        3
+      ]
+    ]
+  },
+  "title": "base command fallback known off"
+}

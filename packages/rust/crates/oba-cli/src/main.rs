@@ -3,6 +3,9 @@
 mod aircx;
 mod aircx_conformance;
 mod apar;
+mod artifact;
+mod economizer;
+mod economizer_conformance;
 mod screening;
 mod screening_compare;
 use oba_rules::{evaluate, Inputs, Params};
@@ -158,20 +161,26 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
         "conformance/provenance.py",
         "conformance/results.schema.json",
         "conformance/aircx.py",
+        "conformance/economizer.py",
     ] {
         if root.join(name).is_file() {
             paths.push(root.join(name));
         }
     }
-    for entry in walkdir::WalkDir::new(
-        root.join("packages/rust/crates/oba-rules/src/source_screening/bindings"),
-    )
-    .into_iter()
-    .filter_map(Result::ok)
-    .filter(|entry| {
-        entry.file_type().is_file() && entry.path().extension().is_some_and(|ext| ext == "json")
-    }) {
-        paths.push(entry.path().to_path_buf());
+    for folder in [
+        "packages/rust/crates/oba-rules/src/source_screening/bindings",
+        "packages/rust/crates/oba-rules/src/economizer_screening",
+    ] {
+        for entry in walkdir::WalkDir::new(root.join(folder))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| {
+                entry.file_type().is_file()
+                    && entry.path().extension().is_some_and(|ext| ext == "json")
+            })
+        {
+            paths.push(entry.path().to_path_buf());
+        }
     }
     paths.extend(
         walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
@@ -211,7 +220,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         aircx::run(option);
         return Ok(());
     }
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let root = artifact::fixture_root(option("--fixture-root"));
+    if args.get(1).map(String::as_str) == Some("economizer") {
+        let id = option("--rule").ok_or("economizer requires --rule")?;
+        // Native availability is checked before the request path is opened.
+        economizer::run(&id, option("--request").as_deref())?;
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("screening") {
         let id = option("--rule").ok_or("screening requires --rule")?;
         oba_rules::require_native(&id)?;
@@ -279,6 +294,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         if card["pipeline"].get("aircx").is_some() {
             results.extend(aircx_conformance::run(&root, id, env!("OBA_RUST_VERSION"))?);
+            continue;
+        }
+        if card["pipeline"].get("economizerScreening").is_some() {
+            results.extend(economizer_conformance::run(
+                &root,
+                id,
+                env!("OBA_RUST_VERSION"),
+            )?);
             continue;
         }
         let source_profile = card["pipeline"].get("profile").is_some();

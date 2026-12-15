@@ -36,6 +36,26 @@ def test_golden_vector(path):
         )
         assert not compare_completed(actual, decode_expected(expected, table))
         return
+    if "economizerScreening" in card["pipeline"]:
+        from conformance.economizer import compare as compare_economizer
+        from conformance.economizer import decode_case, pandas_frame
+        from open_building_analytics import evaluate_economizer, EconomizerError
+
+        request = decode_case(path, card["id"])
+        try:
+            actual = evaluate_economizer(
+                card["id"],
+                pandas_frame(request["frame"]),
+                request["params"],
+                economizer_binding=request["economizerBinding"],
+                weather=pandas_frame(request["weather"]) if "weather" in request else None,
+            )
+        except EconomizerError as error:
+            actual = {"error": {"code": error.code, "path": error.path}}
+            if error.sqlstate is not None:
+                actual["error"]["sqlstate"] = error.sqlstate
+        assert not compare_economizer(actual, expected)
+        return
     if "sourceScreening" in card["pipeline"]:
         from open_building_analytics.source_profile import read_source_csv
 

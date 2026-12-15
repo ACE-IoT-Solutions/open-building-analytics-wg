@@ -1,0 +1,23 @@
+name: Upstream drift
+on:
+  schedule:
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run python scripts/sync_openfdd.py --diff origin/master --out docs/evidence/openfdd-monthly-drift.md
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('docs/evidence/openfdd-monthly-drift.md', 'utf8');
+            await github.rest.issues.create({owner: context.repo.owner, repo: context.repo.repo,
+              title: `Open-FDD drift review ${new Date().toISOString().slice(0,10)}`, body});

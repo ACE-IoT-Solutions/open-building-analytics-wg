@@ -1,0 +1,65 @@
+{
+  "id": "base-later-weather-replaces-earlier",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-3",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command": "cooling_valve_position_command",
+      "weather_service_air_temperature": "weather_service_air_temperature",
+      "weather_service_air_dew_point_temperature": "weather_service_air_dew_point_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    },
+    "weatherAssociation": {
+      "siteId": "site-01",
+      "historyEquipmentId": "AHU-01",
+      "source": "caller-owned passive web observations"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "At history0, only the unfavorable time0 reading is available; rows300/600 select newer favorable time200, not a global MAX over all times.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "independent literal hand arithmetic and source control-flow reading; frozen before query replay",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ]
+  },
+  "title": "base later weather replaces earlier"
+}

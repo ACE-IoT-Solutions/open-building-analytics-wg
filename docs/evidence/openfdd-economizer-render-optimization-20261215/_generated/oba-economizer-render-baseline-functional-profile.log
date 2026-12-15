@@ -1,0 +1,45 @@
+
+Running 1 test using 1 worker
+
+(node:14221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 browser/economizer-render-lifecycle.spec.ts:6:1 › parameter reevaluation reuses all200 input nodes and transports fresh native marks atomically (488ms)
+
+
+  1) browser/economizer-render-lifecycle.spec.ts:6:1 › parameter reevaluation reuses all200 input nodes and transports fresh native marks atomically 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 6
+
+      Object {
+    -   "allInputNodesReused": true,
+    -   "allRawNodesReused": true,
+    +   "allInputNodesReused": false,
+    +   "allRawNodesReused": false,
+        "inputNodes": 200,
+        "parameterRequests": 4,
+    -   "removedCircles": 0,
+    -   "sameSvg": true,
+    -   "sameView": true,
+    -   "windowRequests": 0,
+    +   "removedCircles": 2400,
+    +   "sameSvg": false,
+    +   "sameView": false,
+    +   "windowRequests": 4,
+      }
+
+      154 |     JSON.stringify(evidence, null, 2),
+      155 |   );
+    > 156 |   expect(evidence).toEqual({
+          |                    ^
+      157 |     inputNodes: 200,
+      158 |     allInputNodesReused: true,
+      159 |     allRawNodesReused: true,
+        at /private/tmp/oba-economizer-observation-render-20261215/web/browser/economizer-render-lifecycle.spec.ts:156:20
+
+    Error Context: test-results/economizer-render-lifecycl-f652c-esh-native-marks-atomically/error-context.md
+
+  1 failed
+    browser/economizer-render-lifecycle.spec.ts:6:1 › parameter reevaluation reuses all200 input nodes and transports fresh native marks atomically 

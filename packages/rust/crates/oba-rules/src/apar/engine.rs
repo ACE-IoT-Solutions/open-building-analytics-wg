@@ -134,7 +134,7 @@ pub(super) fn evaluate(
     let mut confirmed = Vec::with_capacity(times.len());
     let mut active = Vec::with_capacity(times.len());
     let mut reasons = Vec::with_capacity(times.len());
-    let mut output_diagnostics = diagnostics::empty(contract, times.len());
+    let mut output_diagnostics = diagnostics::Diagnostics::new(contract, times.len());
     let weight = contract
         .parameters
         .get("smoothingWeight")
@@ -341,7 +341,7 @@ pub(super) fn evaluate(
         },
         raw,
         confirmed,
-        diagnostics: output_diagnostics,
+        diagnostics: output_diagnostics.finish(),
         summary,
         profile_id: None,
         source_summary: None,

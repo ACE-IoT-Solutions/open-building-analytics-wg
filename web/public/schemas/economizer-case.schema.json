@@ -1,0 +1,352 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "kind": {
+      "enum": [
+        "healthy",
+        "fault",
+        "boundary",
+        "missing",
+        "gap",
+        "gate_off",
+        "irregular"
+      ]
+    },
+    "ruleId": {
+      "enum": [
+        "openfdd.econ-1",
+        "openfdd.econ-2",
+        "openfdd.econ-3",
+        "openfdd.econ-4",
+        "openfdd.econ-5",
+        "openfdd.econ-6"
+      ]
+    },
+    "profileId": {
+      "const": "openfdd-economizer-postgres-16b34032-v1"
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "economizerBinding": {
+      "type": "object",
+      "properties": {
+        "equipmentId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "sourceRoleColumns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "resolvedProofProvenance": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "const": "operating_status"
+            },
+            "basis": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "role",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "weatherAssociation": {
+          "type": "object",
+          "properties": {
+            "siteId": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "historyEquipmentId": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "source": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "siteId",
+            "historyEquipmentId",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "preheatCoilBinding": {
+          "type": "object",
+          "properties": {
+            "coilId": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "heatingCommandRole": {
+              "const": "heating_valve_position_command"
+            },
+            "leavingAirTemperatureRole": {
+              "const": "preheat_heating_coil_outlet_air_temperature"
+            },
+            "sameCoil": {
+              "const": true
+            },
+            "evidenceRef": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "coilId",
+            "heatingCommandRole",
+            "leavingAirTemperatureRole",
+            "sameCoil",
+            "evidenceRef"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "equipmentId",
+        "sourceRoleColumns",
+        "resolvedProofProvenance"
+      ],
+      "additionalProperties": false
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "hand-derived",
+            "source-example",
+            "oracle",
+            "regression"
+          ]
+        },
+        "derivation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "derivation",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "expectedOrigin": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "handHeldSeconds": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "literalRle": {
+      "type": "object",
+      "properties": {
+        "raw": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "confirmed": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "required": [
+        "raw",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "handClockMicroseconds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^-?[0-9]+$"
+      }
+    },
+    "handOwnFanOn": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "enum": [
+          false,
+          true,
+          0,
+          1,
+          null
+        ]
+      }
+    },
+    "handSourceStartupReady": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "enum": [
+          false,
+          true,
+          0,
+          1,
+          null
+        ]
+      }
+    },
+    "handProofActive": {
+      "type": "array",
+      "items": {
+        "enum": [
+          false,
+          true,
+          0,
+          1,
+          null
+        ]
+      }
+    },
+    "handPointBindings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "ruleId",
+    "profileId",
+    "params",
+    "economizerBinding",
+    "basis",
+    "expectedOrigin"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ruleId": {
+            "enum": [
+              "openfdd.econ-3",
+              "openfdd.econ-6"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "economizerBinding": {
+            "required": [
+              "weatherAssociation"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "economizerBinding": {
+            "not": {
+              "required": [
+                "weatherAssociation"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ruleId": {
+            "const": "openfdd.econ-5"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "economizerBinding": {
+            "required": [
+              "preheatCoilBinding"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "economizerBinding": {
+            "not": {
+              "required": [
+                "preheatCoilBinding"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-building-analytics.org/spec/economizer-case.schema.json"
+}

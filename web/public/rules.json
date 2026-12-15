@@ -14,16 +14,16 @@
     "provenance": "./catalog-provenance.json"
   },
   "provenance": {
-    "buildCommit": "47f5ae14dc252d835c366393b3536c5a3f412f59",
+    "buildCommit": "0340a3e2eaad0ddc1ea578e599e9edff980dc162",
     "worktreeDirty": true,
-    "corpusDigest": "640ef2b204bf0fb651283de43da7e50751ef8d06fbcea959b359594b48548642",
+    "corpusDigest": "72a8372a8669b1bf9f0ce9eb000630204e8a1ac153a3702fe8d49e912556449a",
     "implementationDigests": {
-      "python": "c414b51f2a678ad2a9580e612ca163d596a0edc5e137072265f082d831680b52",
-      "rust": "7c60684544e4dd39be15cab11d74f7b063846f197e41dad6c3426c16d22e5d67",
-      "sql": "d528c75c67f8d47936e97a29b2dd5e4889b0c1d3743b15c92307af61a6450e2b",
-      "r": "bf36787afd1e549b049762d9ed7050fac5850bc8b4bca73fd10511652bb8ddf9",
-      "axon": "34c68571a386d2b629a690121d1d93a636eb4860aea50f9a9a0d7f1f6fe9b259",
-      "cdl": "650ca5b6217ba7dfa3052f11023612b825b03d130c0e5ae0256bb8fa866c3c89"
+      "python": "6b01f948ec0ea56375ebabd52d935a69c91bc2e0edde5bf3901d54b516f451e2",
+      "rust": "e7e6aaadc4f2fdde7baa2a74b9b5cef083c09550e37112e719a94edc349aae6b",
+      "sql": "9c63c88ab0dafee26fc98925f8472c2c67e9afa46056af91af3280dca8cdd99a",
+      "r": "f5aea8b2beefddbe9cadf73c59b7c4301d96e3c08b961396655745ab3c195e3c",
+      "axon": "334f7c69bd1d05f22cef6c698a69851c43c701ac68fd57bea67cc49ffe639291",
+      "cdl": "c65faf0c439bb9d5548c2ec132c5388752619115fe6e24dcaad21e28d6bc4acb"
     },
     "upstream": {
       "repository": "https://github.com/bbartling/open-fdd.git",
@@ -235,6 +235,12 @@
         "openfdd.ahu-simul",
         "openfdd.cmd-1",
         "openfdd.dmp-1",
+        "openfdd.econ-1",
+        "openfdd.econ-2",
+        "openfdd.econ-3",
+        "openfdd.econ-4",
+        "openfdd.econ-5",
+        "openfdd.econ-6",
         "openfdd.fc1",
         "openfdd.fc10",
         "openfdd.fc11",
@@ -486,6 +492,11 @@
     },
     {
       "name": "outdoor_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "preheat_heating_coil_outlet_air_temperature",
       "unit": "°C",
       "quantityKind": "temperature"
     },
@@ -8216,6 +8227,507 @@
         "page": "./#rules/openfdd.dmp-1",
         "definition": "./rules/openfdd.dmp-1.json",
         "vectors": "./rule-vectors/openfdd.dmp-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.econ-1",
+      "title": "Open-FDD SQL screen: Economizer closed during warm outdoor conditions",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "Damper <5 and BAS OAT >12.777778, after proof and own-fan row startup. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "supply_fan_command",
+        "outdoor_air_intake_damper_position_command",
+        "outdoor_air_intake_temperature"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 49,
+          "casesRequired": 49,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 49,
+          "casesRequired": 49,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 49,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 49,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 49,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.",
+          "casesPassed": 0,
+          "casesRequired": 49,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 49,
+      "source": {
+        "path": "rules/openfdd/econ-1/card.yaml",
+        "sha256": "24ca0a70da632023e30281e8dcc99a23b1a33d4dad970b975f04e3626834a463",
+        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-1/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.econ-1",
+        "definition": "./rules/openfdd.econ-1.json",
+        "vectors": "./rule-vectors/openfdd.econ-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.econ-2",
+      "title": "Open-FDD SQL screen: Economizing during high outdoor temperature",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "BAS OAT >17.222222 and damper >42 percent, after resolved proof only. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "outdoor_air_intake_temperature",
+        "outdoor_air_intake_damper_position_command"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 47,
+          "casesRequired": 47,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 47,
+          "casesRequired": 47,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 47,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 47,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 47,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.",
+          "casesPassed": 0,
+          "casesRequired": 47,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 47,
+      "source": {
+        "path": "rules/openfdd/econ-2/card.yaml",
+        "sha256": "942d18b11dc4e7a7d2b0c1caf53ca1abe3502c155109a1a50ff15f219e1d42e0",
+        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-2/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.econ-2",
+        "definition": "./rules/openfdd.econ-2.json",
+        "vectors": "./rule-vectors/openfdd.econ-2.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.econ-3",
+      "title": "Open-FDD SQL screen: Mechanical cooling without integrated economizing",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "15.555556 <= web DB <22.222222, web DP <15.555556, cooling >1 and damper <90. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "outdoor_air_intake_damper_position_command",
+        "cooling_valve_position_command"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 75,
+          "casesRequired": 75,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 75,
+          "casesRequired": 75,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 75,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 75,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 75,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.",
+          "casesPassed": 0,
+          "casesRequired": 75,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 75,
+      "source": {
+        "path": "rules/openfdd/econ-3/card.yaml",
+        "sha256": "472ae13c7729dd54c763fe1a52b1a4005c91987dc72e42e9d727ac2e991f1845",
+        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-3/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.econ-3",
+        "definition": "./rules/openfdd.econ-3.json",
+        "vectors": "./rule-vectors/openfdd.econ-3.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.econ-4",
+      "title": "Open-FDD SQL screen: Low estimated outdoor-air fraction",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "ABS(RAT-OAT)>1.222222 and ((MAT-RAT)/(OAT-RAT))*100 < row threshold. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "mixed_air_temperature",
+        "return_air_temperature",
+        "outdoor_air_intake_temperature"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 64,
+          "casesRequired": 64,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 64,
+          "casesRequired": 64,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 64,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 64,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 64,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.",
+          "casesPassed": 0,
+          "casesRequired": 64,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 64,
+      "source": {
+        "path": "rules/openfdd/econ-4/card.yaml",
+        "sha256": "6ef7f9c8e0d241eb54a4ae55b52aef1fecba21ef70f891857c97ff3d9b99c4c3",
+        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-4/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.econ-4",
+        "definition": "./rules/openfdd.econ-4.json",
+        "vectors": "./rule-vectors/openfdd.econ-4.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.econ-5",
+      "title": "Open-FDD SQL screen: Preheat over-conditioning",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "Heating >1 and the selected preheat rise >1.222222: subtract OAT when OAT>target, or target when OAT<target. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "preheat_heating_coil_outlet_air_temperature",
+        "discharge_air_temperature_setpoint",
+        "outdoor_air_intake_temperature",
+        "heating_valve_position_command"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 58,
+          "casesRequired": 58,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 58,
+          "casesRequired": 58,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 58,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 58,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 58,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.",
+          "casesPassed": 0,
+          "casesRequired": 58,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 58,
+      "source": {
+        "path": "rules/openfdd/econ-5/card.yaml",
+        "sha256": "b09ed972cac6f4a9f02cfab51ff7f215b909a38059ac860e0edc516c11ad1fbf",
+        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-5/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.econ-5",
+        "definition": "./rules/openfdd.econ-5.json",
+        "vectors": "./rule-vectors/openfdd.econ-5.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.econ-6",
+      "title": "Open-FDD SQL screen: Economizing during freezing web weather",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "Web DB <-3.888889 and damper >25, after proof and own-fan row startup. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "outdoor_air_intake_damper_position_command"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 62,
+          "casesRequired": 62,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 62,
+          "casesRequired": 62,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 62,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 62,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 62,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.",
+          "casesPassed": 0,
+          "casesRequired": 62,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 62,
+      "source": {
+        "path": "rules/openfdd/econ-6/card.yaml",
+        "sha256": "6a1043e901ca17f8914dad925b03ff9f7466191debd9bcc0b191026e04153b3c",
+        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-6/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.econ-6",
+        "definition": "./rules/openfdd.econ-6.json",
+        "vectors": "./rule-vectors/openfdd.econ-6.json",
         "family": "./#families/openfdd"
       }
     },

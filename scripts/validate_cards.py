@@ -93,6 +93,11 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "economizerScreening" in card["pipeline"]:
+            from scripts.economizer_metadata import validate_economizer
+
+            errors.extend(f"{label}: economizer: {e}" for e in validate_economizer(path, root))
+            continue
         if "aircx" in card["pipeline"]:
             from scripts.aircx_metadata import validate_aircx
 

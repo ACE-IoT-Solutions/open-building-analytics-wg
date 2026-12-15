@@ -1,0 +1,2346 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: canonical-binding-context.spec.ts >> g36.mzvav.fc06: every required binding has a labelled diagram anchor
+- Location: browser/canonical-binding-context.spec.ts:10:3
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+```
+Error: expect(locator).toHaveCount(expected) failed
+
+Locator: getByRole('img', { name: 'Air handler signal locations' }).locator('#point-operating_state')
+Expected: 1
+Error: Test timeout of 30000ms exceeded.
+
+Call log:
+  - Expect "toHaveCount" getByRole('img', { name: 'Air handler signal locations' }).locator('#point-operating_state') with timeout 5000ms
+  - waiting for getByRole('img', { name: 'Air handler signal locations' }).locator('#point-operating_state')
+  - Test timeout of 30000ms exceeded.
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - link "Skip to content" [ref=e3] [cursor=pointer]:
+    - /url: /#main
+  - banner [ref=e4]:
+    - link "Open Building Analytics" [ref=e5] [cursor=pointer]:
+      - /url: /#rules
+    - paragraph [ref=e6]: Understand the rule. Inspect the evidence. Investigate the building.
+    - navigation "Main" [ref=e7]:
+      - link "Learn" [ref=e8] [cursor=pointer]:
+        - /url: /#learn
+      - link "Rule library" [ref=e9] [cursor=pointer]:
+        - /url: /#rules
+      - link "Playground" [ref=e10] [cursor=pointer]:
+        - /url: /#playground
+      - link "Conformance" [ref=e11] [cursor=pointer]:
+        - /url: /#conformance
+      - link "Glossary" [ref=e12] [cursor=pointer]:
+        - /url: /#glossary
+      - link "About" [ref=e13] [cursor=pointer]:
+        - /url: /#about
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - text: Theme
+        - combobox "Theme" [ref=e16]:
+          - option "Dark" [selected]
+          - option "Light"
+      - generic [ref=e17]:
+        - text: Units
+        - combobox "Units" [ref=e18]:
+          - option "SI" [selected]
+          - option "Imperial"
+  - main [ref=e19]:
+    - article [ref=e20]:
+      - paragraph [ref=e21]: g36.mzvav · multi-zone-vav-ahu
+      - heading "Outdoor-air fraction differs from the active minimum" [level=1] [ref=e22]
+      - code [ref=e23]: g36.mzvav.fc06
+      - generic [ref=e24]: reviewed · revision 5
+      - list [ref=e25]:
+        - listitem [ref=e26]:
+          - generic [ref=e27]: public-addendum
+          - link "Addendum u to ASHRAE Guideline 36-2018" [ref=e28] [cursor=pointer]:
+            - /url: https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2018_u_20210330.pdf
+          - text: · §5.16.14.6(a/b/c), Tables5.16.14.7/.8 FC6, .11(b)/.14/.15 controls; thermal fraction path only
+        - listitem [ref=e29]:
+          - generic [ref=e30]: public-addendum
+          - link "Addendum p to ASHRAE Guideline 36-2021" [ref=e31] [cursor=pointer]:
+            - /url: https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2021_p_20240229.pdf
+          - text: · PDFpage9 current outdoor/minimum fractions; PDFpage12 FC6 separation, strict mismatch and states1/4; existing registered byte pin
+        - listitem [ref=e32]:
+          - generic [ref=e33]: open-source-code
+          - link "Open-FDD roadmap snapshot; app5.1.0 / PyPI4.6.0" [ref=e34] [cursor=pointer]:
+            - /url: https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd
+          - text: "· Pinned commit16b34032255f76fc4ff527c094c1b63f6f7085bd: notebook FC6, cookbook fc6, SQL fc6_oa_frac_mismatch.sql and registry FC6; variant differences in notes"
+        - listitem [ref=e35]:
+          - generic [ref=e36]: open-source-code
+          - link "LBNL Modelica Buildings Library 13.0.1, G36 multi-zone VAV controller and CDL operators" [ref=e37] [cursor=pointer]:
+            - /url: https://raw.githubusercontent.com/lbl-srg/modelica-buildings/3a4069890867437c9d23780f289de1d01d68d442/Buildings/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Controller.mo
+          - text: · Pinned independent MovingAverage/TrueDelay operator context only; no FC6 predicate witness
+        - listitem [ref=e38]:
+          - generic [ref=e39]: oba-original
+          - link "Open Building Analytics original educational semantics and synthetic examples" [ref=e40] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg
+          - text: · spec/staged-operands.md; explicit current/processed operands and separate unknown-on-failed eligibility; all flow-domain and fraction policies in notes
+      - heading "What it detects" [level=2] [ref=e41]
+      - paragraph [ref=e42]: In minimum-outdoor-air states, the current thermal fraction differs too much from the effective current minimum ventilation fraction.
+      - heading "Why it matters" [level=3] [ref=e43]
+      - paragraph [ref=e44]: A mismatch directs investigation of mixing, ventilation targets, airflow evidence and sensor bindings; it does not identify a failed damper or prove ventilation compliance.
+      - heading "When to assess" [level=2] [ref=e45]
+      - paragraph [ref=e46]: Thermal method only. Requires current MAT/RAT/OAT, actual total flow and effective current active minimum flow with explicit own-AHU provenance. No measured-OA station fallback. Finite fractions outside0–100 and active minimum greater than total are not clamped. Failed eligibility means unknown, including separation below6K; this is an explicit OBA assessment policy.
+      - paragraph [ref=e47]: "Run proof: Supply fan proven running, Supplied diagnostic operating_state is1 or4 through the explicit classifier/binding boundary, Input eligibility true: complete mean separation, current nonzero denominator, positive total flow and nonnegative active minimum, Zone-group mode suppression elapsed, except bounded commissioning"
+      - group [ref=e48]:
+        - generic "See this condition in the operating-state system" [ref=e49]
+      - heading "Measurements in context" [level=2] [ref=e50]
+      - figure "Illustrative point locations; verify the actual installation and point mapping before assessment. On small screens, scroll horizontally, or focus the diagram and use the left/right arrow keys. The outdoor reference may be local or shared; its dashed link identifies a data binding, not a mounting location. Active minimum flow is a controller binding, not a physical damper minimum or setpoint-limit sensor. Actual total flow requires an own-AHU station or a complete, time-aligned sum of served terminal flows. These two external bindings do not assert sensor mounting locations. Square markers identify required controller setpoints, commands or caller-supplied diagnostic context. The mode-change time must cover all served zone groups; it is not inferred from the AHU diagnostic state. These bindings do not assert a physical sensor mounting location." [ref=e51]:
+        - region "Air handler diagram viewer" [ref=e52]:
+          - img "Air handler signal locations Current mixing temperatures estimate a fraction; current active minimum and actual total flow define its target. Only return/outdoor means gate thermal eligibility. No outdoor-flow measurement fallback or automatic state derivation is used. Required fan run proof is distinct from fan command. The latest served-zone-group mode-change time is caller-supplied controller metadata, not a sensor mounting location or a time inferred from AHU state." [ref=e53]:
+            - generic [ref=e62]:
+              - generic [ref=e63]: Outdoor air
+              - generic [ref=e64]: Damper
+              - generic [ref=e65]: Filter
+              - generic [ref=e66]: Coil
+              - generic [ref=e67]: Supply fan
+              - generic [ref=e68]: Supply duct
+            - generic [ref=e69]: Mixed air
+            - generic [ref=e72]: Return air
+            - generic [ref=e75]: Outdoor reference
+            - generic [ref=e78]: Active minimum flow
+            - generic [ref=e81]: Actual AHU total flow
+            - generic [ref=e84]: Supplied diagnostic state
+            - generic [ref=e87]: Fan run proof
+            - generic [ref=e90]: Latest zone-group mode change
+      - group [ref=e94]:
+        - generic "Explore a published LBNL observational illustration" [ref=e95]
+      - heading "Equation" [level=2] [ref=e96]
+      - region "Fault equation" [ref=e97]:
+        - generic [ref=e98]:
+          - math [ref=e100]:
+            - generic [ref=e102]:
+              - generic [ref=e103]:
+                - generic [ref=e104]: ∣
+                - generic [ref=e105]: "100"
+                - generic [ref=e106]:
+                  - generic [ref=e107]:
+                    - generic [ref=e108]:
+                      - generic [ref=e109]: T
+                      - generic [ref=e110]:
+                        - generic [ref=e111]: m
+                        - generic [ref=e112]: a
+                    - generic [ref=e113]: −
+                    - generic [ref=e114]:
+                      - generic [ref=e115]: T
+                      - generic [ref=e116]:
+                        - generic [ref=e117]: r
+                        - generic [ref=e118]: a
+                  - generic [ref=e119]:
+                    - generic [ref=e120]:
+                      - generic [ref=e121]: T
+                      - generic [ref=e122]:
+                        - generic [ref=e123]: o
+                        - generic [ref=e124]: a
+                    - generic [ref=e125]: −
+                    - generic [ref=e126]:
+                      - generic [ref=e127]: T
+                      - generic [ref=e128]:
+                        - generic [ref=e129]: r
+                        - generic [ref=e130]: a
+                - generic [ref=e131]: −
+                - generic [ref=e132]: "100"
+                - generic [ref=e133]:
+                  - generic [ref=e134]:
+                    - generic [ref=e135]:
+                      - generic [ref=e136]: V
+                      - generic [ref=e137]: ˙
+                    - generic [ref=e138]:
+                      - generic [ref=e139]: o
+                      - generic [ref=e140]: a
+                      - generic [ref=e141]: ","
+                      - generic [ref=e142]: m
+                      - generic [ref=e143]: i
+                      - generic [ref=e144]: "n"
+                  - generic [ref=e145]:
+                    - generic [ref=e146]: V
+                    - generic [ref=e147]: ˙
+                - generic [ref=e148]: ∣
+              - generic [ref=e149]: ">"
+              - generic [ref=e150]:
+                - generic [ref=e151]: ϵ
+                - generic [ref=e152]: F
+          - generic [aria-hidden] [ref=e153]:
+            - generic [ref=e154]:
+              - generic [ref=e155]:
+                - text: "100"
+                - generic [ref=e171]:
+                  - generic [ref=e173]:
+                    - generic [ref=e174]:
+                      - text: T
+                      - generic [ref=e175]: oa
+                    - text: −
+                    - generic [ref=e184]:
+                      - text: T
+                      - generic [ref=e185]: ra
+                  - generic [ref=e196]:
+                    - generic [ref=e197]:
+                      - text: T
+                      - generic [ref=e198]: ma
+                    - text: −
+                    - generic [ref=e207]:
+                      - text: T
+                      - generic [ref=e208]: ra
+                - text: − 100
+                - generic [ref=e224]:
+                  - generic [ref=e230]:
+                    - generic [ref=e231]: V
+                    - text: ˙
+                  - generic [ref=e235]:
+                    - generic [ref=e239]:
+                      - generic [ref=e240]: V
+                      - text: ˙
+                    - generic [ref=e241]: oa,min
+              - text: ">"
+            - generic [ref=e265]:
+              - text: ϵ
+              - generic [ref=e266]: F
+      - group [ref=e274]:
+        - generic "Copyable LaTeX" [ref=e275]
+      - heading "Logic" [level=2] [ref=e276]
+      - paragraph [ref=e277]: Read each operator as a combination of its input nodes. Temporal stages apply before confirmation.
+      - figure "Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages." [ref=e278]:
+        - region "Rule expression diagram viewer" [ref=e279]:
+          - img "Rule expression graph; inputs flow left to right into comparisons and the final predicate" [ref=e280]:
+            - generic "gt" [ref=e292]
+            - generic "abs" [ref=e295]
+            - generic "sub" [ref=e298]
+            - generic "mul" [ref=e301]
+            - generic "100" [ref=e304]
+            - generic "div" [ref=e307]
+            - generic "sub" [ref=e310]
+            - generic "mixed_air_temperature [current]" [ref=e313]:
+              - generic "mixed_air_temperature [current]" [ref=e315]: mixed_air_temperature[current]
+            - generic "return_air_temperature [current]" [ref=e316]:
+              - generic "return_air_temperature [current]" [ref=e318]: return_air_temperature[current]
+            - generic "sub" [ref=e319]
+            - generic "outdoor_air_temperature_reference [current]" [ref=e322]
+            - generic "return_air_temperature [current]" [ref=e325]:
+              - generic "return_air_temperature [current]" [ref=e327]: return_air_temperature[current]
+            - generic "mul" [ref=e328]
+            - generic "100" [ref=e331]
+            - generic "div" [ref=e334]
+            - generic "active_minimum_outdoor_air_volume_flow_rate_setpoint [current]" [ref=e337]
+            - generic "air_handling_unit_total_air_volume_flow_rate [current]" [ref=e340]:
+              - generic "air_handling_unit_total_air_volume_flow_rate [current]" [ref=e342]: air_handling_unit_total_air_volume_flow_rate[current]
+            - generic "outdoorAirFractionError" [ref=e343]
+        - paragraph [ref=e347]: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+        - group [ref=e348]:
+          - generic "Text alternative" [ref=e349]
+      - region "Input eligibility" [ref=e350]:
+        - heading "Input eligibility" [level=3] [ref=e351]
+        - paragraph [ref=e352]: False or unknown eligibility means unassessed, rather than healthy. Confirmation resets; measurement windows, fan activation and active time remain intact. Commissioning test mode cannot bypass this condition.
+        - generic [ref=e354]:
+          - math [ref=e356]:
+            - generic [ref=e358]:
+              - generic [ref=e359]: (
+              - generic [ref=e360]: (
+              - generic [ref=e361]: ∣
+              - generic [ref=e362]: (
+              - generic [ref=e363]:
+                - generic [ref=e364]:
+                  - generic [ref=e365]: T
+                  - generic [ref=e366]: ˉ
+                - generic [ref=e367]:
+                  - generic [ref=e368]: r
+                  - generic [ref=e369]: a
+              - generic [ref=e370]: −
+              - generic [ref=e371]:
+                - generic [ref=e372]:
+                  - generic [ref=e373]: T
+                  - generic [ref=e374]: ˉ
+                - generic [ref=e375]:
+                  - generic [ref=e376]: o
+                  - generic [ref=e377]: a
+              - generic [ref=e378]: )
+              - generic [ref=e379]: ∣
+              - generic [ref=e380]: ≥
+              - generic [ref=e381]: Δ
+              - generic [ref=e382]:
+                - generic [ref=e383]: T
+                - generic [ref=e384]:
+                  - generic [ref=e385]: m
+                  - generic [ref=e386]: i
+                  - generic [ref=e387]: "n"
+              - generic [ref=e388]: )
+              - generic [ref=e389]: ∧
+              - generic [ref=e390]: not
+              - generic: ⁡
+              - generic [ref=e391]: (
+              - generic [ref=e392]: (
+              - generic [ref=e393]:
+                - generic [ref=e394]: T
+                - generic [ref=e395]:
+                  - generic [ref=e396]: r
+                  - generic [ref=e397]: a
+              - generic [ref=e398]: =
+              - generic [ref=e399]:
+                - generic [ref=e400]: T
+                - generic [ref=e401]:
+                  - generic [ref=e402]: o
+                  - generic [ref=e403]: a
+              - generic [ref=e404]: )
+              - generic [ref=e405]: )
+              - generic [ref=e406]: ∧
+              - generic [ref=e407]: (
+              - generic [ref=e408]:
+                - generic [ref=e409]: V
+                - generic [ref=e410]: ˙
+              - generic [ref=e411]: ">"
+              - generic [ref=e412]: "0"
+              - generic [ref=e413]: )
+              - generic [ref=e414]: ∧
+              - generic [ref=e415]: (
+              - generic [ref=e416]:
+                - generic [ref=e417]:
+                  - generic [ref=e418]: V
+                  - generic [ref=e419]: ˙
+                - generic [ref=e420]:
+                  - generic [ref=e421]: o
+                  - generic [ref=e422]: a
+                  - generic [ref=e423]: ","
+                  - generic [ref=e424]: m
+                  - generic [ref=e425]: i
+                  - generic [ref=e426]: "n"
+              - generic [ref=e427]: ≥
+              - generic [ref=e428]: "0"
+              - generic [ref=e429]: )
+              - generic [ref=e430]: )
+          - generic [aria-hidden] [ref=e431]:
+            - generic [ref=e432]:
+              - text: ((∣(
+              - generic [ref=e433]:
+                - generic [ref=e437]:
+                  - generic [ref=e438]: T
+                  - text: ˉ
+                - generic [ref=e439]: ra
+              - text: −
+            - generic [ref=e448]:
+              - generic [ref=e449]:
+                - generic [ref=e453]:
+                  - generic [ref=e454]: T
+                  - text: ˉ
+                - generic [ref=e455]: oa
+              - text: )∣ ≥
+            - generic [ref=e464]:
+              - text: Δ
+              - generic [ref=e465]:
+                - text: T
+                - generic [ref=e466]: min
+              - text: ) ∧
+            - generic [ref=e475]:
+              - generic [ref=e476]: not
+              - text: ((
+              - generic [ref=e477]:
+                - text: T
+                - generic [ref=e478]: ra
+              - text: =
+            - generic [ref=e487]:
+              - generic [ref=e488]:
+                - text: T
+                - generic [ref=e489]: oa
+              - text: )) ∧
+            - generic [ref=e498]:
+              - text: (
+              - generic [ref=e502]:
+                - generic [ref=e503]: V
+                - text: ˙
+              - text: ">"
+            - generic [ref=e504]: 0) ∧
+            - generic [ref=e505]:
+              - text: (
+              - generic [ref=e506]:
+                - generic [ref=e510]:
+                  - generic [ref=e511]: V
+                  - text: ˙
+                - generic [ref=e512]: oa,min
+              - text: ≥
+            - generic [ref=e521]: 0))
+        - figure "Inputs → arithmetic and comparisons → eligibility. Only true permits assessment; false or unknown yields an unassessed output." [ref=e522]:
+          - region "Input eligibility diagram viewer" [ref=e523]:
+            - img "Input eligibility graph; only true permits fault assessment" [ref=e524]:
+              - generic "and" [ref=e540]
+              - generic "gte" [ref=e543]
+              - generic "abs" [ref=e546]
+              - generic "sub" [ref=e549]
+              - generic "return_air_temperature [processed]" [ref=e552]:
+                - generic "return_air_temperature [processed]" [ref=e554]: return_air_temperature[processed]
+              - generic "outdoor_air_temperature_reference [processed]" [ref=e555]
+              - generic "minimumTemperatureSeparation" [ref=e558]
+              - generic "not" [ref=e561]
+              - generic "eq" [ref=e564]
+              - generic "return_air_temperature [current]" [ref=e567]:
+                - generic "return_air_temperature [current]" [ref=e569]: return_air_temperature[current]
+              - generic "outdoor_air_temperature_reference [current]" [ref=e570]
+              - generic "gt" [ref=e573]
+              - generic "air_handling_unit_total_air_volume_flow_rate [current]" [ref=e576]:
+                - generic "air_handling_unit_total_air_volume_flow_rate [current]" [ref=e578]: air_handling_unit_total_air_volume_flow_rate[current]
+              - generic "0" [ref=e579]
+              - generic "gte" [ref=e582]
+              - generic "active_minimum_outdoor_air_volume_flow_rate_setpoint [current]" [ref=e585]
+              - generic "0" [ref=e588]
+          - paragraph [ref=e592]: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+          - group [ref=e593]:
+            - generic "Text alternative" [ref=e594]
+      - region "Symbols and quantities" [ref=e595]:
+        - table "Symbols and quantities" [ref=e596]:
+          - caption [ref=e597]: Symbols and quantities
+          - rowgroup [ref=e598]:
+            - row [ref=e599]:
+              - columnheader "Symbol" [ref=e600]
+              - columnheader "Meaning" [ref=e601]
+              - columnheader "Unit" [ref=e602]
+          - rowgroup [ref=e603]:
+            - row [ref=e604]:
+              - cell [ref=e605]:
+                - generic [ref=e606]:
+                  - math [ref=e608]:
+                    - generic [ref=e611]:
+                      - generic [ref=e612]: T
+                      - generic [ref=e613]:
+                        - generic [ref=e614]: r
+                        - generic [ref=e615]: a
+                  - generic [ref=e618]:
+                    - text: T
+                    - generic [ref=e619]: ra
+              - cell "Current return-air temperature (current)" [ref=e628]
+              - cell "°C" [ref=e629]
+            - row [ref=e630]:
+              - cell [ref=e631]:
+                - generic [ref=e632]:
+                  - math [ref=e634]:
+                    - generic [ref=e637]:
+                      - generic [ref=e638]: T
+                      - generic [ref=e639]:
+                        - generic [ref=e640]: o
+                        - generic [ref=e641]: a
+                  - generic [ref=e644]:
+                    - text: T
+                    - generic [ref=e645]: oa
+              - cell "Current outdoor-air reference valid for this intake (current)" [ref=e654]
+              - cell "°C" [ref=e655]
+            - row [ref=e656]:
+              - cell [ref=e657]:
+                - generic [ref=e658]:
+                  - math [ref=e660]:
+                    - generic [ref=e663]:
+                      - generic [ref=e664]: T
+                      - generic [ref=e665]:
+                        - generic [ref=e666]: m
+                        - generic [ref=e667]: a
+                  - generic [ref=e670]:
+                    - text: T
+                    - generic [ref=e671]: ma
+              - cell "Current mixed-air temperature; never averaged by FC06 (current)" [ref=e680]
+              - cell "°C" [ref=e681]
+            - row [ref=e682]:
+              - cell [ref=e683]:
+                - generic [ref=e684]:
+                  - math [ref=e686]:
+                    - generic [ref=e689]:
+                      - generic [ref=e690]:
+                        - generic [ref=e691]: T
+                        - generic [ref=e692]: ˉ
+                      - generic [ref=e693]:
+                        - generic [ref=e694]: r
+                        - generic [ref=e695]: a
+                  - generic [ref=e698]:
+                    - generic [ref=e702]:
+                      - generic [ref=e703]: T
+                      - text: ˉ
+                    - generic [ref=e704]: ra
+              - cell "Independent return-air mean used by eligibility (processed)" [ref=e713]
+              - cell "°C" [ref=e714]
+            - row [ref=e715]:
+              - cell [ref=e716]:
+                - generic [ref=e717]:
+                  - math [ref=e719]:
+                    - generic [ref=e722]:
+                      - generic [ref=e723]:
+                        - generic [ref=e724]: T
+                        - generic [ref=e725]: ˉ
+                      - generic [ref=e726]:
+                        - generic [ref=e727]: o
+                        - generic [ref=e728]: a
+                  - generic [ref=e731]:
+                    - generic [ref=e735]:
+                      - generic [ref=e736]: T
+                      - text: ˉ
+                    - generic [ref=e737]: oa
+              - cell "Independent outdoor-air mean used by eligibility (processed)" [ref=e746]
+              - cell "°C" [ref=e747]
+            - row [ref=e748]:
+              - cell [ref=e749]:
+                - generic [ref=e750]:
+                  - math [ref=e752]:
+                    - generic [ref=e755]:
+                      - generic [ref=e756]:
+                        - generic [ref=e757]: V
+                        - generic [ref=e758]: ˙
+                      - generic [ref=e759]:
+                        - generic [ref=e760]: o
+                        - generic [ref=e761]: a
+                        - generic [ref=e762]: ","
+                        - generic [ref=e763]: m
+                        - generic [ref=e764]: i
+                        - generic [ref=e765]: "n"
+                  - generic [ref=e768]:
+                    - generic [ref=e772]:
+                      - generic [ref=e773]: V
+                      - text: ˙
+                    - generic [ref=e774]: oa,min
+              - cell "Current active minimum outdoor-air flow (current)" [ref=e783]
+              - cell "m³/s" [ref=e784]
+            - row [ref=e785]:
+              - cell [ref=e786]:
+                - generic [ref=e787]:
+                  - math [ref=e789]:
+                    - generic [ref=e792]:
+                      - generic [ref=e793]: V
+                      - generic [ref=e794]: ˙
+                  - generic [ref=e800]:
+                    - generic [ref=e801]: V
+                    - text: ˙
+              - cell "Current actual total AHU flow (current)" [ref=e802]
+              - cell "m³/s" [ref=e803]
+            - row [ref=e804]:
+              - cell [ref=e805]:
+                - generic [ref=e806]:
+                  - math [ref=e808]:
+                    - generic [ref=e811]:
+                      - generic [ref=e812]: ϵ
+                      - generic [ref=e813]: F
+                  - generic [ref=e816]:
+                    - text: ϵ
+                    - generic [ref=e817]: F
+              - cell "Strict outdoor-air mismatch allowance in percentage points" [ref=e825]
+              - cell "%" [ref=e826]
+            - row [ref=e827]:
+              - cell [ref=e828]:
+                - generic [ref=e829]:
+                  - math [ref=e831]:
+                    - generic [ref=e833]:
+                      - generic [ref=e834]: Δ
+                      - generic [ref=e835]:
+                        - generic [ref=e836]: T
+                        - generic [ref=e837]:
+                          - generic [ref=e838]: m
+                          - generic [ref=e839]: i
+                          - generic [ref=e840]: "n"
+                  - generic [ref=e842]:
+                    - text: Δ
+                    - generic [ref=e843]:
+                      - text: T
+                      - generic [ref=e844]: min
+              - cell "Minimum eligible separation between independent means" [ref=e853]
+              - cell "K" [ref=e854]
+      - heading "Timing example" [level=2] [ref=e855]
+      - paragraph [ref=e856]: Unknown intervals are unassessed. Confirmation begins after the required elapsed duration; it does not add fault time retroactively.
+      - generic [ref=e857]:
+        - heading "Try the rule" [level=2] [ref=e858]
+        - generic [ref=e859]:
+          - text: Example
+          - combobox "Example" [ref=e860]:
+            - option "Above hundred estimate unclamped"
+            - option "Active minimum changes currently"
+            - option "Actual total changes currently"
+            - option "All missing active_minimum_outdoor_air_volume_flow_rate_setpoint"
+            - option "All missing air_handling_unit_total_air_volume_flow_rate"
+            - option "All missing mixed_air_temperature"
+            - option "All missing operating_state"
+            - option "All missing outdoor_air_temperature_reference"
+            - option "All missing return_air_temperature"
+            - option "All missing zone_group_mode_last_changed_at"
+            - option "All proof unknown"
+            - option "Coverage floor above"
+            - option "Coverage floor equality"
+            - option "Current denominator zero with valid means"
+            - option "Current mixed not mean"
+            - option "Current outdoor not mean"
+            - option "Current return not mean"
+            - option "Default test expiry"
+            - option "Default windows"
+            - option "Eligibility failure resets confirmation streak"
+            - option "Eligibility does not restart holdoff"
+            - option "Eligibility preserves banks"
+            - option "Empty input"
+            - option "Fault" [selected]
+            - option "Future mode not rehabilitated"
+            - option "Gap resets means"
+            - option "Gate off"
+            - option "Healthy"
+            - option "Hundred point allowance equality"
+            - option "Invalid state 0"
+            - option "Invalid state 1_5"
+            - option "Invalid state 6"
+            - option "Irregular confirmation"
+            - option "Lower above"
+            - option "Lower equality"
+            - option "Min above total equality"
+            - option "Min above total unclamped"
+            - option "Missing active_minimum_outdoor_air_volume_flow_rate_setpoint"
+            - option "Missing air_handling_unit_total_air_volume_flow_rate"
+            - option "Missing mat preserves banks"
+            - option "Missing mixed_air_temperature"
+            - option "Missing operating_state"
+            - option "Missing outdoor_air_temperature_reference"
+            - option "Missing return_air_temperature"
+            - option "Missing supply_fan_operating_status"
+            - option "Missing zone_group_mode_last_changed_at"
+            - option "Mode suppression"
+            - option "Negative active minimum"
+            - option "Negative estimate unclamped"
+            - option "Negative total flow"
+            - option "No timer events across gap"
+            - option "Oversized gap"
+            - option "Proof above threshold"
+            - option "Proof exact threshold"
+            - option "Proof off resets banks"
+            - option "Return hole only"
+            - option "Separation below"
+            - option "Separation equality"
+            - option "Separation failure preserves banks"
+            - option "Single sample"
+            - option "Sparse mode expiry"
+            - option "Sparse test expiry restores mode"
+            - option "Startup holdoff"
+            - option "State does not restart holdoff"
+            - option "State four"
+            - option "Supported transition preserves streak"
+            - option "Test bypasses mode confirmation"
+            - option "Test does not bypass eligibility"
+            - option "Test does not bypass separation"
+            - option "Test does not bypass startup"
+            - option "Test does not bypass state"
+            - option "Test does not bypass window"
+            - option "Tiny exact nonzero denominator remains eligible"
+            - option "Unequal windows"
+            - option "Unknown breaks streak"
+            - option "Unknown state preserves banks"
+            - option "Unsupported breaks streak"
+            - option "Unsupported state 2"
+            - option "Unsupported state 3"
+            - option "Unsupported state 5"
+            - option "Unsupported state preserves banks"
+            - option "Upper above"
+            - option "Upper equality"
+            - option "Zero allowance equality"
+            - option "Zero current denominator"
+            - option "Zero minimum"
+            - option "Zero total flow"
+        - paragraph [ref=e861]: Adjust a parameter to evaluate the worked-example inputs locally in the Rust worker.
+        - paragraph [ref=e862]: Each example starts with its stated parameter overrides. The table below lists the card defaults.
+        - generic [ref=e863]:
+          - generic [ref=e864]: "minimumTemperatureSeparation: 6 K"
+          - 'slider "minimumTemperatureSeparation: 6 K" [ref=e865]': "6"
+        - generic [ref=e866]:
+          - generic [ref=e867]: "outdoorAirFractionError: 30 %"
+          - 'slider "outdoorAirFractionError: 30 %" [ref=e868]': "30"
+        - generic [ref=e869]:
+          - generic [ref=e870]: "returnAirSmoothingSeconds: 0 s"
+          - 'slider "returnAirSmoothingSeconds: 0 s" [ref=e871]': "0"
+        - generic [ref=e872]:
+          - generic [ref=e873]: "outdoorAirSmoothingSeconds: 0 s"
+          - 'slider "outdoorAirSmoothingSeconds: 0 s" [ref=e874]': "0"
+        - generic [ref=e875]:
+          - generic [ref=e876]: "confirmationSeconds: 120 s"
+          - 'slider "confirmationSeconds: 120 s" [ref=e877]': "120"
+        - generic [ref=e878]:
+          - generic [ref=e879]: "holdoffSeconds: 0 s"
+          - 'slider "holdoffSeconds: 0 s" [ref=e880]': "0"
+        - generic [ref=e881]:
+          - generic [ref=e882]: "maxGapSeconds: 3600 s"
+          - 'slider "maxGapSeconds: 3600 s" [ref=e883]': "3600"
+        - generic [ref=e884]:
+          - generic [ref=e885]: "coverageFloor: 0 1"
+          - 'slider "coverageFloor: 0 1" [ref=e886]': "0"
+        - generic [ref=e887]:
+          - generic [ref=e888]: "modeDelaySeconds: 1800 s"
+          - 'slider "modeDelaySeconds: 1800 s" [ref=e889]': "1800"
+        - generic [ref=e890]:
+          - generic [ref=e891]: "testModeStartedAt: -1 s"
+          - 'slider "testModeStartedAt: -1 s" [ref=e892]': "-1"
+        - generic [ref=e893]:
+          - generic [ref=e894]: "testModeDurationSeconds: 7200 s"
+          - 'slider "testModeDurationSeconds: 7200 s" [ref=e895]': "7200"
+        - status [ref=e896]: fault · 60 fault seconds · 94.30 ms including worker transfer
+        - paragraph [ref=e897]: Covered 180 of 180 running seconds.
+        - 'figure "Held-forward observations in canonical SI. Orange bands: fault; green: false; gray: unassessed or data gap. Band width represents elapsed time." [ref=e898]':
+          - generic [ref=e899]:
+            - text: Trend signal
+            - combobox "Trend signal" [ref=e900]:
+              - option "mixed_air_temperature" [selected]
+              - option "return_air_temperature"
+              - option "outdoor_air_temperature_reference"
+              - option "active_minimum_outdoor_air_volume_flow_rate_setpoint"
+              - option "air_handling_unit_total_air_volume_flow_rate"
+              - option "operating_state"
+              - option "supply_fan_operating_status"
+              - option "zone_group_mode_last_changed_at"
+          - img "mixed_air_temperature held-forward trend and raw and confirmed fault bands; orange is fault, green is false, gray is unassessed or gap" [ref=e901]:
+            - generic [ref=e903]: "14"
+            - generic [ref=e904]: "14"
+            - generic [ref=e905]: Raw
+            - generic [ref=e906]: Confirmed
+            - generic [ref=e912]: 2026-01-01T00:00:00Z
+            - generic [ref=e913]: 2026-01-01T00:03:00Z
+        - generic [ref=e915]:
+          - text: Inspect sample
+          - slider "Inspect sample" [ref=e916]: "0"
+        - paragraph [ref=e917]: 2026-01-01T00:00:00Z · raw true · confirmed false
+        - table "Actual inputs and processed operands at the selected sample" [ref=e919]:
+          - caption [ref=e920]: Actual inputs and processed operands at the selected sample
+          - rowgroup [ref=e921]:
+            - row [ref=e922]:
+              - columnheader "Quantity" [ref=e923]
+              - columnheader "Value" [ref=e924]
+          - rowgroup [ref=e925]:
+            - row [ref=e926]:
+              - cell "mixed_air_temperature" [ref=e927]
+              - cell "14 °C" [ref=e928]
+            - row [ref=e929]:
+              - cell "return_air_temperature" [ref=e930]
+              - cell "20 °C" [ref=e931]
+            - row [ref=e932]:
+              - cell "outdoor_air_temperature_reference" [ref=e933]
+              - cell "10 °C" [ref=e934]
+            - row [ref=e935]:
+              - cell "active_minimum_outdoor_air_volume_flow_rate_setpoint" [ref=e936]
+              - cell "0.2 m³/s" [ref=e937]
+            - row [ref=e938]:
+              - cell "air_handling_unit_total_air_volume_flow_rate" [ref=e939]
+              - cell "1 m³/s" [ref=e940]
+            - row [ref=e941]:
+              - cell "operating_state" [ref=e942]
+              - cell "1" [ref=e943]
+            - row [ref=e944]:
+              - cell "supply_fan_operating_status" [ref=e945]
+              - cell "1" [ref=e946]
+            - row [ref=e947]:
+              - cell "zone_group_mode_last_changed_at" [ref=e948]
+              - cell "0 s" [ref=e949]
+            - row [ref=e950]:
+              - cell "averagedOutdoorAirTemperature" [ref=e951]
+              - cell "10" [ref=e952]
+            - row [ref=e953]:
+              - cell "averagedReturnAirTemperature" [ref=e954]
+              - cell "20" [ref=e955]
+            - row [ref=e956]:
+              - cell "estimatedOutdoorAirFraction" [ref=e957]
+              - cell "60 %" [ref=e958]
+            - row [ref=e959]:
+              - cell "inputEligibility" [ref=e960]
+              - cell "1" [ref=e961]
+            - row [ref=e962]:
+              - cell "minimumOutdoorAirFraction" [ref=e963]
+              - cell "20 %" [ref=e964]
+            - row [ref=e965]:
+              - cell "modeSuppressed" [ref=e966]
+              - cell "0" [ref=e967]
+            - row [ref=e968]:
+              - cell "temperatureSeparation" [ref=e969]
+              - cell "10 K" [ref=e970]
+            - row [ref=e971]:
+              - cell "testModeActive" [ref=e972]
+              - cell "0" [ref=e973]
+      - heading "Parameters" [level=2] [ref=e974]
+      - paragraph [ref=e975]: Display units can change. Evaluation always uses canonical SI values.
+      - region "Parameter defaults and bounds" [ref=e976]:
+        - table [ref=e977]:
+          - rowgroup [ref=e978]:
+            - row [ref=e979]:
+              - columnheader "Parameter" [ref=e980]
+              - columnheader "Default" [ref=e981]
+              - columnheader "Range (SI)" [ref=e982]
+              - columnheader "Source" [ref=e983]
+          - rowgroup [ref=e984]:
+            - row [ref=e985]:
+              - cell [ref=e986]:
+                - text: minimumTemperatureSeparation
+                - paragraph [ref=e987]: Eligibility threshold; equality is eligible. API upper bound is OBA validation, not a physical clamp.
+              - cell "6 K" [ref=e988]
+              - cell "0–100" [ref=e989]
+              - cell "g36-2018-u" [ref=e990]
+            - row [ref=e991]:
+              - cell [ref=e992]:
+                - text: outdoorAirFractionError
+                - paragraph [ref=e993]: Percentage points, not a relative percentage; equality is healthy. API bounds are OBA choices.
+              - cell "30 %" [ref=e994]
+              - cell "0–100" [ref=e995]
+              - cell "g36-2018-u" [ref=e996]
+            - row [ref=e997]:
+              - cell [ref=e998]:
+                - text: returnAirSmoothingSeconds
+                - paragraph [ref=e999]: Independent held-time mean used only by eligibility, never by the current thermal fraction.
+              - cell "300 s" [ref=e1000]
+              - cell "0–86400" [ref=e1001]
+              - cell "g36-2018-u" [ref=e1002]
+            - row [ref=e1003]:
+              - cell [ref=e1004]:
+                - text: outdoorAirSmoothingSeconds
+                - paragraph [ref=e1005]: Independent held-time mean used only by eligibility. Zero uses the current observation.
+              - cell "300 s" [ref=e1006]
+              - cell "0–86400" [ref=e1007]
+              - cell "g36-2018-u" [ref=e1008]
+            - row [ref=e1009]:
+              - cell [ref=e1010]:
+                - text: confirmationSeconds
+                - paragraph [ref=e1011]: Uninterrupted raw-fault duration before confirmation; counts only subsequent time.
+              - cell "1800 s" [ref=e1012]
+              - cell "0–86400" [ref=e1013]
+              - cell "g36-2018-u" [ref=e1014]
+            - row [ref=e1015]:
+              - cell [ref=e1016]:
+                - text: holdoffSeconds
+                - paragraph [ref=e1017]: Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage.
+              - cell "0 s" [ref=e1018]
+              - cell "0–86400" [ref=e1019]
+              - cell "oba-original" [ref=e1020]
+            - row [ref=e1021]:
+              - cell [ref=e1022]:
+                - text: maxGapSeconds
+                - paragraph [ref=e1023]: Larger forward intervals are uncovered and reset state.
+              - cell "3600 s" [ref=e1024]
+              - cell "1–86400" [ref=e1025]
+              - cell "oba-original" [ref=e1026]
+            - row [ref=e1027]:
+              - cell [ref=e1028]:
+                - text: coverageFloor
+                - paragraph [ref=e1029]: Minimum covered-to-active fraction for assessment.
+              - cell "0" [ref=e1030]
+              - cell "0–1" [ref=e1031]
+              - cell "oba-original" [ref=e1032]
+            - row [ref=e1033]:
+              - cell [ref=e1034]:
+                - text: modeDelaySeconds
+                - paragraph [ref=e1035]: Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.
+              - cell "1800 s" [ref=e1036]
+              - cell "0–86400" [ref=e1037]
+              - cell "g36-2018-u" [ref=e1038]
+            - row [ref=e1039]:
+              - cell [ref=e1040]:
+                - text: testModeStartedAt
+                - paragraph [ref=e1041]: UTC Unix seconds at test start; -1 disables the bounded commissioning override.
+              - cell "-1 s" [ref=e1042]
+              - cell "-1–4102444800" [ref=e1043]
+              - cell "oba-original" [ref=e1044]
+            - row [ref=e1045]:
+              - cell [ref=e1046]:
+                - text: testModeDurationSeconds
+                - paragraph [ref=e1047]: Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.
+              - cell "7200 s" [ref=e1048]
+              - cell "1–7200" [ref=e1049]
+              - cell "g36-2018-u" [ref=e1050]
+      - heading "False positives and limits" [level=2] [ref=e1051]
+      - list [ref=e1052]:
+        - listitem [ref=e1053]: The OBA eligibility stage reports unknown below the mean separation threshold, even when current temperatures differ.
+        - listitem [ref=e1054]: The current thermal denominator can be zero despite valid past means.
+        - listitem [ref=e1055]: Out-of-range finite fractions remain unclamped evidence; investigate sensor quality instead of silently coercing values.
+        - listitem [ref=e1056]: Do not substitute static design ventilation for the effective active minimum during DCV/reset.
+      - heading "Likely causes and next checks" [level=2] [ref=e1057]
+      - list [ref=e1058]:
+        - listitem [ref=e1059]: Biased or stratified temperature measurements
+        - listitem [ref=e1060]: Incorrect actual-flow or effective-minimum bindings, incomplete terminal aggregation or unit conversion
+        - listitem [ref=e1061]: Outdoor-air delivery inconsistent with the active target after evidence and bindings are verified
+      - heading "Next checks" [level=3] [ref=e1062]
+      - list [ref=e1063]:
+        - listitem [ref=e1064]: Verify MAT/RAT/OAT calibration, placement and intake representativeness.
+        - listitem [ref=e1065]: Verify the current active minimum after DCV/reset; distinguish it from damper position and configured lower limits.
+        - listitem [ref=e1066]: Verify actual total-flow units, station scope or complete served-terminal aggregation.
+        - listitem [ref=e1067]: Check supplied state/classifier topology and compare physical outdoor-air delivery only after input evidence is valid.
+      - heading "Variants" [level=2] [ref=e1068]
+      - list [ref=e1069]:
+        - listitem [ref=e1070]: openfdd.fc6
+      - article [ref=e1071]:
+        - 'heading "APAR r2: Outdoor fraction differs from its heating minimum" [level=3] [ref=e1072]'
+      - article [ref=e1073]:
+        - 'heading "APAR r18: Outdoor fraction differs from its mechanical-cooling minimum" [level=3] [ref=e1074]'
+      - heading "Implementations" [level=2] [ref=e1075]
+      - tablist "Implementation language" [ref=e1076]:
+        - tab "python" [selected] [ref=e1077]
+        - tab "rust" [ref=e1078]
+        - tab "sql" [ref=e1079]
+        - tab "r" [ref=e1080]
+        - tab "axon" [ref=e1081]
+        - tab "cdl" [ref=e1082]
+      - tabpanel "python" [ref=e1083]:
+        - paragraph [ref=e1084]: verified · Handwritten Python evaluation in canonical SI with explicit unknown evidence and elapsed-time stages.
+        - paragraph [ref=e1085]: Every independent vector passes Level 2.
+        - generic [ref=e1086]:
+          - link "Repository file" [ref=e1087] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/packages/python/src/open_building_analytics/rules/g36/mzvav/fc06.py
+          - button "Copy code" [ref=e1088]
+          - region "Implementation source preview" [ref=e1089]:
+            - code [ref=e1091]:
+              - generic [ref=e1092]: "\"\"\"Thermal outdoor-air estimate versus the current active minimum fraction (SI).\"\"\""
+              - generic [ref=e1093]: from math import isfinite
+              - generic [ref=e1094]: from ....core.operands import KernelResult, Operands
+              - generic [ref=e1095]: DIAGNOSTICS = (
+              - generic [ref=e1096]: "\"temperatureSeparation\","
+              - generic [ref=e1097]: "\"estimatedOutdoorAirFraction\","
+              - generic [ref=e1098]: "\"minimumOutdoorAirFraction\","
+              - generic [ref=e1099]: "\"inputEligibility\","
+              - generic [ref=e1100]: )
+              - generic [ref=e1101]: "def finite(value: float) -> float | None:"
+              - generic [ref=e1102]: return value if isfinite(value) else None
+              - generic [ref=e1103]: "def predicate(values: Operands, params) -> KernelResult:"
+              - generic [ref=e1104]: current, averaged = values.current, values.processed
+              - generic [ref=e1105]: mixed = current["mixed_air_temperature"]
+              - generic [ref=e1106]: returned = current["return_air_temperature"]
+              - generic [ref=e1107]: outdoor = current["outdoor_air_temperature_reference"]
+              - generic [ref=e1108]: minimum = current["active_minimum_outdoor_air_volume_flow_rate_setpoint"]
+              - generic [ref=e1109]: total = current["air_handling_unit_total_air_volume_flow_rate"]
+              - generic [ref=e1110]: denominator = finite(outdoor - returned)
+              - generic [ref=e1111]: numerator = finite(mixed - returned)
+              - generic [ref=e1112]: separation = finite(
+              - generic [ref=e1113]: abs(averaged["return_air_temperature"] - averaged["outdoor_air_temperature_reference"])
+              - generic [ref=e1114]: )
+              - generic [ref=e1115]: estimated = (
+              - generic [ref=e1116]: finite(100 * (numerator / denominator))
+              - generic [ref=e1117]: if denominator is not None and denominator != 0 and numerator is not None
+              - generic [ref=e1118]: else None
+              - generic [ref=e1119]: )
+              - generic [ref=e1120]: target = finite(100 * (minimum / total)) if total > 0 and minimum >= 0 else None
+              - generic [ref=e1121]: domain_valid = outdoor != returned and total > 0 and minimum >= 0
+              - generic [ref=e1122]: eligible = (
+              - generic [ref=e1123]: "False"
+              - generic [ref=e1124]: if not domain_valid
+              - generic [ref=e1125]: else None
+              - generic [ref=e1126]: if separation is None
+              - generic [ref=e1127]: else separation >= params["minimumTemperatureSeparation"]
+              - generic [ref=e1128]: )
+              - generic [ref=e1129]: raw = None
+              - generic [ref=e1130]: "if eligible is True and estimated is not None and target is not None:"
+              - generic [ref=e1131]: difference = finite(abs(estimated - target))
+              - generic [ref=e1132]: "if difference is not None:"
+              - generic [ref=e1133]: raw = difference > params["outdoorAirFractionError"]
+              - generic [ref=e1134]: return KernelResult(
+              - generic [ref=e1135]: raw,
+              - generic [ref=e1136]: "{"
+              - generic [ref=e1137]: "\"temperatureSeparation\": separation,"
+              - generic [ref=e1138]: "\"estimatedOutdoorAirFraction\": estimated,"
+              - generic [ref=e1139]: "\"minimumOutdoorAirFraction\": target,"
+              - generic [ref=e1140]: "\"inputEligibility\": None if eligible is None else float(eligible),"
+              - generic [ref=e1141]: "},"
+              - generic [ref=e1142]: )
+      - heading "Golden vectors" [level=2] [ref=e1143]
+      - list [ref=e1144]:
+        - listitem [ref=e1145]:
+          - text: Above hundred estimate unclamped (fault)
+          - button "Download vector" [ref=e1146]
+          - generic [ref=e1147]:
+            - text: ·
+            - link "input.csv" [ref=e1148] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/above-hundred-estimate-unclamped/input.csv
+          - generic [ref=e1149]:
+            - text: ·
+            - link "case.json" [ref=e1150] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/above-hundred-estimate-unclamped/case.json
+          - generic [ref=e1151]:
+            - text: ·
+            - link "expected.json" [ref=e1152] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/above-hundred-estimate-unclamped/expected.json
+        - listitem [ref=e1153]:
+          - text: Active minimum changes currently (irregular)
+          - button "Download vector" [ref=e1154]
+          - generic [ref=e1155]:
+            - text: ·
+            - link "input.csv" [ref=e1156] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/active-minimum-changes-currently/input.csv
+          - generic [ref=e1157]:
+            - text: ·
+            - link "case.json" [ref=e1158] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/active-minimum-changes-currently/case.json
+          - generic [ref=e1159]:
+            - text: ·
+            - link "expected.json" [ref=e1160] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/active-minimum-changes-currently/expected.json
+        - listitem [ref=e1161]:
+          - text: Actual total changes currently (irregular)
+          - button "Download vector" [ref=e1162]
+          - generic [ref=e1163]:
+            - text: ·
+            - link "input.csv" [ref=e1164] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/actual-total-changes-currently/input.csv
+          - generic [ref=e1165]:
+            - text: ·
+            - link "case.json" [ref=e1166] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/actual-total-changes-currently/case.json
+          - generic [ref=e1167]:
+            - text: ·
+            - link "expected.json" [ref=e1168] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/actual-total-changes-currently/expected.json
+        - listitem [ref=e1169]:
+          - text: All missing active_minimum_outdoor_air_volume_flow_rate_setpoint (missing)
+          - button "Download vector" [ref=e1170]
+          - generic [ref=e1171]:
+            - text: ·
+            - link "input.csv" [ref=e1172] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-active_minimum_outdoor_air_volume_flow_rate_setpoint/input.csv
+          - generic [ref=e1173]:
+            - text: ·
+            - link "case.json" [ref=e1174] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-active_minimum_outdoor_air_volume_flow_rate_setpoint/case.json
+          - generic [ref=e1175]:
+            - text: ·
+            - link "expected.json" [ref=e1176] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-active_minimum_outdoor_air_volume_flow_rate_setpoint/expected.json
+        - listitem [ref=e1177]:
+          - text: All missing air_handling_unit_total_air_volume_flow_rate (missing)
+          - button "Download vector" [ref=e1178]
+          - generic [ref=e1179]:
+            - text: ·
+            - link "input.csv" [ref=e1180] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-air_handling_unit_total_air_volume_flow_rate/input.csv
+          - generic [ref=e1181]:
+            - text: ·
+            - link "case.json" [ref=e1182] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-air_handling_unit_total_air_volume_flow_rate/case.json
+          - generic [ref=e1183]:
+            - text: ·
+            - link "expected.json" [ref=e1184] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-air_handling_unit_total_air_volume_flow_rate/expected.json
+        - listitem [ref=e1185]:
+          - text: All missing mixed_air_temperature (missing)
+          - button "Download vector" [ref=e1186]
+          - generic [ref=e1187]:
+            - text: ·
+            - link "input.csv" [ref=e1188] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-mixed_air_temperature/input.csv
+          - generic [ref=e1189]:
+            - text: ·
+            - link "case.json" [ref=e1190] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-mixed_air_temperature/case.json
+          - generic [ref=e1191]:
+            - text: ·
+            - link "expected.json" [ref=e1192] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-mixed_air_temperature/expected.json
+        - listitem [ref=e1193]:
+          - text: All missing operating_state (missing)
+          - button "Download vector" [ref=e1194]
+          - generic [ref=e1195]:
+            - text: ·
+            - link "input.csv" [ref=e1196] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-operating_state/input.csv
+          - generic [ref=e1197]:
+            - text: ·
+            - link "case.json" [ref=e1198] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-operating_state/case.json
+          - generic [ref=e1199]:
+            - text: ·
+            - link "expected.json" [ref=e1200] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-operating_state/expected.json
+        - listitem [ref=e1201]:
+          - text: All missing outdoor_air_temperature_reference (missing)
+          - button "Download vector" [ref=e1202]
+          - generic [ref=e1203]:
+            - text: ·
+            - link "input.csv" [ref=e1204] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-outdoor_air_temperature_reference/input.csv
+          - generic [ref=e1205]:
+            - text: ·
+            - link "case.json" [ref=e1206] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-outdoor_air_temperature_reference/case.json
+          - generic [ref=e1207]:
+            - text: ·
+            - link "expected.json" [ref=e1208] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-outdoor_air_temperature_reference/expected.json
+        - listitem [ref=e1209]:
+          - text: All missing return_air_temperature (missing)
+          - button "Download vector" [ref=e1210]
+          - generic [ref=e1211]:
+            - text: ·
+            - link "input.csv" [ref=e1212] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-return_air_temperature/input.csv
+          - generic [ref=e1213]:
+            - text: ·
+            - link "case.json" [ref=e1214] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-return_air_temperature/case.json
+          - generic [ref=e1215]:
+            - text: ·
+            - link "expected.json" [ref=e1216] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-return_air_temperature/expected.json
+        - listitem [ref=e1217]:
+          - text: All missing zone_group_mode_last_changed_at (missing)
+          - button "Download vector" [ref=e1218]
+          - generic [ref=e1219]:
+            - text: ·
+            - link "input.csv" [ref=e1220] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-zone_group_mode_last_changed_at/input.csv
+          - generic [ref=e1221]:
+            - text: ·
+            - link "case.json" [ref=e1222] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-zone_group_mode_last_changed_at/case.json
+          - generic [ref=e1223]:
+            - text: ·
+            - link "expected.json" [ref=e1224] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-missing-zone_group_mode_last_changed_at/expected.json
+        - listitem [ref=e1225]:
+          - text: All proof unknown (missing)
+          - button "Download vector" [ref=e1226]
+          - generic [ref=e1227]:
+            - text: ·
+            - link "input.csv" [ref=e1228] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-proof-unknown/input.csv
+          - generic [ref=e1229]:
+            - text: ·
+            - link "case.json" [ref=e1230] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-proof-unknown/case.json
+          - generic [ref=e1231]:
+            - text: ·
+            - link "expected.json" [ref=e1232] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/all-proof-unknown/expected.json
+        - listitem [ref=e1233]:
+          - text: Coverage floor above (boundary)
+          - button "Download vector" [ref=e1234]
+          - generic [ref=e1235]:
+            - text: ·
+            - link "input.csv" [ref=e1236] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/coverage-floor-above/input.csv
+          - generic [ref=e1237]:
+            - text: ·
+            - link "case.json" [ref=e1238] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/coverage-floor-above/case.json
+          - generic [ref=e1239]:
+            - text: ·
+            - link "expected.json" [ref=e1240] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/coverage-floor-above/expected.json
+        - listitem [ref=e1241]:
+          - text: Coverage floor equality (boundary)
+          - button "Download vector" [ref=e1242]
+          - generic [ref=e1243]:
+            - text: ·
+            - link "input.csv" [ref=e1244] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/coverage-floor-equality/input.csv
+          - generic [ref=e1245]:
+            - text: ·
+            - link "case.json" [ref=e1246] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/coverage-floor-equality/case.json
+          - generic [ref=e1247]:
+            - text: ·
+            - link "expected.json" [ref=e1248] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/coverage-floor-equality/expected.json
+        - listitem [ref=e1249]:
+          - text: Current denominator zero with valid means (missing)
+          - button "Download vector" [ref=e1250]
+          - generic [ref=e1251]:
+            - text: ·
+            - link "input.csv" [ref=e1252] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-denominator-zero-with-valid-means/input.csv
+          - generic [ref=e1253]:
+            - text: ·
+            - link "case.json" [ref=e1254] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-denominator-zero-with-valid-means/case.json
+          - generic [ref=e1255]:
+            - text: ·
+            - link "expected.json" [ref=e1256] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-denominator-zero-with-valid-means/expected.json
+        - listitem [ref=e1257]:
+          - text: Current mixed not mean (boundary)
+          - button "Download vector" [ref=e1258]
+          - generic [ref=e1259]:
+            - text: ·
+            - link "input.csv" [ref=e1260] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-mixed-not-mean/input.csv
+          - generic [ref=e1261]:
+            - text: ·
+            - link "case.json" [ref=e1262] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-mixed-not-mean/case.json
+          - generic [ref=e1263]:
+            - text: ·
+            - link "expected.json" [ref=e1264] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-mixed-not-mean/expected.json
+        - listitem [ref=e1265]:
+          - text: Current outdoor not mean (boundary)
+          - button "Download vector" [ref=e1266]
+          - generic [ref=e1267]:
+            - text: ·
+            - link "input.csv" [ref=e1268] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-outdoor-not-mean/input.csv
+          - generic [ref=e1269]:
+            - text: ·
+            - link "case.json" [ref=e1270] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-outdoor-not-mean/case.json
+          - generic [ref=e1271]:
+            - text: ·
+            - link "expected.json" [ref=e1272] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-outdoor-not-mean/expected.json
+        - listitem [ref=e1273]:
+          - text: Current return not mean (boundary)
+          - button "Download vector" [ref=e1274]
+          - generic [ref=e1275]:
+            - text: ·
+            - link "input.csv" [ref=e1276] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-return-not-mean/input.csv
+          - generic [ref=e1277]:
+            - text: ·
+            - link "case.json" [ref=e1278] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-return-not-mean/case.json
+          - generic [ref=e1279]:
+            - text: ·
+            - link "expected.json" [ref=e1280] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/current-return-not-mean/expected.json
+        - listitem [ref=e1281]:
+          - text: Default test expiry (irregular)
+          - button "Download vector" [ref=e1282]
+          - generic [ref=e1283]:
+            - text: ·
+            - link "input.csv" [ref=e1284] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/default-test-expiry/input.csv
+          - generic [ref=e1285]:
+            - text: ·
+            - link "case.json" [ref=e1286] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/default-test-expiry/case.json
+          - generic [ref=e1287]:
+            - text: ·
+            - link "expected.json" [ref=e1288] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/default-test-expiry/expected.json
+        - listitem [ref=e1289]:
+          - text: Default windows (irregular)
+          - button "Download vector" [ref=e1290]
+          - generic [ref=e1291]:
+            - text: ·
+            - link "input.csv" [ref=e1292] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/default-windows/input.csv
+          - generic [ref=e1293]:
+            - text: ·
+            - link "case.json" [ref=e1294] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/default-windows/case.json
+          - generic [ref=e1295]:
+            - text: ·
+            - link "expected.json" [ref=e1296] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/default-windows/expected.json
+        - listitem [ref=e1297]:
+          - text: Eligibility failure resets confirmation streak (missing)
+          - button "Download vector" [ref=e1298]
+          - generic [ref=e1299]:
+            - text: ·
+            - link "input.csv" [ref=e1300] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-breaks-confirmation/input.csv
+          - generic [ref=e1301]:
+            - text: ·
+            - link "case.json" [ref=e1302] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-breaks-confirmation/case.json
+          - generic [ref=e1303]:
+            - text: ·
+            - link "expected.json" [ref=e1304] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-breaks-confirmation/expected.json
+        - listitem [ref=e1305]:
+          - text: Eligibility does not restart holdoff (missing)
+          - button "Download vector" [ref=e1306]
+          - generic [ref=e1307]:
+            - text: ·
+            - link "input.csv" [ref=e1308] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-does-not-restart-holdoff/input.csv
+          - generic [ref=e1309]:
+            - text: ·
+            - link "case.json" [ref=e1310] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-does-not-restart-holdoff/case.json
+          - generic [ref=e1311]:
+            - text: ·
+            - link "expected.json" [ref=e1312] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-does-not-restart-holdoff/expected.json
+        - listitem [ref=e1313]:
+          - text: Eligibility preserves banks (missing)
+          - button "Download vector" [ref=e1314]
+          - generic [ref=e1315]:
+            - text: ·
+            - link "input.csv" [ref=e1316] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-preserves-banks/input.csv
+          - generic [ref=e1317]:
+            - text: ·
+            - link "case.json" [ref=e1318] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-preserves-banks/case.json
+          - generic [ref=e1319]:
+            - text: ·
+            - link "expected.json" [ref=e1320] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/eligibility-preserves-banks/expected.json
+        - listitem [ref=e1321]:
+          - text: Empty input (missing)
+          - button "Download vector" [ref=e1322]
+          - generic [ref=e1323]:
+            - text: ·
+            - link "input.csv" [ref=e1324] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/empty-input/input.csv
+          - generic [ref=e1325]:
+            - text: ·
+            - link "case.json" [ref=e1326] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/empty-input/case.json
+          - generic [ref=e1327]:
+            - text: ·
+            - link "expected.json" [ref=e1328] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/empty-input/expected.json
+        - listitem [ref=e1329]:
+          - text: Fault (fault)
+          - button "Download vector" [ref=e1330]
+          - generic [ref=e1331]:
+            - text: ·
+            - link "input.csv" [ref=e1332] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/fault/input.csv
+          - generic [ref=e1333]:
+            - text: ·
+            - link "case.json" [ref=e1334] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/fault/case.json
+          - generic [ref=e1335]:
+            - text: ·
+            - link "expected.json" [ref=e1336] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/fault/expected.json
+        - listitem [ref=e1337]:
+          - text: Future mode not rehabilitated (missing)
+          - button "Download vector" [ref=e1338]
+          - generic [ref=e1339]:
+            - text: ·
+            - link "input.csv" [ref=e1340] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/future-mode-not-rehabilitated/input.csv
+          - generic [ref=e1341]:
+            - text: ·
+            - link "case.json" [ref=e1342] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/future-mode-not-rehabilitated/case.json
+          - generic [ref=e1343]:
+            - text: ·
+            - link "expected.json" [ref=e1344] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/future-mode-not-rehabilitated/expected.json
+        - listitem [ref=e1345]:
+          - text: Gap resets means (gap)
+          - button "Download vector" [ref=e1346]
+          - generic [ref=e1347]:
+            - text: ·
+            - link "input.csv" [ref=e1348] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/gap-resets-means/input.csv
+          - generic [ref=e1349]:
+            - text: ·
+            - link "case.json" [ref=e1350] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/gap-resets-means/case.json
+          - generic [ref=e1351]:
+            - text: ·
+            - link "expected.json" [ref=e1352] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/gap-resets-means/expected.json
+        - listitem [ref=e1353]:
+          - text: Gate off (gate_off)
+          - button "Download vector" [ref=e1354]
+          - generic [ref=e1355]:
+            - text: ·
+            - link "input.csv" [ref=e1356] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/gate-off/input.csv
+          - generic [ref=e1357]:
+            - text: ·
+            - link "case.json" [ref=e1358] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/gate-off/case.json
+          - generic [ref=e1359]:
+            - text: ·
+            - link "expected.json" [ref=e1360] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/gate-off/expected.json
+        - listitem [ref=e1361]:
+          - text: Healthy (healthy)
+          - button "Download vector" [ref=e1362]
+          - generic [ref=e1363]:
+            - text: ·
+            - link "input.csv" [ref=e1364] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/healthy/input.csv
+          - generic [ref=e1365]:
+            - text: ·
+            - link "case.json" [ref=e1366] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/healthy/case.json
+          - generic [ref=e1367]:
+            - text: ·
+            - link "expected.json" [ref=e1368] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/healthy/expected.json
+        - listitem [ref=e1369]:
+          - text: Hundred point allowance equality (boundary)
+          - button "Download vector" [ref=e1370]
+          - generic [ref=e1371]:
+            - text: ·
+            - link "input.csv" [ref=e1372] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/hundred-point-allowance-equality/input.csv
+          - generic [ref=e1373]:
+            - text: ·
+            - link "case.json" [ref=e1374] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/hundred-point-allowance-equality/case.json
+          - generic [ref=e1375]:
+            - text: ·
+            - link "expected.json" [ref=e1376] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/hundred-point-allowance-equality/expected.json
+        - listitem [ref=e1377]:
+          - text: Invalid state 0 (missing)
+          - button "Download vector" [ref=e1378]
+          - generic [ref=e1379]:
+            - text: ·
+            - link "input.csv" [ref=e1380] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-0/input.csv
+          - generic [ref=e1381]:
+            - text: ·
+            - link "case.json" [ref=e1382] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-0/case.json
+          - generic [ref=e1383]:
+            - text: ·
+            - link "expected.json" [ref=e1384] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-0/expected.json
+        - listitem [ref=e1385]:
+          - text: Invalid state 1_5 (missing)
+          - button "Download vector" [ref=e1386]
+          - generic [ref=e1387]:
+            - text: ·
+            - link "input.csv" [ref=e1388] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-1_5/input.csv
+          - generic [ref=e1389]:
+            - text: ·
+            - link "case.json" [ref=e1390] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-1_5/case.json
+          - generic [ref=e1391]:
+            - text: ·
+            - link "expected.json" [ref=e1392] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-1_5/expected.json
+        - listitem [ref=e1393]:
+          - text: Invalid state 6 (missing)
+          - button "Download vector" [ref=e1394]
+          - generic [ref=e1395]:
+            - text: ·
+            - link "input.csv" [ref=e1396] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-6/input.csv
+          - generic [ref=e1397]:
+            - text: ·
+            - link "case.json" [ref=e1398] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-6/case.json
+          - generic [ref=e1399]:
+            - text: ·
+            - link "expected.json" [ref=e1400] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/invalid-state-6/expected.json
+        - listitem [ref=e1401]:
+          - text: Irregular confirmation (irregular)
+          - button "Download vector" [ref=e1402]
+          - generic [ref=e1403]:
+            - text: ·
+            - link "input.csv" [ref=e1404] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/irregular-confirmation/input.csv
+          - generic [ref=e1405]:
+            - text: ·
+            - link "case.json" [ref=e1406] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/irregular-confirmation/case.json
+          - generic [ref=e1407]:
+            - text: ·
+            - link "expected.json" [ref=e1408] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/irregular-confirmation/expected.json
+        - listitem [ref=e1409]:
+          - text: Lower above (fault)
+          - button "Download vector" [ref=e1410]
+          - generic [ref=e1411]:
+            - text: ·
+            - link "input.csv" [ref=e1412] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/lower-above/input.csv
+          - generic [ref=e1413]:
+            - text: ·
+            - link "case.json" [ref=e1414] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/lower-above/case.json
+          - generic [ref=e1415]:
+            - text: ·
+            - link "expected.json" [ref=e1416] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/lower-above/expected.json
+        - listitem [ref=e1417]:
+          - text: Lower equality (boundary)
+          - button "Download vector" [ref=e1418]
+          - generic [ref=e1419]:
+            - text: ·
+            - link "input.csv" [ref=e1420] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/lower-equality/input.csv
+          - generic [ref=e1421]:
+            - text: ·
+            - link "case.json" [ref=e1422] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/lower-equality/case.json
+          - generic [ref=e1423]:
+            - text: ·
+            - link "expected.json" [ref=e1424] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/lower-equality/expected.json
+        - listitem [ref=e1425]:
+          - text: Min above total equality (boundary)
+          - button "Download vector" [ref=e1426]
+          - generic [ref=e1427]:
+            - text: ·
+            - link "input.csv" [ref=e1428] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/min-above-total-equality/input.csv
+          - generic [ref=e1429]:
+            - text: ·
+            - link "case.json" [ref=e1430] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/min-above-total-equality/case.json
+          - generic [ref=e1431]:
+            - text: ·
+            - link "expected.json" [ref=e1432] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/min-above-total-equality/expected.json
+        - listitem [ref=e1433]:
+          - text: Min above total unclamped (fault)
+          - button "Download vector" [ref=e1434]
+          - generic [ref=e1435]:
+            - text: ·
+            - link "input.csv" [ref=e1436] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/min-above-total-unclamped/input.csv
+          - generic [ref=e1437]:
+            - text: ·
+            - link "case.json" [ref=e1438] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/min-above-total-unclamped/case.json
+          - generic [ref=e1439]:
+            - text: ·
+            - link "expected.json" [ref=e1440] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/min-above-total-unclamped/expected.json
+        - listitem [ref=e1441]:
+          - text: Missing active_minimum_outdoor_air_volume_flow_rate_setpoint (missing)
+          - button "Download vector" [ref=e1442]
+          - generic [ref=e1443]:
+            - text: ·
+            - link "input.csv" [ref=e1444] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-active_minimum_outdoor_air_volume_flow_rate_setpoint/input.csv
+          - generic [ref=e1445]:
+            - text: ·
+            - link "case.json" [ref=e1446] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-active_minimum_outdoor_air_volume_flow_rate_setpoint/case.json
+          - generic [ref=e1447]:
+            - text: ·
+            - link "expected.json" [ref=e1448] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-active_minimum_outdoor_air_volume_flow_rate_setpoint/expected.json
+        - listitem [ref=e1449]:
+          - text: Missing air_handling_unit_total_air_volume_flow_rate (missing)
+          - button "Download vector" [ref=e1450]
+          - generic [ref=e1451]:
+            - text: ·
+            - link "input.csv" [ref=e1452] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-air_handling_unit_total_air_volume_flow_rate/input.csv
+          - generic [ref=e1453]:
+            - text: ·
+            - link "case.json" [ref=e1454] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-air_handling_unit_total_air_volume_flow_rate/case.json
+          - generic [ref=e1455]:
+            - text: ·
+            - link "expected.json" [ref=e1456] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-air_handling_unit_total_air_volume_flow_rate/expected.json
+        - listitem [ref=e1457]:
+          - text: Missing mat preserves banks (missing)
+          - button "Download vector" [ref=e1458]
+          - generic [ref=e1459]:
+            - text: ·
+            - link "input.csv" [ref=e1460] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-mat-preserves-banks/input.csv
+          - generic [ref=e1461]:
+            - text: ·
+            - link "case.json" [ref=e1462] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-mat-preserves-banks/case.json
+          - generic [ref=e1463]:
+            - text: ·
+            - link "expected.json" [ref=e1464] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-mat-preserves-banks/expected.json
+        - listitem [ref=e1465]:
+          - text: Missing mixed_air_temperature (missing)
+          - button "Download vector" [ref=e1466]
+          - generic [ref=e1467]:
+            - text: ·
+            - link "input.csv" [ref=e1468] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-mixed_air_temperature/input.csv
+          - generic [ref=e1469]:
+            - text: ·
+            - link "case.json" [ref=e1470] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-mixed_air_temperature/case.json
+          - generic [ref=e1471]:
+            - text: ·
+            - link "expected.json" [ref=e1472] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-mixed_air_temperature/expected.json
+        - listitem [ref=e1473]:
+          - text: Missing operating_state (missing)
+          - button "Download vector" [ref=e1474]
+          - generic [ref=e1475]:
+            - text: ·
+            - link "input.csv" [ref=e1476] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-operating_state/input.csv
+          - generic [ref=e1477]:
+            - text: ·
+            - link "case.json" [ref=e1478] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-operating_state/case.json
+          - generic [ref=e1479]:
+            - text: ·
+            - link "expected.json" [ref=e1480] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-operating_state/expected.json
+        - listitem [ref=e1481]:
+          - text: Missing outdoor_air_temperature_reference (missing)
+          - button "Download vector" [ref=e1482]
+          - generic [ref=e1483]:
+            - text: ·
+            - link "input.csv" [ref=e1484] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-outdoor_air_temperature_reference/input.csv
+          - generic [ref=e1485]:
+            - text: ·
+            - link "case.json" [ref=e1486] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-outdoor_air_temperature_reference/case.json
+          - generic [ref=e1487]:
+            - text: ·
+            - link "expected.json" [ref=e1488] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-outdoor_air_temperature_reference/expected.json
+        - listitem [ref=e1489]:
+          - text: Missing return_air_temperature (missing)
+          - button "Download vector" [ref=e1490]
+          - generic [ref=e1491]:
+            - text: ·
+            - link "input.csv" [ref=e1492] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-return_air_temperature/input.csv
+          - generic [ref=e1493]:
+            - text: ·
+            - link "case.json" [ref=e1494] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-return_air_temperature/case.json
+          - generic [ref=e1495]:
+            - text: ·
+            - link "expected.json" [ref=e1496] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-return_air_temperature/expected.json
+        - listitem [ref=e1497]:
+          - text: Missing supply_fan_operating_status (missing)
+          - button "Download vector" [ref=e1498]
+          - generic [ref=e1499]:
+            - text: ·
+            - link "input.csv" [ref=e1500] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-supply_fan_operating_status/input.csv
+          - generic [ref=e1501]:
+            - text: ·
+            - link "case.json" [ref=e1502] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-supply_fan_operating_status/case.json
+          - generic [ref=e1503]:
+            - text: ·
+            - link "expected.json" [ref=e1504] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-supply_fan_operating_status/expected.json
+        - listitem [ref=e1505]:
+          - text: Missing zone_group_mode_last_changed_at (missing)
+          - button "Download vector" [ref=e1506]
+          - generic [ref=e1507]:
+            - text: ·
+            - link "input.csv" [ref=e1508] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-zone_group_mode_last_changed_at/input.csv
+          - generic [ref=e1509]:
+            - text: ·
+            - link "case.json" [ref=e1510] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-zone_group_mode_last_changed_at/case.json
+          - generic [ref=e1511]:
+            - text: ·
+            - link "expected.json" [ref=e1512] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/missing-zone_group_mode_last_changed_at/expected.json
+        - listitem [ref=e1513]:
+          - text: Mode suppression (boundary)
+          - button "Download vector" [ref=e1514]
+          - generic [ref=e1515]:
+            - text: ·
+            - link "input.csv" [ref=e1516] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/mode-suppression/input.csv
+          - generic [ref=e1517]:
+            - text: ·
+            - link "case.json" [ref=e1518] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/mode-suppression/case.json
+          - generic [ref=e1519]:
+            - text: ·
+            - link "expected.json" [ref=e1520] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/mode-suppression/expected.json
+        - listitem [ref=e1521]:
+          - text: Negative active minimum (missing)
+          - button "Download vector" [ref=e1522]
+          - generic [ref=e1523]:
+            - text: ·
+            - link "input.csv" [ref=e1524] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-active-minimum/input.csv
+          - generic [ref=e1525]:
+            - text: ·
+            - link "case.json" [ref=e1526] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-active-minimum/case.json
+          - generic [ref=e1527]:
+            - text: ·
+            - link "expected.json" [ref=e1528] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-active-minimum/expected.json
+        - listitem [ref=e1529]:
+          - text: Negative estimate unclamped (fault)
+          - button "Download vector" [ref=e1530]
+          - generic [ref=e1531]:
+            - text: ·
+            - link "input.csv" [ref=e1532] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-estimate-unclamped/input.csv
+          - generic [ref=e1533]:
+            - text: ·
+            - link "case.json" [ref=e1534] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-estimate-unclamped/case.json
+          - generic [ref=e1535]:
+            - text: ·
+            - link "expected.json" [ref=e1536] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-estimate-unclamped/expected.json
+        - listitem [ref=e1537]:
+          - text: Negative total flow (missing)
+          - button "Download vector" [ref=e1538]
+          - generic [ref=e1539]:
+            - text: ·
+            - link "input.csv" [ref=e1540] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-total-flow/input.csv
+          - generic [ref=e1541]:
+            - text: ·
+            - link "case.json" [ref=e1542] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-total-flow/case.json
+          - generic [ref=e1543]:
+            - text: ·
+            - link "expected.json" [ref=e1544] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/negative-total-flow/expected.json
+        - listitem [ref=e1545]:
+          - text: No timer events across gap (gap)
+          - button "Download vector" [ref=e1546]
+          - generic [ref=e1547]:
+            - text: ·
+            - link "input.csv" [ref=e1548] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/no-timer-events-across-gap/input.csv
+          - generic [ref=e1549]:
+            - text: ·
+            - link "case.json" [ref=e1550] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/no-timer-events-across-gap/case.json
+          - generic [ref=e1551]:
+            - text: ·
+            - link "expected.json" [ref=e1552] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/no-timer-events-across-gap/expected.json
+        - listitem [ref=e1553]:
+          - text: Oversized gap (gap)
+          - button "Download vector" [ref=e1554]
+          - generic [ref=e1555]:
+            - text: ·
+            - link "input.csv" [ref=e1556] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/oversized-gap/input.csv
+          - generic [ref=e1557]:
+            - text: ·
+            - link "case.json" [ref=e1558] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/oversized-gap/case.json
+          - generic [ref=e1559]:
+            - text: ·
+            - link "expected.json" [ref=e1560] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/oversized-gap/expected.json
+        - listitem [ref=e1561]:
+          - text: Proof above threshold (boundary)
+          - button "Download vector" [ref=e1562]
+          - generic [ref=e1563]:
+            - text: ·
+            - link "input.csv" [ref=e1564] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-above-threshold/input.csv
+          - generic [ref=e1565]:
+            - text: ·
+            - link "case.json" [ref=e1566] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-above-threshold/case.json
+          - generic [ref=e1567]:
+            - text: ·
+            - link "expected.json" [ref=e1568] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-above-threshold/expected.json
+        - listitem [ref=e1569]:
+          - text: Proof exact threshold (boundary)
+          - button "Download vector" [ref=e1570]
+          - generic [ref=e1571]:
+            - text: ·
+            - link "input.csv" [ref=e1572] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-exact-threshold/input.csv
+          - generic [ref=e1573]:
+            - text: ·
+            - link "case.json" [ref=e1574] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-exact-threshold/case.json
+          - generic [ref=e1575]:
+            - text: ·
+            - link "expected.json" [ref=e1576] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-exact-threshold/expected.json
+        - listitem [ref=e1577]:
+          - text: Proof off resets banks (gate_off)
+          - button "Download vector" [ref=e1578]
+          - generic [ref=e1579]:
+            - text: ·
+            - link "input.csv" [ref=e1580] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-off-resets-banks/input.csv
+          - generic [ref=e1581]:
+            - text: ·
+            - link "case.json" [ref=e1582] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-off-resets-banks/case.json
+          - generic [ref=e1583]:
+            - text: ·
+            - link "expected.json" [ref=e1584] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/proof-off-resets-banks/expected.json
+        - listitem [ref=e1585]:
+          - text: Return hole only (missing)
+          - button "Download vector" [ref=e1586]
+          - generic [ref=e1587]:
+            - text: ·
+            - link "input.csv" [ref=e1588] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/return-hole-only/input.csv
+          - generic [ref=e1589]:
+            - text: ·
+            - link "case.json" [ref=e1590] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/return-hole-only/case.json
+          - generic [ref=e1591]:
+            - text: ·
+            - link "expected.json" [ref=e1592] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/return-hole-only/expected.json
+        - listitem [ref=e1593]:
+          - text: Separation below (boundary)
+          - button "Download vector" [ref=e1594]
+          - generic [ref=e1595]:
+            - text: ·
+            - link "input.csv" [ref=e1596] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-below/input.csv
+          - generic [ref=e1597]:
+            - text: ·
+            - link "case.json" [ref=e1598] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-below/case.json
+          - generic [ref=e1599]:
+            - text: ·
+            - link "expected.json" [ref=e1600] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-below/expected.json
+        - listitem [ref=e1601]:
+          - text: Separation equality (boundary)
+          - button "Download vector" [ref=e1602]
+          - generic [ref=e1603]:
+            - text: ·
+            - link "input.csv" [ref=e1604] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-equality/input.csv
+          - generic [ref=e1605]:
+            - text: ·
+            - link "case.json" [ref=e1606] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-equality/case.json
+          - generic [ref=e1607]:
+            - text: ·
+            - link "expected.json" [ref=e1608] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-equality/expected.json
+        - listitem [ref=e1609]:
+          - text: Separation failure preserves banks (boundary)
+          - button "Download vector" [ref=e1610]
+          - generic [ref=e1611]:
+            - text: ·
+            - link "input.csv" [ref=e1612] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-failure-preserves-banks/input.csv
+          - generic [ref=e1613]:
+            - text: ·
+            - link "case.json" [ref=e1614] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-failure-preserves-banks/case.json
+          - generic [ref=e1615]:
+            - text: ·
+            - link "expected.json" [ref=e1616] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/separation-failure-preserves-banks/expected.json
+        - listitem [ref=e1617]:
+          - text: Single sample (irregular)
+          - button "Download vector" [ref=e1618]
+          - generic [ref=e1619]:
+            - text: ·
+            - link "input.csv" [ref=e1620] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/single-sample/input.csv
+          - generic [ref=e1621]:
+            - text: ·
+            - link "case.json" [ref=e1622] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/single-sample/case.json
+          - generic [ref=e1623]:
+            - text: ·
+            - link "expected.json" [ref=e1624] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/single-sample/expected.json
+        - listitem [ref=e1625]:
+          - text: Sparse mode expiry (irregular)
+          - button "Download vector" [ref=e1626]
+          - generic [ref=e1627]:
+            - text: ·
+            - link "input.csv" [ref=e1628] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/sparse-mode-expiry/input.csv
+          - generic [ref=e1629]:
+            - text: ·
+            - link "case.json" [ref=e1630] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/sparse-mode-expiry/case.json
+          - generic [ref=e1631]:
+            - text: ·
+            - link "expected.json" [ref=e1632] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/sparse-mode-expiry/expected.json
+        - listitem [ref=e1633]:
+          - text: Sparse test expiry restores mode (irregular)
+          - button "Download vector" [ref=e1634]
+          - generic [ref=e1635]:
+            - text: ·
+            - link "input.csv" [ref=e1636] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/sparse-test-expiry-restores-mode/input.csv
+          - generic [ref=e1637]:
+            - text: ·
+            - link "case.json" [ref=e1638] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/sparse-test-expiry-restores-mode/case.json
+          - generic [ref=e1639]:
+            - text: ·
+            - link "expected.json" [ref=e1640] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/sparse-test-expiry-restores-mode/expected.json
+        - listitem [ref=e1641]:
+          - text: Startup holdoff (boundary)
+          - button "Download vector" [ref=e1642]
+          - generic [ref=e1643]:
+            - text: ·
+            - link "input.csv" [ref=e1644] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/startup-holdoff/input.csv
+          - generic [ref=e1645]:
+            - text: ·
+            - link "case.json" [ref=e1646] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/startup-holdoff/case.json
+          - generic [ref=e1647]:
+            - text: ·
+            - link "expected.json" [ref=e1648] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/startup-holdoff/expected.json
+        - listitem [ref=e1649]:
+          - text: State does not restart holdoff (gate_off)
+          - button "Download vector" [ref=e1650]
+          - generic [ref=e1651]:
+            - text: ·
+            - link "input.csv" [ref=e1652] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/state-does-not-restart-holdoff/input.csv
+          - generic [ref=e1653]:
+            - text: ·
+            - link "case.json" [ref=e1654] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/state-does-not-restart-holdoff/case.json
+          - generic [ref=e1655]:
+            - text: ·
+            - link "expected.json" [ref=e1656] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/state-does-not-restart-holdoff/expected.json
+        - listitem [ref=e1657]:
+          - text: State four (fault)
+          - button "Download vector" [ref=e1658]
+          - generic [ref=e1659]:
+            - text: ·
+            - link "input.csv" [ref=e1660] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/state-four/input.csv
+          - generic [ref=e1661]:
+            - text: ·
+            - link "case.json" [ref=e1662] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/state-four/case.json
+          - generic [ref=e1663]:
+            - text: ·
+            - link "expected.json" [ref=e1664] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/state-four/expected.json
+        - listitem [ref=e1665]:
+          - text: Supported transition preserves streak (boundary)
+          - button "Download vector" [ref=e1666]
+          - generic [ref=e1667]:
+            - text: ·
+            - link "input.csv" [ref=e1668] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/supported-transition-preserves-streak/input.csv
+          - generic [ref=e1669]:
+            - text: ·
+            - link "case.json" [ref=e1670] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/supported-transition-preserves-streak/case.json
+          - generic [ref=e1671]:
+            - text: ·
+            - link "expected.json" [ref=e1672] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/supported-transition-preserves-streak/expected.json
+        - listitem [ref=e1673]:
+          - text: Test bypasses mode confirmation (irregular)
+          - button "Download vector" [ref=e1674]
+          - generic [ref=e1675]:
+            - text: ·
+            - link "input.csv" [ref=e1676] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-bypasses-mode-confirmation/input.csv
+          - generic [ref=e1677]:
+            - text: ·
+            - link "case.json" [ref=e1678] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-bypasses-mode-confirmation/case.json
+          - generic [ref=e1679]:
+            - text: ·
+            - link "expected.json" [ref=e1680] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-bypasses-mode-confirmation/expected.json
+        - listitem [ref=e1681]:
+          - text: Test does not bypass eligibility (missing)
+          - button "Download vector" [ref=e1682]
+          - generic [ref=e1683]:
+            - text: ·
+            - link "input.csv" [ref=e1684] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-eligibility/input.csv
+          - generic [ref=e1685]:
+            - text: ·
+            - link "case.json" [ref=e1686] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-eligibility/case.json
+          - generic [ref=e1687]:
+            - text: ·
+            - link "expected.json" [ref=e1688] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-eligibility/expected.json
+        - listitem [ref=e1689]:
+          - text: Test does not bypass separation (boundary)
+          - button "Download vector" [ref=e1690]
+          - generic [ref=e1691]:
+            - text: ·
+            - link "input.csv" [ref=e1692] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-separation/input.csv
+          - generic [ref=e1693]:
+            - text: ·
+            - link "case.json" [ref=e1694] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-separation/case.json
+          - generic [ref=e1695]:
+            - text: ·
+            - link "expected.json" [ref=e1696] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-separation/expected.json
+        - listitem [ref=e1697]:
+          - text: Test does not bypass startup (boundary)
+          - button "Download vector" [ref=e1698]
+          - generic [ref=e1699]:
+            - text: ·
+            - link "input.csv" [ref=e1700] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-startup/input.csv
+          - generic [ref=e1701]:
+            - text: ·
+            - link "case.json" [ref=e1702] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-startup/case.json
+          - generic [ref=e1703]:
+            - text: ·
+            - link "expected.json" [ref=e1704] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-startup/expected.json
+        - listitem [ref=e1705]:
+          - text: Test does not bypass state (gate_off)
+          - button "Download vector" [ref=e1706]
+          - generic [ref=e1707]:
+            - text: ·
+            - link "input.csv" [ref=e1708] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-state/input.csv
+          - generic [ref=e1709]:
+            - text: ·
+            - link "case.json" [ref=e1710] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-state/case.json
+          - generic [ref=e1711]:
+            - text: ·
+            - link "expected.json" [ref=e1712] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-state/expected.json
+        - listitem [ref=e1713]:
+          - text: Test does not bypass window (irregular)
+          - button "Download vector" [ref=e1714]
+          - generic [ref=e1715]:
+            - text: ·
+            - link "input.csv" [ref=e1716] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-window/input.csv
+          - generic [ref=e1717]:
+            - text: ·
+            - link "case.json" [ref=e1718] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-window/case.json
+          - generic [ref=e1719]:
+            - text: ·
+            - link "expected.json" [ref=e1720] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/test-does-not-bypass-window/expected.json
+        - listitem [ref=e1721]:
+          - text: Tiny exact nonzero denominator remains eligible (boundary)
+          - button "Download vector" [ref=e1722]
+          - generic [ref=e1723]:
+            - text: ·
+            - link "input.csv" [ref=e1724] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/tiny-nonzero-denominator/input.csv
+          - generic [ref=e1725]:
+            - text: ·
+            - link "case.json" [ref=e1726] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/tiny-nonzero-denominator/case.json
+          - generic [ref=e1727]:
+            - text: ·
+            - link "expected.json" [ref=e1728] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/tiny-nonzero-denominator/expected.json
+        - listitem [ref=e1729]:
+          - text: Unequal windows (irregular)
+          - button "Download vector" [ref=e1730]
+          - generic [ref=e1731]:
+            - text: ·
+            - link "input.csv" [ref=e1732] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unequal-windows/input.csv
+          - generic [ref=e1733]:
+            - text: ·
+            - link "case.json" [ref=e1734] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unequal-windows/case.json
+          - generic [ref=e1735]:
+            - text: ·
+            - link "expected.json" [ref=e1736] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unequal-windows/expected.json
+        - listitem [ref=e1737]:
+          - text: Unknown breaks streak (missing)
+          - button "Download vector" [ref=e1738]
+          - generic [ref=e1739]:
+            - text: ·
+            - link "input.csv" [ref=e1740] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unknown-breaks-streak/input.csv
+          - generic [ref=e1741]:
+            - text: ·
+            - link "case.json" [ref=e1742] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unknown-breaks-streak/case.json
+          - generic [ref=e1743]:
+            - text: ·
+            - link "expected.json" [ref=e1744] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unknown-breaks-streak/expected.json
+        - listitem [ref=e1745]:
+          - text: Unknown state preserves banks (missing)
+          - button "Download vector" [ref=e1746]
+          - generic [ref=e1747]:
+            - text: ·
+            - link "input.csv" [ref=e1748] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unknown-state-preserves-banks/input.csv
+          - generic [ref=e1749]:
+            - text: ·
+            - link "case.json" [ref=e1750] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unknown-state-preserves-banks/case.json
+          - generic [ref=e1751]:
+            - text: ·
+            - link "expected.json" [ref=e1752] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unknown-state-preserves-banks/expected.json
+        - listitem [ref=e1753]:
+          - text: Unsupported breaks streak (gate_off)
+          - button "Download vector" [ref=e1754]
+          - generic [ref=e1755]:
+            - text: ·
+            - link "input.csv" [ref=e1756] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-breaks-streak/input.csv
+          - generic [ref=e1757]:
+            - text: ·
+            - link "case.json" [ref=e1758] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-breaks-streak/case.json
+          - generic [ref=e1759]:
+            - text: ·
+            - link "expected.json" [ref=e1760] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-breaks-streak/expected.json
+        - listitem [ref=e1761]:
+          - text: Unsupported state 2 (gate_off)
+          - button "Download vector" [ref=e1762]
+          - generic [ref=e1763]:
+            - text: ·
+            - link "input.csv" [ref=e1764] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-2/input.csv
+          - generic [ref=e1765]:
+            - text: ·
+            - link "case.json" [ref=e1766] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-2/case.json
+          - generic [ref=e1767]:
+            - text: ·
+            - link "expected.json" [ref=e1768] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-2/expected.json
+        - listitem [ref=e1769]:
+          - text: Unsupported state 3 (gate_off)
+          - button "Download vector" [ref=e1770]
+          - generic [ref=e1771]:
+            - text: ·
+            - link "input.csv" [ref=e1772] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-3/input.csv
+          - generic [ref=e1773]:
+            - text: ·
+            - link "case.json" [ref=e1774] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-3/case.json
+          - generic [ref=e1775]:
+            - text: ·
+            - link "expected.json" [ref=e1776] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-3/expected.json
+        - listitem [ref=e1777]:
+          - text: Unsupported state 5 (gate_off)
+          - button "Download vector" [ref=e1778]
+          - generic [ref=e1779]:
+            - text: ·
+            - link "input.csv" [ref=e1780] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-5/input.csv
+          - generic [ref=e1781]:
+            - text: ·
+            - link "case.json" [ref=e1782] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-5/case.json
+          - generic [ref=e1783]:
+            - text: ·
+            - link "expected.json" [ref=e1784] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-5/expected.json
+        - listitem [ref=e1785]:
+          - text: Unsupported state preserves banks (gate_off)
+          - button "Download vector" [ref=e1786]
+          - generic [ref=e1787]:
+            - text: ·
+            - link "input.csv" [ref=e1788] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-preserves-banks/input.csv
+          - generic [ref=e1789]:
+            - text: ·
+            - link "case.json" [ref=e1790] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-preserves-banks/case.json
+          - generic [ref=e1791]:
+            - text: ·
+            - link "expected.json" [ref=e1792] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/unsupported-state-preserves-banks/expected.json
+        - listitem [ref=e1793]:
+          - text: Upper above (fault)
+          - button "Download vector" [ref=e1794]
+          - generic [ref=e1795]:
+            - text: ·
+            - link "input.csv" [ref=e1796] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/upper-above/input.csv
+          - generic [ref=e1797]:
+            - text: ·
+            - link "case.json" [ref=e1798] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/upper-above/case.json
+          - generic [ref=e1799]:
+            - text: ·
+            - link "expected.json" [ref=e1800] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/upper-above/expected.json
+        - listitem [ref=e1801]:
+          - text: Upper equality (boundary)
+          - button "Download vector" [ref=e1802]
+          - generic [ref=e1803]:
+            - text: ·
+            - link "input.csv" [ref=e1804] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/upper-equality/input.csv
+          - generic [ref=e1805]:
+            - text: ·
+            - link "case.json" [ref=e1806] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/upper-equality/case.json
+          - generic [ref=e1807]:
+            - text: ·
+            - link "expected.json" [ref=e1808] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/upper-equality/expected.json
+        - listitem [ref=e1809]:
+          - text: Zero allowance equality (boundary)
+          - button "Download vector" [ref=e1810]
+          - generic [ref=e1811]:
+            - text: ·
+            - link "input.csv" [ref=e1812] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-allowance-equality/input.csv
+          - generic [ref=e1813]:
+            - text: ·
+            - link "case.json" [ref=e1814] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-allowance-equality/case.json
+          - generic [ref=e1815]:
+            - text: ·
+            - link "expected.json" [ref=e1816] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-allowance-equality/expected.json
+        - listitem [ref=e1817]:
+          - text: Zero current denominator (missing)
+          - button "Download vector" [ref=e1818]
+          - generic [ref=e1819]:
+            - text: ·
+            - link "input.csv" [ref=e1820] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-current-denominator/input.csv
+          - generic [ref=e1821]:
+            - text: ·
+            - link "case.json" [ref=e1822] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-current-denominator/case.json
+          - generic [ref=e1823]:
+            - text: ·
+            - link "expected.json" [ref=e1824] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-current-denominator/expected.json
+        - listitem [ref=e1825]:
+          - text: Zero minimum (healthy)
+          - button "Download vector" [ref=e1826]
+          - generic [ref=e1827]:
+            - text: ·
+            - link "input.csv" [ref=e1828] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-minimum/input.csv
+          - generic [ref=e1829]:
+            - text: ·
+            - link "case.json" [ref=e1830] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-minimum/case.json
+          - generic [ref=e1831]:
+            - text: ·
+            - link "expected.json" [ref=e1832] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-minimum/expected.json
+        - listitem [ref=e1833]:
+          - text: Zero total flow (missing)
+          - button "Download vector" [ref=e1834]
+          - generic [ref=e1835]:
+            - text: ·
+            - link "input.csv" [ref=e1836] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-total-flow/input.csv
+          - generic [ref=e1837]:
+            - text: ·
+            - link "case.json" [ref=e1838] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-total-flow/case.json
+          - generic [ref=e1839]:
+            - text: ·
+            - link "expected.json" [ref=e1840] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc06/zero-total-flow/expected.json
+      - group [ref=e1841]:
+        - generic "Worked-example derivation and notes" [ref=e1842]
+      - paragraph [ref=e1843]: Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.
+  - contentinfo [ref=e1844]:
+    - text: Educational screening output · SI evaluation · Explicit unknowns · Original explanations ·
+    - link "Licenses and notices" [ref=e1845] [cursor=pointer]:
+      - /url: /licenses/THIRD_PARTY_NOTICES.md
+```
+
+# Test source
+
+```ts
+  1  | import { readFileSync } from "node:fs";
+  2  | import { test, expect } from "@playwright/test";
+  3  | import AxeBuilder from "@axe-core/playwright";
+  4  | 
+  5  | for (let number = 1; number <= 15; number++) {
+  6  |   const suffix = String(number).padStart(2, "0");
+  7  |   const card = JSON.parse(
+  8  |     readFileSync(`../rules/g36.mzvav/fc${suffix}/card.yaml`, "utf8"),
+  9  |   );
+  10 |   test(`${card.id}: every required binding has a labelled diagram anchor`, async ({
+  11 |     page,
+  12 |   }) => {
+  13 |     await page.goto(`/#rules/${card.id}`);
+  14 |     const diagram = page.getByRole("img", {
+  15 |       name: "Air handler signal locations",
+  16 |     });
+  17 |     await expect(diagram).toBeVisible();
+  18 |     const caption = diagram.locator("..").locator("..").locator("figcaption");
+  19 |     await expect(caption).not.toContainText("keys.The");
+  20 |     if (number === 6) await expect(caption).toContainText("keys. The outdoor");
+  21 |     for (const role of card.roles.required) {
+  22 |       const anchor = diagram.locator(`#point-${role.name}`);
+> 23 |       await expect(anchor).toHaveCount(1);
+     |                            ^ Error: expect(locator).toHaveCount(expected) failed
+  24 |       await expect(anchor.locator("text").last()).toBeVisible();
+  25 |     }
+  26 |     const mode = diagram.locator("#point-zone_group_mode_last_changed_at");
+  27 |     await expect(mode).toHaveAttribute("data-binding-kind", "controller");
+  28 |     await expect(mode.locator("rect")).toHaveCount(1);
+  29 |     await expect(mode.locator("line")).toHaveCount(0);
+  30 |     await expect(diagram.locator("#ahu-description")).toContainText(
+  31 |       "caller-supplied controller metadata",
+  32 |     );
+  33 |     await expect(
+  34 |       page.getByText(/The mode-change time must cover all/),
+  35 |     ).toBeVisible();
+  36 |     await page
+  37 |       .getByText("Worked-example derivation and notes", { exact: true })
+  38 |       .click();
+  39 |     await expect(
+  40 |       page.getByText("Current availability:", { exact: false }),
+  41 |     ).toBeVisible();
+  42 |     for (const width of [1280, 390]) {
+  43 |       await page.setViewportSize({ width, height: 900 });
+  44 |       await expect(diagram).toBeVisible();
+  45 |       const caption = diagram.locator("..").locator("..").locator("figcaption");
+  46 |       await expect(caption).not.toContainText("keys.The");
+  47 |       if (number === 6)
+  48 |         await expect(caption).toContainText("keys. The outdoor");
+  49 |       const layout = await page.evaluate(() => ({
+  50 |         viewport: document.documentElement.clientWidth,
+  51 |         body: document.documentElement.scrollWidth,
+  52 |       }));
+  53 |       expect(layout.body).toBeLessThanOrEqual(layout.viewport + 1);
+  54 |       const results = await new AxeBuilder({ page })
+  55 |         .include("article")
+  56 |         .analyze();
+  57 |       expect(
+  58 |         results.violations.filter(
+  59 |           (item) => item.impact === "serious" || item.impact === "critical",
+  60 |         ),
+  61 |       ).toEqual([]);
+  62 |       if (width === 390) {
+  63 |         const viewer = page.getByRole("region", {
+  64 |           name: "Air handler diagram viewer",
+  65 |         });
+  66 |         await viewer.focus();
+  67 |         await viewer.press("ArrowRight");
+  68 |         await expect
+  69 |           .poll(() => viewer.evaluate((element) => element.scrollLeft))
+  70 |           .toBeGreaterThan(0);
+  71 |       }
+  72 |       if ([1, 6, 14].includes(number)) {
+  73 |         await diagram.locator("xpath=ancestor::figure").screenshot({
+  74 |           path: `test-results/canonical-binding/fc${suffix}-${width}.png`,
+  75 |         });
+  76 |       }
+  77 |     }
+  78 |   });
+  79 | }
+  80 | 
+```

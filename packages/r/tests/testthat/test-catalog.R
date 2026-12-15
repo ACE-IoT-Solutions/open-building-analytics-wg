@@ -24,12 +24,16 @@ test_that("catalog and actual native dispatch include the admitted Source family
     "aircx.hw.no-supply-water-target-reset"
   )
   expect_length(aircx, 17L)
-  expect_length(catalog, 104L)
+  expect_length(catalog, 110L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
   ))
-  expect_setequal(setdiff(catalog, native), c(apar, vpacc, unitary, screening, aircx))
+  economizer <- paste0("openfdd.econ-", 1:6)
+  expect_setequal(
+    setdiff(catalog, native),
+    c(apar, vpacc, unitary, screening, aircx, economizer)
+  )
   expect_true(all(native %in% catalog))
   for (id in aircx) {
     card <- oba_describe(id)

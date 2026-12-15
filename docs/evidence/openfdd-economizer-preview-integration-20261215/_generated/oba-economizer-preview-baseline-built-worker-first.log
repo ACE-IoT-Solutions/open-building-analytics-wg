@@ -1,0 +1,25 @@
+
+Running 1 test using 1 worker
+
+(node:87337) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 browser/economizer-native.spec.ts:19:1 › public dedicated worker replays frozen 355 exact native cases (303ms)
+
+
+  1) browser/economizer-native.spec.ts:19:1 › public dedicated worker replays frozen 355 exact native cases 
+
+    Error: page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:4255/src/lib/economizer/runtime.ts
+
+      23 |   test.setTimeout(180000);
+      24 |   await page.goto("./#rules/openfdd.econ-1");
+    > 25 |   const actual = await page.evaluate(async (requests) => {
+         |                             ^
+      26 |     const { EconomizerEngine } = await import("/src/lib/economizer/runtime.ts");
+      27 |     const engine = new EconomizerEngine();
+      28 |     const results = [];
+        at /private/tmp/oba-economizer-preview-integration-20261215/web/browser/economizer-native.spec.ts:25:29
+
+    Error Context: test-results/economizer-native-public-d-9125e-ozen-355-exact-native-cases/error-context.md
+
+  1 failed
+    browser/economizer-native.spec.ts:19:1 › public dedicated worker replays frozen 355 exact native cases 

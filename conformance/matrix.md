@@ -89,6 +89,12 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.ahu-simul | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | openfdd.cmd-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | openfdd.dmp-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.econ-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.econ-2 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.econ-3 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.econ-4 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.econ-5 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.econ-6 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | openfdd.fc1 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc10 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc11 | draft | verified | verified | verified | verified | verified | not expressible |

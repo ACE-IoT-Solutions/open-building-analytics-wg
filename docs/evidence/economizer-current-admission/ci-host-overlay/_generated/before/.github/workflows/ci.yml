@@ -1,0 +1,333 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      python: ${{ steps.paths.outputs.python }}
+      rust: ${{ steps.paths.outputs.rust }}
+      r: ${{ steps.paths.outputs.r }}
+      axon: ${{ steps.paths.outputs.axon }}
+      cdl: ${{ steps.paths.outputs.cdl }}
+      sql: ${{ steps.paths.outputs.sql }}
+      web: ${{ steps.paths.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: paths
+        with:
+          filters: |
+            python:
+              - 'packages/python/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - 'scripts/**'
+              - 'conformance/**'
+              - '.github/**'
+              - 'Makefile'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+            rust:
+              - 'packages/rust/**'
+              - 'Cargo.*'
+              - '.github/**'
+              - 'Makefile'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+            r:
+              - 'packages/r/**'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+              - 'conformance/**'
+              - '.github/**'
+              - 'Makefile'
+            axon:
+              - 'packages/axon/**'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+              - 'conformance/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/**'
+              - 'Makefile'
+            cdl:
+              - 'packages/cdl/**'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+              - 'conformance/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - '.github/**'
+              - 'Makefile'
+            sql:
+              - 'packages/sql/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+              - 'conformance/**'
+              - 'spec/**'
+              - 'rules/**'
+              - 'classifiers/**'
+            web:
+              - 'web/**'
+              - 'packages/rust/**'
+              - 'scripts/**'
+              - 'conformance/**'
+              - '.github/**'
+              - 'Makefile'
+              - 'rules/**'
+              - 'spec/**'
+  python:
+    needs: changes
+    if: needs.changes.outputs.python == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: uv sync --locked
+      - run: uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/sql/openfdd_profile packages/axon packages/cdl scripts conformance
+      - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/sql/openfdd_profile packages/axon packages/cdl scripts conformance
+      - run: uv run python scripts/check_types.py
+      - run: make python
+      - run: uv run pytest conformance/tests
+      - name: Verify Python wheel rebuilt from sdist outside checkout
+        run: uv run python scripts/python_package/acceptance.py --out "$RUNNER_TEMP/oba-python-package"
+  rust:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: wasm32-unknown-unknown, components: 'rustfmt, clippy'}
+      - uses: Swatinem/rust-cache@v2
+      - run: make rust
+      - run: cargo build -p oba-wasm --target wasm32-unknown-unknown
+  r:
+    needs: changes
+    if: needs.changes.outputs.r == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {version: '4.6.2', role: current}
+          - {version: '4.5.3', role: previous}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the container engine
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
+      - name: Check the native R package on the pinned runtime
+        run: bash packages/r/container/check.sh '${{ matrix.version }}' "$RUNNER_TEMP/oba-r-receipts"
+      - name: Name the current admission report
+        if: matrix.role == 'current'
+        run: cp "$RUNNER_TEMP/oba-r-receipts/results.json" "$RUNNER_TEMP/oba-r-receipts/r.json"
+      - uses: actions/upload-artifact@v4
+        if: matrix.role == 'current'
+        with:
+          name: r-conformance-current
+          path: ${{ runner.temp }}/oba-r-receipts/r.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r-check-${{ matrix.role }}-${{ matrix.version }}
+          path: ${{ runner.temp }}/oba-r-receipts/
+          if-no-files-found: ignore
+  axon:
+    needs: changes
+    if: needs.changes.outputs.axon == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: uv sync --locked
+      - name: Install the container engine
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
+      - uses: actions/cache@v4
+        with:
+          path: |
+            packages/axon/build/runtime/haxall-4.0.7.zip
+            packages/axon/build/runtime/runtime-image.tar
+            packages/axon/build/runtime/runtime-image.json
+          key: oba-haxall-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/axon/container/Containerfile', 'packages/axon/container/runtime.json', 'packages/axon/container/build.py', 'packages/axon/container/cache.py', 'packages/axon/harness/library_guard.py') }}
+      - run: uv run ruff check packages/axon && uv run ruff format --check packages/axon
+      - run: uv run python scripts/check_types.py
+      - run: make axon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axon-conformance
+          path: conformance/results/axon.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axon-native-receipts
+          path: |
+            packages/axon/build/*.json
+            packages/axon/build/generated/*-stdout.log
+            packages/axon/build/generated/*-stderr.log
+          if-no-files-found: ignore
+
+  cdl:
+    needs: changes
+    if: needs.changes.outputs.cdl == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {components: 'rustfmt, clippy'}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: 'packages/cdl -> target'
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/oba-cdl-cli
+          key: oba-cdl-cli-0.2.0-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/cdl/Cargo.lock') }}
+      - name: Prepare the pinned independent graph validator
+        run: |
+          if [ ! -x "$RUNNER_TEMP/oba-cdl-cli/bin/cdl" ]; then
+            cargo install cdl-cli --version '=0.2.0' --locked --root "$RUNNER_TEMP/oba-cdl-cli"
+          fi
+          test "$("$RUNNER_TEMP/oba-cdl-cli/bin/cdl" --version)" = 'cdl 0.2.0'
+      - run: make cdl OBA_CDL_CLI="$RUNNER_TEMP/oba-cdl-cli/bin/cdl"
+      - name: Verify the declared minimum Rust version
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          cargo +1.85.0 test --manifest-path packages/cdl/Cargo.toml --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdl-conformance
+          path: conformance/results/cdl.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cdl-native-receipts
+          path: |
+            packages/cdl/build/canonical/execution-identity.json
+            packages/cdl/build/canonical/runtime.log
+            packages/cdl/build/canonical/cargo-build.log
+            packages/cdl/build/canonical/published-cli-validation.json
+            packages/cdl/build/native-parity.json
+            packages/cdl/build/default-cli-validation.json
+            packages/cdl/build/hand-cli-validation.json
+          if-no-files-found: ignore
+
+  sql:
+    needs: changes
+    if: needs.changes.outputs.sql == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: uv sync --locked
+      - run: make sql
+        env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
+      - run: uv run python scripts/check_sql_portability.py
+        env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: make cards
+      - run: uv run python scripts/check_file_length.py
+      - run: uv run python scripts/check_links.py
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: uv sync --locked
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: wasm32-unknown-unknown}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install wasm-pack --version 0.15.1 --locked
+      - run: cd web && npm ci && npx playwright install --with-deps chromium
+      - run: make web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: web/test-results/
+          if-no-files-found: ignore
+  conformance:
+    needs: [changes, r, axon, cdl]
+    if: always() && needs.changes.result == 'success'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
+    steps:
+      - name: Require a successful or legitimately skipped CDL check
+        if: needs.cdl.result != 'success' && needs.cdl.result != 'skipped'
+        run: exit 1
+      - name: Require a successful or legitimately skipped Axon check
+        if: needs.axon.result != 'success' && needs.axon.result != 'skipped'
+        run: exit 1
+      - name: Require a successful or legitimately skipped R check
+        if: needs.r.result != 'success' && needs.r.result != 'skipped'
+        run: exit 1
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v4
+        if: needs.r.result == 'success'
+        with:
+          name: r-conformance-current
+          path: conformance/results
+      - uses: actions/download-artifact@v4
+        if: needs.axon.result == 'success'
+        with:
+          name: axon-conformance
+          path: conformance/results
+      - uses: actions/download-artifact@v4
+        if: needs.cdl.result == 'success'
+        with:
+          name: cdl-conformance
+          path: conformance/results
+      - run: make conformance
+      - uses: actions/upload-artifact@v4
+        with: {name: conformance, path: 'conformance/results/*.json'}

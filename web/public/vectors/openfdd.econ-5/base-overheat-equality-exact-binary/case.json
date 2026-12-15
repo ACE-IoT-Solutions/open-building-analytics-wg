@@ -1,0 +1,60 @@
+{
+  "id": "base-overheat-equality-exact-binary",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-5",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "preheat_over": 2,
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "preheat_heating_coil_outlet_air_temperature": "preheat_heating_coil_outlet_air_temperature",
+      "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "heating_valve_position_command": "heating_valve_position_command",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    },
+    "preheatCoilBinding": {
+      "coilId": "fixture:station-01/AHU-01/preheat-01",
+      "heatingCommandRole": "heating_valve_position_command",
+      "leavingAirTemperatureRole": "preheat_heating_coil_outlet_air_temperature",
+      "sameCoil": true,
+      "evidenceRef": "fixture://station-01/AHU-01/model/preheat-01"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "OAT0>target-1 selects OAT;2-0=2 equals explicit tolerance2, so strict comparison false.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "independent literal hand arithmetic and source control-flow reading; frozen before query replay",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        3
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        3
+      ]
+    ]
+  },
+  "title": "base overheat equality exact binary"
+}

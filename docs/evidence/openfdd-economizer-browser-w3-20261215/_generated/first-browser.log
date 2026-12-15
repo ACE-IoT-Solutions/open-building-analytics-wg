@@ -1,0 +1,37 @@
+
+Running 5 tests using 1 worker
+
+(node:53298) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 browser/economizer-native.spec.ts:13:1 › public dedicated worker replays frozen 355 exact native cases (791ms)
+  ✓  2 browser/economizer-w3.spec.ts:20:1 › all six literal worked examples run natively with exact source sidecars and indexed marks (1.5s)
+  ✘  3 browser/economizer-w3.spec.ts:72:1 › continuous parameter controls change actual native outcome (30.0s)
+(node:53412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 browser/economizer-w3.spec.ts:104:1 › worker bounded reads retain broad clocks original inputs and exact native marks (146ms)
+  ✓  5 browser/economizer-w3.spec.ts:153:1 › mobile trends support keyboard and axe with bounded finite SVG geometry (2.2s)
+
+
+  1) browser/economizer-w3.spec.ts:72:1 › continuous parameter controls change actual native outcome 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Literal worked example', { exact: true })
+
+
+      82 |   await page
+      83 |     .getByLabel("Literal worked example", { exact: true })
+    > 84 |     .selectOption("base-fault");
+         |      ^
+      85 |   await page
+      86 |     .getByRole("button", { name: "Load worked example and evaluate natively" })
+      87 |     .click();
+        at /private/tmp/oba-economizer-browser-w3-20261215/web/browser/economizer-w3.spec.ts:84:6
+
+    Error Context: test-results/economizer-w3-continuous-p-a386a-hange-actual-native-outcome/error-context.md
+
+  1 failed
+    browser/economizer-w3.spec.ts:72:1 › continuous parameter controls change actual native outcome 
+  4 passed (35.5s)

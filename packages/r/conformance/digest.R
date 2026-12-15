@@ -7,6 +7,8 @@ corpus_digest <- function(root) {
   paths <- c(paths, file.path(root, c("conformance/provenance.py", "conformance/results.schema.json")))
   common_aircx <- file.path(root, "conformance/aircx.py")
   if (file.exists(common_aircx)) paths <- c(paths, common_aircx)
+  common_economizer <- file.path(root, "conformance/economizer.py")
+  if (file.exists(common_economizer)) paths <- c(paths, common_economizer)
   package <- files(file.path(root, "packages/r"))
   package <- package[grepl("[.](py|sql|rs|R|r|axon|fan|xeto|mo|cxf|toml)$", package)]
   package <- package[!grepl("/(target|node_modules|__pycache__|[.]venv|build|dist|[.]Rcheck|pkg|data)/", package)]

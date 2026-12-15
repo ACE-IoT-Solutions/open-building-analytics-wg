@@ -7,6 +7,8 @@ import UnitValue from "./UnitValue.vue";
 import InteractiveExample from "./InteractiveExample.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
+import EconomizerWorkspace from "./EconomizerWorkspace.vue";
+import EconomizerFigures from "./EconomizerFigures.vue";
 import UnitaryFigures from "./UnitaryFigures.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
 import AircxDefinition from "./AircxDefinition.vue";
@@ -113,6 +115,17 @@ function download(value: unknown, filename: string) {
       v-else-if="'sourceScreening' in rule.pipeline"
       :rule="rule"
     />
+    <section
+      v-else-if="'economizerScreening' in rule.pipeline"
+      aria-label="Economizer source context"
+    >
+      <p>
+        These six draft screens use explicit equipment, passive weather and
+        same-preheat-coil qualifications. Python and Rust provide native batch
+        APIs; the implementation table records availability for each target.
+      </p>
+      <EconomizerFigures :figures="rule.economizerFigures || []" />
+    </section>
     <VpaccDefinition v-else-if="'vpacc' in rule.pipeline" :rule="rule" />
     <section
       v-else-if="'unitary' in rule.pipeline"
@@ -186,7 +199,12 @@ function download(value: unknown, filename: string) {
         This source condition is an explicitly numbered procedure. It has no
         substitute Boolean or CDL expression.
       </p>
-      <p v-else-if="'sourceScreening' in rule.pipeline">
+      <p
+        v-else-if="
+          'sourceScreening' in rule.pipeline ||
+          'economizerScreening' in rule.pipeline
+        "
+      >
         This draft preserves the literal SQL comparison and numbered screening
         procedure. It does not substitute a canonical or browser evaluator.
       </p>
@@ -301,9 +319,15 @@ function download(value: unknown, filename: string) {
       :key="rule.id"
       :rule="rule"
     />
+    <EconomizerWorkspace
+      v-if="'economizerScreening' in rule.pipeline"
+      :key="rule.id"
+      :rule="rule"
+    />
     <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="
+        !('economizerScreening' in rule.pipeline) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
         rule.implementations.rust.status !== 'not_implemented'
@@ -311,7 +335,7 @@ function download(value: unknown, filename: string) {
       :rule="rule"
       :imperial="imperial"
     />
-    <p v-else>
+    <p v-else-if="!('economizerScreening' in rule.pipeline)">
       Interactive evaluation awaits a native Rust implementation. The worked
       vectors and available language implementations remain available below.
     </p>
@@ -424,17 +448,20 @@ function download(value: unknown, filename: string) {
     </section>
     <h2>
       {{
-        rule.unitaryVectors || rule.aircxVectors
+        rule.economizerVectors || rule.unitaryVectors || rule.aircxVectors
           ? "Hand vectors (native unavailable)"
           : "Golden vectors"
       }}
     </h2>
     <ul>
       <li
-        v-for="item in rule.aircxVectors || rule.unitaryVectors || rule.vectors"
+        v-for="item in rule.economizerVectors ||
+        rule.aircxVectors ||
+        rule.unitaryVectors ||
+        rule.vectors"
         :key="item.case.id"
       >
-        {{ item.case.title }} ({{ item.case.kind }})
+        {{ item.case.title || item.case.id }} ({{ item.case.kind }})
         <button @click="download(item, `${rule.id}-${item.case.id}.json`)">
           Download vector
         </button>

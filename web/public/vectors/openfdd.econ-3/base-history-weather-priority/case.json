@@ -1,0 +1,57 @@
+{
+  "id": "base-history-weather-priority",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-3",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command": "cooling_valve_position_command",
+      "weather_service_air_temperature": "weather_service_air_temperature",
+      "weather_service_air_dew_point_temperature": "weather_service_air_dew_point_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    },
+    "weatherAssociation": {
+      "siteId": "site-01",
+      "historyEquipmentId": "AHU-01",
+      "source": "caller-owned passive web observations"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Nonnull history DB wins over same-time favorable sidecar, even though the sidecar would produce true. No history age is inferred.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "independent literal hand arithmetic and source control-flow reading; frozen before query replay",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        3
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        3
+      ]
+    ]
+  },
+  "title": "base history weather priority"
+}

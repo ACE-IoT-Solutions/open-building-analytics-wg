@@ -11,7 +11,7 @@ permissions:
   pull-requests: read
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       python: ${{ steps.paths.outputs.python }}
       rust: ${{ steps.paths.outputs.rust }}
@@ -93,7 +93,7 @@ jobs:
   python:
     needs: changes
     if: needs.changes.outputs.python == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -104,10 +104,12 @@ jobs:
       - run: uv run python scripts/check_types.py
       - run: make python
       - run: uv run pytest conformance/tests
+      - name: Verify Python wheel rebuilt from sdist outside checkout
+        run: uv run python scripts/python_package/acceptance.py --out "$RUNNER_TEMP/oba-python-package"
   rust:
     needs: changes
     if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -150,7 +152,7 @@ jobs:
   axon:
     needs: changes
     if: needs.changes.outputs.axon == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -187,7 +189,7 @@ jobs:
   cdl:
     needs: changes
     if: needs.changes.outputs.cdl == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -236,7 +238,7 @@ jobs:
   sql:
     needs: changes
     if: needs.changes.outputs.sql == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17
@@ -253,7 +255,7 @@ jobs:
       - run: uv run python scripts/check_sql_portability.py
         env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
   cards:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -264,7 +266,7 @@ jobs:
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -287,7 +289,7 @@ jobs:
   conformance:
     needs: [changes, r, axon, cdl]
     if: always() && needs.changes.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17

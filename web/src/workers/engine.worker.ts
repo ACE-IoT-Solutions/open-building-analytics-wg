@@ -138,13 +138,14 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
       for (const values of Object.values(output.timeline || {}))
         transfers.push(values.buffer as ArrayBuffer);
     }
+    // APAR series occupy disjoint ranges in two owned buffers; transfer each once.
     self.postMessage(
       {
         requestId: data.requestId,
         result,
         ...(inputToken ? { inputToken } : {}),
       },
-      transfers,
+      aparRules?.has(data.ruleId || "") ? [...new Set(transfers)] : transfers,
     );
   } catch (error) {
     self.postMessage({ requestId: data.requestId, error: String(error) });

@@ -1,0 +1,66 @@
+name: Fantom pod
+on:
+  pull_request:
+    paths:
+      - 'packages/axon/**'
+      - 'rules/**'
+      - 'spec/**'
+      - 'conformance/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/axon-pod.yml'
+  workflow_dispatch:
+    inputs:
+      yearHistory:
+        description: 'Also run the four bounded annual-stage profiles'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: axon-pod-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Install public container tooling
+        run: sudo apt-get update && sudo apt-get install -y podman
+      - uses: actions/cache@v4
+        with:
+          path: |
+            packages/axon/build/runtime/haxall-4.0.7.zip
+            packages/axon/build/runtime/runtime-image.tar
+            packages/axon/build/runtime/runtime-image.json
+          key: oba-pod-haxall-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/axon/container/Containerfile', 'packages/axon/container/runtime.json', 'packages/axon/container/build.py', 'packages/axon/container/cache.py') }}
+      - name: Prepare pinned public runtime
+        run: uv run python packages/axon/container/build.py --image-cache packages/axon/build/runtime/runtime-image.tar
+      - name: Check metadata and compile the real Xeto archive
+        run: |
+          uv run python packages/axon/harness/generate_lib.py --check
+          uv run python packages/axon/fantom/compile_library.py
+      - name: Build actual Fantom pod and standalone archive
+        run: uv run python packages/axon/fantom/build.py
+      - name: Native typed boundary, 1005 independent cases and source guards
+        run: |
+          uv run python packages/axon/fantom/check.py
+          uv run python packages/axon/fantom/parity.py
+          uv run pytest packages/axon/fantom/tests -q
+          uv run ruff check packages/axon/fantom
+          uv run ruff format --check packages/axon/fantom
+          uv run pyrefly check packages/axon/fantom
+      - name: Optional bounded annual profiles
+        if: github.event_name == 'workflow_dispatch' && inputs.yearHistory
+        run: uv run python packages/axon/fantom/benchmark.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aceiotOba-fantom-pod
+          path: packages/axon/build/fantom/

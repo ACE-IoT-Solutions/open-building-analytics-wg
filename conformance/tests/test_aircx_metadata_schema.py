@@ -24,12 +24,15 @@ def test_old_87_schema_acceptance_and_pipeline_objects_preserved():
     before = json.loads(BASE.read_text())
     after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
     assert (
-        after["properties"]["pipeline"]["oneOf"][:-1] == before["properties"]["pipeline"]["oneOf"]
+        after["properties"]["pipeline"]["oneOf"][: len(before["properties"]["pipeline"]["oneOf"])]
+        == before["properties"]["pipeline"]["oneOf"]
     )
     assert after["allOf"][0]["else"]["allOf"] == before["allOf"]
     assert after["allOf"][0]["else"]["properties"]["outputs"] == before["properties"]["outputs"]
     cards = [json.loads(p.read_text()) for p in (ROOT / "rules").glob("*/*/card.yaml")]
-    old = [c for c in cards if c["family"] != "aircx"]
+    old = [
+        c for c in cards if c["family"] != "aircx" and "economizerScreening" not in c["pipeline"]
+    ]
     new = [c for c in cards if c["family"] == "aircx"]
     assert len(old) == 87 and len(new) == 17
     v = validator("rule-card.schema.json")
