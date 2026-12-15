@@ -18,6 +18,18 @@ fn unavailable_economizer_precedes_malformed_json_values() {
             assert_eq!(error.code, expected);
             assert_eq!(error.path, "/ruleId");
             assert_eq!(
+                economizer_screening::preflight_request(&id, &root)
+                    .unwrap_err()
+                    .code,
+                expected
+            );
+            assert_eq!(
+                economizer_screening::preflight(&id, Some(&root), &root, Some(&root))
+                    .unwrap_err()
+                    .code,
+                expected
+            );
+            assert_eq!(
                 economizer_screening::evaluate_request(&id, &root)
                     .unwrap_err()
                     .code,

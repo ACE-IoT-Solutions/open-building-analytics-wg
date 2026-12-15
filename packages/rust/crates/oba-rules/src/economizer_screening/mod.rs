@@ -33,8 +33,8 @@ impl From<error::Error> for Failure {
         }
     }
 }
-#[cfg(any(test, feature = "economizer-candidate"))]
-pub fn evaluate_candidate(
+#[cfg(test)]
+fn evaluate_candidate(
     canonical_id: &str,
     frame: &Value,
     params: Option<&Value>,
@@ -50,6 +50,20 @@ fn evaluate_native(
     binding: &Value,
     weather: Option<&Value>,
 ) -> error::Result<Value> {
+    let (number, params, binding) = configuration(id, arg, binding, weather)?;
+    let history = frame::decode(input, Some(&binding))?;
+    let sidecar = match weather {
+        None | Some(Value::Null) => None,
+        Some(w) => Some(frame::decode(w, None)?),
+    };
+    kernel::run(number, &history, &frame::Weather::new(sidecar), &params)
+}
+fn configuration(
+    id: &str,
+    arg: Option<&Value>,
+    binding: &Value,
+    weather: Option<&Value>,
+) -> error::Result<(usize, config::Params, config::Binding)> {
     let number = match id {
         "openfdd.econ-1" => 1,
         "openfdd.econ-2" => 2,
@@ -62,12 +76,7 @@ fn evaluate_native(
     let meta = config::metadata(number);
     let params = config::params(meta, arg)?;
     let binding = config::binding(number, meta, binding, weather)?;
-    let history = frame::decode(input, Some(&binding))?;
-    let sidecar = match weather {
-        None | Some(Value::Null) => None,
-        Some(w) => Some(frame::decode(w, None)?),
-    };
-    kernel::run(number, &history, &frame::Weather::new(sidecar), &params)
+    Ok((number, params, binding))
 }
 #[cfg(test)]
 mod tests;
@@ -158,6 +167,17 @@ pub fn evaluate(
 /// Catalog availability and trusted identity precede request field inspection.
 pub fn evaluate_request(id: &str, request: &Value) -> Result<Value, Failure> {
     ensure_available(id)?;
+    request_identity(id, request)?;
+    evaluate_native(
+        id,
+        &request["frame"],
+        request.get("params"),
+        &request["economizerBinding"],
+        request.get("weather"),
+    )
+    .map_err(Into::into)
+}
+fn request_identity(id: &str, request: &Value) -> Result<(), Failure> {
     if !request.is_object() {
         return Err(config::err("invalid_input", "/input").into());
     }
@@ -167,13 +187,31 @@ pub fn evaluate_request(id: &str, request: &Value) -> Result<Value, Failure> {
     {
         return Err(config::err("invalid_input", "/ruleId").into());
     }
-    evaluate_native(
+    Ok(())
+}
+/// Validate actual configuration before any caller CSV/history decoding, without a fake row.
+pub fn preflight(
+    id: &str,
+    params: Option<&Value>,
+    binding: &Value,
+    weather: Option<&Value>,
+) -> Result<(), Failure> {
+    ensure_available(id)?;
+    configuration(id, params, binding, weather)
+        .map(|_| ())
+        .map_err(Into::into)
+}
+/// Request-fragment configuration preflight; frame/weather contents are never decoded.
+pub fn preflight_request(id: &str, request: &Value) -> Result<(), Failure> {
+    ensure_available(id)?;
+    request_identity(id, request)?;
+    configuration(
         id,
-        &request["frame"],
         request.get("params"),
         &request["economizerBinding"],
         request.get("weather"),
     )
+    .map(|_| ())
     .map_err(Into::into)
 }
 /// Refuse canonical/streaming transport only after ordinary catalog availability.

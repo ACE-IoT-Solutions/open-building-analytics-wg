@@ -39,10 +39,18 @@ Trusted admission registry is a separate mechanical copy of the final metadata f
 SHA2569d58ad2adef4ee764eb15c688cf20a9671d8b95e7f994b4bffad8f7cfabaf513.
 It preserves the corrected public percent labels without rewriting historical raw source.
 
-The optional economizer-candidate feature exposes only the explicit private proof harness;
-normal public core, CLI and WASM entry points retain catalog availability. Production
+The direct mathematical test fixture is confined to cfg(test); every shipped public core,
+CLI and WASM entry point retains ordinary catalog availability. The earlier temporary
+feature harness and its first355 capture remain historical proof artifacts only. Production
 metadata/capability admission is a separate reviewed operation. Temporary positive catalog
 fixtures used for transport proof are unpublished, outside the worktree, and are never
 capability authority. Original source, prior104 cards, R/APAR/C6/Source math and original
 354 expectations are preserved. New case355 comes from a pre-frozen full original
 PostgreSQL17.12 overflow discriminator, never from candidate-generated expectations.
+
+`preflight` and `preflight_request` share the exact native configuration prefix and stop
+before history or weather-frame decoding. The WASM `preflight_economizer(id, rawJsonRequest)`
+checks availability before as_string/getters and returns the raw JSON string `{}` after
+validating actual params, binding/preheat/weather association and forbidden weather
+presence. It creates no fake frame/row and performs no arithmetic. Frontends can call it
+before CSV decoding so malformed history cannot preempt a configuration refusal.

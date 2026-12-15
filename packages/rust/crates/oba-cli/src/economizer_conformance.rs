@@ -154,7 +154,15 @@ pub fn run(root: &Path, id: &str, runtime: &str) -> Result<Vec<Value>, Error> {
         if !case["pollSeconds"].is_null() {
             params["pollSeconds"] = case["pollSeconds"].clone();
         }
-        let weather = if parent.join("weather.csv").is_file() {
+        let has_weather = parent.join("weather.csv").is_file();
+        let weather_presence = has_weather.then(|| json!({}));
+        economizer_screening::preflight(
+            id,
+            Some(&params),
+            &case["economizerBinding"],
+            weather_presence.as_ref(),
+        )?;
+        let weather = if has_weather {
             Some(frame(&parent.join("weather.csv"))?)
         } else {
             None

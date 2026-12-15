@@ -5,7 +5,7 @@ mod aircx;
 mod apar;
 mod economizer;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
-pub use economizer::run_economizer;
+pub use economizer::{preflight_economizer, run_economizer};
 mod screening;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};

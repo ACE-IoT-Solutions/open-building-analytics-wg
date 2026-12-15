@@ -160,20 +160,26 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
         "conformance/provenance.py",
         "conformance/results.schema.json",
         "conformance/aircx.py",
+        "conformance/economizer.py",
     ] {
         if root.join(name).is_file() {
             paths.push(root.join(name));
         }
     }
-    for entry in walkdir::WalkDir::new(
-        root.join("packages/rust/crates/oba-rules/src/source_screening/bindings"),
-    )
-    .into_iter()
-    .filter_map(Result::ok)
-    .filter(|entry| {
-        entry.file_type().is_file() && entry.path().extension().is_some_and(|ext| ext == "json")
-    }) {
-        paths.push(entry.path().to_path_buf());
+    for folder in [
+        "packages/rust/crates/oba-rules/src/source_screening/bindings",
+        "packages/rust/crates/oba-rules/src/economizer_screening",
+    ] {
+        for entry in walkdir::WalkDir::new(root.join(folder))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| {
+                entry.file_type().is_file()
+                    && entry.path().extension().is_some_and(|ext| ext == "json")
+            })
+        {
+            paths.push(entry.path().to_path_buf());
+        }
     }
     paths.extend(
         walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
