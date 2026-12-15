@@ -15,13 +15,19 @@ fn unavailable_family_owns_every_public_transport_before_input() {
             columns: Default::default(),
         };
         let params = Params::from([("invalid".into(), f64::NAN)]);
-        assert!(oba_rules::evaluate(id, &input, &params)
+        // Owned absent IDs must reach their own availability guard before another
+        // family's catalog lookup, despite poisoned input and parameter values.
+        let expected = reset_trim::evaluate_request(id, "invalid")
             .unwrap_err()
-            .starts_with("not_implemented"));
-        assert!(oba_rules::RuleState::new(id, &params)
-            .err()
-            .unwrap()
-            .starts_with("not_implemented"));
+            .to_string();
+        assert_eq!(
+            oba_rules::evaluate(id, &input, &params).unwrap_err(),
+            expected
+        );
+        assert_eq!(
+            oba_rules::RuleState::new(id, &params).err().unwrap(),
+            expected
+        );
         assert!(oba_rules::core::State::new(id, &params)
             .err()
             .unwrap()

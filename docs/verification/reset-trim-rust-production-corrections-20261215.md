@@ -59,7 +59,12 @@ generic evaluation called the VPACC catalog lookup before the RESET/TRIM owned-I
 guard. Absent RESET/TRIM cards therefore returned an unknown-rule error before
 their own availability check. A detached, unchanged checkout of `8763423a`
 reproduced the same poisoned-input test failure. Both original logs are retained.
-The integration correction is tracked separately from the ingress change.
+The separate integration correction moves the owns-only RESET/TRIM guard before
+VPACC in `evaluate` and `RuleState::new`. Other IDs return immediately from that
+owns-only guard, so their prior VPACC and other-family paths retain their order.
+The existing poisoned-input test now requires exact equality with RESET/TRIM's
+own availability refusal. Source, legacy core and WASM routes already guard
+RESET/TRIM first and need no change. The full workspace suite then passed.
 
 The package SPDX metadata correction is also tracked separately; existing exact
 PostgreSQL terms remain unchanged.

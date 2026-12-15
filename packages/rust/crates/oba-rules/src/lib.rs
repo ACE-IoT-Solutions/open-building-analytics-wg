@@ -171,8 +171,8 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
-    vpacc::reject_generic(id)?;
     reset_trim::reject_generic(id)?;
+    vpacc::reject_generic(id)?;
     if economizer_screening::owns(id) {
         economizer_screening::reject_generic(id)?;
     }
