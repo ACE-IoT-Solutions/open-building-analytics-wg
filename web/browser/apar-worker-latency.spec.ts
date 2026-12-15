@@ -44,16 +44,41 @@ test("all28 APAR workers meet the unchanged5ms warm2000-sample budget", async ({
       let next = 0;
       const pending = new Map<
         number,
-        { resolve: (v: unknown) => void; reject: (e: Error) => void }
+        {
+          resolve: (v: {
+            result: {
+              raw: Int8Array;
+              confirmed: Int8Array;
+              timeline: {
+                timestamps: Float64Array;
+                raw: Int8Array;
+                confirmed: Int8Array;
+              };
+            };
+            inputToken?: string;
+          }) => void;
+          reject: (e: Error) => void;
+        }
       >();
       worker.onmessage = ({ data }) => {
         const p = pending.get(data.requestId)!;
         pending.delete(data.requestId);
         if (data.error) p.reject(new Error(data.error));
-        else p.resolve(data.result);
+        else p.resolve(data);
       };
       const request = (payload: Record<string, unknown>) =>
-        new Promise<unknown>((resolve, reject) => {
+        new Promise<{
+          result: {
+            raw: Int8Array;
+            confirmed: Int8Array;
+            timeline: {
+              timestamps: Float64Array;
+              raw: Int8Array;
+              confirmed: Int8Array;
+            };
+          };
+          inputToken?: string;
+        }>((resolve, reject) => {
           const requestId = ++next;
           pending.set(requestId, { resolve, reject });
           worker.postMessage({ ...payload, requestId });
@@ -79,17 +104,31 @@ test("all28 APAR workers meet the unchanged5ms warm2000-sample budget", async ({
             ),
           };
           const samples = [];
+          let inputToken: string | undefined;
           for (let iteration = 0; iteration < 30; iteration++) {
             const started = performance.now();
-            const output = (await request({
-              type: "run",
+            // Match Engine.run: first warmup admits the dataset; every later
+            // request runs the same full native batch with current parameters.
+            const reply = await request({
+              ...(inputToken
+                ? { type: "run-retained", inputToken }
+                : { type: "run", input }),
               ruleId: fixture.ruleId,
               params: fixture.params,
               aparBinding: fixture.binding,
-              input,
-            })) as { raw: Int8Array };
+            });
+            const output = reply.result;
+            if (!reply.inputToken)
+              throw new Error("Native input token missing");
+            inputToken = reply.inputToken;
             const ms = performance.now() - started;
-            if (output.raw.length !== 2000)
+            if (
+              [
+                output.raw,
+                output.confirmed,
+                ...Object.values(output.timeline),
+              ].some((values) => values.length !== 2000)
+            )
               throw new Error("Incomplete native output");
             if (iteration >= 5) samples.push(ms);
           }
@@ -101,6 +140,9 @@ test("all28 APAR workers meet the unchanged5ms warm2000-sample budget", async ({
             p95: sorted[23],
             warmups: 5,
             timed: 25,
+            fullInputRequests: 1,
+            retainedInputRequests: 29,
+            nativeFullBatchEvaluations: 30,
           });
         }
         return measured;
