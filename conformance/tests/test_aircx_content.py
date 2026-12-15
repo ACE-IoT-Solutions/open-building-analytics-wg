@@ -116,18 +116,33 @@ def test_prior_card_role_and_source_content_survives_current_merge():
     import subprocess
 
     old_roles = json.loads(
-        subprocess.check_output(["git", "show", "934e2e67:spec/roles/oba-roles.json"])
+        subprocess.check_output(
+            ["git", "show", "1d9cfa3fe51170f227b56858a1a9a37b0a730d4c:spec/roles/oba-roles.json"]
+        )
     )
     current = json.loads((ROOT / "spec/roles/oba-roles.json").read_text())
     by_name = {item["name"]: item for item in current["roles"]}
     assert len(old_roles["roles"]) == 56 and len(by_name) == 74
     assert all(by_name[item["name"]] == item for item in old_roles["roles"])
-    old_sources = json.loads(subprocess.check_output(["git", "show", "934e2e67:spec/sources.json"]))
+    old_sources = json.loads(
+        subprocess.check_output(
+            ["git", "show", "1d9cfa3fe51170f227b56858a1a9a37b0a730d4c:spec/sources.json"]
+        )
+    )
     current_sources = json.loads((ROOT / "spec/sources.json").read_text())
     by_id = {item["id"]: item for item in current_sources["sources"]}
     assert all(by_id[item["id"]] == item for item in old_sources["sources"])
     old_paths = (
-        subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "934e2e67", "rules"])
+        subprocess.check_output(
+            [
+                "git",
+                "ls-tree",
+                "-r",
+                "--name-only",
+                "1d9cfa3fe51170f227b56858a1a9a37b0a730d4c",
+                "rules",
+            ]
+        )
         .decode()
         .splitlines()
     )
@@ -135,5 +150,5 @@ def test_prior_card_role_and_source_content_survives_current_merge():
     assert len(cards) == 87
     for path in cards:
         assert (ROOT / path).read_bytes() == subprocess.check_output(
-            ["git", "show", f"934e2e67:{path}"]
+            ["git", "show", f"1d9cfa3fe51170f227b56858a1a9a37b0a730d4c:{path}"]
         )

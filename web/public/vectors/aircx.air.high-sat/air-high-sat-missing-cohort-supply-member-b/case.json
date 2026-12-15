@@ -1,0 +1,106 @@
+{
+  "id": "air-high-sat-missing-cohort-supply-member-b",
+  "conditionId": "aircx.air.high-sat",
+  "kind": "missing",
+  "title": "Required supplyTemperature memberb unknown; preserve whole cohort",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.high-sat",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {"memberId": "supply.1.a", "equipmentId": "AHU-A", "column": "supply__a", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"},
+          {"memberId": "supply.1.b", "equipmentId": "AHU-A", "column": "supply__b", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"}
+        ],
+        "scopeProvenance": "Fixed two-member ordered source-role inventory; both required for a mean"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {"memberId": "pressure.1", "equipmentId": "AHU-A", "column": "pressure", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {"memberId": "dampers.1", "equipmentId": "AHU-A", "column": "dampers", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {"memberId": "reheat.1", "equipmentId": "AHU-A", "column": "reheat", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {"kind": "absent", "reason": "Not commissioned"},
+      "ductPressureTarget": {"kind": "absent", "reason": "Not commissioned"}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply__a",
+      "supply__b"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "60000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "pressure": 249.08891, "dampers": 100, "reheat": 0, "supply__a": 20.0, "supply__b": null}
+      },
+      {
+        "startMicroseconds": "60000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 32,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "pressure": 249.08891, "dampers": 100, "reheat": 0, "supply__a": 20.0, "supply__b": 20.0}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template air-high-sat-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.3.2–2.3.3 Figure2.10",
+      "ea926 operational AIR OLD bank/full-parent/concurrent startup rules",
+      "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

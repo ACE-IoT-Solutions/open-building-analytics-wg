@@ -9,7 +9,7 @@ import pytest
 from scripts.validate_cards import validator
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "docs/evidence/aircx-metadata-admission/_generated/base-rule-card.schema.json"
+BASE = ROOT / "docs/evidence/aircx-current-adoption/_generated/base-rule-card.schema.json"
 
 
 def card(identifier):

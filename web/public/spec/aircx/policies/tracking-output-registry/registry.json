@@ -1,0 +1,11 @@
+{
+  "scope": "NONLIVE fixed companion numeric IDs approved before whole tracking arrays",
+  "metrics": [
+    {"id": "meanAbsoluteTargetDifference", "unit": "°F difference for temperature; inH2O or psi for pressure", "meaning": "Chronological mean of paired absolute target-minus-measurement differences after each admitted source-wire conversion and per-row cohort mean."},
+    {"id": "meanTarget", "unit": "Absolute °F for temperature; inH2O or psi for pressure", "meaning": "Chronological mean of the same complete paired selected targets. Do not substitute Celsius denominator."},
+    {"id": "trackingPercent", "unit": "%", "meaning": "(meanAbsoluteTargetDifference / meanTarget) *100 with per-primitive binary64 rounding in that order. Signed denominator is not changed to absolute value or clamped."}
+  ],
+  "zeroDenominator": "If abs(meanTarget)==0 (including signed0), retain the two actually computed finite means, trackingPercent unavailable/arithmetic_unavailable, companion not_assessed. Never infinite healthy/fault comparison. Ordinary detector leaf continues.",
+  "missingPair": "Absent or missing complete target/measurement pair performs no paired means; retain existing companion metrics{} shape, not fabricated0. It does not gate an otherwise eligible ordinary leaf.",
+  "sourceBasis": "Frozen PNNL source-qualified Fahrenheit/pressure tracking and operational ea926; Root-agent approved metric IDs2026-12-14. No new source threshold or runtime."
+}
