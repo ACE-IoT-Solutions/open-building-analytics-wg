@@ -2,6 +2,7 @@ import type { EconomizerExpected } from "../generated/cards";
 export type Output = Exclude<EconomizerExpected, { error: unknown }>;
 export interface Snapshot {
   token: string;
+  view?: { start: number; rows: Observation[] };
   count: number;
   inputColumns: string[];
   profileId: Output["profileId"];
@@ -29,8 +30,14 @@ export type Command =
       paramsJson: string;
       weatherBytes?: ArrayBuffer;
       weatherClock: string;
+      viewIndex?: number;
     }
-  | { type: "parameters"; ruleId: string; paramsJson: string }
+  | {
+      type: "parameters";
+      ruleId: string;
+      paramsJson: string;
+      viewIndex?: number;
+    }
   | { type: "invalidate" }
   | { type: "window"; token: string; start: number; count: number }
   | { type: "clear" }

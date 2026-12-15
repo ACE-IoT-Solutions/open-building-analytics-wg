@@ -7,6 +7,7 @@ const props = defineProps<{ rule: Rule }>();
 const {
   form,
   index,
+  inputVersion,
   weatherAllowed,
   vectors,
   selected,
@@ -230,14 +231,15 @@ const {
           <dd>{{ value === null ? "null" : value }}</dd></template
         >
       </dl>
-      <EconomizerObservationView
-        v-if="engine"
-        v-model:index="index"
-        :rule="rule"
-        :engine="engine"
-        :snapshot="snapshot"
-      />
     </section>
+    <EconomizerObservationView
+      v-if="engine"
+      v-model:index="index"
+      :rule="rule"
+      :engine="engine"
+      :snapshot="snapshot"
+      :input-version="inputVersion"
+    />
   </section>
 </template>
 <style scoped lang="scss">

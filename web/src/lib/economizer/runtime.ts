@@ -58,11 +58,12 @@ export class EconomizerEngine {
       Observation[]
     >;
   }
-  parameters(ruleId: string, paramsJson: string) {
+  parameters(ruleId: string, paramsJson: string, viewIndex?: number) {
     return this.call({
       type: "parameters",
       ruleId,
       paramsJson,
+      viewIndex,
     }) as Promise<Snapshot>;
   }
   invalidate() {

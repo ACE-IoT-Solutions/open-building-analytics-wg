@@ -4,57 +4,102 @@ import type { Rule } from "../lib/content";
 import type { EconomizerEngine } from "../lib/economizer/runtime";
 import type { Observation, Snapshot } from "../lib/economizer/protocol";
 import { displayValue, inputGeometry } from "../lib/economizer/geometry";
+type InputRow = Omit<Observation, "raw" | "confirmed">;
 const props = defineProps<{
   rule: Rule;
   engine: EconomizerEngine;
-  snapshot: Snapshot;
+  snapshot?: Snapshot;
   index: number;
+  inputVersion: number;
 }>();
 const emit = defineEmits<{ "update:index": [value: number] }>();
-const points = shallowRef<Observation[]>([]),
-  error = ref("");
-const column = ref(
-  props.snapshot.inputColumns.find((name) =>
-    [...props.rule.roles.required, ...props.rule.roles.optional].some(
-      (role) => role.name === name && role.unit === "°C",
-    ),
-  ) ||
-    props.snapshot.inputColumns[0] ||
-    "",
+// Pure caller inputs may persist across parameter edits; native outcomes never do.
+const inputs = shallowRef<InputRow[]>([]),
+  marks = shallowRef<[boolean, boolean][]>([]);
+const count = ref(0),
+  columns = shallowRef<string[]>([]),
+  column = ref(""),
+  error = ref(""),
+  marksToken = ref("");
+const selected = computed(
+  () => inputs.value[props.index - (inputs.value[0]?.index ?? 0)],
 );
-const selected = computed(() =>
-  points.value.find((point) => point.index === props.index),
+const ready = computed(
+  () =>
+    !!props.snapshot &&
+    marksToken.value === props.snapshot.token &&
+    marks.value.length === inputs.value.length &&
+    !!selected.value,
 );
-const geometry = computed(() => inputGeometry(points.value, column.value));
+const geometry = computed(() => inputGeometry(inputs.value, column.value));
 const unit = computed(
   () =>
     [...props.rule.roles.required, ...props.rule.roles.optional].find(
       (role) => role.name === column.value,
     )?.unit || "unit not declared",
 );
-let sequence = 0;
+let sequence = 0,
+  sourceVersion = -1,
+  start = -1;
 watch(
-  () => [props.snapshot.token, props.index],
+  () => [props.snapshot?.token, props.index, props.inputVersion],
   async () => {
     const current = ++sequence;
-    points.value = [];
+    marks.value = [];
+    marksToken.value = "";
     error.value = "";
-    if (!props.snapshot.count) return;
+    if (sourceVersion !== props.inputVersion) {
+      sourceVersion = props.inputVersion;
+      inputs.value = [];
+      count.value = 0;
+      columns.value = [];
+      start = -1;
+    }
+    const snapshot = props.snapshot;
+    if (!snapshot) return;
+    count.value = snapshot.count;
+    columns.value = snapshot.inputColumns;
+    if (!columns.value.includes(column.value))
+      column.value =
+        columns.value.find((name) =>
+          [...props.rule.roles.required, ...props.rule.roles.optional].some(
+            (role) => role.name === name && role.unit === "°C",
+          ),
+        ) ||
+        columns.value[0] ||
+        "";
+    if (!snapshot.count) return;
     if (
       !Number.isSafeInteger(props.index) ||
       props.index < 0 ||
-      props.index >= props.snapshot.count
+      props.index >= snapshot.count
     ) {
       error.value = "Choose an existing original observation index.";
       return;
     }
-    const start = Math.max(
+    const requestedStart = Math.max(
       0,
-      Math.min(props.index - 99, props.snapshot.count - 200),
+      Math.min(props.index - 99, snapshot.count - 200),
     );
     try {
-      const rows = await props.engine.window(props.snapshot.token, start, 200);
-      if (current === sequence) points.value = rows;
+      const rows =
+        snapshot.view?.start === requestedStart
+          ? snapshot.view.rows
+          : await props.engine.window(snapshot.token, requestedStart, 200);
+      if (current !== sequence) return;
+      if (start !== requestedStart || inputs.value.length !== rows.length) {
+        inputs.value = rows.map((point) => ({
+          index: point.index,
+          timestamp: point.timestamp,
+          values: point.values,
+          ...(point.equipmentId === undefined
+            ? {}
+            : { equipmentId: point.equipmentId }),
+        }));
+        start = requestedStart;
+      }
+      marks.value = rows.map((point) => [point.raw, point.confirmed]);
+      marksToken.value = snapshot.token;
     } catch (failure) {
       if (current === sequence) error.value = String(failure);
     }
@@ -63,6 +108,8 @@ watch(
 );
 onUnmounted(() => {
   sequence++;
+  marks.value = [];
+  inputs.value = [];
 });
 function scrub(event: Event) {
   emit("update:index", Number((event.target as HTMLInputElement).value));
@@ -70,11 +117,12 @@ function scrub(event: Event) {
 </script>
 <template>
   <section
+    v-show="snapshot || inputs.length"
     aria-label="Observation-index native result view"
-    :data-view-index="selected?.index"
-    :data-token="snapshot.token"
+    :data-view-index="ready ? selected?.index : undefined"
+    :data-token="ready ? snapshot?.token : undefined"
   >
-    <h5>Observation-index input trend and native marks</h5>
+    <h4>Observation-index input trend and native marks</h4>
     <p>
       Evenly spaced original observations, not a duration axis. At most 200
       consecutive rows are displayed. Missing inputs break the line; no
@@ -88,14 +136,10 @@ function scrub(event: Event) {
       five-field API and are not reconstructed here. Native outcomes still use
       the complete qualified passive sidecar.
     </p>
-    <template v-if="snapshot.count">
+    <template v-if="count">
       <label
         >Caller history column<select v-model="column">
-          <option
-            v-for="name in snapshot.inputColumns"
-            :key="name"
-            :value="name"
-          >
+          <option v-for="name in columns" :key="name" :value="name">
             {{ name }}
           </option>
         </select></label
@@ -108,7 +152,7 @@ function scrub(event: Event) {
         >Observation scrubber<input
           type="range"
           min="0"
-          :max="snapshot.count - 1"
+          :max="count - 1"
           step="1"
           :value="index"
           @input="scrub"
@@ -117,21 +161,22 @@ function scrub(event: Event) {
         >Original observation index (zero based)<input
           type="number"
           min="0"
-          :max="snapshot.count - 1"
+          :max="count - 1"
           step="1"
           :value="index"
           @input="scrub"
       /></label>
       <p v-if="error" role="alert">{{ error }}</p>
-      <p v-else-if="!selected" role="status">
-        Reading original input rows and native marks…
+      <p v-else-if="!ready" role="status">
+        Native marks are invalidated until the complete current evaluation is
+        ready. Original caller inputs remain visible.
       </p>
       <svg
-        v-if="points.length"
+        v-if="inputs.length"
         viewBox="0 0 800 250"
         role="img"
         aria-label="Observation-index input trend with native raw and confirmed per-row marks"
-        :data-count="points.length"
+        :data-count="inputs.length"
       >
         <title>Evenly spaced observation-index view</title>
         <desc>
@@ -139,47 +184,51 @@ function scrub(event: Event) {
           individual native raw and confirmed Boolean marks. This is not a
           duration plot or a health certificate.
         </desc>
-        <path
-          v-for="(path, offset) in geometry.paths"
-          :key="`path-${offset}`"
-          :d="path"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          data-input-segment
-        />
-        <circle
-          v-for="dot in geometry.dots"
-          :key="`input-${dot.index}`"
-          :cx="dot.x"
-          :cy="dot.y"
-          r="2"
-          fill="currentColor"
-          :data-input-index="dot.index"
-        />
+        <g v-memo="[inputs, column]">
+          <path
+            v-for="(path, offset) in geometry.paths"
+            :key="`path-${offset}`"
+            :d="path"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            data-input-segment
+          />
+          <circle
+            v-for="dot in geometry.dots"
+            :key="`input-${dot.index}`"
+            :cx="dot.x"
+            :cy="dot.y"
+            r="2"
+            fill="currentColor"
+            :data-input-index="dot.index"
+          />
+        </g>
         <text x="3" y="185">raw</text>
         <text x="3" y="215">confirmed</text>
-        <template v-for="(point, offset) in points" :key="point.index">
-          <circle
-            :cx="geometry.x(offset)"
-            cy="180"
-            r="3"
-            :fill="point.raw ? '#ad4515' : '#9aa7aa'"
-            :data-raw-index="point.index"
-            :data-value="String(point.raw)"
-          />
-          <circle
-            :cx="geometry.x(offset)"
-            cy="210"
-            r="3"
-            :fill="point.confirmed ? '#ad4515' : '#9aa7aa'"
-            :data-confirmed-index="point.index"
-            :data-value="String(point.confirmed)"
-          />
-        </template>
-        <text x="45" y="245">{{ points[0]?.index }}</text>
+        <g :visibility="ready ? undefined : 'hidden'">
+          <template v-for="(point, offset) in inputs" :key="point.index">
+            <circle
+              :cx="geometry.x(offset)"
+              cy="180"
+              r="3"
+              :fill="marks[offset]?.[0] ? '#ad4515' : '#9aa7aa'"
+              :data-raw-index="ready ? point.index : undefined"
+              :data-value="ready ? String(marks[offset]?.[0]) : undefined"
+            />
+            <circle
+              :cx="geometry.x(offset)"
+              cy="210"
+              r="3"
+              :fill="marks[offset]?.[1] ? '#ad4515' : '#9aa7aa'"
+              :data-confirmed-index="ready ? point.index : undefined"
+              :data-value="ready ? String(marks[offset]?.[1]) : undefined"
+            />
+          </template>
+        </g>
+        <text x="45" y="245">{{ inputs[0]?.index }}</text>
         <text x="755" y="245" text-anchor="end">
-          {{ points.at(-1)?.index }} (index)
+          {{ inputs.at(-1)?.index }} (index)
         </text>
       </svg>
       <p>
@@ -196,7 +245,7 @@ function scrub(event: Event) {
             · equipment <code>{{ selected.equipmentId }}</code></template
           >
         </p>
-        <table>
+        <table v-if="ready">
           <caption>
             Selected native observation
           </caption>
@@ -210,8 +259,8 @@ function scrub(event: Event) {
           <tbody>
             <tr>
               <td>{{ selected.index }}</td>
-              <td>{{ selected.raw }}</td>
-              <td>{{ selected.confirmed }}</td>
+              <td>{{ marks[index - inputs[0].index]?.[0] }}</td>
+              <td>{{ marks[index - inputs[0].index]?.[1] }}</td>
             </tr>
           </tbody>
         </table>

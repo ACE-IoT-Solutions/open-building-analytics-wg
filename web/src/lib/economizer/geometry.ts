@@ -1,6 +1,9 @@
 import type { Observation } from "./protocol";
 /** Pure observation-index display scaling. No time, weather or fault calculations. */
-export function inputGeometry(points: Observation[], column: string) {
+export function inputGeometry(
+  points: Pick<Observation, "index" | "values">[],
+  column: string,
+) {
   const finite = points.flatMap((point) =>
     typeof point.values[column] === "number" &&
     Number.isFinite(point.values[column])

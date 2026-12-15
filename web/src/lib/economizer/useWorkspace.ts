@@ -17,7 +17,8 @@ export function useEconomizerWorkspace(rule: Rule) {
   const vectors = rule.economizerVectors || [];
   const selected = ref(rule.workedExample);
   const form = ref<HTMLFormElement>();
-  const index = ref(0);
+  const index = ref(0),
+    inputVersion = ref(0);
   const binding = ref(""),
     params = ref("{}"),
     clock = ref(""),
@@ -51,6 +52,7 @@ export function useEconomizerWorkspace(rule: Rule) {
     pendingParameters = undefined;
     if (!preserveSource) {
       qualifiedSource = false;
+      inputVersion.value++;
       index.value = 0;
     }
     void (
@@ -77,11 +79,16 @@ export function useEconomizerWorkspace(rule: Rule) {
       if (!engine.value) throw new Error("Native worker is unavailable.");
       let result: Snapshot;
       if (parametersOnly)
-        result = await engine.value.parameters(rule.id, params.value);
+        result = await engine.value.parameters(
+          rule.id,
+          params.value,
+          index.value,
+        );
       else {
         if (!file.value) throw new Error("Select a qualified history CSV.");
         const command = {
           type: "csv" as const,
+          viewIndex: index.value,
           ruleId: rule.id,
           clock: clock.value,
           identity: identity.value,
@@ -213,6 +220,7 @@ export function useEconomizerWorkspace(rule: Rule) {
   return {
     form,
     index,
+    inputVersion,
     weatherAllowed,
     vectors,
     selected,

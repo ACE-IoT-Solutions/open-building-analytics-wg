@@ -45,6 +45,29 @@ function point(index: number): Observation {
     confirmed: output.confirmed[index],
   };
 }
+/** Bounded display transport after a complete fresh native evaluation. */
+function evaluationView(index: number | undefined): Pick<Snapshot, "view"> {
+  if (
+    !stored ||
+    !Number.isSafeInteger(index) ||
+    index! < 0 ||
+    index! >= stored.output.raw.length
+  )
+    return {};
+  const start = Math.max(
+    0,
+    Math.min(index! - 99, stored.output.raw.length - 200),
+  );
+  return {
+    view: {
+      start,
+      rows: Array.from(
+        { length: Math.min(200, stored.output.raw.length) },
+        (_, offset) => point(start + offset),
+      ),
+    },
+  };
+}
 function fail(code: string, path: string, message?: string): never {
   throw { code, path, message };
 }
@@ -183,6 +206,7 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
       stored = { token, raw, request, output, frame };
       result = {
         token,
+        ...(data.type !== "evaluate" ? evaluationView(data.viewIndex) : {}),
         count: output.raw.length,
         inputColumns: Object.keys(frame.columns),
         profileId: output.profileId,
