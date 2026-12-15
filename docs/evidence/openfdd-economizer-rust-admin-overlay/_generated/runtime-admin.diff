@@ -1,0 +1,45 @@
+diff --git a/packages/rust/crates/oba-rules/src/economizer_screening/mod.rs b/packages/rust/crates/oba-rules/src/economizer_screening/mod.rs
+index b7ed1121..1a0d1716 100644
+--- a/packages/rust/crates/oba-rules/src/economizer_screening/mod.rs
++++ b/packages/rust/crates/oba-rules/src/economizer_screening/mod.rs
+@@ -120,11 +120,17 @@ pub fn ensure_available(id: &str) -> Result<(), Failure> {
+     check_identity(card, trusted)
+ }
+ fn check_identity(card: &Value, trusted: &Value) -> Result<(), Failure> {
++    if card["id"] != trusted["cardId"] {
++        return Err(config::err("invalid_configuration", "/card/id").into());
++    }
++    if card["family"] != "openfdd" {
++        return Err(config::err("invalid_configuration", "/card/family").into());
++    }
++    if card["specVersion"] != "0.4.0" {
++        return Err(config::err("invalid_configuration", "/card/specVersion").into());
++    }
+     let pipeline = &card["pipeline"];
+-    if card["id"] != trusted["cardId"]
+-        || card["family"] != "openfdd"
+-        || card["specVersion"] != "0.4.0"
+-        || pipeline.as_object().is_none_or(|p| p.len() != 1)
++    if pipeline.as_object().is_none_or(|p| p.len() != 1)
+         || pipeline["economizerScreening"]
+             .as_object()
+             .is_none_or(|p| p.len() != 3)
+@@ -132,15 +138,15 @@ fn check_identity(card: &Value, trusted: &Value) -> Result<(), Failure> {
+         || pipeline["economizerScreening"]["sourceId"] != trusted["sourceId"]
+         || pipeline["economizerScreening"]["pollSecondsParameter"] != "pollSeconds"
+     {
+-        return Err(config::err("invalid_card", "/card/pipeline").into());
++        return Err(config::err("invalid_configuration", "/card/pipeline").into());
+     }
+     for key in ["roles", "parameters"] {
+         if card[key] != trusted[key] {
+-            return Err(config::err("invalid_card", &format!("/card/{key}")).into());
++            return Err(config::err("invalid_configuration", &format!("/card/{key}")).into());
+         }
+     }
+     if card["logic"]["kind"] != "procedural" || card["logic"]["steps"] != trusted["steps"] {
+-        return Err(config::err("invalid_card", "/card/logic").into());
++        return Err(config::err("invalid_configuration", "/card/logic").into());
+     }
+     Ok(())
+ }
