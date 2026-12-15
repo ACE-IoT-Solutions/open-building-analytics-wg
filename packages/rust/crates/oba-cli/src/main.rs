@@ -4,6 +4,7 @@ mod aircx;
 mod aircx_conformance;
 mod apar;
 mod economizer;
+mod economizer_conformance;
 mod screening;
 mod screening_compare;
 use oba_rules::{evaluate, Inputs, Params};
@@ -286,6 +287,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         if card["pipeline"].get("aircx").is_some() {
             results.extend(aircx_conformance::run(&root, id, env!("OBA_RUST_VERSION"))?);
+            continue;
+        }
+        if card["pipeline"].get("economizerScreening").is_some() {
+            results.extend(economizer_conformance::run(
+                &root,
+                id,
+                env!("OBA_RUST_VERSION"),
+            )?);
             continue;
         }
         let source_profile = card["pipeline"].get("profile").is_some();
