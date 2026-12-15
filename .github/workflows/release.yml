@@ -63,7 +63,16 @@ jobs:
         if: always()
         with:
           name: oba-release-dry-run-${{ github.sha }}
-          path: ${{ runner.temp }}/oba-release/
+          # Keep the release root/layout and every proof; omit only rebuildable compiler output.
+          path: |
+            ${{ runner.temp }}/oba-release/
+            !${{ runner.temp }}/oba-release/work/cdl/attempt-*/unpacked/oba-cdl-*/packages/cdl/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/cli/oba-cli-*/target/release/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/extracted-core/consumer/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/extracted-core/oba-rules-*/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/workspace/target/package/oba-rules-*/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/wasm-extracted/oba-wasm-*/target/release/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/wasm-extracted/oba-wasm-*/target/wasm32-unknown-unknown/**
           if-no-files-found: error
 
   publication-preflight:
