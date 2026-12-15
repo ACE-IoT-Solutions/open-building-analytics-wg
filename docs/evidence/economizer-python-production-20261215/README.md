@@ -39,3 +39,24 @@ The first core selector `econ-` included 136 old cases in addition to the 355 ne
 its 491 successes remain evidence, and the maintained selector is now `openfdd/econ-`.
 
 These are educational reference screening rules, not commissioned controls.
+
+Final formatted acceptance passed 2,382 cases per loader against the production catalog and
+2,737 per loader against the temporary positive catalog (including 454 literal AIRCx cases).
+Both complete output hashes and expected-byte hashes equal their preformat captures. The
+ordinary production conformance CLI passed 2,382/2,382; the temporary economizer CLI and core
+vector tests each passed 355/355. Targeted custody/schema/transport checks passed 46 tests;
+public-boundary plus transport checks passed 68. Ruff, Pyrefly and authored file length pass.
+
+The full Python and conformance regression run returned **6,142 passed, 6 skipped, 17 failed**.
+The retained full traceback identifies integration gaps for the final metadata/producer owner:
+one older source6 test still assumes AIRCx is the final schema branch; six economizer stored
+logic presentations and the global old-graph check disagree with the current analyser; one
+Rust bundled inventory needs synchronization; eight copied-corpus schema mutation fixtures
+omit the new custody evidence required by the metadata validator. These failures are not
+reported as passes or hidden behind the package acceptance results. No fixtures, schema,
+scientific defaults or card statuses were changed to bypass them.
+
+[Acceptance summary](acceptance-summary.json) and the generated
+[provenance manifest](_generated/manifest.json) pin the detailed receipts, preserved failure
+logs, final source files and external package artifacts. This generated manifest may exceed
+the authored-source line limit; its entries are file hashes, not authored implementation.

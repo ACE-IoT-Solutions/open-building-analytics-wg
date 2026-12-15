@@ -1,0 +1,25 @@
+Building source distribution...
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+    sdist_filename = backend.build_sdist(__import__("os").fsdecode(b"/private/tmp/oba-python-package-stage2-20261215"), {})
+  File "/Users/acedrew/.cache/uv/builds-v0/.tmpzX4M6p/lib/python3.13/site-packages/hatchling/build.py", line 34, in build_sdist
+    return os.path.basename(next(builder.build(directory=sdist_directory, versions=["standard"])))
+                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/acedrew/.cache/uv/builds-v0/.tmpzX4M6p/lib/python3.13/site-packages/hatchling/builders/plugin/interface.py", line 158, in build
+    build_hook.initialize(version, build_data)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/oba-python-package-stage2-20261215/fixture-checkout/packages/python/hatch_build.py", line 13, in initialize
+    if (package / "LICENSE").read_bytes() != (repository / "LICENSE").read_bytes():
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/oba-python-package-stage2-20261215/fixture-checkout/LICENSE'
+error: Failed to build `/private/tmp/oba-python-package-stage2-20261215/fixture-checkout/packages/python`
+  cause: The build backend returned an error
+  cause: Call to `hatchling.build.build_sdist` failed (exit status: 1)
+
+hint: Build failures usually indicate a problem with the package or the build environment
