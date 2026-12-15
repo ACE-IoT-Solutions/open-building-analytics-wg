@@ -154,18 +154,18 @@ pub(super) fn evaluate(
             match definition["stage"].as_str().unwrap() {
                 "parameter" => {
                     operands.insert(
-                        symbol.clone(),
+                        symbol.as_str(),
                         contract.parameters[definition["parameter"].as_str().unwrap()],
                     );
                 }
                 "left-open-known-hour-count" => {
                     if let Some(count) = count {
-                        operands.insert(symbol.clone(), count);
+                        operands.insert(symbol.as_str(), count);
                     }
                 }
                 "current-setting" => {
                     if let Some(value) = input.value(definition["role"].as_str().unwrap(), row) {
-                        operands.insert(symbol.clone(), value);
+                        operands.insert(symbol.as_str(), value);
                     } else {
                         missing = true;
                     }
@@ -192,7 +192,7 @@ pub(super) fn evaluate(
                     }
                     arithmetic |= state.update_bank(symbol, value, weight);
                     if let Some(value) = state.banks[symbol] {
-                        operands.insert(symbol.clone(), value);
+                        operands.insert(symbol.as_str(), value);
                     }
                 }
             }
