@@ -2,11 +2,13 @@
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 mod apar;
+mod economizer;
 mod screening;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};
 use oba_rules::{Inputs, Params};
 pub use screening::{preflight_screening, run_screening};
+pub use economizer::run_economizer;
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
@@ -46,6 +48,7 @@ pub fn run(
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if oba_rules::describe(id).map_err(error)?["pipeline"]
         .get("sourceScreening")
         .is_some()
@@ -167,6 +170,7 @@ pub fn run_source(
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if oba_rules::describe(id).map_err(error)?["pipeline"]
         .get("sourceScreening")
         .is_some()

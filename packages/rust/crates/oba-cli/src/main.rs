@@ -1,6 +1,7 @@
 //! CSV runner and shared-vector conformance CLI.
 #![forbid(unsafe_code)]
 mod apar;
+mod economizer;
 mod screening;
 mod screening_compare;
 use oba_rules::{evaluate, Inputs, Params};
@@ -202,6 +203,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .cloned()
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    if args.get(1).map(String::as_str) == Some("economizer") {
+        let id = option("--rule").ok_or("economizer requires --rule")?;
+        // Native availability is checked before the request path is opened.
+        economizer::run(&id, option("--request").as_deref())?;
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("screening") {
         let id = option("--rule").ok_or("screening requires --rule")?;
         oba_rules::require_native(&id)?;

@@ -1,0 +1,660 @@
+{
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "scope": "Metadata-only; no installed API, numeric operator, canonical pipeline or capability admission.",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "startupSeconds": 600,
+  "rules": [
+    {
+      "cardId": "openfdd.econ-1",
+      "sourceId": "ECON-1",
+      "roles": {
+        "required": [
+          {
+            "name": "supply_fan_command",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          },
+          {
+            "name": "outdoor_air_intake_damper_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          },
+          {
+            "name": "outdoor_air_intake_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          }
+        ],
+        "optional": [
+          {
+            "name": "supply_fan_operating_status",
+            "quantityKind": "status",
+            "unit": "1"
+          },
+          {
+            "name": "operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "confirmationSeconds",
+          "label": "Fault confirm delay",
+          "description": "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.",
+          "unit": "s",
+          "default": 600.0,
+          "min": 0.0,
+          "max": 7200.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ1_damper_max",
+          "label": "Stuck-closed damper frac",
+          "description": "Original source tuning key econ1_damper_max; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 5.0,
+          "min": 0.0,
+          "max": 20.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ1_oat_min",
+          "label": "Favorable OAT",
+          "description": "Original source tuning key econ1_oat_min; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "°C",
+          "default": 12.777778,
+          "min": 7.222222,
+          "max": 21.111111,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "require_run_proof",
+          "label": "Require motor status",
+          "description": "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "1",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 1.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "pollSeconds",
+          "label": "Declared poll cadence",
+          "description": "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.",
+          "unit": "s",
+          "default": 300,
+          "min": 1,
+          "max": 86400,
+          "defaultSource": "openfdd-5.1.0"
+        }
+      ],
+      "steps": [
+        "Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.",
+        "Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.",
+        "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
+        "Damper <5 and BAS OAT >12.777778, after proof and own-fan row startup.",
+        "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
+        "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+        "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
+      ],
+      "vectors": 49
+    },
+    {
+      "cardId": "openfdd.econ-2",
+      "sourceId": "ECON-2",
+      "roles": {
+        "required": [
+          {
+            "name": "outdoor_air_intake_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "outdoor_air_intake_damper_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ],
+        "optional": [
+          {
+            "name": "supply_fan_operating_status",
+            "quantityKind": "status",
+            "unit": "1"
+          },
+          {
+            "name": "supply_fan_command",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          },
+          {
+            "name": "operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "confirmationSeconds",
+          "label": "Fault confirm delay",
+          "description": "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.",
+          "unit": "s",
+          "default": 300.0,
+          "min": 0.0,
+          "max": 3600.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ2_damper",
+          "label": "Damper open frac",
+          "description": "Original source tuning key econ2_damper; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 42.0,
+          "min": 20.0,
+          "max": 90.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ2_oat_hi",
+          "label": "OAT high cutoff",
+          "description": "Original source tuning key econ2_oat_hi; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "°C",
+          "default": 17.222222,
+          "min": 12.777778,
+          "max": 26.666667,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "require_run_proof",
+          "label": "Require motor status",
+          "description": "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "1",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 1.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "pollSeconds",
+          "label": "Declared poll cadence",
+          "description": "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.",
+          "unit": "s",
+          "default": 300,
+          "min": 1,
+          "max": 86400,
+          "defaultSource": "openfdd-5.1.0"
+        }
+      ],
+      "steps": [
+        "Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.",
+        "Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.",
+        "No own-fan or startup gate",
+        "BAS OAT >17.222222 and damper >42 percent, after resolved proof only.",
+        "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
+        "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+        "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
+      ],
+      "vectors": 47
+    },
+    {
+      "cardId": "openfdd.econ-3",
+      "sourceId": "ECON-3",
+      "roles": {
+        "required": [
+          {
+            "name": "outdoor_air_intake_damper_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          },
+          {
+            "name": "cooling_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ],
+        "optional": [
+          {
+            "name": "weather_service_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "weather_service_air_dew_point_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "supply_fan_operating_status",
+            "quantityKind": "status",
+            "unit": "1"
+          },
+          {
+            "name": "supply_fan_command",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          },
+          {
+            "name": "operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "clg_open_min",
+          "label": "Cooling valve open minimum",
+          "description": "Original source tuning key clg_open_min; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 50.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "confirmationSeconds",
+          "label": "Fault confirm delay",
+          "description": "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.",
+          "unit": "s",
+          "default": 300.0,
+          "min": 0.0,
+          "max": 3600.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ3_damper_hi",
+          "label": "Integrated economizer damper",
+          "description": "Original source tuning key econ3_damper_hi; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 90.0,
+          "min": 50.0,
+          "max": 100.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ3_db_max",
+          "label": "Free-cool OA dry-bulb max",
+          "description": "Original source tuning key econ3_db_max; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "°C",
+          "default": 22.222222,
+          "min": 18.333333,
+          "max": 26.666667,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ3_db_min",
+          "label": "Free-cool OA dry-bulb min",
+          "description": "Original source tuning key econ3_db_min; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "°C",
+          "default": 15.555556,
+          "min": 10.0,
+          "max": 20.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ3_dp_max",
+          "label": "Free-cool OA dew point max",
+          "description": "Original source tuning key econ3_dp_max; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "°C",
+          "default": 15.555556,
+          "min": 7.222222,
+          "max": 20.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "require_run_proof",
+          "label": "Require motor status",
+          "description": "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "1",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 1.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "pollSeconds",
+          "label": "Declared poll cadence",
+          "description": "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.",
+          "unit": "s",
+          "default": 300,
+          "min": 1,
+          "max": 86400,
+          "defaultSource": "openfdd-5.1.0"
+        }
+      ],
+      "steps": [
+        "Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.",
+        "Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.",
+        "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
+        "15.555556 <= web DB <22.222222, web DP <15.555556, cooling >1 and damper <90.",
+        "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
+        "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+        "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
+      ],
+      "vectors": 75
+    },
+    {
+      "cardId": "openfdd.econ-4",
+      "sourceId": "ECON-4",
+      "roles": {
+        "required": [
+          {
+            "name": "mixed_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "return_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "outdoor_air_intake_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          }
+        ],
+        "optional": [
+          {
+            "name": "supply_fan_operating_status",
+            "quantityKind": "status",
+            "unit": "1"
+          },
+          {
+            "name": "supply_fan_command",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          },
+          {
+            "name": "operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          },
+          {
+            "name": "outdoor_air_intake_minimum",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "confirmationSeconds",
+          "label": "Fault confirm delay",
+          "description": "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.",
+          "unit": "s",
+          "default": 600.0,
+          "min": 0.0,
+          "max": 3600.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "oa_min_margin_pct",
+          "label": "Margin below the bound minimum OA (percentage points)",
+          "description": "Original source tuning key oa_min_margin_pct; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 5.0,
+          "min": 0.0,
+          "max": 20.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "oa_min_pct",
+          "label": "Min OA percent",
+          "description": "Original source tuning key oa_min_pct; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 21.0,
+          "min": 5.0,
+          "max": 40.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "oat_rat_delta_min",
+          "label": "Min |RAT−OAT| for OA-fraction estimate (Δ°C)",
+          "description": "Original source tuning key oat_rat_delta_min; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "K",
+          "default": 1.222222,
+          "min": 0.277778,
+          "max": 5.555556,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "require_run_proof",
+          "label": "Require motor status",
+          "description": "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "1",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 1.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "pollSeconds",
+          "label": "Declared poll cadence",
+          "description": "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.",
+          "unit": "s",
+          "default": 300,
+          "min": 1,
+          "max": 86400,
+          "defaultSource": "openfdd-5.1.0"
+        }
+      ],
+      "steps": [
+        "Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.",
+        "Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.",
+        "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
+        "ABS(RAT-OAT)>1.222222 and ((MAT-RAT)/(OAT-RAT))*100 < row threshold.",
+        "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
+        "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+        "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
+      ],
+      "vectors": 64
+    },
+    {
+      "cardId": "openfdd.econ-5",
+      "sourceId": "ECON-5",
+      "roles": {
+        "required": [
+          {
+            "name": "preheat_heating_coil_outlet_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "discharge_air_temperature_setpoint",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "outdoor_air_intake_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "heating_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ],
+        "optional": [
+          {
+            "name": "supply_fan_operating_status",
+            "quantityKind": "status",
+            "unit": "1"
+          },
+          {
+            "name": "supply_fan_command",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          },
+          {
+            "name": "operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "confirmationSeconds",
+          "label": "Fault confirm delay",
+          "description": "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.",
+          "unit": "s",
+          "default": 600.0,
+          "min": 0.0,
+          "max": 3600.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "htg_open_min",
+          "label": "Heating valve open minimum",
+          "description": "Original source tuning key htg_open_min; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 50.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "preheat_over",
+          "label": "Preheat over ΔT",
+          "description": "Original source tuning key preheat_over; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "K",
+          "default": 1.222222,
+          "min": 0.277778,
+          "max": 4.444444,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "require_run_proof",
+          "label": "Require motor status",
+          "description": "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "1",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 1.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "pollSeconds",
+          "label": "Declared poll cadence",
+          "description": "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.",
+          "unit": "s",
+          "default": 300,
+          "min": 1,
+          "max": 86400,
+          "defaultSource": "openfdd-5.1.0"
+        }
+      ],
+      "steps": [
+        "Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.",
+        "Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.",
+        "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
+        "Heating >1 and the selected preheat rise >1.222222: subtract OAT when OAT>target, or target when OAT<target.",
+        "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
+        "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+        "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
+      ],
+      "vectors": 58
+    },
+    {
+      "cardId": "openfdd.econ-6",
+      "sourceId": "ECON-6",
+      "roles": {
+        "required": [
+          {
+            "name": "outdoor_air_intake_damper_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ],
+        "optional": [
+          {
+            "name": "weather_service_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "supply_fan_operating_status",
+            "quantityKind": "status",
+            "unit": "1"
+          },
+          {
+            "name": "supply_fan_command",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          },
+          {
+            "name": "operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "confirmationSeconds",
+          "label": "Fault confirm delay",
+          "description": "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.",
+          "unit": "s",
+          "default": 600.0,
+          "min": 0.0,
+          "max": 3600.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ6_damper_max",
+          "label": "Winter min-OA damper",
+          "description": "Original source tuning key econ6_damper_max; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "%",
+          "default": 25.0,
+          "min": 5.0,
+          "max": 50.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "econ6_oat_max",
+          "label": "Winter OAT ceiling",
+          "description": "Original source tuning key econ6_oat_max; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "°C",
+          "default": -3.888889,
+          "min": -9.444444,
+          "max": 4.444444,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "require_run_proof",
+          "label": "Require motor status",
+          "description": "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.",
+          "unit": "1",
+          "default": 1.0,
+          "min": 0.0,
+          "max": 1.0,
+          "defaultSource": "openfdd-5.1.0"
+        },
+        {
+          "name": "pollSeconds",
+          "label": "Declared poll cadence",
+          "description": "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.",
+          "unit": "s",
+          "default": 300,
+          "min": 1,
+          "max": 86400,
+          "defaultSource": "openfdd-5.1.0"
+        }
+      ],
+      "steps": [
+        "Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.",
+        "Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.",
+        "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
+        "Web DB <-3.888889 and damper >25, after proof and own-fan row startup.",
+        "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
+        "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+        "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
+      ],
+      "vectors": 62
+    }
+  ]
+}
