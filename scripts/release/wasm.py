@@ -68,8 +68,15 @@ def binding(out: Path, core: Path) -> list[Path]:
             continue
         folder = ROOT / "rules/openfdd" / card["id"].removeprefix("openfdd.") / "vectors"
         for case in sorted(folder.iterdir()):
+            request = decode_case(case / "case.json", card["id"])
             requests.append(
-                {"id": card["id"], "request": decode_case(case / "case.json", card["id"])}
+                {
+                    "id": card["id"],
+                    "requestRaw": json.dumps(request, separators=(",", ":"), allow_nan=False),
+                    "paramsRaw": json.dumps(
+                        request["params"], separators=(",", ":"), allow_nan=False
+                    ),
+                }
             )
             expected.append(json.loads((case / "expected.json").read_text()))
     write(out / "wasm-inputs.json", {"cards": cards, "requests": requests})
@@ -85,7 +92,8 @@ def binding(out: Path, core: Path) -> list[Path]:
         out / "logs",
         "wasm-browser-native",
     )
-    actuals = json.loads((out / "wasm-actual.json").read_text())
+    consumer_result = json.loads((out / "wasm-actual.json").read_text())
+    actuals = consumer_result["results"]
     if len(actuals) != len(expected) or not expected:
         raise ValueError("Incomplete extracted browser fixture output")
     for actual, oracle in zip(actuals, expected, strict=True):
@@ -102,6 +110,9 @@ def binding(out: Path, core: Path) -> list[Path]:
             "wasmSha256": sha(web / "oba_wasm_bg.wasm"),
             "catalogCardsChecked": len(cards),
             "independentCasesPassed": len(expected),
+            "directAndRetainedRawResultsEqual": True,
+            "freshParameterComparisons": consumer_result["freshParameterComparisons"],
+            "typedPriorityComparisons": consumer_result["typedPriorityComparisons"],
             "coreSource": str(core),
             "scope": "Actual browser JS and WASM from extracted binding crate; no checkout kernels",
         },
