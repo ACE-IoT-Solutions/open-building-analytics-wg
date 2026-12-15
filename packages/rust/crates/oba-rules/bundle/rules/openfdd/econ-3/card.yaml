@@ -167,7 +167,7 @@
       "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
       "15.555556 <= web DB <22.222222, web DP <15.555556, cooling >1 and damper <90.",
       "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
-      "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+      "Use exact UTC microticks. Positive forward deltas up to and including 3600 seconds contribute their exact duration; deltas greater than 3600 seconds contribute zero and break confirmation. The last row contributes zero. Current-inclusive forward confirmation labels completed batches retrospectively.",
       "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
     ],
     "cdlReason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation."

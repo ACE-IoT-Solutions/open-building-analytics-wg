@@ -36,7 +36,9 @@ bytes. Frame/kernel code changes only module namespace. Configuration changes on
 namespace, include paths and one-time metadata initialization. Source/native equations,
 constants, defaults, thresholds, weather reduction, gates and accumulation are unchanged.
 Trusted admission registry is a separate mechanical copy of the final metadata freeze
-SHA2569d58ad2adef4ee764eb15c688cf20a9671d8b95e7f994b4bffad8f7cfabaf513.
+SHA256aa880c43bdd59515f17a74f26b1c701932d058fd52cc9eb38392e51088d738ae.
+The prior9d58 registry and positive transport capture remain historical proof; the final
+registry changes only six gap-wording steps to distinguish zero hold from clipping.
 It preserves the corrected public percent labels without rewriting historical raw source.
 
 The direct mathematical test fixture is confined to cfg(test); every shipped public core,
