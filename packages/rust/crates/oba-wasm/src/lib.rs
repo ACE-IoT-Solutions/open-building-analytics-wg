@@ -2,7 +2,7 @@
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 mod apar;
-pub use apar::{apar_utc_seconds, run_apar};
+pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};
 use oba_rules::{Inputs, Params};
 use serde::Serialize;

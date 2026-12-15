@@ -1,0 +1,32 @@
+[WebServer] (node:84712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:84734) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:84736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 browser/apar-cache.spec.ts:9:1 › APAR transport reuse evaluates fresh parameters and rejects changed clocks, identities and containers (176ms)
+
+
+  1) browser/apar-cache.spec.ts:9:1 › APAR transport reuse evaluates fresh parameters and rejects changed clocks, identities and containers 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "60-second"
+    Received string:    "invalid_timestamp at /rows/1/timestamp: Datetime projection must preserve clock order and cadence classification"
+
+      128 |   expect(evidence.wrongBinding.error).toBeTruthy();
+      129 |   expect(evidence.invalidParameter.error).toContain("temperatureAllowance");
+    > 130 |   expect(evidence.collidingClock.error).toContain("60-second");
+          |                                         ^
+      131 |   expect(evidence.final).toEqual(evidence.initial);
+      132 | });
+      133 |
+        at /private/tmp/oba-apar-native-admission-20261214/web/browser/apar-cache.spec.ts:130:41
+
+    Error Context: test-results/apar-cache-corrected/apar-cache-APAR-transport--62303-s-identities-and-containers/error-context.md
+
+  1 failed
+    browser/apar-cache.spec.ts:9:1 › APAR transport reuse evaluates fresh parameters and rejects changed clocks, identities and containers 

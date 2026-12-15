@@ -7,10 +7,16 @@ import init, {
   run_source,
   source_utc_seconds,
   apar_utc_seconds,
-  run_apar,
+  AparBatch,
 } from "../../pkg/oba_wasm";
 import type { EngineRequest, RuleOutput } from "../lib/runtime";
+import { AparTransportCache } from "./apar-transport-cache";
 const ready = init();
+const aparTransport = new AparTransportCache(
+  (id, timestamps, columns, equipmentIds) =>
+    new AparBatch(id, timestamps, columns, equipmentIds),
+  apar_utc_seconds,
+);
 let sourceRules: Set<string> | undefined;
 let aparRules: Set<string> | undefined;
 self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
@@ -34,27 +40,25 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
           .filter((card) => card.pipeline.apar)
           .map((card) => card.id),
       );
-      const timestamps = data.input.timestampsUtc
-        ? aparRules.has(data.ruleId)
-          ? apar_utc_seconds(data.input.timestampsUtc)
-          : source_utc_seconds(data.input.timestampsUtc)
-        : data.input.timestamps;
-      result = aparRules.has(data.ruleId)
-        ? run_apar(
-            data.ruleId,
-            timestamps,
-            data.input.columns,
-            data.params || {},
-            data.aparBinding,
-            data.input.equipmentIds,
-          )
-        : evaluate(
-            data.ruleId,
-            timestamps,
-            data.input.columns,
-            data.params || {},
-            data.input.equipmentIds,
-          );
+      if (aparRules.has(data.ruleId)) {
+        result = aparTransport.run(
+          data.ruleId,
+          data.input,
+          data.params || {},
+          data.aparBinding,
+        );
+      } else {
+        const timestamps = data.input.timestampsUtc
+          ? source_utc_seconds(data.input.timestampsUtc)
+          : data.input.timestamps;
+        result = evaluate(
+          data.ruleId,
+          timestamps,
+          data.input.columns,
+          data.params || {},
+          data.input.equipmentIds,
+        );
+      }
     }
     const transfers: Transferable[] = [];
     if (data.type === "run") {

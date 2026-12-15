@@ -17,6 +17,48 @@ pub fn apar_utc_seconds(values: JsValue) -> Result<Float64Array, JsValue> {
     Ok(Float64Array::from(values.as_slice()))
 }
 
+/// Immutable native input snapshot; each run still evaluates current parameters and binding.
+#[wasm_bindgen]
+pub struct AparBatch {
+    input: oba_rules::apar::AparInput,
+}
+
+#[wasm_bindgen]
+impl AparBatch {
+    /// Decode typed columns once after checking the selected native rule's availability.
+    #[wasm_bindgen(constructor)]
+    pub fn new(
+        id: &str,
+        timestamps: &Float64Array,
+        columns: &Object,
+        equipment_ids: JsValue,
+    ) -> Result<AparBatch, JsValue> {
+        oba_rules::require_native(id).map_err(super::error)?;
+        Ok(Self {
+            input: read_input(timestamps, columns, equipment_ids)?,
+        })
+    }
+
+    /// Evaluate the snapshot with fresh parameters and explicit qualified context.
+    pub fn run(
+        &self,
+        id: &str,
+        params: JsValue,
+        apar_binding: JsValue,
+    ) -> Result<JsValue, JsValue> {
+        oba_rules::require_native(id).map_err(super::error)?;
+        let params = if params.is_null() || params.is_undefined() {
+            Default::default()
+        } else {
+            serde_wasm_bindgen::from_value(params).map_err(super::error)?
+        };
+        let binding: Value = serde_wasm_bindgen::from_value(apar_binding).map_err(super::error)?;
+        super::encode_output(
+            oba_rules::apar::evaluate(id, &self.input, &params, &binding).map_err(super::error)?,
+        )
+    }
+}
+
 /// Run a native APAR batch with SI numeric columns and qualified context binding.
 /// Reserved equipment labels travel as an exact separate string array.
 #[wasm_bindgen]
@@ -28,7 +70,14 @@ pub fn run_apar(
     apar_binding: JsValue,
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
-    oba_rules::require_native(id).map_err(super::error)?;
+    AparBatch::new(id, timestamps, columns, equipment_ids)?.run(id, params, apar_binding)
+}
+
+fn read_input(
+    timestamps: &Float64Array,
+    columns: &Object,
+    equipment_ids: JsValue,
+) -> Result<oba_rules::apar::AparInput, JsValue> {
     let mut input = oba_rules::apar::AparInput {
         timestamps: super::checked_timestamps(timestamps)?
             .into_iter()
@@ -71,13 +120,5 @@ pub fn run_apar(
             labels.into_iter().map(Value::String).collect(),
         );
     }
-    let params = if params.is_null() || params.is_undefined() {
-        Default::default()
-    } else {
-        serde_wasm_bindgen::from_value(params).map_err(super::error)?
-    };
-    let binding: Value = serde_wasm_bindgen::from_value(apar_binding).map_err(super::error)?;
-    super::encode_output(
-        oba_rules::apar::evaluate(id, &input, &params, &binding).map_err(super::error)?,
-    )
+    Ok(input)
 }
