@@ -25,7 +25,13 @@ def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
     after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
     from conformance.tests.vpacc_admission_support import historical_schema
 
-    after = historical_schema(after)
+    from conformance.tests.reset_trim_admission_support import (
+        historical_schema as before_reset_trim,
+    )
+    from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+
+    prove_admission(ROOT)
+    after = historical_schema(before_reset_trim(after))
     assert (
         after["properties"]["pipeline"]["oneOf"][: len(before["properties"]["pipeline"]["oneOf"])]
         == before["properties"]["pipeline"]["oneOf"]
@@ -34,7 +40,11 @@ def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
     assert after["allOf"][0]["else"]["properties"]["outputs"] == before["properties"]["outputs"]
     cards = [json.loads(p.read_text()) for p in (ROOT / "rules").glob("*/*/card.yaml")]
     old = [
-        c for c in cards if c["family"] != "aircx" and "economizerScreening" not in c["pipeline"]
+        c
+        for c in cards
+        if c["family"] != "aircx"
+        and "economizerScreening" not in c["pipeline"]
+        and c["id"] not in IDS
     ]
     new = [c for c in cards if c["family"] == "aircx"]
     assert len(old) == 87 and len(new) == 17

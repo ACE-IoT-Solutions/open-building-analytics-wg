@@ -86,6 +86,12 @@ def test_every_existing_analysis_matches_entire_stored_figure(path):
     card = json.loads(path.read_text())
     actual = MODULE.analyse(card)
     assert actual["errors"] == []
+    from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+
+    if card["id"] in IDS:
+        prove_admission(ROOT)
+        assert card["logic"]["kind"] == "procedural" and card["figures"] == []
+        return
     figures = [f for f in card["figures"] if f["kind"] == "logic"]
     assert figures
     for figure in figures:

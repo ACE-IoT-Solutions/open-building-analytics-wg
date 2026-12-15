@@ -100,6 +100,9 @@ def copied_corpus(tmp_path):
     for path in (ROOT / "rules").glob("*/*/card.yaml"):
         destination = tmp_path / path.parent.relative_to(ROOT)
         shutil.copytree(path.parent, destination)
+    from conformance.tests.reset_trim_admission_support import copy_custody_inputs
+
+    copy_custody_inputs(ROOT, tmp_path)
     return tmp_path
 
 
