@@ -133,8 +133,39 @@
     "cdlReason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation."
   },
   "math": {
-    "latex": "\\text{ECON-2 source screening procedure}",
-    "symbols": []
+    "latex": "\\text{Row predicate after native gates:}\\quad c(t)=\\bigl(T_{oa}(t)>T_{hi}\\bigr)\\land\\bigl(d_{oa}(t)>d_{hi}\\bigr)",
+    "symbols": [
+      {
+        "symbol": "c(t)",
+        "meaning": "Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation.",
+        "unit": "1",
+        "economizerOperand": "row-predicate"
+      },
+      {
+        "symbol": "T_{oa}(t)",
+        "meaning": "Current measured BAS outdoor-intake temperature; never passive web weather.",
+        "unit": "°C",
+        "role": "outdoor_air_intake_temperature"
+      },
+      {
+        "symbol": "d_{oa}(t)",
+        "meaning": "Own-AHU outdoor-air damper position command; percent, never inferred fraction.",
+        "unit": "%",
+        "role": "outdoor_air_intake_damper_position_command"
+      },
+      {
+        "symbol": "T_{hi}",
+        "meaning": "Strict high measured outdoor-temperature cutoff.",
+        "unit": "°C",
+        "parameter": "econ2_oat_hi"
+      },
+      {
+        "symbol": "d_{hi}",
+        "meaning": "Strict outdoor-damper open command threshold; source default 42 percent.",
+        "unit": "%",
+        "parameter": "econ2_damper"
+      }
+    ]
   },
   "pipeline": {
     "economizerScreening": {
