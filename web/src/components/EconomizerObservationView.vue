@@ -171,66 +171,77 @@ function scrub(event: Event) {
         Native marks are invalidated until the complete current evaluation is
         ready. Original caller inputs remain visible.
       </p>
-      <svg
+      <p>
+        On narrow screens, scroll the chart horizontally. Keyboard users can
+        focus the chart and use arrow keys.
+      </p>
+      <div
         v-if="inputs.length"
-        viewBox="0 0 800 250"
-        role="img"
-        aria-label="Observation-index input trend with native raw and confirmed per-row marks"
-        :data-count="inputs.length"
+        class="chart-scroll"
+        role="region"
+        aria-label="Scrollable observation-index chart"
+        tabindex="0"
       >
-        <title>Evenly spaced observation-index view</title>
-        <desc>
-          Caller history values with gaps for missing data, followed by
-          individual native raw and confirmed Boolean marks. This is not a
-          duration plot or a health certificate.
-        </desc>
-        <g v-memo="[inputs, column]">
-          <path
-            v-for="(path, offset) in geometry.paths"
-            :key="`path-${offset}`"
-            :d="path"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            data-input-segment
-          />
-          <circle
-            v-for="dot in geometry.dots"
-            :key="`input-${dot.index}`"
-            :cx="dot.x"
-            :cy="dot.y"
-            r="2"
-            fill="currentColor"
-            :data-input-index="dot.index"
-          />
-        </g>
-        <text x="3" y="185">raw</text>
-        <text x="3" y="215">confirmed</text>
-        <g :visibility="ready ? undefined : 'hidden'">
-          <template v-for="(point, offset) in inputs" :key="point.index">
-            <circle
-              :cx="geometry.x(offset)"
-              cy="180"
-              r="3"
-              :fill="marks[offset]?.[0] ? '#ad4515' : '#9aa7aa'"
-              :data-raw-index="ready ? point.index : undefined"
-              :data-value="ready ? String(marks[offset]?.[0]) : undefined"
+        <svg
+          viewBox="0 0 800 250"
+          role="img"
+          aria-label="Observation-index input trend with native raw and confirmed per-row marks"
+          :data-count="inputs.length"
+        >
+          <title>Evenly spaced observation-index view</title>
+          <desc>
+            Caller history values with gaps for missing data, followed by
+            individual native raw and confirmed Boolean marks. This is not a
+            duration plot or a health certificate.
+          </desc>
+          <g v-memo="[inputs, column]">
+            <path
+              v-for="(path, offset) in geometry.paths"
+              :key="`path-${offset}`"
+              :d="path"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              data-input-segment
             />
             <circle
-              :cx="geometry.x(offset)"
-              cy="210"
-              r="3"
-              :fill="marks[offset]?.[1] ? '#ad4515' : '#9aa7aa'"
-              :data-confirmed-index="ready ? point.index : undefined"
-              :data-value="ready ? String(marks[offset]?.[1]) : undefined"
+              v-for="dot in geometry.dots"
+              :key="`input-${dot.index}`"
+              :cx="dot.x"
+              :cy="dot.y"
+              r="2"
+              fill="currentColor"
+              :data-input-index="dot.index"
             />
-          </template>
-        </g>
-        <text x="45" y="245">{{ inputs[0]?.index }}</text>
-        <text x="755" y="245" text-anchor="end">
-          {{ inputs.at(-1)?.index }} (index)
-        </text>
-      </svg>
+          </g>
+          <text x="8" y="185">raw</text>
+          <text x="8" y="215">confirmed</text>
+          <g :visibility="ready ? undefined : 'hidden'">
+            <template v-for="(point, offset) in inputs" :key="point.index">
+              <circle
+                :cx="geometry.x(offset)"
+                cy="180"
+                r="3"
+                :fill="marks[offset]?.[0] ? '#ad4515' : '#9aa7aa'"
+                :data-raw-index="ready ? point.index : undefined"
+                :data-value="ready ? String(marks[offset]?.[0]) : undefined"
+              />
+              <circle
+                :cx="geometry.x(offset)"
+                cy="210"
+                r="3"
+                :fill="marks[offset]?.[1] ? '#ad4515' : '#9aa7aa'"
+                :data-confirmed-index="ready ? point.index : undefined"
+                :data-value="ready ? String(marks[offset]?.[1]) : undefined"
+              />
+            </template>
+          </g>
+          <text :x="geometry.x(0)" y="245">{{ inputs[0]?.index }}</text>
+          <text :x="geometry.x(inputs.length - 1)" y="245" text-anchor="end">
+            {{ inputs.at(-1)?.index }} (index)
+          </text>
+        </svg>
+      </div>
       <p>
         Orange marks mean native true; gray marks mean native false. False CASE
         results can reflect missing operands and do not certify healthy
@@ -293,13 +304,22 @@ function scrub(event: Event) {
   </section>
 </template>
 <style scoped lang="scss">
+.chart-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
 svg {
   display: block;
+  min-width: 50rem;
   width: 100%;
   height: auto;
 }
 text {
-  font-size: 11px;
+  font-size: 14px;
   fill: currentColor;
 }
 label {
