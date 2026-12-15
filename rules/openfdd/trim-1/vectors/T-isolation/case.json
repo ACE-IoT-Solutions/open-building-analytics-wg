@@ -1,0 +1,133 @@
+{
+  "case_id": "T-isolation",
+  "kind": "fault",
+  "request": {
+    "profile_id": "openfdd-reset-trim-pg17.12-fixed-v1",
+    "rule_id": "TRIM-1",
+    "poll_seconds": 300,
+    "parameters": {
+      "duct_hi": 300,
+      "request_lo": 0.75,
+      "confirm_min": 0
+    },
+    "history": [
+      {
+        "equipment_id": "A",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "values": {
+          "discharge_air_static_pressure": 301,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      },
+      {
+        "equipment_id": "B",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "values": {
+          "discharge_air_static_pressure": 299,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      },
+      {
+        "equipment_id": "A",
+        "timestamp_utc": "2026-12-15T00:15:00Z",
+        "values": {
+          "discharge_air_static_pressure": 301,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      },
+      {
+        "equipment_id": "B",
+        "timestamp_utc": "2026-12-15T00:30:00Z",
+        "values": {
+          "discharge_air_static_pressure": 299,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "timeline": [
+      {
+        "equipment_id": "A",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "held_seconds": 900,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 1,
+        "streak_elapsed": 900,
+        "confirmed": 1
+      },
+      {
+        "equipment_id": "B",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "held_seconds": 1800,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 0,
+        "streak_elapsed": 1800,
+        "confirmed": 0
+      },
+      {
+        "equipment_id": "A",
+        "timestamp_utc": "2026-12-15T00:15:00Z",
+        "held_seconds": 0,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 1,
+        "streak_elapsed": 900,
+        "confirmed": 1
+      },
+      {
+        "equipment_id": "B",
+        "timestamp_utc": "2026-12-15T00:30:00Z",
+        "held_seconds": 0,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 0,
+        "streak_elapsed": 1800,
+        "confirmed": 0
+      }
+    ],
+    "source_summary": [
+      {
+        "equipment_id": "A",
+        "fault_hours": "0.25000000000000000000",
+        "covered_hours": "0.25000000000000000000",
+        "active_hours": "0.25000000000000000000",
+        "fault_pct": "100.0000000000000000"
+      },
+      {
+        "equipment_id": "B",
+        "fault_hours": "0.00000000000000000000",
+        "covered_hours": "0.50000000000000000000",
+        "active_hours": "0.50000000000000000000",
+        "fault_pct": "0.00000000000000000000"
+      }
+    ]
+  },
+  "authority": {
+    "literal_record": "T-isolation",
+    "summary_table_selection": [
+      [
+        "A",
+        13
+      ],
+      [
+        "B",
+        1
+      ]
+    ]
+  }
+}

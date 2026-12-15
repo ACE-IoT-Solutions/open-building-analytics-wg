@@ -1,0 +1,25 @@
+{
+ "basis":"Additive projection of independently CLEAR original hand-controls.json; no changed fact or arithmetic",
+ "response_templates":{
+ "error":{"error":{"code":"source_execution_error","path":"/history","sqlstate":"22003"}},
+ "fault":{"timeline":[{"held_seconds":900,"gap_after":0,"proof_active":1,"raw_fault":1,"streak_elapsed":900,"confirmed":1},{"held_seconds":0,"gap_after":0,"proof_active":1,"raw_fault":1,"streak_elapsed":900,"confirmed":1}],"source_summary":[{"fault_hours":"0.25000000000000000000","covered_hours":"0.25000000000000000000","active_hours":"0.25000000000000000000","fault_pct":"100.0000000000000000"}]},
+ "healthy":{"timeline":[{"held_seconds":900,"gap_after":0,"proof_active":1,"raw_fault":0,"streak_elapsed":900,"confirmed":0},{"held_seconds":0,"gap_after":0,"proof_active":1,"raw_fault":0,"streak_elapsed":900,"confirmed":0}],"source_summary":[{"fault_hours":"0.00000000000000000000","covered_hours":"0.25000000000000000000","active_hours":"0.25000000000000000000","fault_pct":"0.00000000000000000000"}]},
+ "gate_off":{"timeline":[{"held_seconds":900,"gap_after":0,"proof_active":0,"raw_fault":0,"streak_elapsed":900,"confirmed":0},{"held_seconds":0,"gap_after":0,"proof_active":0,"raw_fault":0,"streak_elapsed":900,"confirmed":0}],"source_summary":[{"fault_hours":"0.00000000000000000000","covered_hours":"0.25000000000000000000","active_hours":"0.00000000000000000000","fault_pct":"0.0"}]},
+ "skip":{"timeline":[{"held_seconds":900,"gap_after":0,"proof_active":0,"raw_fault":0,"streak_elapsed":900,"confirmed":0},{"held_seconds":0,"gap_after":0,"proof_active":0,"raw_fault":0,"streak_elapsed":900,"confirmed":0}],"source_summary":[{"fault_hours":null,"covered_hours":"0.0","active_hours":"0.0","fault_pct":null}]}
+ },
+ "membership":[
+ {"literal_id":"positive-outer-overflow","case_id":"R-arithmetic-positive-outer-overflow","kind":"boundary","template":"error"},
+ {"literal_id":"negative-outer-overflow","case_id":"R-arithmetic-negative-outer-overflow","kind":"boundary","template":"error"},
+ {"literal_id":"finite-half-max","case_id":"R-arithmetic-finite-half-max","kind":"boundary","template":"fault"},
+ {"literal_id":"finite-max-from-zero","case_id":"R-arithmetic-finite-max-from-zero","kind":"boundary","template":"fault"},
+ {"literal_id":"subnormal-residual","case_id":"R-arithmetic-subnormal-residual","kind":"boundary","template":"healthy"},
+ {"literal_id":"disabled-gate-reaches-overflow","case_id":"R-arithmetic-disabled-gate-reaches-overflow","kind":"gate-off","template":"error"},
+ {"literal_id":"enabled-off-gate-omits","case_id":"R-arithmetic-enabled-off-gate-omits","kind":"gate-off","template":"gate_off"},
+ {"literal_id":"fan-off-omits","case_id":"R-arithmetic-fan-off-omits","kind":"gate-off","template":"healthy"},
+ {"literal_id":"NULL-SAT-omits","case_id":"R-arithmetic-NULL-SAT-omits","kind":"missing","template":"healthy"},
+ {"literal_id":"NULL-OAT-omits","case_id":"R-arithmetic-NULL-OAT-omits","kind":"missing","template":"healthy"},
+ {"literal_id":"global-proof-skip-row-gate-omits","case_id":"R-arithmetic-global-proof-skip-row-gate-omits","kind":"missing","template":"skip"},
+ {"literal_id":"global-no-fans-disabled-row-gate-omits","case_id":"R-arithmetic-global-no-fans-disabled-row-gate-omits","kind":"missing","template":"skip"}
+ ],
+ "excluded_primitive_ids":["nonzero-product-rounded-zero","nonzero-product-subnormal","zero-product-no-underflow"]
+}
