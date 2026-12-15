@@ -1,0 +1,16 @@
+--- before/aircx_static.py
++++ after/aircx_static.py
+@@ -153,6 +153,13 @@
+         member_ids, columns = set(), set()
+         for index, member in enumerate(cohort["members"]):
+             current = path + "/members/" + str(index)
++            if member["column"] == binding["identityColumn"]:
++                issues.append(
++                    (
++                        current + "/column",
++                        "reserved identity text cannot be numeric cohort signal",
++                    )
++                )
+             if member["memberId"] in member_ids:
+                 issues.append(
+                     (current + "/memberId", "member ID repeated within cohort")

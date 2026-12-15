@@ -1,0 +1,101 @@
+{
+  "id": "econ-insufficient-intake-gate-off",
+  "conditionId": "aircx.econ.insufficient-outdoor-intake",
+  "kind": "gate-off",
+  "title": "econ-insufficient-intake gate-off qualified full-parent case",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.insufficient-outdoor-intake",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic fixed ownAHU complete aligned sensor/controller cohorts; no field claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {"memberId": "outdoor.1", "equipmentId": "AHU-A", "column": "outdoor", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {"memberId": "mixed.1", "equipmentId": "AHU-A", "column": "mixed", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {"memberId": "cooling.1", "equipmentId": "AHU-A", "column": "cooling", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {"memberId": "damper.1", "equipmentId": "AHU-A", "column": "damper", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 21,
+        "values": {"equipment_id": "AHU-A", "proof": 0, "outdoor": null, "return": null, "mixed": null, "damper": null, "cooling": null}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "KnownOFF before unused-null inputs means no sensor banks/positivequalification/latch failures or leaf collection. There is no false healthy leaf verdict. Initially false latches persist, current positive pass timestamps null, downstream qualification unknown. No leaf arithmetic attempted.",
+    "canonicalWireWitnessIds": [],
+    "sourceLocators": [
+      "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+      "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+      "7fa450 and57ce18 sensor output/positive timestamp registry"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

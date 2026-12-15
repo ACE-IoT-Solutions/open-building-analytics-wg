@@ -77,9 +77,17 @@ watch(
     </p>
     <h1>{{ lesson.title }}</h1>
     <p>{{ lesson.summary }}</p>
-    <p v-if="lesson.status === 'pre-native'" role="note">
+    <p
+      v-if="lesson.status === 'pre-native' && lesson.id === 'cusum'"
+      role="note"
+    >
       Pre-native teaching draft: only frozen hand presets are interactive. No
       VPACC native evaluator, fitted baseline or live diagnostic assessment is
+      available.
+    </p>
+    <p v-else-if="lesson.status === 'pre-native'" role="note">
+      Pre-native teaching draft: read-only authored figures and literal hand
+      evidence are available. No AIRCx native evaluator or live assessment is
       available.
     </p>
     <nav aria-label="Lesson sections">

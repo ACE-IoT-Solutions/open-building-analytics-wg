@@ -1,0 +1,135 @@
+{
+  "id": "air-high-pressure-boundary",
+  "conditionId": "aircx.air.high-duct-pressure",
+  "kind": "boundary",
+  "title": "air-high-pressure boundary full-parent OLD-window case",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.high-duct-pressure",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "60000000",
+        "repeat": 32,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 30,
+          "reheat": 0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "KnownON complete parents seed startup at0. Fifteen rows0..840s are warmup;900s is accepted first. The OLD bank900..1800s has16 rows/span900s, count>=10. Row1860 first checks the old bank, emits, clears it, then appends current1860 as a new one-sample pending bank. EOF does not complete that pending bank. Upper mean30<=30 true at equality, preserving selected prose comparator instead of conflicting strict figure. Missing optional target makes only its named tracking companion unassessed, not a leaf gate.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.7.2–2.7.3 Figure2.19",
+      "ea926 operational AIR OLD bank/full-parent/concurrent startup rules"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

@@ -1,0 +1,117 @@
+{
+  "id": "proof-any-hw-no-loop-pressure-target-reset-known1-unknown-a",
+  "conditionId": "aircx.hw.no-loop-pressure-target-reset",
+  "kind": "fault",
+  "title": "ProofANY known1 plus unknown membera",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.no-loop-pressure-target-reset",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic fixed ordered full HW parent; no installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1.a", "equipmentId": "AHU-A", "column": "proof__a", "provenance": "Synthetic distinct status member of explicitANY proof cohort"},
+          {"memberId": "proof.1.b", "equipmentId": "AHU-A", "column": "proof__b", "provenance": "Synthetic distinct status member of explicitANY proof cohort"}
+        ],
+        "scopeProvenance": "Two fixed status members, logicalANY with unknown evidence; no fallback"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {"memberId": "pressure.1", "equipmentId": "AHU-A", "column": "pressure", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {"memberId": "supply.1", "equipmentId": "AHU-A", "column": "supply", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {"memberId": "pumps.1", "equipmentId": "AHU-A", "column": "pumps", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {
+        "cohortId": "target",
+        "unit": "Pa",
+        "members": [
+          {"memberId": "target.1", "equipmentId": "AHU-A", "column": "target", "provenance": "Explicit synthetic selected controller target, not a sensor substitute"}
+        ],
+        "scopeProvenance": "Single fixed selected target cohort"
+      },
+      "supplyWaterTemperatureTarget": {"kind": "absent", "reason": "Not commissioned"}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "pressure",
+      "proof__a",
+      "proof__b",
+      "pumps",
+      "return",
+      "supply",
+      "target"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "pumps": 50, "supply": 65.55555555555556, "return": 54.44444444444444, "target": 68947.57293168, "proof__a": null, "proof__b": 1}
+      },
+      {
+        "startMicroseconds": "300000000",
+        "stepMicroseconds": "300000000",
+        "repeat": 288,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "pumps": 50, "supply": 65.55555555555556, "return": 54.44444444444444, "target": 68947.57293168, "proof__a": 1, "proof__b": 1}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+    "canonicalWireWitnessIds": [
+      "psi:10",
+      "°F:150",
+      "°F:130",
+      "psi:10"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 4.3.1–4.3.2 Figure4.6",
+      "ea926 operational daily tri-state/calendar/strict inequalities",
+      "Root-approved daily-count-registry31552 and skipped quality component convention",
+      "Proof-projection hand plan and frozen sourceANY proof policy"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

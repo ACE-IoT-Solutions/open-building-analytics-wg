@@ -1,0 +1,30 @@
+{
+  "conditionId": "aircx.air.no-sat-target-reset",
+  "groupId": "airside",
+  "profileId": "oba-aircx-pnnl27338-corrected-v1",
+  "source": {
+    "checkpoint": "c40b62c7b37f904aa5cbb2c9ab818aba0a7bf6bd10e6c840ba23bee7bb036e41",
+    "file": "airside-diagnostics.json",
+    "section": "2.4.1–2.4.2",
+    "figure": "2.12",
+    "sourceArithmetic": "MAX(dailyPerRowMeanSATtarget)-MIN(dailyPerRowMeanSATtarget)<=2°F"
+  },
+  "fullParent": {
+    "requiredCohorts": ["supplyTemperature", "ductPressure", "zoneDampers", "zoneReheat"],
+    "proof": "explicit status-any or mean-speed; no dynamic fallback",
+    "memberOrder": "binding order, complete mean cohorts; no point dropping"
+  },
+  "collectorIds": ["air.daily.supply-target"],
+  "resultKind": "local-date",
+  "parentTiming": {"closure": "observed local-date transition before new-row quality; no EOF close", "minimumCount": 10},
+  "namedComponentOrder": ["rangeAtMostThreshold"],
+  "sourceUnitMetrics": {"targetRange": "°F difference"},
+  "companionOrder": [],
+  "status": "NONLIVE proposed condition contract; no kernel or full-condition expected file yet",
+  "dailyQuality": "All flags retained; primary data_gap > incomplete_day > missing_evidence > no_eligible_data > insufficient_count.",
+  "optionalTargets": ["supplyTemperatureTarget", "ductPressureTarget"],
+  "parameterNames": ["minimumSamples", "satResetAllowance"],
+  "bindingConditionalParameters": {"proof.kind=mean-speed": ["operationSpeedThreshold"]},
+  "defaultOverridesByGroup": {},
+  "fixedPolicy": {"maximumObservedGapSeconds": 300, "airStartupSeconds": 900, "sensorQualificationFreshnessSeconds": 3600}
+}

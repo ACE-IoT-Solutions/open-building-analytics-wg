@@ -1,0 +1,120 @@
+{
+  "id": "proof-any-econ-excess-outdoor-intake-known0-unknown-a",
+  "conditionId": "aircx.econ.excess-outdoor-intake",
+  "kind": "missing",
+  "title": "ProofANY known0 plus unknown membera",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.excess-outdoor-intake",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic fixed ownAHU complete aligned sensor/controller cohorts; no field claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1.a", "equipmentId": "AHU-A", "column": "proof__a", "provenance": "Synthetic distinct status member of explicitANY proof cohort"},
+          {"memberId": "proof.1.b", "equipmentId": "AHU-A", "column": "proof__b", "provenance": "Synthetic distinct status member of explicitANY proof cohort"}
+        ],
+        "scopeProvenance": "Two fixed status members, logicalANY with unknown evidence; no fallback"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {"memberId": "outdoor.1", "equipmentId": "AHU-A", "column": "outdoor", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {"memberId": "mixed.1", "equipmentId": "AHU-A", "column": "mixed", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {"memberId": "cooling.1", "equipmentId": "AHU-A", "column": "cooling", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {"memberId": "damper.1", "equipmentId": "AHU-A", "column": "damper", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof__a",
+      "proof__b",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "outdoor": 26.666666666666664, "return": 15.555555555555555, "mixed": 21.11111111111111, "damper": 50, "cooling": 0, "proof__a": null, "proof__b": 0}
+      },
+      {
+        "startMicroseconds": "90000000",
+        "stepMicroseconds": "90000000",
+        "repeat": 21,
+        "values": {"equipment_id": "AHU-A", "outdoor": 26.666666666666664, "return": 15.555555555555555, "mixed": 21.11111111111111, "damper": 50, "cooling": 0, "proof__a": 1, "proof__b": 1}
+      },
+      {
+        "startMicroseconds": "1950000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 30,
+        "values": {"equipment_id": "AHU-A", "outdoor": 26.666666666666664, "return": 15.555555555555555, "mixed": 21.11111111111111, "damper": 50, "cooling": 0, "proof__a": 1, "proof__b": 1}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+    "canonicalWireWitnessIds": [
+      "°F:80",
+      "°F:60",
+      "°F:70"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 3.5.1–3.5.2 Figure3.6",
+      "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+      "7fa450 and57ce18 sensor output/positive timestamp registry",
+      "Proof-projection hand plan and frozen sourceANY proof policy"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

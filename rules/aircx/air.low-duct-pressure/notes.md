@@ -1,0 +1,64 @@
+# Zone command history suggests low duct pressure
+
+Persistently high damper demand can indicate that the pressure target is too low for the served zones. The declared policy sorts chronological means of the complete damper cohort; it does not split individual zone commands into upper and lower halves.
+
+## Why it matters
+
+Restricted delivery can prevent zones from receiving needed airflow. See the cited PNNL section; no field savings or diagnostic-accuracy claim is made.
+
+## Applicability and complete input scope
+
+The complete airside parent includes supply temperature, pressure, zone dampers, zone reheat and explicit operation proof. Ordinary collection begins after the named 900-second startup and checks the OLD 900-second bank before current append. The parent count is at least 10. Daily collection is separate: complete known ON and known OFF rows can be eligible, and ordinary warmup does not suppress daily evidence. A schedule is mandatory for the unoccupied diagnostic.
+
+Cohorts are fixed, nonempty and ordered, with explicit member hardware IDs, columns, units and provenance. No missing member is dropped and zero pump commands remain in the mean. Status ANY means any known numeric 1 is ON, all known 0 is OFF, otherwise unknown. An explicitly selected complete mean-speed proof is a different permitted air/economizer binding; there is no dynamic fallback. Declared equipment identity remains text, and numeric members cannot alias its reserved identity column. Required-role availability alone does not establish any of these qualifications.
+
+## Governing relations and source units
+
+The page's equation and symbol table are read-only labels for qualified completed-window metrics and resolved source wire parameters. They are not an executable AST. The procedural graph retains admission, qualification, timing, count/quality and short-circuit decisions separately. False eligibility is not taught as a healthy predicate.
+
+Canonical measurements and overrides use SI. Each temperature member converts by `(C * binary64(9/5)) + 32`, with rounding after both operations; temperature differences multiply by the same 1.8 without adding32. Pressure uses `Pa / 249.08891` for inH2O or `Pa / 6894.757293168` for psi, never a rounded reciprocal. Convert members first, then sum in declared order, divide, and aggregate rows chronologically. Arithmetic sample means are not held-time weighted means. Thermal outdoor fraction is the mean of paired row ratios followed by100, not a ratio of mean temperatures. Unoccupied run percentages use 100*ONcount/unoccupiedCount. Zone and thermal fractions use per-row ratios, then the chronological mean, then 100. Never reassociate, clip, drop a member or rescue an overflow with later cancellation.
+
+The parameter table shows canonical SI defaults and machine/API envelope bounds. The exact domain, source default/unit, source locator, effective-wire check and conditional binding scope remain in the policy registry. A displayed zero machine lower endpoint does not override a strictlypositive domain. Dynamic attempted overflow is unassessed with qualified arithmetic evidence; skipped arithmetic is not an error. Static nonfinite conversions and invalid ordered envelopes refuse configuration.
+
+## Timing and missing evidence
+
+Ordinary EOF does not trigger a ready OLD bank or invent a future observation. A real gap above 300seconds resets collectors under this group policy. Only actual nonempty aborted banks are reported.
+
+Unknown numeric cells, absent optional targets, unavailable arithmetic and skipped comparisons are distinct. Optional tracking does not gate ordinary leaves. Unselected optional streams are not converted or summed, even when validly bound. A target denominator of signed zero makes the tracking percentage unavailable while preserving computed paired means; it does not fabricate zero error or suppress an independent ordinary leaf.
+
+## Worked hand example
+
+`air-low-pressure-fault` contains 32 original observations. The original case/expected JSON and compactRLE are downloadable without a CSV or a raw/confirmed adapter. These are literal hand expectations, not results from an available C6 implementation.
+
+KnownON complete parents seed startup at0. Fifteen rows0..840s are warmup;900s is accepted first. The OLD bank900..1800s has16 rows/span900s, count>=10. Row1860 first checks the old bank, emits, clears it, then appends current1860 as a new one-sample pending bank. EOF does not complete that pending bank. Sorted temporal row means are all100; upper/lower slices each have mean100.100>90 then100>25 true. Missing optional target makes only its named tracking companion unassessed, not a leaf gate.
+
+Recorded hand bounds and actual emission:
+
+- `air.pressure`: observed bounds `900000000` to `1800000000` microseconds, 16 observations; emitted only at original `1860000000`; hand status `fault`.
+
+Named hand metrics, including explicit skipped states:
+
+- `upperHalfMeanDamper`: 100 %.
+- `lowerHalfMeanDamper`: 100 %.
+
+## False positives, limits and tuning
+
+Stable loads can legitimately produce a constant target or a persistent command pattern. Sensor bias, wrong active targets, incomplete cohorts, schedule mistakes and wrong units can imitate the symptom. Inspect the observed input, eligibility, companions and quality before changing a target; no commissioned control action is provided. Tune only declared functional parameters with an explicit source or commissioning basis. The OBA maxgap 300, startup 900 and positive freshness 3600 are fixed v1 policy controls, not hidden sliders.
+
+## Likely causes and next checks
+
+- Remote-zone airflow delivery
+- Damper command saturation and airside restrictions
+- Pressure target and complete served-set binding
+
+## Variants and source conflicts
+
+No admitted same-condition variant is asserted. The plant/economizer teaching material provides context, not a substitute equation.
+
+Related screens may use different operands, units, directions, windows or qualifications; a link does not establish numerical equivalence. PNNLprose/figures and the pinned VOLTTRON applications differ in documented places. The selected corrected policy retains the full parent timing/count contract, explicitly resolves the source conflicts, and is not literal agent execution. The complete source ledger and operational selections are retained with the immutable pre-native evidence. Source-unit means and completed records remain distinct from faithful Open-FDD `sourceSummary` decimalstrings and from canonical G36 duration summaries.
+
+## Provenance, licence and implementation boundary
+
+Primary locator: PNNL-27338 2.6.2–2.6.3, Figure2.16. The pinned report, read-only source inventory, explicit OBA selections and independently authored hand evidence are linked from the family policy. No source PDF, copied flowchart artwork or blanket source-code licence is redistributed. Original prose/diagrams are CC-BY-4.0.
+
+All six native targets remain not_implemented. The card is draft; full-corpus independent review and later handwritten native admission are separate gates. The typed C6 completed-window contract has no raw/confirmed/fault-duration mapping. Worker requests must refuse this unavailable family before interpreting its clocks, binding or parameters. This page does not establish certification, legal applicability, field accuracy or readiness for a building.

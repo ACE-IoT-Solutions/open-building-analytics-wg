@@ -1,0 +1,32 @@
+{
+  "conditionId": "aircx.econ.excess-outdoor-intake",
+  "groupId": "economizer",
+  "profileId": "oba-aircx-pnnl27338-corrected-v1",
+  "source": {
+    "checkpoint": "c40b62c7b37f904aa5cbb2c9ab818aba0a7bf6bd10e6c840ba23bee7bb036e41",
+    "file": "economizer-diagnostics.json",
+    "section": "3.5.1–3.5.2",
+    "figure": "3.6",
+    "sourceArithmetic": "q=100*AVG((M-R)/(O-R)); require0<q<125; separate damperFlag=meanDamper>30 and fractionFlag=q-10>30"
+  },
+  "fullParent": {
+    "requiredCohorts": ["outdoorTemperature", "returnTemperature", "mixedTemperature", "coolingCommand", "outdoorDamperCommand"],
+    "proof": "explicit status-any or mean-speed; no dynamic fallback",
+    "memberOrder": "binding order, complete mean cohorts; no point dropping"
+  },
+  "collectorIds": ["econ.excess-intake"],
+  "resultKind": "window",
+  "parentTiming": {"seconds": 1800, "count": 10, "exclusiveMaximumSpanSeconds": 3600, "currentOrder": "append current before readiness; both sensor collectors always run first"},
+  "namedComponentOrder": ["reliableFraction", "damperExcess", "fractionExcess"],
+  "sourceUnitMetrics": {"meanDamper": "%", "meanThermalOutdoorFraction": "%", "fractionExcess": "percentage-points"},
+  "companionOrder": [],
+  "status": "NONLIVE proposed condition contract; no kernel or full-condition expected file yet",
+  "mandatorySensorCollectors": ["econ.sensor.mixing", "econ.sensor.fully-open"],
+  "sensorGate": "No latches, fresh mixing pass, and fresh open pass when damper>90; blocked_problem survives missing/off/gap/closed damper.",
+  "primaryComposition": "After reliable-Q gate, fault iff damperExcess or fractionExcess is known_true; retain both separate component outcomes.",
+  "parameterNames": ["analysisWindowSeconds", "desiredOutdoorFraction", "economizerTemperatureMargin", "excessDamperThreshold", "excessOutdoorFractionAllowance", "fullyOpenDamperThreshold", "maximumMixedTemperature", "maximumOutdoorTemperature", "maximumReturnTemperature", "maximumSpanSeconds", "minimumMixedTemperature", "minimumOutdoorTemperature", "minimumReturnTemperature", "minimumSamples", "minimumTemperatureSeparation", "mixingAllowance", "mixingMaximumSpanSeconds", "mixingMinimumSamples", "mixingWindowSeconds", "openAllowance", "openMinimumSamplesExclusive", "openStabilizationSeconds"],
+  "bindingConditionalParameters": {"proof.kind=mean-speed": ["operationSpeedThreshold"], "economizerMethod=fixed-high-limit": ["fixedHighLimitTemperature"]},
+  "defaultOverridesByGroup": {"analysisWindowSeconds": 1800},
+  "fixedPolicy": {"maximumObservedGapSeconds": 300, "airStartupSeconds": 900, "sensorQualificationFreshnessSeconds": 3600},
+  "fixedPolicyApplication": "both sensor collectors/latches run for every eligible parent row, independent of selected downstream condition"
+}

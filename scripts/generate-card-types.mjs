@@ -10,6 +10,9 @@ const require = createRequire(resolve(root, "web/package.json"));
 const { compile } = require("json-schema-to-typescript");
 const prettier = require("prettier");
 const schemas = [
+  ["aircx-vector-case.schema.json", "AircxVectorCase"],
+  ["aircx-vector-expected.schema.json", "AircxVectorExpected"],
+  ["aircx-completed-output.schema.json", "AircxCompletedOutput"],
   ["rule-card.schema.json", "RuleCard"],
   ["vector-case.schema.json", "VectorCase"],
   ["vector-expected.schema.json", "VectorExpected"],
@@ -36,14 +39,17 @@ for (const [path, name] of schemas) {
     await readFile(resolve(root, "spec", path), "utf8"),
   );
   // The source title is presentation metadata. A stable export name is part of the TS contract.
+  const compiled = await compile({ ...schema, title: name }, name, {
+    cwd: resolve(root, "spec"),
+    bannerComment: "",
+    unreachableDefinitions: true,
+    additionalProperties: false,
+    unknownAny: true,
+  });
   generated.push(
-    await compile({ ...schema, title: name }, name, {
-      cwd: resolve(root, "spec"),
-      bannerComment: "",
-      unreachableDefinitions: true,
-      additionalProperties: false,
-      unknownAny: true,
-    }),
+    path.startsWith("aircx-")
+      ? `export namespace ${name}Schema {\n${compiled}\n}\nexport type ${name} = ${name}Schema.${name};`
+      : compiled,
   );
 }
 const enriched = `
@@ -68,7 +74,11 @@ export interface SourceProfilePresentation {
   operands: { id: string; unit: string; kind: string; details: string }[];
   parameters: { name: string; wireKey: string; adapter: string; canonicalUnit: string; sourceDefaultLiteral: string; sourceUnit: string; details: string }[];
 }
+export interface AircxVector { case: AircxVectorCase; expected: AircxVectorExpected; editorialAnnotation?: Record<string, unknown>; }
+export interface AircxPresentation { policyId: string; condition: Record<string, unknown>; bindingSchema: string; outputSchema: string; parameterContract: string; sourceScope: string; conversion: string[]; }
 export interface Rule extends RuleCard {
+  aircxVectors?: AircxVector[];
+  aircxPresentation?: AircxPresentation;
   sourceProfile?: SourceProfilePresentation;
   code: Record<string, string>;
   notes: string;

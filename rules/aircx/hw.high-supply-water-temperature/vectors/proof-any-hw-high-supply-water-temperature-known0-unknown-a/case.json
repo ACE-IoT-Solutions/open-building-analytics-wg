@@ -1,0 +1,107 @@
+{
+  "id": "proof-any-hw-high-supply-water-temperature-known0-unknown-a",
+  "conditionId": "aircx.hw.high-supply-water-temperature",
+  "kind": "missing",
+  "title": "ProofANY known0 plus unknown membera",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.high-supply-water-temperature",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic explicit full ordered HW loop cohort; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1.a", "equipmentId": "AHU-A", "column": "proof__a", "provenance": "Synthetic distinct status member of explicitANY proof cohort"},
+          {"memberId": "proof.1.b", "equipmentId": "AHU-A", "column": "proof__b", "provenance": "Synthetic distinct status member of explicitANY proof cohort"}
+        ],
+        "scopeProvenance": "Two fixed status members, logicalANY with unknown evidence; no fallback"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {"memberId": "pressure.1", "equipmentId": "AHU-A", "column": "pressure", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {"memberId": "supply.1", "equipmentId": "AHU-A", "column": "supply", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {"memberId": "pumps.1", "equipmentId": "AHU-A", "column": "pumps", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {"kind": "absent", "reason": "Not commissioned"},
+      "supplyWaterTemperatureTarget": {"kind": "absent", "reason": "Not commissioned"}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "pressure",
+      "proof__a",
+      "proof__b",
+      "pumps",
+      "return",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "pumps": 25, "supply": 65.55555555555556, "return": 54.44444444444444, "proof__a": null, "proof__b": 0}
+      },
+      {
+        "startMicroseconds": "300000000",
+        "stepMicroseconds": "300000000",
+        "repeat": 24,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "pumps": 25, "supply": 65.55555555555556, "return": 54.44444444444444, "proof__a": 1, "proof__b": 1}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+    "canonicalWireWitnessIds": [
+      "psi:10",
+      "°F:150",
+      "°F:130"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 4.4.1–4.4.2 Figure4.7",
+      "ea926 operational HW append-current/short-circuit/full-parent contract",
+      "Proof-projection hand plan and frozen sourceANY proof policy"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

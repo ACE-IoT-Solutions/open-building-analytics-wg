@@ -1,0 +1,123 @@
+"""C6 namespace/output isolation and old metadata acceptance; no detector oracle."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.validate_cards import validator
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = ROOT / "docs/evidence/aircx-metadata-admission/_generated/base-rule-card.schema.json"
+
+
+def card(identifier):
+    return next(
+        json.loads(p.read_text())
+        for p in (ROOT / "rules").glob("*/*/card.yaml")
+        if json.loads(p.read_text())["id"] == identifier
+    )
+
+
+def test_old_87_schema_acceptance_and_pipeline_objects_preserved():
+    before = json.loads(BASE.read_text())
+    after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+    assert (
+        after["properties"]["pipeline"]["oneOf"][:-1] == before["properties"]["pipeline"]["oneOf"]
+    )
+    assert after["allOf"][0]["else"]["allOf"] == before["allOf"]
+    assert after["allOf"][0]["else"]["properties"]["outputs"] == before["properties"]["outputs"]
+    cards = [json.loads(p.read_text()) for p in (ROOT / "rules").glob("*/*/card.yaml")]
+    old = [c for c in cards if c["family"] != "aircx"]
+    new = [c for c in cards if c["family"] == "aircx"]
+    assert len(old) == 87 and len(new) == 17
+    v = validator("rule-card.schema.json")
+    assert all(v.is_valid(c) for c in old + new)
+
+
+@pytest.mark.parametrize(
+    "identifier",
+    [
+        "g36.mzvav.fc06",
+        "openfdd.fc1",
+        "apar.r01",
+        "vpacc.airflow",
+        "g36.fcu.fc01",
+        "openfdd.ahu-ducthi",
+    ],
+)
+def test_aircx_math_label_cannot_leak_into_existing_family(identifier):
+    c = card(identifier)
+    if not c["math"]["symbols"]:
+        c["math"]["symbols"].append(
+            {"symbol": "d", "meaning": "Unpermitted new label", "unit": "%"}
+        )
+    c["math"]["symbols"][0]["aircxOperand"] = "metric.meanDamper"
+    assert not validator("rule-card.schema.json").is_valid(c)
+
+
+@pytest.mark.parametrize("location", ["expression", "eligibility"])
+def test_aircx_is_not_an_executable_expression_leaf(location):
+    c = card("g36.mzvav.fc06")
+    expression = {"op": "gt", "args": [{"aircxOperand": "metric.meanDamper"}, {"constant": 0}]}
+    if location == "expression":
+        c["logic"] = {"kind": "expression", "expression": expression}
+    else:
+        c["pipeline"]["inputEligibility"] = expression
+    assert not validator("rule-card.schema.json").is_valid(c)
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["family", "status", "pipeline-extra", "legacy-output", "source-symbol", "native-promotion"],
+)
+def test_aircx_metadata_branch_is_explicit_and_unavailable(change):
+    c = card("aircx.air.low-sat")
+    if change == "family":
+        c["family"] = "g36.mzvav"
+    elif change == "status":
+        c["status"] = "verified"
+    elif change == "pipeline-extra":
+        c["pipeline"]["smoothing"] = {}
+    elif change == "legacy-output":
+        c["outputs"] = {"series": [], "summary": []}
+    elif change == "source-symbol":
+        c["math"]["symbols"][0]["sourceOperand"] = "meanDamper"
+    else:
+        c["implementations"]["rust"].update(status="implemented", path="invented.rs")
+    assert not validator("rule-card.schema.json").is_valid(c)
+
+
+def test_c6_results_are_separate_from_canonical_and_source_summaries():
+    original = next((ROOT / "rules/aircx").glob("*/vectors/*/expected.json"))
+    envelope = json.loads(original.read_text())["envelope"]
+    v = validator("aircx-completed-output.schema.json")
+    assert v.is_valid(envelope)
+    for key, value in [("raw", []), ("confirmed", []), ("summary", {}), ("sourceSummary", {})]:
+        mutated = deepcopy(envelope)
+        mutated[key] = value
+        assert not v.is_valid(mutated)
+
+
+def test_schema_adapters_change_only_identity_and_resource_names():
+    names = {
+        "binding": "aircx-binding",
+        "case": "aircx-vector-case",
+        "expected": "aircx-vector-expected",
+        "output": "aircx-completed-output",
+        "input": "aircx-input",
+        "error": "aircx-error",
+        "parameters": "aircx-parameters",
+    }
+    for old, new in names.items():
+        source = (ROOT / "spec/aircx/schemas" / f"{old}.schema.json").read_text()
+        for key, value in names.items():
+            source = source.replace(key + ".schema.json", value + ".schema.json")
+        expected = json.loads(source)
+        adapted = json.loads((ROOT / "spec" / f"{new}.schema.json").read_text())
+        adapted.pop("$id")
+        adapted["description"] = expected.get("description")
+        if "description" not in expected:
+            adapted.pop("description")
+        assert adapted == expected

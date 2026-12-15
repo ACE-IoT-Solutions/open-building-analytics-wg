@@ -1,0 +1,11 @@
+flowchart TD
+  current["Current own AHU and explicit zone cohorts"] --> global["Global missing/proof resolution"]
+  global --> schedule["Schedule/day target collector before fan-off gate"]
+  global --> running{"Fan on and configured warmup complete?"}
+  running -->|yes| old["Check OLD window span/count/date"]
+  old -->|ready| track["Tracking companion messages"]
+  track --> leaf["Low and high leaf calls"]
+  leaf --> clear["Clear old dataset"]
+  old -->|not ready| append["Append current cohort means/fractions"]
+  clear --> append
+  append --> wait["Wait; no G36 rolling or confirmation"]

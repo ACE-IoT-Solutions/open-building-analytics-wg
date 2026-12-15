@@ -1,0 +1,45 @@
+{
+  "basis": "Literal independent arithmetic before whole case serialization; no numerical evaluator",
+  "cases": [
+    {
+      "id": "air-low-sat-positive60",
+      "arithmetic": "All reheat60: fraction100>25; mean60>50; fault."
+    },
+    {
+      "id": "air-low-sat-fraction25",
+      "arithmetic": "Four fixed reheat members100,10,10,10. Strict>10 selects exactly1/4 =>25%; strict>25 false. Mean comparison skipped; hypothetical32.5 cannot be used to claim simultaneous mean>50 boundary."
+    },
+    {
+      "id": "air-high-sat-reheat25",
+      "arithmetic": "Damper100 =>high fraction100>60. Four reheat members100,0,0,0 give25%; strict<25 false."
+    },
+    {
+      "id": "air-pressure-temporal-not-zone-halves",
+      "arithmetic": "Two fixed damper members100,30 =>row mean65. Sixteen identical row means sorted65 yield upper65, first>90 false, lower skipped. Per-zone halves100,30 would spuriously fault."
+    },
+    {
+      "id": "hw-high-pressure-outdoor60",
+      "arithmetic": "Pump50>45 true; OAT60>60 false."
+    },
+    {
+      "id": "hw-high-supply-pump35",
+      "arithmetic": "Pump35<35 false; supply150 comparison skipped."
+    },
+    {
+      "id": "hw-high-supply-all-pump-members",
+      "arithmetic": "Fixed pump members0,60 =>mean30<35; supply150>130 =>fault. Dropping stopped pump gives60 and wrong pass."
+    },
+    {
+      "id": "hw-high-pressure-all-pump-members",
+      "arithmetic": "Fixed pump members0,60 =>mean30>45 false; OAT comparison skipped. Dropping stopped pump gives60 and wrong fault."
+    },
+    {
+      "id": "hw-signed-negative-delta",
+      "arithmetic": "Supply130-return150=-20F paired difference, deficit20-(-20)=40>10 =>fault. Both source temperatures lie within strict HW ranges."
+    },
+    {
+      "id": "hw-zero-pump-no-added-load-gate",
+      "arithmetic": "Boiler proof1 with pump command0 remains globally eligible; signed paired delta5, deficit15>10 =>fault. No pump/load precondition is added."
+    }
+  ]
+}

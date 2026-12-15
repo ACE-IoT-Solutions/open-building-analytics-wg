@@ -1,0 +1,67 @@
+{
+  "scope": "Preliminary factual extraction only; no cards, vectors, schemas, kernels or temporal defaults frozen",
+  "sourceId": "pnnl-27338",
+  "url": "https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-27338.pdf",
+  "sha256": "58d7b662086a87ec38ee36877b78cb6d8481240ec46aa6f6b40afee5f6ab7f11",
+  "bytes": 2661864,
+  "retrieval": "Verified exact registered bytes with ordinary browser User-Agent after bare curl returned403",
+  "rules": [
+    {
+      "key": "hw-high-dp",
+      "section": "4.2.2",
+      "printedPages": "4.7\u20134.8",
+      "expression": "mean(pumpCommandPercent) > 45 AND mean(localOutdoorTemperatureF) > 60",
+      "windowSeconds": 3600,
+      "sampleRequirementProse": "count > 20"
+    },
+    {
+      "key": "hw-dp-no-reset",
+      "section": "4.3.2",
+      "printedPages": "4.10\u20134.11",
+      "expression": "max(dpSetpointPsi) - min(dpSetpointPsi) < 2.5",
+      "completion": "day boundary",
+      "sampleRequirementProse": "count > 20"
+    },
+    {
+      "key": "hw-high-supply-temperature",
+      "section": "4.4.2",
+      "printedPages": "4.12\u20134.14",
+      "expression": "mean(pumpCommandPercent) < 35 AND mean(supplyTemperatureF) > 130",
+      "windowSeconds": 3600,
+      "sampleRequirementProse": "count > 20"
+    },
+    {
+      "key": "hw-supply-no-reset",
+      "section": "4.5.2",
+      "printedPages": "4.16\u20134.18",
+      "expression": "max(supplySetpointF) - min(supplySetpointF) < 10",
+      "completion": "day boundary",
+      "listedUnusedWindowSeconds": 3600,
+      "sampleRequirementProse": "count > 20"
+    },
+    {
+      "key": "hw-low-delta-temperature",
+      "section": "4.6.2",
+      "printedPages": "4.20\u20134.21",
+      "expression": "20 - mean(supplyTemperatureF - returnTemperatureF) > 10",
+      "windowSeconds": 3600,
+      "sampleRequirementProse": "count > 20"
+    }
+  ],
+  "commonSection": "4.1, printed4.1\u20134.5",
+  "commonPrerequisites": {
+    "boiler": "at least one operational/on",
+    "pressurePsi": "2.5 < measuredDP < 25",
+    "supplyTemperatureF": "125 < measuredSupply < 190",
+    "returnTemperatureF": "115 < measuredReturn < 180"
+  },
+  "unresolved": [
+    "Main declares120min data_window; individual windowed diagnostics list60min. Resolve call/collection timing from actual main process and figures before expected arrays.",
+    "Prose uses count>20; compare corresponding flow-chart inclusivity.",
+    "Day boundary requires explicit reporting calendar/timezone; do not assume UTC or infer local timezone.",
+    "No supply reset is daily despite its listed60min data_window.",
+    "Separate detector outputs from report auto-correction/control actions; no actuator writes.",
+    "Do not import an additional low-load gate into low-delta-T from secondary implementations.",
+    "SI conversion and float evaluation order, invalid-context resets, completion projection and common summary require explicit reviewed policy."
+  ]
+}

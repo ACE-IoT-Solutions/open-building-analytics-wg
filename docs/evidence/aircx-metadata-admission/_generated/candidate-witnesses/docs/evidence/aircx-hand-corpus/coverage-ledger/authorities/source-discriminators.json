@@ -1,0 +1,334 @@
+{
+  "scope": "Independent hand scalar arithmetic/control-flow discriminators only, not normative FDD expected arrays or native test outputs",
+  "nativeEvaluation": false,
+  "expectedGeneration": false,
+  "controls": [
+    {
+      "id": "high-sat-scaling",
+      "locators": "Fig2.4 +2.10 vs §2.3.3",
+      "input": {
+        "damperCohort": [
+          100,
+          100
+        ],
+        "reheatCohort": [
+          0,
+          0
+        ]
+      },
+      "manualSourceComparison": "Per-row fractions1 and0. Figure100*1>60 is true; unscaled prose1>60 is false. This isolates scaling only, not full-process diagnosis."
+    },
+    {
+      "id": "reheat-equality10",
+      "locators": "Fig2.4 vs §2.2.2",
+      "input": {
+        "reheatCohort": [
+          10,
+          10
+        ]
+      },
+      "manualSourceComparison": "Strict parent counts0/2, monitored >= definition counts2/2. Do not silently treat the lists as equivalent."
+    },
+    {
+      "id": "zone-pooling",
+      "locators": "Fig2.4",
+      "input": {
+        "row1Reheat": [
+          100,
+          100
+        ],
+        "row2Reheat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "manualSourceComparison": "AVG(row fractions)=0.5; pooling individual zone samples gives2/6. Stable cohort/availability must be declared before assessment."
+    },
+    {
+      "id": "pressure-temporal-versus-zone-halves",
+      "locators": "Fig2.3 +2.16",
+      "input": {
+        "row1Dampers": [
+          100,
+          30
+        ],
+        "row2Dampers": [
+          100,
+          30
+        ]
+      },
+      "manualSourceComparison": "Parent row means65,65 have upper mean65 (not>90). Current zone halves100 and30 satisfy the two scalar thresholds. Different cohort contracts produce different questions."
+    },
+    {
+      "id": "pressure30-equality",
+      "locators": "§2.7.3 vs Fig2.19",
+      "input": {
+        "upperHalfMeanPercent": 30
+      },
+      "manualSourceComparison": "Prose <=30 is true; figure<30 is false."
+    },
+    {
+      "id": "airside-count-equality",
+      "locators": "Fig2.7 vs explanatory leaves",
+      "input": {
+        "count": 10,
+        "required": 10,
+        "oldSpanMinutes": 15
+      },
+      "manualSourceComparison": "Parent insufficient check count<10 is false, so run_status true. A repeated leaf count>10 would refuse; shared configuration must settle the comparison."
+    },
+    {
+      "id": "airside-close-before-current",
+      "locators": "Fig2.3/2.4",
+      "input": {
+        "oldTimestampsMinutes": [
+          0,
+          5,
+          10,
+          15
+        ],
+        "currentMinutes": 20
+      },
+      "manualSourceComparison": "Parent checks old span15 before appending current20. The closed dataset ends15;20 seeds next dataset. This is not a rolling mean including20."
+    },
+    {
+      "id": "sat-reset2-equality",
+      "locators": "§2.4.2 +Fig2.12",
+      "input": {
+        "minimumF": 55,
+        "maximumF": 57
+      },
+      "manualSourceComparison": "Range2<=threshold2 is true, unlike the strict pressure-reset test."
+    },
+    {
+      "id": "pressure-reset-quarter-equality",
+      "locators": "§2.8.2 +Fig2.21",
+      "input": {
+        "minimumInWater": 1,
+        "maximumInWater": 1.25
+      },
+      "manualSourceComparison": "Range0.25<threshold0.25 is false."
+    },
+    {
+      "id": "unoccupied-sample-not-duration",
+      "locators": "§2.5.2",
+      "input": {
+        "unoccupiedObservedStatus": [
+          1,
+          0,
+          0
+        ],
+        "sampleSpacingMinutes": [
+          1,
+          30
+        ]
+      },
+      "manualSourceComparison": "Source sample fraction1/3 exceeds30%; this is not a time-weighted runtime fraction. Spacing cannot be interpreted as fault seconds without a separate policy."
+    },
+    {
+      "id": "empty-hour",
+      "locators": "Fig2.13",
+      "input": {
+        "observedHours": [
+          1,
+          1
+        ],
+        "status": [
+          1,
+          0
+        ],
+        "hourToReport": 2
+      },
+      "manualSourceComparison": "Hour2 has zero denominator. No observed-hour result0 or100 is mathematically available; source does not prescribe a safe serialization."
+    },
+    {
+      "id": "econ-proof-conflict",
+      "locators": "Fig3.1 diamond vs prose3.1",
+      "input": {
+        "fanStatus": 0,
+        "speedPercent": 30
+      },
+      "manualSourceComparison": "Missing-only fallback keeps explicit statusOFF; literal OR diamond passes via speed. Declare proof precedence."
+    },
+    {
+      "id": "econ-separation4",
+      "locators": "§3.1 vs Fig3.1 sidebar/diamond",
+      "input": {
+        "returnF": 64,
+        "outdoorF": 60
+      },
+      "manualSourceComparison": "Separation4 meets prose>=4 and is not rejected by<4 diamond; strict>4 sidebar differs."
+    },
+    {
+      "id": "ddb-overwrite",
+      "locators": "Fig3.1 flag box vs prose3.1",
+      "input": {
+        "economizerType": "DDB",
+        "returnF": 75,
+        "outdoorF": 60,
+        "deadbandF": 1
+      },
+      "manualSourceComparison": "Selected DDB test15>1 is true. Two literal standalone if/else blocks overwrite it false in the HL else; this is a control-flow defect, not a source formula choice to hide."
+    },
+    {
+      "id": "sensor-max60",
+      "locators": "§3.2.2 vs Fig3.2",
+      "input": {
+        "elapsedMinutes": 60,
+        "count": 20
+      },
+      "manualSourceComparison": "Prose rejects only>60; figure rejects>=60. Both count conditions are already sufficient."
+    },
+    {
+      "id": "open-damper-count20",
+      "locators": "§3.2.2 vs Fig3.3",
+      "input": {
+        "damperPercent": 100,
+        "stabilizationMinutes": 5,
+        "postStabilizationCount": 20
+      },
+      "manualSourceComparison": "Figure requires>20 and waits at20; prose supplies no count gate. Closing/next-window reset remains separately unresolved."
+    },
+    {
+      "id": "oaf-average-of-ratios",
+      "locators": "§3.3.2",
+      "input": {
+        "row1": {
+          "M": 60,
+          "R": 70,
+          "O": 50
+        },
+        "row2": {
+          "M": 70,
+          "R": 80,
+          "O": 70
+        }
+      },
+      "manualSourceComparison": "Ratios0.5 and1 average0.75. Ratio of mean differences is20/30, not0.75. This is arithmetic witness, not whole-process eligibility."
+    },
+    {
+      "id": "econ-minimum-damper-default",
+      "locators": "§3.4.2 vs overlapping Fig3.5 boxes",
+      "input": {
+        "meanDamperPercent": 25,
+        "minimumPercent": 20
+      },
+      "manualSourceComparison": "25>30 is false with prose1.5*20;25>20 is true with the other figure default box."
+    },
+    {
+      "id": "ventilation5-versus15",
+      "locators": "§3.6.2 vs main3.1",
+      "input": {
+        "desiredFractionPercent": 10,
+        "averageFractionPercent": 4
+      },
+      "manualSourceComparison": "Shortfall6 exceeds leaf5 but not main15. The average fraction itself is within0..125."
+    },
+    {
+      "id": "ventilation-zero-average",
+      "locators": "§3.5.2/3.6.2",
+      "input": {
+        "averageFractionPercent": 0
+      },
+      "manualSourceComparison": "Strict0<average<125 fails at0. An invalid estimate does not support either a healthy assessment or an automatic fault."
+    },
+    {
+      "id": "hw-dp-max",
+      "locators": "§4.1 vs Fig4.1",
+      "input": {
+        "loopPsi": 30,
+        "maximumPsi": 25
+      },
+      "manualSourceComparison": "Literal onward diagram condition30>25 is true; prose belowMax envelope is false."
+    },
+    {
+      "id": "hw-minima-variant",
+      "locators": "§4.1 vs Fig4.1",
+      "input": {
+        "supplyF": 120,
+        "returnF": 100
+      },
+      "manualSourceComparison": "Figure listed minima100/90 admit these individual lower bounds; prose125/115 excludes both. Other parent branches are not being evaluated here."
+    },
+    {
+      "id": "hw-return-bound-visual-control",
+      "locators": "actual renderedFig4.1",
+      "input": {
+        "returnF": 95,
+        "supplyMinimumF": 100,
+        "returnMinimumF": 90
+      },
+      "manualSourceComparison": "Actual rendered return lower bound95>90 is true. The raster reads MinHWRT, whereas pdftotext mis-extracts MinHWST. This disproves the text-only defect hypothesis; do not implement a nonexistent variable repair."
+    },
+    {
+      "id": "hw-all-pump-cohort",
+      "locators": "Fig4.2/4.3",
+      "input": {
+        "pumpCommandsPercent": [
+          0,
+          60
+        ]
+      },
+      "manualSourceComparison": "Mean of all commands30 does not exceed high-DP45; running-only60 does. Mean30 is below high-HWST35 while running-only60 is not. No running-pump-only substitution is source-equivalent."
+    },
+    {
+      "id": "hw-tracking-does-not-gate",
+      "locators": "actualFig4.2/4.3 arrows",
+      "input": {
+        "trackingPercent": 25,
+        "allowedPercent": 10
+      },
+      "manualSourceComparison": "Tracking-bad message and tracking-good alternative both lead to leaf calls after parent time/count readiness. They are companion outcomes, not alarm suppression."
+    },
+    {
+      "id": "fahrenheit-tracking-denominator",
+      "locators": "Fig2.5/4.3",
+      "input": {
+        "targetF": 120,
+        "measurementF": 110
+      },
+      "manualSourceComparison": "Source ratio10/120*100=8.333…%. Converted Celsius values are440/9 and390/9, ratio50/440*100=11.3636…%. Preserve source-qualified denominator semantics."
+    },
+    {
+      "id": "hw-window-call-boundary",
+      "locators": "Fig4.2 vs §4.2.2",
+      "input": {
+        "parentMinutes": 120,
+        "leafListedMinutes": 60,
+        "cadenceMinutes": 5
+      },
+      "manualSourceComparison": "Parent first complete span120 can contain25 samples0..120; standalone60 span has13 such samples and fails count>20. A60minute leaf demonstration cannot certify complete parent execution."
+    },
+    {
+      "id": "hw-count20",
+      "locators": "Fig4.2/4.3/4.4 vs leaves",
+      "input": {
+        "count": 20,
+        "required": 20
+      },
+      "manualSourceComparison": "Parent>=20 passes; leaf repeated>20 fails. Source defaults/comparison identity needs one declared resolution."
+    },
+    {
+      "id": "hw-low-delta-equality",
+      "locators": "§4.6.2",
+      "input": {
+        "meanSupplyF": 150,
+        "meanReturnF": 140,
+        "desiredDifferenceF": 20,
+        "deficitThresholdF": 10
+      },
+      "manualSourceComparison": "Mean difference10 makes deficit10, and strict10>10 is false. No extra load gate is used."
+    },
+    {
+      "id": "hw-daily-supply-range10",
+      "locators": "§4.5.2",
+      "input": {
+        "minimumTargetF": 140,
+        "maximumTargetF": 150
+      },
+      "manualSourceComparison": "Range10<reset10 is false. Listed60min does not replace actual daily date-change trigger."
+    }
+  ]
+}

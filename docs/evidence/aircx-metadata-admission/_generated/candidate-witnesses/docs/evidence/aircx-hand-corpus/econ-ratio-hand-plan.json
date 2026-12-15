@@ -1,0 +1,107 @@
+{
+  "scope": "Literal binary-ratio arithmetic and whole chronology before expected arrays; no evaluator",
+  "sharedChronology": "21 sensor prefix rows0..1800/90 establish pass; actual1800 is also first child sample. No source child result before full1800 span. Next sensor bank remains duration-short at final3600.",
+  "cases": [
+    {
+      "id": "econ-open80-q60-equality",
+      "template": "econ-insufficient-economizing-boundary",
+      "n": 20,
+      "aCount": 12,
+      "a": [
+        50,
+        86,
+        68
+      ],
+      "b": [
+        50,
+        86,
+        59
+      ],
+      "damper": 80,
+      "sumRatios": "12*.5+8*.75=12",
+      "q": 60,
+      "arithmetic": "12/20 rounds to nearest0.6; multiplying100 rounds to exact60. D80<80 false, D>=80 true, Q60<60 false =>pass."
+    },
+    {
+      "id": "econ-open80-q59-fault",
+      "template": "econ-insufficient-economizing-boundary",
+      "n": 25,
+      "aCount": 16,
+      "a": [
+        50,
+        86,
+        68
+      ],
+      "b": [
+        50,
+        86,
+        59
+      ],
+      "damper": 80,
+      "sumRatios": "16*.5+9*.75=14.75",
+      "q": 59,
+      "arithmetic": "14.75/25 rounds to nearest0.59; multiplying100 rounds to exact59; Q59<60 fault."
+    },
+    {
+      "id": "econ-excess-q40-d30-boundary",
+      "template": "econ-excess-intake-boundary",
+      "n": 20,
+      "aCount": 12,
+      "a": [
+        80,
+        60,
+        70
+      ],
+      "b": [
+        80,
+        68,
+        71
+      ],
+      "damper": 30,
+      "sumRatios": "12*.5+8*.25=8",
+      "q": 40,
+      "arithmetic": "8/20 rounds to nearest0.4; multiplying100 rounds to exact40. D30-10=20 not>20; Q40-10=30 not>30 =>pass. Changing O/R denominator between regimes discriminates mean of ratios from ratio of means."
+    },
+    {
+      "id": "econ-excess-q41-d31-fault",
+      "template": "econ-excess-intake-boundary",
+      "n": 25,
+      "aCount": 16,
+      "a": [
+        80,
+        60,
+        70
+      ],
+      "b": [
+        80,
+        60,
+        65
+      ],
+      "damper": 31,
+      "sumRatios": "16*.5+9*.25=10.25",
+      "q": 41,
+      "arithmetic": "10.25/25 rounds to nearest0.41; multiplying100 rounds to exact41. D31-10=21>20 and Q41-10=31>30; both independent flags true."
+    },
+    {
+      "id": "econ-insufficient-q4-fault",
+      "template": "econ-insufficient-intake-boundary",
+      "n": 25,
+      "aCount": 18,
+      "a": [
+        80,
+        60,
+        60.625
+      ],
+      "b": [
+        80,
+        60,
+        61.25
+      ],
+      "damper": 20,
+      "sumRatios": "18*.03125+7*.0625=1",
+      "q": 4,
+      "arithmetic": "1/25 rounds to nearest0.04; multiplying100 rounds to exact4. Reliable0<Q<=100, shortfall10-4=6>5 fault."
+    }
+  ],
+  "representationBasis": "All ratio atoms and ordered sums are dyadic and exact. Nearest binary64 division errors are less than one half ULP; after multiply100 each error is strictly below half an ULP of the shown exact integer, so final rounding gives that integer. Source input coordinate witnesses are pinned before authoring."
+}

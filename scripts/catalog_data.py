@@ -100,7 +100,8 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
                     "basis": case["basis"],
                     "links": {
                         "case": prefix + "/case.json",
-                        "input": prefix + "/input.csv",
+                        "input": prefix
+                        + ("/case.json#/input" if "aircx" in card["pipeline"] else "/input.csv"),
                         "expected": prefix + "/expected.json",
                     },
                 }

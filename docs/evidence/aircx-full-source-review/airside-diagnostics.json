@@ -1,0 +1,179 @@
+{
+  "source": "PNNL-27338",
+  "diagnostics": [
+    {
+      "id": "low-sat",
+      "section": "2.2.2–2.2.3",
+      "figure": "2.9",
+      "sourceArithmetic": "100*AVG(perRowCount(reheat>10)/perRowZoneCount)>25 AND AVG(perRowMean(reheat))>50",
+      "leafInputs": [
+        "all served-zone reheat commands",
+        "SAT and optional SAT target through parent",
+        "timestamps"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 15,
+        "leafRequiredCount": 5,
+        "leafCountComparator": ">",
+        "reheatOnPercent": 10,
+        "fractionZonesPercent": 25,
+        "meanReheatPercent": 50
+      },
+      "interpretationNotes": [
+        "Monitored-data bullet says >=10; parentFig2.4 actually counts >10.",
+        "Measured SAT is required globally and used by tracking companion, not directly in this leaf predicate.",
+        "Target absence still permits low-SAT diagnosis; it prevents correction only."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "high-sat",
+      "section": "2.3.2–2.3.3",
+      "figure": "2.10",
+      "sourceArithmetic": "100*AVG(perRowCount(damper>90)/perRowZoneCount)>60 AND 100*AVG(perRowCount(reheat>10)/perRowZoneCount)<25",
+      "leafInputs": [
+        "all served-zone damper and reheat commands",
+        "SAT/optional target through parent",
+        "timestamps"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 15,
+        "leafRequiredCount": 5,
+        "leafCountComparator": ">",
+        "highDamperPercent": 90,
+        "fractionHighDamperPercent": 60,
+        "fractionReheatPercent": 25,
+        "reheatOnPercent": 10
+      },
+      "interpretationNotes": [
+        "Formula records figure scaling. Prose steps3/4 omit both100 multipliers and conflict with percent thresholds.",
+        "Not a measured SAT-minus-target residual."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "no-sat-target-reset",
+      "section": "2.4.1–2.4.2",
+      "figure": "2.12",
+      "sourceArithmetic": "MAX(dailyPerRowMeanSATtarget)-MIN(dailyPerRowMeanSATtarget)<=2°F",
+      "leafInputs": [
+        "SAT target cohort",
+        "local reporting date via schedule parent"
+      ],
+      "leafDefaults": {
+        "resetDifferenceF": 2,
+        "leafRequiredCount": 10,
+        "leafCountComparator": ">",
+        "trigger": "daily midnight in prose; observed date change in parent"
+      },
+      "interpretationNotes": [
+        "Fig2.2 parent uses >=count. Figure leaf has target!=None and no count.",
+        "Schedule parent is invoked before fan-off/warmup return, but after main missing-input checks."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "unoccupied-fan-operation",
+      "section": "2.5.1–2.5.2",
+      "figure": "2.13",
+      "sourceArithmetic": "percentOn=100*count(unoccupiedSamplesWithResolvedFanStatus==1)/count(unoccupiedSamples); fault when percentOn>30; else separate pressure inconsistency when meanUnoccupiedPressure>=0.2in.w.g.",
+      "leafInputs": [
+        "resolved own supply fan status from parent",
+        "duct pressure cohort",
+        "explicit weekly building schedule and timezone",
+        "unoccupied sample timestamps"
+      ],
+      "leafDefaults": {
+        "runPercent": 30,
+        "pressureInWater": 0.2,
+        "leafRequiredCount": 10,
+        "leafCountComparator": ">",
+        "illustrativeWeekdaySchedule": "05:30–18:30",
+        "illustrativeWeekendSchedule": "00:00–00:00 (unoccupied all day)"
+      },
+      "interpretationNotes": [
+        "Sample fractions, not elapsed-duration weighted runtime.",
+        "Leaf hourly diagnostics divide by per-hour observed sample count; empty hour division is unspecified.",
+        "Pressure branch is checked when percentOn does not exceed30, even when fan status exists; not simply a missing-status-only fallback.",
+        "Figure schedule_time guard occurs after hourly ratios, so literal empty-hours safety requires correction."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "low-duct-pressure",
+      "section": "2.6.2–2.6.3",
+      "figure": "2.16",
+      "sourceArithmetic": "mean(upperHalf(zn_dmpr_arr))>90 AND mean(lowerHalf(zn_dmpr_arr))>25",
+      "leafInputs": [
+        "all served-zone damper commands",
+        "duct pressure and optional target through parent",
+        "timestamps"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 15,
+        "leafRequiredCount": 5,
+        "leafCountComparator": ">",
+        "upperPercent": 90,
+        "lowerPercent": 25
+      },
+      "interpretationNotes": [
+        "ParentFig2.3 stores per-row AVG(zone commands) in zn_dmpr_arr. Leaf sorts that temporal array, not a contemporaneous zone array. Prose zone-cohort interpretation differs.",
+        "Odd-length half rounding/overlap is unspecified.",
+        "Fan high-speed flag changes diagnostic message/control opportunity, not presence of low-pressure condition."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "high-duct-pressure",
+      "section": "2.7.2–2.7.3",
+      "figure": "2.19",
+      "sourceArithmetic": "mean(upperHalf(zn_dmpr_arr))<=30 in prose; <30 in figure",
+      "leafInputs": [
+        "all served-zone damper commands",
+        "duct pressure and optional target through parent",
+        "timestamps"
+      ],
+      "leafDefaults": {
+        "windowMinutes": 15,
+        "leafRequiredCount": 5,
+        "leafCountComparator": ">",
+        "upperPercent": 30,
+        "minimumRetunePressureInWater": 0.3
+      },
+      "interpretationNotes": [
+        "Same temporal-array versus zone-cohort conflict as low pressure.",
+        "Main process minimum retune target0.2in.w.g.; leaf0.3; control-only values are not new detector gates.",
+        "Figure tests sat_stpt_arr despite pressure-target intent; naming defect must be declared."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "no-pressure-target-reset",
+      "section": "2.8.1–2.8.2",
+      "figure": "2.21",
+      "sourceArithmetic": "MAX(dailyPerRowMeanPressureTarget)-MIN(dailyPerRowMeanPressureTarget)<0.25in.w.g.",
+      "leafInputs": [
+        "duct pressure target cohort",
+        "local reporting date"
+      ],
+      "leafDefaults": {
+        "resetDifferenceInWater": 0.25,
+        "leafRequiredCount": 5,
+        "leafCountComparator": ">=",
+        "trigger": "daily"
+      },
+      "interpretationNotes": [
+        "Parent schedule count default10 and>=; leaf default5.",
+        "Prose says data management pressure parent, actualcaller schedule parentFig2.2."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    }
+  ]
+}

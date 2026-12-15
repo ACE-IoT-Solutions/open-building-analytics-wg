@@ -4,6 +4,7 @@ import { useRoute } from "./lib/router";
 import PlaygroundPage from "./components/PlaygroundPage.vue";
 import RulePage from "./components/RulePage.vue";
 import RuleLibrary from "./components/RuleLibrary.vue";
+import EconomizerRequirements from "./components/EconomizerRequirements.vue";
 import FamilyPage from "./components/FamilyPage.vue";
 import ConformancePage from "./components/ConformancePage.vue";
 import LearnPage from "./components/LearnPage.vue";
@@ -64,6 +65,9 @@ function focusMain() {
       v-else-if="route.page === 'families'"
       :key="route.id"
       :family-id="route.id"
+    />
+    <EconomizerRequirements
+      v-else-if="route.page === 'requirements' && route.id === 'economizer'"
     />
     <section v-else-if="route.page === 'about'">
       <h1>Building analytics you can inspect</h1>

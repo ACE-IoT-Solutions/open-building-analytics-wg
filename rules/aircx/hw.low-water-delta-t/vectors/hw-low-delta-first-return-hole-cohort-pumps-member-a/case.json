@@ -1,0 +1,107 @@
+{
+  "id": "hw-low-delta-first-return-hole-cohort-pumps-member-a",
+  "conditionId": "aircx.hw.low-water-delta-t",
+  "kind": "missing",
+  "title": "Required pumpCommands membera unknown; preserve whole cohort",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.low-water-delta-t",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic fixed ordered HW loop cohort; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {"memberId": "pressure.1", "equipmentId": "AHU-A", "column": "pressure", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {"memberId": "supply.1", "equipmentId": "AHU-A", "column": "supply", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {"memberId": "pumps.1.a", "equipmentId": "AHU-A", "column": "pumps__a", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"},
+          {"memberId": "pumps.1.b", "equipmentId": "AHU-A", "column": "pumps__b", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"}
+        ],
+        "scopeProvenance": "Fixed two-member ordered source-role inventory; both required for a mean"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {"kind": "absent", "reason": "Not commissioned"},
+      "supplyWaterTemperatureTarget": {"kind": "absent", "reason": "Not commissioned"}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "pressure",
+      "proof",
+      "pumps__a",
+      "pumps__b",
+      "return",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "proof": 1, "supply": 65.55555555555556, "return": 62.77777777777778, "pumps__a": null, "pumps__b": 50}
+      },
+      {
+        "startMicroseconds": "300000000",
+        "stepMicroseconds": "300000000",
+        "repeat": 24,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "proof": 1, "supply": 65.55555555555556, "return": 62.77777777777778, "pumps__a": 50, "pumps__b": 50}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template hw-low-delta-first-return-hole preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+    "canonicalWireWitnessIds": [
+      "psi:10",
+      "°F:150",
+      "°F:145"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §4.6.1–4.6.2 Figure4.13",
+      "operational ea926 contract.md HW APPEND current; lowDelta no pump/load gate",
+      "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

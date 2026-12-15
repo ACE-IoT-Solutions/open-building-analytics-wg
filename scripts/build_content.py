@@ -12,6 +12,7 @@ PUBLIC_VECTORS = ROOT / "web/public/vectors"
 sys.path.insert(0, str(ROOT))
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
 from scripts.unitary_figures import teaching_figures  # noqa: E402
+from scripts.aircx_presentation import presentation as aircx_presentation  # noqa: E402
 
 
 def encoded(value):
@@ -35,10 +36,16 @@ def build():
             )
         vectors = []
         for case in sorted(path.parent.glob("vectors/*/case.json")):
-            for filename in ("input.csv", "case.json", "expected.json"):
+            for filename in (
+                ("case.json", "expected.json")
+                if "aircx" in card["pipeline"]
+                else ("input.csv", "case.json", "expected.json")
+            ):
                 public_files[f"{card['id']}/{case.parent.name}/{filename}"] = (
                     case.parent / filename
                 ).read_bytes()
+            if "aircx" in card["pipeline"]:
+                continue
             with (case.parent / "input.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
             vectors.append(
@@ -71,6 +78,8 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        if "aircx" in card["pipeline"]:
+            payload["aircxPresentation"], payload["aircxVectors"] = aircx_presentation(ROOT, path)
         if "unitary" in card["pipeline"]:
             payload["unitaryFigures"] = teaching_figures(path.parent / "figures")
             payload["unitaryVectors"] = vectors
