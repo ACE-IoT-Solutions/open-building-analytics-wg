@@ -5,7 +5,6 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
-import subprocess
 
 import pytest
 
@@ -38,9 +37,16 @@ def test_explicit_typed_route_preserves_numeric_text_and_csv_preimage():
     # The legacy CSV numeral remains an ordinary finite numeric token for a CSV adapter.
     assert all(float(row[command]) == 0 for row in companion)
     assert fixture_admission(read(REHEAT / "card.yaml"), case, headers, rows, ROOT) is None
-    for filename in ("input.csv", "expected.json"):
-        relative = (case_path.parent / filename).relative_to(ROOT).as_posix()
-        old = subprocess.check_output(["git", "show", f"65e3d8c5:{relative}"], cwd=ROOT)
+    # Immutable copies from full commit 65e3d8c5e6def3cd20af3f0bc415d891ec4498a5
+    # keep custody meaningful in shallow checkouts without consulting Git history.
+    preimages = EVIDENCE / "_generated/shallow-checkout-preimages"
+    pins = {
+        "input.csv": "3f0c1e41105d405d09a702d14d278622b5a13d46fd63b53f671c8eddaa828de9",
+        "expected.json": "8070ad83b8189c64c26eb7d43d3672964c05d10448e057a97496cc355845aa3f",
+    }
+    for filename, expected_sha256 in pins.items():
+        old = (preimages / filename).read_bytes()
+        assert hashlib.sha256(old).hexdigest() == expected_sha256
         assert (case_path.parent / filename).read_bytes() == old
 
 

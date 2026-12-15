@@ -73,3 +73,13 @@ The compiled availability proof now checks19unavailable definitions and explicit
 generic-batch refusal for the three native VPACC channels, with no hostile input
 access. The first stale22-count assertion is retained. Generated review, tone and
 index artifacts were refreshed after their stale checks; final `make cards` passes.
+
+The first hosted run passes all native math tests and all timing budgets, but two
+test harness assumptions fail: the Python custody test requests an absent historical
+Git object in a shallow checkout, and the general learning test expects a generic
+demo for the newly commissioned-batch CUSUM lesson. Complete first logs and all61
+browser artifacts are retained. Byte-exact archived preimages now pass all21
+custody tests in an actual depth-one clone; the CUSUM test visits all three native
+workspaces and compares complete rich hand results. All26learning/native checks
+pass both built and mounted. Fresh Python conformance passes2810; its installed
+wheel bytes and the other six report fingerprints remain unchanged.

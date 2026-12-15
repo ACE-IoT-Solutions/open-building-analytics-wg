@@ -1,0 +1,262 @@
+name: Release dry run
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      reference:
+        description: "Label for this dry run; no tag or release is created"
+        default: "manual-dry-run"
+        type: string
+      publish:
+        description: "Explicit future publication; repository and protected environment gates required"
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: release-dry-run-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  artifacts:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: Validate explicit publication opt-in
+        env:
+          REQUESTED: ${{ inputs.publish }}
+          ENABLED: ${{ vars.OBA_ENABLE_PUBLICATION }}
+          PREREQUISITES: ${{ vars.OBA_PUBLICATION_PREREQUISITES_CONFIRMED }}
+          PORTAL_COMMIT: ${{ vars.OBA_PORTAL_ACCEPTED_COMMIT }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          REFERENCE: ${{ github.ref }}
+        run: |
+          if [ "$REQUESTED" = true ]; then
+            test "$ENABLED" = true
+            test "$PREREQUISITES" = true
+            test "$EVENT" = workflow_dispatch
+            test "$PORTAL_COMMIT" = "$SOURCE_COMMIT"
+            case "$REFERENCE" in refs/tags/v*) ;; *) exit 1 ;; esac
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
+      - run: cargo install wasm-pack --version 0.15.1 --locked
+      - run: sudo apt-get update && sudo apt-get install -y podman
+      - run: uv sync --locked
+      - name: Verify release payload and publication guard controls
+        run: uv run pytest scripts/release -q
+      - name: Assemble and independently install all six distributions
+        env:
+          REQUESTED_REF: ${{ inputs.reference || github.ref_name }}
+        run: uv run python -m scripts.release.assemble --out "$RUNNER_TEMP/oba-release" --ref "$REQUESTED_REF"
+      - name: Verify downloadable files without checkout imports
+        run: python -I scripts/release/verify.py "$RUNNER_TEMP/oba-release/artifacts"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oba-release-dry-run-${{ github.sha }}
+          # Keep the release root/layout and every proof; omit only rebuildable compiler output.
+          path: |
+            ${{ runner.temp }}/oba-release/
+            !${{ runner.temp }}/oba-release/work/cdl/attempt-*/unpacked/oba-cdl-*/packages/cdl/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/cli/oba-cli-*/target/release/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/extracted-core/consumer/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/extracted-core/oba-rules-*/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/rust-build/workspace/target/package/oba-rules-*/target/debug/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/wasm-extracted/oba-wasm-*/target/release/**
+            !${{ runner.temp }}/oba-release/work/rust/attempt-*/wasm-extracted/oba-wasm-*/target/wasm32-unknown-unknown/**
+          if-no-files-found: error
+
+  publication-preflight:
+    needs: artifacts
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publish &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      github.repository == 'ACE-IoT-Solutions/open-building-analytics-wg' &&
+      vars.OBA_ENABLE_PUBLICATION == 'true' &&
+      vars.OBA_PUBLICATION_PREREQUISITES_CONFIRMED == 'true'
+    runs-on: ubuntu-24.04
+    environment: release-approval
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: oba-release-dry-run-${{ github.sha }}
+          path: release-input
+      - name: Require exact verified artifacts and clean tagged source
+        env:
+          COMMIT: ${{ github.sha }}
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: python -m scripts.release.publication prepare --artifacts release-input/artifacts --out publication-input --commit "$COMMIT" --tag "$TAG" --repository "$REPOSITORY"
+      - name: Require actual reviewer-protected publishing environments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          mkdir environment-checks
+          for environment in release-approval pypi crates-io r-universe github-release; do
+            gh api "repos/$REPOSITORY/environments/$environment" > "environment-checks/$environment.json"
+          done
+          python -m scripts.release.publication environments environment-checks
+
+  publish-python:
+    needs: publication-preflight
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/open-building-analytics/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: oba-release-dry-run-${{ github.sha }}
+          path: release-input
+      - env:
+          COMMIT: ${{ github.sha }}
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: python -m scripts.release.publication prepare --artifacts release-input/artifacts --out publication-input --commit "$COMMIT" --tag "$TAG" --repository "$REPOSITORY"
+      - name: Publish exact verified Python files through trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: publication-input/python/
+          attestations: true
+
+  publish-rust:
+    needs: publication-preflight
+    runs-on: ubuntu-24.04
+    environment: crates-io
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: oba-release-dry-run-${{ github.sha }}
+          path: release-input
+      - env:
+          COMMIT: ${{ github.sha }}
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: python -m scripts.release.publication prepare --artifacts release-input/artifacts --out publication-input --commit "$COMMIT" --tag "$TAG" --repository "$REPOSITORY"
+      - name: Publish core, then registry-backed dependents
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          test -n "$CARGO_REGISTRY_TOKEN"
+          cargo publish -p oba-rules --locked
+          version=$(python -c 'import json; print(json.load(open("publication-input/plan.json"))["versions"]["rust"]["version"])')
+          available=false
+          for attempt in 1 2 3 4 5 6; do
+            echo "Waiting for oba-rules registry visibility (attempt $attempt)"
+            if (cd "$RUNNER_TEMP" && cargo info "oba-rules@$version" --registry crates-io); then available=true; break; fi
+            sleep 10
+          done
+          test "$available" = true
+          cargo publish -p oba-cli --locked
+          cargo publish -p oba-wasm --locked
+      - name: Verify actual registry-installed CLI without a local core patch
+        run: |
+          uv sync --locked
+          version=$(python -c 'import json; print(json.load(open("publication-input/plan.json"))["versions"]["rust"]["version"])')
+          cargo install oba-cli --version "=$version" --locked --root "$RUNNER_TEMP/registry-install"
+          uv run python scripts/rust_package/cli_check.py --installed "$RUNNER_TEMP/registry-install/bin/oba-cli" --out "$RUNNER_TEMP/registry-cli-proof"
+
+  register-r-universe:
+    needs: publication-preflight
+    runs-on: ubuntu-24.04
+    environment: r-universe
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: oba-release-dry-run-${{ github.sha }}
+          path: release-input
+      - env:
+          COMMIT: ${{ github.sha }}
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: python -m scripts.release.publication prepare --artifacts release-input/artifacts --out publication-input --commit "$COMMIT" --tag "$TAG" --repository "$REPOSITORY"
+      - name: Check out preconfigured organization registry
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.OBA_R_UNIVERSE_REGISTRY }}
+          token: ${{ secrets.R_UNIVERSE_REGISTRY_TOKEN }}
+          path: universe-registry
+      - name: Register this exact source tag without replacing other packages
+        run: |
+          python -m scripts.release.publication registry-manifest --path universe-registry/packages.json --entry publication-input/r-universe-entry.json
+          cd universe-registry
+          git config user.name 'Open Building Analytics release automation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add packages.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Register verified Open Building Analytics release source'
+            git push
+          fi
+
+  publish-release-archives:
+    needs:
+      [publication-preflight, publish-python, publish-rust, register-r-universe]
+    runs-on: ubuntu-24.04
+    environment: github-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: oba-release-dry-run-${{ github.sha }}
+          path: release-input
+      - name: Recheck exact downloadable artifacts before attaching them
+        run: python -I scripts/release/verify.py release-input/artifacts
+      - name: Attach all six distributions, conformance and notices to the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: gh release create "$TAG" release-input/artifacts/* --repo "$REPOSITORY" --verify-tag --generate-notes --title "$TAG"
