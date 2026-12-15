@@ -68,6 +68,9 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language)
         if screening_bindings is not None:
             paths.extend(screening_bindings.glob("*.json"))
+        if language == "rust":
+            # Exact runtime metadata/registry/notices shipped in the standalone crate.
+            paths.extend((package / "crates/oba-rules/bundle").rglob("*"))
         if language == "axon":
             # Maintained runtime pins/bootstrap markers and hand input fixtures only.
             paths.extend(

@@ -1,0 +1,198 @@
+{
+  "id": "openfdd.fc6",
+  "family": "openfdd",
+  "title": "Open-FDD SQL variant: current thermal outdoor-air fraction mismatch",
+  "revision": 3,
+  "status": "draft",
+  "specVersion": "0.3.0",
+  "sources": [
+    {"id": "openfdd-5.1.0", "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc6_oa_frac_mismatch.sql; registry FC6; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py", "basis": "open-source-code"},
+    {"id": "oba-original", "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence", "basis": "oba-original"}
+  ],
+  "derivedFrom": ["FC6 PostgreSQL template at16b34032"],
+  "variants": ["g36.mzvav.fc06"],
+  "licenceNote": "Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.",
+  "equipment": ["air-handling-unit"],
+  "category": "control",
+  "applicability": {
+    "operatingStates": ["Literal source current command conditions; no canonical operating_state input"],
+    "requiredGates": ["Own fan status/command fallback>0.05", "Resolved operating_status when requireRunProof>=0.5", "Complete current-inclusive startup row count; two rows at declared300s cadence"],
+    "limitations": "Literal current ratio is unclamped. Source uses a tunable design-flow PARAMETER versus current summed terminal flow, not a measured AHU minimum-flow setpoint. Guard false, exact-zero denominator and invalid flow become CASE false. All measurements are current, not independent means. Missing raw conditions become SQL CASE false. Source covered time is not sensor completeness; current-forward confirmation is retrospective, with no streaming claim."
+  },
+  "roles": {
+    "required": [
+      {"name": "mixed_air_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "return_air_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "outdoor_air_intake_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "supply_fan_command", "quantityKind": "dimensionless", "unit": "1"},
+      {"name": "terminal_unit_discharge_air_total_volume_flow_rate", "quantityKind": "volume_flow_rate", "unit": "m³/s"}
+    ],
+    "optional": [
+      {"name": "supply_fan_operating_status", "quantityKind": "status", "unit": "1"},
+      {"name": "operating_status", "quantityKind": "dimensionless", "unit": "1"}
+    ]
+  },
+  "parameters": [
+    {"name": "confirmationSeconds", "label": "Fault confirm delay", "description": "Canonical seconds divide by60 to source confirm_min, then renderer multiplies admitted wire minutes by60. Current forward interval participates in confirmation.", "unit": "s", "default": 600.0, "min": 0.0, "max": 3600.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "outdoorAirFractionError", "label": "Airflow percent eps", "description": "Source catalog eps_airflow; explicit overrides retain their original key set and source numeric literal route.", "unit": "%", "default": 15.0, "min": 5.0, "max": 100.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "designMinimumOutdoorAirFlow", "label": "Design minimum outdoor airflow", "description": "Canonical m³/s multiplies by1000 to source design L/s parameter. This is a design tuner, not measured AHU minimum-outdoor-air flow.", "unit": "m³/s", "default": 2.359735, "min": 0.0, "max": 94.3894, "defaultSource": "openfdd-5.1.0"},
+    {"name": "minimumTemperatureSeparation", "label": "Min |OAT-RAT|", "description": "Source catalog oat_rat_delta_min; explicit overrides retain their original key set and source numeric literal route.", "unit": "K", "default": 2.777777778, "min": 0.0, "max": 16.666666667, "defaultSource": "openfdd-5.1.0"},
+    {"name": "requireRunProof", "label": "Require motor status", "description": "Source catalog require_run_proof; explicit overrides retain their original key set and source numeric literal route.", "unit": "1", "default": 1.0, "min": 0.0, "max": 1.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "pollSeconds", "label": "pollSeconds", "description": "Declared cadence for source row-window sizing, not inferred from actual timestamps;300s default,86400s OBA upper bound.", "unit": "s", "default": 300, "min": 1, "max": 86400, "defaultSource": "openfdd-5.1.0"}
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "isNull",
+              "args": [
+                {"sourceOperand": "wire.mixed_air_temperature"}
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "isNull",
+              "args": [
+                {"sourceOperand": "wire.return_air_temperature"}
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "isNull",
+              "args": [
+                {"sourceOperand": "wire.outdoor_air_intake_temperature"}
+              ]
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "isNull",
+              "args": [
+                {"sourceOperand": "wire.supply_fan_command"}
+              ]
+            }
+          ]
+        },
+        {
+          "op": "gt",
+          "args": [
+            {"sourceOperand": "wire.terminal_unit_discharge_air_total_volume_flow_rate"},
+            {"constant": 0}
+          ]
+        },
+        {
+          "op": "gte",
+          "args": [
+            {
+              "op": "abs",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    {"sourceOperand": "wire.return_air_temperature"},
+                    {"sourceOperand": "wire.outdoor_air_intake_temperature"}
+                  ]
+                }
+              ]
+            },
+            {"sourceOperand": "wire.minimumTemperatureSeparation"}
+          ]
+        },
+        {
+          "op": "gt",
+          "args": [
+            {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "abs",
+                  "args": [
+                    {
+                      "op": "sub",
+                      "args": [
+                        {"sourceOperand": "derived.currentOutdoorAirFraction"},
+                        {
+                          "op": "div",
+                          "args": [
+                            {"sourceOperand": "wire.designMinimumOutdoorAirFlow"},
+                            {"sourceOperand": "wire.terminal_unit_discharge_air_total_volume_flow_rate"}
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {"constant": 100}
+              ]
+            },
+            {"sourceOperand": "wire.outdoorAirFractionError"}
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "(\\operatorname{not}(\\operatorname{isNull}(M)) \\land \\operatorname{not}(\\operatorname{isNull}(R)) \\land \\operatorname{not}(\\operatorname{isNull}(O)) \\land \\operatorname{not}(\\operatorname{isNull}(u_f)) \\land (F_{sum} > 0) \\land (|(R - O)| \\ge d_{min}) \\land ((|(r_{OA} - (F_{design} / F_{sum}))| \\cdot 100) > e_{OA}))",
+    "symbols": [
+      {"symbol": "M", "meaning": "Effective source-wire mixed_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "°C", "sourceOperand": "wire.mixed_air_temperature"},
+      {"symbol": "R", "meaning": "Effective source-wire return_air_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "°C", "sourceOperand": "wire.return_air_temperature"},
+      {"symbol": "O", "meaning": "Effective source-wire outdoor_air_intake_temperature; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "°C", "sourceOperand": "wire.outdoor_air_intake_temperature"},
+      {"symbol": "u_f", "meaning": "Effective source-wire supply_fan_command; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "1", "sourceOperand": "wire.supply_fan_command"},
+      {"symbol": "F_{sum}", "meaning": "Effective source-wire terminal_unit_discharge_air_total_volume_flow_rate; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "L/s", "sourceOperand": "wire.terminal_unit_discharge_air_total_volume_flow_rate"},
+      {"symbol": "d_{min}", "meaning": "Effective source-wire minimumTemperatureSeparation; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "K", "sourceOperand": "wire.minimumTemperatureSeparation"},
+      {"symbol": "r_{OA}", "meaning": "Current thermal outdoor-air ratio with exact zero denominator mapped to SQLNULL; no clamp", "unit": "1", "sourceOperand": "derived.currentOutdoorAirFraction"},
+      {"symbol": "F_{design}", "meaning": "Effective source-wire designMinimumOutdoorAirFlow; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "L/s", "sourceOperand": "wire.designMinimumOutdoorAirFlow"},
+      {"symbol": "e_{OA}", "meaning": "Effective source-wire outdoorAirFractionError; current measurement or resolved explicit tuner, not an averaged canonical operand", "unit": "%", "sourceOperand": "wire.outdoorAirFractionError"}
+    ]
+  },
+  "pipeline": {
+    "profile": {"id": "openfdd-postgres-16b34032-v1", "sourceRuleId": "FC6", "pollSecondsParameter": "pollSeconds"}
+  },
+  "outputs": {
+    "series": [
+      {"name": "raw", "unit": "1"},
+      {"name": "confirmed", "unit": "1"}
+    ],
+    "summary": [
+      {"name": "faultSeconds", "unit": "s"},
+      {"name": "coveredSeconds", "unit": "s"},
+      {"name": "activeSeconds", "unit": "s"}
+    ]
+  },
+  "summary": "abs(R-O)>=guard AND flow>0 AND required cells nonnull AND abs((M-R)/NULLIF(O-R,0)-design/flow)*100>error. Literal current ratio is unclamped. Source uses a tunable design-flow PARAMETER versus current summed terminal flow, not a measured AHU minimum-flow setpoint. Guard false, exact-zero denominator and invalid flow become CASE false.",
+  "whyItMatters": "This source screen can reveal a mismatch between the selected AHU thermal path and its actual control request. Investigate qualified measurements and commands before inferring an equipment failure; source PASS does not prove complete healthy evidence.",
+  "likelyCauses": ["Outdoor damper delivery inconsistent with its design-flow assumption", "Aggregate terminal flow missing served terminals or using the wrong scope", "Current ratio ill-conditioning or thermal station bias"],
+  "falsePositiveNotes": ["Literal current ratio is unclamped. Source uses a tunable design-flow PARAMETER versus current summed terminal flow, not a measured AHU minimum-flow setpoint. Guard false, exact-zero denominator and invalid flow become CASE false.", "Canonical FC06 independently smooths R/O for quality eligibility and maps false eligibility to unknown; this source uses CURRENT R/O and false screening, full source mode row count.", "Literal source command conditions are not canonical state classification; no extra command-domain or sensor-quality gate is invented.", "Missing measurements and guards produce CASE false while source held time may remain covered.", "Retrospective forward confirmation, row guards and source NUMERIC literal routes are preserved; no canonical mode/test events are introduced."],
+  "figures": [
+    {"kind": "equipment", "path": "figures/equipment.json"},
+    {"kind": "logic", "path": "figures/logic.json"},
+    {"kind": "timing", "path": "figures/timing.json"}
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {"path": "packages/python/src/open_building_analytics/source_profile.py", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "rust": {"path": "packages/rust/crates/oba-rules/src/source_profile.rs", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "sql": {"path": "packages/sql/openfdd_profile/api.py", "status": "implemented", "notes": "Native pinned PostgreSQL 17 Source queries and typed execution capture; batch only, no DuckDB approximation.", "expressible": true, "reason": null},
+    "r": {"path": "packages/r/R/openfdd_profile_engine.R", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "axon": {"path": "packages/axon/native/openfdd_profile/engine.axon", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "cdl": {"path": null, "status": "not_implemented", "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.", "expressible": false, "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."}
+  },
+  "reviewers": [],
+  "nextChecks": ["Qualify every required station/command/proof role to this own AHU path without automatic aliasing.", "Inspect effective source-wire operands, numeric types and touched override keys before comparing variants.", "Review missing observations alongside raw/confirmed and nullable sourceSummary; source PASS is screening output.", "Compare the explicit canonical G36 variant and literal source timing/coverage before operational use."]
+}

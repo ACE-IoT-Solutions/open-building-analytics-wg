@@ -37,11 +37,8 @@ impl Contract {
         })?;
         static REGISTRY: OnceLock<Value> = OnceLock::new();
         let registry = REGISTRY.get_or_init(|| {
-            serde_json::from_str(include_str!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../../spec/apar/registry.json"
-            )))
-            .expect("Validated APAR metadata")
+            serde_json::from_str(include_str!("../../bundle/spec/apar/registry.json"))
+                .expect("Validated APAR metadata")
         });
         let rule = registry["rules"]
             .as_array()

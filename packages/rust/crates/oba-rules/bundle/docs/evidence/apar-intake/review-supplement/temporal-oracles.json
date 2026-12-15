@@ -1,0 +1,190 @@
+{
+  "policyId": "oba-apar-table-v1",
+  "basis": "Independent literal hand arithmetic before any APAR evaluator; proposed by Foundation and independently checked by Spec",
+  "cases": [
+    {
+      "id": "normalize-dynamic-minimum-before-ewma",
+      "rule": 24,
+      "times": [
+        0,
+        60,
+        120
+      ],
+      "occupied": [
+        1,
+        1,
+        1
+      ],
+      "mode": [
+        5,
+        5,
+        5
+      ],
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 0.5,
+        "damperAllowance": 0.125,
+        "coolingAllowance": 0.125
+      },
+      "heatingCommandPercent": [
+        50,
+        50,
+        50
+      ],
+      "coolingCommandPercent": [
+        50,
+        50,
+        50
+      ],
+      "mixingCommandPercent": [
+        60,
+        60,
+        60
+      ],
+      "minimumMixingCommandPercent": [
+        20,
+        60,
+        20
+      ],
+      "expected": {
+        "normalizedHeating": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "normalizedCooling": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "normalizedMixing": [
+          0.5,
+          0,
+          0.5
+        ],
+        "mixingMean": [
+          0.5,
+          0.25,
+          0.375
+        ],
+        "coolingMean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 120,
+          "status": "fault",
+          "reason": null
+        }
+      },
+      "basis": "Current normalization yields(60-20)/(100-20)=1/2,0/40=0,1/2. Seed1/2 then half-weight means1/4,3/8. Each satisfies1/8<d<7/8 andc>1/8. Both coils positive retain residualmode5 despite changing minimum. Filtering raw DMP first would leave60 and incorrectly yieldd0 at middle. Two60s intervals are covered/fault; final row adds0."
+    },
+    {
+      "id": "comparison-overflow-keeps-warm-banks-and-occupancy-clock",
+      "rule": 7,
+      "times": [
+        0,
+        60,
+        120,
+        180,
+        240
+      ],
+      "occupied": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "mode": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "parameters": {
+        "occupancyDelaySeconds": 120,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 0.5,
+        "supplyFanRise": 1,
+        "temperatureAllowance": 2
+      },
+      "supply": [
+        1e+308,
+        1e+308,
+        1e+308,
+        0,
+        0
+      ],
+      "mixed": [
+        -1e+308,
+        -1e+308,
+        -1e+308,
+        0,
+        0
+      ],
+      "expected": {
+        "supplyMean": [
+          1e+308,
+          1e+308,
+          1e+308,
+          5e+307,
+          2.5e+307
+        ],
+        "mixedMean": [
+          -1e+308,
+          -1e+308,
+          -1e+308,
+          -5e+307,
+          -2.5e+307
+        ],
+        "raw": [
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "arithmeticDiagnostic": [
+          null,
+          null,
+          "unrepresentable_arithmetic",
+          null,
+          null
+        ],
+        "summary": {
+          "activeSeconds": 240,
+          "coveredSeconds": 60,
+          "faultSeconds": 60,
+          "status": "fault",
+          "reason": null
+        }
+      },
+      "basis": "First two observations warm banks under occupancy delay. At120 the displayed(S-fs)-M overflows while both banks are valid. At180 half-weight update with0 retains\u00b15e307, giving finite residual about1e308>2; no bank reseed or clock restart. At240 means halve again. Only180..240 is covered/fault. If comparison overflow incorrectly cleared banks,0/0 would instead yieldhealthy residual-1."
+    }
+  ]
+}
