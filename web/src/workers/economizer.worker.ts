@@ -1,5 +1,9 @@
 /// <reference lib="webworker" />
-import init, { preflight_economizer, run_economizer } from "../../pkg/oba_wasm";
+import init, {
+  EconomizerBatch,
+  preflight_economizer,
+  run_economizer,
+} from "../../pkg/oba_wasm";
 import type {
   Output,
   Request,
@@ -17,7 +21,14 @@ interface Frame {
   equipment_ids?: string[];
 }
 let source:
-  | { ruleId: string; frame: string; binding: string; weather?: string }
+  | {
+      ruleId: string;
+      frame: string;
+      binding: string;
+      weather?: string;
+      batch?: EconomizerBatch;
+      display?: Frame;
+    }
   | undefined;
 let stored:
   | {
@@ -115,7 +126,10 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
       data.type === "parameters"
     ) {
       stored = undefined;
-      if (data.type !== "parameters") source = undefined;
+      if (data.type !== "parameters") {
+        source?.batch?.free();
+        source = undefined;
+      }
       // '{}' deliberately fails binding only after the native ID/capability guard.
       try {
         preflight_economizer(data.ruleId, "{}");
@@ -172,17 +186,19 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
             source.weather !== undefined,
           ),
         );
-        request = requestJson(
-          source.frame,
-          source.binding,
-          data.paramsJson,
-          source.weather,
-        );
+        // Immutable fragments were independently framed at CSV admission;
+        // configJson above freshly frames parameters before native preflight.
+        request = `{"frame":${source.frame},"params":${data.paramsJson},"economizerBinding":${source.binding}${source.weather === undefined ? "" : `,"weather":${source.weather}`}}`;
       } else {
         source = undefined;
         request = data.requestJson;
       }
-      const raw = run_economizer(data.ruleId, request);
+      let raw: string;
+      if (data.type === "evaluate") raw = run_economizer(data.ruleId, request);
+      else {
+        source!.batch ||= new EconomizerBatch(data.ruleId, request);
+        raw = source!.batch.run(data.ruleId, data.paramsJson);
+      }
       const output: Output = JSON.parse(raw);
       const keys = [
         "profileId",
@@ -202,7 +218,10 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
       )
         fail("internal_output_error", "/output");
       const token = `${session}:${++sequence}`;
-      const { frame } = JSON.parse(request) as { frame: Frame };
+      // The admitted display frame is immutable across parameter evaluations.
+      const frame: Frame = source
+        ? (source.display ||= JSON.parse(source.frame) as Frame)
+        : (JSON.parse(request) as { frame: Frame }).frame;
       stored = { token, raw, request, output, frame };
       result = {
         token,
@@ -215,7 +234,10 @@ self.onmessage = async ({ data }: MessageEvent<Request>) => {
       } satisfies Snapshot;
     } else if (data.type === "clear" || data.type === "invalidate") {
       stored = undefined;
-      if (data.type === "clear") source = undefined;
+      if (data.type === "clear") {
+        source?.batch?.free();
+        source = undefined;
+      }
       result = null;
     } else {
       if (!stored || stored.token !== data.token)
