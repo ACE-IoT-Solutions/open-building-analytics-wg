@@ -15,9 +15,10 @@ defineProps<{ rule: Rule }>();
       produce per-row raw/confirmed alarms or fault-duration summaries.
     </p>
     <p v-else>
-      Native Rust assessment uses the separate completed-window interface below.
-      Language availability follows the implementation table; these screens do
-      not produce per-row raw/confirmed alarms or fault-duration summaries.
+      Native Python and Rust assessment uses the separate completed-window APIs;
+      the browser runs Rust in its dedicated worker below. Language availability
+      follows the implementation table; these screens do not produce per-row
+      raw/confirmed alarms or fault-duration summaries.
     </p>
     <p>
       Each commissioned cohort has a fixed, ordered member inventory. Every

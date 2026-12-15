@@ -20,6 +20,7 @@ const aparTransport = new AparTransportCache(
 );
 let sourceRules: Set<string> | undefined;
 let aparRules: Set<string> | undefined;
+let aircxRules: Set<string> | undefined;
 let screeningRules: Set<string> | undefined;
 const aparSession = crypto.randomUUID();
 let aparSequence = 0;
@@ -34,11 +35,22 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
     else {
       if (!data.ruleId) throw new Error("Run needs rule id and input");
       ensure_native(data.ruleId);
-      aparRules ||= new Set(
-        (list_rules() as { id: string; pipeline: { apar?: unknown } }[])
-          .filter((card) => card.pipeline.apar)
-          .map((card) => card.id),
-      );
+      if (!aparRules) {
+        const cards = list_rules() as {
+          id: string;
+          pipeline: { apar?: unknown; aircx?: unknown };
+        }[];
+        aparRules = new Set(
+          cards.filter((card) => card.pipeline.apar).map((card) => card.id),
+        );
+        aircxRules = new Set(
+          cards.filter((card) => card.pipeline.aircx).map((card) => card.id),
+        );
+      }
+      if (aircxRules?.has(data.ruleId))
+        throw new Error(
+          "batch_only: use the dedicated completed-window C6 workspace with explicit aircx_binding",
+        );
       if (data.type !== "run-retained" && aparRules.has(data.ruleId))
         aparInputToken = undefined;
       screeningRules ||= new Set(

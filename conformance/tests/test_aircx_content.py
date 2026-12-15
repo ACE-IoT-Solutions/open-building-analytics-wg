@@ -1,4 +1,4 @@
-"""C6 read-only assets retain literal cases and have no CSV/native projection."""
+"""C6 literal teaching assets remain exact beside separate native completed-window APIs."""
 
 import json
 from pathlib import Path
@@ -22,10 +22,11 @@ def test_all_c6_payloads_are_readonly_with_exact_downloads():
         payload = json.loads(files[f"rule-{card['id']}.json"])
         assert payload["vectors"] == []
         assert payload["aircxPresentation"]["policyId"] == card["pipeline"]["aircx"]["policyId"]
-        assert all(
-            x["status"] == "not_implemented" and x["path"] is None
-            for x in card["implementations"].values()
-        )
+        for language, entry in card["implementations"].items():
+            if language in {"python", "rust"}:
+                assert entry["status"] == "implemented" and entry["path"]
+            else:
+                assert entry["status"] == "not_implemented" and entry["path"] is None
         assert not custody_errors(path, ROOT)
         for item in payload["aircxVectors"]:
             cases += 1
@@ -57,7 +58,7 @@ def test_annotation_is_separate_from_original_case():
         assert note["annotatedDerivation"] != note["originalDerivation"]
 
 
-def test_new_metadata_is_refused_before_any_python_frame_admission():
+def test_available_c6_refuses_canonical_projection_before_any_frame_admission():
     from open_building_analytics import run
     import pytest
 
@@ -65,7 +66,7 @@ def test_new_metadata_is_refused_before_any_python_frame_admission():
     assert len(paths) == 17
     for path in paths:
         identifier = json.loads(path.read_text())["id"]
-        with pytest.raises(NotImplementedError, match="not_implemented"):
+        with pytest.raises(ValueError, match="batch_only: use evaluate_aircx"):
             run(identifier, object(), {"unknown/parameter": object()})
 
 
@@ -76,9 +77,11 @@ def test_c6_lesson_branch_preserves_both_old_branches():
         ).read_text()
     )
     after = json.loads((ROOT / "contracts/lesson.schema.json").read_text())
-    assert after["oneOf"][:-1] == before["oneOf"]
-    assert after["oneOf"][-1]["properties"]["id"] == {"const": "aircx-completed-windows"}
-    assert "demo" not in after["oneOf"][-1]["properties"]["sections"]["items"]["properties"]
+    assert after["oneOf"][: len(before["oneOf"])] == before["oneOf"]
+    for branch in after["oneOf"][len(before["oneOf"]) :]:
+        assert branch["properties"]["id"] == {"const": "aircx-completed-windows"}
+        assert "demo" not in branch["properties"]["sections"]["items"]["properties"]
+    assert after["oneOf"][-1]["properties"]["status"] == {"const": "native-completed-window"}
 
 
 def test_missing_or_stale_timing_figure_is_rejected(tmp_path):
@@ -126,7 +129,9 @@ def test_prior_card_role_and_source_content_survives_current_merge():
         item["id"]: item for item in json.loads((ROOT / "spec/sources.json").read_text())["sources"]
     }
     assert all(by_id[item["id"]] == item for item in old_sources["sources"])
-    records = json.loads((baseline / "prior-rule-files.json").read_text())["files"]
+    records = json.loads(
+        (ROOT / "docs/evidence/aircx-final-admission/prior87-current-base.json").read_text()
+    )["files"]
     cards = [item for item in records if item["path"].endswith("/card.yaml")]
     assert len(cards) == 87
     for item in cards:

@@ -18,7 +18,7 @@ async function ready(
   await page.goto(`./#rules/${id}`);
   await expect(
     page.getByRole("region", { name: "Native C6 workspace", exact: true }),
-  ).toContainText("Temporary Rust-only capability overlay");
+  ).toContainText("the complete ten-field result");
   await expect(
     page.getByRole("button", { name: "Evaluate native C6", exact: true }),
   ).toBeEnabled();

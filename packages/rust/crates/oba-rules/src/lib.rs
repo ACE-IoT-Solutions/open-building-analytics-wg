@@ -161,7 +161,7 @@ pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput
     if id.starts_with("aircx.") {
         aircx::preflight(id).map_err(|e| e.to_string())?;
         return Err(
-            "invalid_configuration: use aircx::evaluate_condition with explicit aircx_binding"
+            "batch_only: use aircx::evaluate_condition with explicit aircx_binding and completed-window output"
                 .into(),
         );
     }

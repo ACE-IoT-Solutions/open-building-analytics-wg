@@ -62,3 +62,28 @@ def test_native_card_identity_before_binding(monkeypatch, mutation):
         condition, Poison(), aircx_binding=Poison(), parameters=Poison()
     )
     assert result == {"error": {"code": "invalid_configuration", "path": "/card/pipeline"}}
+
+
+@pytest.mark.parametrize("condition", sorted(aircx.GROUPS))
+def test_available_c6_generic_run_redirects_before_caller_objects(condition):
+    from open_building_analytics import describe, run
+
+    assert describe(condition)["implementations"]["python"]["status"] == "implemented"
+    with pytest.raises(ValueError, match="batch_only: use evaluate_aircx"):
+        run(condition, Poison(), {"unknown": Poison()})
+
+
+@pytest.mark.parametrize("condition", sorted(aircx.GROUPS))
+def test_generic_run_availability_still_precedes_batch_only_redirect(condition, monkeypatch):
+    from open_building_analytics import engine
+
+    monkeypatch.setattr(
+        engine,
+        "describe",
+        lambda _: {
+            "implementations": {"python": {"status": "not_implemented"}},
+            "pipeline": {"aircx": {}},
+        },
+    )
+    with pytest.raises(NotImplementedError, match="not_implemented: no native Python kernel"):
+        engine.run(condition, Poison(), {"unknown": Poison()})

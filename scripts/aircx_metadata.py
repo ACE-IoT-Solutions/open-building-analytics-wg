@@ -142,12 +142,19 @@ def validate_aircx(card_path: Path, root: Path):
         if card[field] != declaration[field]:
             errors.append(f"C6 {field} differs from readonly declaration")
     errors.extend(symbol_errors(card, condition))
-    if card["status"] != "draft" or any(
-        card["implementations"][lang]["status"] != "not_implemented"
-        or card["implementations"][lang]["path"] is not None
-        for lang in LANGUAGES
-    ):
-        errors.append("C6 draft/native-unavailable boundary must remain closed")
+    native_paths = {
+        "python": "packages/python/src/open_building_analytics/aircx/__init__.py",
+        "rust": "packages/rust/crates/oba-rules/src/aircx/mod.rs",
+    }
+    if card["status"] != "draft":
+        errors.append("C6 content remains draft")
+    for lang in LANGUAGES:
+        item = card["implementations"][lang]
+        if item["status"] in {"implemented", "verified"}:
+            if lang not in native_paths or item["path"] != native_paths[lang]:
+                errors.append(f"C6 native path is not admitted for {lang}")
+        elif item["status"] != "not_implemented" or item["path"] is not None:
+            errors.append(f"C6 unavailable capability is invalid for {lang}")
     sources = {s["id"] for s in json.loads((root / "spec/sources.json").read_text())["sources"]}
     roles = {
         r["name"]: r for r in json.loads((root / "spec/roles/oba-roles.json").read_text())["roles"]

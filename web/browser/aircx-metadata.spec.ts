@@ -31,7 +31,7 @@ const maintainedCards = readdirSync(resolve("../rules"), {
   )
   .sort((a, b) => a.id.localeCompare(b.id));
 
-test("all 17 draft C6 pages preserve literal completed outputs without an evaluator", async ({
+test("all17 draft native C6 pages preserve separate literal teaching outputs", async ({
   page,
 }) => {
   expect(cards).toHaveLength(17);
@@ -41,12 +41,17 @@ test("all 17 draft C6 pages preserve literal completed outputs without an evalua
   page.on("worker", (worker) => workers.push(worker.url()));
   for (const card of cards) {
     expect(card.status).toBe("draft");
-    for (const implementation of Object.values(card.implementations) as {
-      status: string;
-      path: string | null;
-    }[]) {
-      expect(implementation.status).toBe("not_implemented");
-      expect(implementation.path).toBeNull();
+    for (const [language, implementation] of Object.entries(
+      card.implementations,
+    ) as [string, { status: string; path: string | null }][]) {
+      expect(implementation.status).toBe(
+        ["python", "rust"].includes(language)
+          ? "implemented"
+          : "not_implemented",
+      );
+      if (["python", "rust"].includes(language))
+        expect(implementation.path).toBeTruthy();
+      else expect(implementation.path).toBeNull();
     }
     await page.goto(`./#rules/${card.id}`);
     await expect(
@@ -61,7 +66,13 @@ test("all 17 draft C6 pages preserve literal completed outputs without an evalua
       page.getByRole("heading", { name: "Try the rule", exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("button", { name: /evaluate|run rule/i }),
+      page.getByRole("button", { name: "Evaluate native C6", exact: true }),
+    ).toBeEnabled();
+    await expect(
+      page.getByRole("region", {
+        name: "Actual native completed-window result",
+        exact: true,
+      }),
     ).toHaveCount(0);
     await expect(
       page.getByText("See this condition in the operating-state system", {
@@ -69,7 +80,7 @@ test("all 17 draft C6 pages preserve literal completed outputs without an evalua
       }),
     ).toHaveCount(0);
     await expect(page.getByRole("article").first()).toContainText(
-      "All native implementations are unavailable",
+      "Native Python and Rust assessment uses the separate completed-window APIs",
     );
     const selected = page.getByRole("combobox", {
       name: "Hand example",
@@ -94,11 +105,12 @@ test("all 17 draft C6 pages preserve literal completed outputs without an evalua
       0,
     );
   }
-  expect(workers).toEqual([]);
+  expect(workers).toHaveLength(17);
+  expect(workers.every((url) => url.includes("aircx.worker"))).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test("actual compiled worker refuses all C6 contracts before invalid input", async ({
+test("actual canonical worker redirects all17 C6 contracts before invalid input", async ({
   page,
 }) => {
   let workerUrl = "";
@@ -156,7 +168,7 @@ test("actual compiled worker refuses all C6 contracts before invalid input", asy
   expect(evidence.responses).toHaveLength(34);
   for (const response of evidence.responses) {
     expect(response.error).toContain(
-      `not_implemented: no native Rust kernel for ${response.id}`,
+      "batch_only: use the dedicated completed-window C6 workspace",
     );
     expect(response.result).toBeUndefined();
   }

@@ -72,7 +72,7 @@ def test_aircx_is_not_an_executable_expression_leaf(location):
     "change",
     ["family", "status", "pipeline-extra", "legacy-output", "source-symbol", "native-promotion"],
 )
-def test_aircx_metadata_branch_is_explicit_and_unavailable(change):
+def test_aircx_branch_is_explicit_with_exact_native_paths(change):
     c = card("aircx.air.low-sat")
     if change == "family":
         c["family"] = "g36.mzvav"
@@ -117,7 +117,28 @@ def test_schema_adapters_change_only_identity_and_resource_names():
         expected = json.loads(source)
         adapted = json.loads((ROOT / "spec" / f"{new}.schema.json").read_text())
         adapted.pop("$id")
+        assert (
+            adapted["title"]
+            == expected["title"]
+            .replace("proposal", "contract")
+            .replace("nonlive", "")
+            .replace("NONLIVE", "")
+            .strip()
+        )
+        adapted["title"] = expected["title"]
         adapted["description"] = expected.get("description")
         if "description" not in expected:
             adapted.pop("description")
         assert adapted == expected
+
+
+@pytest.mark.parametrize("language", ["python", "rust", "sql", "r", "axon", "cdl"])
+def test_c6_only_exact_python_and_rust_completed_api_paths_can_be_native(language):
+    c = card("aircx.air.low-sat")
+    entry = c["implementations"][language]
+    if language in {"python", "rust"}:
+        assert validator("rule-card.schema.json").is_valid(c)
+        entry["path"] += ".foreign"
+    else:
+        entry.update(status="implemented", path="pretend.py")
+    assert not validator("rule-card.schema.json").is_valid(c)
