@@ -1,4 +1,4 @@
-"""Read-only fixed-profile custody checks; no fault evaluation."""
+"""Portable spec/card/fixture validation; historical custody is a separate required audit."""
 
 import csv
 import hashlib
@@ -65,8 +65,14 @@ def validate_economizer(path: Path, root: Path) -> list[str]:
         )
         for name in ("case", "expected")
     }
-    custody = json.loads((root / EVIDENCE / "input-custody.json").read_text())
-    entries = {entry["adoptedVector"]: entry for entry in custody["cases"]}
+    corpus = json.loads(
+        (
+            root / f"spec/profiles/{PROFILE}/corpus-pins" / f"{rule['sourceId'].lower()}.json"
+        ).read_text()
+    )
+    if corpus["cardId"] != card["id"]:
+        errors.append("Portable corpus identity differs")
+    entries = {entry["id"]: entry for entry in corpus["cases"]}
     kinds, ids = set(), set()
     for case_path in sorted(path.parent.glob("vectors/*/case.json")):
         case = json.loads(case_path.read_text())
@@ -82,22 +88,20 @@ def validate_economizer(path: Path, root: Path) -> list[str]:
         kinds.add(case["kind"])
         if case["ruleId"] != card["id"]:
             errors.append("Case rule identity differs")
-        entry = entries.get(case_path.parent.relative_to(root).as_posix())
+        entry = entries.get(case_path.parent.name)
         if entry is None:
-            errors.append("Case lacks immutable custody")
+            errors.append("Case lacks immutable portable corpus pins")
             continue
-        for pin in entry["files"]:
-            target = root / pin["path"]
+        files = {p.name for p in case_path.parent.iterdir() if p.is_file()}
+        if files != set(entry["files"]):
+            errors.append("Fixture file inventory differs from portable corpus")
+        for filename, expected_hash in entry["files"].items():
+            target = case_path.parent / filename
             if (
                 not target.is_file()
-                or hashlib.sha256(target.read_bytes()).hexdigest() != pin["sha256"]
+                or hashlib.sha256(target.read_bytes()).hexdigest() != expected_hash
             ):
-                errors.append(f"Changed custody bytes: {pin['path']}")
-        if (
-            hashlib.sha256(case_path.with_name("expected.json").read_bytes()).hexdigest()
-            != entry["authority"]["expectedSha256"]
-        ):
-            errors.append("Golden expectation differs from authority")
+                errors.append(f"Changed immutable fixture bytes: {target.name}")
         binding = case["economizerBinding"]
         mapping = binding["sourceRoleColumns"]
         if not required <= set(mapping) or not set(mapping) <= declared:
@@ -124,6 +128,8 @@ def validate_economizer(path: Path, root: Path) -> list[str]:
             errors.append("Expected array shape differs from literal history")
     if KINDS - kinds:
         errors.append(f"Missing minimum kinds: {sorted(KINDS - kinds)}")
+    if ids != set(entries):
+        errors.append("Fixture identities differ from portable corpus")
     if len(ids) != rule["vectors"] or card["workedExample"] not in ids:
         errors.append("Vector count/worked example differs")
     return errors

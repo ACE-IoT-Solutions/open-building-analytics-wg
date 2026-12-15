@@ -92,7 +92,7 @@ export interface SourceProfilePresentation {
 }
 export interface AircxVector { case: AircxVectorCase; expected: AircxVectorExpected; editorialAnnotation?: Record<string, unknown>; inputCorrection?: { originalCaseSha256: string; inputCorrectionManifestSha256: string }; }
 export interface AircxPresentation { policyId: string; condition: Record<string, unknown>; bindingSchema: string; outputSchema: string; parameterContract: string; sourceScope: string; conversion: string[]; }
-export type EconomizerVector = { case: EconomizerCase; input: Record<string, string>[]; expected: EconomizerExpected };
+export type EconomizerVector = { case: EconomizerCase; input: Record<string, string>[]; weather?: Record<string, string>[]; expected: EconomizerExpected };
 export interface Rule extends RuleCard {
   economizerVectors?: EconomizerVector[];
   economizerFigures?: { id: string; title: string; source: string; graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] } }[];
