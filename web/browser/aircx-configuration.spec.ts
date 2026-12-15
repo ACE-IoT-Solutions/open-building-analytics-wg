@@ -8,6 +8,28 @@ const authority = JSON.parse(
     "utf8",
   ),
 );
+const fragment = JSON.parse(
+  readFileSync(
+    "../docs/evidence/aircx-csv-config-priority/_generated/fragment-hand-control.json",
+    "utf8",
+  ),
+);
+const controls = [
+  ...authority.controls,
+  {
+    id: "standalone-binding-framing",
+    ...fragment,
+    expected: fragment.expectedError,
+  },
+  {
+    id: "standalone-parameter-framing",
+    parametersJson: '{},"parameters":{}',
+    csv: "clock,equipment_id\n0",
+    clockColumn: "",
+    clockKind: "",
+    expected: { code: "invalid_shape", path: "/request" },
+  },
+];
 test("native configuration precedes malformed CSV and missing clock selection", async ({
   page,
 }) => {
@@ -43,8 +65,12 @@ test("native configuration precedes malformed CSV and missing clock selection", 
           const response = await call({
             type: "evaluate-csv",
             conditionId,
-            bindingJson: JSON.stringify({ ...binding, ...control.binding }),
-            parametersJson: JSON.stringify(control.parameters ?? {}),
+            bindingJson:
+              control.bindingJson ??
+              JSON.stringify({ ...binding, ...control.binding }),
+            parametersJson:
+              control.parametersJson ??
+              JSON.stringify(control.parameters ?? {}),
             bytes: new TextEncoder().encode(control.csv).buffer,
             clockColumn: control.clockColumn,
             clockKind: control.clockKind,
@@ -60,13 +86,13 @@ test("native configuration precedes malformed CSV and missing clock selection", 
       url,
       conditionId,
       binding: JSON.parse(exactJson(sample.definition.binding)),
-      controls: authority.controls,
+      controls,
     },
   );
-  expect(responses).toHaveLength(7);
+  expect(responses).toHaveLength(9);
   for (let index = 0; index < responses.length; index++) {
     const actual = responses[index];
-    expect(actual.error).toMatchObject(authority.controls[index].expected);
+    expect(actual.error).toMatchObject(controls[index].expected);
     expect(actual.result).toBeUndefined();
     if (actual.id === "valid-config-short-csv")
       expect(actual.error?.message).toContain("row width");

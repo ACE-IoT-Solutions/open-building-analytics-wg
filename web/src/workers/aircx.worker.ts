@@ -115,6 +115,13 @@ self.onmessage = async ({ data }: MessageEvent<AircxRequest>) => {
           typeof data.parametersJson !== "string"
         )
           fail("invalid_shape", "/request");
+        try {
+          // Validate standalone JSON framing, then retain the original lexical tokens.
+          JSON.parse(data.bindingJson);
+          JSON.parse(data.parametersJson);
+        } catch {
+          fail("invalid_shape", "/request");
+        }
         const configuration = JSON.parse(
           preflight_aircx_configuration(
             data.conditionId,
