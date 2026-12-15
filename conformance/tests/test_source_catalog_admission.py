@@ -17,6 +17,7 @@ from packages.cdl.generator import run as cdl  # noqa: E402
 from packages.cdl.transport import InputError  # noqa: E402
 from packages.sql.harness import run as sql  # noqa: E402
 
+ECONOMIZER_IDS = {f"openfdd.econ-{number}" for number in range(1, 7)}
 SOURCE_IDS = {f"openfdd.fc{number}" for number in range(1, 16)}
 APAR_IDS = {f"apar.r{number:02}" for number in range(1, 29)}
 AIRCX_IDS = {
@@ -46,7 +47,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         identifier
         for identifier in identifiers
         if describe(identifier)["implementations"]["python"]["status"] != "not_implemented"
-    } == existing | APAR_IDS | SCREENING_IDS | AIRCX_IDS
+    } == existing | APAR_IDS | SCREENING_IDS | AIRCX_IDS | ECONOMIZER_IDS
     for identifier in SCREENING_IDS:
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
@@ -59,7 +60,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
-    for identifier in AIRCX_IDS:
+    for identifier in AIRCX_IDS | ECONOMIZER_IDS:
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["status"] == "draft" and card["specVersion"] == "0.4.0"
