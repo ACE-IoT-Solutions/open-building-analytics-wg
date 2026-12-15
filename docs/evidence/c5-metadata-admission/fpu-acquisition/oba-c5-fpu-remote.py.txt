@@ -1,0 +1,21 @@
+import io,urllib.request,zipfile,json
+URL='https://fdddata.lbl.gov/data/Simulated_LBNL_FDD_Data_Sets_FPU/LBNL_FDD_Data_Sets_FPU.zip'
+class Remote(io.RawIOBase):
+ def __init__(self):self.pos=0;self.size=2192058781
+ def seekable(self):return True
+ def readable(self):return True
+ def tell(self):return self.pos
+ def seek(self,offset,whence=0):self.pos=offset if whence==0 else self.pos+offset if whence==1 else self.size+offset;return self.pos
+ def read(self,count=-1):
+  count=self.size-self.pos if count<0 else min(count,self.size-self.pos)
+  if count>64*1024*1024:raise ValueError('Single request exceeds64MiB')
+  if count<=0:return b''
+  req=urllib.request.Request(URL,headers={'Range':f'bytes={self.pos}-{self.pos+count-1}','User-Agent':'Mozilla/5.0'})
+  with urllib.request.urlopen(req,timeout=30)as response:
+   if response.status!=206:raise ValueError('Range must be honored')
+   data=response.read(count)
+  self.pos+=len(data);return data
+if __name__=='__main__':
+ with zipfile.ZipFile(Remote())as z:
+  info=[{'member':x.filename,'bytes':x.file_size,'compressedBytes':x.compress_size,'crc32':f'{x.CRC:08x}','headerOffset':x.header_offset}for x in z.infolist()]
+  p='/tmp/oba-c5-fpu-primary-20261214/zip-inventory.json';open(p,'w').write(json.dumps({'url':URL,'archiveBytes':2192058781,'members':info},indent=2)+'\n');print(json.dumps(info[:8],indent=2));print('Members',len(info))

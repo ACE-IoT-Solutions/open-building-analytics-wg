@@ -1,0 +1,365 @@
+{
+  "ruleId": "vpacc.zone-temperature",
+  "vectors": [
+    {
+      "id": "asymmetric-directional-controls",
+      "kind": "boundary",
+      "title": "Asymmetric directional controls",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit unequal directional slack is an OBA extension: z-4 plus lower slack 2 contributes-2; strict lower limit-3 crosses on second observation. No copied opposite-side slack or alarm reset.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/asymmetric-directional-controls/case.json",
+        "input": "../vectors/vpacc.zone-temperature/asymmetric-directional-controls/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/asymmetric-directional-controls/expected.json"
+      }
+    },
+    {
+      "id": "backward",
+      "kind": "irregular",
+      "title": "Backward",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit fixed 60 s profile refuses backward clock before channel evaluation; this is not a gap case.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/backward/case.json",
+        "input": "../vectors/vpacc.zone-temperature/backward/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/backward/expected.json"
+      }
+    },
+    {
+      "id": "cooling-equality",
+      "kind": "boundary",
+      "title": "Cooling equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both primary PDFs explicitly include target equality in the zero deadband. No error, normalization 0 and no accumulator growth.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/cooling-equality/case.json",
+        "input": "../vectors/vpacc.zone-temperature/cooling-equality/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/cooling-equality/expected.json"
+      }
+    },
+    {
+      "id": "duplicate",
+      "kind": "irregular",
+      "title": "Duplicate",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit fixed 60 s profile refuses duplicate clock before channel evaluation; this is not a gap case.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/duplicate/case.json",
+        "input": "../vectors/vpacc.zone-temperature/duplicate/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/duplicate/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "irregular",
+      "title": "Empty",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Valid configuration is checked first. Empty rows carry no held evidence.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/empty/case.json",
+        "input": "../vectors/vpacc.zone-temperature/empty/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/empty/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Error 0 gives normalized 0 and both sums 0; all seven eligible samples are false.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/healthy/case.json",
+        "input": "../vectors/vpacc.zone-temperature/healthy/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/healthy/expected.json"
+      }
+    },
+    {
+      "id": "heating-equality",
+      "kind": "boundary",
+      "title": "Heating equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Both primary PDFs explicitly include target equality in the zero deadband. No error, normalization 0 and no accumulator growth.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/heating-equality/case.json",
+        "input": "../vectors/vpacc.zone-temperature/heating-equality/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/heating-equality/expected.json"
+      }
+    },
+    {
+      "id": "hot-positive-error",
+      "kind": "fault",
+      "title": "Hot positive error",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "29-24=+5 uses upper chart. Cold 15-20=-5 uses lower chart; neither branch uses absolute comfort error.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/hot-positive-error/case.json",
+        "input": "../vectors/vpacc.zone-temperature/hot-positive-error/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/hot-positive-error/expected.json"
+      }
+    },
+    {
+      "id": "inverted-active-targets",
+      "kind": "missing",
+      "title": "Inverted active targets",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current HSP 24 exceeds CSP 20. The piecewise comfort band is ineligible and channel sums reset; occupancy continues.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/inverted-active-targets/case.json",
+        "input": "../vectors/vpacc.zone-temperature/inverted-active-targets/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/inverted-active-targets/expected.json"
+      }
+    },
+    {
+      "id": "last-row-no-future",
+      "kind": "boundary",
+      "title": "Last row no future",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The first occupied row starts warmup but supplies zero positive held interval; the warmup row does not invent active duration.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/last-row-no-future/case.json",
+        "input": "../vectors/vpacc.zone-temperature/last-row-no-future/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/last-row-no-future/expected.json"
+      }
+    },
+    {
+      "id": "missing-coolingSetpoint",
+      "kind": "missing",
+      "title": "Missing coolingsetpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The bound role coolingSetpoint is missing, not zero; after warmup the affected channel remains unknown and its sums reset. Occupancy stays known true.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/missing-coolingSetpoint/case.json",
+        "input": "../vectors/vpacc.zone-temperature/missing-coolingSetpoint/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/missing-coolingSetpoint/expected.json"
+      }
+    },
+    {
+      "id": "missing-heatingSetpoint",
+      "kind": "missing",
+      "title": "Missing heatingsetpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The bound role heatingSetpoint is missing, not zero; after warmup the affected channel remains unknown and its sums reset. Occupancy stays known true.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/missing-heatingSetpoint/case.json",
+        "input": "../vectors/vpacc.zone-temperature/missing-heatingSetpoint/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/missing-heatingSetpoint/expected.json"
+      }
+    },
+    {
+      "id": "missing-occupancy",
+      "kind": "missing",
+      "title": "Missing occupancy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Unknown occupancy clears clock and sums, excludes active time, and retains unknown-occupancy reason over positive held intervals.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/missing-occupancy/case.json",
+        "input": "../vectors/vpacc.zone-temperature/missing-occupancy/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/missing-occupancy/expected.json"
+      }
+    },
+    {
+      "id": "missing-zoneTemperature",
+      "kind": "missing",
+      "title": "Missing zonetemperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The bound role zoneTemperature is missing, not zero; after warmup the affected channel remains unknown and its sums reset. Occupancy stays known true.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/missing-zoneTemperature/case.json",
+        "input": "../vectors/vpacc.zone-temperature/missing-zoneTemperature/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/missing-zoneTemperature/expected.json"
+      }
+    },
+    {
+      "id": "nonzero-cusum-gap",
+      "kind": "gap",
+      "title": "Nonzero cusum gap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Omit 3840: interval 3780..3900 is 120 s gap and has zero duration. Nonzero sum 8 at 3780 is discarded at 3900; fresh occupancy hour starts 3900. Eligible 3600..3780 contributes 180 s covered, of which 3720..3780 is 60 fault seconds.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/nonzero-cusum-gap/case.json",
+        "input": "../vectors/vpacc.zone-temperature/nonzero-cusum-gap/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/nonzero-cusum-gap/expected.json"
+      }
+    },
+    {
+      "id": "nonzero-reset-missing-coolingSetpoint",
+      "kind": "missing",
+      "title": "Nonzero reset missing coolingsetpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3780 missing coolingSetpoint clears prior magnitude 6. Known occupied clock continues. At 3840 repaired input increments from 0, not 6. Last 3960 alarm has zero held duration. Missing interval 3780..3840 removes 60 covered seconds; fault 3720..3780 is 60.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-coolingSetpoint/case.json",
+        "input": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-coolingSetpoint/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-coolingSetpoint/expected.json"
+      }
+    },
+    {
+      "id": "nonzero-reset-missing-heatingSetpoint",
+      "kind": "missing",
+      "title": "Nonzero reset missing heatingsetpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3780 missing heatingSetpoint clears prior magnitude 6. Known occupied clock continues. At 3840 repaired input increments from 0, not 6. Last 3960 alarm has zero held duration. Missing interval 3780..3840 removes 60 covered seconds; fault 3720..3780 is 60.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-heatingSetpoint/case.json",
+        "input": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-heatingSetpoint/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-heatingSetpoint/expected.json"
+      }
+    },
+    {
+      "id": "nonzero-reset-missing-zoneTemperature",
+      "kind": "missing",
+      "title": "Nonzero reset missing zonetemperature",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3780 missing zoneTemperature clears prior magnitude 6. Known occupied clock continues. At 3840 repaired input increments from 0, not 6. Last 3960 alarm has zero held duration. Missing interval 3780..3840 removes 60 covered seconds; fault 3720..3780 is 60.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-zoneTemperature/case.json",
+        "input": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-zoneTemperature/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/nonzero-reset-missing-zoneTemperature/expected.json"
+      }
+    },
+    {
+      "id": "off-grid",
+      "kind": "irregular",
+      "title": "Off grid",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit fixed 60 s profile refuses off-grid clock before channel evaluation; this is not a gap case.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/off-grid/case.json",
+        "input": "../vectors/vpacc.zone-temperature/off-grid/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/off-grid/expected.json"
+      }
+    },
+    {
+      "id": "strict-limit-boundary",
+      "kind": "boundary",
+      "title": "Strict limit boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Error magnitude 4 contributes 1 per eligible sample. At 3840 accumulator magnitude 5 equals limit and remains false;3900 reaches 6 and faults for 60 held seconds.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/strict-limit-boundary/case.json",
+        "input": "../vectors/vpacc.zone-temperature/strict-limit-boundary/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/strict-limit-boundary/expected.json"
+      }
+    },
+    {
+      "id": "sustained-fault",
+      "kind": "fault",
+      "title": "Sustained fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Error is -5; normalized magnitude 5 minus slack 3 contributes 2 each eligible sample. First alarm 3720; held fault 3720..3960 is 240 s. No alarm reset.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/sustained-fault/case.json",
+        "input": "../vectors/vpacc.zone-temperature/sustained-fault/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/sustained-fault/expected.json"
+      }
+    },
+    {
+      "id": "unknown-occupancy-reset",
+      "kind": "missing",
+      "title": "Unknown occupancy reset",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3840 occupancy ceases to be known true; previous nonzero sums clear.3900 known occupied starts a fresh 3600 s clock. Known occupied held duration excludes 3840..3900; covered 3600..3840=240, fault 3720..3840=120.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/unknown-occupancy-reset/case.json",
+        "input": "../vectors/vpacc.zone-temperature/unknown-occupancy-reset/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/unknown-occupancy-reset/expected.json"
+      }
+    },
+    {
+      "id": "unoccupied",
+      "kind": "gate_off",
+      "title": "Unoccupied",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known unoccupied is a gate, not a healthy comparison. No occupied time or future last-row duration is invented.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/unoccupied/case.json",
+        "input": "../vectors/vpacc.zone-temperature/unoccupied/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/unoccupied/expected.json"
+      }
+    },
+    {
+      "id": "unoccupied-reset",
+      "kind": "gate_off",
+      "title": "Unoccupied reset",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "At 3840 occupancy ceases to be known true; previous nonzero sums clear.3900 known occupied starts a fresh 3600 s clock. Known occupied held duration excludes 3840..3900; covered 3600..3840=240, fault 3720..3840=120.",
+        "source": "nistir-6964"
+      },
+      "links": {
+        "case": "../vectors/vpacc.zone-temperature/unoccupied-reset/case.json",
+        "input": "../vectors/vpacc.zone-temperature/unoccupied-reset/input.csv",
+        "expected": "../vectors/vpacc.zone-temperature/unoccupied-reset/expected.json"
+      }
+    }
+  ]
+}

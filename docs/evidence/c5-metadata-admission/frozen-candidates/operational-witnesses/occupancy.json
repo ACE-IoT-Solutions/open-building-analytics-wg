@@ -1,0 +1,26 @@
+{
+  "scope": "Full observationRLE stages; every60s inclusive start/end. Listed changes apply at that row and persist. z is a hand-supplied otherwise eligible normalized error, not a source predicate implementation.",
+  "defaults": {
+    "baselineKind": "toy",
+    "kPlus": 3,
+    "kMinus": 3,
+    "hPlus": 5,
+    "hMinus": 5,
+    "warmupSeconds": 3600,
+    "occupancy": true,
+    "z": 5,
+    "coverageFloor": 0
+  },
+  "cases": [
+    {"id": "first-hour-no-updates", "input": {"start": 0, "end": 3600, "step": 60}, "expected": {"occupancyOnset": 0, "rawAt": {"0": null, "3540": null, "3600": false}, "SAt": {"0": 0, "3540": 0, "3600": 2}, "active": 3600, "covered": 0, "fault": 0, "status": "not_assessed", "reason": "occupied_warmup"}, "basis": "The first eligible row is exactly at 3600 s, but that final row has zero future duration."},
+    {"id": "one-covered-wait", "input": {"start": 0, "end": 3660, "step": 60}, "expected": {"rawAt": {"3600": false, "3660": false}, "SAt": {"3600": 2, "3660": 4}, "active": 3660, "covered": 60, "fault": 0, "status": "pass", "reason": null}, "basis": "A known false threshold result is covered; there is no extra G36 confirmation."},
+    {"id": "first-alarm-interval", "input": {"start": 0, "end": 3780, "step": 60}, "expected": {"rawAt": {"3600": false, "3660": false, "3720": true, "3780": true}, "SAt": {"3600": 2, "3660": 4, "3720": 6, "3780": 8}, "confirmedEqualsRaw": true, "active": 3780, "covered": 180, "fault": 60, "status": "fault", "upperCrossings": 1}, "basis": "Only the interval 3720–3780 s faults, and the sum continues after reaching 6."},
+    {"id": "first-known-row-starts", "input": {"start": 7200, "end": 10800, "step": 60}, "expected": {"occupancyOnset": 7200, "rawAt": {"7200": null, "10740": null, "10800": false}, "active": 3600, "covered": 0, "fault": 0}, "basis": "The first known row starts the clock; prior occupied history is not invented."},
+    {"id": "off-restarts-clock", "input": {"start": 0, "end": 3600, "step": 60, "occupancyChanges": [[60, false], [120, true]]}, "expected": {"onsetAt": {"0": 0, "60": null, "120": 120, "3600": 120}, "rawAt": {"60": null, "3600": null}, "active": 3540, "covered": 0, "fault": 0, "status": "not_assessed", "reason": "occupied_warmup"}, "basis": "60 s before the off interval plus 3480 s after reentry is active, but neither clock segment reaches an hour."},
+    {"id": "unknown-restarts-clock", "input": {"start": 0, "end": 3600, "step": 60, "occupancyChanges": [[60, null], [120, true]]}, "expected": {"onsetAt": {"60": null, "120": 120}, "rawAt": {"60": null, "3600": null}, "active": 3540, "covered": 0, "fault": 0, "status": "not_assessed", "reason": "unknown_occupancy"}, "basis": "The active arithmetic is unchanged; retained unknown occupancy has higher reason priority."},
+    {"id": "off-period-then-fault", "input": {"start": 0, "end": 3900, "step": 60, "occupancyChanges": [[60, false], [120, true]]}, "expected": {"rawAt": {"3660": null, "3720": false, "3780": false, "3840": true, "3900": true}, "SAt": {"3720": 2, "3780": 4, "3840": 6, "3900": 8}, "active": 3840, "covered": 180, "fault": 60, "status": "fault"}, "basis": "Onset 120 s first admits a sample at 3720 s; the interval 3840–3900 s faults."},
+    {"id": "all-off", "input": {"start": 0, "end": 120, "step": 60, "occupancy": false}, "expected": {"SAt": {"0": 0, "60": 0, "120": 0}, "TAt": {"0": 0, "60": 0, "120": 0}, "rawAt": {"0": null, "60": null, "120": null}, "active": 0, "covered": 0, "fault": 0, "status": "not_applicable", "reason": "unoccupied"}, "basis": "A large normalized sensor excursion never enters an unoccupied chart."},
+    {"id": "all-unknown", "input": {"start": 0, "end": 120, "step": 60, "occupancy": null}, "expected": {"SAt": {"0": 0, "60": 0, "120": 0}, "rawAt": {"0": null, "60": null, "120": null}, "active": 0, "covered": 0, "fault": 0, "status": "not_assessed", "reason": "unknown_occupancy"}, "basis": "Unknown occupancy is neither occupied nor known unoccupied."},
+    {"id": "missing-channel-clock-continues", "input": {"start": 0, "end": 3900, "step": 60, "zChanges": [[3660, null], [3720, 5]]}, "expected": {"onsetAt": {"3660": 0, "3720": 0}, "SAt": {"3600": 2, "3660": 0, "3720": 2, "3780": 4, "3840": 6, "3900": 8}, "rawAt": {"3660": null, "3720": false, "3840": true}, "active": 3900, "covered": 240, "fault": 60, "status": "fault"}, "basis": "One missing 60 s removes channel coverage and resets its sum, while the valid occupancy clock continues."}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "candidateOnly": true,
+  "notNormativeSchema": true,
+  "candidateId": "vpacc.reheat-differential",
+  "title": "Air temperature rise while terminal reheat is commanded closed",
+  "status": "pre-native-contract-candidate",
+  "nativeExecution": "absent",
+  "source": "NISTIR6964 §4 error definitions and commanded-open reset worked example",
+  "governingSource": "nistir-6964",
+  "policy": "oba-vpacc-6964-corrected-60s-v1",
+  "equation": "x = downstream-upstream if currentReheatCommand=0; command>0 forces x=S=T=0 after warmup",
+  "recurrence": {
+    "normalization": "z=(x-mu)/sigma",
+    "upper": "S=max(0,Sprevious+z-kPlus)",
+    "lowerSigned": "T=min(0,Tprevious+z+kMinus)",
+    "alarm": "S>hPlus OR T<-hMinus",
+    "confirmed": "equals raw; no G36 confirmation delay",
+    "automaticAlarmReset": false
+  },
+  "roles": [
+    "upstreamTemperature",
+    "downstreamTemperature",
+    "reheatCommand",
+    "occupied"
+  ],
+  "absoluteTemperatureUnit": "°C",
+  "errorAndCalibrationUnit": "K",
+  "binding": {
+    "hardwareId": "toy-pressure-independent-terminal",
+    "reheatInstalled": true,
+    "dischargeSensorInstalled": true,
+    "temperaturePair": "explicit own reheat path; no fan between bound stations"
+  },
+  "calibration": "calibration.json is educational only; production commissioning metadata required",
+  "reporting": {
+    "coverageFloor": 0,
+    "defaultSource": "oba-original",
+    "active": "known occupied held time including warmup",
+    "covered": "after occupied warmup and known raw",
+    "lastRowHeldSeconds": 0
+  },
+  "limits": [
+    "supplied 60s UTC grid; missing steps are gaps, off-grid refuses",
+    "initial occupied warmup 3600s; no implicit prior history",
+    "finite measurements; missing channel resets its sums but not known occupancy clock",
+    "no assessment-data training; baseline identity/cadence/unit/error definition must match",
+    "asymmetric directional controls are explicit OBA extension",
+    "no live schema, implementation or capability claim"
+  ]
+}

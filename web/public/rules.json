@@ -14,16 +14,16 @@
     "provenance": "./catalog-provenance.json"
   },
   "provenance": {
-    "buildCommit": "2542ce6d40128526c7b4aecf4dfb23e24a5dad4f",
+    "buildCommit": "26b56547023f1c7404f6605b191b328c733a72a0",
     "worktreeDirty": true,
-    "corpusDigest": "c56b328b258f987cd028c85967dba688cf938f367d10f55444b805189c9037d8",
+    "corpusDigest": "a12ec77d18b428264fc6130c815b1148542845fca1221cad136f21b0ed1cbf49",
     "implementationDigests": {
-      "python": "3fbd3e4d6342585fa936fd366b2e55698b93cd03f110d6ff4594720017547e8e",
-      "rust": "3ffb9d33c20b33ea9ce42ba23205e80462ae424444be72c06d697b077b0cc9ae",
-      "sql": "e656674fac66bec6a8b8f04ca45a16507d8c32748638e03c347aa465eb0f2ecb",
-      "r": "304475838ecc1816c9a63a612f654e46c6de7955f70b66e450dbde291f46705c",
-      "axon": "b30e57fa4282b2ab9488febec36cd042133afcf925c18688e087b1e8989cd1bb",
-      "cdl": "f31645b32e89243071ca5bff8542d02b3a8578715927e6e6eff45e81ee5073df"
+      "python": "5345d2d6acaff991acef907ecebd3901ee23a10829e71aabf8ed3ca0277235f9",
+      "rust": "5f32fe0a89fcb83f32fb932e7687e7b5bfa287cb86c8935a422798658828dffa",
+      "sql": "54c327ab29a4a504698cf7b4059d8b984858ede785f9dd674562fbac04b1c90f",
+      "r": "31956ce388102a44a8338079ae72b8bcd5b849367dec1d68ce6e2c5cb1428088",
+      "axon": "093c10493a1b270fed27cd96f8fb6a4bccf3d1ae5934f2409b5f293690aa8f9c",
+      "cdl": "895d38d5826907e90b37d5d8dd9f14ab2e791e6bcb22f795976759ced1822483"
     },
     "upstream": {
       "repository": "https://github.com/bbartling/open-fdd.git",
@@ -165,6 +165,26 @@
       "sourceIds": [
         "oba-original",
         "openfdd-5.1.0"
+      ]
+    },
+    {
+      "id": "vpacc",
+      "title": "Terminal CUSUM teaching definitions",
+      "scope": "Three explicit own-terminal channels using required commissioned signed error distributions and a separate occupied/reset policy.",
+      "limits": [
+        "Pre-native draft definitions and frozen hand presets only; no VPACC evaluator or commissioned assessment is available.",
+        "Calibration is explicit with hardware/error/unit/cadence identity; no universal limits or fitting from assessment rows.",
+        "Public fan-powered simulation observations are a different topology and do not validate the governing pressure-independent terminal model."
+      ],
+      "ruleIds": [
+        "vpacc.airflow",
+        "vpacc.reheat-differential",
+        "vpacc.zone-temperature"
+      ],
+      "sourceIds": [
+        "nistir-6964",
+        "nistir-6994",
+        "oba-original"
       ]
     }
   ],
@@ -320,14 +340,59 @@
       "quantityKind": "dimensionless"
     },
     {
+      "name": "terminal_active_air_volume_flow_rate_setpoint",
+      "unit": "m³/s",
+      "quantityKind": "volume_flow_rate"
+    },
+    {
+      "name": "terminal_air_volume_flow_rate",
+      "unit": "m³/s",
+      "quantityKind": "volume_flow_rate"
+    },
+    {
+      "name": "terminal_occupied_operation_status",
+      "unit": "1",
+      "quantityKind": "status"
+    },
+    {
+      "name": "terminal_reheat_entering_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "terminal_reheat_leaving_air_temperature_reference",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "terminal_reheat_position_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
+    },
+    {
       "name": "terminal_unit_discharge_air_total_volume_flow_rate",
       "unit": "m³/s",
       "quantityKind": "volume_flow_rate"
     },
     {
+      "name": "zone_air_temperature",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "zone_cooling_temperature_setpoint",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
       "name": "zone_group_mode_last_changed_at",
       "unit": "s",
       "quantityKind": "time"
+    },
+    {
+      "name": "zone_heating_temperature_setpoint",
+      "unit": "°C",
+      "quantityKind": "temperature"
     }
   ],
   "sources": [
@@ -342,6 +407,19 @@
       "pinnedFile": null,
       "status": "retrieved-not-content-reviewed",
       "resolvedUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6964.pdf",
+      "pinKind": "document-bytes"
+    },
+    {
+      "id": "nistir-6994",
+      "citation": "NISTIR 6994",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6994.pdf",
+      "licence": "US government report; verify third-party content notices",
+      "basis": "government-report",
+      "accessDate": "2026-12-13",
+      "sha256": "85749e94bf25a2a08b2e30875a8ea5c438ebbd2aae2eb9bb430bdbea4dc5da89",
+      "pinnedFile": null,
+      "status": "retrieved-not-content-reviewed",
+      "resolvedUrl": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6994.pdf",
       "pinKind": "document-bytes"
     },
     {
@@ -5712,6 +5790,239 @@
         "definition": "./rules/openfdd.fc9.json",
         "vectors": "./rule-vectors/openfdd.fc9.json",
         "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "vpacc.airflow",
+      "title": "Signed terminal airflow tracking error",
+      "family": "vpacc",
+      "category": "performance",
+      "equipment": [
+        "pressure-independent-terminal"
+      ],
+      "summary": "Signed terminal airflow tracking error using explicitly commissioned signed directional control charts.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "terminal_air_volume_flow_rate",
+        "terminal_active_air_volume_flow_rate_setpoint",
+        "terminal_occupied_operation_status"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 21,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 21,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 21,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 21,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 21,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The signed directional sums, structural commissioning and channel-specific reset/reporting state require a separately reviewed native procedural implementation; this metadata is not an executable AST.",
+          "casesPassed": 0,
+          "casesRequired": 21,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 21,
+      "source": {
+        "path": "rules/vpacc/airflow/card.yaml",
+        "sha256": "f8f1b472ae79285235301f4b65080dc9a8426e3a488a486cc3323e6dceaf64cc",
+        "commit": "770ec06e8dcc90292e006548cce30b9599fec0d0",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/770ec06e8dcc90292e006548cce30b9599fec0d0/rules/vpacc/airflow/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/vpacc.airflow",
+        "definition": "./rules/vpacc.airflow.json",
+        "vectors": "./rule-vectors/vpacc.airflow.json",
+        "family": "./#families/vpacc"
+      }
+    },
+    {
+      "id": "vpacc.reheat-differential",
+      "title": "Air temperature rise while terminal reheat is commanded closed",
+      "family": "vpacc",
+      "category": "performance",
+      "equipment": [
+        "pressure-independent-terminal"
+      ],
+      "summary": "Air temperature rise while terminal reheat is commanded closed using explicitly commissioned signed directional control charts.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "terminal_reheat_entering_air_temperature_reference",
+        "terminal_reheat_leaving_air_temperature_reference",
+        "terminal_reheat_position_command",
+        "terminal_occupied_operation_status"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The signed directional sums, structural commissioning and channel-specific reset/reporting state require a separately reviewed native procedural implementation; this metadata is not an executable AST.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 27,
+      "source": {
+        "path": "rules/vpacc/reheat-differential/card.yaml",
+        "sha256": "55115ed6b73175aa4ef3668c43c47728768ea9bd6c49336c64571203ec6d7c9d",
+        "commit": "770ec06e8dcc90292e006548cce30b9599fec0d0",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/770ec06e8dcc90292e006548cce30b9599fec0d0/rules/vpacc/reheat-differential/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/vpacc.reheat-differential",
+        "definition": "./rules/vpacc.reheat-differential.json",
+        "vectors": "./rule-vectors/vpacc.reheat-differential.json",
+        "family": "./#families/vpacc"
+      }
+    },
+    {
+      "id": "vpacc.zone-temperature",
+      "title": "Two-sided zone temperature error outside the comfort band",
+      "family": "vpacc",
+      "category": "performance",
+      "equipment": [
+        "pressure-independent-terminal"
+      ],
+      "summary": "Two-sided zone temperature error outside the comfort band using explicitly commissioned signed directional control charts.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "zone_air_temperature",
+        "zone_heating_temperature_setpoint",
+        "zone_cooling_temperature_setpoint",
+        "terminal_occupied_operation_status"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 24,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 24,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 24,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 24,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 24,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The signed directional sums, structural commissioning and channel-specific reset/reporting state require a separately reviewed native procedural implementation; this metadata is not an executable AST.",
+          "casesPassed": 0,
+          "casesRequired": 24,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 24,
+      "source": {
+        "path": "rules/vpacc/zone-temperature/card.yaml",
+        "sha256": "d4c5584f5759cb73f7069d432d1ec2c7740af35431c2a31726c1d00c0d49d6c5",
+        "commit": "770ec06e8dcc90292e006548cce30b9599fec0d0",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/770ec06e8dcc90292e006548cce30b9599fec0d0/rules/vpacc/zone-temperature/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/vpacc.zone-temperature",
+        "definition": "./rules/vpacc.zone-temperature.json",
+        "vectors": "./rule-vectors/vpacc.zone-temperature.json",
+        "family": "./#families/vpacc"
       }
     }
   ]

@@ -1,0 +1,63 @@
+{
+  "id": "vpacc.reheat-differential.no-discharge-sensor",
+  "cardId": "vpacc.reheat-differential",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.reheat-differential",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "reheatInstalled": true,
+        "dischargeSensorInstalled": false
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "upstreamTemperature": {
+          "column": "terminal_reheat_entering_air_temperature_reference",
+          "unit": "°C"
+        },
+        "downstreamTemperature": {
+          "column": "terminal_reheat_leaving_air_temperature_reference",
+          "unit": "°C"
+        },
+        "reheatCommand": {
+          "column": "terminal_reheat_position_command",
+          "unit": "%"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": null,
+      "temperaturePair": {
+        "kind": "own-reheat-path",
+        "description": "Explicit educational own reheat air path; no fan between the bound upstream and downstream stations. No exact coil-port claim.",
+        "servingAhuId": null
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_reheat_entering_air_temperature_reference",
+      "terminal_reheat_leaving_air_temperature_reference",
+      "terminal_reheat_position_command",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": true,
+    "channelStatus": "not_applicable",
+    "reason": "structural_unavailable"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/reheat-differential/admission/no-discharge-sensor.json",
+    "frozenSha256": "75c387885f4013c8debbb2b56ba89c37798a41f38f007bf7a85fac0d61dfc694",
+    "correction": null,
+    "derivation": "Legitimate unavailable channel needs no fabricated sensor or baseline; qualified airflow/zone channels remain independent."
+  }
+}

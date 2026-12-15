@@ -1,0 +1,15 @@
+{
+  "scope": "Clock/shape hand controls over validtoyconfig; no kernel or parser evaluation",
+  "cases": [
+    {"id": "regular-grid", "input": {"times": [0, 60, 120]}, "expected": {"heldSeconds": [60, 60, 0], "resetsAt": [0]}, "basis": "Only exact positive 60 s intervals are eligible."},
+    {"id": "offset-grid", "input": {"times": [7, 67, 127]}, "expected": {"heldSeconds": [60, 60, 0], "resetsAt": [7]}, "basis": "The grid is anchored to the first row rather than a wall-clock minute."},
+    {"id": "fractional-origin", "input": {"times": [0.5, 60.5, 120.5]}, "expected": {"heldSeconds": [60, 60, 0], "resetsAt": [0.5]}, "basis": "An admitted fractional clock origin is not truncated."},
+    {"id": "missing-step", "input": {"times": [0, 60, 180, 240]}, "expected": {"heldSeconds": [60, 0, 60, 0], "resetsAt": [0, 180]}, "basis": "No row at 120 s is invented; the destination restarts the clocks."},
+    {"id": "off-grid", "input": {"times": [0, 59, 120]}, "expected": {"error": "invalid_sampling_grid", "row": 1}, "basis": "A row at 59 s is not snapped onto the grid."},
+    {"id": "duplicate", "input": {"times": [0, 60, 60]}, "expected": {"error": "invalid_timestamp", "row": 2}, "basis": "Clock coordinates must be strictly increasing."},
+    {"id": "backward", "input": {"times": [60, 0]}, "expected": {"error": "invalid_timestamp", "row": 1}, "basis": "Input is not sorted to conceal a backward timestamp."},
+    {"id": "single", "input": {"times": [0]}, "expected": {"heldSeconds": [0], "status": "not_assessed", "reason": "no_active_time"}, "basis": "One row has no forward interval."},
+    {"id": "empty", "input": {"times": []}, "expected": {"heldSeconds": [], "status": "not_assessed", "reason": "no_data"}, "basis": "Empty input does not acquire a fabricated sample."},
+    {"id": "gap-only", "input": {"times": [0, 120]}, "expected": {"heldSeconds": [0, 0], "resetsAt": [0, 120], "active": 0, "covered": 0, "fault": 0, "status": "not_assessed", "reason": "no_active_time"}, "basis": "A missing grid interval does not create two minutes of activity."}
+  ]
+}

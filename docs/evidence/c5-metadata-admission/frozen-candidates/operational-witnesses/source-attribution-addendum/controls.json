@@ -1,0 +1,8 @@
+{
+  "scope": "Two hand-authored calibration admission controls over otherwise valid educational toy bindings; no numerical evaluation",
+  "defaults": {"hardware": "terminal-A", "cadenceSeconds": 60, "baselineKind": "toy", "mu": 0, "sigma": 1, "kPlus": 3, "kMinus": 3, "hPlus": 5, "hMinus": 5, "provenance": "independently authored fixture"},
+  "cases": [
+    {"id": "same-zone-channel-wrong-cold-sign-definition", "input": {"assessment": {"channel": "zone-temperature", "errorDefinition": "vpacc-zone-corrected-6994-cold-sign", "unit": "K"}, "baseline": {"channel": "zone-temperature", "errorDefinition": "vpacc-zone-printed-6964-cold-sign", "unit": "K"}}, "expected": {"error": "baseline_binding_mismatch"}, "basis": "A same-unit, same-equipment calibration for the opposite cold-zone error definition cannot be silently transferred."},
+    {"id": "same-flow-channel-absolute-versus-signed", "input": {"assessment": {"channel": "airflow", "errorDefinition": "vpacc-airflow-signed", "unit": "m3/s"}, "baseline": {"channel": "airflow", "errorDefinition": "vpacc-airflow-absolute-6994", "unit": "m3/s"}}, "expected": {"error": "baseline_binding_mismatch"}, "basis": "Absolute and signed errors are different random variables even when channel, equipment, units and cadence agree."}
+  ]
+}

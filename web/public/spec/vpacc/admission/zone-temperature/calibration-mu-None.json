@@ -1,0 +1,74 @@
+{
+  "id": "vpacc.zone-temperature.calibration-mu-None",
+  "cardId": "vpacc.zone-temperature",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.zone-temperature",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "usableHeating": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "zoneTemperature": {
+          "column": "zone_air_temperature",
+          "unit": "°C"
+        },
+        "heatingSetpoint": {
+          "column": "zone_heating_temperature_setpoint",
+          "unit": "°C"
+        },
+        "coolingSetpoint": {
+          "column": "zone_cooling_temperature_setpoint",
+          "unit": "°C"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.zone-temperature",
+        "errorDefinition": "zone-cold-negative-6994-eq5c-v1",
+        "quantity": "temperatureDifference",
+        "unit": "K",
+        "cadenceSeconds": 60,
+        "mu": null,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": {
+          "kind": "educational-hand-fixture",
+          "trainingInterval": "no real training data",
+          "estimator": "explicit hand choices, never fitted from assessment input"
+        }
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "zone_air_temperature",
+      "zone_heating_temperature_setpoint",
+      "zone_cooling_temperature_setpoint",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "invalid_calibration"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/zone-temperature/admission/calibration-mu-None.json",
+    "frozenSha256": "2f263e7b90dd4fecebf183160ba9cc204309beef2555704aa4bd19e90ddd08c5",
+    "correction": null,
+    "derivation": "Available-channel calibration is required and identity-bound before rows, even for empty input. Null does not supply a statistical default."
+  }
+}

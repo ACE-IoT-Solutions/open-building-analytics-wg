@@ -1,0 +1,87 @@
+{
+  "id": "asymmetric-directional-controls",
+  "kind": "boundary",
+  "candidateEncoding": "literal-rle-contract-v1-not-public-schema",
+  "inputRle": {
+    "start": 0,
+    "through": 3960,
+    "stepSeconds": 60,
+    "constants": {
+      "zoneTemperature": 16,
+      "heatingSetpoint": 20,
+      "coolingSetpoint": 24,
+      "occupied": true
+    }
+  },
+  "expected": {
+    "before3600": {
+      "error": null,
+      "z": null,
+      "S": 0,
+      "T": 0,
+      "raw": null,
+      "confirmed": null
+    },
+    "tailTimestamps": [
+      3600,
+      3660,
+      3720,
+      3780,
+      3840,
+      3900,
+      3960
+    ],
+    "tail": {
+      "S": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "T": [
+        -2,
+        -4,
+        -6,
+        -8,
+        -10,
+        -12,
+        -14
+      ],
+      "raw": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "confirmed": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 3960,
+      "coveredSeconds": 360,
+      "faultSeconds": 300
+    }
+  },
+  "basis": "Explicit unequal directional slack is an OBA extension: z-4 plus lower slack2 contributes-2; strict lower limit-3 crosses on second observation. No copied opposite-side slack or alarm reset.",
+  "calibrationPatch": {
+    "kPlus": 1,
+    "kMinus": 2,
+    "hPlus": 3,
+    "hMinus": 3
+  }
+}

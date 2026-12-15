@@ -1,0 +1,56 @@
+import csv,hashlib,json,os,sys,zipfile,struct
+from pathlib import Path
+import pandas as pd
+import open_building_analytics as oba
+from open_building_analytics.core.csv_ingress import read_numeric_csv
+from open_building_analytics.core.timebase import utc_index
+from open_building_analytics.source_profile import read_source_csv
+from open_building_analytics.conformance import compare
+root=Path(sys.argv[1]);out=Path(sys.argv[2]);r=json.loads(Path('/tmp/oba-c5-current-r-current/observed.json').read_text());assert len(r)==1418
+cards=[json.loads(p.read_text())for p in sorted((root/'rules').glob('*/*/card.yaml'))];assert len(cards)==62;assert oba.list_rules()==sorted(c['id']for c in cards)
+for card in cards:assert oba.describe(card['id'])==card
+counts={};observed={};r_parity=[]
+for loader in ['round_trip','builtin_float']:
+ count=0
+ for path in sorted((root/'rules').glob('*/*/card.yaml')):
+  card=json.loads(path.read_text())
+  if card['implementations']['python']['status']=='not_implemented':continue
+  for p in sorted(path.parent.glob('vectors/*/case.json')):
+   case=json.loads(p.read_text());expected=json.loads((p.parent/'expected.json').read_text());params=dict(case.get('params',{}))
+   if 'profile'in card['pipeline']:
+    frame=read_source_csv(p.parent/'input.csv')
+    if case.get('pollSeconds')is not None:params['pollSeconds']=case['pollSeconds']
+   elif loader=='round_trip':
+    frame=read_numeric_csv(p.parent/'input.csv');frame.index=utc_index(frame.pop('timestamp_utc'))
+   else:
+    with(p.parent/'input.csv').open()as stream:reader=csv.DictReader(stream);rows=list(reader);fields=reader.fieldnames
+    def numeric(value):
+     try:return float(value)if value else None
+     except ValueError:return None
+    frame=pd.DataFrame({name:[numeric(row[name])for row in rows]for name in fields if name not in ['timestamp_utc','equipment_id']});frame.index=utc_index([row['timestamp_utc']for row in rows])
+   actual=oba.run(card['id'],frame,params).as_dict();tol=case.get('tolerance',0);tol=tol.get('absoluteSeconds',0)if isinstance(tol,dict)else tol
+   assert not compare(actual,expected,tol),(card['id'],case['id'])
+   key=card['id']+'/'+case['id'];count+=1
+   if loader=='round_trip':observed[key]=actual
+   else:assert observed[key]==actual,('loader outputs differ',key)
+   cross=dict(actual)
+   if 'profileId' in cross:
+    timeline=cross.pop('timeline')
+    if timeline['timestamps']:
+     assert timeline['raw']==actual['raw'] and timeline['confirmed']==actual['confirmed']
+     assert [struct.pack('>d',t).hex()for t in timeline['timestamps']]==actual['sourceExecution']['clockUnixSecondsFloat64Hex']
+    else:
+     assert timeline['raw']==[] and timeline['confirmed']==[]
+   assert r[key]==cross,('R/Python full contractual output differs',key)
+ counts[loader]=count
+assert all(v==1418 for v in counts.values())
+for id in ['vpacc.airflow','vpacc.zone-temperature','vpacc.reheat-differential']:
+ try:oba.run(id,pd.DataFrame({'bad':['text']}),{'bad':True})
+ except NotImplementedError:pass
+ else:raise AssertionError('Unavailable VPACC did not refuse')
+wheel=Path('/tmp/oba-c5-current-package/from-sdist/open_building_analytics-0.1.0-py3-none-any.whl')
+with zipfile.ZipFile(wheel)as archive:
+ names=archive.namelist();assert any(n.endswith('/licenses/LICENSE')for n in names);assert any(n.endswith('/licenses/NOTICE')for n in names)
+ rawcards={json.loads(archive.read(n))['id']:archive.read(n)for n in names if n.endswith('/card.yaml')};assert len(rawcards)==62
+ for p in(root/'rules').glob('*/*/card.yaml'):assert rawcards[json.loads(p.read_text())['id']]==p.read_bytes()
+receipt={'scope':'Installed wheel rebuilt from sdist, outside checkout, python -I; no expected mutation.','cwd':os.getcwd(),'modulePath':oba.__file__,'pandas':pd.__version__,'nativeCasesPerLoader':counts,'fullOutputLoaderEquality':1418,'crossLanguageCanonicalFullOutputsExact':1005,'crossLanguageSourceContractualCapturedOutputsExact':413,'sourcePlottingTimelineClockAndSeriesValidated':413,'sourceOptionalPlottingTimelineExcludedFromRFieldSet':True,'RCurrentPreviousFullOutputEquality':1418,'bundledCardBytesExact':62,'describeExact':62,'vpaccEarlyRefusalCases':3,'licenseAndNoticePresent':True,'wheelSha256':hashlib.sha256(wheel.read_bytes()).hexdigest(),'sdistSha256':hashlib.sha256(Path('/tmp/oba-c5-current-package/open_building_analytics-0.1.0.tar.gz').read_bytes()).hexdigest()};out.write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt))

@@ -13,9 +13,15 @@ const schemas = [
   ["rule-card.schema.json", "RuleCard"],
   ["vector-case.schema.json", "VectorCase"],
   ["vector-expected.schema.json", "VectorExpected"],
+  ["vpacc-vector-case.schema.json", "VpaccVectorCase"],
+  ["vpacc-vector-expected.schema.json", "VpaccVectorExpected"],
 ];
 const digest = createHash("sha256");
-for (const path of [...schemas.map(([path]) => path), "logic.schema.json"])
+for (const path of [
+  ...schemas.map(([path]) => path),
+  "logic.schema.json",
+  "vpacc-binding.schema.json",
+])
   digest.update(await readFile(resolve(root, "spec", path)));
 const generated = [];
 for (const [path, name] of schemas) {
@@ -29,13 +35,14 @@ for (const [path, name] of schemas) {
       bannerComment: "",
       unreachableDefinitions: true,
       additionalProperties: false,
+      unknownAny: true,
     }),
   );
 }
 const enriched = `
 /** The portal index is a projection of the canonical card, never a second card model. */
 export type RuleIndex = Pick<RuleCard, "id" | "title" | "family" | "status" | "revision" | "equipment" | "category" | "summary">;
-export type RuleVector = { case: VectorCase; input: Record<string, string>[]; expected: VectorExpected };
+export type RuleVector = { case: VectorCase | VpaccVectorCase; input: Record<string, string>[]; expected: VectorExpected | VpaccVectorExpected };
 /** Integrity reference for a deferred, build-generated implementation source payload. */
 export interface CodeAssetReference {
   schemaVersion: 1; language: "cdl"; path: string; sha256: string; bytes: number;

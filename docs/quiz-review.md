@@ -6,6 +6,8 @@ Original CC BY 4.0 review material. Keys and rationales are for editorial review
 
 Meaningful question changes increment its revision; a changed bank increments bankVersion. Authored status is not an independent review claim.
 
+The owner has deferred quiz expansion. Required coverage remains the existing fourteen lesson IDs declared in coverageLessonIds; newly registered lessons do not acquire quiz obligations. All existing questions and references remain validated.
+
 | ID / revision | Lesson section | Key | Status |
 |---|---|---|---|
 | screening-condition / 1 | screening / screening-evidence | A | authored |

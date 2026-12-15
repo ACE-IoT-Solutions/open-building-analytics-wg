@@ -1,0 +1,69 @@
+{
+  "id": "open-reset-does-not-normalize-zero",
+  "title": "Open reset does not normalize zero",
+  "kind": "gate_off",
+  "params": {},
+  "pollSeconds": 60,
+  "vpaccBinding": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "channel": "vpacc.reheat-differential",
+    "hardwareId": "toy-pressure-independent-terminal",
+    "structural": {
+      "reheatInstalled": true,
+      "dischargeSensorInstalled": true
+    },
+    "occupancyEncoding": {
+      "kind": "boolean"
+    },
+    "roles": {
+      "upstreamTemperature": {
+        "column": "terminal_reheat_entering_air_temperature_reference",
+        "unit": "°C"
+      },
+      "downstreamTemperature": {
+        "column": "terminal_reheat_leaving_air_temperature_reference",
+        "unit": "°C"
+      },
+      "reheatCommand": {
+        "column": "terminal_reheat_position_command",
+        "unit": "%"
+      },
+      "occupied": {
+        "column": "terminal_occupied_operation_status",
+        "unit": "1"
+      }
+    },
+    "calibration": {
+      "hardwareId": "toy-pressure-independent-terminal",
+      "channel": "vpacc.reheat-differential",
+      "errorDefinition": "closed-command-downstream-minus-upstream-v1",
+      "quantity": "temperatureDifference",
+      "unit": "K",
+      "cadenceSeconds": 60,
+      "mu": 2,
+      "sigma": 1,
+      "kPlus": 3,
+      "kMinus": 3,
+      "hPlus": 5,
+      "hMinus": 5,
+      "provenance": {
+        "kind": "educational-hand-fixture",
+        "trainingInterval": "no real training data",
+        "estimator": "explicit hand choices, never fitted from assessment input"
+      }
+    },
+    "temperaturePair": {
+      "kind": "own-reheat-path",
+      "description": "Explicit educational own reheat air path; no fan between the bound upstream and downstream stations. No exact coil-port claim.",
+      "servingAhuId": null
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Commissioned mu 2/sigma 1 and closed error 7 give z 5. At 3780 command 100 forces error/S/T 0 and znull, rather than normalizing x 0 to z-2. Command closes 3840 and z 5 resumes from zero.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "vpacc.airflow.typed-provenance",
+  "cardId": "vpacc.airflow",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.airflow",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "pressureIndependent": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "flow": {
+          "column": "terminal_air_volume_flow_rate",
+          "unit": "m³/s"
+        },
+        "flowSetpoint": {
+          "column": "terminal_active_air_volume_flow_rate_setpoint",
+          "unit": "m³/s"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.airflow",
+        "errorDefinition": "signed-flow-minus-active-target-v1",
+        "quantity": "volumeFlowRate",
+        "unit": "m³/s",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": {}
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_air_volume_flow_rate",
+      "terminal_active_air_volume_flow_rate_setpoint",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "invalid_calibration"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/airflow/admission/typed-provenance.json",
+    "frozenSha256": "e86deef567c63e5b54962cb1248c9beb4ecf109151033baabe2ec1eab9f31d9c",
+    "correction": null,
+    "derivation": "Commissioned calibration requires qualified identity/provenance and finite real values, not Boolean or numeric text. No row evaluation."
+  }
+}

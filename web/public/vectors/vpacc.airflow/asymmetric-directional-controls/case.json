@@ -1,0 +1,59 @@
+{
+  "id": "asymmetric-directional-controls",
+  "title": "Asymmetric directional controls",
+  "kind": "boundary",
+  "params": {},
+  "pollSeconds": 60,
+  "vpaccBinding": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "channel": "vpacc.airflow",
+    "hardwareId": "toy-pressure-independent-terminal",
+    "structural": {
+      "pressureIndependent": true
+    },
+    "occupancyEncoding": {
+      "kind": "boolean"
+    },
+    "roles": {
+      "flow": {
+        "column": "terminal_air_volume_flow_rate",
+        "unit": "m³/s"
+      },
+      "flowSetpoint": {
+        "column": "terminal_active_air_volume_flow_rate_setpoint",
+        "unit": "m³/s"
+      },
+      "occupied": {
+        "column": "terminal_occupied_operation_status",
+        "unit": "1"
+      }
+    },
+    "calibration": {
+      "hardwareId": "toy-pressure-independent-terminal",
+      "channel": "vpacc.airflow",
+      "errorDefinition": "signed-flow-minus-active-target-v1",
+      "quantity": "volumeFlowRate",
+      "unit": "m³/s",
+      "cadenceSeconds": 60,
+      "mu": 0,
+      "sigma": 1,
+      "kPlus": 1,
+      "kMinus": 2,
+      "hPlus": 3,
+      "hMinus": 3,
+      "provenance": {
+        "kind": "educational-hand-fixture",
+        "trainingInterval": "no real training data",
+        "estimator": "explicit hand choices, never fitted from assessment input"
+      }
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Explicit unequal directional slack is an OBA extension: z 4 minus upper slack 1 contributes 3; first equals hPlus 3 and stays false, second crosses. Lower chart remains 0. No copied opposite-side slack or alarm reset.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

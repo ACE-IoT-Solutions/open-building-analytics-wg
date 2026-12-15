@@ -15,6 +15,14 @@ export interface LessonFigureData {
     points: { label: string; value: number }[];
   };
 }
+/** Frozen hand arrays only; an arbitrary CUSUM evaluator is not implemented in the portal. */
+export interface CusumHandFigure extends LessonFigureData {
+  error: number[];
+  z: number[];
+  S: number[];
+  T: number[];
+  presets: { id: string; label: string; hPlus: number; raw: boolean[] }[];
+}
 export interface LessonSection {
   id: string;
   heading: string;
@@ -23,6 +31,7 @@ export interface LessonSection {
   figure?: LessonFigureData;
   workedExample?: { prompt: string; reasoning: string[]; answer: string };
   demo?: { ruleId: string; instruction: string };
+  observationFixture?: "lbnl-fpu-fault-free";
 }
 export interface Lesson {
   id: string;
@@ -32,6 +41,7 @@ export interface Lesson {
   summary: string;
   sources: string[];
   sections: LessonSection[];
+  unavailableRules?: string[];
 }
 // Small authored lesson texts load with the index; large rule examples stay lazy.
 const modules = import.meta.glob<Lesson>("../data/lessons/*.json", {
@@ -47,6 +57,7 @@ const order = [
   "time",
   "economizers",
   "terminal-units",
+  "cusum",
   "plants",
   "sensor-validation",
   "data-bindings",

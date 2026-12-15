@@ -1,5 +1,15 @@
 # Specification changes
 
+## 0.4.0 — additive VPACC procedural metadata
+
+Adds three unavailable draft terminal CUSUM definitions with a separate occupied/reset policy,
+explicit channel availability and required commissioned calibration. The existing procedural
+logic form is retained; math-only VPACC locals never become numeric AST leaves. Separate
+family vector schemas preserve successful hand arrays and typed clock refusals without
+fabricating alarm series. Original canonical 0.2 and faithful Source 0.3 definitions, kernels,
+capabilities and vector bytes remain unchanged. Native VPACC implementation, commissioned
+assessment and arbitrary interactive recalibration remain pending.
+
 ## 0.3.0 — additive pinned source-profile definitions
 
 Adds the explicit `openfdd-postgres-16b34032-v1` card/profile branch, read-only source operand
