@@ -54,9 +54,43 @@ fn keys(raw: &str) -> Vec<String> {
     }
     keys
 }
+fn project(raw: &RawValue, depth: usize) -> Result<Value, Error> {
+    let shape = || admission::fail("shape", "");
+    match raw.get().as_bytes()[0] {
+        b'{' => {
+            // Retain serde's existing maximum container nesting; a container at depth 127
+            // exhausts the ordinary Value deserializer's initial recursion budget of 128.
+            if depth >= 127 {
+                return Err(shape());
+            }
+            let Object(pairs) = serde_json::from_str(raw.get()).map_err(|_| shape())?;
+            let mut result = serde_json::Map::new();
+            for (key, value) in pairs {
+                result.insert(key, project(&value, depth + 1)?);
+            }
+            Ok(Value::Object(result))
+        }
+        b'[' => {
+            if depth >= 127 {
+                return Err(shape());
+            }
+            let values: Vec<Box<RawValue>> =
+                serde_json::from_str(raw.get()).map_err(|_| shape())?;
+            values
+                .iter()
+                .map(|value| project(value, depth + 1))
+                .collect::<Result<Vec<_>, _>>()
+                .map(Value::Array)
+        }
+        // Only JSON scalar lexemes reach Value deserialization. Literal object keys can
+        // therefore never invoke serde's private arbitrary-precision number sentinel.
+        _ => serde_json::from_str(raw.get()).map_err(|_| shape()),
+    }
+}
 pub(super) fn parse(text: &str) -> Result<(Value, Order), Error> {
-    // Validate syntax and preserve numeric lexemes with the unchanged arbitrary-precision parser.
-    let value = serde_json::from_str(text).map_err(|_| admission::fail("shape", ""))?;
+    let raw: Box<RawValue> =
+        serde_json::from_str(text).map_err(|_| admission::fail("shape", ""))?;
+    let value = project(&raw, 0)?;
     let mut order = Order::default();
     if let Some(top) = object(text) {
         if let Some(raw) = member(&top, "parameters") {

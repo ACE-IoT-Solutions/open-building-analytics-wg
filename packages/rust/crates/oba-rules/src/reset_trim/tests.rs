@@ -1,9 +1,9 @@
 //! Independent fixtures test the private native core without advertising catalog capability.
 use super::*;
 pub(super) fn response(text: &str) -> Value {
-    let reset = serde_json::from_str::<Value>(text)
+    let reset = ingress::parse(text)
         .ok()
-        .is_some_and(|request| request["rule_id"] == "RESET-1");
+        .is_some_and(|(request, _)| request["rule_id"] == "RESET-1");
     let id = if reset {
         "openfdd.reset-1"
     } else {
@@ -146,4 +146,25 @@ fn selected_public_rule_is_owned() {
         "/rule_id"
     );
     assert!(evaluate_admitted_request("openfdd.trim-1", &request).is_ok());
+}
+
+#[test]
+fn independent_production_peer_twenty_order_controls() {
+    peer_cases(include_str!("fixtures/peer-adversarial.jsonl"), 20);
+}
+#[test]
+fn independent_production_peer_six_ordinary_json_kind_controls() {
+    peer_cases(include_str!("fixtures/peer-sentinel.jsonl"), 6);
+}
+fn peer_cases(fixtures: &str, count: usize) {
+    let cases: Vec<_> = fixtures.lines().collect();
+    assert_eq!(cases.len(), count);
+    for line in cases {
+        let case: Value = serde_json::from_str(line).unwrap();
+        compare(
+            &response(case["line"].as_str().unwrap()),
+            &case["expected"],
+            case["name"].as_str().unwrap(),
+        );
+    }
 }

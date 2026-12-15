@@ -73,3 +73,6 @@ mod test_execution;
 mod test_ordering;
 #[cfg(test)]
 mod test_source_experiments;
+
+#[cfg(test)]
+mod kind_controls;
