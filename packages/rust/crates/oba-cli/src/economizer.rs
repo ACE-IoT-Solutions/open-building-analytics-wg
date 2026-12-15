@@ -12,7 +12,7 @@ pub fn run(id: &str, path: Option<&str>) -> Result<(), Box<dyn std::error::Error
     }
     let path = path.ok_or("economizer requires --request JSON")?;
     let bytes = fs::read(Path::new(path))?;
-    let request: Value = serde_json::from_slice(&bytes).unwrap_or_else(|error| {
+    let request: Value = oba_rules::json_transport::from_slice(&bytes).unwrap_or_else(|error| {
         fail(Failure {
             code: "invalid_input".into(),
             path: "/input".into(),

@@ -98,8 +98,8 @@ fn evaluate_admitted(
 /// metadata: the separately supplied selected ID owns native admission.
 pub fn evaluate_request(id: &str, request: &str) -> Result<Value> {
     preflight(id)?;
-    let value: Value =
-        serde_json::from_str(request).map_err(|_| refuse("invalid_configuration", ""))?;
+    let value: Value = crate::json_transport::from_str(request)
+        .map_err(|_| refuse("invalid_configuration", ""))?;
     let object = value
         .as_object()
         .ok_or_else(|| refuse("invalid_configuration", ""))?;
