@@ -104,11 +104,14 @@ def test_pipeline_cannot_mix_family_policies(foreign):
     assert list(validator("rule-card.schema.json", ROOT).iter_errors(card))
 
 
-def test_old_schema_branches_and_numerical_contracts_remain_isolated():
+def test_old_schema_contracts_isolated_after_proven_vpacc_admission_guard():
     before = read(
         ROOT / "docs/evidence/source-screening-current-admission/before/spec/rule-card.schema.json"
     )
     after = read(ROOT / "spec/rule-card.schema.json")
+    from conformance.tests.vpacc_admission_support import historical_schema
+
+    after = historical_schema(after)
     assert all(
         branch in after["properties"]["pipeline"]["oneOf"]
         for branch in before["properties"]["pipeline"]["oneOf"]

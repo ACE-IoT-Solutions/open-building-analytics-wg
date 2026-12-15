@@ -73,7 +73,7 @@ def test_error_is_whole_batch_not_partial_success():
     assert list(schema.iter_errors(partial))
 
 
-def test_prior_104_cards_and_all_vectors_remain_exact():
+def test_prior_104_science_survives_explicit_vpacc_representation_and_admission():
     baseline = json.loads((ROOT / EVIDENCE / "prior104-science.json").read_text())
     assert len(baseline["cards"]) == 104
     assert baseline["vectorFiles"] == sum(row["vectorFiles"] for row in baseline["cards"]) == 8541
@@ -82,10 +82,15 @@ def test_prior_104_cards_and_all_vectors_remain_exact():
         card = ROOT / row["card"]
         paths = [card, *sorted((card.parent / "vectors").rglob("*"))]
         digest = hashlib.sha256()
-        for path in paths:
+        from conformance.tests.vpacc_admission_support import historical_bytes, prior_science_paths
+
+        for path in prior_science_paths(ROOT, paths):
             if path.is_file():
                 digest.update(
-                    path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes() + b"\0"
+                    path.relative_to(ROOT).as_posix().encode()
+                    + b"\0"
+                    + historical_bytes(ROOT, path)
+                    + b"\0"
                 )
         assert digest.hexdigest() == row["sha256"]
 

@@ -91,6 +91,25 @@ watch(
       available.
     </p>
     <aside
+      v-if="lesson.status === 'native-commissioned-batch'"
+      aria-label="Native commissioned VPACC batches"
+    >
+      <p>
+        VPACC channel pages provide fresh native Rust batches with signed S/T,
+        commissioned limits, current error/score, warmup and reset evidence.
+        Explicit hardware, structural/thermal qualification, occupancy grammar
+        and calibration are required. The frozen hand figures below remain
+        teaching evidence, not a fitted baseline or generic streaming demo.
+      </p>
+      <ul>
+        <li v-for="id in lesson.nativeRules" :key="id">
+          <a :href="`#rules/${id}`"
+            >{{ id }} · native commissioned batch workspace</a
+          >
+        </li>
+      </ul>
+    </aside>
+    <aside
       v-if="lesson.status === 'native-completed-window'"
       aria-label="Native completed-window examples"
     >

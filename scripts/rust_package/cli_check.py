@@ -68,6 +68,13 @@ def main() -> None:
     # compiled catalog, availability guard and native kernels.
     fixtures = destination / "fixtures"
     shutil.copytree(ROOT / "spec", fixtures / "spec")
+    # Literal hand inputs/expectations are external data, never checkout runtime code.
+    for name in ("vpacc-rich-hand-contracts", "vpacc-rich-supplement"):
+        source = ROOT / "docs/evidence" / name / "_generated"
+        for path in source.rglob("*.json"):
+            target = fixtures / path.relative_to(ROOT)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
     expected_cases = 0
     for card_path in sorted((ROOT / "rules").glob("*/*/card.yaml")):
         card = json.loads(card_path.read_text())

@@ -79,10 +79,25 @@ def test_c6_lesson_branch_preserves_both_old_branches():
     )
     after = json.loads((ROOT / "contracts/lesson.schema.json").read_text())
     assert after["oneOf"][: len(before["oneOf"])] == before["oneOf"]
-    for branch in after["oneOf"][len(before["oneOf"]) :]:
-        assert branch["properties"]["id"] == {"const": "aircx-completed-windows"}
-        assert "demo" not in branch["properties"]["sections"]["items"]["properties"]
-    assert after["oneOf"][-1]["properties"]["status"] == {"const": "native-completed-window"}
+    additions = after["oneOf"][len(before["oneOf"]) :]
+    assert len(additions) == 3
+    pre_native, completed, commissioned = additions
+    assert pre_native["properties"]["id"] == {"const": "aircx-completed-windows"}
+    assert pre_native["properties"]["status"] == {"const": "pre-native"}
+    assert "demo" not in pre_native["properties"]["sections"]["items"]["properties"]
+    assert completed["properties"]["id"] == {"const": "aircx-completed-windows"}
+    assert "demo" not in completed["properties"]["sections"]["items"]["properties"]
+    assert completed["properties"]["status"] == {"const": "native-completed-window"}
+    assert commissioned["properties"]["id"] == {"const": "cusum"}
+    assert commissioned["properties"]["status"] == {"const": "native-commissioned-batch"}
+    assert commissioned["properties"]["sections"] == {"$ref": "#/oneOf/1/properties/sections"}
+    prior_native = json.loads(
+        (
+            ROOT
+            / "docs/evidence/vpacc-native-admission/_generated/pre-admission/lesson.schema.json"
+        ).read_text()
+    )
+    assert after["oneOf"][:-1] == prior_native["oneOf"]
 
 
 def test_missing_or_stale_timing_figure_is_rejected(tmp_path):
@@ -116,7 +131,7 @@ def test_literal_byte_mutation_does_not_pass_custody(tmp_path):
     )
 
 
-def test_prior_card_role_and_source_content_survives_current_merge():
+def test_prior_card_role_and_source_content_survives_scoped_vpacc_admission():
     import hashlib
 
     baseline = ROOT / "docs/evidence/aircx-current-adoption/_generated"
@@ -136,4 +151,9 @@ def test_prior_card_role_and_source_content_survives_current_merge():
     cards = [item for item in records if item["path"].endswith("/card.yaml")]
     assert len(cards) == 87
     for item in cards:
-        assert hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest() == item["sha256"]
+        from conformance.tests.vpacc_admission_support import historical_bytes
+
+        assert (
+            hashlib.sha256(historical_bytes(ROOT, ROOT / item["path"])).hexdigest()
+            == item["sha256"]
+        )

@@ -1,9 +1,18 @@
 # VPACC procedural definitions, specification 0.4
 
 `pipeline.vpacc` selects one of three channels under
-`oba-vpacc-6964-corrected-60s-v1`. This is an additive metadata contract. All native
-capabilities remain unavailable. Existing canonical 0.2 and faithful Source 0.3
-cards, numerical code, capabilities and vector bytes retain their meanings.
+`oba-vpacc-6964-corrected-60s-v1`. Python and Rust provide explicitly commissioned
+batch APIs with the complete signed CUSUM diagnostics ABI. The cards remain draft;
+SQL, R, Axon and CDL remain unimplemented. Generic streaming APIs refuse this family.
+Existing canonical 0.2 and faithful Source 0.3 meanings are unchanged.
+
+Python callers use `evaluate_vpacc(id, frame, params, vpacc_binding=binding)` with
+original-order UTC index and exact equipment labels. Rust callers use
+`vpacc::evaluate`; the CLI `vpacc --rule ID --request JSON` and WASM `run_vpacc`
+accept the explicit JSON request. Calibration is supplied by the caller; the APIs
+infer neither hardware nor universal commissioning values. Native admission and
+first independent replay evidence are preserved in
+[the admission record](../../docs/evidence/vpacc-native-admission/README.md).
 
 The governing family is NISTIR 6964 section 4. The initial cold-zone error explicitly
 adopts the credited NISTIR 6994 equation 5c negative sign. Both primary reports include

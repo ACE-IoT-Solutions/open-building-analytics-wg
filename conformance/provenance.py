@@ -35,9 +35,15 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
             "conformance/results.schema.json",
             "conformance/aircx.py",
             "conformance/economizer.py",
+            "conformance/vpacc.py",
         ]
         if (root / name).exists()
     )
+    # Full rich hand expectations are independent inputs, separate from S/T-only legacy files.
+    for name in ("vpacc-rich-hand-contracts", "vpacc-rich-supplement"):
+        directory = root / "docs/evidence" / name / "_generated"
+        if directory.is_dir():
+            paths.extend(directory.rglob("*.json"))
     if language is not None:
         package = root / "packages" / language
         for path in package.rglob("*"):

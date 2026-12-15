@@ -146,12 +146,20 @@ def validate_vpacc(card, root=ROOT):
         )
     errors = []
     if card.get("status") != "draft":
-        errors.append("VPACC metadata must remain draft before native admission")
-    if any(
-        item.get("status") != "not_implemented" or item.get("path") is not None
-        for item in card.get("implementations", {}).values()
-    ):
-        errors.append("VPACC native capabilities have not been admitted")
+        errors.append("VPACC cards remain draft after scoped native implementation")
+    native_paths = {
+        "python": "packages/python/src/open_building_analytics/vpacc/public.py",
+        "rust": "packages/rust/crates/oba-rules/src/vpacc/mod.rs",
+    }
+    for language, item in card.get("implementations", {}).items():
+        unavailable = item.get("status") == "not_implemented" and item.get("path") is None
+        admitted = (
+            language in native_paths
+            and item.get("status") == "implemented"
+            and item.get("path") == native_paths[language]
+        )
+        if not (unavailable or admitted):
+            errors.append(f"VPACC {language} capability differs from scoped native admission")
     for key, expected in (
         ("id", entry["channel"]),
         ("family", "vpacc"),

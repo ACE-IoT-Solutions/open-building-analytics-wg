@@ -84,7 +84,8 @@ def test_binding_precedes_input(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "rule_id", ["g36.mzvav.fc01", "openfdd.fc1", "apar.r01", "aircx.air.high-duct-pressure"]
+    "rule_id",
+    ["g36.mzvav.fc01", "openfdd.fc1", "apar.r01", "aircx.air.high-duct-pressure", "vpacc.airflow"],
 )
 def test_foreign_available_rule_is_outside_this_profile_before_data(rule_id):
     with pytest.raises(EconomizerError) as error:
@@ -94,4 +95,4 @@ def test_foreign_available_rule_is_outside_this_profile_before_data(rule_id):
 
 def test_foreign_unavailable_rule_retains_availability_priority():
     with pytest.raises(NotImplementedError, match="not_implemented"):
-        evaluate_exact("vpacc.airflow", Poison(), Poison(), economizer_binding=Poison())
+        evaluate_exact("g36.fcu.fc01", Poison(), Poison(), economizer_binding=Poison())

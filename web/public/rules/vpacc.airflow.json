@@ -1,1 +1,263 @@
-{"id":"vpacc.airflow","family":"vpacc","title":"Signed terminal airflow tracking error","revision":1,"status":"draft","specVersion":"0.4.0","sources":[{"id":"nistir-6964","locator":"NISTIR6964 §4, printed58–59 error definitions; signed flow only","basis":"government-report"},{"id":"oba-original","locator":"Named60s/3600s operational,asymmetric directional and summary policy; educational calibration is explicit,not a source default.","basis":"oba-original"}],"derivedFrom":[],"variants":[],"licenceNote":"Original teaching prose/figures CC-BY-4.0; primary report PDFs/artwork are not redistributed.","equipment":["pressure-independent-terminal"],"category":"performance","applicability":{"operatingStates":["explicitly occupied"],"requiredGates":["qualified own terminal","explicit commissioned calibration","known occupied3600s"],"limitations":"Explicit own-channel topology and occupied encoding; no fan/schedule inference. Calibration is required with matching hardware/error/unit/cadence/provenance. This unavailable draft uses a separate procedural policy, not G 36/APAR/faithful Source timing."},"roles":{"required":[{"name":"terminal_air_volume_flow_rate","quantityKind":"volume_flow_rate","unit":"m³/s"},{"name":"terminal_active_air_volume_flow_rate_setpoint","quantityKind":"volume_flow_rate","unit":"m³/s"},{"name":"terminal_occupied_operation_status","quantityKind":"status","unit":"1"}],"optional":[]},"parameters":[{"name":"coverageFloor","label":"Minimum reporting coverage fraction","description":"Named OBA reporting policy; no assessment-data baseline fitting or alarm suppression is inferred.","unit":"1","default":0,"min":0,"max":1,"defaultSource":"oba-original"}],"logic":{"kind":"procedural","steps":["Validate explicit own-terminal channel availability and commissioned identity before rows.","Admit strictly increasing UTC observations on the supplied 60-second grid; missing steps are gaps with zero held duration.","Known occupied observation starts 3600-second warmup. Unoccupied/unknown/gap clears occupancy clock and all sums.","After warmup, require current inputs for this channel; a missing/ineligible/unrepresentable channel resets only its sums, retaining known occupancy clock.","x = currentFlow - currentActiveFlowSetpoint","Calculate z=(x-mu)/sigma and update S=max(0, Sprevious+z-kPlus), T=min(0, Tprevious+z+kMinus).","Compare strict S>hPlus OR T<-hMinus. Raw equals confirmed; there is no ordinary alarm reset or G 36 confirmation delay.","Report known-occupied forward held active time, assessed covered time and true fault time; final row and gap have zero hold."],"cdlReason":"The signed directional sums, structural commissioning and channel-specific reset/reporting state require a separately reviewed native procedural implementation; this metadata is not an executable AST."},"math":{"latex":"z=\\frac{x-\\mu}{\\sigma},\\quad S_n=\\max(0,S_{n-1}+z_n-k_{+}),\\quad T_n=\\min(0,T_{n-1}+z_n+k_{-}),\\quad (S_n>h_{+})\\lor(T_n<-h_{-})","symbols":[{"symbol":"x","meaning":"current error x","unit":"m³/s","vpaccOperand":"x"},{"symbol":"\\mu","meaning":"commissioned mu","unit":"m³/s","vpaccOperand":"mu"},{"symbol":"\\sigma","meaning":"commissioned sigma","unit":"m³/s","vpaccOperand":"sigma"},{"symbol":"z","meaning":"normalized current z","unit":"1","vpaccOperand":"z"},{"symbol":"S","meaning":"upper accumulator S","unit":"1","vpaccOperand":"S"},{"symbol":"T","meaning":"signed lower accumulator T","unit":"1","vpaccOperand":"T"},{"symbol":"k_{+}","meaning":"commissioned kPlus","unit":"1","vpaccOperand":"kPlus"},{"symbol":"k_{-}","meaning":"commissioned kMinus","unit":"1","vpaccOperand":"kMinus"},{"symbol":"h_{+}","meaning":"commissioned hPlus","unit":"1","vpaccOperand":"hPlus"},{"symbol":"h_{-}","meaning":"commissioned hMinus","unit":"1","vpaccOperand":"hMinus"}]},"pipeline":{"vpacc":{"policyId":"oba-vpacc-6964-corrected-60s-v1","channel":"airflow"}},"outputs":{"series":[{"name":"raw","unit":"1"},{"name":"confirmed","unit":"1"},{"name":"upperCusum","unit":"1"},{"name":"lowerCusum","unit":"1"}],"summary":[{"name":"activeSeconds","unit":"s"},{"name":"coveredSeconds","unit":"s"},{"name":"faultSeconds","unit":"s"}]},"summary":"Signed terminal airflow tracking error using explicitly commissioned signed directional control charts.","whyItMatters":"Repeated small departures can accumulate into an investigation signal; a statistical alarm is not a diagnosis or commissioned control.","likelyCauses":["Changed tracking or temperature behavior relative to a qualified baseline","Invalid point binding, calibration or control evidence"],"falsePositiveNotes":["Toy calibration is educational only; never fit limits from assessment input.","Baseline drift, wrong cadence and unqualified hardware invalidate interpretation."],"figures":[{"kind":"equipment","path":"figures/equipment.json"},{"kind":"logic","path":"figures/logic.json"},{"kind":"timing","path":"figures/timing.json"}],"workedExample":"sustained-fault","implementations":{"python":{"path":null,"status":"not_implemented","notes":"Definition and independent hand contracts only; no native VPACC evaluator admitted.","expressible":true,"reason":null},"rust":{"path":null,"status":"not_implemented","notes":"Definition and independent hand contracts only; no native VPACC evaluator admitted.","expressible":true,"reason":null},"sql":{"path":null,"status":"not_implemented","notes":"Definition and independent hand contracts only; no native VPACC evaluator admitted.","expressible":true,"reason":null},"r":{"path":null,"status":"not_implemented","notes":"Definition and independent hand contracts only; no native VPACC evaluator admitted.","expressible":true,"reason":null},"axon":{"path":null,"status":"not_implemented","notes":"Definition and independent hand contracts only; no native VPACC evaluator admitted.","expressible":true,"reason":null},"cdl":{"path":null,"status":"not_implemented","notes":"Definition and independent hand contracts only; no native VPACC evaluator admitted.","expressible":false,"reason":"The signed directional sums, structural commissioning and channel-specific reset/reporting state require a separately reviewed native procedural implementation; this metadata is not an executable AST."}},"reviewers":[],"nextChecks":["Independent metadata/schema/vector review before handwritten native implementation","Commissioned SI/equipment/occupancy/baseline binding and actual browser/native admission"]}
+{
+  "id": "vpacc.airflow",
+  "family": "vpacc",
+  "title": "Signed terminal airflow tracking error",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "nistir-6964",
+      "locator": "NISTIR6964 §4, printed58–59 error definitions; signed flow only",
+      "basis": "government-report"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Named60s/3600s operational,asymmetric directional and summary policy; educational calibration is explicit,not a source default.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [],
+  "licenceNote": "Original teaching prose/figures CC-BY-4.0; primary report PDFs/artwork are not redistributed.",
+  "equipment": [
+    "pressure-independent-terminal"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "explicitly occupied"
+    ],
+    "requiredGates": [
+      "qualified own terminal",
+      "explicit commissioned calibration",
+      "known occupied3600s"
+    ],
+    "limitations": "Explicit own-channel topology and occupied encoding; no fan/schedule inference. Calibration is required with matching hardware/error/unit/cadence/provenance. This unavailable draft uses a separate procedural policy, not G 36/APAR/faithful Source timing."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "terminal_air_volume_flow_rate",
+        "quantityKind": "volume_flow_rate",
+        "unit": "m³/s"
+      },
+      {
+        "name": "terminal_active_air_volume_flow_rate_setpoint",
+        "quantityKind": "volume_flow_rate",
+        "unit": "m³/s"
+      },
+      {
+        "name": "terminal_occupied_operation_status",
+        "quantityKind": "status",
+        "unit": "1"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "coverageFloor",
+      "label": "Minimum reporting coverage fraction",
+      "description": "Named OBA reporting policy; no assessment-data baseline fitting or alarm suppression is inferred.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Validate explicit own-terminal channel availability and commissioned identity before rows.",
+      "Admit strictly increasing UTC observations on the supplied 60-second grid; missing steps are gaps with zero held duration.",
+      "Known occupied observation starts 3600-second warmup. Unoccupied/unknown/gap clears occupancy clock and all sums.",
+      "After warmup, require current inputs for this channel; a missing/ineligible/unrepresentable channel resets only its sums, retaining known occupancy clock.",
+      "x = currentFlow - currentActiveFlowSetpoint",
+      "Calculate z=(x-mu)/sigma and update S=max(0, Sprevious+z-kPlus), T=min(0, Tprevious+z+kMinus).",
+      "Compare strict S>hPlus OR T<-hMinus. Raw equals confirmed; there is no ordinary alarm reset or G 36 confirmation delay.",
+      "Report known-occupied forward held active time, assessed covered time and true fault time; final row and gap have zero hold."
+    ],
+    "cdlReason": "The signed directional sums, structural commissioning and channel-specific reset/reporting state require a separately reviewed native procedural implementation; this metadata is not an executable AST."
+  },
+  "math": {
+    "latex": "z=\\frac{x-\\mu}{\\sigma},\\quad S_n=\\max(0,S_{n-1}+z_n-k_{+}),\\quad T_n=\\min(0,T_{n-1}+z_n+k_{-}),\\quad (S_n>h_{+})\\lor(T_n<-h_{-})",
+    "symbols": [
+      {
+        "symbol": "x",
+        "meaning": "current error x",
+        "unit": "m³/s",
+        "vpaccOperand": "x"
+      },
+      {
+        "symbol": "\\mu",
+        "meaning": "commissioned mu",
+        "unit": "m³/s",
+        "vpaccOperand": "mu"
+      },
+      {
+        "symbol": "\\sigma",
+        "meaning": "commissioned sigma",
+        "unit": "m³/s",
+        "vpaccOperand": "sigma"
+      },
+      {
+        "symbol": "z",
+        "meaning": "normalized current z",
+        "unit": "1",
+        "vpaccOperand": "z"
+      },
+      {
+        "symbol": "S",
+        "meaning": "upper accumulator S",
+        "unit": "1",
+        "vpaccOperand": "S"
+      },
+      {
+        "symbol": "T",
+        "meaning": "signed lower accumulator T",
+        "unit": "1",
+        "vpaccOperand": "T"
+      },
+      {
+        "symbol": "k_{+}",
+        "meaning": "commissioned kPlus",
+        "unit": "1",
+        "vpaccOperand": "kPlus"
+      },
+      {
+        "symbol": "k_{-}",
+        "meaning": "commissioned kMinus",
+        "unit": "1",
+        "vpaccOperand": "kMinus"
+      },
+      {
+        "symbol": "h_{+}",
+        "meaning": "commissioned hPlus",
+        "unit": "1",
+        "vpaccOperand": "hPlus"
+      },
+      {
+        "symbol": "h_{-}",
+        "meaning": "commissioned hMinus",
+        "unit": "1",
+        "vpaccOperand": "hMinus"
+      }
+    ]
+  },
+  "pipeline": {
+    "vpacc": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "airflow"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      },
+      {
+        "name": "upperCusum",
+        "unit": "1"
+      },
+      {
+        "name": "lowerCusum",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "Signed terminal airflow tracking error using explicitly commissioned signed directional control charts.",
+  "whyItMatters": "Repeated small departures can accumulate into an investigation signal; a statistical alarm is not a diagnosis or commissioned control.",
+  "likelyCauses": [
+    "Changed tracking or temperature behavior relative to a qualified baseline",
+    "Invalid point binding, calibration or control evidence"
+  ],
+  "falsePositiveNotes": [
+    "Toy calibration is educational only; never fit limits from assessment input.",
+    "Baseline drift, wrong cadence and unqualified hardware invalidate interpretation."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "sustained-fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/vpacc/public.py",
+      "status": "implemented",
+      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact UTC microsecond admission and complete signed CUSUM diagnostics. Educational reference screening; no generic streaming projection.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/vpacc/mod.rs",
+      "status": "implemented",
+      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact UTC microsecond admission and complete signed CUSUM diagnostics. Educational reference screening; no generic streaming projection.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
+      "expressible": false,
+      "reason": "The signed directional sums, structural commissioning and channel-specific reset/reporting state require a separately reviewed native procedural implementation; this metadata is not an executable AST."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Independent metadata/schema/vector review before handwritten native implementation",
+    "Commissioned SI/equipment/occupancy/baseline binding and actual browser/native admission"
+  ]
+}

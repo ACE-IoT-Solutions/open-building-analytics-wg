@@ -52,20 +52,12 @@ def test_apar_and_vpacc_keep_disjoint_metadata_namespaces():
     assert not schema.is_valid(vpacc)
 
 
-def test_combined_catalog_keeps_vpacc_unavailable_and_apar_capabilities_explicit():
+def test_combined_catalog_keeps_vpacc_and_apar_capabilities_explicit():
     cards = [json.loads(path.read_text()) for path in (ROOT / "rules").glob("*/*/card.yaml")]
     apar = [card for card in cards if "apar" in card["pipeline"]]
     vpacc = [card for card in cards if "vpacc" in card["pipeline"]]
     assert len(apar) == 28 and len(vpacc) == 3
-    assert all(
-        card["status"] == "draft"
-        and all(
-            item["status"] == "not_implemented" and item["path"] is None
-            for item in card["implementations"].values()
-        )
-        for card in vpacc
-    )
-    for card in apar:
+    for card in [*vpacc, *apar]:
         assert card["status"] == "draft"
         for language, item in card["implementations"].items():
             if language in {"python", "rust"}:

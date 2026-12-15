@@ -1,8 +1,9 @@
 # Native Rust and WebAssembly
 
 `oba-rules` implements 16 canonical rules and 15 separately named pinned
-Open-FDD source-profile rules, 28 separately bound APAR conditions and six distinct AHU
-source screens. Cards compile into metadata; they do not generate
+Open-FDD source-profile rules, 28 separately bound APAR conditions, six distinct AHU
+source screens, 17 AIRCx definitions, six economizer screens and three VPACC channels.
+Cards compile into metadata; they do not generate
 the handwritten native predicates. No dataframe, Python or SQL runtime is used.
 
 ```sh
@@ -84,3 +85,12 @@ The one-rule CLI preserves exact source clocks and all five source-contract fiel
 optional point binding or source-role alias is inferred. These source-screening results retain
 retrospective SQL semantics and nullable decimal-string summaries; they are not commissioned
 controls or a physical health guarantee.
+
+VPACC uses the explicit commissioned batch API `vpacc::evaluate` or
+`vpacc::evaluate_request(id, request_json)`. Requests retain original clocks, typed
+cells, physical binding and channel calibration; availability precedes input access.
+The CLI accepts `oba-cli vpacc --rule ID --request request.json`; WASM exposes
+`run_vpacc(id, request_json)` returning the complete native JSON envelope. Generic
+batch and streaming calls refuse this family. Rich results preserve signed S/T,
+row reasons, exact elapsed-microsecond strings and crossing diagnostics. See
+[the VPACC contract](../../spec/vpacc/README.md) for commissioning and clock limits.

@@ -26,15 +26,16 @@ def read(path):
 
 
 @pytest.mark.parametrize("path", CARDS, ids=lambda path: path.parent.name)
-def test_three_registry_bound_procedures_and_absent_capabilities(path):
+def test_three_registry_bound_procedures_and_scoped_capabilities(path):
     card = read(path)
     assert validator("rule-card.schema.json", ROOT).is_valid(card)
     assert not validate_vpacc(card, ROOT)
     assert card["status"] == "draft" and card["logic"]["kind"] == "procedural"
-    assert all(
-        item["path"] is None and item["status"] == "not_implemented"
-        for item in card["implementations"].values()
-    )
+    for language, item in card["implementations"].items():
+        if language in {"python", "rust"}:
+            assert item["status"] == "implemented" and (ROOT / item["path"]).is_file()
+        else:
+            assert item["path"] is None and item["status"] == "not_implemented"
     assert not analyse(card, ROOT)["errors"]
 
 
@@ -134,10 +135,10 @@ def test_literal_projection_custody_and_missing_kind_map():
 
 
 @pytest.mark.parametrize("path", CARDS)
-def test_absent_python_capability_refuses_before_frame_and_parameters(path):
+def test_batch_only_python_route_refuses_before_frame_and_parameters(path):
     from open_building_analytics import run
 
-    with pytest.raises(NotImplementedError, match="not_implemented"):
+    with pytest.raises(ValueError, match="batch_only"):
         run(read(path)["id"], pd.DataFrame({"bad": ["text"]}), {"bad": True})
 
 
@@ -284,10 +285,10 @@ def test_deferred_quiz_scope_cannot_remove_an_old_coverage_obligation():
     assert validate_bank(bank, ROOT)
 
 
-def test_metadata_cannot_advertise_unadmitted_vpacc_capability():
+def test_metadata_cannot_advertise_unadmitted_vpacc_path():
     card = read(CARDS[0])
-    card["implementations"]["python"]["status"] = "implemented"
-    assert any("not been admitted" in error for error in validate_vpacc(card, ROOT))
+    card["implementations"]["python"]["path"] = "packages/python/arbitrary.py"
+    assert any("scoped native admission" in error for error in validate_vpacc(card, ROOT))
 
 
 @pytest.mark.parametrize("mutation", ["short", "extra"])

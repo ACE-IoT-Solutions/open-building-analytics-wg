@@ -95,6 +95,7 @@ def main():
     )
     assert Path(oba.__file__).resolve().is_relative_to(prefix)
     econ, aircx = helper(root, "economizer"), helper(root, "aircx")
+    vpacc = helper(root, "vpacc")
     cards = sorted((root / "rules").rglob("card.yaml"))
     bundled = {json.loads(p.read_text())["id"]: p for p in card_paths()}
     assert oba.list_rules() == sorted(bundled) and len(bundled) == len(cards)
@@ -148,7 +149,46 @@ def main():
                 )
                 if source and case.get("pollSeconds") is not None:
                     params["pollSeconds"] = case["pollSeconds"]
-                if "aircx" in pipeline:
+                if "vpacc" in pipeline:
+                    request = vpacc.decode_case(path)
+                    rows = request["frame"]
+                    if loader == "pandas" and "typedInput" not in case:
+                        literal = pd.read_csv(
+                            path.with_name("input.csv"),
+                            dtype=str,
+                            keep_default_na=False,
+                            na_filter=False,
+                        )
+                        times = literal.pop("timestamp_utc").tolist()
+                        identities = literal.pop("equipment_id").tolist()
+                        columns = {
+                            name: [vpacc.cell(value) for value in literal[name]]
+                            for name in literal.columns
+                        }
+                    else:
+                        times, identities = rows["timestamps"], rows["equipment_ids"]
+                        columns = rows["columns"]
+                    table = pd.DataFrame(
+                        {**columns, "equipment_id": identities},
+                        index=pd.Index(times, dtype=object),
+                        dtype=object,
+                    )
+                    try:
+                        actual = oba.evaluate_vpacc(
+                            card["id"],
+                            table,
+                            request["params"],
+                            vpacc_binding=request["vpaccBinding"],
+                        )
+                    except oba.VPACCError as error:
+                        from open_building_analytics.vpacc.admission import POLICY
+
+                        actual = {
+                            "policyId": POLICY,
+                            "error": {"code": error.code, "path": error.path},
+                        }
+                    errors = vpacc.compare(actual, vpacc.rich_expected(root, path))
+                elif "aircx" in pipeline:
                     table = aircx.decode_case(case)
                     actual = oba.evaluate_aircx(
                         card["id"],

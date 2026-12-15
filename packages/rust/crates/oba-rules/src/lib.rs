@@ -23,6 +23,8 @@ pub mod source_profile;
 mod source_screening;
 pub mod stages;
 mod state;
+/// Explicitly commissioned, stateless VPACC batches with rich signed CUSUM diagnostics.
+pub mod vpacc;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
 pub use independent::{IndependentState, MixedAirState};
 use serde::{Deserialize, Serialize};
@@ -167,6 +169,7 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    vpacc::reject_generic(id)?;
     if economizer_screening::owns(id) {
         economizer_screening::reject_generic(id)?;
     }

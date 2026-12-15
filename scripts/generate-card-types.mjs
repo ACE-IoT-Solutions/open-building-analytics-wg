@@ -22,6 +22,7 @@ const schemas = [
   ["source-screening-case.schema.json", "SourceScreeningCase"],
   ["source-screening-expected.schema.json", "SourceScreeningExpected"],
   ["vpacc-vector-expected.schema.json", "VpaccVectorExpected"],
+  ["vpacc-native-result.schema.json", "VpaccNativeResult"],
   ["unitary-binding.schema.json", "UnitaryBinding"],
   ["unitary-clock-case.schema.json", "UnitaryClockCase"],
   ["unitary-vector-case.schema.json", "UnitaryVectorCase"],

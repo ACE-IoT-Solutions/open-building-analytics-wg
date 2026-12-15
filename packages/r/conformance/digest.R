@@ -9,6 +9,15 @@ corpus_digest <- function(root) {
   if (file.exists(common_aircx)) paths <- c(paths, common_aircx)
   common_economizer <- file.path(root, "conformance/economizer.py")
   if (file.exists(common_economizer)) paths <- c(paths, common_economizer)
+  common_vpacc <- file.path(root, "conformance/vpacc.py")
+  if (file.exists(common_vpacc)) paths <- c(paths, common_vpacc)
+  for (name in c("vpacc-rich-hand-contracts", "vpacc-rich-supplement")) {
+    directory <- file.path(root, "docs/evidence", name, "_generated")
+    if (dir.exists(directory)) {
+      entries <- files(directory)
+      paths <- c(paths, entries[grepl("[.]json$", entries)])
+    }
+  }
   package <- files(file.path(root, "packages/r"))
   package <- package[grepl("[.](py|sql|rs|R|r|axon|fan|xeto|mo|cxf|toml)$", package)]
   package <- package[!grepl("/(target|node_modules|__pycache__|[.]venv|build|dist|[.]Rcheck|pkg|data)/", package)]

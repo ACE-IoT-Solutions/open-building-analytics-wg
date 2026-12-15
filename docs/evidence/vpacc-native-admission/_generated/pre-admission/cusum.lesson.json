@@ -1,0 +1,103 @@
+{
+  "id": "cusum",
+  "revision": 1,
+  "status": "pre-native",
+  "title": "A CUSUM remembers repeated small departures",
+  "summary": "Inspect two frozen hand presets while separating normalization, slack, strict limits and reset evidence. Native VPACC assessment is unavailable.",
+  "sources": ["nistir-6964", "nistir-6994", "oba-original"],
+  "unavailableRules": [
+    "vpacc.airflow",
+    "vpacc.zone-temperature",
+    "vpacc.reheat-differential"
+  ],
+  "sections": [
+    {
+      "id": "cusum-baseline",
+      "heading": "Commission the distribution before assessing data",
+      "body": [
+        "An error is a signed physical quantity. Subtract its commissioned mean and divide by its positive standard deviation. The mean may be negative; the standard deviation and error must use the same difference unit. A 9°F difference is 5 K, without subtracting 32. Absolute temperature conversion is separate.",
+        "Hardware, error definition, SI unit and 60-second cadence must match the commissioned baseline. No universal mu/sigma/slack/limit is supplied. The educational hand example is not a baseline fitted from the assessment input.",
+        "This initial VPACC profile skips the first 3600 s of known occupied operation. Explicit unoccupied or unknown occupancy and missing-step gaps reset its clock and sums. A channel-only hole resets that channel; the other qualified channels remain independent."
+      ],
+      "sourceRefs": [
+        {
+          "id": "nistir-6964",
+          "locator": "§4.1 control charts and §4.1.3 terminal process errors"
+        }
+      ]
+    },
+    {
+      "id": "cusum-hand",
+      "heading": "Read accumulated evidence and strict limits",
+      "body": [
+        "These four samples are already eligible; this arithmetic view does not bypass whole-run occupied warmup. Each normalized 5 exceeds slack 3 by 2, so the upper sum grows 2, 4, 6. Strictly exceeding limit 5 alarms at the third sample. The next normalized 0 drains 3, leaving 3 without an automatic alarm reset.",
+        "The lower accumulator is shown signed negative. Its magnitude equals the original report’s lower chart. Two presets below are independently frozen hand arrays; selecting a preset does not calculate a CUSUM or compare measurements in TypeScript.",
+        "Raw equals confirmed in this profile. G 36 fan startup, operating states, test mode and confirmation delays are not substitutes for the VPACC occupied/reset contract."
+      ],
+      "figure": {
+        "kind": "cusum-hand",
+        "caption": "Original frozen CUSUM hand example: repeated departures accumulate",
+        "alt": "Errors 5, 5, 5, 0 K give normalized 5, 5, 5, 0; upper sums 2, 4, 6, 3; signed lower stays 0. With strict upper limit 5 only observation 3 alarms; with limit 7 none alarms. No ordinary alarm reset.",
+        "roles": [],
+        "error": [5, 5, 5, 0],
+        "z": [5, 5, 5, 0],
+        "S": [2, 4, 6, 3],
+        "T": [0, 0, 0, 0],
+        "presets": [
+          {
+            "id": "base-h5",
+            "label": "Hand preset: upper limit 5",
+            "hPlus": 5,
+            "raw": [false, false, true, false]
+          },
+          {
+            "id": "higher-h7",
+            "label": "Hand preset: upper limit 7",
+            "hPlus": 7,
+            "raw": [false, false, false, false]
+          }
+        ],
+        "handProvenance": {
+          "path": "docs/evidence/c5-metadata-admission/frozen-candidates/teaching/lesson-contract.json",
+          "sha256": "da5c284e70d7e1e785fc59f7ab3b2b486f47d4286a0fe4223b947e07731568e6",
+          "presetIds": ["base-h5", "higher-h7"]
+        }
+      },
+      "workedExample": {
+        "prompt": "What changes when the upper limit is 7 rather than 5 in this fixed example?",
+        "reasoning": [
+          "The upper sums remain 2, 4, 6, 3; a reporting limit does not change the accumulated values.",
+          "The frozen h 5 outcomes are false, false, true, false; h 7 outcomes are all false.",
+          "A statistical alarm asks for investigation and is not proof of a failed valve, sensor or terminal."
+        ],
+        "answer": "Only the pre-authored alarm sequence changes; arbitrary recalibration or native assessment awaits a reviewed VPACC implementation."
+      },
+      "sourceRefs": [
+        {
+          "id": "nistir-6964",
+          "locator": "§4.1.3 CUSUM; original hand arithmetic, not source-generated outcomes"
+        }
+      ]
+    },
+    {
+      "id": "cusum-terminal",
+      "heading": "Keep the three physical questions separate",
+      "body": [
+        "Airflow uses measured own-terminal flow minus its active flow target. Zero target is legitimate. The zone channel uses a signed hot/cold departure from the active comfort band, with the credited 6994 cold sign and source-inclusive target equality.",
+        "A valid positive terminal reheat command forces only the reheat-differential chart to zero and known false after warmup, even if its temperature cells are missing. It does not reset airflow or zone charts. A missing column remains an admission failure.",
+        "The public LBNL FPU material is a separate simulated fan-powered topology. Its primary flow differs from discharge total; system control mode is not exact terminal occupancy. An observational crop cannot supply a commissioned baseline, UTC qualification or a missing entering-air sensor. No VPACC verdict or governing-model transfer validation is asserted."
+      ],
+      "sourceRefs": [
+        {
+          "id": "nistir-6964",
+          "locator": "§4 terminal errors and commanded-open reheat reset"
+        },
+        {
+          "id": "nistir-6994",
+          "locator": "Eq5c explicitly credited cold-negative error convention"
+        }
+      ],
+      "observationFixture": "lbnl-fpu-fault-free"
+    }
+  ]
+}

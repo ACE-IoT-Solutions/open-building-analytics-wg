@@ -37,6 +37,18 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
             result = json.loads((folder / "expected.json").read_text())
             key = (card["id"], case["id"])
             assert key not in expected
+            if "vpacc" in card["pipeline"]:
+                from conformance.vpacc import decode_case, rich_expected
+
+                expected[key] = rich_expected(ROOT, folder / "case.json")
+                requests.append(
+                    {
+                        "ruleId": card["id"],
+                        "caseId": case["id"],
+                        "vpaccRequest": decode_case(folder / "case.json"),
+                    }
+                )
+                continue
             if "economizerScreening" in card["pipeline"]:
                 from conformance.economizer import decode_case
 
@@ -187,7 +199,11 @@ def main() -> None:
         key = (row["ruleId"], row["caseId"])
         assert key not in seen
         seen.add(key)
-        if key[0].startswith("openfdd.econ-"):
+        if key[0].startswith("vpacc."):
+            from conformance.vpacc import compare as compare_vpacc
+
+            assert not compare_vpacc(row["output"], expected[key]), key
+        elif key[0].startswith("openfdd.econ-"):
             from conformance.economizer import compare as compare_economizer
 
             assert not compare_economizer(row["output"], expected[key]), key

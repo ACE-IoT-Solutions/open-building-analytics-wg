@@ -34,7 +34,7 @@ def test_other_four_targets_remain_unavailable(target):
     assert not validator("rule-card.schema.json", ROOT).is_valid(card)
 
 
-def test_all_old_schema_branches_exact_from_pre_registration_snapshot():
+def test_old_schema_branches_exact_after_proven_vpacc_admission_guard():
     before = json.loads(
         (
             ROOT
@@ -42,6 +42,9 @@ def test_all_old_schema_branches_exact_from_pre_registration_snapshot():
         ).read_text()
     )
     after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+    from conformance.tests.vpacc_admission_support import historical_schema
+
+    after = historical_schema(after)
     # Project exactly the economizer additions first; no older branch may disappear.
     pipelines = after["properties"]["pipeline"]["oneOf"]
     assert pipelines[-1] == {
