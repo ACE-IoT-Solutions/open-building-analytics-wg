@@ -1,3 +1,8 @@
+import {
+  positive,
+  observeEconomizerWorker,
+  nativeTransport,
+} from "./economizer-preview-client";
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
@@ -15,32 +20,39 @@ const expected = readFileSync(`${corpus}/expectations.jsonl`, "utf8")
   .trim()
   .split("\n")
   .map((line) => JSON.parse(line).expected);
-const positive = process.env.ECONOMIZER_POSITIVE === "1";
+test.beforeEach(({ page }) => {
+  observeEconomizerWorker(page);
+});
 test("public dedicated worker replays frozen 355 exact native cases", async ({
   page,
 }) => {
-  test.skip(!positive, "Production metadata deliberately unavailable");
+  test.skip(!positive, "Explicit negative artifact mode");
   test.setTimeout(180000);
   await page.goto("./#rules/openfdd.econ-1");
-  const actual = await page.evaluate(async (requests) => {
-    const { EconomizerEngine } = await import("/src/lib/economizer/runtime.ts");
-    const engine = new EconomizerEngine();
-    const results = [];
-    for (const request of requests) {
-      const rule = JSON.parse(request).ruleId;
-      try {
-        const snapshot = await engine.evaluate(rule, request);
-        results.push(
-          JSON.parse((await engine.export(snapshot.token)).resultJson),
-        );
-      } catch (error) {
-        const value = error as Error & { code: string; sqlstate?: string };
-        results.push({ error: { code: value.code, sqlstate: value.sqlstate } });
+  const actual = await nativeTransport(
+    page,
+    async (EconomizerEngine, requests) => {
+      const engine = new EconomizerEngine();
+      const results = [];
+      for (const request of requests) {
+        const rule = JSON.parse(request).ruleId;
+        try {
+          const snapshot = await engine.evaluate(rule, request);
+          results.push(
+            JSON.parse((await engine.export(snapshot.token)).resultJson),
+          );
+        } catch (error) {
+          const value = error as Error & { code: string; sqlstate?: string };
+          results.push({
+            error: { code: value.code, sqlstate: value.sqlstate },
+          });
+        }
       }
-    }
-    engine.close();
-    return results;
-  }, requests);
+      engine.close();
+      return results;
+    },
+    requests,
+  );
   mkdirSync("test-results/economizer", { recursive: true });
   writeFileSync(
     "test-results/economizer/actual355.json",
@@ -96,35 +108,38 @@ test("CSV native preflight wins over malformed input and rejects fragment inject
   page,
 }) => {
   await page.goto("./#rules/openfdd.econ-1");
-  const actual = await page.evaluate(async (positive) => {
-    const { EconomizerEngine } = await import("/src/lib/economizer/runtime.ts");
-    const engine = new EconomizerEngine();
-    const codes = [];
-    for (const [ruleId, bindingJson, paramsJson] of [
-      ["openfdd.unknown", "poison", "poison"],
-      ["openfdd.econ-1", "{}", '{"pollSeconds":0}'],
-      ["openfdd.econ-1", "{}", "{}"],
-      ["openfdd.econ-1", '{},"params":{}', "{}"],
-    ]) {
-      try {
-        await engine.csv({
-          type: "csv",
-          ruleId,
-          bindingJson,
-          paramsJson,
-          bytes: new TextEncoder().encode('"unterminated').buffer,
-          clock: "clock",
-          identity: "",
-          weatherClock: "",
-        });
-        codes.push("success");
-      } catch (error) {
-        codes.push((error as Error & { code: string }).code);
+  const actual = await nativeTransport(
+    page,
+    async (EconomizerEngine, positive) => {
+      const engine = new EconomizerEngine();
+      const codes = [];
+      for (const [ruleId, bindingJson, paramsJson] of [
+        ["openfdd.unknown", "poison", "poison"],
+        ["openfdd.econ-1", "{}", '{"pollSeconds":0}'],
+        ["openfdd.econ-1", "{}", "{}"],
+        ["openfdd.econ-1", '{},"params":{}', "{}"],
+      ]) {
+        try {
+          await engine.csv({
+            type: "csv",
+            ruleId,
+            bindingJson,
+            paramsJson,
+            bytes: new TextEncoder().encode('"unterminated').buffer,
+            clock: "clock",
+            identity: "",
+            weatherClock: "",
+          });
+          codes.push("success");
+        } catch (error) {
+          codes.push((error as Error & { code: string }).code);
+        }
       }
-    }
-    engine.close();
-    return { codes, positive };
-  }, positive);
+      engine.close();
+      return { codes, positive };
+    },
+    positive,
+  );
   expect(actual.codes[0]).toBe("unknown_rule");
   if (positive)
     expect(actual.codes.slice(1)).toEqual([

@@ -1,7 +1,14 @@
+import {
+  positive,
+  observeEconomizerWorker,
+  nativeTransport,
+} from "./economizer-preview-client";
 import { expect, test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cards, cohort } from "./economizer-w3-fixtures";
-const positive = process.env.ECONOMIZER_POSITIVE === "1";
+test.beforeEach(({ page }) => {
+  observeEconomizerWorker(page);
+});
 function retain(name: string, value: unknown) {
   mkdirSync("test-results/economizer-w3", { recursive: true });
   writeFileSync(
@@ -12,13 +19,12 @@ function retain(name: string, value: unknown) {
 test("six native economizer workers meet unchanged warm 2000-row 5ms budget", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   test.setTimeout(120000);
   await page.goto("./#rules/openfdd.econ-1");
-  const evidence = await page.evaluate(
-    async (fixtures) => {
-      const { EconomizerEngine } =
-        await import("/src/lib/economizer/runtime.ts");
+  const evidence = await nativeTransport(
+    page,
+    async (EconomizerEngine, fixtures) => {
       const rows = [];
       for (const fixture of fixtures) {
         const engine = new EconomizerEngine();
@@ -76,7 +82,7 @@ for (const pattern of ["constant", "alternating"])
   test(`2000-row ${pattern} parameter-to-complete-index-chart stays within 16.7ms`, async ({
     page,
   }) => {
-    test.skip(!positive, "Private native qualification artifact required");
+    test.skip(!positive, "Explicit negative artifact mode");
     test.setTimeout(120000);
     const fixture = cohort(cards[1], 2000, pattern);
     await page.goto("./#rules/openfdd.econ-2");

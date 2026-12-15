@@ -1,7 +1,14 @@
+import {
+  positive,
+  observeEconomizerWorker,
+  nativeTransport,
+} from "./economizer-preview-client";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-const positive = process.env.ECONOMIZER_POSITIVE === "1";
+test.beforeEach(({ page }) => {
+  observeEconomizerWorker(page);
+});
 const cards = Array.from({ length: 6 }, (_, index) =>
   JSON.parse(
     readFileSync(
@@ -20,7 +27,7 @@ async function downloadNative(page: Page) {
 test("all six literal worked examples run natively with exact source sidecars and indexed marks", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   for (const card of cards) {
     await page.goto(`./#rules/${card.id}`);
     await expect(
@@ -72,7 +79,7 @@ test("all six literal worked examples run natively with exact source sidecars an
 test("continuous parameter controls change actual native outcome", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   await page.goto("./#rules/openfdd.econ-2");
   await expect(
     page.getByRole("button", {
@@ -104,7 +111,7 @@ test("continuous parameter controls change actual native outcome", async ({
 test("worker bounded reads retain broad clocks original inputs and exact native marks", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   const request = JSON.parse(
     readFileSync(
       new URL(
@@ -122,21 +129,27 @@ test("worker bounded reads retain broad clocks original inputs and exact native 
     "0001-01-01T00:00:00.000003Z",
   ];
   await page.goto("./#rules/openfdd.econ-2");
-  const actual = await page.evaluate(async (request) => {
-    const { EconomizerEngine } = await import("/src/lib/economizer/runtime.ts");
-    const engine = new EconomizerEngine();
-    const snap = await engine.evaluate(request.ruleId, JSON.stringify(request));
-    const output = JSON.parse((await engine.export(snap.token)).resultJson);
-    const rows = await engine.window(snap.token, 0, 200);
-    let oversized = "";
-    try {
-      await engine.window(snap.token, 0, 201);
-    } catch (error) {
-      oversized = (error as { code: string }).code;
-    }
-    engine.close();
-    return { output, rows, oversized };
-  }, request);
+  const actual = await nativeTransport(
+    page,
+    async (EconomizerEngine, request) => {
+      const engine = new EconomizerEngine();
+      const snap = await engine.evaluate(
+        request.ruleId,
+        JSON.stringify(request),
+      );
+      const output = JSON.parse((await engine.export(snap.token)).resultJson);
+      const rows = await engine.window(snap.token, 0, 200);
+      let oversized = "";
+      try {
+        await engine.window(snap.token, 0, 201);
+      } catch (error) {
+        oversized = (error as { code: string }).code;
+      }
+      engine.close();
+      return { output, rows, oversized };
+    },
+    request,
+  );
   expect(actual.rows).toHaveLength(3);
   expect(actual.oversized).toBe("invalid_input");
   for (let index = 0; index < 3; index++) {
@@ -156,7 +169,7 @@ test("worker bounded reads retain broad clocks original inputs and exact native 
 test("mobile trends support keyboard and axe with bounded finite SVG geometry", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   await page.setViewportSize({ width: 390, height: 844 });
   for (const card of cards) {
     await page.goto(`./#rules/${card.id}`);
@@ -191,7 +204,7 @@ test("mobile trends support keyboard and axe with bounded finite SVG geometry", 
 test("real broad-calendar CSV trends break missing cells and keep extreme geometry finite", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   const card = cards[1],
     vector = card.economizerVectors.find(
       (item: { case: { id: string } }) => item.case.id === "base-fault",
@@ -268,7 +281,7 @@ test("real broad-calendar CSV trends break missing cells and keep extreme geomet
 test("rapid parameter edits coalesce real native calls and every later edit computes fresh", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   await page.goto("./#rules/openfdd.econ-2");
   await expect(
     page.getByRole("button", {
@@ -342,49 +355,52 @@ test("rapid parameter edits coalesce real native calls and every later edit comp
 test("failed CSV replacement releases prior inputs and weather parse errors keep their boundary", async ({
   page,
 }) => {
-  test.skip(!positive, "Private native qualification artifact required");
+  test.skip(!positive, "Explicit negative artifact mode");
   const { cohort } = await import("./economizer-w3-fixtures");
   const fixture = cohort(cards[2], 3);
   await page.goto("./#rules/openfdd.econ-3");
-  const actual = await page.evaluate(async (fixture) => {
-    const { EconomizerEngine } = await import("/src/lib/economizer/runtime.ts");
-    const engine = new EconomizerEngine();
-    const command = {
-      type: "csv" as const,
-      ruleId: fixture.ruleId,
-      bytes: new TextEncoder().encode(fixture.csv).buffer,
-      clock: "timestamp_utc",
-      identity: "equipment_id",
-      weatherClock: "timestamp_utc",
-      bindingJson: fixture.bindingJson,
-      paramsJson: fixture.paramsJson,
-    };
-    const first = await engine.csv({
-      ...command,
-      bytes: command.bytes.slice(0),
-    });
-    const failures = [];
-    for (const operation of [
-      () =>
-        engine.csv({
-          ...command,
-          bytes: command.bytes.slice(0),
-          weatherBytes: new TextEncoder().encode('"unclosed').buffer,
-        }),
-      () => engine.parameters(fixture.ruleId, "{}"),
-      () => engine.export(first.token),
-    ]) {
-      try {
-        await operation();
-        failures.push({ code: "unexpected_success", path: "" });
-      } catch (error) {
-        const value = error as { code: string; path: string };
-        failures.push({ code: value.code, path: value.path });
+  const actual = await nativeTransport(
+    page,
+    async (EconomizerEngine, fixture) => {
+      const engine = new EconomizerEngine();
+      const command = {
+        type: "csv" as const,
+        ruleId: fixture.ruleId,
+        bytes: new TextEncoder().encode(fixture.csv).buffer,
+        clock: "timestamp_utc",
+        identity: "equipment_id",
+        weatherClock: "timestamp_utc",
+        bindingJson: fixture.bindingJson,
+        paramsJson: fixture.paramsJson,
+      };
+      const first = await engine.csv({
+        ...command,
+        bytes: command.bytes.slice(0),
+      });
+      const failures = [];
+      for (const operation of [
+        () =>
+          engine.csv({
+            ...command,
+            bytes: command.bytes.slice(0),
+            weatherBytes: new TextEncoder().encode('"unclosed').buffer,
+          }),
+        () => engine.parameters(fixture.ruleId, "{}"),
+        () => engine.export(first.token),
+      ]) {
+        try {
+          await operation();
+          failures.push({ code: "unexpected_success", path: "" });
+        } catch (error) {
+          const value = error as { code: string; path: string };
+          failures.push({ code: value.code, path: value.path });
+        }
       }
-    }
-    engine.close();
-    return failures;
-  }, fixture);
+      engine.close();
+      return failures;
+    },
+    fixture,
+  );
   expect(actual).toEqual([
     { code: "invalid_input", path: "/weather/csv" },
     { code: "invalid_input", path: "/input" },

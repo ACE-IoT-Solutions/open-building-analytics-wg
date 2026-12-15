@@ -7,5 +7,5 @@ export default defineConfig({
     "economizer-w3-performance.spec.ts",
   ],
   workers: 1,
-  use: { baseURL: "http://127.0.0.1:4234" },
+  use: { baseURL: process.env.ECONOMIZER_BASE_URL || "http://127.0.0.1:4256" },
 });
