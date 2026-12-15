@@ -11,10 +11,12 @@ mod engine;
 mod frozen_controls;
 mod math;
 mod predicates;
+mod prepared;
 mod summary;
 pub mod transport;
 mod types;
 
+pub use prepared::PreparedAparInput;
 use serde_json::Value;
 use std::collections::BTreeMap;
 pub use types::{AparError, AparInput};
