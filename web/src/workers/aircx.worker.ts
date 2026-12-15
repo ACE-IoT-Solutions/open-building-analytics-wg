@@ -1,5 +1,9 @@
 /// <reference lib="webworker" />
-import init, { preflight_aircx, run_aircx } from "../../pkg/oba_wasm";
+import init, {
+  preflight_aircx,
+  preflight_aircx_configuration,
+  run_aircx,
+} from "../../pkg/oba_wasm";
 import {
   collections,
   type AircxOutput,
@@ -40,7 +44,13 @@ function nativeError(value: unknown): {
       typeof error.code === "string" &&
       typeof error.path === "string"
     )
-      return { code: error.code, path: error.path };
+      return {
+        code: error.code,
+        path: error.path,
+        ...("message" in error && typeof error.message === "string"
+          ? { message: error.message }
+          : {}),
+      };
   }
   return {
     code: "worker_transport_error",
@@ -100,25 +110,46 @@ self.onmessage = async ({ data }: MessageEvent<AircxRequest>) => {
       preflight_aircx(data.conditionId); // Capability refusal precedes inspection of request_json.
       let request: unknown;
       if (data.type === "evaluate-csv") {
-        let binding: unknown;
-        try {
-          binding = JSON.parse(data.bindingJson);
-        } catch {
+        if (
+          typeof data.bindingJson !== "string" ||
+          typeof data.parametersJson !== "string"
+        )
           fail("invalid_shape", "/request");
-        }
-        const identity =
-          binding &&
-          typeof binding === "object" &&
-          "identityColumn" in binding &&
-          typeof binding.identityColumn === "string"
-            ? binding.identityColumn
-            : "";
-        const frame = csvFrame(
-          data.bytes,
-          data.clockColumn,
-          data.clockKind,
-          identity,
+        const configuration = JSON.parse(
+          preflight_aircx_configuration(
+            data.conditionId,
+            `{"aircx_binding":${data.bindingJson},"parameters":${data.parametersJson}}`,
+          ),
         );
+        if (configuration.error) throw configuration;
+        if (typeof configuration.identityColumn !== "string")
+          fail("internal_output_error", "/configuration");
+        if (
+          typeof data.clockColumn !== "string" ||
+          !data.clockColumn ||
+          !["utc", "micros"].includes(data.clockKind)
+        )
+          fail("invalid_shape", "/input/clock");
+        let frame: ReturnType<typeof csvFrame>;
+        try {
+          frame = csvFrame(
+            data.bytes,
+            data.clockColumn,
+            data.clockKind,
+            configuration.identityColumn,
+          );
+        } catch (failure) {
+          throw {
+            error: {
+              code: "invalid_shape",
+              path: "/input/csv",
+              message:
+                failure instanceof Error
+                  ? failure.message
+                  : "Invalid CSV input.",
+            },
+          };
+        }
         request = requestJson(
           frame.json,
           data.bindingJson,

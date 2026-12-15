@@ -74,3 +74,38 @@ fn typed_completed_output_retains_only_ten_fields_and_native_priority() {
         "/parameters/bad"
     );
 }
+
+#[test]
+fn configuration_only_uses_the_same_native_admission_priority() {
+    let definitions: Value = serde_json::from_str(include_str!("data/conditions.json")).unwrap();
+    for (id, definition) in definitions.as_object().unwrap() {
+        let binding = native::controls::binding(id, definition["groupId"].as_str().unwrap());
+        assert!(native::boundary::configure(id, &binding, None).is_ok());
+        let bad_params = json!({"peerUnknownParameter": 1});
+        assert_eq!(
+            native::boundary::configure(id, &binding, Some(&bad_params))
+                .err()
+                .unwrap(),
+            (
+                "invalid_configuration",
+                "/parameters/peerUnknownParameter".into()
+            )
+        );
+        let mut bad_binding = binding.clone();
+        bad_binding["profileId"] = json!("unsupported-peer-profile");
+        assert_eq!(
+            native::boundary::configure(id, &bad_binding, Some(&bad_params))
+                .err()
+                .unwrap(),
+            ("unsupported_profile", "/binding/profileId".into())
+        );
+        if crate::require_native(id).is_err() {
+            let reply: Value =
+                serde_json::from_str(&validate_configuration_json(id, "bad-json")).unwrap();
+            assert_eq!(reply["error"]["code"], "not_implemented");
+        }
+    }
+    let reply: Value =
+        serde_json::from_str(&validate_configuration_json("unknown", "bad-json")).unwrap();
+    assert_eq!(reply["error"]["code"], "unknown_rule");
+}

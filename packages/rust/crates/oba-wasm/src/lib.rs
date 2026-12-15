@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 mod aircx;
 mod apar;
-pub use aircx::{preflight_aircx, run_aircx};
+pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 mod screening;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};

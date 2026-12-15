@@ -35,6 +35,48 @@ fn check_pipeline(condition_id: &str, group: &Value, pipeline: &Value) -> Result
     Ok(())
 }
 
+/// Validate configuration only and return its admitted identity column.
+/// Availability, binding and parameters precede any caller input-table admission.
+pub fn validate_configuration(
+    condition_id: &str,
+    parameters: Option<&Value>,
+    aircx_binding: &Value,
+) -> Result<String, AircxError> {
+    preflight(condition_id)?;
+    native::boundary::configure(condition_id, aircx_binding, parameters)
+        .map_err(|(code, path)| AircxError::new(code, &path))?;
+    Ok(aircx_binding["identityColumn"].as_str().unwrap().to_owned())
+}
+
+/// Admit a raw configuration JSON object without inventing an observation frame.
+/// Only `aircx_binding` and optional `parameters` are accepted; numeric tokens remain native.
+pub fn validate_configuration_json(condition_id: &str, configuration: &str) -> String {
+    let result = (|| {
+        preflight(condition_id)?;
+        let value: Value = serde_json::from_str(configuration)
+            .map_err(|_| AircxError::new("invalid_shape", "/request"))?;
+        if !value.is_object()
+            || value
+                .as_object()
+                .unwrap()
+                .keys()
+                .any(|key| !matches!(key.as_str(), "parameters" | "aircx_binding"))
+        {
+            return Err(AircxError::new("invalid_shape", "/request"));
+        }
+        let identity = validate_configuration(
+            condition_id,
+            value.get("parameters"),
+            &value["aircx_binding"],
+        )?;
+        Ok(json!({"identityColumn": identity}))
+    })();
+    match result {
+        Ok(output) => output.to_string(),
+        Err(error) => error.envelope().to_string(),
+    }
+}
+
 /// Evaluate an original JSON observation table, retaining exact microsecond clocks.
 /// Availability precedes binding, parameters and whole-table admission. No streaming is implied.
 pub fn evaluate_condition(

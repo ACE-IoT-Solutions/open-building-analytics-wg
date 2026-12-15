@@ -33,7 +33,16 @@ pub fn escape(s: &str) -> String {
 fn fail(code: &'static str, path: impl Into<String>) -> crate::aircx::native::Failure {
     (code, path.into())
 }
-pub fn admit(id: &str, frame: &Value, b: &Value, params: Option<&Value>) -> Result<Run> {
+pub struct Configuration {
+    spec: Value,
+    group: String,
+    columns: BTreeSet<String>,
+    timezone: Option<tz::TimeZone>,
+    parameters: BTreeMap<String, f64>,
+    evidence: Value,
+}
+/// Validate static binding and controls without an observation frame.
+pub fn configure(id: &str, b: &Value, params: Option<&Value>) -> Result<Configuration> {
     let specs: Value = serde_json::from_str(include_str!("../data/conditions.json")).unwrap();
     let spec = specs
         .get(id)
@@ -118,6 +127,24 @@ pub fn admit(id: &str, frame: &Value, b: &Value, params: Option<&Value>) -> Resu
         return Err(fail("invalid_configuration", issues.remove(0)));
     }
     let (parameters, evidence) = parameters(&spec, b, params, group)?;
+    Ok(Configuration {
+        group: group.into(),
+        spec,
+        columns,
+        timezone: tz,
+        parameters,
+        evidence,
+    })
+}
+pub fn admit(id: &str, frame: &Value, b: &Value, params: Option<&Value>) -> Result<Run> {
+    let Configuration {
+        spec,
+        group,
+        mut columns,
+        timezone: tz,
+        parameters,
+        evidence,
+    } = configure(id, b, params)?;
     if !frame.is_object() {
         return Err(fail("invalid_shape", "/input"));
     }
@@ -227,7 +254,7 @@ pub fn admit(id: &str, frame: &Value, b: &Value, params: Option<&Value>) -> Resu
     }
     Ok(Run {
         id: id.into(),
-        group: group.into(),
+        group,
         spec,
         binding: b.clone(),
         rows: rows.clone(),

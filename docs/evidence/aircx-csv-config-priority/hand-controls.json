@@ -1,0 +1,95 @@
+{
+  "authoredBeforeCorrection": true,
+  "basis": "Native configuration priority before any CSV parsing; transport-only error locations. No detector expected values.",
+  "conditionId": "aircx.hw.low-water-delta-t",
+  "controls": [
+    {
+      "id": "bad-profile-short-csv",
+      "binding": {
+        "profileId": "bad"
+      },
+      "csv": "clock,equipment_id\n0",
+      "clockColumn": "clock",
+      "clockKind": "micros",
+      "expected": {
+        "code": "unsupported_profile",
+        "path": "/binding/profileId"
+      }
+    },
+    {
+      "id": "unknown-parameter-short-csv",
+      "parameters": {
+        "peerUnknownParameter": 1
+      },
+      "csv": "clock,equipment_id\n0",
+      "clockColumn": "clock",
+      "clockKind": "micros",
+      "expected": {
+        "code": "invalid_configuration",
+        "path": "/parameters/peerUnknownParameter"
+      }
+    },
+    {
+      "id": "bad-profile-no-clock",
+      "binding": {
+        "profileId": "bad"
+      },
+      "csv": "clock,equipment_id\n0",
+      "clockColumn": "",
+      "clockKind": "",
+      "expected": {
+        "code": "unsupported_profile",
+        "path": "/binding/profileId"
+      }
+    },
+    {
+      "id": "unknown-parameter-no-clock",
+      "parameters": {
+        "peerUnknownParameter": 1
+      },
+      "csv": "clock,equipment_id\n0",
+      "clockColumn": "",
+      "clockKind": "",
+      "expected": {
+        "code": "invalid_configuration",
+        "path": "/parameters/peerUnknownParameter"
+      }
+    },
+    {
+      "id": "binding-before-parameter",
+      "binding": {
+        "profileId": "bad"
+      },
+      "parameters": {
+        "peerUnknownParameter": 1
+      },
+      "csv": "clock,equipment_id\n0",
+      "clockColumn": "",
+      "clockKind": "",
+      "expected": {
+        "code": "unsupported_profile",
+        "path": "/binding/profileId"
+      }
+    },
+    {
+      "id": "valid-config-short-csv",
+      "csv": "clock,equipment_id\n0",
+      "clockColumn": "clock",
+      "clockKind": "micros",
+      "expected": {
+        "code": "invalid_shape",
+        "path": "/input/csv"
+      }
+    },
+    {
+      "id": "valid-config-no-clock",
+      "csv": "clock,equipment_id\n0,AHU-A",
+      "clockColumn": "",
+      "clockKind": "",
+      "expected": {
+        "code": "invalid_shape",
+        "path": "/input/clock"
+      }
+    }
+  ]
+}

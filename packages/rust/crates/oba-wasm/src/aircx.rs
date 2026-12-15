@@ -20,3 +20,16 @@ pub fn run_aircx(condition_id: &str, request_json: JsValue) -> String {
     };
     aircx::evaluate_json(condition_id, &request)
 }
+
+/// Validate raw binding and parameter JSON before CSV decoding or clock selection.
+/// Availability is checked even when the configuration is not a string.
+#[wasm_bindgen]
+pub fn preflight_aircx_configuration(condition_id: &str, configuration_json: JsValue) -> String {
+    if let Err(error) = aircx::preflight(condition_id) {
+        return error.envelope().to_string();
+    }
+    let Some(configuration) = configuration_json.as_string() else {
+        return r#"{"error":{"code":"invalid_shape","path":"/request"}}"#.into();
+    };
+    aircx::validate_configuration_json(condition_id, &configuration)
+}
