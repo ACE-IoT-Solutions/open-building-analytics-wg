@@ -25,18 +25,24 @@ def test_golden_vector(path):
     card = json.loads((path.parents[2] / "card.yaml").read_text())
     case = json.loads(path.read_text())
     expected = json.loads((path.parent / "expected.json").read_text())
-    frame = pd.read_csv(path.parent / "input.csv", float_precision="round_trip")
-    clock = frame.pop("timestamp_utc")
-    frame.index = (
-        clock
-        if "profile" in card["pipeline"]
-        else pd.DatetimeIndex(pd.to_datetime(clock, utc=True))
-    )
+    if "apar" in card["pipeline"]:
+        from open_building_analytics.apar.csv_ingress import read_apar_csv
+
+        frame = read_apar_csv(path.parent / "input.csv")
+    else:
+        frame = pd.read_csv(path.parent / "input.csv", float_precision="round_trip")
+        clock = frame.pop("timestamp_utc")
+        frame.index = (
+            clock
+            if "profile" in card["pipeline"]
+            else pd.DatetimeIndex(pd.to_datetime(clock, utc=True))
+        )
     parameters = dict(case.get("params", {}))
     if "profile" in card["pipeline"] and case.get("pollSeconds") is not None:
         parameters["pollSeconds"] = case["pollSeconds"]
-    actual = run(card["id"], frame, parameters).as_dict()
-    assert not compare(actual, expected, 0)
+    kwargs = {"apar_binding": case["aparBinding"]} if "apar" in card["pipeline"] else {}
+    actual = run(card["id"], frame, parameters, **kwargs).as_dict()
+    assert not compare(actual, expected, 0, strict="apar" in card["pipeline"])
 
 
 @pytest.mark.parametrize(

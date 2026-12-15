@@ -1,5 +1,6 @@
 //! CSV runner and shared-vector conformance CLI.
 #![forbid(unsafe_code)]
+mod apar;
 use oba_rules::{evaluate, Inputs, Params};
 use serde_json::{json, Value};
 use std::{
@@ -182,6 +183,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .cloned()
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    if args.get(1).map(String::as_str) == Some("apar") {
+        let id = option("--rule").ok_or("apar requires --rule")?;
+        oba_rules::require_native(&id)?;
+        let input = apar::read(Path::new(
+            &option("--input").ok_or("apar requires --input CSV")?,
+        ))?;
+        let binding = serde_json::from_slice(&fs::read(
+            option("--binding").ok_or("apar requires --binding JSON")?,
+        )?)?;
+        let params = if let Some(path) = option("--params") {
+            serde_json::from_slice(&fs::read(path)?)?
+        } else {
+            json!({})
+        };
+        let params = serde_json::from_value(params)?;
+        let output = oba_rules::apar::evaluate(&id, &input, &params, &binding)?;
+        println!("{}", serde_json::to_string(&output)?);
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("list") {
         println!("{}", serde_json::to_string(&oba_rules::metadata())?);
         return Ok(());
@@ -205,7 +225,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             continue;
         }
         let source_profile = card["pipeline"].get("profile").is_some();
-        let folder = if source_profile {
+        let apar_profile = card["pipeline"].get("apar").is_some();
+        let folder = if apar_profile {
+            format!(
+                "apar/{}",
+                id.strip_prefix("apar.").ok_or("Unknown APAR binding")?
+            )
+        } else if source_profile {
             format!(
                 "openfdd/{}",
                 id.strip_prefix("openfdd.")
@@ -246,7 +272,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let parent = path.parent().unwrap();
             let expected = load(&parent.join("expected.json"));
             let mut differences = vec![];
-            let actual = if source_profile {
+            let actual = if apar_profile {
+                let params = serde_json::from_value(case["params"].clone())?;
+                oba_rules::apar::evaluate(
+                    id,
+                    &apar::read(&parent.join("input.csv"))?,
+                    &params,
+                    &case["aparBinding"],
+                )?
+            } else if source_profile {
                 let mut parameters = case["params"].clone();
                 if !case["pollSeconds"].is_null() {
                     parameters["pollSeconds"] = case["pollSeconds"].clone();
@@ -289,7 +323,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             for (key, value) in expected["summary"].as_object().unwrap() {
                 let got = &actual_json["summary"][key];
                 let equal = if key.ends_with("Seconds") {
-                    if source_profile {
+                    if source_profile || apar_profile {
                         got.as_f64().unwrap().to_bits() == value.as_f64().unwrap().to_bits()
                     } else {
                         (got.as_f64().unwrap() - value.as_f64().unwrap()).abs() <= tolerance

@@ -1,0 +1,354 @@
+{
+  "policyId": "oba-apar-table-v1",
+  "scope": "Additive left-to-right conjunction clarification; original351 cases unchanged; no candidate evaluator executed to author expectations",
+  "controls": [
+    {
+      "id": "r03-false-command-skips-overflow",
+      "ruleId": "apar.r03",
+      "input": {
+        "timestamps": [
+          0,
+          60
+        ],
+        "occupied": [
+          1,
+          1
+        ],
+        "suppliedMode": [
+          1,
+          1
+        ],
+        "supplyAirTemperature": [
+          -1e+308,
+          -1e+308
+        ],
+        "supplyAirTemperatureSetpoint": [
+          1e+308,
+          1e+308
+        ],
+        "heatingCommandPercent": [
+          50,
+          50
+        ]
+      },
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 1
+      },
+      "expected": {
+        "raw": [
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 60,
+          "coveredSeconds": 60,
+          "faultSeconds": 0
+        },
+        "unrepresentableArithmetic": [
+          0,
+          0
+        ]
+      },
+      "basis": "Required current operands are finite and present. The full-command conjunct is true at normalized1, false at0.5 with allowance0.02. Only a true first conjunct attempts the displayed subtraction of opposite-sign1e308 operands. A false first conjunct determines false without an attempted overflow. These are hand-authored Boolean/arithmetic facts, not evaluator outputs."
+    },
+    {
+      "id": "r03-true-command-overflow",
+      "ruleId": "apar.r03",
+      "input": {
+        "timestamps": [
+          0,
+          60
+        ],
+        "occupied": [
+          1,
+          1
+        ],
+        "suppliedMode": [
+          1,
+          1
+        ],
+        "supplyAirTemperature": [
+          -1e+308,
+          -1e+308
+        ],
+        "supplyAirTemperatureSetpoint": [
+          1e+308,
+          1e+308
+        ],
+        "heatingCommandPercent": [
+          100,
+          100
+        ]
+      },
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 1
+      },
+      "expected": {
+        "raw": [
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unrepresentable_arithmetic",
+          "activeSeconds": 60,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "unrepresentableArithmetic": [
+          1,
+          1
+        ]
+      },
+      "basis": "Required current operands are finite and present. The full-command conjunct is true at normalized1, false at0.5 with allowance0.02. Only a true first conjunct attempts the displayed subtraction of opposite-sign1e308 operands. A false first conjunct determines false without an attempted overflow. These are hand-authored Boolean/arithmetic facts, not evaluator outputs."
+    },
+    {
+      "id": "r13-false-command-skips-overflow",
+      "ruleId": "apar.r13",
+      "input": {
+        "timestamps": [
+          0,
+          60
+        ],
+        "occupied": [
+          1,
+          1
+        ],
+        "suppliedMode": [
+          3,
+          3
+        ],
+        "supplyAirTemperature": [
+          1e+308,
+          1e+308
+        ],
+        "supplyAirTemperatureSetpoint": [
+          -1e+308,
+          -1e+308
+        ],
+        "coolingCommandPercent": [
+          50,
+          50
+        ]
+      },
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 1
+      },
+      "expected": {
+        "raw": [
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 60,
+          "coveredSeconds": 60,
+          "faultSeconds": 0
+        },
+        "unrepresentableArithmetic": [
+          0,
+          0
+        ]
+      },
+      "basis": "Required current operands are finite and present. The full-command conjunct is true at normalized1, false at0.5 with allowance0.02. Only a true first conjunct attempts the displayed subtraction of opposite-sign1e308 operands. A false first conjunct determines false without an attempted overflow. These are hand-authored Boolean/arithmetic facts, not evaluator outputs."
+    },
+    {
+      "id": "r13-true-command-overflow",
+      "ruleId": "apar.r13",
+      "input": {
+        "timestamps": [
+          0,
+          60
+        ],
+        "occupied": [
+          1,
+          1
+        ],
+        "suppliedMode": [
+          3,
+          3
+        ],
+        "supplyAirTemperature": [
+          1e+308,
+          1e+308
+        ],
+        "supplyAirTemperatureSetpoint": [
+          -1e+308,
+          -1e+308
+        ],
+        "coolingCommandPercent": [
+          100,
+          100
+        ]
+      },
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 1
+      },
+      "expected": {
+        "raw": [
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unrepresentable_arithmetic",
+          "activeSeconds": 60,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "unrepresentableArithmetic": [
+          1,
+          1
+        ]
+      },
+      "basis": "Required current operands are finite and present. The full-command conjunct is true at normalized1, false at0.5 with allowance0.02. Only a true first conjunct attempts the displayed subtraction of opposite-sign1e308 operands. A false first conjunct determines false without an attempted overflow. These are hand-authored Boolean/arithmetic facts, not evaluator outputs."
+    },
+    {
+      "id": "r19-false-command-skips-overflow",
+      "ruleId": "apar.r19",
+      "input": {
+        "timestamps": [
+          0,
+          60
+        ],
+        "occupied": [
+          1,
+          1
+        ],
+        "suppliedMode": [
+          4,
+          4
+        ],
+        "supplyAirTemperature": [
+          1e+308,
+          1e+308
+        ],
+        "supplyAirTemperatureSetpoint": [
+          -1e+308,
+          -1e+308
+        ],
+        "coolingCommandPercent": [
+          50,
+          50
+        ]
+      },
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 1
+      },
+      "expected": {
+        "raw": [
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 60,
+          "coveredSeconds": 60,
+          "faultSeconds": 0
+        },
+        "unrepresentableArithmetic": [
+          0,
+          0
+        ]
+      },
+      "basis": "Required current operands are finite and present. The full-command conjunct is true at normalized1, false at0.5 with allowance0.02. Only a true first conjunct attempts the displayed subtraction of opposite-sign1e308 operands. A false first conjunct determines false without an attempted overflow. These are hand-authored Boolean/arithmetic facts, not evaluator outputs."
+    },
+    {
+      "id": "r19-true-command-overflow",
+      "ruleId": "apar.r19",
+      "input": {
+        "timestamps": [
+          0,
+          60
+        ],
+        "occupied": [
+          1,
+          1
+        ],
+        "suppliedMode": [
+          4,
+          4
+        ],
+        "supplyAirTemperature": [
+          1e+308,
+          1e+308
+        ],
+        "supplyAirTemperatureSetpoint": [
+          -1e+308,
+          -1e+308
+        ],
+        "coolingCommandPercent": [
+          100,
+          100
+        ]
+      },
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 1
+      },
+      "expected": {
+        "raw": [
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unrepresentable_arithmetic",
+          "activeSeconds": 60,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "unrepresentableArithmetic": [
+          1,
+          1
+        ]
+      },
+      "basis": "Required current operands are finite and present. The full-command conjunct is true at normalized1, false at0.5 with allowance0.02. Only a true first conjunct attempts the displayed subtraction of opposite-sign1e308 operands. A false first conjunct determines false without an attempted overflow. These are hand-authored Boolean/arithmetic facts, not evaluator outputs."
+    }
+  ]
+}

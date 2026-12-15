@@ -13,7 +13,7 @@ from .core.csv_ingress import read_numeric_csv
 from .core.timebase import utc_index
 
 
-def compare(actual, expected, tolerance):
+def compare(actual, expected, tolerance, *, strict=False):
     errors = []
     for field in ("raw", "confirmed"):
         if actual[field] != expected[field]:
@@ -22,7 +22,8 @@ def compare(actual, expected, tolerance):
         observed = actual["summary"].get(key)
         equal = observed == value
         if (
-            "profileId" not in expected
+            not strict
+            and "profileId" not in expected
             and key.endswith("Seconds")
             and isinstance(observed, (int, float))
         ):
@@ -58,7 +59,11 @@ def main():
             expected = json.loads((case_path.parent / "expected.json").read_text())
             errors = []
             try:
-                if "profile" in card["pipeline"]:
+                if "apar" in card["pipeline"]:
+                    from .apar.csv_ingress import read_apar_csv
+
+                    frame = read_apar_csv(case_path.parent / "input.csv")
+                elif "profile" in card["pipeline"]:
                     from .source_profile import read_source_csv
 
                     frame = read_source_csv(case_path.parent / "input.csv")
@@ -68,7 +73,10 @@ def main():
                 parameters = dict(case.get("params", {}))
                 if "profile" in card["pipeline"] and case.get("pollSeconds") is not None:
                     parameters["pollSeconds"] = case["pollSeconds"]
-                actual = run(card["id"], frame, parameters).as_dict()
+                arguments = (
+                    {"apar_binding": case.get("aparBinding")} if "apar" in card["pipeline"] else {}
+                )
+                actual = run(card["id"], frame, parameters, **arguments).as_dict()
                 diagnostics.append(
                     {
                         "ruleId": card["id"],
@@ -84,7 +92,7 @@ def main():
                 tolerance = case.get("tolerance", 0)
                 if isinstance(tolerance, dict):
                     tolerance = tolerance.get("absoluteSeconds", 0)
-                errors = compare(actual, expected, tolerance)
+                errors = compare(actual, expected, tolerance, strict="apar" in card["pipeline"])
             except (ValueError, KeyError, NotImplementedError) as error:
                 errors = [str(error)]
             results.append(

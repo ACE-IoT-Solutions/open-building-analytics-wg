@@ -254,6 +254,16 @@ function change() {
                 "
             /></label>
           </div>
+          <label
+            v-if="s.profiles.find((p) => p.id === job.ruleId)?.aparPolicyId"
+          >
+            Qualified APAR equipment and context binding (JSON)
+            <textarea v-model="job.aparBindingText" rows="12" @input="change" />
+            Supply the hardware identity, occupancy source, command/minimum
+            bindings and derived or qualified supplied context. Mapping does not
+            infer them from your CSV. Classifier tolerances must match the
+            parameters.
+          </label>
         </details>
       </fieldset>
       <fieldset v-if="s.required.length" :disabled="s.busy" @change="change">

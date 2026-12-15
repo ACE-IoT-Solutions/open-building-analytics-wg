@@ -106,9 +106,15 @@ def test_every_apar_presentation_is_current(number):
 
 
 @pytest.mark.parametrize("number", [1, 2, 24, 28])
-def test_unavailable_apar_refuses_before_canonical_preprocessing(number):
+def test_unavailable_apar_refuses_before_canonical_preprocessing(number, monkeypatch):
     from open_building_analytics import run
 
+    from open_building_analytics import engine
+
+    # An absent capability still refuses before bindings, malformed frames or overrides.
+    card = deepcopy(engine.describe(f"apar.r{number:02}"))
+    card["implementations"]["python"]["status"] = "not_implemented"
+    monkeypatch.setattr(engine, "describe", lambda rule_id: card)
     # Both malformed frame and override must be irrelevant to unavailable capability.
     with pytest.raises(NotImplementedError, match="not_implemented"):
         run(f"apar.r{number:02}", pd.DataFrame({"not_a_role": ["invalid"]}), {"bad": True})

@@ -1,0 +1,78 @@
+{
+  "scope": "Immutable finite numeric-cell preparation only; no numerical predicate/temporal/state/result cache",
+  "base": "fa814d2c0fe7641e9d6d5f1073206bd9c75550ca",
+  "beforeControlsSha256": "b97ff6d6596d13b6ae01bbf4e2aef86fd656efe399cb94bc18f2e324bf7c59d5",
+  "allSixRuntimePinsUnchanged": true,
+  "analysis": {
+    "originalCI": 49466579925,
+    "artifact": 16846010008,
+    "artifactSha256": "dd4cdb05976d6561ea73dd49cd87b6ff09e5b16e92f6ef925aedcd322c7e8f40",
+    "actualThresholdFailures": {
+      "apar.r08": 5.100000000005821,
+      "apar.r12": 5.2999999999883585,
+      "apar.r18": 6.2999999999883585,
+      "apar.r21": 7.300000000017462
+    },
+    "dependency": "serde_json 1.0.145",
+    "dependencyNumberSourceSha256": "186c2da2243afda82848a81fa401142ae8cc58ed820b3c3155b1dd5ab58f52fa",
+    "mechanism": "With arbitrary_precision, Number::as_f64 reparses its owned decimal string. The original row loop repeatedly calls numeric/as_f64 for immutable occupancy/mode/command/operand cells. Prepared columns decode each cell once using the identical numeric function.",
+    "causalLimit": "No claim that this explains all timing tails or establishes the measured speedup; Root must rebuild and measure unchanged workload."
+  },
+  "checks": {
+    "workspaceRustTests": 109,
+    "existingRustTests": 105,
+    "newFocusedTests": 4,
+    "fullRawVsPreparedOutputCases": 351,
+    "handFiniteAndTypedCellWitnesses": 15,
+    "signedZeroAndMinimumSubnormalBits": "explicit original-input bit constants",
+    "freshParametersAndBinding": true,
+    "immutableInputOwnership": true,
+    "rawTypedValidationAndErrorPriority": true,
+    "strictClippy": "pass",
+    "rustfmt": "pass",
+    "explicitRUSTCAndRUSTDOC": "1.85.0",
+    "msrvAllTargets": "pass",
+    "wasm32Compilation": "pass",
+    "actualPreparedWasmExecution": "pending Root rebuild",
+    "performance": "not run"
+  },
+  "preserved": [
+    "Original AparInput retained privately and owned",
+    "Fresh Contract::resolve with current ID/parameters/binding every call",
+    "Unchanged contract.validate_input on original typed input every call",
+    "Exact same engine and context logic via private Observation trait",
+    "Raw evaluate and classify_context remain available",
+    "Predicates, math, diagnostics, summary, contract, registry, package bundles and all expectations untouched"
+  ],
+  "tradeoffs": [
+    "One additional Vec<Option<f64>> per immutable numeric/metadata column; original typed cells retained",
+    "Timestamp validation and equipment identity scans still run every evaluation",
+    "No annual, hardware-independent or CI latency claim from these functional checks"
+  ],
+  "logs": [
+    {
+      "path": "docs/evidence/apar-prepared-input/_generated/oba-apar-prepared-clippy.log",
+      "sha256": "ecb23e19980195a38795df2edc5307cd53c74ab28a709a3607f5312b5fc36358"
+    },
+    {
+      "path": "docs/evidence/apar-prepared-input/_generated/oba-apar-prepared-focused.log",
+      "sha256": "9c387a41e1b299eec43306ede46a734c45177701f27eb59c93bc061f8a6db0b9"
+    },
+    {
+      "path": "docs/evidence/apar-prepared-input/_generated/oba-apar-prepared-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/apar-prepared-input/_generated/oba-apar-prepared-msrv.log",
+      "sha256": "25f5e904bcd8be6b46ea3a1978711c07c1340bf55b02447fb425c38dd38d017c"
+    },
+    {
+      "path": "docs/evidence/apar-prepared-input/_generated/oba-apar-prepared-wasm.log",
+      "sha256": "bca9649e80b4b7167bf67637a4c814dacec093cf8352d32de0d76cabf2668b2d"
+    },
+    {
+      "path": "docs/evidence/apar-prepared-input/_generated/oba-apar-prepared-workspace.log",
+      "sha256": "799651ef51bb2bdadce26dd1e8e47c1edcc87c802ebb975735051ac2597a3baa"
+    }
+  ]
+}

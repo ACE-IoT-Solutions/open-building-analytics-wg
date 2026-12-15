@@ -7,6 +7,7 @@ const cards: Rule[] = readdirSync("src/data/generated")
   // This workload preserves the canonical 0.2 baseline; Source execution has its own admission.
   .filter(
     (card) =>
+      card.specVersion === "0.2.0" &&
       !("profile" in card.pipeline) &&
       card.implementations.rust.status !== "not_implemented",
   );

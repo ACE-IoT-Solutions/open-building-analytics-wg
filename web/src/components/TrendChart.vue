@@ -7,6 +7,7 @@ const props = defineProps<{
   sample: number;
   coordinates?: Float64Array;
   maxGap: number;
+  cadenceSeconds?: number;
 }>();
 const role = ref(props.roles[0]);
 const times = computed(() =>
@@ -52,7 +53,9 @@ const signal = computed(() => {
       if (!Number.isFinite(value)) return "";
       return !index ||
         !Number.isFinite(samples[index - 1]) ||
-        timestamps[index] - timestamps[index - 1] > gap
+        timestamps[index] - timestamps[index - 1] > gap ||
+        (props.cadenceSeconds !== undefined &&
+          timestamps[index] - timestamps[index - 1] !== props.cadenceSeconds)
         ? `M${px(index)},${py(value)}`
         : `H${px(index)} V${py(value)}`;
     })
@@ -71,6 +74,7 @@ let geometryCache:
       origin: number;
       span: number;
       gap: number;
+      cadence?: number;
       bands: Band[];
     }
   | undefined;
@@ -84,6 +88,7 @@ const geometry = computed(() => {
     geometryCache.origin === origin &&
     geometryCache.span === span &&
     geometryCache.gap === gap &&
+    geometryCache.cadence === props.cadenceSeconds &&
     timestamps.length === geometryCache.timestamps.length &&
     timestamps.every((time, index) => time === geometryCache!.timestamps[index])
   )
@@ -99,12 +104,22 @@ const geometry = computed(() => {
     bands.push({
       start,
       end,
-      gap: end - start > gap,
+      gap:
+        end - start > gap ||
+        (props.cadenceSeconds !== undefined &&
+          end - start !== props.cadenceSeconds),
       upper: `M${x},200${tail}`,
       lower: `M${x},240${tail}`,
     });
   }
-  geometryCache = { timestamps, origin, span, gap, bands };
+  geometryCache = {
+    timestamps,
+    origin,
+    span,
+    gap,
+    cadence: props.cadenceSeconds,
+    bands,
+  };
   return bands;
 });
 const bandPaths = computed(() => {

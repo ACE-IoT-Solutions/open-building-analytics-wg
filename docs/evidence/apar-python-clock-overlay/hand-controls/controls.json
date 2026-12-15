@@ -1,0 +1,119 @@
+{
+  "scope": "Independent exact integer/IEEE754 clock admission facts; no candidate evaluator generates expectations",
+  "projection": "Truncate integer ns toward zero to whole seconds and signed remainder; float(whole)+(float(remainder)/1e9). Check original and projected strict order and exact60-second adjacency classification.",
+  "controls": [
+    {
+      "id": "whole-second-links",
+      "utcNanoseconds": [
+        "1767225600000000000",
+        "1767225660000000000"
+      ],
+      "expected": {
+        "accepted": true,
+        "admitted60SecondLink": true
+      }
+    },
+    {
+      "id": "offgrid100ns-must-not-become-link",
+      "utcNanoseconds": [
+        "1767225600000000000",
+        "1767225660000000100"
+      ],
+      "expected": {
+        "accepted": false,
+        "admitted60SecondLink": null,
+        "code": "invalid_timestamp",
+        "path": "/rows/1/timestamp"
+      }
+    },
+    {
+      "id": "offgrid1us-remains-gap",
+      "utcNanoseconds": [
+        "1767225600000000000",
+        "1767225660000001000"
+      ],
+      "expected": {
+        "accepted": true,
+        "admitted60SecondLink": false
+      }
+    },
+    {
+      "id": "constant100ns-origin-offset",
+      "utcNanoseconds": [
+        "1767225600000000100",
+        "1767225660000000100"
+      ],
+      "expected": {
+        "accepted": true,
+        "admitted60SecondLink": true
+      }
+    },
+    {
+      "id": "exact-link-crosses-f64-spacing-boundary",
+      "utcNanoseconds": [
+        "2147483618000000300",
+        "2147483678000000300"
+      ],
+      "expected": {
+        "accepted": false,
+        "admitted60SecondLink": null,
+        "code": "invalid_timestamp",
+        "path": "/rows/1/timestamp"
+      }
+    },
+    {
+      "id": "original-clock-decreases",
+      "utcNanoseconds": [
+        "1767225600000000100",
+        "1767225600000000000"
+      ],
+      "expected": {
+        "accepted": false,
+        "admitted60SecondLink": null,
+        "code": "invalid_timestamp",
+        "path": "/rows/1/timestamp"
+      }
+    },
+    {
+      "id": "distinct-ns-project-to-duplicate",
+      "utcNanoseconds": [
+        "1767225600000000000",
+        "1767225600000000100"
+      ],
+      "expected": {
+        "accepted": false,
+        "admitted60SecondLink": null,
+        "code": "invalid_timestamp",
+        "path": "/rows/1/timestamp"
+      }
+    },
+    {
+      "id": "missing-timestamp",
+      "utcNanoseconds": [
+        "1767225600000000000",
+        null
+      ],
+      "expected": {
+        "accepted": false,
+        "admitted60SecondLink": null,
+        "code": "invalid_timestamp",
+        "path": "/rows/1/timestamp"
+      }
+    },
+    {
+      "id": "negative-subsecond-projection",
+      "utcNanoseconds": [
+        "-1",
+        "59999999999"
+      ],
+      "expected": {
+        "accepted": true,
+        "admitted60SecondLink": true,
+        "projectedSeconds": [
+          -1e-09,
+          59.999999999
+        ]
+      }
+    }
+  ]
+}

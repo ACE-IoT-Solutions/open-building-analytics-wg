@@ -1,3 +1,4 @@
+import { AparRetainedTransport } from "./apar-retained-transport";
 import type { Summary } from "./generated/rust";
 
 export interface RuleInput {
@@ -6,6 +7,8 @@ export interface RuleInput {
   timestampsUtc?: string[];
   equipmentIds?: string[];
 }
+export type AparBinding =
+  import("./generated/cards").HttpsOpenBuildingAnalyticsOrgSpecAparBindingSchemaJson;
 export interface SourceExecution {
   version: string;
   clockMicroseconds: string[];
@@ -39,15 +42,19 @@ export interface RuleOutput {
 }
 export interface EngineRequest {
   requestId: number;
-  type: "list" | "describe" | "run";
+  type: "list" | "describe" | "run" | "run-retained";
+  inputToken?: string;
   ruleId?: string;
   input?: RuleInput;
   params?: Record<string, number>;
+  aparBinding?: AparBinding;
 }
 export interface EngineResponse {
   requestId: number;
   result?: unknown;
   error?: string;
+  errorCode?: string;
+  inputToken?: string;
 }
 export class Engine {
   private worker = new Worker(
@@ -57,42 +64,60 @@ export class Engine {
   private nextId = 0;
   private pending = new Map<
     number,
-    { resolve: (result: unknown) => void; reject: (error: Error) => void }
+    {
+      resolve: (result: EngineResponse) => void;
+      reject: (error: Error) => void;
+    }
   >();
+  private aparTransport = new AparRetainedTransport((request) =>
+    this.reply(request),
+  );
   constructor() {
     this.worker.onmessage = ({ data }: MessageEvent<EngineResponse>) => {
       const pending = this.pending.get(data.requestId);
       if (!pending) return;
       this.pending.delete(data.requestId);
-      if (data.error) pending.reject(new Error(data.error));
-      else pending.resolve(data.result);
+      pending.resolve(data);
     };
     this.worker.onerror = (event) => this.fail(new Error(event.message));
   }
   private fail(error: Error) {
+    this.aparTransport.clear();
     for (const pending of this.pending.values()) pending.reject(error);
     this.pending.clear();
   }
-  request(request: Omit<EngineRequest, "requestId">): Promise<unknown> {
+  private reply(
+    request: Omit<EngineRequest, "requestId">,
+  ): Promise<EngineResponse> {
     const requestId = ++this.nextId;
     return new Promise((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
       this.worker.postMessage({ ...request, requestId });
     });
   }
+  async request(request: Omit<EngineRequest, "requestId">): Promise<unknown> {
+    const reply = await this.reply(request);
+    if (reply.error) throw new Error(reply.error);
+    return reply.result;
+  }
   async run(
     ruleId: string,
     input: RuleInput,
     params: Record<string, number>,
+    aparBinding?: AparBinding,
   ): Promise<RuleOutput> {
+    if (ruleId.startsWith("apar."))
+      return this.aparTransport.run(ruleId, input, params, aparBinding);
     return (await this.request({
       type: "run",
       ruleId,
       input,
       params,
+      aparBinding,
     })) as RuleOutput;
   }
   close() {
+    this.aparTransport.dispose();
     this.worker.terminate();
     this.fail(new Error("Engine closed"));
   }

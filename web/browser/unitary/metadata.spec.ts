@@ -28,20 +28,26 @@ test("compiled worker refuses unitary metadata before invalid numerical input", 
       ).filter((card) => card.pipeline.unitary);
       const errors = [];
       for (const card of cards) {
-        const response = await call({
-          type: "run",
-          ruleId: card.id,
-          input: {
+        for (const input of [
+          undefined,
+          {
             timestamps: new Float64Array([NaN]),
+            timestampsUtc: ["invalid-clock-before-NIM"],
             columns: { invalid: "bad" },
           },
-          params: { invalid: true },
-        });
-        errors.push({
-          id: card.id,
-          error: response.error,
-          hasResult: response.result !== undefined,
-        });
+        ]) {
+          const response = await call({
+            type: "run",
+            ruleId: card.id,
+            input,
+            params: { invalid: true },
+          });
+          errors.push({
+            id: card.id,
+            error: response.error,
+            hasResult: response.result !== undefined,
+          });
+        }
       }
       return { ids: cards.map((card) => card.id), errors };
     } finally {
@@ -59,7 +65,7 @@ test("compiled worker refuses unitary metadata before invalid numerical input", 
     ),
   ];
   expect(evidence.ids.sort()).toEqual(ids.sort());
-  expect(evidence.errors).toHaveLength(19);
+  expect(evidence.errors).toHaveLength(38);
   for (const item of evidence.errors) {
     expect(item.error).toContain(
       `not_implemented: no native Rust kernel for ${item.id}`,

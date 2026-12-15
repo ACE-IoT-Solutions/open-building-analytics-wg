@@ -109,11 +109,16 @@ fn catalog_separates_definitions_from_native_capabilities() {
         let card = describe(id).unwrap();
         assert_eq!(card["status"], "draft");
         assert_eq!(card["specVersion"], "0.4.0");
-        for entry in card["implementations"].as_object().unwrap().values() {
-            assert_eq!(entry["status"], "not_implemented");
-            assert!(entry["path"].is_null());
+        for (language, entry) in card["implementations"].as_object().unwrap() {
+            if language == "rust" || language == "python" {
+                assert_eq!(entry["status"], "implemented");
+                assert!(root.join(entry["path"].as_str().unwrap()).is_file());
+            } else {
+                assert_eq!(entry["status"], "not_implemented");
+                assert!(entry["path"].is_null());
+            }
         }
-        assert!(require_native(id).unwrap_err().contains("not_implemented"));
+        require_native(id).unwrap();
         assert!(evaluate(
             id,
             &Inputs {
@@ -123,17 +128,22 @@ fn catalog_separates_definitions_from_native_capabilities() {
             &Params::new()
         )
         .unwrap_err()
-        .contains("not_implemented"));
+        .contains("apar_binding"));
+        assert!(RuleState::new(id, &Params::new())
+            .err()
+            .unwrap()
+            .contains("batch_only"));
     }
     let native: Vec<_> = cards
         .iter()
         .filter(|card| card["implementations"]["rust"]["status"] != "not_implemented")
         .collect();
-    assert_eq!(native.len(), 31);
+    assert_eq!(native.len(), 59);
     let expected_native: BTreeSet<_> = (1..=15)
         .map(|n| format!("g36.mzvav.fc{n:02}"))
         .chain(std::iter::once("oba.sensor.flatline".to_owned()))
         .chain(source)
+        .chain(apar.iter().cloned())
         .collect();
     let native_ids: BTreeSet<_> = native
         .iter()

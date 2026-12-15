@@ -1,22 +1,45 @@
 /// <reference lib="webworker" />
 import init, {
   list_rules,
+  ensure_native,
   describe,
   run,
   run_source,
   source_utc_seconds,
+  apar_utc_seconds,
+  AparBatch,
 } from "../../pkg/oba_wasm";
 import type { EngineRequest, RuleOutput } from "../lib/runtime";
+import { AparTransportCache } from "./apar-transport-cache";
 const ready = init();
+const aparTransport = new AparTransportCache(
+  (id, timestamps, columns, equipmentIds) =>
+    new AparBatch(id, timestamps, columns, equipmentIds),
+  apar_utc_seconds,
+);
 let sourceRules: Set<string> | undefined;
+let aparRules: Set<string> | undefined;
+const aparSession = crypto.randomUUID();
+let aparSequence = 0;
+let aparInputToken: string | undefined;
 self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
   try {
     await ready;
     let result: unknown;
+    let inputToken: string | undefined;
     if (data.type === "list") result = list_rules();
     else if (data.type === "describe") result = describe(data.ruleId!);
     else {
-      if (!data.input || !data.ruleId)
+      if (!data.ruleId) throw new Error("Run needs rule id and input");
+      ensure_native(data.ruleId);
+      aparRules ||= new Set(
+        (list_rules() as { id: string; pipeline: { apar?: unknown } }[])
+          .filter((card) => card.pipeline.apar)
+          .map((card) => card.id),
+      );
+      if (data.type !== "run-retained" && aparRules.has(data.ruleId))
+        aparInputToken = undefined;
+      if (data.type !== "run-retained" && !data.input)
         throw new Error("Run needs rule id and input");
       sourceRules ||= new Set(
         (list_rules() as { id: string; pipeline: { profile?: unknown } }[])
@@ -24,18 +47,48 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
           .map((card) => card.id),
       );
       const evaluate = sourceRules.has(data.ruleId) ? run_source : run;
-      result = evaluate(
-        data.ruleId,
-        data.input.timestampsUtc
-          ? source_utc_seconds(data.input.timestampsUtc)
-          : data.input.timestamps,
-        data.input.columns,
-        data.params || {},
-        data.input.equipmentIds,
-      );
+      if (data.type === "run-retained") {
+        if (
+          !aparRules.has(data.ruleId) ||
+          typeof data.inputToken !== "string" ||
+          data.inputToken !== aparInputToken
+        ) {
+          self.postMessage({
+            requestId: data.requestId,
+            error: "Unknown or stale APAR input token",
+            errorCode: "stale_apar_input",
+          });
+          return;
+        }
+        result = aparTransport.runRetained(
+          data.ruleId,
+          data.params || {},
+          data.aparBinding,
+        );
+        inputToken = aparInputToken;
+      } else if (aparRules.has(data.ruleId)) {
+        result = aparTransport.run(
+          data.ruleId,
+          data.input!,
+          data.params || {},
+          data.aparBinding,
+        );
+        inputToken = aparInputToken = `${aparSession}:${++aparSequence}`;
+      } else {
+        const timestamps = data.input!.timestampsUtc
+          ? source_utc_seconds(data.input!.timestampsUtc)
+          : data.input!.timestamps;
+        result = evaluate(
+          data.ruleId,
+          timestamps,
+          data.input!.columns,
+          data.params || {},
+          data.input!.equipmentIds,
+        );
+      }
     }
     const transfers: Transferable[] = [];
-    if (data.type === "run") {
+    if (data.type === "run" || data.type === "run-retained") {
       const output = result as RuleOutput;
       transfers.push(
         output.raw.buffer as ArrayBuffer,
@@ -46,7 +99,14 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
       for (const values of Object.values(output.timeline || {}))
         transfers.push(values.buffer as ArrayBuffer);
     }
-    self.postMessage({ requestId: data.requestId, result }, transfers);
+    self.postMessage(
+      {
+        requestId: data.requestId,
+        result,
+        ...(inputToken ? { inputToken } : {}),
+      },
+      transfers,
+    );
   } catch (error) {
     self.postMessage({ requestId: data.requestId, error: String(error) });
   }

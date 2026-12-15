@@ -1,0 +1,48 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+FF.......F                                                               [100%]
+=================================== FAILURES ===================================
+___ test_independent_source_peer_mixed_clock_controls[datetime-then-raw-f64] ___
+
+control = {'exactDeltaNanoseconds': '59999999900', 'exactNanoseconds': ['1767225600000000100', '1767225660000000000'], 'expected...'invalid_timestamp: original interval is not60seconds but projected interval becomes60', 'id': 'datetime-then-raw-f64'}
+
+    @pytest.mark.parametrize("control", CONTROLS, ids=lambda control: control["id"])
+    def test_independent_source_peer_mixed_clock_controls(control):
+        ticks = [int(value) for value in control["exactNanoseconds"]]
+        if control["id"] == "datetime-then-raw-f64":
+            times = [pd.Timestamp(ticks[0], unit="ns", tz="UTC"), float(ticks[1] // 1_000_000_000)]
+        else:
+            times = [float(ticks[0] // 1_000_000_000), pd.Timestamp(ticks[1], unit="ns", tz="UTC")]
+>       with pytest.raises(APARError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'open_building_analytics.apar.context.APARError'>
+
+packages/python/tests/apar_public/test_apar_clock_domains.py:35: Failed
+___ test_independent_source_peer_mixed_clock_controls[raw-f64-then-datetime] ___
+
+control = {'exactDeltaNanoseconds': '60000000100', 'exactNanoseconds': ['1767225600000000000', '1767225660000000100'], 'expected...'invalid_timestamp: original interval is not60seconds but projected interval becomes60', 'id': 'raw-f64-then-datetime'}
+
+    @pytest.mark.parametrize("control", CONTROLS, ids=lambda control: control["id"])
+    def test_independent_source_peer_mixed_clock_controls(control):
+        ticks = [int(value) for value in control["exactNanoseconds"]]
+        if control["id"] == "datetime-then-raw-f64":
+            times = [pd.Timestamp(ticks[0], unit="ns", tz="UTC"), float(ticks[1] // 1_000_000_000)]
+        else:
+            times = [float(ticks[0] // 1_000_000_000), pd.Timestamp(ticks[1], unit="ns", tz="UTC")]
+>       with pytest.raises(APARError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'open_building_analytics.apar.context.APARError'>
+
+packages/python/tests/apar_public/test_apar_clock_domains.py:35: Failed
+_________ test_first_coordinate_domain_change_uses_original_row_index __________
+
+    def test_first_coordinate_domain_change_uses_original_row_index():
+>       with pytest.raises(APARError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'open_building_analytics.apar.context.APARError'>
+
+packages/python/tests/apar_public/test_apar_clock_domains.py:54: Failed
+=========================== short test summary info ============================
+FAILED packages/python/tests/apar_public/test_apar_clock_domains.py::test_independent_source_peer_mixed_clock_controls[datetime-then-raw-f64]
+FAILED packages/python/tests/apar_public/test_apar_clock_domains.py::test_independent_source_peer_mixed_clock_controls[raw-f64-then-datetime]
+FAILED packages/python/tests/apar_public/test_apar_clock_domains.py::test_first_coordinate_domain_change_uses_original_row_index
+3 failed, 7 passed in 3.21s

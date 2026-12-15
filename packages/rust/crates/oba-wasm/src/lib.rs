@@ -1,6 +1,8 @@
 //! Typed-array browser bindings for native educational rule kernels.
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
+mod apar;
+pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};
 use oba_rules::{Inputs, Params};
 use serde::Serialize;
@@ -8,6 +10,13 @@ use wasm_bindgen::prelude::*;
 
 fn error(value: impl ToString) -> JsValue {
     JsValue::from_str(&value.to_string())
+}
+fn checked_timestamps(values: &Float64Array) -> Result<Vec<f64>, JsValue> {
+    let raw: &JsValue = values.as_ref();
+    if !raw.is_instance_of::<Float64Array>() {
+        return Err(error("invalid_input: /timestamps must be Float64Array"));
+    }
+    Ok(values.to_vec())
 }
 /// List compiled rule-card metadata.
 #[wasm_bindgen]
@@ -20,6 +29,11 @@ pub fn describe(id: &str) -> Result<JsValue, JsValue> {
     let card = oba_rules::describe(id).map_err(error)?;
     js_sys::JSON::parse(&serde_json::to_string(&card).map_err(error)?)
 }
+/// Check native availability before decoding browser request fields.
+#[wasm_bindgen]
+pub fn ensure_native(id: &str) -> Result<(), JsValue> {
+    oba_rules::require_native(id).map_err(error)
+}
 /// Run one rule with SI typed-array columns. NaN inputs represent missing observations.
 /// Outputs use Int8Array codes -1 unknown, 0 false, 1 true and a JSON-compatible summary.
 #[wasm_bindgen]
@@ -31,7 +45,7 @@ pub fn run(
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
     let mut input = Inputs {
-        timestamps: timestamps.to_vec(),
+        timestamps: checked_timestamps(timestamps)?,
         columns: Default::default(),
     };
     for key in Object::keys(columns).iter() {
@@ -142,10 +156,10 @@ pub fn run_source(
     params: JsValue,
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
+    oba_rules::require_native(id).map_err(error)?;
     use oba_rules::source_profile::{SourceInput, SourceTimestamp};
     let mut input = SourceInput {
-        timestamps: timestamps
-            .to_vec()
+        timestamps: checked_timestamps(timestamps)?
             .into_iter()
             .map(SourceTimestamp::Seconds)
             .collect(),

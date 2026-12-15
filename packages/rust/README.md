@@ -1,7 +1,7 @@
 # Native Rust and WebAssembly
 
 `oba-rules` implements 16 canonical rules and 15 separately named pinned
-Open-FDD source-profile rules. Cards compile into metadata; they do not generate
+Open-FDD source-profile rules, plus28 separately bound APAR conditions. Cards compile into metadata; they do not generate
 the handwritten native predicates. No dataframe, Python or SQL runtime is used.
 
 ```sh
@@ -39,3 +39,33 @@ typed oversized numbers, ignored fields and finite canonical values retain the
 reviewed ingress contract. The native source numeric codec preserves PostgreSQL
 literal routes and decimal scale without executing PostgreSQL. Source capabilities
 in other languages remain governed by their own actual implementations/evidence.
+
+APAR uses `apar::evaluate(id, &input, &overrides, &binding)` with typed
+`apar::AparInput` cells and a qualified binding matching `spec/apar-binding.schema.json`.
+The unbound `evaluate` and streaming `RuleState` cannot infer that binding and
+refuse APAR. Native normalization, concurrent clocks, role-local EWMA and
+comparison arithmetic follow `oba-apar-table-v1`; APAR modes are not G36 states.
+Only exact60-second links contribute duration; other spacings reset the sequence.
+Default occupancy/mode/persistence delays first assess at90minutes and confirm
+at150minutes for an initial stable applicable mode. Rule28 uses its separate
+known-hour transition policy. Results expose the five common fields without
+inventing a Source decimal summary or physical fault-duration validation.
+
+`apar::transport::from_utc_tokens` validates ordered ASCII UTC RFC3339 text before
+nanosecond-to-binary64 projection. It accepts T with Z or+00:00 and at most nine
+fractional digits, rejecting ambiguous offsets/leap seconds and any projection
+that changes original order or exact60-second classification. The raw numeric
+API remains binary64 seconds. This transport is separate from Source's
+microsecond codec. `run_apar` and `apar_utc_seconds` carry the same policy into
+the browser; equipment labels retain their exact strings.
+
+The CSV CLI accepts an explicit JSON hardware/context binding and optional
+numeric override file:
+
+```sh
+cargo run -p oba-cli -- apar --rule apar.r25 --input observations.csv \
+  --binding qualified-apar-binding.json --params overrides.json
+```
+
+These are educational screening references. The current conformance matrix
+states per-language vector verification; it does not establish field accuracy.

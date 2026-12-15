@@ -1,0 +1,49 @@
+--- before/apar-metadata.spec.ts
++++ after/apar-metadata.spec.ts
+@@ -33,7 +33,7 @@
+       expect(implementation.status).toBe("not_implemented");
+       expect(implementation.path).toBeNull();
+     }
+-    await page.goto(`/#rules/${card.id}`);
++    await page.goto(`/open-building-analytics-wg/#rules/${card.id}`);
+     const article = page.getByRole("article").filter({
+       has: page.getByRole("heading", {
+         level: 1,
+@@ -124,7 +124,7 @@
+     page,
+   }) => {
+     await page.setViewportSize({ width: 390, height: 844 });
+-    await page.goto(`/#rules/${id}`);
++    await page.goto(`/open-building-analytics-wg/#rules/${id}`);
+     await page.addStyleTag({
+       content: "body {font-family:Arial,sans-serif;font-size:18px}",
+     });
+--- before/source-profile.spec.ts
++++ after/source-profile.spec.ts
+@@ -9,7 +9,7 @@
+     const workerCalls: string[] = [];
+     page.on("pageerror", (error) => errors.push(error.message));
+     page.on("worker", (worker) => workerCalls.push(worker.url()));
+-    await page.goto(`/#rules/${id}`);
++    await page.goto(`/open-building-analytics-wg/#rules/${id}`);
+     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+     const definition = page.getByRole("region", {
+       name: "Source-profile definition and limits",
+@@ -49,7 +49,7 @@
+       ).toContainText("wire.");
+     }
+     const downloaded = await (
+-      await page.request.get(`/rules/${id}.json`)
++      await page.request.get(`/open-building-analytics-wg/rules/${id}.json`)
+     ).json();
+     expect(downloaded.pipeline.profile.id).toBe("openfdd-postgres-16b34032-v1");
+     expect(downloaded.implementations.rust.status).toBe("implemented");
+@@ -92,7 +92,7 @@
+   );
+   expect(definitions).toHaveLength(15);
+   for (const definition of definitions) {
+-    await page.goto(`/#rules/${definition.id}`);
++    await page.goto(`/open-building-analytics-wg/#rules/${definition.id}`);
+     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+       definition.title,
+     );

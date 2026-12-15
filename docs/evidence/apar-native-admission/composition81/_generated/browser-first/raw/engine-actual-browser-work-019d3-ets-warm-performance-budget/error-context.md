@@ -1,0 +1,1075 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: engine.spec.ts >> actual browser worker matches every independent vector and meets warm performance budget
+- Location: browser/engine.spec.ts:128:1
+
+# Error details
+
+```
+Error: page.evaluate: Error: equipment_id must use exact equipmentIds strings
+    at worker.onmessage (eval at evaluate (:377:30), <anonymous>:13:33)
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e2]:
+  - link "Skip to content" [ref=e3] [cursor=pointer]:
+    - /url: /#main
+  - banner [ref=e4]:
+    - link "Open Building Analytics" [ref=e5] [cursor=pointer]:
+      - /url: /#rules
+    - paragraph [ref=e6]: Understand the rule. Inspect the evidence. Investigate the building.
+    - navigation "Main" [ref=e7]:
+      - link "Learn" [ref=e8] [cursor=pointer]:
+        - /url: /#learn
+      - link "Rule library" [ref=e9] [cursor=pointer]:
+        - /url: /#rules
+      - link "Playground" [ref=e10] [cursor=pointer]:
+        - /url: /#playground
+      - link "Conformance" [ref=e11] [cursor=pointer]:
+        - /url: /#conformance
+      - link "Glossary" [ref=e12] [cursor=pointer]:
+        - /url: /#glossary
+      - link "About" [ref=e13] [cursor=pointer]:
+        - /url: /#about
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - text: Theme
+        - combobox "Theme" [ref=e16]:
+          - option "Dark" [selected]
+          - option "Light"
+      - generic [ref=e17]:
+        - text: Units
+        - combobox "Units" [ref=e18]:
+          - option "SI" [selected]
+          - option "Imperial"
+  - main [ref=e19]:
+    - article [ref=e20]:
+      - paragraph [ref=e21]: g36.mzvav · multi-zone-vav-ahu
+      - heading "Duct pressure below target at full fan command" [level=1] [ref=e22]
+      - code [ref=e23]: g36.mzvav.fc01
+      - generic [ref=e24]: reviewed · revision 10
+      - list [ref=e25]:
+        - listitem [ref=e26]:
+          - generic [ref=e27]: public-addendum
+          - link "Addendum u to ASHRAE Guideline 36-2018" [ref=e28] [cursor=pointer]:
+            - /url: https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2018_u_20210330.pdf
+          - text: · §5.16.14.6; Tables5.16.14.7–8; amended §5.16.14.11(b), .14 and .15 (mode suppression, alarm persistence, bounded test mode)
+        - listitem [ref=e29]:
+          - generic [ref=e30]: open-source-code
+          - link "Open-FDD roadmap snapshot; app5.1.0 / PyPI4.6.0" [ref=e31] [cursor=pointer]:
+            - /url: https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd
+          - text: · docs/rules/defaults-g36.md; registry FC1/FC4 and corresponding rule_math_a/b/c entries at pinned commit; representative source, variants retained
+        - listitem [ref=e32]:
+          - generic [ref=e33]: open-source-code
+          - link "LBNL Modelica Buildings Library 13.0.1, G36 multi-zone VAV controller and CDL operators" [ref=e34] [cursor=pointer]:
+            - /url: https://raw.githubusercontent.com/lbl-srg/modelica-buildings/3a4069890867437c9d23780f289de1d01d68d442/Buildings/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Controller.mo
+          - text: · MultiZone/VAV/Controller.mo, SetPoints/SupplyFan.mo; CDL Reals/MovingAverage.mo and Logical/TrueDelay.mo; structure/operator witness, not an FC predicate
+        - listitem [ref=e35]:
+          - generic [ref=e36]: oba-original
+          - link "Open Building Analytics original educational semantics and synthetic examples" [ref=e37] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg
+          - text: · spec/semantics.md; held-forward intervals, complete-window coverage, missing-data resets and zero startup holdoff are explicit educational choices
+      - heading "What it detects" [level=2] [ref=e38]
+      - paragraph [ref=e39]: The fan is being asked to work near its maximum, but measured duct pressure remains below target. Check pressure sensing and air distribution before changing the pressure target.
+      - heading "Why it matters" [level=3] [ref=e40]
+      - paragraph [ref=e41]: Persistent low duct pressure can leave terminals short of requested airflow. This screen directs a pressure, fan and air-path investigation; it does not identify a failed component or quantify savings.
+      - heading "When to assess" [level=2] [ref=e42]
+      - paragraph [ref=e43]: A fan command is not proof of delivered fan speed. A moving pressure setpoint can make this screening test transient. Public-addendum and representative-code basis; zone-group mode timestamps must cover every served group.
+      - paragraph [ref=e44]: "Run proof: supply_fan_operating_status > 0.05, latest served-zone-group mode change is at least modeDelaySeconds old, except during bounded test mode"
+      - group [ref=e45]:
+        - generic "See this condition in the operating-state system" [ref=e46]
+      - heading "Measurements in context" [level=2] [ref=e47]
+      - figure "Illustrative point locations; verify the actual installation and point mapping before assessment.On small screens, scroll horizontally, or focus the diagram and use the left/right arrow keys." [ref=e48]:
+        - region "Air handler diagram viewer" [ref=e49]:
+          - img "Air handler signal locations Outdoor air passes a damper, filter, coil and supply fan before entering the supply duct. Fan proof and command connect to the fan. Duct pressure sensing and its target connect downstream. Operating state is controller information." [ref=e50]:
+            - generic [ref=e58]:
+              - generic [ref=e59]: Outdoor air
+              - generic [ref=e60]: Damper
+              - generic [ref=e61]: Filter
+              - generic [ref=e62]: Coil
+              - generic [ref=e63]: Supply fan
+              - generic [ref=e64]: Supply duct
+            - generic [ref=e65]: Duct pressure
+            - generic [ref=e68]: Pressure target
+            - generic [ref=e71]: Fan command
+            - generic [ref=e74]: Fan run proof
+      - heading "Equation" [level=2] [ref=e78]
+      - region "Fault equation" [ref=e79]:
+        - generic [ref=e80]:
+          - math [ref=e82]:
+            - generic [ref=e84]:
+              - generic [ref=e85]:
+                - generic [ref=e86]:
+                  - generic [ref=e87]: p
+                  - generic [ref=e88]: ˉ
+                - generic [ref=e89]: d
+              - generic [ref=e90]: <
+              - generic [ref=e91]:
+                - generic [ref=e92]: p
+                - generic [ref=e93]:
+                  - generic [ref=e94]: s
+                  - generic [ref=e95]: p
+              - generic [ref=e96]: −
+              - generic [ref=e97]:
+                - generic [ref=e98]: ϵ
+                - generic [ref=e99]: p
+              - generic [ref=e100]: ∧
+              - generic [ref=e101]:
+                - generic [ref=e102]: u
+                - generic [ref=e103]: f
+              - generic [ref=e104]: ≥
+              - generic [ref=e105]:
+                - generic [ref=e106]: u
+                - generic [ref=e107]:
+                  - generic [ref=e108]: f
+                  - generic [ref=e109]: u
+                  - generic [ref=e110]: l
+                  - generic [ref=e111]: l
+              - generic [ref=e112]: −
+              - generic [ref=e113]:
+                - generic [ref=e114]: ϵ
+                - generic [ref=e115]: u
+          - generic [aria-hidden] [ref=e116]:
+            - generic [ref=e117]:
+              - generic [ref=e118]:
+                - generic [ref=e122]:
+                  - generic [ref=e123]: p
+                  - text: ˉ
+                - generic [ref=e127]: d
+              - text: <
+            - generic [ref=e135]:
+              - generic [ref=e136]:
+                - text: p
+                - generic [ref=e137]: sp
+              - text: −
+            - generic [ref=e146]:
+              - generic [ref=e147]:
+                - text: ϵ
+                - generic [ref=e148]: p
+              - text: ∧
+            - generic [ref=e156]:
+              - generic [ref=e157]:
+                - text: u
+                - generic [ref=e158]: f
+              - text: ≥
+            - generic [ref=e166]:
+              - generic [ref=e167]:
+                - text: u
+                - generic [ref=e168]: full
+              - text: −
+            - generic [ref=e178]:
+              - text: ϵ
+              - generic [ref=e179]: u
+      - group [ref=e187]:
+        - generic "Copyable LaTeX" [ref=e188]
+      - heading "Logic" [level=2] [ref=e189]
+      - paragraph [ref=e190]: Read each operator as a combination of its input nodes. Temporal stages apply before confirmation.
+      - figure "Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages." [ref=e191]:
+        - region "Rule expression diagram viewer" [ref=e192]:
+          - img "Rule expression graph; inputs flow left to right into comparisons and the final predicate" [ref=e193]:
+            - generic "and" [ref=e200]
+            - generic "lt" [ref=e203]
+            - generic "discharge_air_static_pressure" [ref=e206]
+            - generic "sub" [ref=e209]
+            - generic "discharge_air_static_pressure_setpoint" [ref=e212]
+            - generic "pressureError" [ref=e215]
+            - generic "gte" [ref=e218]
+            - generic "supply_fan_speed_command" [ref=e221]
+            - generic "sub" [ref=e224]
+            - generic "fullLoadThreshold" [ref=e227]
+            - generic "fanSpeedError" [ref=e230]
+        - paragraph [ref=e234]: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+        - group [ref=e235]:
+          - generic "Text alternative" [ref=e236]
+      - region "Symbols and quantities" [ref=e237]:
+        - table "Symbols and quantities" [ref=e238]:
+          - caption [ref=e239]: Symbols and quantities
+          - rowgroup [ref=e240]:
+            - row [ref=e241]:
+              - columnheader "Symbol" [ref=e242]
+              - columnheader "Meaning" [ref=e243]
+              - columnheader "Unit" [ref=e244]
+          - rowgroup [ref=e245]:
+            - row [ref=e246]:
+              - cell [ref=e247]:
+                - generic [ref=e248]:
+                  - math [ref=e250]:
+                    - generic [ref=e253]:
+                      - generic [ref=e254]:
+                        - generic [ref=e255]: p
+                        - generic [ref=e256]: ˉ
+                      - generic [ref=e257]: d
+                  - generic [ref=e260]:
+                    - generic [ref=e264]:
+                      - generic [ref=e265]: p
+                      - text: ˉ
+                    - generic [ref=e269]: d
+              - cell "Trailing time-weighted discharge pressure; discharge_air_static_pressure after smoothing" [ref=e277]
+              - cell "Pa" [ref=e278]
+            - row [ref=e279]:
+              - cell [ref=e280]:
+                - generic [ref=e281]:
+                  - math [ref=e283]:
+                    - generic [ref=e286]:
+                      - generic [ref=e287]: p
+                      - generic [ref=e288]:
+                        - generic [ref=e289]: s
+                        - generic [ref=e290]: p
+                  - generic [ref=e293]:
+                    - text: p
+                    - generic [ref=e294]: sp
+              - cell "Current discharge_air_static_pressure_setpoint" [ref=e303]
+              - cell "Pa" [ref=e304]
+            - row [ref=e305]:
+              - cell [ref=e306]:
+                - generic [ref=e307]:
+                  - math [ref=e309]:
+                    - generic [ref=e312]:
+                      - generic [ref=e313]: ϵ
+                      - generic [ref=e314]: p
+                  - generic [ref=e317]:
+                    - text: ϵ
+                    - generic [ref=e318]: p
+              - cell "pressureError allowance" [ref=e326]
+              - cell "Pa" [ref=e327]
+            - row [ref=e328]:
+              - cell [ref=e329]:
+                - generic [ref=e330]:
+                  - math [ref=e332]:
+                    - generic [ref=e335]:
+                      - generic [ref=e336]: u
+                      - generic [ref=e337]: f
+                  - generic [ref=e340]:
+                    - text: u
+                    - generic [ref=e341]: f
+              - cell "Current supply_fan_speed_command" [ref=e349]
+              - cell "%" [ref=e350]
+            - row [ref=e351]:
+              - cell [ref=e352]:
+                - generic [ref=e353]:
+                  - math [ref=e355]:
+                    - generic [ref=e358]:
+                      - generic [ref=e359]: u
+                      - generic [ref=e360]:
+                        - generic [ref=e361]: f
+                        - generic [ref=e362]: u
+                        - generic [ref=e363]: l
+                        - generic [ref=e364]: l
+                  - generic [ref=e367]:
+                    - text: u
+                    - generic [ref=e368]: full
+              - cell "fullLoadThreshold nominal full command" [ref=e377]
+              - cell "%" [ref=e378]
+            - row [ref=e379]:
+              - cell [ref=e380]:
+                - generic [ref=e381]:
+                  - math [ref=e383]:
+                    - generic [ref=e386]:
+                      - generic [ref=e387]: ϵ
+                      - generic [ref=e388]: u
+                  - generic [ref=e391]:
+                    - text: ϵ
+                    - generic [ref=e392]: u
+              - cell "fanSpeedError allowance in percentage points" [ref=e400]
+              - cell "%" [ref=e401]
+      - heading "Timing example" [level=2] [ref=e402]
+      - paragraph [ref=e403]: Unknown intervals are unassessed. Confirmation begins after the required elapsed duration; it does not add fault time retroactively.
+      - generic [ref=e404]:
+        - heading "Try the rule" [level=2] [ref=e405]
+        - generic [ref=e406]:
+          - text: Example
+          - combobox "Example" [ref=e407]:
+            - option "Below fan"
+            - option "Boundary fan"
+            - option "Boundary pressure"
+            - option "Coverage fraction just below required floor"
+            - option "Coverage fraction equals required floor"
+            - option "Default timing"
+            - option "Fault" [selected]
+            - option "Gap"
+            - option "Gate off"
+            - option "Healthy"
+            - option "Continuous fan proof preserves startup timer through missing pressure"
+            - option "Irregular"
+            - option "Missing discharge_air_static_pressure"
+            - option "Missing discharge_air_static_pressure_setpoint"
+            - option "Missing mode future"
+            - option "Missing mode null"
+            - option "Missing supply_fan_operating_status"
+            - option "Missing supply_fan_speed_command"
+            - option "Mode boundary"
+            - option "Mode change before observation"
+            - option "Mode change clears streak"
+            - option "Mode history retained"
+            - option "No timer events across gap"
+            - option "Smoothing weighted"
+            - option "Sparse mode expiry"
+            - option "Sparse test and mode expiry"
+            - option "Sparse test expiry"
+            - option "Sparse test start"
+            - option "Test default two hour expiry"
+            - option "Test does not rehabilitate future mode"
+            - option "Test expiry preserves streak"
+            - option "Test expiry restores mode"
+            - option "Test never bypasses startup holdoff"
+            - option "Test never bypasses window"
+        - paragraph [ref=e408]: Adjust a parameter to evaluate the worked-example inputs locally in the Rust worker.
+        - paragraph [ref=e409]: Each example starts with its stated parameter overrides. The table below lists the card defaults.
+        - generic [ref=e410]:
+          - generic [ref=e411]: "pressureError: 25 Pa"
+          - 'slider "pressureError: 25 Pa" [ref=e412]': "25"
+        - generic [ref=e413]:
+          - generic [ref=e414]: "fullLoadThreshold: 99 %"
+          - 'slider "fullLoadThreshold: 99 %" [ref=e415]': "99"
+        - generic [ref=e416]:
+          - generic [ref=e417]: "fanSpeedError: 5 %"
+          - 'slider "fanSpeedError: 5 %" [ref=e418]': "5"
+        - generic [ref=e419]:
+          - generic [ref=e420]: "smoothingSeconds: 0 s"
+          - 'slider "smoothingSeconds: 0 s" [ref=e421]': "0"
+        - generic [ref=e422]:
+          - generic [ref=e423]: "confirmationSeconds: 120 s"
+          - 'slider "confirmationSeconds: 120 s" [ref=e424]': "120"
+        - generic [ref=e425]:
+          - generic [ref=e426]: "holdoffSeconds: 0 s"
+          - 'slider "holdoffSeconds: 0 s" [ref=e427]': "0"
+        - generic [ref=e428]:
+          - generic [ref=e429]: "maxGapSeconds: 3600 s"
+          - 'slider "maxGapSeconds: 3600 s" [ref=e430]': "3600"
+        - generic [ref=e431]:
+          - generic [ref=e432]: "coverageFloor: 0 1"
+          - 'slider "coverageFloor: 0 1" [ref=e433]': "0"
+        - generic [ref=e434]:
+          - generic [ref=e435]: "modeDelaySeconds: 1800 s"
+          - 'slider "modeDelaySeconds: 1800 s" [ref=e436]': "1800"
+        - generic [ref=e437]:
+          - generic [ref=e438]: "testModeStartedAt: -1 s"
+          - 'slider "testModeStartedAt: -1 s" [ref=e439]': "-1"
+        - generic [ref=e440]:
+          - generic [ref=e441]: "testModeDurationSeconds: 7200 s"
+          - 'slider "testModeDurationSeconds: 7200 s" [ref=e442]': "7200"
+        - status [ref=e443]: fault · 60 fault seconds · 47.70 ms including worker transfer
+        - paragraph [ref=e444]: Covered 180 of 180 running seconds.
+        - 'figure "Held-forward observations in canonical SI. Orange bands: fault; green: false; gray: unassessed or data gap. Band width represents elapsed time." [ref=e445]':
+          - generic [ref=e446]:
+            - text: Trend signal
+            - combobox "Trend signal" [ref=e447]:
+              - option "discharge_air_static_pressure" [selected]
+              - option "discharge_air_static_pressure_setpoint"
+              - option "supply_fan_speed_command"
+              - option "supply_fan_operating_status"
+              - option "zone_group_mode_last_changed_at"
+          - img "discharge_air_static_pressure held-forward trend and raw and confirmed fault bands; orange is fault, green is false, gray is unassessed or gap" [ref=e448]:
+            - generic [ref=e450]: "200"
+            - generic [ref=e451]: "200"
+            - generic [ref=e452]: Raw
+            - generic [ref=e453]: Confirmed
+            - generic [ref=e459]: 2026-01-01T00:00:00Z
+            - generic [ref=e460]: 2026-01-01T00:03:00Z
+        - generic [ref=e462]:
+          - text: Inspect sample
+          - slider "Inspect sample" [ref=e463]: "0"
+        - paragraph [ref=e464]: 2026-01-01T00:00:00Z · raw true · confirmed false
+        - table "Actual inputs and processed operands at the selected sample" [ref=e466]:
+          - caption [ref=e467]: Actual inputs and processed operands at the selected sample
+          - rowgroup [ref=e468]:
+            - row [ref=e469]:
+              - columnheader "Quantity" [ref=e470]
+              - columnheader "Value" [ref=e471]
+          - rowgroup [ref=e472]:
+            - row [ref=e473]:
+              - cell "discharge_air_static_pressure" [ref=e474]
+              - cell "200 Pa" [ref=e475]
+            - row [ref=e476]:
+              - cell "discharge_air_static_pressure_setpoint" [ref=e477]
+              - cell "250 Pa" [ref=e478]
+            - row [ref=e479]:
+              - cell "supply_fan_speed_command" [ref=e480]
+              - cell "100 %" [ref=e481]
+            - row [ref=e482]:
+              - cell "supply_fan_operating_status" [ref=e483]
+              - cell "1" [ref=e484]
+            - row [ref=e485]:
+              - cell "zone_group_mode_last_changed_at" [ref=e486]
+              - cell "0 s" [ref=e487]
+            - row [ref=e488]:
+              - cell "averagedPressure" [ref=e489]
+              - cell "200" [ref=e490]
+            - row [ref=e491]:
+              - cell "modeSuppressed" [ref=e492]
+              - cell "0" [ref=e493]
+            - row [ref=e494]:
+              - cell "rawInstant" [ref=e495]
+              - cell "1" [ref=e496]
+            - row [ref=e497]:
+              - cell "testModeActive" [ref=e498]
+              - cell "0" [ref=e499]
+      - heading "Parameters" [level=2] [ref=e500]
+      - paragraph [ref=e501]: Display units can change. Evaluation always uses canonical SI values.
+      - region "Parameter defaults and bounds" [ref=e502]:
+        - table [ref=e503]:
+          - rowgroup [ref=e504]:
+            - row [ref=e505]:
+              - columnheader "Parameter" [ref=e506]
+              - columnheader "Default" [ref=e507]
+              - columnheader "Range (SI)" [ref=e508]
+              - columnheader "Source" [ref=e509]
+          - rowgroup [ref=e510]:
+            - row [ref=e511]:
+              - cell [ref=e512]:
+                - text: pressureError
+                - paragraph [ref=e513]: Duct pressure tolerance; draft public-addendum interpretation.
+              - cell "25 Pa" [ref=e514]
+              - cell "0–1000" [ref=e515]
+              - cell "g36-2018-u" [ref=e516]
+            - row [ref=e517]:
+              - cell [ref=e518]:
+                - text: fullLoadThreshold
+                - paragraph [ref=e519]: Nominal full-load command threshold.
+              - cell "99 %" [ref=e520]
+              - cell "0–100" [ref=e521]
+              - cell "g36-2018-u" [ref=e522]
+            - row [ref=e523]:
+              - cell [ref=e524]:
+                - text: fanSpeedError
+                - paragraph [ref=e525]: Fan command tolerance deducted from full-load threshold.
+              - cell "5 %" [ref=e526]
+              - cell "0–100" [ref=e527]
+              - cell "g36-2018-u" [ref=e528]
+            - row [ref=e529]:
+              - cell [ref=e530]:
+                - text: smoothingSeconds
+                - paragraph [ref=e531]: Trailing full-window time-weighted mean of measured duct pressure.
+              - cell "300 s" [ref=e532]
+              - cell "0–86400" [ref=e533]
+              - cell "g36-2018-u" [ref=e534]
+            - row [ref=e535]:
+              - cell [ref=e536]:
+                - text: confirmationSeconds
+                - paragraph [ref=e537]: Uninterrupted raw-fault duration before confirmation; counts only subsequent time.
+              - cell "1800 s" [ref=e538]
+              - cell "0–86400" [ref=e539]
+              - cell "g36-2018-u" [ref=e540]
+            - row [ref=e541]:
+              - cell [ref=e542]:
+                - text: holdoffSeconds
+                - paragraph [ref=e543]: Educational slice startup suppression; guideline mode-change handling remains unverified.
+              - cell "0 s" [ref=e544]
+              - cell "0–86400" [ref=e545]
+              - cell "oba-original" [ref=e546]
+            - row [ref=e547]:
+              - cell [ref=e548]:
+                - text: maxGapSeconds
+                - paragraph [ref=e549]: Larger forward intervals are uncovered and reset state.
+              - cell "3600 s" [ref=e550]
+              - cell "1–86400" [ref=e551]
+              - cell "oba-original" [ref=e552]
+            - row [ref=e553]:
+              - cell [ref=e554]:
+                - text: coverageFloor
+                - paragraph [ref=e555]: Minimum covered-to-active fraction for assessment.
+              - cell "0" [ref=e556]
+              - cell "0–1" [ref=e557]
+              - cell "oba-original" [ref=e558]
+            - row [ref=e559]:
+              - cell [ref=e560]:
+                - text: modeDelaySeconds
+                - paragraph [ref=e561]: Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.
+              - cell "1800 s" [ref=e562]
+              - cell "0–86400" [ref=e563]
+              - cell "g36-2018-u" [ref=e564]
+            - row [ref=e565]:
+              - cell [ref=e566]:
+                - text: testModeStartedAt
+                - paragraph [ref=e567]: UTC Unix seconds at test start; -1 disables the bounded commissioning override.
+              - cell "-1 s" [ref=e568]
+              - cell "-1–4102444800" [ref=e569]
+              - cell "oba-original" [ref=e570]
+            - row [ref=e571]:
+              - cell [ref=e572]:
+                - text: testModeDurationSeconds
+                - paragraph [ref=e573]: Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.
+              - cell "7200 s" [ref=e574]
+              - cell "1–7200" [ref=e575]
+              - cell "g36-2018-u" [ref=e576]
+      - heading "False positives and limits" [level=2] [ref=e577]
+      - list [ref=e578]:
+        - listitem [ref=e579]: A fan command is not proof of delivered fan speed.
+        - listitem [ref=e580]: A moving pressure setpoint can make this screening test transient.
+      - heading "Likely causes and next checks" [level=2] [ref=e581]
+      - list [ref=e582]:
+        - listitem [ref=e583]: Air path restriction or leakage
+        - listitem [ref=e584]: Fan capacity or drive problem
+        - listitem [ref=e585]: Pressure measurement or setpoint error
+      - heading "Next checks" [level=3] [ref=e586]
+      - list [ref=e587]:
+        - listitem [ref=e588]: Compare the duct pressure reading with an independent instrument and verify its units and measurement location.
+        - listitem [ref=e589]: Compare drive speed feedback with its command; inspect belt, rotation, fan and damper operation.
+        - listitem [ref=e590]: Inspect duct leakage and terminal demand before increasing the pressure target.
+      - heading "Variants" [level=2] [ref=e591]
+      - list [ref=e592]:
+        - listitem [ref=e593]: openfdd.fc1
+      - article [ref=e594]:
+        - heading "Duct pressure below target at full fan command" [level=3] [ref=e595]
+        - generic [ref=e596]:
+          - link "openfdd.fc1 at the pinned upstream commit" [ref=e597] [cursor=pointer]:
+            - /url: https://github.com/bbartling/open-fdd/blob/16b34032255f76fc4ff527c094c1b63f6f7085bd/sql/fdd/postgres/rules/fc1_duct_static_low.sql
+          - paragraph [ref=e598]: The upstream reference is available; its OBA card is still being authored.
+          - list [ref=e599]:
+            - listitem [ref=e600]: This card uses a five-minute trailing pressure mean; pinned Open-FDD compares the current pressure sample.
+            - listitem [ref=e601]: This card uses pressure allowance25Pa and fan threshold99-5=94%; pinned Open-FDD uses29.8608Pa and100-13=87%.
+            - listitem [ref=e602]: This card defaults to1800s confirmation; pinned Open-FDD FC1 uses300s and additional upstream run-proof/operational gates.
+      - heading "Implementations" [level=2] [ref=e603]
+      - tablist "Implementation language" [ref=e604]:
+        - tab "python" [selected] [ref=e605]
+        - tab "rust" [ref=e606]
+        - tab "sql" [ref=e607]
+        - tab "r" [ref=e608]
+        - tab "axon" [ref=e609]
+        - tab "cdl" [ref=e610]
+      - tabpanel "python" [ref=e611]:
+        - paragraph [ref=e612]: verified · Native implementation; run conformance to establish current vector coverage.
+        - paragraph [ref=e613]: Every independent vector passes Level 2.
+        - generic [ref=e614]:
+          - link "Repository file" [ref=e615] [cursor=pointer]:
+            - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/packages/python/src/open_building_analytics/rules/g36/mzvav/fc01.py
+          - button "Copy code" [ref=e616]
+          - region "Implementation source preview" [ref=e617]:
+            - code [ref=e619]:
+              - generic [ref=e620]: "\"\"\"Low duct pressure when the fan is near full load.\"\"\""
+              - generic [ref=e621]: "def predicate(values, params):"
+              - generic [ref=e622]: pressure = values["discharge_air_static_pressure"]
+              - generic [ref=e623]: setpoint = values["discharge_air_static_pressure_setpoint"]
+              - generic [ref=e624]: speed = values["supply_fan_speed_command"]
+              - generic [ref=e625]: return (
+              - generic [ref=e626]: pressure < setpoint - params["pressureError"]
+              - generic [ref=e627]: and speed >= params["fullLoadThreshold"] - params["fanSpeedError"]
+              - generic [ref=e628]: )
+      - heading "Golden vectors" [level=2] [ref=e629]
+      - list [ref=e630]:
+        - listitem [ref=e631]:
+          - text: Below fan (boundary)
+          - button "Download vector" [ref=e632]
+          - generic [ref=e633]:
+            - text: ·
+            - link "input.csv" [ref=e634] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/below-fan/input.csv
+          - generic [ref=e635]:
+            - text: ·
+            - link "case.json" [ref=e636] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/below-fan/case.json
+          - generic [ref=e637]:
+            - text: ·
+            - link "expected.json" [ref=e638] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/below-fan/expected.json
+        - listitem [ref=e639]:
+          - text: Boundary fan (boundary)
+          - button "Download vector" [ref=e640]
+          - generic [ref=e641]:
+            - text: ·
+            - link "input.csv" [ref=e642] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/boundary-fan/input.csv
+          - generic [ref=e643]:
+            - text: ·
+            - link "case.json" [ref=e644] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/boundary-fan/case.json
+          - generic [ref=e645]:
+            - text: ·
+            - link "expected.json" [ref=e646] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/boundary-fan/expected.json
+        - listitem [ref=e647]:
+          - text: Boundary pressure (boundary)
+          - button "Download vector" [ref=e648]
+          - generic [ref=e649]:
+            - text: ·
+            - link "input.csv" [ref=e650] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/boundary-pressure/input.csv
+          - generic [ref=e651]:
+            - text: ·
+            - link "case.json" [ref=e652] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/boundary-pressure/case.json
+          - generic [ref=e653]:
+            - text: ·
+            - link "expected.json" [ref=e654] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/boundary-pressure/expected.json
+        - listitem [ref=e655]:
+          - text: Coverage fraction just below required floor (boundary)
+          - button "Download vector" [ref=e656]
+          - generic [ref=e657]:
+            - text: ·
+            - link "input.csv" [ref=e658] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/coverage-floor-above/input.csv
+          - generic [ref=e659]:
+            - text: ·
+            - link "case.json" [ref=e660] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/coverage-floor-above/case.json
+          - generic [ref=e661]:
+            - text: ·
+            - link "expected.json" [ref=e662] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/coverage-floor-above/expected.json
+        - listitem [ref=e663]:
+          - text: Coverage fraction equals required floor (boundary)
+          - button "Download vector" [ref=e664]
+          - generic [ref=e665]:
+            - text: ·
+            - link "input.csv" [ref=e666] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/coverage-floor-exact/input.csv
+          - generic [ref=e667]:
+            - text: ·
+            - link "case.json" [ref=e668] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/coverage-floor-exact/case.json
+          - generic [ref=e669]:
+            - text: ·
+            - link "expected.json" [ref=e670] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/coverage-floor-exact/expected.json
+        - listitem [ref=e671]:
+          - text: Default timing (fault)
+          - button "Download vector" [ref=e672]
+          - generic [ref=e673]:
+            - text: ·
+            - link "input.csv" [ref=e674] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/default-timing/input.csv
+          - generic [ref=e675]:
+            - text: ·
+            - link "case.json" [ref=e676] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/default-timing/case.json
+          - generic [ref=e677]:
+            - text: ·
+            - link "expected.json" [ref=e678] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/default-timing/expected.json
+        - listitem [ref=e679]:
+          - text: Fault (fault)
+          - button "Download vector" [ref=e680]
+          - generic [ref=e681]:
+            - text: ·
+            - link "input.csv" [ref=e682] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/fault/input.csv
+          - generic [ref=e683]:
+            - text: ·
+            - link "case.json" [ref=e684] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/fault/case.json
+          - generic [ref=e685]:
+            - text: ·
+            - link "expected.json" [ref=e686] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/fault/expected.json
+        - listitem [ref=e687]:
+          - text: Gap (gap)
+          - button "Download vector" [ref=e688]
+          - generic [ref=e689]:
+            - text: ·
+            - link "input.csv" [ref=e690] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/gap/input.csv
+          - generic [ref=e691]:
+            - text: ·
+            - link "case.json" [ref=e692] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/gap/case.json
+          - generic [ref=e693]:
+            - text: ·
+            - link "expected.json" [ref=e694] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/gap/expected.json
+        - listitem [ref=e695]:
+          - text: Gate off (gate_off)
+          - button "Download vector" [ref=e696]
+          - generic [ref=e697]:
+            - text: ·
+            - link "input.csv" [ref=e698] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/gate-off/input.csv
+          - generic [ref=e699]:
+            - text: ·
+            - link "case.json" [ref=e700] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/gate-off/case.json
+          - generic [ref=e701]:
+            - text: ·
+            - link "expected.json" [ref=e702] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/gate-off/expected.json
+        - listitem [ref=e703]:
+          - text: Healthy (healthy)
+          - button "Download vector" [ref=e704]
+          - generic [ref=e705]:
+            - text: ·
+            - link "input.csv" [ref=e706] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/healthy/input.csv
+          - generic [ref=e707]:
+            - text: ·
+            - link "case.json" [ref=e708] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/healthy/case.json
+          - generic [ref=e709]:
+            - text: ·
+            - link "expected.json" [ref=e710] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/healthy/expected.json
+        - listitem [ref=e711]:
+          - text: Continuous fan proof preserves startup timer through missing pressure (missing)
+          - button "Download vector" [ref=e712]
+          - generic [ref=e713]:
+            - text: ·
+            - link "input.csv" [ref=e714] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/holdoff-missing/input.csv
+          - generic [ref=e715]:
+            - text: ·
+            - link "case.json" [ref=e716] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/holdoff-missing/case.json
+          - generic [ref=e717]:
+            - text: ·
+            - link "expected.json" [ref=e718] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/holdoff-missing/expected.json
+        - listitem [ref=e719]:
+          - text: Irregular (irregular)
+          - button "Download vector" [ref=e720]
+          - generic [ref=e721]:
+            - text: ·
+            - link "input.csv" [ref=e722] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/irregular/input.csv
+          - generic [ref=e723]:
+            - text: ·
+            - link "case.json" [ref=e724] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/irregular/case.json
+          - generic [ref=e725]:
+            - text: ·
+            - link "expected.json" [ref=e726] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/irregular/expected.json
+        - listitem [ref=e727]:
+          - text: Missing discharge_air_static_pressure (missing)
+          - button "Download vector" [ref=e728]
+          - generic [ref=e729]:
+            - text: ·
+            - link "input.csv" [ref=e730] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-discharge_air_static_pressure/input.csv
+          - generic [ref=e731]:
+            - text: ·
+            - link "case.json" [ref=e732] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-discharge_air_static_pressure/case.json
+          - generic [ref=e733]:
+            - text: ·
+            - link "expected.json" [ref=e734] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-discharge_air_static_pressure/expected.json
+        - listitem [ref=e735]:
+          - text: Missing discharge_air_static_pressure_setpoint (missing)
+          - button "Download vector" [ref=e736]
+          - generic [ref=e737]:
+            - text: ·
+            - link "input.csv" [ref=e738] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-discharge_air_static_pressure_setpoint/input.csv
+          - generic [ref=e739]:
+            - text: ·
+            - link "case.json" [ref=e740] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-discharge_air_static_pressure_setpoint/case.json
+          - generic [ref=e741]:
+            - text: ·
+            - link "expected.json" [ref=e742] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-discharge_air_static_pressure_setpoint/expected.json
+        - listitem [ref=e743]:
+          - text: Missing mode future (missing)
+          - button "Download vector" [ref=e744]
+          - generic [ref=e745]:
+            - text: ·
+            - link "input.csv" [ref=e746] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-mode-future/input.csv
+          - generic [ref=e747]:
+            - text: ·
+            - link "case.json" [ref=e748] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-mode-future/case.json
+          - generic [ref=e749]:
+            - text: ·
+            - link "expected.json" [ref=e750] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-mode-future/expected.json
+        - listitem [ref=e751]:
+          - text: Missing mode null (missing)
+          - button "Download vector" [ref=e752]
+          - generic [ref=e753]:
+            - text: ·
+            - link "input.csv" [ref=e754] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-mode-null/input.csv
+          - generic [ref=e755]:
+            - text: ·
+            - link "case.json" [ref=e756] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-mode-null/case.json
+          - generic [ref=e757]:
+            - text: ·
+            - link "expected.json" [ref=e758] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-mode-null/expected.json
+        - listitem [ref=e759]:
+          - text: Missing supply_fan_operating_status (missing)
+          - button "Download vector" [ref=e760]
+          - generic [ref=e761]:
+            - text: ·
+            - link "input.csv" [ref=e762] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-supply_fan_operating_status/input.csv
+          - generic [ref=e763]:
+            - text: ·
+            - link "case.json" [ref=e764] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-supply_fan_operating_status/case.json
+          - generic [ref=e765]:
+            - text: ·
+            - link "expected.json" [ref=e766] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-supply_fan_operating_status/expected.json
+        - listitem [ref=e767]:
+          - text: Missing supply_fan_speed_command (missing)
+          - button "Download vector" [ref=e768]
+          - generic [ref=e769]:
+            - text: ·
+            - link "input.csv" [ref=e770] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-supply_fan_speed_command/input.csv
+          - generic [ref=e771]:
+            - text: ·
+            - link "case.json" [ref=e772] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-supply_fan_speed_command/case.json
+          - generic [ref=e773]:
+            - text: ·
+            - link "expected.json" [ref=e774] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/missing-supply_fan_speed_command/expected.json
+        - listitem [ref=e775]:
+          - text: Mode boundary (boundary)
+          - button "Download vector" [ref=e776]
+          - generic [ref=e777]:
+            - text: ·
+            - link "input.csv" [ref=e778] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-boundary/input.csv
+          - generic [ref=e779]:
+            - text: ·
+            - link "case.json" [ref=e780] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-boundary/case.json
+          - generic [ref=e781]:
+            - text: ·
+            - link "expected.json" [ref=e782] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-boundary/expected.json
+        - listitem [ref=e783]:
+          - text: Mode change before observation (gate_off)
+          - button "Download vector" [ref=e784]
+          - generic [ref=e785]:
+            - text: ·
+            - link "input.csv" [ref=e786] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-change-before-observation/input.csv
+          - generic [ref=e787]:
+            - text: ·
+            - link "case.json" [ref=e788] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-change-before-observation/case.json
+          - generic [ref=e789]:
+            - text: ·
+            - link "expected.json" [ref=e790] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-change-before-observation/expected.json
+        - listitem [ref=e791]:
+          - text: Mode change clears streak (gate_off)
+          - button "Download vector" [ref=e792]
+          - generic [ref=e793]:
+            - text: ·
+            - link "input.csv" [ref=e794] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-change-clears-streak/input.csv
+          - generic [ref=e795]:
+            - text: ·
+            - link "case.json" [ref=e796] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-change-clears-streak/case.json
+          - generic [ref=e797]:
+            - text: ·
+            - link "expected.json" [ref=e798] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-change-clears-streak/expected.json
+        - listitem [ref=e799]:
+          - text: Mode history retained (gate_off)
+          - button "Download vector" [ref=e800]
+          - generic [ref=e801]:
+            - text: ·
+            - link "input.csv" [ref=e802] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-history-retained/input.csv
+          - generic [ref=e803]:
+            - text: ·
+            - link "case.json" [ref=e804] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-history-retained/case.json
+          - generic [ref=e805]:
+            - text: ·
+            - link "expected.json" [ref=e806] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/mode-history-retained/expected.json
+        - listitem [ref=e807]:
+          - text: No timer events across gap (gap)
+          - button "Download vector" [ref=e808]
+          - generic [ref=e809]:
+            - text: ·
+            - link "input.csv" [ref=e810] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/no-timer-events-across-gap/input.csv
+          - generic [ref=e811]:
+            - text: ·
+            - link "case.json" [ref=e812] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/no-timer-events-across-gap/case.json
+          - generic [ref=e813]:
+            - text: ·
+            - link "expected.json" [ref=e814] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/no-timer-events-across-gap/expected.json
+        - listitem [ref=e815]:
+          - text: Smoothing weighted (boundary)
+          - button "Download vector" [ref=e816]
+          - generic [ref=e817]:
+            - text: ·
+            - link "input.csv" [ref=e818] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/smoothing-weighted/input.csv
+          - generic [ref=e819]:
+            - text: ·
+            - link "case.json" [ref=e820] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/smoothing-weighted/case.json
+          - generic [ref=e821]:
+            - text: ·
+            - link "expected.json" [ref=e822] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/smoothing-weighted/expected.json
+        - listitem [ref=e823]:
+          - text: Sparse mode expiry (irregular)
+          - button "Download vector" [ref=e824]
+          - generic [ref=e825]:
+            - text: ·
+            - link "input.csv" [ref=e826] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-mode-expiry/input.csv
+          - generic [ref=e827]:
+            - text: ·
+            - link "case.json" [ref=e828] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-mode-expiry/case.json
+          - generic [ref=e829]:
+            - text: ·
+            - link "expected.json" [ref=e830] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-mode-expiry/expected.json
+        - listitem [ref=e831]:
+          - text: Sparse test and mode expiry (irregular)
+          - button "Download vector" [ref=e832]
+          - generic [ref=e833]:
+            - text: ·
+            - link "input.csv" [ref=e834] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-and-mode-expiry/input.csv
+          - generic [ref=e835]:
+            - text: ·
+            - link "case.json" [ref=e836] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-and-mode-expiry/case.json
+          - generic [ref=e837]:
+            - text: ·
+            - link "expected.json" [ref=e838] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-and-mode-expiry/expected.json
+        - listitem [ref=e839]:
+          - text: Sparse test expiry (irregular)
+          - button "Download vector" [ref=e840]
+          - generic [ref=e841]:
+            - text: ·
+            - link "input.csv" [ref=e842] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-expiry/input.csv
+          - generic [ref=e843]:
+            - text: ·
+            - link "case.json" [ref=e844] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-expiry/case.json
+          - generic [ref=e845]:
+            - text: ·
+            - link "expected.json" [ref=e846] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-expiry/expected.json
+        - listitem [ref=e847]:
+          - text: Sparse test start (irregular)
+          - button "Download vector" [ref=e848]
+          - generic [ref=e849]:
+            - text: ·
+            - link "input.csv" [ref=e850] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-start/input.csv
+          - generic [ref=e851]:
+            - text: ·
+            - link "case.json" [ref=e852] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-start/case.json
+          - generic [ref=e853]:
+            - text: ·
+            - link "expected.json" [ref=e854] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/sparse-test-start/expected.json
+        - listitem [ref=e855]:
+          - text: Test default two hour expiry (boundary)
+          - button "Download vector" [ref=e856]
+          - generic [ref=e857]:
+            - text: ·
+            - link "input.csv" [ref=e858] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-default-two-hour-expiry/input.csv
+          - generic [ref=e859]:
+            - text: ·
+            - link "case.json" [ref=e860] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-default-two-hour-expiry/case.json
+          - generic [ref=e861]:
+            - text: ·
+            - link "expected.json" [ref=e862] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-default-two-hour-expiry/expected.json
+        - listitem [ref=e863]:
+          - text: Test does not rehabilitate future mode (missing)
+          - button "Download vector" [ref=e864]
+          - generic [ref=e865]:
+            - text: ·
+            - link "input.csv" [ref=e866] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-does-not-rehabilitate-future-mode/input.csv
+          - generic [ref=e867]:
+            - text: ·
+            - link "case.json" [ref=e868] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-does-not-rehabilitate-future-mode/case.json
+          - generic [ref=e869]:
+            - text: ·
+            - link "expected.json" [ref=e870] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-does-not-rehabilitate-future-mode/expected.json
+        - listitem [ref=e871]:
+          - text: Test expiry preserves streak (boundary)
+          - button "Download vector" [ref=e872]
+          - generic [ref=e873]:
+            - text: ·
+            - link "input.csv" [ref=e874] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-expiry-preserves-streak/input.csv
+          - generic [ref=e875]:
+            - text: ·
+            - link "case.json" [ref=e876] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-expiry-preserves-streak/case.json
+          - generic [ref=e877]:
+            - text: ·
+            - link "expected.json" [ref=e878] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-expiry-preserves-streak/expected.json
+        - listitem [ref=e879]:
+          - text: Test expiry restores mode (boundary)
+          - button "Download vector" [ref=e880]
+          - generic [ref=e881]:
+            - text: ·
+            - link "input.csv" [ref=e882] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-expiry-restores-mode/input.csv
+          - generic [ref=e883]:
+            - text: ·
+            - link "case.json" [ref=e884] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-expiry-restores-mode/case.json
+          - generic [ref=e885]:
+            - text: ·
+            - link "expected.json" [ref=e886] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-expiry-restores-mode/expected.json
+        - listitem [ref=e887]:
+          - text: Test never bypasses startup holdoff (gate_off)
+          - button "Download vector" [ref=e888]
+          - generic [ref=e889]:
+            - text: ·
+            - link "input.csv" [ref=e890] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-never-bypasses-startup-holdoff/input.csv
+          - generic [ref=e891]:
+            - text: ·
+            - link "case.json" [ref=e892] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-never-bypasses-startup-holdoff/case.json
+          - generic [ref=e893]:
+            - text: ·
+            - link "expected.json" [ref=e894] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-never-bypasses-startup-holdoff/expected.json
+        - listitem [ref=e895]:
+          - text: Test never bypasses window (boundary)
+          - button "Download vector" [ref=e896]
+          - generic [ref=e897]:
+            - text: ·
+            - link "input.csv" [ref=e898] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-never-bypasses-window/input.csv
+          - generic [ref=e899]:
+            - text: ·
+            - link "case.json" [ref=e900] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-never-bypasses-window/case.json
+          - generic [ref=e901]:
+            - text: ·
+            - link "expected.json" [ref=e902] [cursor=pointer]:
+              - /url: /vectors/g36.mzvav.fc01/test-never-bypasses-window/expected.json
+      - group [ref=e903]:
+        - generic "Worked-example derivation and notes" [ref=e904]
+      - paragraph [ref=e905]: Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.
+  - contentinfo [ref=e906]:
+    - text: Educational screening output · SI evaluation · Explicit unknowns · Original explanations ·
+    - link "Licenses and notices" [ref=e907] [cursor=pointer]:
+      - /url: /licenses/THIRD_PARTY_NOTICES.md
+```

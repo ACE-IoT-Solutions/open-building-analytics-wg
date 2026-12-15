@@ -1,0 +1,7 @@
+# APAR datetime-to-binary64 admission controls
+
+The numerical profile uses finite binary64 UTC-second coordinates. A datetime adapter must not manufacture or remove an admitted 60-second link during projection. Validate original UTC integer-nanosecond order, project using whole seconds plus signed nanosecond remainder, validate projected order, then compare both adjacency classifications. Reject the earliest changed classification or duplicate projected point as invalid_timestamp. Missing original timestamps are refused. No PostgreSQL rounding, implicit grid alignment or synthetic rows are introduced.
+
+These nine hand controls precede the correction. Modern UTC-second spacing is 2^-22 seconds, so an added 100 ns can disappear while 1 microsecond remains distinguishable. Across 2^31 seconds, 300 ns rounds to different offsets on opposite sides of the binary64 spacing boundary; an exact original link must be refused when its projected difference changes. A constant small origin offset may project away when both original and projected links remain identical. Absolute coordinates are explicitly binary64 views, not a claim of nanosecond output precision.
+
+The negative-subsecond case fixes truncation toward zero and a signed remainder. The two finite observations retain their exact 60-second relation. Controls are independent arithmetic/admission facts, not replacement golden APAR outputs. The original 351 cases and both initial candidate captures stay unchanged.
