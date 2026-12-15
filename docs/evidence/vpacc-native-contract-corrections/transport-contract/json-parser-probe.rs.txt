@@ -1,0 +1,8 @@
+fn main() {
+    for token in ["1e999", "-1e999", "1e-999", "-1e-999", "1.5", "NaN", "Infinity"] {
+        match serde_json::from_str::<serde_json::Value>(token) {
+            Ok(value) => println!("{} | parsed={} | as_f64={:?}", token, value, value.as_f64()),
+            Err(error) => println!("{} | parse_error={}", token, error),
+        }
+    }
+}

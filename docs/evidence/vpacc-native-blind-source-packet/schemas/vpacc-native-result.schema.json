@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VPACC native result ABI preparation; no native capability admission",
+  "description": "Separate richer diagnostics ABI. Original hand expectations retain their S/T-only projection. Array alignment and reason/order semantics are specified in contract/api.md.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "policyId": {
+          "const": "oba-vpacc-6964-corrected-60s-v1"
+        },
+        "raw": {
+          "$ref": "vpacc-vector-expected.schema.json#/oneOf/0/properties/raw"
+        },
+        "confirmed": {
+          "$ref": "vpacc-vector-expected.schema.json#/oneOf/0/properties/confirmed"
+        },
+        "summary": {
+          "$ref": "vpacc-vector-expected.schema.json#/oneOf/0/properties/summary"
+        },
+        "diagnostics": {
+          "type": "object",
+          "properties": {
+            "diagnosticsVersion": {
+              "const": "oba-vpacc-diagnostics-v1"
+            },
+            "error": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -1.7976931348623157e+308,
+                "maximum": 1.7976931348623157e+308
+              }
+            },
+            "normalizedScore": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -1.7976931348623157e+308,
+                "maximum": 1.7976931348623157e+308
+              }
+            },
+            "upperCusum": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1.7976931348623157e+308
+              }
+            },
+            "lowerCusum": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -1.7976931348623157e+308,
+                "maximum": 0
+              }
+            },
+            "rowReason": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  null,
+                  "unknown_occupancy",
+                  "unoccupied",
+                  "occupied_warmup",
+                  "missing_required_input",
+                  "input_ineligible",
+                  "arithmetic_unavailable"
+                ]
+              }
+            },
+            "resetReasons": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "clock_gap",
+                    "unknown_occupancy",
+                    "unoccupied",
+                    "occupied_warmup",
+                    "missing_required_input",
+                    "input_ineligible",
+                    "arithmetic_unavailable",
+                    "commanded_open_reset"
+                  ]
+                },
+                "uniqueItems": true
+              }
+            },
+            "occupiedState": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "unknown",
+                  "unoccupied",
+                  "warmup",
+                  "ready"
+                ]
+              }
+            },
+            "occupiedElapsedMicroseconds": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^(0|[1-9][0-9]*)$"
+              }
+            },
+            "upperCrossing": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "lowerCrossing": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "upperPeak": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.7976931348623157e+308
+            },
+            "lowerPeak": {
+              "type": "number",
+              "minimum": -1.7976931348623157e+308,
+              "maximum": 0
+            },
+            "upperCrossingCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "lowerCrossingCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unknownOccupancySeconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.7976931348623157e+308
+            },
+            "validSampleCount": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "diagnosticsVersion",
+            "error",
+            "normalizedScore",
+            "upperCusum",
+            "lowerCusum",
+            "rowReason",
+            "resetReasons",
+            "occupiedState",
+            "occupiedElapsedMicroseconds",
+            "upperCrossing",
+            "lowerCrossing",
+            "upperPeak",
+            "lowerPeak",
+            "upperCrossingCount",
+            "lowerCrossingCount",
+            "unknownOccupancySeconds",
+            "validSampleCount"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "policyId",
+        "raw",
+        "confirmed",
+        "diagnostics",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "policyId": {
+          "const": "oba-vpacc-6964-corrected-60s-v1"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "unknown_rule",
+                "invalid_parameter",
+                "invalid_timestamp",
+                "missing_column",
+                "invalid_binding",
+                "invalid_calibration",
+                "invalid_configuration",
+                "unsupported_equipment"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+              "description": "Required stable RFC6901 JSON Pointer."
+            }
+          },
+          "required": [
+            "code",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "policyId",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
