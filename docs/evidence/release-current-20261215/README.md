@@ -64,3 +64,6 @@ jobs behind manual opt-in, repository enablement, exact clean-tag/source/portal 
 reviewer-protected environments. Remote dry-run acceptance and external registry/r-universe/
 trusted-publisher setup remain pending. This local delivery does not complete F7, M6 or the full
 workplan goal. Quiz, outreach, portal archival and public private-runtime naming remain held.
+
+The existing27 release input/permission controls are also wired into Python PR CI and the
+ordinary release dry-run before assembly; publisher jobs remain gated and uninvoked.
