@@ -1,0 +1,72 @@
+/** Actual compiled unavailable-target preflight; no fault equations or expected arrays. */
+import assert from "node:assert/strict";
+import { readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const [packagePath, output] = process.argv.slice(2);
+const pkg = resolve(packagePath);
+const wasm = await import(pathToFileURL(resolve(pkg, "oba_wasm.js")).href);
+await wasm.default({
+  module_or_path: await readFile(resolve(pkg, "oba_wasm_bg.wasm")),
+});
+const cards = wasm.list_rules();
+const ids = cards
+  .filter((card) => card.implementations.rust.status === "not_implemented")
+  .map((card) => card.id);
+assert.equal(ids.length, 22);
+let touches = 0;
+const poison = new Proxy(
+  {},
+  {
+    get() {
+      touches++;
+      throw Error("decoded unavailable input");
+    },
+    ownKeys() {
+      touches++;
+      throw Error("enumerated unavailable input");
+    },
+  },
+);
+const results = [];
+for (const id of ids) {
+  for (const entrypoint of ["preflight_screening", "run_screening"]) {
+    let failure;
+    try {
+      if (entrypoint === "preflight_screening")
+        wasm.preflight_screening(id, poison, poison);
+      else
+        wasm.run_screening(
+          id,
+          new Float64Array([NaN]),
+          poison,
+          poison,
+          poison,
+          poison,
+          poison,
+          poison,
+        );
+    } catch (e) {
+      failure = String(e);
+    }
+    assert.match(failure ?? "accepted", /not_implemented/);
+    results.push({ id, entrypoint, failure });
+  }
+}
+assert.equal(touches, 0);
+const receipt = {
+  rules: ids.length,
+  controls: results.length,
+  touches,
+  pass: true,
+  results,
+};
+if (output) await writeFile(output, JSON.stringify(receipt, null, 2) + "\n");
+console.log(
+  JSON.stringify({
+    rules: ids.length,
+    controls: results.length,
+    touches,
+    pass: true,
+  }),
+);

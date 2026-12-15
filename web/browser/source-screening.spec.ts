@@ -10,17 +10,19 @@ const ids = [
   "vlv-1",
 ];
 for (const id of ids) {
-  test(`${id} draft is explicitly unavailable and uses source timing`, async ({
+  test(`${id} native draft uses explicit bindings and source timing`, async ({
     page,
   }) => {
     await page.goto(`/#rules/openfdd.${id}`);
     await expect(
-      page.getByRole("heading", { name: "Draft SQL screening profile" }),
+      page.getByRole("heading", { name: "Attributed SQL screening profile" }),
     ).toBeVisible();
     await expect(
       page
         .getByRole("region", { name: "Draft source SQL screening contract" })
-        .getByText("no native evaluator is available", { exact: false }),
+        .getByText("Native availability is listed per target", {
+          exact: false,
+        }),
     ).toBeVisible();
     await expect(
       page.getByText("Completed forward holds label rows retrospectively", {
@@ -38,7 +40,20 @@ for (const id of ids) {
     await expect(
       page.getByText("This VPACC condition", { exact: false }),
     ).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Run/ })).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Try the rule", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Qualified Source screening example binding", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "Original SQL screening summary",
+        exact: true,
+      }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Logic", exact: true }),
     ).toBeVisible();
@@ -52,7 +67,7 @@ for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#rules/openfdd.ahu-satdev");
     await expect(
-      page.getByRole("heading", { name: "Draft SQL screening profile" }),
+      page.getByRole("heading", { name: "Attributed SQL screening profile" }),
     ).toBeVisible();
     await page
       .getByRole("combobox", { name: "Theme", exact: true })
@@ -66,7 +81,7 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
-test("actual worker refuses all six known unavailable IDs before malformed clocks", async ({
+test("actual worker checks native screening configuration before malformed clocks", async ({
   page,
 }) => {
   let url = "";
@@ -83,7 +98,7 @@ test("actual worker refuses all six known unavailable IDs before malformed clock
       const worker = new Worker(url, { type: "module" });
       const results: string[] = [];
       for (const slug of ids) {
-        for (const variant of ["missing-input", "bad-clock"]) {
+        for (const variant of ["bad-parameter", "missing-binding"]) {
           const result = await new Promise<string>((resolve) => {
             worker.onmessage = ({ data }) =>
               resolve(data.error || "unexpected success");
@@ -91,16 +106,12 @@ test("actual worker refuses all six known unavailable IDs before malformed clock
               requestId: 1,
               type: "run",
               ruleId: "openfdd." + slug,
-              ...(variant === "bad-clock"
-                ? {
-                    input: {
-                      timestamps: new Float64Array(),
-                      timestampsUtc: ["not UTC"],
-                      columns: {},
-                    },
-                  }
-                : {}),
-              params: { bad: true },
+              input: {
+                timestamps: new Float64Array(),
+                timestampsUtc: ["not UTC"],
+                columns: {},
+              },
+              params: variant === "bad-parameter" ? { bad: true } : {},
             });
           });
           results.push(result);
@@ -113,6 +124,8 @@ test("actual worker refuses all six known unavailable IDs before malformed clock
   );
   expect(errors).toHaveLength(12);
   expect(
-    errors.every((error) => error.includes("not_implemented")),
+    errors.every((error, index) =>
+      error.includes(index % 2 === 0 ? "invalid_parameter" : "invalid_binding"),
+    ),
   ).toBeTruthy();
 });

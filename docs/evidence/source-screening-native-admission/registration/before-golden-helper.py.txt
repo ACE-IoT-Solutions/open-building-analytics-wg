@@ -1,0 +1,53 @@
+"""Golden vectors are independent evidence, not evaluator-generated snapshots."""
+
+import json
+
+import pandas as pd
+import pytest
+
+from open_building_analytics import run
+from open_building_analytics.cards import repository_root
+from open_building_analytics.conformance import compare
+
+ROOT = repository_root()
+CASES = sorted(
+    path
+    for path in (ROOT / "rules").glob("**/vectors/*/case.json")
+    if json.loads((path.parents[2] / "card.yaml").read_text())["implementations"]["python"][
+        "status"
+    ]
+    != "not_implemented"
+)
+
+
+@pytest.mark.parametrize("path", CASES, ids=lambda path: str(path.relative_to(ROOT / "rules")))
+def test_golden_vector(path):
+    card = json.loads((path.parents[2] / "card.yaml").read_text())
+    case = json.loads(path.read_text())
+    expected = json.loads((path.parent / "expected.json").read_text())
+    if "apar" in card["pipeline"]:
+        from open_building_analytics.apar.csv_ingress import read_apar_csv
+
+        frame = read_apar_csv(path.parent / "input.csv")
+    else:
+        frame = pd.read_csv(path.parent / "input.csv", float_precision="round_trip")
+        clock = frame.pop("timestamp_utc")
+        frame.index = (
+            clock
+            if "profile" in card["pipeline"]
+            else pd.DatetimeIndex(pd.to_datetime(clock, utc=True))
+        )
+    parameters = dict(case.get("params", {}))
+    if "profile" in card["pipeline"] and case.get("pollSeconds") is not None:
+        parameters["pollSeconds"] = case["pollSeconds"]
+    kwargs = {"apar_binding": case["aparBinding"]} if "apar" in card["pipeline"] else {}
+    actual = run(card["id"], frame, parameters, **kwargs).as_dict()
+    assert not compare(actual, expected, 0, strict="apar" in card["pipeline"])
+
+
+@pytest.mark.parametrize(
+    "params", [{"pressureError": True}, {"pressureError": "25"}, {"oops": 1}, {"pressureError": -1}]
+)
+def test_invalid_parameter_types_and_bounds(params):
+    with pytest.raises(ValueError):
+        run("g36.mzvav.fc01", pd.DataFrame(index=pd.DatetimeIndex([], tz="UTC")), params)

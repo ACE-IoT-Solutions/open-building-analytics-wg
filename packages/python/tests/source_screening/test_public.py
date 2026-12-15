@@ -85,7 +85,20 @@ def test_normal_public_all_frozen_fields(positive_catalog, path):
 
 
 @pytest.mark.parametrize("rule_id", IDS)
-def test_unavailable_before_every_caller_argument(rule_id):
+def test_unavailable_before_every_caller_argument(rule_id, tmp_path, monkeypatch):
+    # Explicit physical negative catalog after real registration; Rust remains admitted.
+    original = cards.card_paths()
+    selected = []
+    for path in original:
+        card = json.loads(path.read_text())
+        if card["id"] == rule_id:
+            card["implementations"]["python"].update(status="not_implemented", path=None)
+            target = tmp_path / "card.yaml"
+            target.write_text(json.dumps(card))
+            selected.append(target)
+        else:
+            selected.append(path)
+    monkeypatch.setattr(cards, "card_paths", lambda: selected)
     cyclic = {}
     cyclic["self"] = cyclic
     with pytest.raises(NotImplementedError, match="not_implemented"):

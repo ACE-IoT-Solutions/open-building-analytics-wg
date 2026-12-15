@@ -84,8 +84,19 @@ See the frozen six-contract pandas comparison, not just the bare equation or a
 null registry function locator. In particular, source coverage can include
 missing-data false rows and can exceed proof-active time.
 
+### Historical pre-native checkpoint
+
 The original notes, three diagrams and literal cases are pre-native candidates.
 All six language capabilities remain unavailable. There is no live interactive
 fault calculator, runtime implementation, public page admission or numerical
 AST execution in this checkpoint. Source replay is independent oracle evidence,
 not a new OBA kernel or proof of field diagnostic accuracy.
+
+### Current native admission
+
+Python and Rust, including the compiled browser worker, now implement this fixed
+screening profile with an explicit qualified binding. SQL, R, Axon and CDL remain
+unavailable for this profile. The historical paragraph above records the earlier
+checkpoint; current per-target availability appears in the implementation table.
+The authored examples use native evaluation. They do not infer proof, optional
+point bindings or equipment identity, and do not establish field diagnostic accuracy.

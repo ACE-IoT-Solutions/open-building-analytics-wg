@@ -65,3 +65,19 @@ No synthetic timer rows, G36 fallback or numerical AST evaluation is used.
 `classify_apar_context` and `normalize_apar_commands` expose the corresponding
 current-context utilities. Passing `apar_binding` to another family is a typed
 configuration error. Unavailable capability still refuses before input processing.
+
+The fixed six-screen Open-FDD AHU profile uses a separate `screening_binding` keyword:
+`run(rule_id, frame, params, screening_binding=binding)`. Its identifiers are
+`openfdd.ahu-ducthi`, `openfdd.ahu-satdev`, `openfdd.ahu-simul`, `openfdd.cmd-1`,
+`openfdd.dmp-1` and `openfdd.vlv-1`. Bind one equipment identity, canonical role columns and
+qualified proof provenance explicitly; optional roles absent from the binding remain null.
+Input clocks belong in the DataFrame index and role values use the card's canonical SI units.
+
+For the complete approved UTC-microsecond domain, use
+`open_building_analytics.source_screening.evaluate_exact(rule_id, frame, params,
+screening_binding=binding)`. It returns the five source-contract fields, including nullable
+exact decimal source summaries. Standard `run` adds a plotting timeline and refuses
+`unsupported_clock` at `/timeline/timestamps` after native validation when absolute binary64
+coordinates cannot preserve every original clock. The exact API retains those valid inputs.
+These batch screens use retrospective forward holds and SQL CASE/null behavior, not the
+canonical G36 temporal pipeline. A false source screen is not proof of healthy equipment.

@@ -1,0 +1,146 @@
+"""Native capability claims match actual per-target Source dispatch."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from open_building_analytics import engine  # noqa: E402
+from open_building_analytics.cards import describe, list_rules  # noqa: E402
+from packages.axon import runner as axon  # noqa: E402
+from packages.cdl.generator import run as cdl  # noqa: E402
+from packages.cdl.transport import InputError  # noqa: E402
+from packages.sql.harness import run as sql  # noqa: E402
+
+SOURCE_IDS = {f"openfdd.fc{number}" for number in range(1, 16)}
+APAR_IDS = {f"apar.r{number:02}" for number in range(1, 29)}
+
+
+def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+    identifiers = set(list_rules())
+    maintained = {
+        json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
+    }
+    assert identifiers == maintained
+    assert len(SOURCE_IDS) == 15 and len(APAR_IDS) == 28
+    assert set(engine.PREDICATES) == {f"g36.mzvav.fc{n:02}" for n in range(1, 16)} | {
+        "oba.sensor.flatline"
+    }
+    existing = SOURCE_IDS | set(engine.PREDICATES)
+    assert len(existing) == 31
+    assert existing | APAR_IDS <= identifiers
+    assert {
+        identifier
+        for identifier in identifiers
+        if describe(identifier)["implementations"]["python"]["status"] != "not_implemented"
+    } == existing | APAR_IDS
+    for identifier in APAR_IDS:
+        card = describe(identifier)
+        assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+        assert card["specVersion"] == "0.4.0" and card["status"] == "draft"
+        for language, entry in card["implementations"].items():
+            if language in {"python", "rust"}:
+                assert entry["status"] == "implemented"
+                assert (ROOT / entry["path"]).is_file()
+            else:
+                assert entry["status"] == "not_implemented" and entry["path"] is None
+    assert {card["id"] for card in sql.catalog_cards()} == identifiers
+    assert {card["id"] for card in axon.catalog_cards(ROOT)} == identifiers
+    assert set(cdl.registry(ROOT)) == identifiers
+    for identifier in SOURCE_IDS:
+        card = describe(identifier)
+        assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+        assert card["specVersion"] == "0.3.0"
+        assert card["status"] == "draft"
+        for language, implementation in card["implementations"].items():
+            if language in {"python", "rust", "sql", "r", "axon"}:
+                assert implementation["status"] == "implemented"
+                assert (ROOT / implementation["path"]).is_file()
+            else:
+                assert implementation["status"] == "not_implemented"
+                assert implementation["path"] is None
+        assert card["implementations"]["cdl"]["expressible"] is False
+
+
+@pytest.mark.parametrize("identifier", sorted(SOURCE_IDS))
+def test_target_specific_refusals_precede_canonical_input_processing(identifier):
+    card = describe(identifier)
+    # Intentionally malformed observations/parameters prove early capability refusal.
+    from packages.sql.openfdd_profile.transport import ProfileError
+
+    with pytest.raises(ProfileError) as unsupported:
+        sql.evaluate(card, [], {"not_a_parameter": True}, engine="duckdb")
+    assert unsupported.value.code == "unsupported_engine"
+    absent = deepcopy(card)
+    absent["implementations"]["python"]["status"] = "not_implemented"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(engine, "describe", lambda _: absent)
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+            engine.run(identifier, pd.DataFrame(), {"not_a_parameter": True})
+    with pytest.raises(InputError) as error:
+        cdl.bind(card, "metadata-only", [], {})
+    assert error.value.record["code"] == "not_implemented"
+
+
+def test_unknown_claimed_kernel_cannot_be_silently_treated_as_unimplemented(monkeypatch):
+    card = deepcopy(describe("g36.mzvav.fc01"))
+    card["id"] = "example.claimed"
+    monkeypatch.setattr(engine, "describe", lambda _: card)
+    with pytest.raises(NotImplementedError, match="example.claimed"):
+        engine.run(card["id"], pd.DataFrame())
+    with pytest.raises(NotImplementedError, match="example.claimed"):
+        sql.evaluate(card, [], {})
+
+
+def test_agent_assets_preserve_source_contract_and_compatibility_bytes():
+    import json
+    from scripts.agent_assets import build_agent_assets
+
+    catalog = {"specVersion": "0.3.0", "rules": [], "languages": [], "links": {}, "provenance": {}}
+    site = {
+        "title": "OBA",
+        "sourceRepository": "https://example.invalid/source",
+        "canonicalUrl": "https://example.invalid/oba/",
+    }
+    assets = build_agent_assets(ROOT, catalog, site)
+    for relative in [
+        "spec/compatibility.json",
+        "spec/staged-operands.md",
+        "spec/profiles/openfdd-postgres-16b34032-v1/registry.json",
+        "docs/evidence/openfdd-profile-proposal/profile-proposal.md",
+    ]:
+        assert assets[relative] == (ROOT / relative).read_bytes()
+    index = json.loads(assets["spec/index.json"])
+    assert index["sourceProfileContract"] == (
+        "../docs/evidence/openfdd-profile-proposal/profile-proposal.md"
+    )
+    assert b"CSV playground parses and evaluates locally" in assets["agent-guide.html"]
+
+
+def test_direct_source_duckdb_cli_refuses_without_writing_assessment(tmp_path):
+    import subprocess
+
+    output = tmp_path / "must-not-exist.json"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "packages/sql/harness/run.py"),
+            "--engine",
+            "duckdb",
+            "--rules",
+            "openfdd.fc1",
+            "--out",
+            str(output),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 2
+    assert "unsupported_engine" in result.stderr
+    assert not output.exists()

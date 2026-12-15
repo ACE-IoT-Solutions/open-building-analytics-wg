@@ -19,7 +19,13 @@ test("Source6 CSV binding, native priority, exact labels, export and invalidatio
   await page.goto("/#playground");
   await expect(page.getByLabel("Local UTF-8 CSV")).toBeEnabled();
   const network: string[] = [];
-  page.on("request", (r) => network.push(r.url()));
+  let ingress = false;
+  await page.exposeFunction("csvIngressBegin", () => {
+    ingress = true;
+  });
+  page.on("request", (r) => {
+    if (ingress) network.push(r.url());
+  });
   const actual = await page.evaluate(
     async ({ cards, profiles, workerPath }) => {
       const worker = new Worker(workerPath, { type: "module" });
@@ -52,6 +58,9 @@ test("Source6 CSV binding, native priority, exact labels, export and invalidatio
         }
       };
       await request("boot", { profiles });
+      await (
+        window as unknown as { csvIngressBegin: () => Promise<void> }
+      ).csvIngressBegin();
       const card = cards.find((c) => c.id === "openfdd.ahu-ducthi")!;
       const vector = card.vectors.find((v) => v.case.id === "fault")!;
       if (!("screeningBinding" in vector.case))
@@ -132,6 +141,11 @@ test("Source6 CSV binding, native priority, exact labels, export and invalidatio
       binding.equipmentId = "01";
       job.screeningBindingText = JSON.stringify(binding);
       const clock = await error(assess);
+      rows.forEach((row, i) => {
+        row.timestamp_utc = `9999-12-31T23:59:58.00000${i}Z`;
+      });
+      await load();
+      const plottingClock = await error(assess);
       const noPartialExport = await error(() =>
         request("export", { id: job.id }),
       );
@@ -148,6 +162,7 @@ test("Source6 CSV binding, native priority, exact labels, export and invalidatio
         bindingFirst,
         clock,
         noPartialExport,
+        plottingClock,
         expected: vector.expected,
       };
     },
@@ -173,6 +188,7 @@ test("Source6 CSV binding, native priority, exact labels, export and invalidatio
   expect(actual.paramsFirst).toContain("invalid_parameter");
   expect(actual.bindingFirst).toContain("invalid_binding");
   expect(actual.clock).toContain("invalid_timestamp");
+  expect(actual.plottingClock).toContain("unsupported_clock");
   expect(actual.noPartialExport).toContain("Evaluate before export");
   expect(network).toEqual([]);
 });
@@ -230,3 +246,40 @@ for (const theme of ["light", "dark"] as const)
       page.getByRole("heading", { name: "Screening results", exact: true }),
     ).toHaveCount(0);
   });
+
+test("all six authored page examples use qualified native screening and exact source summaries", async ({
+  page,
+}) => {
+  for (const card of cards) {
+    await page.goto(`/#rules/${card.id}`);
+    const example = page.locator("section.panel").filter({
+      has: page.getByRole("heading", { name: "Try the rule", exact: true }),
+    });
+    await expect(example).toBeVisible();
+    await example.getByRole("combobox").first().selectOption("fault");
+    const vector = card.vectors.find((v) => v.case.id === "fault")!;
+    await expect(example.getByRole("status")).toContainText(
+      `${vector.expected.summary.status} · ${vector.expected.summary.faultSeconds} fault`,
+    );
+    await expect(
+      example.getByRole("heading", { name: "Original SQL screening summary" }),
+    ).toBeVisible();
+    if (
+      !("sourceSummary" in vector.expected) ||
+      vector.expected.sourceSummary === null
+    )
+      throw Error("Fault example must have source summary");
+    const table = example.getByRole("region", {
+      name: "Exact source summary",
+      exact: true,
+    });
+    for (const [key, value] of Object.entries(vector.expected.sourceSummary)) {
+      const row = table
+        .getByRole("rowheader", { name: key, exact: true })
+        .locator("..");
+      await expect(row.getByRole("cell")).toHaveText(
+        value === null ? "null" : String(value),
+      );
+    }
+  }
+});

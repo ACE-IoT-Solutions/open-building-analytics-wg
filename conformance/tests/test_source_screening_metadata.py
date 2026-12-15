@@ -34,15 +34,18 @@ def read(path):
 
 
 @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
-def test_card_is_explicit_unavailable_fixed_profile(path):
+def test_card_has_only_two_admitted_fixed_profile_targets(path):
     card = read(path)
     assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
     assert not validate_card(card, ROOT)
     assert card["status"] == "draft"
     assert all(
         c["status"] == "not_implemented" and c["path"] is None
-        for c in card["implementations"].values()
+        for target, c in card["implementations"].items()
+        if target not in {"python", "rust"}
     )
+    for target in ("python", "rust"):
+        assert card["implementations"][target]["status"] in {"implemented", "verified"}
     cases = [read(p) for p in path.parent.glob("vectors/*/case.json")]
     assert {"healthy", "fault", "boundary", "missing", "gate_off", "gap", "irregular"} <= {
         c["kind"] for c in cases
@@ -88,7 +91,9 @@ def test_binding_mutations_refuse(mutation):
     elif mutation == "steps":
         card["logic"]["steps"] = ["Use canonical confirmation instead"]
     else:
-        card["implementations"]["rust"]["status"] = "implemented"
+        card["implementations"]["rust"].update(
+            status="implemented", path="packages/rust/crates/oba-rules/src/source_profile.rs"
+        )
     assert validate_card(card, ROOT)
 
 
@@ -163,7 +168,10 @@ def test_refusals_and_parameter_controls_remain_evidence_only():
 def test_public_python_refuses_before_input_or_parameters(path, monkeypatch):
     from open_building_analytics import engine
 
-    monkeypatch.setattr(engine, "describe", lambda _: read(path))
+    card = copy.deepcopy(read(path))
+    card["implementations"]["python"].update(status="not_implemented", path=None)
+    # An explicitly unavailable target must still win before malformed caller arguments.
+    monkeypatch.setattr(engine, "describe", lambda _: card)
     with pytest.raises(NotImplementedError, match="not_implemented"):
         engine.run(read(path)["id"], cast(Any, object()), {"bad": object()})
 

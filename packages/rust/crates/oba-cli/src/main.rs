@@ -167,6 +167,13 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
     }) {
         paths.push(entry.path().to_path_buf());
     }
+    paths.extend(
+        walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_type().is_file())
+            .map(|entry| entry.path().to_path_buf()),
+    );
     paths.sort();
     paths.dedup();
     let mut digest = Sha256::new();
