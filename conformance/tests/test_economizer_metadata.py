@@ -63,7 +63,7 @@ def test_355_preserved_expected_files_and_unique_identities():
 
 def test_error_is_whole_batch_not_partial_success():
     schema = validator("economizer-expected.schema.json")
-    error = {"error": {"code": "source_execution_error", "sqlstate": "22003"}}
+    error: dict = {"error": {"code": "source_execution_error", "sqlstate": "22003"}}
     assert not list(schema.iter_errors(error))
     partial = copy.deepcopy(error)
     partial["raw"] = []

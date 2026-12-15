@@ -104,6 +104,8 @@ jobs:
       - run: uv run python scripts/check_types.py
       - run: make python
       - run: uv run pytest conformance/tests
+      - name: Verify Python wheel rebuilt from sdist outside checkout
+        run: uv run python scripts/python_package/acceptance.py --out "$RUNNER_TEMP/oba-python-package"
   rust:
     needs: changes
     if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
