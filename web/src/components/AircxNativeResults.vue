@@ -42,6 +42,9 @@ watch(
   <section aria-label="Actual native completed-window result">
     <h3>Native completed-window snapshot</h3>
     <p>
+      Native policy: <code>{{ snapshot.profileId }}</code>
+    </p>
+    <p>
       {{ snapshot.conditionId }} · {{ snapshot.groupId }} ·
       {{ snapshot.equipmentId }} · {{ snapshot.inputCount }} original
       observations

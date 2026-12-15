@@ -16,6 +16,7 @@ const bindingText = ref(""),
 const clockColumn = ref(""),
   clockKind = ref<"" | "utc" | "micros">("");
 const file = shallowRef<File>();
+const fileInput = ref<HTMLInputElement>();
 const snapshot = shallowRef<AircxSnapshot>();
 const engine = shallowRef<AircxEngine>();
 const ready = ref(false);
@@ -29,7 +30,9 @@ function invalidate(markEdited = true) {
   snapshot.value = undefined;
   error.value = "";
   if (markEdited) edited.value = true;
-  void engine.value?.clear();
+  void engine.value?.clear().catch(() => {
+    /* Closing the worker discards this transport acknowledgement. */
+  });
 }
 function loadExample() {
   invalidate(false);
@@ -72,6 +75,8 @@ async function evaluate() {
         throw new Error(
           "Choose a CSV and explicitly declare its clock column and representation.",
         );
+      if (file.value.size > 64 * 1024 * 1024)
+        throw new Error("CSV exceeds the 64 MiB local viewer limit.");
       provenance = {
         kind: "user-supplied-csv",
         filename: file.value.name,
@@ -87,6 +92,11 @@ async function evaluate() {
         kind = clockKind.value;
       const bytes = await activeFile.arrayBuffer();
       if (revision !== current) return;
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      if (revision !== current) return;
+      provenance.csvSha256 = [...new Uint8Array(digest)]
+        .map((value) => value.toString(16).padStart(2, "0"))
+        .join("");
       result = await engine.value.evaluateCsv(
         props.rule.id,
         bytes,
@@ -96,7 +106,13 @@ async function evaluate() {
         parameters,
       );
     } else {
+      const source = vectors.value.find(
+        (item) => item.case.id === selected.value,
+      );
       provenance = {
+        operativeInputCorrection: source?.inputCorrection ?? null,
+        reviewedMetadataFreeze:
+          "9bbce25d0bacb32f4d1b6314ade2498ac5ba731a9c003d9c57023af48b8cc345",
         kind: edited.value ? "edited-hand-example" : "reviewed-hand-example",
         caseId: selected.value,
         frozenCorpus:
@@ -135,17 +151,42 @@ async function exportSnapshot() {
     error.value = String(failure);
   }
 }
-onMounted(async () => {
-  engine.value = new AircxEngine();
-  loadExample();
+async function startEngine() {
+  const active = new AircxEngine();
+  engine.value = active;
   try {
-    await engine.value.boot(props.rule.id);
-    ready.value = true;
+    await active.boot(props.rule.id);
+    if (engine.value === active) ready.value = true;
   } catch (failure) {
-    error.value = String(failure);
+    if (engine.value === active) error.value = String(failure);
   }
+}
+function clearSession() {
+  invalidate(false);
+  engine.value?.close();
+  ready.value = false;
+  busy.value = false;
+  file.value = undefined;
+  if (fileInput.value) fileInput.value.value = "";
+  mode.value = "csv";
+  bindingText.value = "";
+  parametersText.value = "{}";
+  frameText.value = "";
+  clockColumn.value = "";
+  clockKind.value = "";
+  edited.value = false;
+  void startEngine();
+}
+onMounted(() => {
+  loadExample();
+  void startEngine();
 });
-onUnmounted(() => engine.value?.close());
+onUnmounted(() => {
+  revision++;
+  engine.value?.close();
+  engine.value = undefined;
+  file.value = undefined;
+});
 </script>
 <template>
   <section class="aircx-interactive" aria-label="Native C6 workspace">
@@ -158,6 +199,19 @@ onUnmounted(() => engine.value?.close());
       Educational screening, not commissioned controls. The native worker owns
       the complete ten-field result. Browser code transports clocks and displays
       native records; it does not calculate a verdict or fault duration.
+    </p>
+    <aside aria-label="C6 data privacy">
+      Input data, bindings and results stay in this browser session. Compute
+      assets load before the CSV input is enabled. Nothing is uploaded,
+      persisted or sent to an analytics receiver; only explicit downloads save a
+      snapshot.
+    </aside>
+    <p role="status">
+      {{
+        ready
+          ? "Native compute assets ready; inputs stay in browser memory."
+          : "Loading native compute before CSV ingress…"
+      }}
     </p>
     <label
       >Input source
@@ -187,7 +241,9 @@ onUnmounted(() => engine.value?.close());
       </p>
       <label
         >Local CSV<input
+          ref="fileInput"
           type="file"
+          :disabled="!ready || busy"
           accept=".csv,text/csv"
           @change="chooseFile"
       /></label>
@@ -239,7 +295,7 @@ onUnmounted(() => engine.value?.close());
         frameText
       }}</pre>
     </details>
-    <p v-if="edited">
+    <p v-if="edited && mode === 'example'">
       Inputs were edited. Any prior result and export are invalidated; this is
       no longer the unchanged reviewed hand example.
     </p>
@@ -249,6 +305,7 @@ onUnmounted(() => engine.value?.close());
     <button :disabled="!snapshot || busy" @click="exportSnapshot">
       Export native C6 snapshot
     </button>
+    <button @click="clearSession">Clear C6 session</button>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-if="!snapshot && !error" role="status">
       No current native result. Bind and evaluate explicitly.
