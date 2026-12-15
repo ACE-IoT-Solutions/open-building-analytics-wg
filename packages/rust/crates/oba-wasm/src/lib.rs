@@ -4,6 +4,8 @@
 mod aircx;
 mod apar;
 mod apar_output;
+mod reset_trim;
+pub use reset_trim::run_reset_trim;
 mod economizer;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
@@ -52,6 +54,7 @@ pub fn run(
     columns: &Object,
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
+    oba_rules::reset_trim::reject_generic(id).map_err(error)?;
     oba_rules::require_native(id).map_err(error)?;
     oba_rules::vpacc::reject_generic(id).map_err(error)?;
     oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
@@ -180,6 +183,7 @@ pub fn run_source(
     params: JsValue,
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
+    oba_rules::reset_trim::reject_generic(id).map_err(error)?;
     oba_rules::require_native(id).map_err(error)?;
     oba_rules::vpacc::reject_generic(id).map_err(error)?;
     oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
