@@ -1,0 +1,109 @@
+{
+  "confirm_seconds": 1800,
+  "delete_python_candidate": false,
+  "description": "Duct static trim advisory",
+  "equipment_kinds": [
+    "ahu"
+  ],
+  "optional_roles": [
+    "discharge_air_static_pressure_setpoint",
+    "discharge_air_static_pressure_reset_request_count",
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 30.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "duct_hi": {
+      "control": "slider",
+      "default": 335.934,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "duct_hi",
+      "kind": "air_pressure",
+      "label": "Duct static high",
+      "max": 746.52,
+      "min": 124.42,
+      "sql_placeholder": "DUCT_HI",
+      "step": 12.442,
+      "unit": "PA"
+    },
+    "request_lo": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "request_lo",
+      "kind": "count",
+      "label": "Request sum low",
+      "max": 10.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUEST_LO",
+      "step": 0.5,
+      "unit": "NUM"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "DUCT_HI",
+    "FAN_ON_MIN",
+    "POLL_SECONDS",
+    "REQUEST_LO",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "discharge_air_static_pressure"
+  ],
+  "rule_id": "TRIM-1",
+  "sql_file": "trim1_duct_static.sql",
+  "operating_status": "gated",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

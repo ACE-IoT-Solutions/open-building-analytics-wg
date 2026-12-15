@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed fixed PostgreSQL source request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "rule_id",
+    "poll_seconds",
+    "parameters",
+    "history"
+  ],
+  "properties": {
+    "profile_id": {
+      "const": "openfdd-reset-trim-pg17.12-fixed-v1"
+    },
+    "rule_id": {
+      "enum": [
+        "RESET-1",
+        "TRIM-1"
+      ]
+    },
+    "poll_seconds": {
+      "type": "number",
+      "minimum": 1
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": true,
+      "$comment": "Transport shape only. Source alias normalization may discard arbitrary JSON tokens before scalar validation. Semantic preflight validates surviving controls, including canonical Boolean refusal, unknown/retired keys and bounds."
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipment_id",
+        "timestamp_utc",
+        "values"
+      ],
+      "properties": {
+        "equipment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp_utc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operating_status": {
+              "$ref": "#/$defs/value"
+            },
+            "supply_fan_operating_status": {
+              "$ref": "#/$defs/value"
+            },
+            "supply_fan_command": {
+              "$ref": "#/$defs/value"
+            },
+            "discharge_air_temperature_setpoint": {
+              "$ref": "#/$defs/value"
+            },
+            "outdoor_air_intake_temperature": {
+              "$ref": "#/$defs/value"
+            },
+            "discharge_air_static_pressure": {
+              "$ref": "#/$defs/value"
+            },
+            "discharge_air_static_pressure_reset_request_count": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ]
+            },
+            "discharge_air_temperature": {
+              "$ref": "#/$defs/value"
+            },
+            "weather_service_air_temperature": {
+              "$ref": "#/$defs/value"
+            },
+            "discharge_air_static_pressure_setpoint": {
+              "$ref": "#/$defs/value"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$comment": "ABI adds finite binary64, calendar validation, duplicate instant exclusion, rule-scoped tuner bounds/alias precedence and deterministic errors."
+}

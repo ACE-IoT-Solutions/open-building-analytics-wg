@@ -1,0 +1,290 @@
+{
+  "sourceRuleId": "RESET-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/reset1_sat_oa_reset.sql",
+    "start": 1,
+    "end": 113,
+    "sha256": "79a8517d473e9175e4ba1c8d5a56c7a0815720a0bcb044394f991e384dbff6b1"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4048,
+    "end": 4132
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "SAT reset not tracking outdoor air",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "reset1",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "reset_err": {
+        "default": 1.666667,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Reset error",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "RESET_ERR",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "reset_oat_ref": {
+        "default": 18.333333,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Reset OAT ref",
+        "max": 26.666667,
+        "min": 10.0,
+        "sql_placeholder": "RESET_OAT_REF",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "reset_sat_at_ref": {
+        "default": 11.111111,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "SAT SP at the reset OAT reference",
+        "max": 18.333333,
+        "min": 7.222222,
+        "sql_placeholder": "RESET_SAT_AT_REF",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "reset_slope": {
+        "default": 25.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Reset slope",
+        "max": 100.0,
+        "min": 5.0,
+        "sql_placeholder": "RESET_SLOPE",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_temperature_setpoint",
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "RESET-1",
+    "sql_file": "reset1_sat_oa_reset.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\Big\\lvert T_{sp}(t)-\\big[T_{ref}+s\\,(T_{oa}(t)-T_{oa,ref})\\big]\\Big\\rvert>\\varepsilon",
+    "where": [
+      [
+        "T_{sp}",
+        "supply air temperature setpoint, degC"
+      ],
+      [
+        "T_{oa}",
+        "outdoor air temperature, degC"
+      ],
+      [
+        "T_{ref}",
+        "supply setpoint at the reference outdoor temperature",
+        "reset_sat_at_ref"
+      ],
+      [
+        "T_{oa,ref}",
+        "reference outdoor temperature",
+        "reset_oat_ref"
+      ],
+      [
+        "s",
+        "reset slope, K per K (the parameter is in %)",
+        "reset_slope"
+      ],
+      [
+        "\\varepsilon",
+        "allowed error",
+        "reset_err"
+      ]
+    ],
+    "why": "A supply-air-temperature reset moves the setpoint with the outdoor temperature. This rule compares the setpoint with a straight reset line (the reference supply setpoint plus the slope times the outdoor deviation from the reference) and flags a setpoint that does not follow it."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 3003,
+      "end": 3012
+    },
+    "computeExpression": "reset1",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "reset1",
+        "start": 2102,
+        "end": 2116
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "RESET-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      10,
+      23,
+      24,
+      34,
+      35,
+      36,
+      37,
+      39,
+      41,
+      51,
+      58,
+      76,
+      103,
+      108,
+      109,
+      110,
+      111
+    ],
+    "missingAndAssessment": [
+      7,
+      11,
+      23,
+      24,
+      25,
+      36,
+      41,
+      51,
+      108,
+      109,
+      110,
+      111
+    ],
+    "timingAndCoverage": [
+      7,
+      40,
+      45,
+      46,
+      53,
+      56,
+      58,
+      65,
+      76,
+      77,
+      79,
+      85,
+      86,
+      92,
+      93,
+      94,
+      95,
+      101,
+      103,
+      108,
+      109,
+      110,
+      111
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "discharge_air_temperature_setpoint",
+    "operating_status",
+    "outdoor_air_intake_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "discharge_air_temperature_setpoint",
+    "operating_status",
+    "outdoor_air_intake_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "discharge_air_temperature_setpoint": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "outdoor_air_intake_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "discharge_air_temperature_setpoint",
+      "operating_status",
+      "outdoor_air_intake_temperature",
+      "supply_fan_command",
+      "supply_fan_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}
