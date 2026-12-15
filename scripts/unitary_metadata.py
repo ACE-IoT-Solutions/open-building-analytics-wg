@@ -189,8 +189,10 @@ def clock_error(rows):
                 return index
             current = datetime.fromisoformat(token.replace("Z", "+00:00"))
             if previous is not None:
-                seconds = (current - previous).total_seconds()
-                if seconds <= 0 or seconds % 60:
+                elapsed = current - previous
+                microseconds = (elapsed.days * 86400 + elapsed.seconds) * 1_000_000
+                microseconds += elapsed.microseconds
+                if microseconds <= 0 or microseconds % 60_000_000:
                     return index
             previous = current
         except (ValueError, TypeError):
