@@ -340,29 +340,31 @@ const anchors: Record<string, [number, number, string, number?, boolean?]> = {
         >On small screens, scroll horizontally, or focus the diagram and use the
         left/right arrow keys.</span
       >
-      <span v-if="hasMixingPoints"
-        >The outdoor reference may be local or shared; its dashed link
-        identifies a data binding, not a mounting location.</span
-      >
+      <span v-if="hasMixingPoints">
+        {{ " " }}The outdoor reference may be local or shared; its dashed link
+        identifies a data binding, not a mounting location.
+      </span>
       <span v-if="hasFlowBindings">
-        Active minimum flow is a controller binding, not a physical damper
-        minimum or setpoint-limit sensor. Actual total flow requires an own-AHU
-        station or a complete, time-aligned sum of served terminal flows. These
-        two external bindings do not assert sensor mounting locations.
+        {{ " " }} Active minimum flow is a controller binding, not a physical
+        damper minimum or setpoint-limit sensor. Actual total flow requires an
+        own-AHU station or a complete, time-aligned sum of served terminal
+        flows. These two external bindings do not assert sensor mounting
+        locations.
       </span>
       <span v-if="hasReferenceBindings">
-        REF badges denote qualified AIR reference stations for the named target
-        coil and documented thermal path, not exact coil ports or asserted
-        sensor mounting locations. Record actual station locations and
+        {{ " " }} REF badges denote qualified AIR reference stations for the
+        named target coil and documented thermal path, not exact coil ports or
+        asserted sensor mounting locations. Record actual station locations and
         intervening components. There is no automatic MAT/SAT or coil-port
         fallback. Included fan rise applies only when that fan lies between the
         declared stations; the default example excludes it.
       </span>
       <span v-if="hasControllerBindings">
-        Square markers identify required controller setpoints, commands or
-        caller-supplied diagnostic context. The mode-change time must cover all
-        served zone groups; it is not inferred from the AHU diagnostic state.
-        These bindings do not assert a physical sensor mounting location.
+        {{ " " }} Square markers identify required controller setpoints,
+        commands or caller-supplied diagnostic context. The mode-change time
+        must cover all served zone groups; it is not inferred from the AHU
+        diagnostic state. These bindings do not assert a physical sensor
+        mounting location.
       </span>
     </figcaption>
   </figure>

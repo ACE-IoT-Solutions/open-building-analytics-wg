@@ -15,6 +15,9 @@ for (let number = 1; number <= 15; number++) {
       name: "Air handler signal locations",
     });
     await expect(diagram).toBeVisible();
+    const caption = diagram.locator("..").locator("..").locator("figcaption");
+    await expect(caption).not.toContainText("keys.The");
+    if (number === 6) await expect(caption).toContainText("keys. The outdoor");
     for (const role of card.roles.required) {
       const anchor = diagram.locator(`#point-${role.name}`);
       await expect(anchor).toHaveCount(1);
@@ -39,6 +42,10 @@ for (let number = 1; number <= 15; number++) {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(diagram).toBeVisible();
+      const caption = diagram.locator("..").locator("..").locator("figcaption");
+      await expect(caption).not.toContainText("keys.The");
+      if (number === 6)
+        await expect(caption).toContainText("keys. The outdoor");
       const layout = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         body: document.documentElement.scrollWidth,

@@ -117,3 +117,14 @@ named existing agent records, not presented as a new human review.
 The implementation and local page-artifact acceptance can be admitted independently of final
 C2/M2 dataset/source/publication gates. The separate full-plan audit worktree and its commits
 `dd51c780` / `375b4ea1` were not modified.
+
+## Root caption-spacing follow-up
+
+Root independently inspected the retained desktop/mobile images and found the remaining
+`keys.The outdoor` join between conditional caption spans. A separate whitespace-only
+overlay inserts explicit spaces before all four optional spans. It changes no geometry,
+card, vector or corpus input. A regression checks the text join. The overlay production
+build and the affected FC06 desktop/mobile/axe/keyboard case pass (1 case, 2.8 seconds);
+this is not relabelled as a new 15-case run. The original 15-case screenshots/receipts
+remain exact. Updated FC06 images and raw checks are in `_generated/caption-spacing-overlay`.
+The current admission branch will execute its final full browser suite after inheritance.
