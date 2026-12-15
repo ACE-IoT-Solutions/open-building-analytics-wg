@@ -177,6 +177,7 @@ def main() -> None:
         "scope": "Extracted crate and external consumer; no checkout reads at build/runtime",
         "toolchain": args.toolchain,
         "nativeCases": len(expected),
+        "preparedAPARFullOutputParityCases": sum(key[0].startswith("apar.") for key in seen),
         "exactExpectedFields": True,
         "catalogCards": len(actual[0]),
         "catalogAllParsedObjectsExact": True,

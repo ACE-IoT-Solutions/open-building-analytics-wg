@@ -58,12 +58,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let tokens: Vec<String> = serde_json::from_value(request["timestampsUtc"].clone())?;
         let output = if id.starts_with("apar.") {
             let input = apar::transport::from_utc_tokens(&tokens, columns)?;
-            apar::evaluate(
-                id,
-                &input,
-                &serde_json::from_value(params.clone())?,
-                &request["aparBinding"],
-            )?
+            let overrides = serde_json::from_value(params.clone())?;
+            let raw = apar::evaluate(id, &input, &overrides, &request["aparBinding"])?;
+            let prepared = apar::PreparedAparInput::new(input);
+            let output = prepared.evaluate(id, &overrides, &request["aparBinding"])?;
+            assert_eq!(
+                serde_json::to_string(&raw)?,
+                serde_json::to_string(&output)?
+            );
+            output
         } else if id.starts_with("openfdd.") {
             let input = source_profile::SourceInput {
                 timestamps: tokens
