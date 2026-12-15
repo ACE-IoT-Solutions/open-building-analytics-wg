@@ -32,8 +32,19 @@ def validate_economizer(path: Path, root: Path) -> list[str]:
             errors.append(f"{field} differ from frozen definition")
     if card["logic"]["kind"] != "procedural" or card["logic"]["steps"] != rule["steps"]:
         errors.append("Procedure differs from frozen definition")
-    if card["math"]["symbols"]:
-        errors.append("Numerical AST operands are unavailable")
+    presentation = json.loads(
+        (
+            root / f"spec/profiles/{PROFILE}/presentation" / f"{rule['sourceId'].lower()}.json"
+        ).read_text()
+    )
+    if card["math"] != presentation["math"]:
+        errors.append("Math differs from the read-only source presentation")
+    role_units = {r["name"]: r["unit"] for group in card["roles"].values() for r in group}
+    parameter_units = {p["name"]: p["unit"] for p in card["parameters"]}
+    for symbol in card["math"]["symbols"]:
+        for key, units in (("role", role_units), ("parameter", parameter_units)):
+            if key in symbol and units.get(symbol[key]) != symbol["unit"]:
+                errors.append("Presentation symbol reference/unit differs from declared input")
     for language, cap in card["implementations"].items():
         if cap["path"] is not None or cap["status"] != "not_implemented":
             errors.append(f"{language} metadata cannot promote capability")

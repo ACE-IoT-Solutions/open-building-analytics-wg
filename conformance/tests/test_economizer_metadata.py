@@ -116,3 +116,30 @@ def test_gap_wording_overlay_preserves_the_reviewed_registry_science():
         assert "greater than 3600 seconds contribute zero and break confirmation" in change["after"]
         before["rules"][index]["steps"][5] = change["after"]
     assert before == after
+
+
+@pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+def test_math_is_typed_source_presentation_without_an_expression_tree(path):
+    card = json.loads(path.read_text())
+    assert card["logic"]["kind"] == "procedural" and "expression" not in card["logic"]
+    assert card["math"]["symbols"]
+    for symbol in card["math"]["symbols"]:
+        assert len({"role", "parameter", "economizerOperand"} & symbol.keys()) == 1
+    mutated = copy.deepcopy(card)
+    mutated["math"]["symbols"][0]["economizerOperand"] = "canonical-timing"
+    assert list(validator("rule-card.schema.json").iter_errors(mutated))
+
+
+def test_math_local_labels_cannot_leak_into_the_prior_104_families():
+    baseline = json.loads((ROOT / EVIDENCE / "prior104-science.json").read_text())
+    for row in baseline["cards"]:
+        card = json.loads((ROOT / row["card"]).read_text())
+        card["math"]["symbols"].append(
+            {
+                "symbol": "x",
+                "meaning": "Foreign local label",
+                "unit": "1",
+                "economizerOperand": "row-predicate",
+            }
+        )
+        assert list(validator("rule-card.schema.json").iter_errors(card))

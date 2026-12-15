@@ -35,16 +35,19 @@ All target paths are null and capabilities remain not_implemented. Original teac
 
 ## Comparison and symbols
 
-The following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.
+This is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.
 
-$$c(t)=T_{oa}(t)>T_{hi}\ \land\ d_{oa}(t)>d_{hi}$$
+$\text{Row predicate after native gates:}\quad c(t)=\bigl(T_{oa}(t)>T_{hi}\bigr)\land\bigl(d_{oa}(t)>d_{hi}\bigr)$
 
-| Symbol | Meaning |
-| --- | --- |
-| T_{oa} | outdoor air temperature, degC |
-| d_{oa} | outdoor-air damper command, % |
-| T_{hi} | high cutoff |
-| d_{hi} | damper open threshold |
+ECON-2 has the optional resolved operating-proof gate only: no own-fan or startup stage. Damper input and threshold are percent, including the source default 42.
+
+| Symbol | Meaning | Unit |
+| --- | --- | --- |
+| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |
+| $T_{oa}(t)$ | Current measured BAS outdoor-intake temperature; never passive web weather. | °C |
+| $d_{oa}(t)$ | Own-AHU outdoor-air damper position command; percent, never inferred fraction. | % |
+| $T_{hi}$ | Strict high measured outdoor-temperature cutoff. | °C |
+| $d_{hi}$ | Strict outdoor-damper open command threshold; source default 42 percent. | % |
 
 Optional role bindings that are omitted remain null, even when a same-named extra column exists. Own-fan command and proof remain start/stop values in unit1; actuator commands and minimum outdoor-air settings remain percent. Weather dry bulb and dewpoint are passive qualified web observations, not BAS sensors. ECON-5 needs the complete same-coil assertion before inspecting rows.
 

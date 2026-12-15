@@ -133,8 +133,39 @@
     "cdlReason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation."
   },
   "math": {
-    "latex": "\\text{ECON-6 source screening procedure}",
-    "symbols": []
+    "latex": "\\text{Row predicate after native gates:}\\quad c(t)=\\bigl(T_{wx}(t)<T_{max}\\bigr)\\land\\bigl(d_{oa}(t)>d_{max}\\bigr)",
+    "symbols": [
+      {
+        "symbol": "c(t)",
+        "meaning": "Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation.",
+        "unit": "1",
+        "economizerOperand": "row-predicate"
+      },
+      {
+        "symbol": "T_{wx}(t)",
+        "meaning": "Effective passive web dry bulb: explicitly mapped history value first, otherwise the associated per-variable MAX/as-of sidecar observation no older than 1500 seconds; no BAS fallback.",
+        "unit": "°C",
+        "economizerOperand": "effective-weather-dry-bulb"
+      },
+      {
+        "symbol": "d_{oa}(t)",
+        "meaning": "Own-AHU outdoor-air damper position command; percent, never inferred fraction.",
+        "unit": "%",
+        "role": "outdoor_air_intake_damper_position_command"
+      },
+      {
+        "symbol": "T_{max}",
+        "meaning": "Exclusive passive-weather winter temperature ceiling.",
+        "unit": "°C",
+        "parameter": "econ6_oat_max"
+      },
+      {
+        "symbol": "d_{max}",
+        "meaning": "Strict winter damper command ceiling; percent.",
+        "unit": "%",
+        "parameter": "econ6_damper_max"
+      }
+    ]
   },
   "pipeline": {
     "economizerScreening": {

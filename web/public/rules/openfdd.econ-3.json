@@ -173,8 +173,69 @@
     "cdlReason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation."
   },
   "math": {
-    "latex": "\\text{ECON-3 source screening procedure}",
-    "symbols": []
+    "latex": "\\text{Row predicate after native gates:}\\quad c(t)=\\bigl(T_{lo}\\le T_{wx}(t)<T_{hi}\\bigr)\\land\\bigl(T_{dp}(t)<T_{dp,max}\\bigr)\\land\\bigl(k(t)>k_{min}\\bigr)\\land\\bigl(d_{oa}(t)<d_{int}\\bigr)",
+    "symbols": [
+      {
+        "symbol": "c(t)",
+        "meaning": "Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation.",
+        "unit": "1",
+        "economizerOperand": "row-predicate"
+      },
+      {
+        "symbol": "T_{wx}(t)",
+        "meaning": "Effective passive web dry bulb: explicitly mapped history value first, otherwise the associated per-variable MAX/as-of sidecar observation no older than 1500 seconds; no BAS fallback.",
+        "unit": "°C",
+        "economizerOperand": "effective-weather-dry-bulb"
+      },
+      {
+        "symbol": "T_{dp}(t)",
+        "meaning": "Effective passive web dewpoint: explicitly mapped history value first, otherwise its independent per-variable MAX/as-of associated sidecar observation no older than 1500 seconds; no relative-humidity conversion.",
+        "unit": "°C",
+        "economizerOperand": "effective-weather-dew-point"
+      },
+      {
+        "symbol": "k(t)",
+        "meaning": "Current own-AHU mechanical cooling-valve command, percent.",
+        "unit": "%",
+        "role": "cooling_valve_position_command"
+      },
+      {
+        "symbol": "d_{oa}(t)",
+        "meaning": "Own-AHU outdoor-air damper position command; percent, never inferred fraction.",
+        "unit": "%",
+        "role": "outdoor_air_intake_damper_position_command"
+      },
+      {
+        "symbol": "T_{lo}",
+        "meaning": "Inclusive passive-weather dry-bulb lower bound.",
+        "unit": "°C",
+        "parameter": "econ3_db_min"
+      },
+      {
+        "symbol": "T_{hi}",
+        "meaning": "Exclusive passive-weather dry-bulb upper bound.",
+        "unit": "°C",
+        "parameter": "econ3_db_max"
+      },
+      {
+        "symbol": "T_{dp,max}",
+        "meaning": "Exclusive passive-weather dewpoint upper bound.",
+        "unit": "°C",
+        "parameter": "econ3_dp_max"
+      },
+      {
+        "symbol": "k_{min}",
+        "meaning": "Strict cooling-valve open command threshold.",
+        "unit": "%",
+        "parameter": "clg_open_min"
+      },
+      {
+        "symbol": "d_{int}",
+        "meaning": "Exclusive integrated-economizer damper command threshold.",
+        "unit": "%",
+        "parameter": "econ3_damper_hi"
+      }
+    ]
   },
   "pipeline": {
     "economizerScreening": {
