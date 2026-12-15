@@ -33,14 +33,32 @@ def test_unknown_before_all_caller_objects(condition):
     assert result == {"error": {"code": "unknown_rule", "path": "/conditionId"}}
 
 
-def test_native_card_identity_before_binding(monkeypatch):
+@pytest.mark.parametrize(
+    "mutation", ["policyId", "conditionId", "groupId", "outer", "inner", "null"]
+)
+def test_native_card_identity_before_binding(monkeypatch, mutation):
     condition = next(iter(aircx.GROUPS))
+    pipeline = {
+        "aircx": {
+            "policyId": aircx.PROFILE,
+            "conditionId": condition,
+            "groupId": aircx.GROUPS[condition],
+        }
+    }
+    if mutation == "outer":
+        pipeline["foreign"] = True
+    elif mutation == "inner":
+        pipeline["aircx"]["foreign"] = True
+    elif mutation == "null":
+        pipeline = None
+    else:
+        pipeline["aircx"][mutation] = "wrong"
     card = {
         "implementations": {"python": {"status": "implemented"}},
-        "pipeline": {"aircx": {"policyId": "wrong"}},
+        "pipeline": pipeline,
     }
     monkeypatch.setattr(aircx, "describe", lambda _: deepcopy(card))
     result = aircx.evaluate_condition(
         condition, Poison(), aircx_binding=Poison(), parameters=Poison()
     )
-    assert result == {"error": {"code": "invalid_card", "path": "/card/pipeline"}}
+    assert result == {"error": {"code": "invalid_configuration", "path": "/card/pipeline"}}

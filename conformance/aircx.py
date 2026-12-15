@@ -8,6 +8,8 @@ NUMERIC_FIELDS = {"value", "canonicalValue", "nominalSourceValue", "effectiveWir
 
 def decode_case(case: dict) -> dict:
     """Expand the frozen observed table; all original scalar values remain untouched."""
+    if "rows" in case["input"]:
+        return deepcopy(case["input"])
     rows = []
     for block in case["input"]["blocks"]:
         for index in range(block["repeat"]):
@@ -24,6 +26,10 @@ def decode_case(case: dict) -> dict:
 
 def decode_expected(expected: dict, frame: dict) -> dict:
     """Expand hand-authored observations using their original source row clocks."""
+    if "encoding" not in expected:
+        return deepcopy(expected)
+    if expected["encoding"] != "rle-observations":
+        raise ValueError("Unknown AIRCx expected encoding")
     envelope = deepcopy(expected["envelope"])
     if "error" in envelope:
         return envelope

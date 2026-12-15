@@ -43,5 +43,5 @@ def evaluate_condition(
         }
     }
     if card.get("pipeline") != expected:
-        return {"error": {"code": "invalid_card", "path": "/card/pipeline"}}
+        return {"error": {"code": "invalid_configuration", "path": "/card/pipeline"}}
     return _evaluate(condition_id, frame, aircx_binding=aircx_binding, parameters=parameters)

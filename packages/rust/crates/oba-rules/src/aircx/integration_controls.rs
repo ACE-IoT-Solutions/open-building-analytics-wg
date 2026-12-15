@@ -5,13 +5,48 @@ use serde_json::json;
 fn known_unavailable_and_unknown_precede_malformed_requests() {
     let definitions: Value = serde_json::from_str(include_str!("data/conditions.json")).unwrap();
     for id in definitions.as_object().unwrap().keys() {
-        if crate::describe(id).is_err() {
+        if crate::require_native(id).is_err() {
             assert_eq!(preflight(id).unwrap_err().code, "not_implemented");
             let actual: Value = serde_json::from_str(&evaluate_json(id, "not-json")).unwrap();
             assert_eq!(actual["error"]["code"], "not_implemented");
         }
     }
     assert_eq!(preflight("unknown").unwrap_err().code, "unknown_rule");
+}
+
+#[test]
+fn exact_pipeline_identity_has_one_administrative_refusal() {
+    let id = "aircx.air.low-sat";
+    let group = json!("airside");
+    let valid = json!({"aircx": {
+        "policyId":"oba-aircx-pnnl27338-corrected-v1",
+        "conditionId":id,"groupId":group
+    }});
+    assert!(check_pipeline(id, &group, &valid).is_ok());
+    let mut extra_outer = valid.clone();
+    extra_outer["foreign"] = json!(true);
+    let mut extra_inner = valid.clone();
+    extra_inner["aircx"]["foreign"] = json!(true);
+    let mut wrong_policy = valid.clone();
+    wrong_policy["aircx"]["policyId"] = json!("other");
+    let mut wrong_id = valid.clone();
+    wrong_id["aircx"]["conditionId"] = json!("aircx.air.high-sat");
+    let mut wrong_group = valid.clone();
+    wrong_group["aircx"]["groupId"] = json!("hot-water");
+    for pipeline in [
+        extra_outer,
+        extra_inner,
+        wrong_policy,
+        wrong_id,
+        wrong_group,
+        json!({"aircx": null}),
+        json!([]),
+    ] {
+        assert_eq!(
+            check_pipeline(id, &group, &pipeline).unwrap_err(),
+            AircxError::new("invalid_configuration", "/card/pipeline")
+        );
+    }
 }
 
 #[test]

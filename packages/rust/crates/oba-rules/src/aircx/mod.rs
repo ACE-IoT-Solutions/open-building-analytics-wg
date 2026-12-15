@@ -2,7 +2,7 @@
 //! This batch API has no raw/confirmed or fault-duration projection.
 mod native;
 mod types;
-use serde_json::Value;
+use serde_json::{json, Value};
 pub use types::{AircxError, AircxOutput};
 
 /// Check availability before decoding any caller-controlled JSON or files.
@@ -16,11 +16,21 @@ pub fn preflight(condition_id: &str) -> Result<(), AircxError> {
         .map_err(|_| AircxError::new("not_implemented", "/conditionId"))?;
     crate::require_native(condition_id)
         .map_err(|_| AircxError::new("not_implemented", "/conditionId"))?;
-    if card["pipeline"]["aircx"]["policyId"] != "oba-aircx-pnnl27338-corrected-v1"
-        || card["pipeline"]["aircx"]["conditionId"] != condition_id
-        || card["pipeline"]["aircx"]["groupId"] != definitions[condition_id]["groupId"]
-    {
-        return Err(AircxError::new("invalid_configuration", "/conditionId"));
+    check_pipeline(
+        condition_id,
+        &definitions[condition_id]["groupId"],
+        &card["pipeline"],
+    )
+}
+
+fn check_pipeline(condition_id: &str, group: &Value, pipeline: &Value) -> Result<(), AircxError> {
+    let expected = json!({"aircx": {
+        "policyId": "oba-aircx-pnnl27338-corrected-v1",
+        "conditionId": condition_id,
+        "groupId": group,
+    }});
+    if pipeline != &expected {
+        return Err(AircxError::new("invalid_configuration", "/card/pipeline"));
     }
     Ok(())
 }
