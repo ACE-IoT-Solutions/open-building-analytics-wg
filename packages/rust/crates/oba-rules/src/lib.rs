@@ -8,6 +8,9 @@ pub mod apar;
 pub mod classifier;
 // Preserve the reviewed primitive implementation; production entry points are documented below.
 pub mod core;
+/// Exact explicit-binding economizer batches; no plotting or streaming projection.
+#[allow(missing_docs)]
+pub mod economizer_screening;
 mod independent;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
@@ -15,9 +18,6 @@ pub mod openfdd_profile;
 pub mod rules;
 /// Explicit-binding six-rule AHU screening APIs, separate from the fifteen-rule Source profile.
 pub mod screening_profile;
-/// Exact, explicit-binding economizer batches; no plotting or streaming projection.
-#[allow(missing_docs)]
-pub mod economizer_screening;
 pub mod source_profile;
 #[allow(missing_docs)]
 mod source_screening;
@@ -122,8 +122,16 @@ pub fn describe(id: &str) -> Result<serde_json::Value, String> {
 }
 pub(crate) fn catalog_card(id: &str) -> Result<&'static serde_json::Value, String> {
     static INDEX: OnceLock<BTreeMap<&'static str, &'static serde_json::Value>> = OnceLock::new();
-    INDEX.get_or_init(|| metadata_ref().iter().map(|card| (card["id"].as_str().expect("card id"), card)).collect())
-        .get(id).copied().ok_or_else(|| format!("Unknown rule: {id}"))
+    INDEX
+        .get_or_init(|| {
+            metadata_ref()
+                .iter()
+                .map(|card| (card["id"].as_str().expect("card id"), card))
+                .collect()
+        })
+        .get(id)
+        .copied()
+        .ok_or_else(|| format!("Unknown rule: {id}"))
 }
 /// Reject unavailable profiles before interpreting their inputs as canonical stages.
 pub fn require_native(id: &str) -> Result<(), String> {
@@ -159,7 +167,10 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
-    if catalog_card(id)?["pipeline"].get("economizerScreening").is_some() {
+    if catalog_card(id)?["pipeline"]
+        .get("economizerScreening")
+        .is_some()
+    {
         require_native(id)?;
         return Err("batch_only: use economizer_screening::evaluate with exact JSON clocks, economizerBinding and optional weather".into());
     }
@@ -169,3 +180,21 @@ pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput
             "batch_only: use aircx::evaluate_condition with explicit aircx_binding and completed-window output"
                 .into(),
         );
+    }
+    if describe(id)?["pipeline"].get("sourceScreening").is_some() {
+        require_native(id)?;
+        return Err(
+            "invalid_binding: screening_profile::evaluate_exact requires screening_binding".into(),
+        );
+    }
+    if describe(id)?["pipeline"].get("apar").is_some() {
+        require_native(id)?;
+        return Err(
+            "invalid_configuration: APAR requires apar::evaluate and explicit apar_binding".into(),
+        );
+    }
+    if describe(id)?["pipeline"].get("profile").is_some() {
+        return source_profile::evaluate_f64(id, inputs, params);
+    }
+    RuleState::new(id, params)?.evaluate(inputs)
+}

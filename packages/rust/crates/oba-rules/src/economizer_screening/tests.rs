@@ -46,7 +46,7 @@ fn all_default_configs_and_empty_qualification() {
 fn parameter_precedence_and_alias() {
     let meta = config::metadata(2);
     let p = config::params(
-        &meta,
+        meta,
         Some(&json!({"require_operational_gate":"ignored","require_run_proof":0.25})),
     )
     .unwrap();
@@ -70,7 +70,7 @@ fn parameter_precedence_and_alias() {
     .unwrap_err();
     assert_eq!(e.code, "invalid_parameter");
     let e = config::params(
-        &meta,
+        meta,
         Some(&json!({"confirmationSeconds":f64::from_bits(1)})),
     )
     .err()
@@ -121,14 +121,14 @@ fn hand_scalar_predicate_and_lazy_overflow() {
         columns: cols,
     };
     let w = frame::Weather::new(None);
-    let p = config::params(&config::metadata(4), None).unwrap();
+    let p = config::params(config::metadata(4), None).unwrap();
     let r = kernel::run(4, &f, &w, &p).unwrap();
     assert_eq!(r["raw"], json!([false]));
     let mut f = f;
     f.columns
         .insert("supply_fan_command".into(), vec![Some(1.0)]);
     f.columns.insert("operating_status".into(), vec![Some(1.0)]);
-    let p = config::params(&config::metadata(4), Some(&json!({"pollSeconds":600}))).unwrap();
+    let p = config::params(config::metadata(4), Some(&json!({"pollSeconds":600}))).unwrap();
     assert_eq!(
         kernel::run(4, &f, &w, &p).unwrap_err().code,
         "source_execution_error"

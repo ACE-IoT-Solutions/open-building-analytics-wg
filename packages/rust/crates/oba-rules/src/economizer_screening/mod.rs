@@ -78,58 +78,114 @@ impl std::fmt::Display for Failure {
 }
 impl std::error::Error for Failure {}
 impl Failure {
-    pub fn envelope(&self) -> Value { serde_json::to_value(self).expect("finite error envelope") }
+    pub fn envelope(&self) -> Value {
+        serde_json::to_value(self).expect("finite error envelope")
+    }
 }
 pub const PROFILE_ID: &str = "openfdd-economizer-postgres-16b34032-v1";
 pub fn ensure_available(id: &str) -> Result<(), Failure> {
     crate::require_native(id).map_err(|message| Failure {
-        code: if message.starts_with("Unknown rule") { "unknown_rule" } else { "not_implemented" }.into(),
-        path: "/ruleId".into(), message, sqlstate: None,
+        code: if message.starts_with("Unknown rule") {
+            "unknown_rule"
+        } else {
+            "not_implemented"
+        }
+        .into(),
+        path: "/ruleId".into(),
+        message,
+        sqlstate: None,
     })?;
     let trusted = trusted_rule(id)?;
     let card = crate::catalog_card(id).expect("availability checked");
+    check_identity(card, trusted)
+}
+fn check_identity(card: &Value, trusted: &Value) -> Result<(), Failure> {
     let pipeline = &card["pipeline"];
-    if card["id"] != trusted["cardId"] || card["family"] != "openfdd"
-        || pipeline.as_object().is_none_or(|p|p.len()!=1)
-        || pipeline["economizerScreening"].as_object().is_none_or(|p|p.len()!=3)
+    if card["id"] != trusted["cardId"]
+        || card["family"] != "openfdd"
+        || card["specVersion"] != "0.4.0"
+        || pipeline.as_object().is_none_or(|p| p.len() != 1)
+        || pipeline["economizerScreening"]
+            .as_object()
+            .is_none_or(|p| p.len() != 3)
         || pipeline["economizerScreening"]["profileId"] != PROFILE_ID
         || pipeline["economizerScreening"]["sourceId"] != trusted["sourceId"]
-        || pipeline["economizerScreening"]["pollSecondsParameter"] != "pollSeconds" {
-        return Err(config::err("invalid_card","/card/pipeline").into());
+        || pipeline["economizerScreening"]["pollSecondsParameter"] != "pollSeconds"
+    {
+        return Err(config::err("invalid_card", "/card/pipeline").into());
     }
     for key in ["roles", "parameters"] {
-        if card[key] != trusted[key] {return Err(config::err("invalid_card", &format!("/card/{key}")).into());}
+        if card[key] != trusted[key] {
+            return Err(config::err("invalid_card", &format!("/card/{key}")).into());
+        }
     }
     if card["logic"]["kind"] != "procedural" || card["logic"]["steps"] != trusted["steps"] {
-        return Err(config::err("invalid_card","/card/logic").into());
+        return Err(config::err("invalid_card", "/card/logic").into());
     }
     Ok(())
 }
 fn trusted_rule(id: &str) -> Result<&'static Value, Failure> {
-    use std::{collections::BTreeMap,sync::OnceLock};
+    use std::{collections::BTreeMap, sync::OnceLock};
     static REGISTRY: OnceLock<Value> = OnceLock::new();
-    static INDEX: OnceLock<BTreeMap<&'static str,&'static Value>> = OnceLock::new();
-    let registry = REGISTRY.get_or_init(||serde_json::from_str(include_str!("bindings/registry.json")).expect("immutable registry"));
-    INDEX.get_or_init(||registry["rules"].as_array().expect("registry rules").iter().map(|rule|(rule["cardId"].as_str().expect("cardId"),rule)).collect())
-        .get(id).copied().ok_or_else(||config::err("unknown_rule","/ruleId").into())
+    static INDEX: OnceLock<BTreeMap<&'static str, &'static Value>> = OnceLock::new();
+    let registry = REGISTRY.get_or_init(|| {
+        serde_json::from_str(include_str!("bindings/registry.json")).expect("immutable registry")
+    });
+    INDEX
+        .get_or_init(|| {
+            registry["rules"]
+                .as_array()
+                .expect("registry rules")
+                .iter()
+                .map(|rule| (rule["cardId"].as_str().expect("cardId"), rule))
+                .collect()
+        })
+        .get(id)
+        .copied()
+        .ok_or_else(|| config::err("unknown_rule", "/ruleId").into())
 }
 /// Exact five-field Source batch, with original JSON clocks and labels.
-pub fn evaluate(id: &str, frame: &Value, params: Option<&Value>, binding: &Value, weather: Option<&Value>) -> Result<Value, Failure> {
+pub fn evaluate(
+    id: &str,
+    frame: &Value,
+    params: Option<&Value>,
+    binding: &Value,
+    weather: Option<&Value>,
+) -> Result<Value, Failure> {
     ensure_available(id)?;
-    evaluate_native(id,frame,params,binding,weather).map_err(Into::into)
+    evaluate_native(id, frame, params, binding, weather).map_err(Into::into)
 }
 /// Catalog availability and trusted identity precede request field inspection.
 pub fn evaluate_request(id: &str, request: &Value) -> Result<Value, Failure> {
     ensure_available(id)?;
-    if !request.is_object() {return Err(config::err("invalid_input","/input").into());}
-    if request.get("ruleId").is_some_and(|value|value.as_str()!=Some(id)) {return Err(config::err("invalid_input","/ruleId").into());}
-    evaluate_native(id,&request["frame"],request.get("params"),&request["economizerBinding"],request.get("weather")).map_err(Into::into)
+    if !request.is_object() {
+        return Err(config::err("invalid_input", "/input").into());
+    }
+    if request
+        .get("ruleId")
+        .is_some_and(|value| value.as_str() != Some(id))
+    {
+        return Err(config::err("invalid_input", "/ruleId").into());
+    }
+    evaluate_native(
+        id,
+        &request["frame"],
+        request.get("params"),
+        &request["economizerBinding"],
+        request.get("weather"),
+    )
+    .map_err(Into::into)
 }
 /// Refuse canonical/streaming transport only after ordinary catalog availability.
 pub fn reject_generic(id: &str) -> Result<(), String> {
     crate::require_native(id)?;
-    if crate::catalog_card(id)?["pipeline"].get("economizerScreening").is_some() {
+    if crate::catalog_card(id)?["pipeline"]
+        .get("economizerScreening")
+        .is_some()
+    {
         return Err("batch_only: use run_economizer / economizer_screening::evaluate with exact JSON clocks and economizerBinding".into());
     }
     Ok(())
 }
+#[cfg(test)]
+mod public_controls;
