@@ -156,3 +156,99 @@ test("commissioned lesson preserves hand teaching and links all three native wor
   for (const card of vpaccCards)
     await expect(links.locator(`a[href="#rules/${card.id}"]`)).toBeVisible();
 });
+test("owned syntax reruns match fresh stateless requests and release failed snapshots", async ({
+  page,
+}) => {
+  await page.goto("./#rules/vpacc.airflow");
+  const results = await vpaccTransport(
+    page,
+    async (Engine, fixtures) => {
+      const results = [];
+      for (const fixture of fixtures) {
+        const retained = new Engine(),
+          fresh = new Engine(),
+          independent = new Engine();
+        const frame = JSON.stringify(fixture.frame),
+          binding = JSON.stringify(fixture.binding);
+        let snapshot = await retained.fragments(
+          fixture.ruleId,
+          frame,
+          binding,
+          "{}",
+        );
+        const other = await independent.fragments(
+          fixture.ruleId,
+          frame,
+          binding,
+          "{}",
+        );
+        for (const params of [
+          "{}",
+          '{"coverageFloor":1}',
+          '{"coverageFloor":0}',
+          ["{}"],
+          [["{}"]],
+          null,
+          ["null"],
+        ]) {
+          snapshot = await retained.parameters(
+            fixture.ruleId,
+            params as unknown as string,
+          );
+          const request = `{"params":${params},"vpaccBinding":${binding},"frame":${frame}}`;
+          const expected = await fresh.evaluate(fixture.ruleId, request);
+          const actual = await retained.export(snapshot.token);
+          const reference = await fresh.export(expected.token);
+          results.push(
+            actual.resultJson === reference.resultJson &&
+              actual.requestJson === request,
+          );
+        }
+        for (const params of [
+          '{"coverageFloor":2}',
+          '{"coverageFloor":{"$serde_json::private::Number":"0"}}',
+          '{},"escape":0',
+        ]) {
+          try {
+            await retained.parameters(fixture.ruleId, params);
+            results.push(false);
+          } catch {
+            results.push(true);
+          }
+          try {
+            await retained.export(snapshot.token);
+            results.push(false);
+          } catch {
+            results.push(true);
+          }
+          snapshot = await retained.parameters(fixture.ruleId, "{}");
+        }
+        const before = await independent.export(other.token);
+        await retained.invalidate();
+        snapshot = await retained.parameters(fixture.ruleId, "{}");
+        results.push(
+          (await retained.export(snapshot.token)).resultJson ===
+            before.resultJson,
+        );
+        await retained.clear();
+        try {
+          await retained.parameters(fixture.ruleId, "{}");
+          results.push(false);
+        } catch (error) {
+          results.push((error as { path: string }).path === "/frame");
+        }
+        results.push(
+          (await independent.export(other.token)).resultJson ===
+            before.resultJson,
+        );
+        retained.close();
+        fresh.close();
+        independent.close();
+      }
+      return results;
+    },
+    vpaccCards.map((card) => vpaccCohort(card, 2000)),
+  );
+  expect(results.length).toBe(48);
+  expect(results.every(Boolean)).toBe(true);
+});

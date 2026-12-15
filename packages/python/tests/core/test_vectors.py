@@ -24,6 +24,20 @@ CASES = sorted(
 def test_golden_vector(path):
     card = json.loads((path.parents[2] / "card.yaml").read_text())
     case = json.loads(path.read_text())
+    if "resetTrim" in card["pipeline"]:
+        from conformance.reset_trim import compare as compare_reset_trim
+        from conformance.reset_trim import decode_case, request_json
+        from open_building_analytics import ResetTrimError, evaluate_reset_trim
+        from open_building_analytics.reset_trim.transport import loads
+
+        literal = decode_case(path, card["id"], root=ROOT)
+        request = loads(request_json(path, card["id"], root=ROOT))
+        try:
+            actual = evaluate_reset_trim(request)
+        except ResetTrimError as error:
+            actual = error.envelope()
+        assert not compare_reset_trim(actual, literal["expected"])
+        return
     expected = json.loads((path.parent / "expected.json").read_text())
     if "vpacc" in card["pipeline"]:
         from conformance.vpacc import compare as compare_vpacc, decode_case, rich_expected
