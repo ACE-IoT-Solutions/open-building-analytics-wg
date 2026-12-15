@@ -1,0 +1,104 @@
+{
+  "baseCommit": "538064fbf39a3da84b53eee9358cea7d4b69909c",
+  "scope": "APAR-only serialization and transfer bookkeeping. Generic non-APAR encoder and all native kernels untouched.",
+  "allocationInventory": {
+    "rows": 2000,
+    "rules": 28,
+    "nativeRunsPerRule": 30,
+    "beforeBuffersPerCohort": 15180,
+    "afterBuffersPerCohort": 1680,
+    "bytesPerCohortBeforeAndAfter": 195840000,
+    "r08Before": {
+      "ruleId": "apar.r08",
+      "rows": 2000,
+      "series": 18,
+      "buffers": 18,
+      "bytes": 232000,
+      "seriesBytes": 232000
+    },
+    "r08After": {
+      "ruleId": "apar.r08",
+      "rows": 2000,
+      "series": 18,
+      "buffers": 2,
+      "bytes": 232000,
+      "seriesBytes": 232000
+    }
+  },
+  "abi": {
+    "typesLengthsKeysAndAllOutputBytes": "identical across all351 frozen cases",
+    "bufferIdentity": "APAR views now share two owned buffers per run; ranges never overlap. Consumers transferring buffers must deduplicate identities. Worker updated only for APAR. Other-family arrays retain original storage.",
+    "ownershipProof": {
+      "rows": [
+        0,
+        1,
+        2000
+      ],
+      "buffersPerRun": 2,
+      "disjointRanges": true,
+      "independentElementMutation": true,
+      "freshRunBuffers": true,
+      "uniqueTransferDetachesAllViews": true,
+      "transferPreservesAllBytes": true,
+      "transferredDataSurvivesFurtherRunAndBatchFree": true
+    }
+  },
+  "functional": {
+    "actualWasm351FullOutputByteEquality": true,
+    "actualWasmFreshnessAndPriority": {
+      "actualWasm": true,
+      "frozenR25BothApisExact": true,
+      "callerMutationDoesNotChangeSnapshot": true,
+      "freshParametersAndBindingChecked": true,
+      "colliding100nsClockRejected": true,
+      "unavailableCalls": 44,
+      "proxyReads": 0
+    },
+    "actualBrowserFunctionalTests": 6,
+    "webTests": 71,
+    "rustWorkspaceTests": 147,
+    "nativeConformance": "2737/2737",
+    "typecheck": "passed",
+    "typesCheck": "passed",
+    "boundaryCheck": "passed",
+    "webLint": "passed",
+    "rustFmt": "passed",
+    "rustClippy": "passed with only documented baseline precedence/nonminimal_bool diagnostics allowed"
+  },
+  "profiles": {
+    "status": "First paired local instrumented runs; production bundles and unchanged complete30x28 cohort. Trace hooks outside repository test source. No reruns or sample deletion. Hosted CI remains acceptance.",
+    "beforeMaxP95Ms": 1.7999999523162842,
+    "afterMaxP95Ms": 1.4000000953674316,
+    "observedCause": "Both local r08 tails overlap renderer major GC after submillisecond worker handler. GC persists in candidate. This does not prove remote failure cause or guarantee a passing hosted run.",
+    "hosts": "127.0.0.1:4258 baseline and4257 candidate; caffeinate -i scoped to each Playwright run"
+  },
+  "toolchain": {
+    "rustc": "1.85.0 (4d91de4e4 2025-02-17)",
+    "wasmPack": "0.15.1",
+    "mode": "explicit RUSTC/RUSTDOC; offline --locked"
+  },
+  "baselineWasmSha256": "8ed27599f61732abdc049b7c0aa86d1474d9f5fb778e40e0406d374a61268f08",
+  "candidateWasmSha256": "bd8a4d9753f4ce05e31e3d9cf659701b6e9c95389f8ae63b2363334d4307dfe1",
+  "candidateWasmLocalPath": "/tmp/oba-apar-output-buffers-20261215/web/pkg/oba_wasm_bg.wasm",
+  "remoteFirstFailure": {
+    "artifactDirectory": "/tmp/oba-econ-ci-optimized-first-20261215/expanded",
+    "zipSha256": "6993a07aa08ed9567f8bae5578aecad15d98fd1e3fefaff1bf4df56ed48ac564",
+    "rule": "apar.r08",
+    "medianMs": 0.7,
+    "p95Ms": 7,
+    "adjacentTailMs": [
+      9.5,
+      7
+    ],
+    "rawWorkerSamplesSha256": "78a7f10dfccf20c7c4694c3fbc6b491dbe029356a4b8afbaa1586df69108e1f7"
+  },
+  "purpose": "Educational reference screening logic, not commissioned controls.",
+  "sourceBoundReport": {
+    "currentCorpusDigest": "f0f42820bdfdc00a6ec1ec7a3b10987f42989acfe5213f4cb3377114a01e3d64",
+    "freshReportCorpusDigest": "f0f42820bdfdc00a6ec1ec7a3b10987f42989acfe5213f4cb3377114a01e3d64",
+    "checkedInReportCorpusDigestBeforeIntegration": "e7e6aaadc4f2fdde7baa2a74b9b5cef083c09550e37112e719a94edc349aae6b",
+    "freshReportLocalPath": "/tmp/oba-apar-output-proof-20261215/conformance-all.json",
+    "freshReportSha256": "6013bdf22eb09891a46f0d8ec76b58f3d1e2438a199595b3e7120bf4d36f5490",
+    "status": "Checked-in rust report and matrix require refresh after integration: corpus provenance includes oba-wasm source even when native kernels are unchanged."
+  }
+}
