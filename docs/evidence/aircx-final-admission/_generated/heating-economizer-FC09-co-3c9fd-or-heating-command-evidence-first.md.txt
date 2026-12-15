@@ -1,0 +1,1507 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: heating-economizer.spec.ts >> FC09: controller target alone creates no SAT, MAT or heating-command evidence
+- Location: browser/heating-economizer.spec.ts:219:1
+
+# Error details
+
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByText(/Square markers identify the current own-AHU controller setpoints or commands required by this rule/)
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByText(/Square markers identify the current own-AHU controller setpoints or commands required by this rule/) with timeout 5000ms
+  - waiting for getByText(/Square markers identify the current own-AHU controller setpoints or commands required by this rule/)
+
+```
+
+```yaml
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "Open Building Analytics":
+    - /url: "#rules"
+  - paragraph: Understand the rule. Inspect the evidence. Investigate the building.
+  - navigation "Main":
+    - link "Learn":
+      - /url: "#learn"
+    - link "Rule library":
+      - /url: "#rules"
+    - link "Playground":
+      - /url: "#playground"
+    - link "Conformance":
+      - /url: "#conformance"
+    - link "Glossary":
+      - /url: "#glossary"
+    - link "About":
+      - /url: "#about"
+  - text: Theme
+  - combobox "Theme":
+    - option "Dark" [selected]
+    - option "Light"
+  - text: Units
+  - combobox "Units":
+    - option "SI" [selected]
+    - option "Imperial"
+- main:
+  - article:
+    - paragraph: g36.mzvav · multi-zone-vav-ahu
+    - heading "Outdoor air too warm for free cooling at the current setpoint" [level=1]
+    - code: g36.mzvav.fc09
+    - text: reviewed · revision 5
+    - list:
+      - listitem:
+        - text: public-addendum
+        - link "Addendum u to ASHRAE Guideline 36-2018":
+          - /url: https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2018_u_20210330.pdf
+        - text: · 5.16.14.5 OAT/SATSP inputs; .6a independent averaging; Table.7 OATlocal/shared/SAT allowances,fanrise,delays; Table.8 FC9,state2 and placement note; .11b/.14/.15 controls
+      - listitem:
+        - text: public-addendum
+        - link "Addendum p to ASHRAE Guideline 36-2021":
+          - /url: https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g36_2021_p_20240229.pdf
+        - text: · PhysicalPDFpage12/printed10 FC9 OATmean−eO>currentSATSP−fanRise+eS,state2; placementfootnotePDFpage11; existingregisteredpin
+      - listitem:
+        - text: open-source-code
+        - link "Open-FDD roadmap snapshot; app5.1.0 / PyPI4.6.0":
+          - /url: https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd
+        - text: · Commit16b34032255f76fc4ff527c094c1b63f6f7085bd notebookFC9/cookbookfc9/native fc9_oa_sat_sp_econ.sql/registryFC9; currentOAT/commandgated/default variant
+      - listitem:
+        - text: open-source-code
+        - link "LBNL Modelica Buildings Library 13.0.1, G36 multi-zone VAV controller and CDL operators":
+          - /url: https://raw.githubusercontent.com/lbl-srg/modelica-buildings/3a4069890867437c9d23780f289de1d01d68d442/Buildings/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Controller.mo
+        - text: · Independent MovingAverage/TrueDelay operator context only; not FC9 predicate or sensor-placement oracle
+      - listitem:
+        - text: oba-original
+        - link "Open Building Analytics original educational semantics and synthetic examples":
+          - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg
+        - text: · Explicit processed OAT versus current SP binding; current-required validity, independent history, summary and control events
+    - heading "What it detects" [level=2]
+    - paragraph: In supplied free-cooling state2, the tolerant outdoor-air mean is warmer than the current setpoint corrected for fan rise and the SAT allowance.
+    - heading "Why it matters" [level=3]
+    - paragraph: The comparison directs investigation of economizer applicability, outdoor-reference quality and the active setpoint; it does not prove a failed damper or quantify cooling capacity.
+    - heading "When to assess" [level=2]
+    - paragraph: Requires an outdoor reference representative of the actual entering stream and current own-AHU supply setpoint. NO measured SAT or MAT column is required; the source SAT allowance remains a parameter. Default outdoor allowance1K is for local intake sensing; use3K only with explicit shared-reference provenance. Positive fanRise is subtracted on the setpoint side under the published downstream-fan control-location convention; use0 only with documented fan outside that thermal path. No command or coil inference is performed.
+    - paragraph: "Run proof: Supply fan proven running, Supplied diagnostic operating_state2 via explicit classifier/topology binding, Current own-AHU supply setpoint and valid current outdoor reference; complete independent OAT mean, Latest actual group-mode delay elapsed except bounded commissioning"
+    - group: See this condition in the operating-state system
+    - heading "Measurements in context" [level=2]
+    - figure "Illustrative point locations; verify the actual installation and point mapping before assessment. On small screens, scroll horizontally, or focus the diagram and use the left/right arrow keys. The outdoor reference may be local or shared; its dashed link identifies a data binding, not a mounting location. Square markers identify required controller setpoints, commands or caller-supplied diagnostic context. The mode-change time must cover all served zone groups; it is not inferred from the AHU diagnostic state. These bindings do not assert a physical sensor mounting location.":
+      - region "Air handler diagram viewer":
+        - img "Air handler signal locations Only outdoor temperature is measured/averaged here. A current own-AHU supply setpoint, positive fan-rise correction and sourced outdoor/SAT allowances define the strict free-cooling comparison. No measured SAT/MAT input or derived command gate is required. Required fan run proof is distinct from fan command. The latest served-zone-group mode-change time is caller-supplied controller metadata, not a sensor mounting location or a time inferred from AHU state.": Outdoor air Damper Filter Coil Supply fan Supply duct Outdoor reference Supply temperature target Supplied diagnostic state Fan run proof Latest zone-group mode change
+      - text: Illustrative point locations; verify the actual installation and point mapping before assessment. On small screens, scroll horizontally, or focus the diagram and use the left/right arrow keys. The outdoor reference may be local or shared; its dashed link identifies a data binding, not a mounting location. Square markers identify required controller setpoints, commands or caller-supplied diagnostic context. The mode-change time must cover all served zone groups; it is not inferred from the AHU diagnostic state. These bindings do not assert a physical sensor mounting location.
+    - heading "Equation" [level=2]
+    - region "Fault equation":
+      - math: ( ( T ˉ o a − ϵ o a ) > ( ( T s p − Δ T s f ) + ϵ s a ) )
+    - group: Copyable LaTeX
+    - heading "Logic" [level=2]
+    - paragraph: Read each operator as a combination of its input nodes. Temporal stages apply before confirmation.
+    - figure "Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages.":
+      - region "Rule expression diagram viewer":
+        - img "Rule expression graph; inputs flow left to right into comparisons and the final predicate": gt sub outdoor_air_temperature_reference [processed] outdoorAirError add sub discharge_air_temperature_setpoint[current] supplyFanTemperatureRise supplyAirError
+      - text: Inputs → arithmetic and comparisons → raw predicate. Gates, windows and confirmation are separate pipeline stages.
+      - paragraph: Scroll to inspect the full graph. Focus the diagram and use left/right or up/down arrow keys to pan; labels retain their readable size.
+      - group: Text alternative
+    - region "Symbols and quantities":
+      - table "Symbols and quantities":
+        - caption: Symbols and quantities
+        - rowgroup:
+          - row "Symbol Meaning Unit":
+            - columnheader "Symbol"
+            - columnheader "Meaning"
+            - columnheader "Unit"
+        - rowgroup:
+          - row "Independent outdoor-air mean for the actual entering stream (processed) °C":
+            - cell:
+              - math: T ˉ o a
+            - cell "Independent outdoor-air mean for the actual entering stream (processed)"
+            - cell "°C"
+          - row "Current own-AHU supply temperature setpoint (current) °C":
+            - cell:
+              - math: T s p
+            - cell "Current own-AHU supply temperature setpoint (current)"
+            - cell "°C"
+          - row "Configured local/shared outdoor-reference allowance K":
+            - cell:
+              - math: ϵ o a
+            - cell "Configured local/shared outdoor-reference allowance"
+            - cell "K"
+          - row "Positive supply-fan rise for the documented control-temperature path K":
+            - cell:
+              - math: Δ T s f
+            - cell "Positive supply-fan rise for the documented control-temperature path"
+            - cell "K"
+          - row "Published SAT allowance, without a measured SAT column K":
+            - cell:
+              - math: ϵ s a
+            - cell "Published SAT allowance, without a measured SAT column"
+            - cell "K"
+    - heading "Timing example" [level=2]
+    - paragraph: Unknown intervals are unassessed. Confirmation begins after the required elapsed duration; it does not add fault time retroactively.
+    - heading "Try the rule" [level=2]
+    - text: Example
+    - combobox "Example":
+      - option "All missing discharge_air_temperature_setpoint"
+      - option "All missing operating_state"
+      - option "All missing outdoor_air_temperature_reference"
+      - option "All missing zone_group_mode_last_changed_at"
+      - option "All proof unknown"
+      - option "Coverage floor above"
+      - option "Coverage floor equality"
+      - option "Current setpoint not mean"
+      - option "Default outdoor window"
+      - option "Default test expiry"
+      - option "Empty input"
+      - option "Fault" [selected]
+      - option "Future mode not rehabilitated"
+      - option "Gap resets bank"
+      - option "Gate off"
+      - option "Healthy"
+      - option "Healthy equality breaks confirmation"
+      - option "Invalid state 0"
+      - option "Invalid state 2_5"
+      - option "Invalid state 6"
+      - option "Irregular confirmation"
+      - option "Local reference one kelvin"
+      - option "Missing current outdoor known mean"
+      - option "Missing current sp breaks confirmation"
+      - option "Missing discharge_air_temperature_setpoint"
+      - option "Missing operating_state"
+      - option "Missing outdoor_air_temperature_reference"
+      - option "Missing setpoint retains bank"
+      - option "Missing sp preserves activation"
+      - option "Missing supply_fan_operating_status"
+      - option "Missing zone_group_mode_last_changed_at"
+      - option "Mode suppression"
+      - option "Negative celsius inputs"
+      - option "No events across gap"
+      - option "No measured sat or mat input"
+      - option "Nonfinite current setpoint"
+      - option "Nonfinite outdoor"
+      - option "Outdoor hole"
+      - option "Outdoor mean not current"
+      - option "Oversized gap"
+      - option "Positive fan sign"
+      - option "Proof above"
+      - option "Proof equality"
+      - option "Proof off resets bank"
+      - option "Published defaults"
+      - option "Sat error is parameter not sensor"
+      - option "Shared reference above"
+      - option "Shared reference equality"
+      - option "Shared reference three kelvin"
+      - option "Single sample"
+      - option "Sparse mode expiry"
+      - option "Sparse test expiry"
+      - option "Sparse test start"
+      - option "Startup holdoff"
+      - option "Strict above"
+      - option "Strict below"
+      - option "Strict equality"
+      - option "Test does not force equality fault"
+      - option "Test keeps current missing"
+      - option "Test keeps startup"
+      - option "Test keeps state"
+      - option "Test keeps window"
+      - option "Unknown state breaks confirmation"
+      - option "Unknown state retains bank"
+      - option "Unsupported state 1"
+      - option "Unsupported state 3"
+      - option "Unsupported state 4"
+      - option "Unsupported state 5"
+      - option "Unsupported state breaks confirmation"
+      - option "Unsupported state preserves activation"
+      - option "Unsupported state retains bank"
+      - option "Zero fan rise outside path"
+      - option "Zero outdoor error above"
+      - option "Zero outdoor error equality"
+      - option "Zero sat error"
+    - paragraph: Adjust a parameter to evaluate the worked-example inputs locally in the Rust worker.
+    - paragraph: Each example starts with its stated parameter overrides. The table below lists the card defaults.
+    - text: "supplyAirError: 1 K"
+    - 'slider "supplyAirError: 1 K"': "1"
+    - text: "outdoorAirError: 1 K"
+    - 'slider "outdoorAirError: 1 K"': "1"
+    - text: "supplyFanTemperatureRise: 1 K"
+    - 'slider "supplyFanTemperatureRise: 1 K"': "1"
+    - text: "outdoorAirSmoothingSeconds: 0 s"
+    - 'slider "outdoorAirSmoothingSeconds: 0 s"': "0"
+    - text: "confirmationSeconds: 120 s"
+    - 'slider "confirmationSeconds: 120 s"': "120"
+    - text: "holdoffSeconds: 0 s"
+    - 'slider "holdoffSeconds: 0 s"': "0"
+    - text: "maxGapSeconds: 3600 s"
+    - 'slider "maxGapSeconds: 3600 s"': "3600"
+    - text: "coverageFloor: 0 1"
+    - 'slider "coverageFloor: 0 1"': "0"
+    - text: "modeDelaySeconds: 1800 s"
+    - 'slider "modeDelaySeconds: 1800 s"': "1800"
+    - text: "testModeStartedAt: -1 s"
+    - 'slider "testModeStartedAt: -1 s"': "-1"
+    - text: "testModeDurationSeconds: 7200 s"
+    - 'slider "testModeDurationSeconds: 7200 s"': "7200"
+    - status: fault · 60 fault seconds · 52.70 ms including worker transfer
+    - paragraph: Covered 180 of 180 running seconds.
+    - 'figure "Held-forward observations in canonical SI. Orange bands: fault; green: false; gray: unassessed or data gap. Band width represents elapsed time."':
+      - text: Trend signal
+      - combobox "Trend signal":
+        - option "outdoor_air_temperature_reference" [selected]
+        - option "discharge_air_temperature_setpoint"
+        - option "operating_state"
+        - option "supply_fan_operating_status"
+        - option "zone_group_mode_last_changed_at"
+      - img "outdoor_air_temperature_reference held-forward trend and raw and confirmed fault bands; orange is fault, green is false, gray is unassessed or gap": 24 24 Raw Confirmed 2026-01-01T00:00:00Z 2026-01-01T00:03:00Z
+      - text: "Held-forward observations in canonical SI. Orange bands: fault; green: false; gray: unassessed or data gap. Band width represents elapsed time."
+    - text: Inspect sample
+    - slider "Inspect sample": "0"
+    - paragraph: 2026-01-01T00:00:00Z · raw true · confirmed false
+    - table "Actual inputs and processed operands at the selected sample":
+      - caption: Actual inputs and processed operands at the selected sample
+      - rowgroup:
+        - row "Quantity Value":
+          - columnheader "Quantity"
+          - columnheader "Value"
+      - rowgroup:
+        - row "outdoor_air_temperature_reference 24 °C":
+          - cell "outdoor_air_temperature_reference"
+          - cell "24 °C"
+        - row "discharge_air_temperature_setpoint 20 °C":
+          - cell "discharge_air_temperature_setpoint"
+          - cell "20 °C"
+        - row "operating_state 2":
+          - cell "operating_state"
+          - cell "2"
+        - row "supply_fan_operating_status 1":
+          - cell "supply_fan_operating_status"
+          - cell "1"
+        - row "zone_group_mode_last_changed_at 0 s":
+          - cell "zone_group_mode_last_changed_at"
+          - cell "0 s"
+        - row "averagedOutdoorAirTemperature 24":
+          - cell "averagedOutdoorAirTemperature"
+          - cell "24"
+        - row "modeSuppressed 0":
+          - cell "modeSuppressed"
+          - cell "0"
+        - row "testModeActive 0":
+          - cell "testModeActive"
+          - cell "0"
+    - heading "Parameters" [level=2]
+    - paragraph: Display units can change. Evaluation always uses canonical SI values.
+    - region "Parameter defaults and bounds":
+      - table:
+        - rowgroup:
+          - row "Parameter Default Range (SI) Source":
+            - columnheader "Parameter"
+            - columnheader "Default"
+            - columnheader "Range (SI)"
+            - columnheader "Source"
+        - rowgroup:
+          - row "supplyAirError Published SAT allowance on the setpoint side. FC09 does not require a measured SAT input; no synthetic SAT measurement is created. 1 K 0–20 g36-2018-u":
+            - cell "supplyAirError Published SAT allowance on the setpoint side. FC09 does not require a measured SAT input; no synthetic SAT measurement is created.":
+              - text: supplyAirError
+              - paragraph: Published SAT allowance on the setpoint side. FC09 does not require a measured SAT input; no synthetic SAT measurement is created.
+            - cell "1 K"
+            - cell "0–20"
+            - cell "g36-2018-u"
+          - row "outdoorAirError Default1K for a local intake sensor; select3K only with explicit shared-reference provenance. This is a parameter, not automatic source-location inference. API bounds are OBA choices. 1 K 0–20 g36-2018-u":
+            - cell "outdoorAirError Default1K for a local intake sensor; select3K only with explicit shared-reference provenance. This is a parameter, not automatic source-location inference. API bounds are OBA choices.":
+              - text: outdoorAirError
+              - paragraph: Default1K for a local intake sensor; select3K only with explicit shared-reference provenance. This is a parameter, not automatic source-location inference. API bounds are OBA choices.
+            - cell "1 K"
+            - cell "0–20"
+            - cell "g36-2018-u"
+          - row "supplyFanTemperatureRise Positive fan rise subtracted from the current setpoint side under the published downstream-fan convention. Use0 only with documented outside-path provenance; no sign inference. 1 K 0–10 g36-2018-u":
+            - cell "supplyFanTemperatureRise Positive fan rise subtracted from the current setpoint side under the published downstream-fan convention. Use0 only with documented outside-path provenance; no sign inference.":
+              - text: supplyFanTemperatureRise
+              - paragraph: Positive fan rise subtracted from the current setpoint side under the published downstream-fan convention. Use0 only with documented outside-path provenance; no sign inference.
+            - cell "1 K"
+            - cell "0–10"
+            - cell "g36-2018-u"
+          - row "outdoorAirSmoothingSeconds Independent complete held-time outdoor reference mean; current outdoor evidence remains required. 300 s 0–86400 g36-2018-u":
+            - cell "outdoorAirSmoothingSeconds Independent complete held-time outdoor reference mean; current outdoor evidence remains required.":
+              - text: outdoorAirSmoothingSeconds
+              - paragraph: Independent complete held-time outdoor reference mean; current outdoor evidence remains required.
+            - cell "300 s"
+            - cell "0–86400"
+            - cell "g36-2018-u"
+          - row "confirmationSeconds Uninterrupted raw-fault duration before confirmation; counts only subsequent time. 1800 s 0–86400 g36-2018-u":
+            - cell "confirmationSeconds Uninterrupted raw-fault duration before confirmation; counts only subsequent time.":
+              - text: confirmationSeconds
+              - paragraph: Uninterrupted raw-fault duration before confirmation; counts only subsequent time.
+            - cell "1800 s"
+            - cell "0–86400"
+            - cell "g36-2018-u"
+          - row "holdoffSeconds Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage. 0 s 0–86400 oba-original":
+            - cell "holdoffSeconds Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage.":
+              - text: holdoffSeconds
+              - paragraph: Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage.
+            - cell "0 s"
+            - cell "0–86400"
+            - cell "oba-original"
+          - row "maxGapSeconds Larger forward intervals are uncovered and reset state. 3600 s 1–86400 oba-original":
+            - cell "maxGapSeconds Larger forward intervals are uncovered and reset state.":
+              - text: maxGapSeconds
+              - paragraph: Larger forward intervals are uncovered and reset state.
+            - cell "3600 s"
+            - cell "1–86400"
+            - cell "oba-original"
+          - row "coverageFloor Minimum covered-to-active fraction for assessment. 0 0–1 oba-original":
+            - cell "coverageFloor Minimum covered-to-active fraction for assessment.":
+              - text: coverageFloor
+              - paragraph: Minimum covered-to-active fraction for assessment.
+            - cell "0"
+            - cell "0–1"
+            - cell "oba-original"
+          - row "modeDelaySeconds Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group. 1800 s 0–86400 g36-2018-u":
+            - cell "modeDelaySeconds Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.":
+              - text: modeDelaySeconds
+              - paragraph: Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.
+            - cell "1800 s"
+            - cell "0–86400"
+            - cell "g36-2018-u"
+          - row "testModeStartedAt UTC Unix seconds at test start; -1 disables the bounded commissioning override. -1 s -1–4102444800 oba-original":
+            - cell "testModeStartedAt UTC Unix seconds at test start; -1 disables the bounded commissioning override.":
+              - text: testModeStartedAt
+              - paragraph: UTC Unix seconds at test start; -1 disables the bounded commissioning override.
+            - cell "-1 s"
+            - cell "-1–4102444800"
+            - cell "oba-original"
+          - row "testModeDurationSeconds Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays. 7200 s 1–7200 g36-2018-u":
+            - cell "testModeDurationSeconds Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.":
+              - text: testModeDurationSeconds
+              - paragraph: Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.
+            - cell "7200 s"
+            - cell "1–7200"
+            - cell "g36-2018-u"
+    - heading "False positives and limits" [level=2]
+    - list:
+      - listitem: OAT is averaged while the setpoint is current, so setpoint resets can change the result immediately.
+      - listitem: A shared outdoor sensor needs explicit applicability and its configured3K allowance, never automatic magnitude inference.
+      - listitem: Fan correction follows the documented control-temperature location; no negative correction is inferred.
+      - listitem: The source SAT allowance does not create a measured SAT or MAT input requirement.
+    - heading "Likely causes and next checks" [level=2]
+    - list:
+      - listitem: Incorrect outdoor-reference or current setpoint bindings, sensor bias or inappropriate shared-reference allowance
+      - listitem: Control state or economizer availability inconsistent with the actual topology/conditions
+      - listitem: Unwanted heating/cooling after measurement and control-binding evidence is verified
+    - heading "Next checks" [level=3]
+    - list:
+      - listitem: Verify the outdoor reference represents the actual entering stream and its local/shared allowance is documented.
+      - listitem: Verify the current own-AHU supply setpoint, reset schedule and control-temperature location.
+      - listitem: Verify supplied state2 against actual topology/commands through the classifier boundary.
+      - listitem: Inspect economizer availability and unwanted heat only after sensor/binding evidence is sound.
+    - heading "Variants" [level=2]
+    - list:
+      - listitem: openfdd.fc9
+    - article:
+      - 'heading "APAR r5: Outdoor air too warm for economizing" [level=3]'
+    - heading "Implementations" [level=2]
+    - tablist "Implementation language":
+      - tab "python" [selected]
+      - tab "rust"
+      - tab "sql"
+      - tab "r"
+      - tab "axon"
+      - tab "cdl"
+    - tabpanel "python":
+      - paragraph: verified · Handwritten Python evaluation in canonical SI with explicit unknown evidence and elapsed-time stages.
+      - paragraph: Every independent vector passes Level 2.
+      - link "Repository file":
+        - /url: https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/packages/python/src/open_building_analytics/rules/g36/mzvav/fc09.py
+      - button "Copy code"
+      - region "Implementation source preview":
+        - code: "\"\"\"Outdoor-air mean cannot provide the current supply target in economizer state.\"\"\" from ....core.operands import Operands def predicate(values: Operands, params) -> bool: return ( values.processed[\"outdoor_air_temperature_reference\"] - params[\"outdoorAirError\"] > values.current[\"discharge_air_temperature_setpoint\"] - params[\"supplyFanTemperatureRise\"] + params[\"supplyAirError\"] )"
+    - heading "Golden vectors" [level=2]
+    - list:
+      - listitem:
+        - text: All missing discharge_air_temperature_setpoint (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-discharge_air_temperature_setpoint/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-discharge_air_temperature_setpoint/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-discharge_air_temperature_setpoint/expected.json
+      - listitem:
+        - text: All missing operating_state (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-operating_state/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-operating_state/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-operating_state/expected.json
+      - listitem:
+        - text: All missing outdoor_air_temperature_reference (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-outdoor_air_temperature_reference/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-outdoor_air_temperature_reference/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-outdoor_air_temperature_reference/expected.json
+      - listitem:
+        - text: All missing zone_group_mode_last_changed_at (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-zone_group_mode_last_changed_at/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-zone_group_mode_last_changed_at/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-missing-zone_group_mode_last_changed_at/expected.json
+      - listitem:
+        - text: All proof unknown (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/all-proof-unknown/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-proof-unknown/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/all-proof-unknown/expected.json
+      - listitem:
+        - text: Coverage floor above (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/coverage-floor-above/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/coverage-floor-above/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/coverage-floor-above/expected.json
+      - listitem:
+        - text: Coverage floor equality (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/coverage-floor-equality/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/coverage-floor-equality/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/coverage-floor-equality/expected.json
+      - listitem:
+        - text: Current setpoint not mean (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/current-setpoint-not-mean/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/current-setpoint-not-mean/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/current-setpoint-not-mean/expected.json
+      - listitem:
+        - text: Default outdoor window (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/default-outdoor-window/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/default-outdoor-window/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/default-outdoor-window/expected.json
+      - listitem:
+        - text: Default test expiry (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/default-test-expiry/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/default-test-expiry/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/default-test-expiry/expected.json
+      - listitem:
+        - text: Empty input (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/empty-input/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/empty-input/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/empty-input/expected.json
+      - listitem:
+        - text: Fault (fault)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/fault/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/fault/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/fault/expected.json
+      - listitem:
+        - text: Future mode not rehabilitated (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/future-mode-not-rehabilitated/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/future-mode-not-rehabilitated/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/future-mode-not-rehabilitated/expected.json
+      - listitem:
+        - text: Gap resets bank (gap)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/gap-resets-bank/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/gap-resets-bank/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/gap-resets-bank/expected.json
+      - listitem:
+        - text: Gate off (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/gate-off/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/gate-off/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/gate-off/expected.json
+      - listitem:
+        - text: Healthy (healthy)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/healthy/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/healthy/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/healthy/expected.json
+      - listitem:
+        - text: Healthy equality breaks confirmation (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/healthy-equality-breaks-confirmation/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/healthy-equality-breaks-confirmation/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/healthy-equality-breaks-confirmation/expected.json
+      - listitem:
+        - text: Invalid state 0 (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-0/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-0/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-0/expected.json
+      - listitem:
+        - text: Invalid state 2_5 (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-2_5/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-2_5/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-2_5/expected.json
+      - listitem:
+        - text: Invalid state 6 (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-6/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-6/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/invalid-state-6/expected.json
+      - listitem:
+        - text: Irregular confirmation (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/irregular-confirmation/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/irregular-confirmation/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/irregular-confirmation/expected.json
+      - listitem:
+        - text: Local reference one kelvin (fault)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/local-reference-one-kelvin/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/local-reference-one-kelvin/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/local-reference-one-kelvin/expected.json
+      - listitem:
+        - text: Missing current outdoor known mean (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-current-outdoor-known-mean/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-current-outdoor-known-mean/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-current-outdoor-known-mean/expected.json
+      - listitem:
+        - text: Missing current sp breaks confirmation (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-current-sp-breaks-confirmation/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-current-sp-breaks-confirmation/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-current-sp-breaks-confirmation/expected.json
+      - listitem:
+        - text: Missing discharge_air_temperature_setpoint (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-discharge_air_temperature_setpoint/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-discharge_air_temperature_setpoint/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-discharge_air_temperature_setpoint/expected.json
+      - listitem:
+        - text: Missing operating_state (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-operating_state/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-operating_state/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-operating_state/expected.json
+      - listitem:
+        - text: Missing outdoor_air_temperature_reference (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-outdoor_air_temperature_reference/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-outdoor_air_temperature_reference/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-outdoor_air_temperature_reference/expected.json
+      - listitem:
+        - text: Missing setpoint retains bank (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-setpoint-retains-bank/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-setpoint-retains-bank/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-setpoint-retains-bank/expected.json
+      - listitem:
+        - text: Missing sp preserves activation (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-sp-preserves-activation/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-sp-preserves-activation/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-sp-preserves-activation/expected.json
+      - listitem:
+        - text: Missing supply_fan_operating_status (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-supply_fan_operating_status/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-supply_fan_operating_status/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-supply_fan_operating_status/expected.json
+      - listitem:
+        - text: Missing zone_group_mode_last_changed_at (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/missing-zone_group_mode_last_changed_at/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-zone_group_mode_last_changed_at/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/missing-zone_group_mode_last_changed_at/expected.json
+      - listitem:
+        - text: Mode suppression (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/mode-suppression/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/mode-suppression/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/mode-suppression/expected.json
+      - listitem:
+        - text: Negative celsius inputs (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/negative-celsius-inputs/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/negative-celsius-inputs/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/negative-celsius-inputs/expected.json
+      - listitem:
+        - text: No events across gap (gap)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/no-events-across-gap/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/no-events-across-gap/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/no-events-across-gap/expected.json
+      - listitem:
+        - text: No measured sat or mat input (fault)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/no-measured-sat-or-mat-input/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/no-measured-sat-or-mat-input/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/no-measured-sat-or-mat-input/expected.json
+      - listitem:
+        - text: Nonfinite current setpoint (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/nonfinite-current-setpoint/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/nonfinite-current-setpoint/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/nonfinite-current-setpoint/expected.json
+      - listitem:
+        - text: Nonfinite outdoor (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/nonfinite-outdoor/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/nonfinite-outdoor/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/nonfinite-outdoor/expected.json
+      - listitem:
+        - text: Outdoor hole (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/outdoor-hole/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/outdoor-hole/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/outdoor-hole/expected.json
+      - listitem:
+        - text: Outdoor mean not current (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/outdoor-mean-not-current/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/outdoor-mean-not-current/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/outdoor-mean-not-current/expected.json
+      - listitem:
+        - text: Oversized gap (gap)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/oversized-gap/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/oversized-gap/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/oversized-gap/expected.json
+      - listitem:
+        - text: Positive fan sign (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/positive-fan-sign/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/positive-fan-sign/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/positive-fan-sign/expected.json
+      - listitem:
+        - text: Proof above (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/proof-above/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/proof-above/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/proof-above/expected.json
+      - listitem:
+        - text: Proof equality (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/proof-equality/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/proof-equality/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/proof-equality/expected.json
+      - listitem:
+        - text: Proof off resets bank (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/proof-off-resets-bank/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/proof-off-resets-bank/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/proof-off-resets-bank/expected.json
+      - listitem:
+        - text: Published defaults (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/published-defaults/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/published-defaults/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/published-defaults/expected.json
+      - listitem:
+        - text: Sat error is parameter not sensor (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/sat-error-is-parameter-not-sensor/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/sat-error-is-parameter-not-sensor/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/sat-error-is-parameter-not-sensor/expected.json
+      - listitem:
+        - text: Shared reference above (fault)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-above/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-above/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-above/expected.json
+      - listitem:
+        - text: Shared reference equality (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-equality/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-equality/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-equality/expected.json
+      - listitem:
+        - text: Shared reference three kelvin (healthy)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-three-kelvin/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-three-kelvin/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/shared-reference-three-kelvin/expected.json
+      - listitem:
+        - text: Single sample (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/single-sample/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/single-sample/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/single-sample/expected.json
+      - listitem:
+        - text: Sparse mode expiry (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-mode-expiry/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-mode-expiry/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-mode-expiry/expected.json
+      - listitem:
+        - text: Sparse test expiry (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-test-expiry/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-test-expiry/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-test-expiry/expected.json
+      - listitem:
+        - text: Sparse test start (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-test-start/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-test-start/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/sparse-test-start/expected.json
+      - listitem:
+        - text: Startup holdoff (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/startup-holdoff/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/startup-holdoff/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/startup-holdoff/expected.json
+      - listitem:
+        - text: Strict above (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/strict-above/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/strict-above/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/strict-above/expected.json
+      - listitem:
+        - text: Strict below (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/strict-below/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/strict-below/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/strict-below/expected.json
+      - listitem:
+        - text: Strict equality (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/strict-equality/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/strict-equality/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/strict-equality/expected.json
+      - listitem:
+        - text: Test does not force equality fault (healthy)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/test-does-not-force-equality-fault/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-does-not-force-equality-fault/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-does-not-force-equality-fault/expected.json
+      - listitem:
+        - text: Test keeps current missing (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-current-missing/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-current-missing/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-current-missing/expected.json
+      - listitem:
+        - text: Test keeps startup (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-startup/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-startup/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-startup/expected.json
+      - listitem:
+        - text: Test keeps state (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-state/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-state/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-state/expected.json
+      - listitem:
+        - text: Test keeps window (irregular)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-window/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-window/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/test-keeps-window/expected.json
+      - listitem:
+        - text: Unknown state breaks confirmation (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unknown-state-breaks-confirmation/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unknown-state-breaks-confirmation/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unknown-state-breaks-confirmation/expected.json
+      - listitem:
+        - text: Unknown state retains bank (missing)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unknown-state-retains-bank/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unknown-state-retains-bank/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unknown-state-retains-bank/expected.json
+      - listitem:
+        - text: Unsupported state 1 (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-1/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-1/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-1/expected.json
+      - listitem:
+        - text: Unsupported state 3 (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-3/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-3/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-3/expected.json
+      - listitem:
+        - text: Unsupported state 4 (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-4/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-4/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-4/expected.json
+      - listitem:
+        - text: Unsupported state 5 (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-5/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-5/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-5/expected.json
+      - listitem:
+        - text: Unsupported state breaks confirmation (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-breaks-confirmation/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-breaks-confirmation/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-breaks-confirmation/expected.json
+      - listitem:
+        - text: Unsupported state preserves activation (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-preserves-activation/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-preserves-activation/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-preserves-activation/expected.json
+      - listitem:
+        - text: Unsupported state retains bank (gate_off)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-retains-bank/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-retains-bank/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/unsupported-state-retains-bank/expected.json
+      - listitem:
+        - text: Zero fan rise outside path (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/zero-fan-rise-outside-path/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-fan-rise-outside-path/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-fan-rise-outside-path/expected.json
+      - listitem:
+        - text: Zero outdoor error above (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/zero-outdoor-error-above/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-outdoor-error-above/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-outdoor-error-above/expected.json
+      - listitem:
+        - text: Zero outdoor error equality (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/zero-outdoor-error-equality/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-outdoor-error-equality/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-outdoor-error-equality/expected.json
+      - listitem:
+        - text: Zero sat error (boundary)
+        - button "Download vector"
+        - text: ·
+        - link "input.csv":
+          - /url: ./vectors/g36.mzvav.fc09/zero-sat-error/input.csv
+        - text: ·
+        - link "case.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-sat-error/case.json
+        - text: ·
+        - link "expected.json":
+          - /url: ./vectors/g36.mzvav.fc09/zero-sat-error/expected.json
+    - group: Worked-example derivation and notes
+    - paragraph: Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.
+- contentinfo:
+  - text: Educational screening output · SI evaluation · Explicit unknowns · Original explanations ·
+  - link "Licenses and notices":
+    - /url: ./licenses/THIRD_PARTY_NOTICES.md
+```
+
+# Test source
+
+```ts
+  143 |     await select.selectOption(example);
+  144 |     await page.getByLabel("Inspect sample").fill("1");
+  145 |     await expect(page.getByRole("status")).toContainText("60 fault seconds");
+  146 |     await expect(
+  147 |       table.locator(`[data-input-role="${role}"]`).getByRole("cell").nth(1),
+  148 |     ).toHaveText(current);
+  149 |     const processed = table.locator(`[data-diagnostic="${diagnostic}"]`);
+  150 |     await expect(processed).toHaveAttribute("data-operand-role", role);
+  151 |     await expect(processed.getByRole("cell").nth(1)).toHaveText(mean);
+  152 |   }
+  153 |   await select.selectOption("independent-changing-means");
+  154 |   await page.getByLabel("Inspect sample").fill("2");
+  155 |   await expect(
+  156 |     table
+  157 |       .locator('[data-diagnostic="averagedSupplyAirTemperature"]')
+  158 |       .getByRole("cell")
+  159 |       .nth(1),
+  160 |   ).toHaveText("40");
+  161 |   await expect(
+  162 |     table
+  163 |       .locator('[data-diagnostic="averagedMixedAirTemperature"]')
+  164 |       .getByRole("cell")
+  165 |       .nth(1),
+  166 |   ).toHaveText("22");
+  167 | });
+  168 | 
+  169 | for (const id of ["g36.mzvav.fc07", "g36.mzvav.fc08", "g36.mzvav.fc09"]) {
+  170 |   test(`${id}: mobile labels remain readable and diagram pans by keyboard`, async ({
+  171 |     page,
+  172 |   }) => {
+  173 |     await page.setViewportSize({ width: 390, height: 844 });
+  174 |     const errors: string[] = [];
+  175 |     page.on("pageerror", (error) => errors.push(error.message));
+  176 |     await page.goto(`/#rules/${id}`);
+  177 |     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  178 |     const viewer = page.getByRole("region", {
+  179 |       name: "Air handler diagram viewer",
+  180 |       exact: true,
+  181 |     });
+  182 |     const geometry = await viewer.evaluate((element) => {
+  183 |       const svg = element.querySelector("svg")!;
+  184 |       const text = svg.querySelector(
+  185 |         "#point-discharge_air_temperature text, #point-outdoor_air_temperature_reference text",
+  186 |       )!;
+  187 |       return {
+  188 |         page: document.documentElement.scrollWidth,
+  189 |         font:
+  190 |           (parseFloat(getComputedStyle(text).fontSize) *
+  191 |             svg.getBoundingClientRect().width) /
+  192 |           svg.viewBox.baseVal.width,
+  193 |         width: element.clientWidth,
+  194 |         content: element.scrollWidth,
+  195 |       };
+  196 |     });
+  197 |     expect(geometry.page).toBeLessThanOrEqual(390);
+  198 |     expect(geometry.font).toBeGreaterThanOrEqual(12);
+  199 |     expect(geometry.content).toBeGreaterThan(geometry.width);
+  200 |     for (
+  201 |       let index = 0;
+  202 |       index < 60 &&
+  203 |       !(await viewer.evaluate((element) => element === document.activeElement));
+  204 |       index++
+  205 |     )
+  206 |       await page.keyboard.press("Tab");
+  207 |     await expect(viewer).toBeFocused();
+  208 |     await page.keyboard.press("ArrowRight");
+  209 |     await expect
+  210 |       .poll(() => viewer.evaluate((element) => element.scrollLeft))
+  211 |       .toBeGreaterThan(0);
+  212 |     expect(
+  213 |       await page.evaluate(() => document.documentElement.scrollWidth),
+  214 |     ).toBeLessThanOrEqual(390);
+  215 |     expect(errors).toEqual([]);
+  216 |   });
+  217 | }
+  218 | 
+  219 | test("FC09: controller target alone creates no SAT, MAT or heating-command evidence", async ({
+  220 |   page,
+  221 | }) => {
+  222 |   await page.goto("/#rules/g36.mzvav.fc09");
+  223 |   await expect(page.getByRole("status")).toContainText("60 fault seconds");
+  224 |   const diagram = page.getByRole("img", {
+  225 |     name: "Air handler signal locations",
+  226 |   });
+  227 |   const table = page.getByRole("table", { name: tableName });
+  228 |   for (const role of [
+  229 |     "discharge_air_temperature",
+  230 |     "mixed_air_temperature",
+  231 |     "heating_valve_position_command",
+  232 |   ]) {
+  233 |     await expect(diagram.locator(`#point-${role}`)).toHaveCount(0);
+  234 |     await expect(table.locator(`[data-input-role="${role}"]`)).toHaveCount(0);
+  235 |   }
+  236 |   const target = diagram.locator("#point-discharge_air_temperature_setpoint");
+  237 |   await expect(target.locator("rect")).toHaveCount(1);
+  238 |   await expect(target.locator("circle, line")).toHaveCount(0);
+  239 |   await expect(
+  240 |     page.getByText(
+  241 |       /Square markers identify the current own-AHU controller setpoints or commands required by this rule/,
+  242 |     ),
+> 243 |   ).toBeVisible();
+      |     ^ Error: expect(locator).toBeVisible() failed
+  244 |   await expect(page.locator("#supplyAirError")).toBeVisible();
+  245 |   await expect(page.locator(".katex-error")).toHaveCount(0);
+  246 |   const violations = (
+  247 |     await new AxeBuilder({ page }).analyze()
+  248 |   ).violations.filter((item) =>
+  249 |     ["serious", "critical"].includes(item.impact || ""),
+  250 |   );
+  251 |   expect(violations).toEqual([]);
+  252 | });
+  253 | 
+  254 | test("FC09: strict boundary, fan path and explicit shared-reference allowance remain distinct", async ({
+  255 |   page,
+  256 | }) => {
+  257 |   await page.goto("/#rules/g36.mzvav.fc09");
+  258 |   await expect(page.getByRole("status")).toContainText("60 fault seconds");
+  259 |   const select = page.getByRole("combobox", { name: "Example", exact: true });
+  260 |   for (const [example, result] of [
+  261 |     ["strict-equality", "pass · 0 fault seconds"],
+  262 |     ["strict-above", "fault · 180 fault seconds"],
+  263 |     ["local-reference-one-kelvin", "fault · 180 fault seconds"],
+  264 |     ["shared-reference-three-kelvin", "pass · 0 fault seconds"],
+  265 |     ["positive-fan-sign", "fault · 180 fault seconds"],
+  266 |     ["zero-fan-rise-outside-path", "pass · 0 fault seconds"],
+  267 |     ["sat-error-is-parameter-not-sensor", "pass · 0 fault seconds"],
+  268 |   ]) {
+  269 |     await select.selectOption(example);
+  270 |     await expect(page.getByRole("status")).toContainText(result);
+  271 |   }
+  272 |   await expect(page.locator("#supplyAirError")).toHaveValue("3");
+  273 | });
+  274 | 
+  275 | test("FC09: actual OAT mean and current setpoint are different native operands", async ({
+  276 |   page,
+  277 | }) => {
+  278 |   await page.goto("/#rules/g36.mzvav.fc09");
+  279 |   await expect(page.getByRole("status")).toContainText("60 fault seconds");
+  280 |   const select = page.getByRole("combobox", { name: "Example", exact: true });
+  281 |   const table = page.getByRole("table", { name: tableName });
+  282 |   await select.selectOption("outdoor-mean-not-current");
+  283 |   await page.getByLabel("Inspect sample").fill("1");
+  284 |   await expect(
+  285 |     table
+  286 |       .locator('[data-input-role="outdoor_air_temperature_reference"]')
+  287 |       .getByRole("cell")
+  288 |       .nth(1),
+  289 |   ).toHaveText("16 °C");
+  290 |   const mean = table.locator(
+  291 |     '[data-diagnostic="averagedOutdoorAirTemperature"]',
+  292 |   );
+  293 |   await expect(mean).toHaveAttribute(
+  294 |     "data-operand-role",
+  295 |     "outdoor_air_temperature_reference",
+  296 |   );
+  297 |   await expect(mean.getByRole("cell").nth(1)).toHaveText("24");
+  298 |   await expect(page.getByRole("status")).toContainText("60 fault seconds");
+  299 |   await select.selectOption("current-setpoint-not-mean");
+  300 |   await page.getByLabel("Inspect sample").fill("1");
+  301 |   await expect(
+  302 |     table
+  303 |       .locator('[data-input-role="discharge_air_temperature_setpoint"]')
+  304 |       .getByRole("cell")
+  305 |       .nth(1),
+  306 |   ).toHaveText("30 °C");
+  307 |   await expect(mean.getByRole("cell").nth(1)).toHaveText("24");
+  308 |   await expect(page.getByRole("status")).toContainText(
+  309 |     "pass · 0 fault seconds",
+  310 |   );
+  311 | });
+  312 | 
+```

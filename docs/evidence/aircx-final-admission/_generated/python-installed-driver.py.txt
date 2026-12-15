@@ -1,0 +1,113 @@
+"""External package replay: literal fixtures, two CSV transports, no expected generation."""
+import argparse
+import csv
+import hashlib
+import importlib.util
+import json
+import math
+import os
+from pathlib import Path
+import re
+import struct
+import sys
+import pandas as pd
+import open_building_analytics as oba
+from open_building_analytics import cards
+from open_building_analytics.conformance import compare
+from open_building_analytics.core.csv_ingress import read_numeric_csv
+from open_building_analytics.core.timebase import utc_index
+from open_building_analytics.apar.csv_ingress import read_apar_csv
+from open_building_analytics.source_profile import read_source_csv
+from open_building_analytics.source_screening.frame import csv_frame
+from open_building_analytics.source_screening.public import evaluate_exact
+from open_building_analytics.source_screening.comparison import compare_five_fields
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--root',type=Path,required=True)
+parser.add_argument('--output',type=Path,required=True)
+parser.add_argument('--reference',type=Path)
+parser.add_argument('--installed',action='store_true')
+parser.add_argument('--source-aircx-capture',type=Path)
+a=parser.parse_args();root=a.root.resolve();a.output.mkdir(parents=True,exist_ok=False)
+spec=importlib.util.spec_from_file_location('literal_aircx',root/'conformance/aircx.py')
+literal=importlib.util.module_from_spec(spec);spec.loader.exec_module(literal)
+number=re.compile(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z')
+
+def builtin(path,card):
+    with path.open(newline='') as f:
+        reader=csv.DictReader(f); columns=[n for n in reader.fieldnames if n!='timestamp_utc'];rows=[];times=[]
+        for row in reader:
+            assert None not in row and all(v is not None for v in row.values())
+            times.append(row.pop('timestamp_utc')); item={}
+            for name,text in row.items():
+                if name=='equipment_id' and any(k in card['pipeline'] for k in ('apar','profile','sourceScreening')):
+                    item[name]=text;continue
+                token=text.strip();value=float(token) if number.fullmatch(token) else None
+                item[name]=value if value is not None and math.isfinite(value) else None
+            rows.append(item)
+    if 'apar' in card['pipeline']: index=pd.DatetimeIndex(pd.to_datetime(times,format='ISO8601',utc=True))
+    elif any(k in card['pipeline'] for k in ('profile','sourceScreening')):index=pd.Index(times,dtype=object)
+    else:index=utc_index(times)
+    return pd.DataFrame(rows,columns=columns,index=index,dtype=object)
+
+def standard(path,card):
+    p=card['pipeline']
+    if 'apar' in p:return read_apar_csv(path)
+    if 'profile' in p:return read_source_csv(path)
+    if 'sourceScreening' in p:return csv_frame(path)
+    frame=read_numeric_csv(path);frame.index=utc_index(frame.pop('timestamp_utc'));return frame
+
+def exact(x,y,path=''):
+    if isinstance(y,dict):
+        assert isinstance(x,dict) and x.keys()==y.keys(),path
+        for k in y:exact(x[k],y[k],path+'/'+str(k))
+    elif isinstance(y,list):
+        assert isinstance(x,list) and len(x)==len(y),path
+        for i,(left,right) in enumerate(zip(x,y)):exact(left,right,path+'/'+str(i))
+    elif isinstance(y,(int,float)) and not isinstance(y,bool):
+        assert isinstance(x,(int,float)) and not isinstance(x,bool),path
+        assert struct.pack('>d',float(x))==struct.pack('>d',float(y)),path
+    else:assert type(x) is type(y) and x==y,path
+
+paths=sorted((root/'rules').rglob('card.yaml'));maintained={json.loads(p.read_text())['id']:p for p in paths}
+assert set(oba.list_rules())==set(maintained) and len(maintained)==104
+modules={n:Path(sys.modules[n].__file__).resolve() for n in sys.modules if n.startswith('open_building_analytics') and getattr(sys.modules[n],'__file__',None)}
+if a.installed:assert all('site-packages' in p.parts and not p.is_relative_to(root) for p in modules.values())
+for id,path in maintained.items():
+    assert oba.describe(id)==json.loads(path.read_text())
+    if a.installed:
+        data=Path(cards.__file__).parent/'data'/path.relative_to(root/'rules')
+        assert data.read_bytes()==path.read_bytes(),str(data)
+reference=json.loads(a.reference.read_text()) if a.reference else None
+counts={};captures={};cases=0
+source_aircx={(x['ruleId']+'/'+x['caseId']):x['aircxExecution'] for x in json.loads(a.source_aircx_capture.read_text()) if 'aircxExecution' in x} if a.source_aircx_capture else {}
+for id,path in maintained.items():
+    card=oba.describe(id)
+    if card['implementations']['python']['status'] not in ('implemented','verified'):continue
+    count=0
+    for cp in sorted(path.parent.glob('vectors/*/case.json')):
+        case=json.loads(cp.read_text());expected=json.loads(cp.with_name('expected.json').read_text());key=id+'/'+case['id']
+        for loader in (standard,builtin):
+            if 'aircx' in card['pipeline']:
+                frame=literal.decode_case(case);actual=source_aircx[key] if key in source_aircx else oba.evaluate_aircx(id,frame,aircx_binding=case['binding'],parameters=case.get('parameters'))
+                errors=literal.compare(actual,literal.decode_expected(expected,frame))
+            else:
+                frame=loader(cp.with_name('input.csv'),card);params=dict(case.get('params',{}));kwargs={}
+                if any(k in card['pipeline'] for k in ('profile','sourceScreening')) and case.get('pollSeconds') is not None:params['pollSeconds']=case['pollSeconds']
+                if 'apar' in card['pipeline']:kwargs['apar_binding']=case['aparBinding']
+                if 'sourceScreening' in card['pipeline']:
+                    actual=evaluate_exact(id,frame,params,screening_binding=case['screeningBinding']);errors=compare_five_fields(actual,expected)
+                else:
+                    actual=oba.run(id,frame,params,**kwargs).as_dict();tol=case.get('tolerance',0)
+                    errors=compare(actual,expected,tol.get('absoluteSeconds',0) if isinstance(tol,dict) else tol,strict='apar' in card['pipeline'])
+            assert not errors,(key,loader.__name__,errors[:3])
+            if loader is builtin:exact(actual,captures[key],key)
+            else:captures[key]=actual
+            if reference is not None:exact(actual,reference[key],key)
+        count+=1;cases+=1
+        if cases%100==0:print('replayed',cases,file=sys.stderr,flush=True)
+    counts[id]=count
+assert cases==2382 and len(counts)==82 and sum(v for k,v in counts.items() if k.startswith('aircx.'))==454
+(a.output/'capture.json').write_text(json.dumps(captures,allow_nan=False,separators=(',',':'))+'\n')
+receipt={'casesPerLoader':cases,'loaders':['published','builtin-csv-explicit-ascii'],'nativeRules':len(counts),'catalog':len(maintained),'aircxTenFieldCasesPerLoader':454,'fullOutputTwoLoaderParity':True,'sourceCaptureRegressionParity':reference is not None,'aircxActualProducerCaptureReused':bool(source_aircx),'modulePaths':{k:str(v) for k,v in modules.items()},'python':sys.version,'counts':counts,'captureSha256':hashlib.sha256((a.output/'capture.json').read_bytes()).hexdigest()}
+(a.output/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps({k:v for k,v in receipt.items() if k not in ('modulePaths','counts')}))
