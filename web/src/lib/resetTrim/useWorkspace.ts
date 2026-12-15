@@ -40,6 +40,7 @@ export function useResetTrim(rule: Rule) {
     pending = false;
   function invalidate() {
     revision++;
+    pending = false;
     snapshot.value = undefined;
     nativeJson.value = "";
     error.value = "";
@@ -124,9 +125,13 @@ export function useResetTrim(rule: Rule) {
               syntax.value?.spans,
             );
       invalidate();
+      // Preserve the result region geometry during this coalesced evaluation.
+      // Its cleared contents stay hidden and inert until a fresh snapshot arrives.
+      busy.value = true;
       const current = revision;
       queueMicrotask(() => {
         if (current === revision) void evaluate();
+        else if (!active) busy.value = false;
       });
     } catch (value) {
       invalidate();

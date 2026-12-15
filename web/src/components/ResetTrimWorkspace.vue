@@ -130,7 +130,12 @@ const {
     <pre v-if="nativeJson" tabindex="0" aria-label="Exact native error JSON">{{
       nativeJson
     }}</pre>
-    <ResetTrimResults v-if="engine" :snapshot="snapshot" :engine="engine" />
+    <ResetTrimResults
+      v-if="engine"
+      :snapshot="snapshot"
+      :engine="engine"
+      :busy="busy"
+    />
   </section>
 </template>
 <style scoped lang="scss">
