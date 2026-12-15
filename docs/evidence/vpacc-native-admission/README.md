@@ -65,3 +65,11 @@ from RulePage to RuleVectors, retaining the500-line gate. The lesson schema keep
 its existing compact JSON format; hand arrays remain exact. Original raw terminal
 logs with trailing whitespace are preserved as byte-exact gzip archives, with
 an explicit location overlay; frozen manifests are not rewritten.
+
+The subsequent main/chart merge and retained economizer transport integration keep
+all seven report digests current. Fresh Rust conformance passes2810 cases; a fresh
+actual-WASM build and eight built functional checks preserve all85 rich results.
+The compiled availability proof now checks19unavailable definitions and explicit
+generic-batch refusal for the three native VPACC channels, with no hostile input
+access. The first stale22-count assertion is retained. Generated review, tone and
+index artifacts were refreshed after their stale checks; final `make cards` passes.
