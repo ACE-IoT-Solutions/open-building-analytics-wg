@@ -20,22 +20,70 @@ fn immutable_identity_checks_all_execution_metadata() {
         ] {
             let mut altered = card.clone();
             altered[field] = Value::Null;
+            let error = check_identity(&altered, t).unwrap_err();
             assert_eq!(
-                check_identity(&altered, t).unwrap_err().code,
-                "invalid_card"
+                (error.code.as_str(), error.path.as_str()),
+                ("invalid_configuration", format!("/card/{field}").as_str())
             );
+            assert_eq!(error.sqlstate, None);
         }
         for field in ["profileId", "sourceId", "pollSecondsParameter"] {
             let mut altered = card.clone();
             altered["pipeline"]["economizerScreening"][field] = json!("wrong");
+            let error = check_identity(&altered, t).unwrap_err();
             assert_eq!(
-                check_identity(&altered, t).unwrap_err().code,
-                "invalid_card"
+                (error.code.as_str(), error.path.as_str()),
+                ("invalid_configuration", "/card/pipeline")
             );
+            assert_eq!(error.sqlstate, None);
         }
         let mut altered = card.clone();
+        altered["logic"]["kind"] = json!("expression");
+        let error = check_identity(&altered, t).unwrap_err();
+        assert_eq!(
+            (error.code.as_str(), error.path.as_str()),
+            ("invalid_configuration", "/card/logic")
+        );
+        let mut altered = card.clone();
         altered["logic"]["steps"] = json!([]);
-        assert_eq!(check_identity(&altered, t).unwrap_err().path, "/card/logic");
+        let error = check_identity(&altered, t).unwrap_err();
+        assert_eq!(
+            (error.code.as_str(), error.path.as_str()),
+            ("invalid_configuration", "/card/logic")
+        );
+        altered["id"] = Value::Null;
+        altered["family"] = Value::Null;
+        altered["pipeline"] = Value::Null;
+        let error = check_identity(&altered, t).unwrap_err();
+        assert_eq!(
+            (error.code.as_str(), error.path.as_str()),
+            ("invalid_configuration", "/card/id")
+        );
+    }
+}
+#[test]
+fn ordinary_availability_then_closed_profile_before_request_data() {
+    for (id, code) in [
+        ("g36.mzvav.fc01", "unknown_rule"),
+        ("g36.fcu.fc01", "not_implemented"),
+        ("unknown.economizer", "unknown_rule"),
+    ] {
+        for request in [
+            Value::Null,
+            json!({"params":false,"frame":"bad","economizerBinding":null}),
+        ] {
+            let error = preflight_request(id, &request).unwrap_err();
+            assert_eq!(
+                (error.code.as_str(), error.path.as_str()),
+                (code, "/ruleId")
+            );
+            assert_eq!(error.sqlstate, None);
+            let error = evaluate_request(id, &request).unwrap_err();
+            assert_eq!(
+                (error.code.as_str(), error.path.as_str()),
+                (code, "/ruleId")
+            );
+        }
     }
 }
 fn binding(n: usize) -> Value {

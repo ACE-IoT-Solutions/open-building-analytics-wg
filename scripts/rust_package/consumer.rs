@@ -75,6 +75,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             assert_eq!(completed, 17);
             let mut economizers = 0;
+            for (id, code) in [
+                ("g36.mzvav.fc01", "unknown_rule"),
+                ("g36.fcu.fc01", "not_implemented"),
+                ("unknown.economizer", "unknown_rule"),
+            ] {
+                let failure = oba_rules::economizer_screening::preflight_request(id, &Value::Null)
+                    .unwrap_err();
+                assert_eq!(
+                    (failure.code.as_str(), failure.path.as_str()),
+                    (code, "/ruleId")
+                );
+                assert_eq!(failure.sqlstate, None);
+            }
             for card in oba_rules::metadata().into_iter().filter(|card| card["pipeline"].get("economizerScreening").is_some()) {
                 let id = card["id"].as_str().unwrap();
                 if oba_rules::require_native(id).is_err() { continue; }
