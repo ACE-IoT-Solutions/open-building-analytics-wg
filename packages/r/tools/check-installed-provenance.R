@@ -26,8 +26,10 @@ for (relative in cases) {
     stopifnot(file.copy(file.path(root, relative_card), target))
   }
   dir.create(file.path(selected, "conformance"))
-  for (name in c("provenance.py", "results.schema.json")) {
-    stopifnot(file.copy(file.path(root, "conformance", name), file.path(selected, "conformance")))
+  for (name in c("provenance.py", "results.schema.json", "aircx.py")) {
+    if (file.exists(file.path(root, "conformance", name))) {
+      stopifnot(file.copy(file.path(root, "conformance", name), file.path(selected, "conformance")))
+    }
   }
   changed <- if (relative == "canonical-card") {
     file.path(selected, "rules/g36.mzvav/fc01/card.yaml")
