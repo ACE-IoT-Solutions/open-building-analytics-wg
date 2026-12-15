@@ -87,11 +87,13 @@ station bindings and every new original method still require their own evidence.
 
 ## Public and private checkpoints
 
-The parent reports actual public 87 acceptance at deployed `d1ce2ade…`:41 browser checks,
-1,005 canonical worker outcomes and16 CDL downloads. The evidence is on separate commit
-[`0e732488097456c30042ba776bd98d795f8ea566`](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/tree/0e732488097456c30042ba776bd98d795f8ea566/docs/evidence/public 87-acceptance).
-That evidence commit is **not present at this audited base**, so it is a supplied handoff,
-not a newly executed or merged receipt. The [public portal](https://ace-iot-solutions.github.io/open-building-analytics-wg/)
+The parent reports actual public 87 acceptance at deployed `d1ce2ade…`: 41 browser checks,
+1,005 canonical worker outcomes and 16 CDL downloads. The supplied artifacts are locally prepared
+at `/tmp/oba-public87-acceptance-20261215/docs/evidence/public87-acceptance`, on separate local
+commit `0e732488097456c30042ba776bd98d795f8ea566`. That commit is **pending admission**, absent
+from this audited base and not yet remotely reachable. Its intended GitHub location is
+`https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/tree/0e732488097456c30042ba776bd98d795f8ea566/docs/evidence/public87-acceptance`.
+This is a supplied local handoff, not a newly executed, merged or remotely accessible receipt. The [public portal](https://ace-iot-solutions.github.io/open-building-analytics-wg/)
 is distinct from installed registry packages. Merge and verify the actual receipt before closing
 later public acceptance rows. Do not relabel older149/162-browser receipts as this audit's results.
 
