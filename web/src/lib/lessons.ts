@@ -59,6 +59,7 @@ const order = [
   "terminal-units",
   "cusum",
   "plants",
+  "aircx-completed-windows",
   "sensor-validation",
   "data-bindings",
   "alarm-fatigue",

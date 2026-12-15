@@ -1,0 +1,1067 @@
+{
+  "ruleId": "aircx.econ.temperature-sensor-inconsistency",
+  "vectors": [
+    {
+      "id": "econ-mixing-1800-count19-retained",
+      "kind": "boundary",
+      "title": "Mixing19 cannot borrow downstreamcount10",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Nineteencompletegloballyeligible0..1800/100s rows reachduration1800 but count19<20. Retain actual19/span1800 pending/insufficient_count, no sensorcomparison/pass/failurelatch. Damper50 noopenbranch. Downstreammin10 cannot be reused for sensorcollector.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-mixing-1800-count19-retained/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-mixing-1800-count19-retained/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-mixing-1800-count19-retained/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-damper90-no-open",
+      "kind": "boundary",
+      "title": "Damper90 never starts strict fully-open branch",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Damper90 is not strictly>90. No open timer/collector/pass is invented. Mixing21rows0..1800 with wire50/80/68 passes; with no latches and damper<=90, fresh mixing pass alone qualifies downstream at1800. An erroneous>=90 branch would demand an unavailable open pass.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:68"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-damper90-no-open/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-damper90-no-open/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-damper90-no-open/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-fresh3600-expiry3900",
+      "kind": "boundary",
+      "title": "Fresh at age3600 then expires on actual3900-age row",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Mixing pass at1800 from21samples0..1800. New bank2100..5700 every300s has13samples/span3600: before5700 too few20 to assess. At5400, pass age exactly3600 remains fresh. At5700 age3900>3600 expires on that original row; per-test current passAt becomes null. Same row rejects new bank at maxspan3600, does not create failure latch. Historical first pass stays in completedRecords. No synthetic expiry row.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:68"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-fresh3600-expiry3900/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-fresh3600-expiry3900/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-fresh3600-expiry3900/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-latch-off-same-pass",
+      "kind": "gate-off",
+      "title": "KnownOFF preserves failure latch until same-test qualifying pass",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Bad21rows set mixing latch at1800 and clear bank. KnownOFF1890 excludes before null unused values, preserves mixing latch/blocked_problem and has no nonempty bank to abort. Good21rows1980..3780 remain selected-sensor collecting while latch blocks downstream; their same mixing test passes at3780, clears only mixing latch and timestamps3780. Qualification becomes qualified. No gap/interpolation or OFF repair.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59",
+          "°F:50",
+          "°F:80"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-latch-off-same-pass/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-latch-off-same-pass/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-latch-off-same-pass/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-maxspan-before-count",
+      "kind": "boundary",
+      "title": "Span3600 rejects before newly satisfied count20",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Seven rows0..1800/300, then1950,2025, and2100..3600/150 yield20 actual rows, no gap>300. At every earlier span>=1800 count remains<20, so mixing retains. Current3600 gives exact20 but maximum span>=3600 rejects FIRST, emits not_assessed/maximum_span_exceeded and clears. No comparison, sensor failure latch or positive pass is inferred from the otherwise suspicious temperatures.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-maxspan-before-count/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-maxspan-before-count/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-maxspan-before-count/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-boundary",
+      "kind": "boundary",
+      "title": "econ-sensor-mixing-boundary full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Mixing appends current0..1800s every90s:21observations, span1800s<3600 and count>=20. At1800 compare/clear. Damper50 never starts open timer. No pending bank remains; no ordinaryAir startup applies. Wire59/86/55 giveO-M4, equal allowance: strict>4 false. R-M skipped. M-O-4>4 false, M-R skipped. Exact equality is a mixing pass, not a sensor failure.",
+        "canonicalWireWitnessIds": [
+          "°F:59",
+          "°F:86",
+          "°F:55"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-boundary/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-boundary/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-boundary/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-count20",
+      "kind": "boundary",
+      "title": "Mixing inclusive20 samples at1800seconds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Nineteen observations0..1620 every90s plus original1800s give exactly20, span1800 with lastgap180<=300. Inclusive>=20 mixing gate assesses: constant paired9/27 have exact means9/27, first conjunction true, fault. This kills a strict>20 gate. No fully-open timer at damper50.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-count20/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-count20/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-count20/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-fault",
+      "kind": "fault",
+      "title": "econ-sensor-mixing-fault full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Mixing appends current0..1800s every90s:21observations, span1800s<3600 and count>=20. At1800 compare/clear. Damper50 never starts open timer. No pending bank remains; no ordinaryAir startup applies. Wire68/86/59 give pairedO-M9>4 thenR-M27>4 true; OR short-circuits the second conjunction. All21 identical paired differences have exact means9 and27. Failure sets only mixing latch; no positive pass timestamp.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-fault/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-fault/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-fault/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-gap",
+      "kind": "gap",
+      "title": "econ-sensor-mixing-gap full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Eleven accepted0..900s rows precede360s gap to1260. Abort that11row/span900 bank. New21 rows1260..3060s independently span1800, compare/clear; only destination1260 has data_gap reason. No latch existed before gap and no interpolation is invented. Wire68/86/59 give pairedO-M9>4 thenR-M27>4 true; OR short-circuits the second conjunction. All21 identical paired differences have exact means9 and27. Failure sets only mixing latch; no positive pass timestamp.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-gap/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-gap/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-gap/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-gate-off",
+      "kind": "gate-off",
+      "title": "econ-sensor-mixing-gate-off full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "KnownOFF excludes before any unused temperature/controller conversion. All unused cells null do not create missing evidence. Initially false latches remain false, current positive pass timestamps null, qualification unknown; no collector/pending/aborted/result is fabricated. No sensor comparison attempted.",
+        "canonicalWireWitnessIds": [],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-gate-off/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-gate-off/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-gate-off/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-healthy",
+      "kind": "healthy",
+      "title": "econ-sensor-mixing-healthy full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Mixing appends current0..1800s every90s:21observations, span1800s<3600 and count>=20. At1800 compare/clear. Damper50 never starts open timer. No pending bank remains; no ordinaryAir startup applies. Wire50/80/68 giveO-M-18>4 false (R-M skipped), thenM-O18>4 true andM-R-12>4 false. Mixing pass clears own latch and timestamps currentclosure. Damper50<=90 means no open pass is required; qualification becomes qualified.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:68"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-healthy/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-healthy/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-healthy/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-irregular",
+      "kind": "irregular",
+      "title": "econ-sensor-mixing-irregular full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Actual45s row adds a22nd observation to0..1800. All links<=90s, no weighting/interpolation; identical differences sum198/22=9 and594/22=27 exactly. Append-current closes1800/span1800/count22. Wire68/86/59 give pairedO-M9>4 thenR-M27>4 true; OR short-circuits the second conjunction. All22 identical paired differences have exact means9 and27. Failure sets only mixing latch; no positive pass timestamp.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-irregular/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-irregular/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-irregular/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing",
+      "kind": "missing",
+      "title": "econ-sensor-mixing-missing full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First missingMAT makes global parent unknown, no bank/abort exists. Complete rows90..1890s give21observations/span1800, compare/clear at1890. No point is dropped from a partial cohort. Wire68/86/59 give pairedO-M9>4 thenR-M27>4 true; OR short-circuits the second conjunction. All21 identical paired differences have exact means9 and27. Failure sets only mixing latch; no positive pass timestamp.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-cooling-member-a",
+      "kind": "missing",
+      "title": "Required coolingCommand membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-cooling-member-a/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-cooling-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-cooling-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-cooling-member-b",
+      "kind": "missing",
+      "title": "Required coolingCommand memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-cooling-member-b/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-cooling-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-cooling-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-damper-member-a",
+      "kind": "missing",
+      "title": "Required outdoorDamperCommand membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-damper-member-a/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-damper-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-damper-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-damper-member-b",
+      "kind": "missing",
+      "title": "Required outdoorDamperCommand memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-damper-member-b/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-damper-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-damper-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-mixed-member-a",
+      "kind": "missing",
+      "title": "Required mixedTemperature membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-mixed-member-a/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-mixed-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-mixed-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-mixed-member-b",
+      "kind": "missing",
+      "title": "Required mixedTemperature memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-mixed-member-b/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-mixed-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-mixed-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-outdoor-member-a",
+      "kind": "missing",
+      "title": "Required outdoorTemperature membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-outdoor-member-a/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-outdoor-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-outdoor-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-outdoor-member-b",
+      "kind": "missing",
+      "title": "Required outdoorTemperature memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-outdoor-member-b/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-outdoor-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-outdoor-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-return-member-a",
+      "kind": "missing",
+      "title": "Required returnTemperature membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-return-member-a/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-return-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-return-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-mixing-missing-cohort-return-member-b",
+      "kind": "missing",
+      "title": "Required returnTemperature memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-return-member-b/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-return-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-mixing-missing-cohort-return-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-open-boundary",
+      "kind": "boundary",
+      "title": "econ-sensor-open-boundary full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current damper100>90 seeds open timer0. Rows60..240 precede stabilization;300..1500s give21 poststabilization samples, strict count>20. Their constant absolute wireO-M is5°F, so mean5; strict>5 is false, including equality5. Open bank/timer clear after1500 assessment. Mixing always collected26rows0..1500/span1500 and stayspending, no mixing pass yet. Openpass alone cannot qualify downstream; a failure sets only open latch.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:55"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-boundary/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-boundary/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-boundary/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-open-count20-pending",
+      "kind": "boundary",
+      "title": "Exactly20 poststabilization open rows do not assess",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known open damper100 seeds timer0;300..1440 at60s cadence are exactly20 accepted poststabilization rows. Strict>20 fails, so no open test/pass/latch/result. Mixing independently has25 rows0..1440/span1440, also pending. Both pending banks retain actual bounds; no healthy assumption for unassessed open test.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-count20-pending/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-count20-pending/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-count20-pending/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-open-fault",
+      "kind": "fault",
+      "title": "econ-sensor-open-fault full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current damper100>90 seeds open timer0. Rows60..240 precede stabilization;300..1500s give21 poststabilization samples, strict count>20. Their constant absolute wireO-M is9°F, so mean9; strict>5 is true. Open bank/timer clear after1500 assessment. Mixing always collected26rows0..1500/span1500 and stayspending, no mixing pass yet. Openpass alone cannot qualify downstream; a failure sets only open latch.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-fault/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-fault/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-fault/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-open-healthy",
+      "kind": "healthy",
+      "title": "econ-sensor-open-healthy full-parent sensor hand case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Current damper100>90 seeds open timer0. Rows60..240 precede stabilization;300..1500s give21 poststabilization samples, strict count>20. Their constant absolute wireO-M is0°F, so mean0; strict>5 is false. Open bank/timer clear after1500 assessment. Mixing always collected26rows0..1500/span1500 and stayspending, no mixing pass yet. Openpass alone cannot qualify downstream; a failure sets only open latch.",
+        "canonicalWireWitnessIds": [
+          "°F:59",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-healthy/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-healthy/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-healthy/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-open-warmup-eof",
+      "kind": "gate-off",
+      "title": "Open stabilization timer pending without fabricated sample bounds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only original0/60/120/180s exist. Mixing collects4 samples spanning180s. Open timer seeded0 has not reached300; no accepted open sample exists. EOF retains mixing pending with actual bounds and open pending/null bounds/warmup. No synthetic300s event, pass, fault or open zero-count sample is invented.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-warmup-eof/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-warmup-eof/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-open-warmup-eof/expected.json"
+      }
+    },
+    {
+      "id": "econ-sensor-other-pass-keeps-open-latch",
+      "kind": "boundary",
+      "title": "Closed damper plus mixing pass never clears open failure latch",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Open test300..1500/60 has21rows/meanabs9, faults at1500 and clears open bank/timer. Mixing independently retains0..1500, then continues through1800; total31/span1800. Damper closes50 at1560, but open failure latch persists. Mixing wire50/80/59 givesO-M-9 false, M-O9 true, M-R-21 false: passes at1800 and timestamps its own positive only. Open latch still makes qualification blocked_problem even at closed damper and despite mixing pass. Record order is open1500 then mixing1800; pending banks empty.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-other-pass-keeps-open-latch/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-other-pass-keeps-open-latch/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/econ-sensor-other-pass-keeps-open-latch/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-temperature-sensor-inconsistency-known0-unknown-a",
+      "kind": "missing",
+      "title": "ProofANY known0 plus unknown membera",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known0-unknown-a/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known0-unknown-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known0-unknown-a/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-temperature-sensor-inconsistency-known0-unknown-b",
+      "kind": "missing",
+      "title": "ProofANY known0 plus unknown memberb",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known0-unknown-b/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known0-unknown-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known0-unknown-b/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-temperature-sensor-inconsistency-known1-unknown-a",
+      "kind": "fault",
+      "title": "ProofANY known1 plus unknown membera",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known1-unknown-a/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known1-unknown-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known1-unknown-a/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-temperature-sensor-inconsistency-known1-unknown-b",
+      "kind": "fault",
+      "title": "ProofANY known1 plus unknown memberb",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known1-unknown-b/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known1-unknown-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/proof-any-econ-temperature-sensor-inconsistency-known1-unknown-b/expected.json"
+      }
+    },
+    {
+      "id": "sensor-both-fail-gap-other-test-repair",
+      "kind": "gap",
+      "title": "Gap preserves two latches; matching pass repairs only one",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Original0..1800/60 with O68/R86/M59/D100: openpost300..1500count21 faults at1500; mixing0..1800count31 faults at1800, so bothlatches true. Open reseed1560 has no post-stabilization sample by1800. Gap360s to2160 resets qualification/timers, preserving bothfailures; D50 closesopencondition but does not repair its failure. Good O50/R80/M68 rows2160..3960/90 give21samples/span1800; matchingmixingpass3960 clears ONLYmixinglatch. Openlatch remains true, so qualification stays blocked_problem with mixingPassAt3960 retained. No nonempty bank exists atgap, thus no fabricatedabort. Currentgaprow reasondata_gap; latereligible collectingrowsreasonnull.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:59",
+          "°F:68",
+          "°F:80",
+          "°F:86"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-both-fail-gap-other-test-repair/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-both-fail-gap-other-test-repair/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-both-fail-gap-other-test-repair/expected.json"
+      }
+    },
+    {
+      "id": "sensor-failed-mixing-survives-missing",
+      "kind": "missing",
+      "title": "Failure latch survives required evidence loss",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Literal original21row mixing fault at1800 latches mixing problem. Requiredmixed missing at1890 empties collectors/positive qualification, but does not repair failure. The prior mixing bank already cleared atassessment, so no fabricated aborted bank is recorded. End input22, one historicalfault, no pendingbank; finalrowparent/collectionunknown with missing_evidence and currentmixed unavailable, sensorqualification remains blocked_problem.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:86",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-failed-mixing-survives-missing/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-failed-mixing-survives-missing/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-failed-mixing-survives-missing/expected.json"
+      }
+    },
+    {
+      "id": "sensor-failed-open-survives-off",
+      "kind": "gate-off",
+      "title": "OFF clears collectors without repairing open failure",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Open testpost300..1500/60 has21samples and meanabsolute9>5, so failedopen latch at1500. OFF1560 skips unused missing numericinputs, empties qualification, and aborts the existing26sample mixingbank0..1500/span1500. It does not clear the failedopen latch. No openbank abort is invented because its assessment already cleared that bank. Final27rows, one historicalopenfault, one realmixabort, nopending.",
+        "canonicalWireWitnessIds": [
+          "°F:50",
+          "°F:80",
+          "°F:59"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-failed-open-survives-off/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-failed-open-survives-off/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-failed-open-survives-off/expected.json"
+      }
+    },
+    {
+      "id": "sensor-lower-both5",
+      "kind": "boundary",
+      "title": "sensor-lower-both5",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Ten A observations0..810/90, nine B900..1620/90 plus B1800; count20/span1800. All links<=300. Sensor collection has no favorable-mode reset. Each regime has exactly ten observations, so each attempted mean is the exact average of its two integer source differences. All source temperatures and difference sums here are exactly representable, and each current O/R separation is>=8F. Evaluate displayed (O-M>4 AND R-M>4) OR (M-O>4 AND M-R>4) left to right; skipped comparisons do not force unused means. Attempted means and component states are literal entries in sensor-atomic-hand-plan.json. A matching pass qualifies the final current row; a matching fault latches the mixing problem. No detector generated either state.",
+        "canonicalWireWitnessIds": [
+          "°F:60",
+          "°F:70"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-both5/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-both5/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-both5/expected.json"
+      }
+    },
+    {
+      "id": "sensor-lower-first4",
+      "kind": "boundary",
+      "title": "sensor-lower-first4",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Ten A observations0..810/90, nine B900..1620/90 plus B1800; count20/span1800. All links<=300. Sensor collection has no favorable-mode reset. Each regime has exactly ten observations, so each attempted mean is the exact average of its two integer source differences. All source temperatures and difference sums here are exactly representable, and each current O/R separation is>=8F. Evaluate displayed (O-M>4 AND R-M>4) OR (M-O>4 AND M-R>4) left to right; skipped comparisons do not force unused means. Attempted means and component states are literal entries in sensor-atomic-hand-plan.json. A matching pass qualifies the final current row; a matching fault latches the mixing problem. No detector generated either state.",
+        "canonicalWireWitnessIds": [
+          "°F:60",
+          "°F:68",
+          "°F:70"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-first4/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-first4/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-first4/expected.json"
+      }
+    },
+    {
+      "id": "sensor-lower-second4",
+      "kind": "boundary",
+      "title": "sensor-lower-second4",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Ten A observations0..810/90, nine B900..1620/90 plus B1800; count20/span1800. All links<=300. Sensor collection has no favorable-mode reset. Each regime has exactly ten observations, so each attempted mean is the exact average of its two integer source differences. All source temperatures and difference sums here are exactly representable, and each current O/R separation is>=8F. Evaluate displayed (O-M>4 AND R-M>4) OR (M-O>4 AND M-R>4) left to right; skipped comparisons do not force unused means. Attempted means and component states are literal entries in sensor-atomic-hand-plan.json. A matching pass qualifies the final current row; a matching fault latches the mixing problem. No detector generated either state.",
+        "canonicalWireWitnessIds": [
+          "°F:60",
+          "°F:68",
+          "°F:70"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-second4/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-second4/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-lower-second4/expected.json"
+      }
+    },
+    {
+      "id": "sensor-upper-both5",
+      "kind": "boundary",
+      "title": "sensor-upper-both5",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Ten A observations0..810/90, nine B900..1620/90 plus B1800; count20/span1800. All links<=300. Sensor collection has no favorable-mode reset. Each regime has exactly ten observations, so each attempted mean is the exact average of its two integer source differences. All source temperatures and difference sums here are exactly representable, and each current O/R separation is>=8F. Evaluate displayed (O-M>4 AND R-M>4) OR (M-O>4 AND M-R>4) left to right; skipped comparisons do not force unused means. Attempted means and component states are literal entries in sensor-atomic-hand-plan.json. A matching pass qualifies the final current row; a matching fault latches the mixing problem. No detector generated either state.",
+        "canonicalWireWitnessIds": [
+          "°F:60",
+          "°F:70"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-both5/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-both5/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-both5/expected.json"
+      }
+    },
+    {
+      "id": "sensor-upper-first4",
+      "kind": "boundary",
+      "title": "sensor-upper-first4",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Ten A observations0..810/90, nine B900..1620/90 plus B1800; count20/span1800. All links<=300. Sensor collection has no favorable-mode reset. Each regime has exactly ten observations, so each attempted mean is the exact average of its two integer source differences. All source temperatures and difference sums here are exactly representable, and each current O/R separation is>=8F. Evaluate displayed (O-M>4 AND R-M>4) OR (M-O>4 AND M-R>4) left to right; skipped comparisons do not force unused means. Attempted means and component states are literal entries in sensor-atomic-hand-plan.json. A matching pass qualifies the final current row; a matching fault latches the mixing problem. No detector generated either state.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:72",
+          "°F:80"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-first4/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-first4/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-first4/expected.json"
+      }
+    },
+    {
+      "id": "sensor-upper-second4",
+      "kind": "boundary",
+      "title": "sensor-upper-second4",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Ten A observations0..810/90, nine B900..1620/90 plus B1800; count20/span1800. All links<=300. Sensor collection has no favorable-mode reset. Each regime has exactly ten observations, so each attempted mean is the exact average of its two integer source differences. All source temperatures and difference sums here are exactly representable, and each current O/R separation is>=8F. Evaluate displayed (O-M>4 AND R-M>4) OR (M-O>4 AND M-R>4) left to right; skipped comparisons do not force unused means. Attempted means and component states are literal entries in sensor-atomic-hand-plan.json. A matching pass qualifies the final current row; a matching fault latches the mixing problem. No detector generated either state.",
+        "canonicalWireWitnessIds": [
+          "°F:68",
+          "°F:72",
+          "°F:80"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+          "ea926 append-current/independent sensor collectors/latches",
+          "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-second4/case.json",
+        "input": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-second4/case.json#/input",
+        "expected": "../vectors/aircx.econ.temperature-sensor-inconsistency/sensor-upper-second4/expected.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "econ-sensor-mixing-missing-cohort-return-member-b",
+  "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+  "kind": "missing",
+  "title": "Required returnTemperature memberb unknown; preserve whole cohort",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic ownAHU explicit aligned sensor/controller cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {"memberId": "outdoor.1", "equipmentId": "AHU-A", "column": "outdoor", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1.a", "equipmentId": "AHU-A", "column": "return__a", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"},
+          {"memberId": "return.1.b", "equipmentId": "AHU-A", "column": "return__b", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"}
+        ],
+        "scopeProvenance": "Fixed two-member ordered source-role inventory; both required for a mean"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {"memberId": "mixed.1", "equipmentId": "AHU-A", "column": "mixed", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {"memberId": "cooling.1", "equipmentId": "AHU-A", "column": "cooling", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {"memberId": "damper.1", "equipmentId": "AHU-A", "column": "damper", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof",
+      "return__a",
+      "return__b"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 20.0, "mixed": 15.0, "damper": 50, "cooling": 0, "return__a": 30.0, "return__b": null}
+      },
+      {
+        "startMicroseconds": "90000000",
+        "stepMicroseconds": "90000000",
+        "repeat": 21,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 20.0, "mixed": 15.0, "damper": 50, "cooling": 0, "return__a": 30.0, "return__b": 30.0}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-sensor-mixing-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "°F:86",
+      "°F:59"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+      "ea926 append-current/independent sensor collectors/latches",
+      "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+      "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

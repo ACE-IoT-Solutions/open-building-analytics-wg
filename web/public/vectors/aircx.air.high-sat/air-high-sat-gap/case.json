@@ -1,0 +1,148 @@
+{
+  "id": "air-high-sat-gap",
+  "conditionId": "aircx.air.high-sat",
+  "kind": "gap",
+  "title": "air-high-sat gap full-parent OLD-window case",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.high-sat",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "60000000",
+        "repeat": 26,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 100,
+          "reheat": 0
+        }
+      },
+      {
+        "startMicroseconds": "1860000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 32,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 100,
+          "reheat": 0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "At1500s the accepted OLD bank900..1500 has11 samples/span600, still not ready. Next original row1860 follows360s>300: abort that nonempty bank and reset startup. Seed1860 gives900s warmup through2700. New accepted bank2760..3660 has16 rows/span900;3720 emits, clears and appends pending3720. No held/synthetic row bridges the gap. Every damper100>90 yields fraction100>60; every reheat0 fails >10, giving0<25. Both clauses true. Missing optional target makes only its named tracking companion unassessed, not a leaf gate.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.3.2–2.3.3 Figure2.10",
+      "ea926 operational AIR OLD bank/full-parent/concurrent startup rules"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

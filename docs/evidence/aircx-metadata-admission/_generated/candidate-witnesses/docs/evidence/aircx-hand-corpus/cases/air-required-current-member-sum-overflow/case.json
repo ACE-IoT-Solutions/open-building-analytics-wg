@@ -1,0 +1,185 @@
+{
+  "id": "air-required-current-member-sum-overflow",
+  "conditionId": "aircx.air.low-sat",
+  "kind": "missing",
+  "title": "Current member-sum overflow aborts11-row bank and reseeds startup",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.low-sat",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply_1",
+            "provenance": "Synthetic fixed ordered temperature mean member; no point dropping"
+          },
+          {
+            "memberId": "supply.2",
+            "equipmentId": "AHU-A",
+            "column": "supply_2",
+            "provenance": "Synthetic fixed ordered temperature mean member; no point dropping"
+          },
+          {
+            "memberId": "supply.3",
+            "equipmentId": "AHU-A",
+            "column": "supply_3",
+            "provenance": "Synthetic fixed ordered temperature mean member; no point dropping"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply_1",
+      "supply_2",
+      "supply_3"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "60000000",
+        "repeat": 26,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 100,
+          "supply_1": 20.0,
+          "supply_2": 20.0,
+          "supply_3": 20.0
+        }
+      },
+      {
+        "startMicroseconds": "1560000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 1,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 100,
+          "supply_1": 9.98718408256842e+307,
+          "supply_2": 9.98718408256842e+307,
+          "supply_3": -9.98718408256842e+307
+        }
+      },
+      {
+        "startMicroseconds": "1620000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 32,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 100,
+          "supply_1": 20.0,
+          "supply_2": 20.0,
+          "supply_3": 20.0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Valid0..1500/60s seedstartup0; acceptedbank900..1500 has11samples/span600. Current1560 requiredSAT members eachconvert finitely to[MAX,MAX,-MAX]°F. Ordered0+MAX+MAX overflows before laternegative; no cancellationrescue or pointdrop. Normal3members each68F have exactmean68. Thus currentparent/collectionunknown, reasonarithmetic_unavailable, abort OLD11samples BEFORE current, no completedold verdict. Complete1620 reseeds900sstartup;1620..2460warmup, newbank2520..3420 has16/span900, actual3480 closesfault and becomes newpending sample. No gap; required-current evidence cannot be rehabilitated by oldmeans.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1",
+      "°F:1.7976931348623157e+308",
+      "°F:-1.7976931348623157e+308"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.2.2–2.2.3 Figure2.9",
+      "ea926 operational AIR OLD bank/full-parent/concurrent startup rules",
+      "7605ec extreme sourcewire primitive witnesses",
+      "8a20f4 current-vs-window arithmetic exposure"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

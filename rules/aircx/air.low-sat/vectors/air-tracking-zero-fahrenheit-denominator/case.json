@@ -1,0 +1,148 @@
+{
+  "id": "air-tracking-zero-fahrenheit-denominator",
+  "conditionId": "aircx.air.low-sat",
+  "kind": "boundary",
+  "title": "Optional tracking zero-fahrenheit-denominator does not suppress lowSAT fault",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.low-sat",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "cohortId": "target",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "target.1",
+            "equipmentId": "AHU-A",
+            "column": "target",
+            "provenance": "Explicit synthetic ownAHU supply target"
+          }
+        ],
+        "scopeProvenance": "Single aligned paired target; no Celsius percentage denominator"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply",
+      "target"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "60000000",
+        "repeat": 32,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 100,
+          "target": -17.77777777777778
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Normal Air startup0..900 and OLD16rows900..1800/span900 close at1860, current1860 becomes pending. Complete paired selected target never gates this lowSAT reheat100 fault. Every source target is exact0°F, measured68°F: meanabsolute68, meantarget0 remain known. Denominatorabs(0)==0 makes trackingPercent unavailable/arithmetic_unavailable and companion not_assessed; no infinite fault/pass and no detector suppression. Row admissions remain eligible; companion failure is separately captured in completed record.",
+    "canonicalWireWitnessIds": [
+      "inH2O:1",
+      "°F:68",
+      "°F:0"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.2.2–2.2.3 Figure2.9",
+      "ea926 operational AIR OLD bank/full-parent/concurrent startup rules",
+      "15da71 fixed optional tracking output metric IDs/source units"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

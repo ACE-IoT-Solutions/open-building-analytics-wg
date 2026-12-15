@@ -1,0 +1,136 @@
+{
+  "id": "hw-low-delta-default-boundary",
+  "conditionId": "aircx.hw.low-water-delta-t",
+  "kind": "boundary",
+  "title": "Paired10°F gives deficit10; equality to allowance is healthy.",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.low-water-delta-t",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic fixed ordered HW loop cohort; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "pumps.1",
+            "equipmentId": "AHU-A",
+            "column": "pumps",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "supplyWaterTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "pressure",
+      "proof",
+      "pumps",
+      "return",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 25,
+        "values": {
+          "equipment_id": "AHU-A",
+          "pressure": 68947.57293168,
+          "proof": 1,
+          "pumps": 50,
+          "supply": 65.55555555555556,
+          "return": 60.0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Scalar witnesses deliver exact150°F supply and140°F return from canonical°C. Every paired difference is10°F;25 identical values have that exact mean. Deficit20-10=10, so strict >10 is false. The inclusive append-current default window has25 observations0..7200s at300s cadence, count>=20 and no gap; it closes at7200s and clears. All global parent envelopes and proof are valid. Absent optional target makes only the companion unassessed.",
+    "canonicalWireWitnessIds": [
+      "psi:10",
+      "°F:150",
+      "°F:140"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §4.6.1–4.6.2 Figure4.13",
+      "operational ea926 contract.md HW APPEND current; lowDelta no pump/load gate"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

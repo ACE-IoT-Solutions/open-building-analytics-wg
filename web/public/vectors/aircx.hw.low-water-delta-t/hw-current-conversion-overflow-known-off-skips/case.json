@@ -1,0 +1,133 @@
+{
+  "id": "hw-current-conversion-overflow-known-off-skips",
+  "conditionId": "aircx.hw.low-water-delta-t",
+  "kind": "gate-off",
+  "title": "HW known-off-skips unused/required MAX°C conversion",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.low-water-delta-t",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic fixed ordered HW loop cohort; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "pumps.1",
+            "equipmentId": "AHU-A",
+            "column": "pumps",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "supplyWaterTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "pressure",
+      "proof",
+      "pumps",
+      "return",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 25,
+        "values": {
+          "equipment_id": "AHU-A",
+          "pressure": null,
+          "proof": 0,
+          "pumps": null,
+          "supply": 1.7976931348623157e+308,
+          "return": null
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "KnownboilerOFF excludes before unused means/conversion. FinitecanonicalMAX°C would overflow sourceF conversion if attempted, but it is skipped. All25rows remain excluded/proof_off; no missing/arithmeticflags, bank or completedresult.",
+    "canonicalWireWitnessIds": [],
+    "sourceLocators": [
+      "PNNL-27338 §4.6.1–4.6.2 Figure4.13",
+      "operational ea926 contract.md HW APPEND current; lowDelta no pump/load gate",
+      "8a20f4 current overflow exposure/OFF laziness"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

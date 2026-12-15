@@ -1,0 +1,592 @@
+{
+  "ruleId": "aircx.econ.insufficient-outdoor-intake",
+  "vectors": [
+    {
+      "id": "econ-insufficient-intake-boundary",
+      "kind": "boundary",
+      "title": "econ-insufficient-intake boundary qualified full-parent case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Sensorpass at1800 uses initial21 M61.25 rows, all betweenO80/R60. Downstream20rows span1800..3600: first12 at1800..2790 every90s have ratio.0625, next7at2880..3420 plus3600 have ratio.03125. No ratio is pooled across prequalification rows. Mandatorymixing19rows1890..3600/span1710 remainspending, so no intervening sensor assessment modifies this leaf. All gaps<=180. Special20-row bank:12ratios.0625 fromM61.25 then8ratios.03125 fromM60.625. Sum.75+.25=1 exactly; divide20 rounds.05, multiply100 rounds5 exactly. ReliableQ5; desired10-Q=5 equality is not>5, pass.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:61.25",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-boundary/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-boundary/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-boundary/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-fault",
+      "kind": "fault",
+      "title": "econ-insufficient-intake fault qualified full-parent case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First21 globally eligible rows0..1800/90s establish a mixing pass at1800; MAT is betweenO/R for every initial row, so neither same-side sensor-fault conjunction holds. Damper<=90 needs no open pass. That newly passing CURRENT1800 row enters selected downstream bank before returning. Thirty subsequent60s rows1860..3600 complete its31samples/span1800, clear after assessment. Mandatory mixing independently holds30newrows1860..3600/span1740, stillpending. Current positivepassAt1800 remains fresh. Unselected sensor outcomes are not emitted as leaf verdicts. Each aligned ratio.625/20=.03125 exact;31 copies sum.96875 /31=.03125 thenQ3.125 reliable. Desired10-Q=6.875>5, fault. No extra cooling/favorable prerequisite.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-fault/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-fault/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-fault/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-gap",
+      "kind": "gap",
+      "title": "econ-insufficient-intake gap qualified full-parent case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Initial sensorpass1800 admits11downstreamrows1800..2400/span600. Original2760 follows360s gap: abort mandatorymix10rows1860..2400/span540 and selected11row bank, invalidate positivepass. Current2760 begins new sensor bank while downstream sensor_blocked. Twenty-one2760..4560/90 rows requalify4560; current4560 then30rows4620..6360 close new31/span1800 bank. Mandatorymix30/span1740 remainspending from4620. Aborts are ordered sensor mixing then selected; no gap bridge or synthetic update. Each aligned ratio.625/20=.03125 exact;31 copies sum.96875 /31=.03125 thenQ3.125 reliable. Desired10-Q=6.875>5, fault. No extra cooling/favorable prerequisite.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-gap/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-gap/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-gap/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-gate-off",
+      "kind": "gate-off",
+      "title": "econ-insufficient-intake gate-off qualified full-parent case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "KnownOFF before unused-null inputs means no sensor banks/positivequalification/latch failures or leaf collection. There is no false healthy leaf verdict. Initially false latches persist, current positive pass timestamps null, downstream qualification unknown. No leaf arithmetic attempted.",
+        "canonicalWireWitnessIds": [],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-gate-off/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-gate-off/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-gate-off/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-healthy",
+      "kind": "healthy",
+      "title": "econ-insufficient-intake healthy qualified full-parent case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First21 globally eligible rows0..1800/90s establish a mixing pass at1800; MAT is betweenO/R for every initial row, so neither same-side sensor-fault conjunction holds. Damper<=90 needs no open pass. That newly passing CURRENT1800 row enters selected downstream bank before returning. Thirty subsequent60s rows1860..3600 complete its31samples/span1800, clear after assessment. Mandatory mixing independently holds30newrows1860..3600/span1740, stillpending. Current positivepassAt1800 remains fresh. Unselected sensor outcomes are not emitted as leaf verdicts. Q25 from exact.25 ratios is reliable; shortfall10-25=-15 not>5, pass.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:65"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-healthy/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-healthy/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-healthy/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-irregular",
+      "kind": "irregular",
+      "title": "econ-insufficient-intake irregular qualified full-parent case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Sensorpass1800 is unchanged. An actual1830s row adds one observed downstream value, giving32samples/span1800 at3600; mandatorymix31samples1830..3600/span1770 stayspending. No interpolation/duration weighting. Constant binary-exact ratios/commands preserve the same mean and hand verdict. Each aligned ratio.625/20=.03125 exact;32 copies sum1 /32=.03125 thenQ3.125 reliable. Desired10-Q=6.875>5, fault. No extra cooling/favorable prerequisite.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-irregular/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-irregular/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-irregular/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing",
+      "kind": "missing",
+      "title": "econ-insufficient-intake missing qualified full-parent case",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing firstMAT0 makes global parent unknown, no bank/abort. Complete21rows90..1890/90 establish sensor pass1890, current row starts downstream. Thirtyrows1950..3690/60 close31samples/span1800; mandatorymixing holds30/span1740 from1950. The first missing row is not dropped into a partial cohort; qualification is genuinely delayed. Each aligned ratio.625/20=.03125 exact;31 copies sum.96875 /31=.03125 thenQ3.125 reliable. Desired10-Q=6.875>5, fault. No extra cooling/favorable prerequisite.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-cooling-member-a",
+      "kind": "missing",
+      "title": "Required coolingCommand membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-cooling-member-a/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-cooling-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-cooling-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-cooling-member-b",
+      "kind": "missing",
+      "title": "Required coolingCommand memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-cooling-member-b/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-cooling-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-cooling-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-damper-member-a",
+      "kind": "missing",
+      "title": "Required outdoorDamperCommand membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-damper-member-a/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-damper-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-damper-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-damper-member-b",
+      "kind": "missing",
+      "title": "Required outdoorDamperCommand memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-damper-member-b/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-damper-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-damper-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-mixed-member-a",
+      "kind": "missing",
+      "title": "Required mixedTemperature membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-mixed-member-a/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-mixed-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-mixed-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-mixed-member-b",
+      "kind": "missing",
+      "title": "Required mixedTemperature memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-mixed-member-b/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-mixed-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-mixed-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-outdoor-member-a",
+      "kind": "missing",
+      "title": "Required outdoorTemperature membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-outdoor-member-a/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-outdoor-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-outdoor-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-outdoor-member-b",
+      "kind": "missing",
+      "title": "Required outdoorTemperature memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-outdoor-member-b/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-outdoor-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-outdoor-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-return-member-a",
+      "kind": "missing",
+      "title": "Required returnTemperature membera unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-return-member-a/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-return-member-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-return-member-a/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-intake-missing-cohort-return-member-b",
+      "kind": "missing",
+      "title": "Required returnTemperature memberb unknown; preserve whole cohort",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, memberb is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-return-member-b/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-return-member-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-intake-missing-cohort-return-member-b/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-q0-unreliable",
+      "kind": "boundary",
+      "title": "econ-insufficient-q0-unreliable",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Twenty prefixrows0..1710/90 have O80/R60/M65; current1800 plus30rows1860..3600 have M60 and ratio(60-60)/(80-60)=0. The21-row initial mixing test passes because M remains between O/R for20rows and the endpoint does not make either complete AND true; current1800 is first qualified child row. Child31 ratios identical =>actual Q0. Strict0<Q<125 false, completed not_assessed/unreliable_fraction; actualQ retained, later metrics/comparisons short-circuited. No clamp or fabricated row-input failure; row remains collecting/reasonnull. Exposure policy7d496 applies.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-q0-unreliable/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-q0-unreliable/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-q0-unreliable/expected.json"
+      }
+    },
+    {
+      "id": "econ-insufficient-q4-fault",
+      "kind": "boundary",
+      "title": "econ-insufficient-q4-fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "21 sensor prefix rows0..1800/90 establish pass; actual1800 is also first child sample. No source child result before full1800 span. Next sensor bank remains duration-short at final3600. 18*.03125+7*.0625=1. 1/25 rounds to nearest0.04; multiplying100 rounds to exact4. Reliable0<Q<=100, shortfall10-4=6>5 fault. All ratio atoms and ordered sums are dyadic and exact. Nearest binary64 division errors are less than one half ULP; after multiply100 each error is strictly below half an ULP of the shown exact integer, so final rounding gives that integer. Source input coordinate witnesses are pinned before authoring.",
+        "canonicalWireWitnessIds": [
+          "°F:60",
+          "°F:60.625",
+          "°F:61.25",
+          "°F:80"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-q4-fault/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-q4-fault/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/econ-insufficient-q4-fault/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-insufficient-outdoor-intake-known0-unknown-a",
+      "kind": "missing",
+      "title": "ProofANY known0 plus unknown membera",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known0-unknown-a/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known0-unknown-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known0-unknown-a/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-insufficient-outdoor-intake-known0-unknown-b",
+      "kind": "missing",
+      "title": "ProofANY known0 plus unknown memberb",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown0 and one unknown. With no known1, ANY is UNKNOWN, neverOFF from dropping unknown. Restore original first sensor/target values so proof alone is unknown, then reuse the frozen first-unknown family trace; reasonproof_unknown and globalparentunknown. Daily targetparent287/target287 is literal. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known0-unknown-b/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known0-unknown-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known0-unknown-b/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-insufficient-outdoor-intake-known1-unknown-a",
+      "kind": "fault",
+      "title": "ProofANY known1 plus unknown membera",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known1-unknown-a/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known1-unknown-a/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known1-unknown-a/expected.json"
+      }
+    },
+    {
+      "id": "proof-any-econ-insufficient-outdoor-intake-known1-unknown-b",
+      "kind": "fault",
+      "title": "ProofANY known1 plus unknown memberb",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+        "canonicalWireWitnessIds": [
+          "°F:80",
+          "°F:60",
+          "°F:60.625"
+        ],
+        "sourceLocators": [
+          "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+          "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+          "7fa450 and57ce18 sensor output/positive timestamp registry",
+          "Proof-projection hand plan and frozen sourceANY proof policy"
+        ]
+      },
+      "inputFormat": "embedded-json-rle",
+      "links": {
+        "case": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known1-unknown-b/case.json",
+        "input": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known1-unknown-b/case.json#/input",
+        "expected": "../vectors/aircx.econ.insufficient-outdoor-intake/proof-any-econ-insufficient-outdoor-intake-known1-unknown-b/expected.json"
+      }
+    }
+  ]
+}

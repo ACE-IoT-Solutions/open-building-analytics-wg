@@ -1,0 +1,21 @@
+{
+  "scope": "Literal temporal sorting controls, not per-zone pooling, before output serialization",
+  "cases": [
+    {
+      "id": "air-temporal-even-halves",
+      "input": "warmup0..840/60, accepted900..1800/60 repeat100/90/30/20 fourtimes; current1860damper100 triggers oldbank before current",
+      "count": 16,
+      "upperMean": 95,
+      "lowerMean": 25,
+      "condition": "upper95>90 true; lower25>25 false; pass"
+    },
+    {
+      "id": "air-temporal-odd-halves",
+      "input": "explicit analysisWindow600/minimumSamples3; warmup0/300/600, accepted900=100,1200=80,1500=20, current1800triggers",
+      "count": 3,
+      "upperMean": 90,
+      "lowerMean": "not_evaluated",
+      "condition": "ceil3/2 upper[100,80]=>90; firststrict>90 false, lower comparison/mean skipped (abstract lower20 is not reported as attempted). No overlap, no extra leaf>5 gate."
+    }
+  ]
+}

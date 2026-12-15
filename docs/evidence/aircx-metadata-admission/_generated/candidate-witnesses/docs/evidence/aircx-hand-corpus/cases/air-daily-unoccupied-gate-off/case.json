@@ -1,0 +1,183 @@
+{
+  "id": "air-daily-unoccupied-gate-off",
+  "conditionId": "aircx.air.unoccupied-fan-operation",
+  "kind": "gate-off",
+  "title": "Unoccupied gate-off count-based daily screening",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.unoccupied-fan-operation",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic explicit fixed served-zone parent and weekly local schedule; no field claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    },
+    "schedule": {
+      "weekly": {
+        "1": [
+          {
+            "startMinute": 0,
+            "endMinute": 1440
+          }
+        ],
+        "2": [
+          {
+            "startMinute": 0,
+            "endMinute": 1440
+          }
+        ],
+        "3": [
+          {
+            "startMinute": 0,
+            "endMinute": 1440
+          }
+        ],
+        "4": [
+          {
+            "startMinute": 0,
+            "endMinute": 1440
+          }
+        ],
+        "5": [
+          {
+            "startMinute": 0,
+            "endMinute": 1440
+          }
+        ],
+        "6": [
+          {
+            "startMinute": 0,
+            "endMinute": 1440
+          }
+        ],
+        "7": [
+          {
+            "startMinute": 0,
+            "endMinute": 1440
+          }
+        ]
+      },
+      "dateExceptions": {}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 289,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Explicit occupied[0,1440) covers every local minute. All288 complete parents remain eligible, but selected unoccupied stream excludes every row. Factual unoccupied/ON counts0 do not create a denominator: runPercent unavailable/unobserved, no pressure mean, primary not_assessed/no_unoccupied_data. All24actual hour buckets have zero unoccupied denominator and unavailable/unobserved percentage, never0%. Destination starts observed incomplete pending date, not an EOF result.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §2.5.1–2.5.2 Figure2.13",
+      "ea926 daily/full-parent/explicit-schedule/count-percentage rules",
+      "873080 fixed unoccupied companion/hour serialization registry"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

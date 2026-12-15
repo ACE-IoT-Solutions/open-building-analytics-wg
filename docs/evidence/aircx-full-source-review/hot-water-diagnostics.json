@@ -1,0 +1,134 @@
+{
+  "source": "PNNL-27338",
+  "diagnostics": [
+    {
+      "id": "high-loop-pressure",
+      "section": "4.2.1–4.2.2",
+      "figure": "4.5",
+      "sourceArithmetic": "AVG(perRowMean(all configured pump commands))>45 AND AVG(perRowMean(OAT cohort))>60°F",
+      "leafInputs": [
+        "all loop pump commands",
+        "OAT cohort",
+        "global loop proof/pressure/supply/return cohorts",
+        "optional pressure target for companion tracking"
+      ],
+      "leafDefaults": {
+        "leafWindowMinutes": 60,
+        "parentWindowMinutes": 120,
+        "count": 20,
+        "leafCountComparator": ">",
+        "parentCountComparator": ">=",
+        "pumpPercent": 45,
+        "outdoorF": 60
+      },
+      "interpretationNotes": [
+        "Fig4.2 appends current row before evaluating span/count and clears completed/insufficient dataset.",
+        "No running-pump-only cohort inferred. No measured-pressure residual is substituted for leaf.",
+        "Both tracking outcomes and target absence converge to leaf call; tracking cannot block it."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "no-loop-pressure-target-reset",
+      "section": "4.3.1–4.3.2",
+      "figure": "4.6",
+      "sourceArithmetic": "MAX(dailyPressureTarget)-MIN(dailyPressureTarget)<2.5psi",
+      "leafInputs": [
+        "loop pressure target cohort",
+        "global HW parent prerequisites",
+        "local reporting date"
+      ],
+      "leafDefaults": {
+        "resetPsi": 2.5,
+        "count": 20,
+        "leafCountComparator": ">",
+        "parentCountComparator": ">="
+      },
+      "interpretationNotes": [
+        "Fig4.4 closes old dataset on observed date change before appending current row.",
+        "Fig4.4 second call is also labeled DP reset instead of intended supply-target reset: explicit correction required."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "high-supply-water-temperature",
+      "section": "4.4.1–4.4.2",
+      "figure": "4.7",
+      "sourceArithmetic": "AVG(perRowMean(all pump commands))<35 AND AVG(perRowMean(supply temperature))>130°F",
+      "leafInputs": [
+        "loop supply temperature cohort",
+        "all loop pump commands",
+        "global pressure/return/proof cohorts",
+        "optional supply target for tracking"
+      ],
+      "leafDefaults": {
+        "leafWindowMinutes": 60,
+        "parentWindowMinutes": 120,
+        "count": 20,
+        "leafCountComparator": ">",
+        "parentCountComparator": ">=",
+        "pumpPercent": 35,
+        "supplyF": 130
+      },
+      "interpretationNotes": [
+        "Tracking message is companion, both branches reach leaf and then lowDeltaT.",
+        "Current row is included before collection-completion checks."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "no-supply-water-target-reset",
+      "section": "4.5.1–4.5.2",
+      "figure": "4.10",
+      "sourceArithmetic": "MAX(dailySupplyTarget)-MIN(dailySupplyTarget)<10°F",
+      "leafInputs": [
+        "loop supply target cohort",
+        "global HW parent prerequisites",
+        "local reporting date"
+      ],
+      "leafDefaults": {
+        "listedLeafWindowMinutes": 60,
+        "actualTrigger": "daily parent date change",
+        "count": 20,
+        "leafCountComparator": ">",
+        "parentCountComparator": ">=",
+        "resetDifferenceF": 10
+      },
+      "interpretationNotes": [
+        "Listed60min does not turn daily leaf into hourly reset test.",
+        "Prose step2 incorrectly names DP while actual array is supply target."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    },
+    {
+      "id": "low-water-delta-t",
+      "section": "4.6.1–4.6.2",
+      "figure": "4.13",
+      "sourceArithmetic": "20°F-AVG(pairedSupplyTemperature-pairedReturnTemperature)>10°F",
+      "leafInputs": [
+        "paired loop supply/return temperature cohorts",
+        "global pressure/pumps/proof cohorts",
+        "optional supply target tracking"
+      ],
+      "leafDefaults": {
+        "leafWindowMinutes": 60,
+        "parentWindowMinutes": 120,
+        "count": 20,
+        "leafCountComparator": ">",
+        "parentCountComparator": ">=",
+        "desiredDifferenceF": 20,
+        "deficitDifferenceF": 10
+      },
+      "interpretationNotes": [
+        "No independent low-load/high-load exclusion is specified; do not invent pump threshold for this leaf.",
+        "Average paired row differences after actual per-row sensor aggregation, not unpaired records."
+      ],
+      "parentRequired": true,
+      "scope": "Source extraction, not adopted operational rule"
+    }
+  ]
+}

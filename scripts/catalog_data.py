@@ -98,9 +98,11 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
                     "kind": case["kind"],
                     "title": case["title"],
                     "basis": case["basis"],
+                    **({"inputFormat": "embedded-json-rle"} if "aircx" in card["pipeline"] else {}),
                     "links": {
                         "case": prefix + "/case.json",
-                        "input": prefix + "/input.csv",
+                        "input": prefix
+                        + ("/case.json#/input" if "aircx" in card["pipeline"] else "/input.csv"),
                         "expected": prefix + "/expected.json",
                     },
                 }

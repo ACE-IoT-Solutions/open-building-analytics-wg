@@ -1,0 +1,138 @@
+{
+  "id": "hw-daily-pressure-absent-selected-target",
+  "conditionId": "aircx.hw.no-loop-pressure-target-reset",
+  "kind": "missing",
+  "title": "Absent selected target preserves parent count but has zero target evidence",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.no-loop-pressure-target-reset",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic fixed ordered full HW parent; no installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "pumps.1",
+            "equipmentId": "AHU-A",
+            "column": "pumps",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {
+        "kind": "absent",
+        "reason": "Explicitly uncommissioned selected target"
+      },
+      "supplyWaterTemperatureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "pressure",
+      "proof",
+      "pumps",
+      "return",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 289,
+        "values": {
+          "equipment_id": "AHU-A",
+          "pressure": 68947.57293168,
+          "proof": 1,
+          "pumps": 50,
+          "supply": 65.55555555555556,
+          "return": 54.44444444444444
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The complete observed UTC day has288 eligible parents, but selected target is explicitly absent. No target cohort/ID is invented. targetEligibleCount0 is factual, targetRange unavailable/target_unavailable, and day is not_assessed/missing_evidence. The range comparison is skipped. Other daily targets/ordinary leaves are not implicitly missing. Destination midnight belongs only to new pending date.",
+    "canonicalWireWitnessIds": [
+      "psi:10",
+      "°F:150",
+      "°F:130",
+      "psi:10"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 4.3.1–4.3.2 Figure4.6",
+      "ea926 operational daily tri-state/calendar/strict inequalities",
+      "Root-approved daily-count-registry31552 and skipped quality component convention"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

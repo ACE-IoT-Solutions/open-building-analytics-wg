@@ -1,0 +1,38 @@
+{
+  "scope": "Preimplementation independent primitive-codec witness plan; no condition raw/confirmed/verdict arrays",
+  "referenceMethod": "For each finite binary64 input, use its exact integer ratio. Perform one declared primitive over exact Fractions, then nearest-even round once to binary64. Compare the future separate handwritten default/conversion helper to these serialized expected bit strings. No generic numerical AST or FDD evaluator.",
+  "referenceConstants": {
+    "temperatureMultiplier": {"exactSourceRatio":"9/5","expectedBinary64Bits":"3ffccccccccccccd"},
+    "temperatureOffset": {"exactInteger":"32","expectedBinary64Bits":"4040000000000000"},
+    "inWaterDivisor": {"decimalLiteral":"249.08891","rounding":"one nearest-even binary64 literal before use"},
+    "psiDivisor": {"decimalLiteral":"6894.757293168","rounding":"one nearest-even binary64 literal before use"}
+  },
+  "defaultRoutes": [
+    {"sourceUnit":"°F","canonicalUnit":"°C","inverseStages":["sourceDefault minus32","divide by rounded9/5"],"wireStages":["canonical times rounded9/5","plus32"]},
+    {"sourceUnit":"°F difference","canonicalUnit":"K","inverseStages":["sourceDefault divided by rounded9/5"],"wireStages":["canonical times rounded9/5"]},
+    {"sourceUnit":"inH2O","canonicalUnit":"Pa","inverseStages":["sourceDefault times rounded249.08891"],"wireStages":["canonical divided by rounded249.08891"]},
+    {"sourceUnit":"psi","canonicalUnit":"Pa","inverseStages":["sourceDefault times rounded6894.757293168"],"wireStages":["canonical divided by rounded6894.757293168"]},
+    {"sourceUnit":"% / percentage-points / count / s","canonicalUnit":"same","inverseStages":["identity"],"wireStages":["identity"]}
+  ],
+  "defaultCoverage": "All55 definitions plus actually used group default variants; retain nominal published units, canonical-default bits, effective-wire bits and any difference from nominal source bits. Do not replace effective values by display decimals.",
+  "literalPrimitiveControls": [
+    {"id":"zero-celsius","canonicalLiteral":"0","sourceUnit":"°F","expectedWireBits":"4040000000000000","basis":"0 times positive r plus32 is32"},
+    {"id":"ten-celsius","canonicalLiteral":"10","sourceUnit":"°F","expectedWireBits":"4049000000000000","basis":"The rounded product10*r rounds18;18+32=50"},
+    {"id":"thirty-celsius","canonicalLiteral":"30","sourceUnit":"°F","expectedWireBits":"4055800000000000","basis":"The rounded product30*r rounds54;54+32=86"},
+    {"id":"twenty-celsius","canonicalLiteral":"20","sourceUnit":"°F","expectedWireBits":"4051000000000000","basis":"20*r rounds36;36+32=68"},
+    {"id":"fifteen-celsius","canonicalLiteral":"15","sourceUnit":"°F","expectedWireBits":"404d800000000000","basis":"15*r rounds27;27+32=59"},
+    {"id":"one-inch-pressure","canonicalLiteral":"249.08891","sourceUnit":"inH2O","expectedWireBits":"3ff0000000000000","basis":"The same nonzero rounded binary64 numerator/divisor divides exactly1"},
+    {"id":"one-psi-pressure","canonicalLiteral":"6894.757293168","sourceUnit":"psi","expectedWireBits":"3ff0000000000000","basis":"The same nonzero rounded binary64 numerator/divisor divides exactly1"},
+    {"id":"positive-subnormal-pressure","canonicalLiteral":"5e-324","sourceUnit":"psi","expectedWireBits":"0000000000000000","basis":"Positive smallest subnormal divided by divisor>2 has magnitude below half2^-1074; rounds positive0. C6 permits this finite result."},
+    {"id":"negative-subnormal-pressure","canonicalLiteral":"-5e-324","sourceUnit":"psi","expectedWireBits":"8000000000000000","basis":"Same underflow magnitude with negative sign; preserve negative0, no minimum clamp."},
+    {"id":"negative-zero-identity","canonicalLiteral":"-0.0","sourceUnit":"%","expectedWireBits":"8000000000000000","basis":"Identity preserves signed0; this is a primitive, not a whole predicate claim."},
+    {"id":"overflow-temperature","canonicalLiteral":"1.7976931348623157e308","sourceUnit":"°F","expectedError":"unrepresentable_static_value","basis":"Largest finite binary64 times r>1 overflows before offset; do not reassociate or compare Infinity."},
+    {"id":"largest-finite-duration-identity","canonicalLiteral":"1.7976931348623157e308","sourceUnit":"s","expectedWireBits":"7fefffffffffffff","basis":"Identity stays finite; a complete condition may still reject its independently ordered span pair. No invented production cap."}
+  ],
+  "wholeBoundaryBasisNotOracles": [
+    {"id":"thermal-halves-and-quarters","canonicalCelsius":{"outdoor":"10","return":"30","mixedHalf":"20","mixedThreeQuarters":"15"},"effectiveWireFahrenheit":{"outdoor":"50","return":"86","mixedHalf":"68","mixedThreeQuarters":"59"},"handRatios":["(68-86)/(50-86)=1/2","(59-86)/(50-86)=3/4"],"basis":"These binary ratios make a valid full-parent60% boundary possible without assuming every decimal source value survives conversion."},
+    {"id":"twenty-row-sixty-percent","handSequence":"12half ratios followed by8three-quarter ratios","exactOrderedSum":"12","expectedMeanBits":"3fe3333333333333","expectedPercentBits":"404e000000000000","basis":"Ordered binary-quarter additions are exact;12/20 rounds to binary64.6; that rounded value times100 rounds exactly60. This is a scalar codec/aggregation basis, not a generated condition verdict."},
+    {"id":"hw-count20-window5700","windowSeconds":"5700","timestamps":"0..5700 by300s inclusive","sampleCount":20,"basis":"19links*300=5700. Default7200 would need at least25samples at maxgap300; retain121abstract controls separately."},
+    {"id":"low-sat-unreachable-whole-isolation","reheatFractionPercent":"25","maximumPossibleMeanReheatPercent":"32.5","basis":"At most1/4 values>10, allvalues<=100:1/4*100+3/4*10=32.5. Cannot hold the other >50 atom; expose named component coverage, never an illegal whole-row construction."}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "scope": "Preimplementation literal clock facts and source-pinned calendar arithmetic; no condition evaluator",
+  "calendarSource": "IANA tzdb2025b northamerica US2007 rules and Cuba2012/2013 rules; australasia Pacific/Apia2011 boundary",
+  "cases": [
+    {"id":"epoch-zero","operation":"parse","clock":{"epochMicroseconds":"0"},"expected":{"tick":"0"}},
+    {"id":"negative-one-microsecond","operation":"parse","clock":{"timestampUtc":"1969-12-31T23:59:59.999999Z"},"expected":{"tick":"-1"}},
+    {"id":"modern-one-microsecond","operation":"parse","clock":{"timestampUtc":"2026-01-01T00:00:00.000001Z"},"expected":{"tick":"1767225600000001"}},
+    {"id":"exact-zero-submicro-tail","operation":"parse","clock":{"timestampUtc":"2026-01-01T00:00:00.123456000Z"},"expected":{"tick":"1767225600123456"}},
+    {"id":"nonzero-submicro-tail","operation":"parse","clock":{"timestampUtc":"2026-01-01T00:00:00.1234561Z"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"unicode-fraction","operation":"parse","clock":{"timestampUtc":"2026-01-01T00:00:00.١Z"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"unknown-zero-offset","operation":"parse","clock":{"timestampUtc":"2026-01-01T00:00:00-00:00"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"nonzero-offset","operation":"parse","clock":{"timestampUtc":"2026-01-01T00:00:00+01:00"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"leap-second-not-supported","operation":"parse","clock":{"timestampUtc":"2026-01-01T00:00:60Z"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"invalid-gregorian-date","operation":"parse","clock":{"timestampUtc":"2026-02-30T00:00:00Z"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"integer-negative-zero","operation":"parse","clock":{"epochMicroseconds":"-0"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"integer-leading-zero","operation":"parse","clock":{"epochMicroseconds":"01"},"expected":{"error":"invalid_timestamp"}},
+    {"id":"integer-not-json-number","operation":"parse","clock":{"epochMicroseconds":1000},"expected":{"error":"invalid_timestamp"}},
+    {"id":"huge-clock-outside-calendar","operation":"parse","clock":{"epochMicroseconds":"999999999999999999999999999999999999"},"expected":{"error":"unsupported_clock"}},
+    {"id":"exact-micro-gap-no-float-roundtrip","operation":"sequence","clocks":[{"epochMicroseconds":"1767225600000000"},{"epochMicroseconds":"1767225600000001"}],"expected":{"ticks":["1767225600000000","1767225600000001"]}},
+    {"id":"duplicate-clock","operation":"sequence","clocks":[{"epochMicroseconds":"0"},{"epochMicroseconds":"0"}],"expected":{"error":"invalid_timestamp","row":1}},
+    {"id":"decreasing-clock","operation":"sequence","clocks":[{"epochMicroseconds":"1"},{"epochMicroseconds":"0"}],"expected":{"error":"invalid_timestamp","row":1}},
+    {"id":"new-york-spring-23h","operation":"calendar","clock":{"timestampUtc":"2026-03-08T12:00:00Z"},"timezone":"America/New_York","requireBounds":true,"expected":{"localDate":"2026-03-08","startMidnightMicros":"1772946000000000","endMidnightMicros":"1773028800000000","spanMicroseconds":"82800000000"}},
+    {"id":"new-york-fall-25h","operation":"calendar","clock":{"timestampUtc":"2026-11-01T12:00:00Z"},"timezone":"America/New_York","requireBounds":true,"expected":{"localDate":"2026-11-01","startMidnightMicros":"1793505600000000","endMidnightMicros":"1793595600000000","spanMicroseconds":"90000000000"}},
+    {"id":"apia-missing-required-midnight","operation":"calendar","clock":{"timestampUtc":"2011-12-29T22:00:00Z"},"timezone":"Pacific/Apia","requireBounds":true,"expected":{"error":"unsupported_clock"}},
+    {"id":"apia-ordinary-no-invented-midnight-dependency","operation":"calendar","clock":{"timestampUtc":"2011-12-29T22:00:00Z"},"timezone":"Pacific/Apia","requireBounds":false,"expected":{"localDate":"2011-12-29"}},
+    {"id":"havana-ambiguous-required-midnight","operation":"calendar","clock":{"timestampUtc":"2026-11-01T12:00:00Z"},"timezone":"America/Havana","requireBounds":true,"expected":{"error":"unsupported_clock"}},
+    {"id":"havana-ordinary-no-invented-midnight-dependency","operation":"calendar","clock":{"timestampUtc":"2026-11-01T12:00:00Z"},"timezone":"America/Havana","requireBounds":false,"expected":{"localDate":"2026-11-01"}}
+  ],
+  "derivations": {
+    "modernEpoch": "2026-01-01T00:00:00Z is1767225600 integerseconds; append exact fractional microticks without any binary64 epoch projection.",
+    "spring": "March8 is dayindex66 in non-leap2026;1767225600+66*86400+5*3600=1772946000. Next local midnight usesUTC−4:1767225600+67*86400+4*3600=1773028800; difference82800s.",
+    "fall": "November1 is dayindex304;1767225600+304*86400+4*3600=1793505600. Next local midnight usesUTC−5:1767225600+305*86400+5*3600=1793595600; difference90000s.",
+    "apia": "Pinned zone changes fromUTC−11 base with onehour DST toUTC+13 base at local2011Dec29 24:00; localDec30 is skipped. Required endmidnight forDec29 has no unique validmapping.",
+    "havana": "Pinned Cuba rule ends DST at00:00 standard on firstSundayNovember; local00:00 repeats atUTC04:00 and05:00. No choice is silentlynormalized.",
+    "scope": "Only selected daily records/pending dates require unique midnight bounds. Ordinary UTC-window observations still map their actual local date without an invented midnight constraint. These are clock primitives, not FDD expected outputs."
+  }
+}

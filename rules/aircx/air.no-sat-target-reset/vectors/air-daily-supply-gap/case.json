@@ -1,0 +1,162 @@
+{
+  "id": "air-daily-supply-gap",
+  "conditionId": "aircx.air.no-sat-target-reset",
+  "kind": "gap",
+  "title": "air-daily-supply gap complete daily parent case",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.no-sat-target-reset",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic complete fixed ordered AHU parent/served-zone cohorts; no installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "supply.1",
+            "equipmentId": "AHU-A",
+            "column": "supply",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {
+            "memberId": "pressure.1",
+            "equipmentId": "AHU-A",
+            "column": "pressure",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "dampers.1",
+            "equipmentId": "AHU-A",
+            "column": "dampers",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "reheat.1",
+            "equipmentId": "AHU-A",
+            "column": "reheat",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {
+        "cohortId": "target",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "target.1",
+            "equipmentId": "AHU-A",
+            "column": "target",
+            "provenance": "Synthetic selected ownAHU controller target"
+          }
+        ],
+        "scopeProvenance": "One fixed selected target; no physical sensor substitution"
+      },
+      "ductPressureTarget": {
+        "kind": "absent",
+        "reason": "Not commissioned"
+      }
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply",
+      "target"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 1,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 0,
+          "target": 20.0
+        }
+      },
+      {
+        "startMicroseconds": "600000000",
+        "stepMicroseconds": "300000000",
+        "repeat": 287,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "supply": 20.0,
+          "pressure": 249.08891,
+          "dampers": 50,
+          "reheat": 0,
+          "target": 20.0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "First0→600s gap exceeds300; retain287 parents/targets and observed range0; data_gap primary, comparison skipped. UTC midnight closure precedes new-row quality. Source selected target range is computed only on eligible complete target observations; its absence never becomes zero. Final new date remains pending/incomplete_day. No G36/raw/confirmed/duration adapter.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1",
+      "°F:68"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.4.1–2.4.2 Figure2.12",
+      "ea926 Air daily ON/OFF eligibility, no ordinary warmup on daily stream",
+      "31552 fixed daily count registry/85f9 quality gate"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

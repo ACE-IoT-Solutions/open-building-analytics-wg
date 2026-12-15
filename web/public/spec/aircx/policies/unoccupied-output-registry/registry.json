@@ -1,0 +1,25 @@
+{
+  "scope": "Additive NONLIVE output presentation registry; no new PNNL inequality or detector",
+  "conditionId": "aircx.air.unoccupied-fan-operation",
+  "companion": {
+    "id": "unoccupiedPressureInconsistency",
+    "metricId": "meanUnoccupiedPressure",
+    "unit": "inH2O",
+    "whenPrimaryKnownFalse": "Evaluate chronological mean of accepted unoccupied pressure values, then inclusive comparison to the declared source threshold. Retain the actual mean under companion.metrics.",
+    "whenPrimaryKnownTrue": "Companion state not_evaluated/reason short_circuit; meanUnoccupiedPressure metric not_evaluated/short_circuit. Do not force skipped temporal arithmetic.",
+    "whenEmptyDenominator": "Companion not_assessed/no_unoccupied_data; meanUnoccupiedPressure unavailable/unobserved, never measured0.",
+    "whenDailyQualityBlocked": "Companion and attempted-after-quality metrics not_evaluated with primary quality reason. Existing observed counts remain factual."
+  },
+  "primary": {
+    "countOrder": "(100.0 * binary64(unoccupiedOnCount)) / binary64(unoccupiedSampleCount); no divide at zero denominator",
+    "emptyDenominator": "unoccupiedRunPercent unavailable/unobserved; no fabricated0%. No completed Boolean result can be inferred from an empty unoccupied set.",
+    "knownOccupiedRows": "Complete parent stays eligible. Selected unoccupied dailyEligibility is excluded and collectionEligibility leaf_not_applicable; no unoccupied observation is appended."
+  },
+  "hourBuckets": {
+    "order": "Actual local-hour UTC start order; repeated hours retain distinct offsets; nonexistent hours never fabricated.",
+    "localHourWithOffset": "ISO local-hour start with seconds and explicit numeric UTC offset, e.g.1970-01-01T00:00:00+00:00.",
+    "emptyUnoccupiedDenominator": "runPercent unavailable/unobserved with explicit observed eligible unoccupied count0/onCount0; not0% and not an hourly verdict.",
+    "qualityQualification": "Hour fractions describe observed eligible samples with explicit counts, not a claim of complete hour/day evidence. Primary day quality remains separate."
+  },
+  "review": "Root-agent approved numeric metric/branch meanings before full unoccupied expected authoring; ISO label spelling is an OBA serialization choice, not PNNL terminology. No numerical runtime claim."
+}

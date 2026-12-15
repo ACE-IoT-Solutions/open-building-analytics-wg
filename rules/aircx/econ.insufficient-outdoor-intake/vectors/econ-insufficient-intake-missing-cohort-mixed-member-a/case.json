@@ -1,0 +1,120 @@
+{
+  "id": "econ-insufficient-intake-missing-cohort-mixed-member-a",
+  "conditionId": "aircx.econ.insufficient-outdoor-intake",
+  "kind": "missing",
+  "title": "Required mixedTemperature membera unknown; preserve whole cohort",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.insufficient-outdoor-intake",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic fixed ownAHU complete aligned sensor/controller cohorts; no field claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {"memberId": "outdoor.1", "equipmentId": "AHU-A", "column": "outdoor", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {"memberId": "mixed.1.a", "equipmentId": "AHU-A", "column": "mixed__a", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"},
+          {"memberId": "mixed.1.b", "equipmentId": "AHU-A", "column": "mixed__b", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"}
+        ],
+        "scopeProvenance": "Fixed two-member ordered source-role inventory; both required for a mean"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {"memberId": "cooling.1", "equipmentId": "AHU-A", "column": "cooling", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {"memberId": "damper.1", "equipmentId": "AHU-A", "column": "damper", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed__a",
+      "mixed__b",
+      "outdoor",
+      "proof",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 26.666666666666664, "return": 15.555555555555555, "damper": 20, "cooling": 0, "mixed__a": null, "mixed__b": 15.902777777777777}
+      },
+      {
+        "startMicroseconds": "90000000",
+        "stepMicroseconds": "90000000",
+        "repeat": 21,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 26.666666666666664, "return": 15.555555555555555, "damper": 20, "cooling": 0, "mixed__a": 15.902777777777777, "mixed__b": 15.902777777777777}
+      },
+      {
+        "startMicroseconds": "1950000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 30,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 26.666666666666664, "return": 15.555555555555555, "damper": 20, "cooling": 0, "mixed__a": 15.902777777777777, "mixed__b": 15.902777777777777}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredglobal cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Full parent is unknown first; all rest of the literal family startup/qualification/window/date trace is the independently authored frozen missing template. Original template econ-insufficient-intake-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+    "canonicalWireWitnessIds": [
+      "°F:80",
+      "°F:60",
+      "°F:60.625"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 3.6.1–3.6.2 Figure3.7",
+      "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+      "7fa450 and57ce18 sensor output/positive timestamp registry",
+      "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

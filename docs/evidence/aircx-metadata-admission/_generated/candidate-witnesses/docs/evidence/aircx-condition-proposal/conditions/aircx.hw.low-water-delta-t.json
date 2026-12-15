@@ -1,0 +1,30 @@
+{
+  "conditionId": "aircx.hw.low-water-delta-t",
+  "groupId": "hot-water",
+  "profileId": "oba-aircx-pnnl27338-corrected-v1",
+  "source": {
+    "checkpoint": "c40b62c7b37f904aa5cbb2c9ab818aba0a7bf6bd10e6c840ba23bee7bb036e41",
+    "file": "hot-water-diagnostics.json",
+    "section": "4.6.1–4.6.2",
+    "figure": "4.13",
+    "sourceArithmetic": "20°F-AVG(pairedSupplyTemperature-pairedReturnTemperature)>10°F"
+  },
+  "fullParent": {
+    "requiredCohorts": ["loopPressure", "supplyWaterTemperature", "returnWaterTemperature", "pumpCommands"],
+    "proof": "boiler status-any only",
+    "memberOrder": "binding order, complete mean cohorts; no point dropping"
+  },
+  "collectorIds": ["hw.temperature"],
+  "resultKind": "window",
+  "parentTiming": {"seconds": 7200, "count": 20, "currentOrder": "append current before readiness", "warmupSeconds": 0},
+  "namedComponentOrder": ["deltaDeficitAbove"],
+  "sourceUnitMetrics": {"meanPairedWaterDelta": "°F difference", "deltaDeficit": "°F difference"},
+  "companionOrder": ["supplyWaterTemperatureTracking"],
+  "status": "NONLIVE proposed condition contract; no kernel or full-condition expected file yet",
+  "optionalTargets": ["loopPressureTarget", "supplyWaterTemperatureTarget"],
+  "countBoundaryFeasibility": "Default7200s with links<=300s needs>=25 rows; equality20 whole-run may declare explicit5700s window override.121 abstract controls remain separate.",
+  "parameterNames": ["analysisWindowSeconds", "desiredWaterDifference", "maximumLoopPressure", "maximumReturnWaterTemperature", "maximumSupplyWaterTemperature", "minimumLoopPressure", "minimumReturnWaterTemperature", "minimumSamples", "minimumSupplyWaterTemperature", "waterDifferenceDeficitAllowance"],
+  "bindingConditionalParameters": {"associated target cohort bound": ["trackingAllowance"]},
+  "defaultOverridesByGroup": {"analysisWindowSeconds": 7200, "minimumSamples": 20},
+  "fixedPolicy": {"maximumObservedGapSeconds": 300, "airStartupSeconds": 900, "sensorQualificationFreshnessSeconds": 3600}
+}

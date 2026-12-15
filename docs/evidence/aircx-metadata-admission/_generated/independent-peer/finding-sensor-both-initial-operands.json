@@ -1,0 +1,29 @@
+{
+  "id": "C6-SENSOR-BOTH-INITIAL-OPERANDS",
+  "severity": "pre-native oracle input/expectation mismatch",
+  "master": "c28f5045144207f6e5e7e6473f4fba542f1cb67f1f91de06c8d1fe851a4eca48",
+  "case": "sensor-both-fail-gap-other-test-repair",
+  "caseSha256": "aa6b5142e6892070a2e0fbda27faedbb4f5623d37f0acd37c72623b3d0a1eba5",
+  "expectedSha256": "4b4de1b07a464b37b36fa22a4db99beeed525d70894a5a672e9ce1a311637644",
+  "actualAuthoredInitialCanonical": {
+    "outdoorC": 10.0,
+    "returnC": 26.666666666666664,
+    "mixedC": 15.0
+  },
+  "existingFrozenScalarWitnessValues": {
+    "outdoorF": 50,
+    "returnF": 80,
+    "mixedF": 59
+  },
+  "manualArithmetic": {
+    "outdoorMinusMixed": -9,
+    "returnMinusMixed": 21,
+    "mixedMinusOutdoor": 9,
+    "mixedMinusReturn": -21,
+    "mixingCondition": "(-9>4 AND ...) OR (9>4 AND -21>4) = false; mixing should pass on the actual input",
+    "fullyOpen": "abs(50-59)=9>5 remains fault"
+  },
+  "contradiction": "Expected mixing record at1800 says fault with differences9/27 and sets both failure latches. Its basis says initial O68/R86/M59, which is not its input.",
+  "proposedCorrectionForAuthorReview": "Separate input-only correction first block outdoor20C and return30C, preserving expected fields and original frozen files; these yield stated O68/R86/M59 and both intended failures. No expected output generated or overwritten.",
+  "scope": "Manual source/arithmetic only; no candidate/evaluator run"
+}

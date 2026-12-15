@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "NONLIVE proposal only; semantic checks in README accompany schema shape.",
+  "title": "AIRCx nonlive full-condition case proposal",
+  "type": "object",
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "conditionId": {
+      "enum": ["aircx.air.low-sat", "aircx.air.high-sat", "aircx.air.no-sat-target-reset", "aircx.air.unoccupied-fan-operation", "aircx.air.low-duct-pressure", "aircx.air.high-duct-pressure", "aircx.air.no-pressure-target-reset", "aircx.econ.temperature-sensor-inconsistency", "aircx.econ.insufficient-economizing", "aircx.econ.unnecessary-economizing", "aircx.econ.excess-outdoor-intake", "aircx.econ.insufficient-outdoor-intake", "aircx.hw.high-loop-pressure", "aircx.hw.no-loop-pressure-target-reset", "aircx.hw.high-supply-water-temperature", "aircx.hw.no-supply-water-target-reset", "aircx.hw.low-water-delta-t"]
+    },
+    "kind": {"enum": ["fault", "healthy", "boundary", "missing", "gap", "irregular", "gate-off"]},
+    "title": {"type": "string", "minLength": 1},
+    "binding": {"$ref": "binding.schema.json"},
+    "parameters": {"type": "object", "additionalProperties": {"type": "number", "minimum": -1.7976931348623157e+308, "maximum": 1.7976931348623157e+308}},
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}, "minItems": 0},
+            "columns": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "minItems": 0}
+          },
+          "required": ["columns", "rows"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}, "minItems": 0},
+            "columns": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "minItems": 0}
+          },
+          "required": ["columns", "blocks"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "hand-derived"},
+        "derivation": {"type": "string", "minLength": 1},
+        "canonicalWireWitnessIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 0},
+        "sourceLocators": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+      },
+      "required": ["kind", "derivation", "canonicalWireWitnessIds", "sourceLocators"],
+      "additionalProperties": false
+    },
+    "expectedPath": {"type": "string", "minLength": 1}
+  },
+  "required": ["id", "conditionId", "kind", "title", "binding", "parameters", "input", "basis", "expectedPath"],
+  "additionalProperties": false,
+  "$defs": {
+    "uint": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$", "not": {"pattern": "\\s"}},
+    "row": {
+      "type": "object",
+      "properties": {
+        "timestampUtc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6}0*)?(Z|\\+00:00)$",
+          "not": {"pattern": "\\s"}
+        },
+        "values": {"type": "object", "additionalProperties": {"type": ["number", "string", "boolean", "null"]}},
+        "epochMicroseconds": {"$ref": "#/$defs/tick"}
+      },
+      "required": ["values"],
+      "additionalProperties": false,
+      "oneOf": [{"required": ["timestampUtc"], "not": {"required": ["epochMicroseconds"]}}, {"required": ["epochMicroseconds"], "not": {"required": ["timestampUtc"]}}]
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "startUtc": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6}0*)?(Z|\\+00:00)$",
+          "not": {"pattern": "\\s"}
+        },
+        "stepMicroseconds": {"$ref": "#/$defs/uint"},
+        "repeat": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "values": {"type": "object", "additionalProperties": {"type": ["number", "string", "boolean", "null"]}},
+        "startMicroseconds": {"$ref": "#/$defs/tick"}
+      },
+      "required": ["stepMicroseconds", "repeat", "values"],
+      "additionalProperties": false,
+      "oneOf": [{"required": ["startUtc"], "not": {"required": ["startMicroseconds"]}}, {"required": ["startMicroseconds"], "not": {"required": ["startUtc"]}}]
+    },
+    "tick": {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)$", "not": {"anyOf": [{"pattern": "\\s"}, {"const": "-0"}]}}
+  },
+  "allOf": [
+    {"$ref": "parameters.schema.json#/$defs/scoped"},
+    {"if": {"properties": {"conditionId": {"const": "aircx.air.low-sat"}}}, "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.air.low-sat"}}}}}},
+    {"if": {"properties": {"conditionId": {"const": "aircx.air.high-sat"}}}, "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.air.high-sat"}}}}}},
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.air.no-sat-target-reset"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.air.no-sat-target-reset"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.air.unoccupied-fan-operation"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.air.unoccupied-fan-operation"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.air.low-duct-pressure"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.air.low-duct-pressure"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.air.high-duct-pressure"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.air.high-duct-pressure"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.air.no-pressure-target-reset"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.air.no-pressure-target-reset"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.econ.temperature-sensor-inconsistency"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.econ.temperature-sensor-inconsistency"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.econ.insufficient-economizing"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.econ.insufficient-economizing"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.econ.unnecessary-economizing"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.econ.unnecessary-economizing"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.econ.excess-outdoor-intake"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.econ.excess-outdoor-intake"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.econ.insufficient-outdoor-intake"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.econ.insufficient-outdoor-intake"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.hw.high-loop-pressure"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.hw.high-loop-pressure"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.hw.no-loop-pressure-target-reset"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.hw.no-loop-pressure-target-reset"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.hw.high-supply-water-temperature"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.hw.high-supply-water-temperature"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.hw.no-supply-water-target-reset"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.hw.no-supply-water-target-reset"}}}}}
+    },
+    {
+      "if": {"properties": {"conditionId": {"const": "aircx.hw.low-water-delta-t"}}},
+      "then": {"properties": {"binding": {"properties": {"conditionId": {"const": "aircx.hw.low-water-delta-t"}}}}}
+    }
+  ]
+}
