@@ -1,0 +1,54 @@
+{
+  "status": "Existing reviewed source/selection equations made explicit; pending Root narrow ACK",
+  "preservesPacketManifestSha256": "601f6fd7b00ddbb3426f2af00ec2d606ac1400b651e5fd6787ce8fa6fa692f7e",
+  "policyId": "oba-aircx-pnnl27338-corrected-v1",
+  "scope": "Current source-wire cohort means O/R/M, already converted and ordered-aggregated per sealed packet. Not temporal means. No whole cases or expected outcomes.",
+  "authority": [
+    {
+      "path": "/tmp/oba-c6-source-20261214/pnnl-27338.txt",
+      "sha256": "5fac08ff48f2f14b9ba3e5cb61eaa428dc6506b6d93f209d314cf7d1502ba99d"
+    },
+    {
+      "path": "/tmp/oba-aircx-full-source-review-20261214/docs/evidence/aircx-full-source-review/policy-selection-addendum/decisions.json",
+      "sha256": "c7f814e57d2fd7109bcec96f136863ee2f0f9a49da633ee6726db702a0d67c24"
+    },
+    {
+      "path": "/tmp/oba-aircx-metadata-20261215/docs/evidence/aircx-full-source-review/parent-processes.md",
+      "sha256": "efd9a1205152646c21d9a62f172f68c084382e6739c771a4921b7d8a1100c5b6"
+    }
+  ],
+  "locators": {
+    "primary": "PNNL-27338 February2018 \u00a73.1 printed3.2\u20133.4, Figure3.1; text lines2801\u20132867 and2870\u20132930",
+    "reviewedSelection": "decisions[id=econ-global]; original selection85b6b54e21081cd6b07ac3d204360ae940293f392da8071d8a39fa6aeb6a5b57",
+    "sourceReview": "parent-processes.md lines25\u201327; c40b62c7b37f904aa5cbb2c9ab818aba0a7bf6bd10e6c840ba23bee7bb036e41"
+  },
+  "equations": {
+    "outdoorEnvelope": "minimumOutdoorTemperature < O AND O < maximumOutdoorTemperature",
+    "returnEnvelope": "minimumReturnTemperature < R AND R < maximumReturnTemperature",
+    "mixedEnvelope": "minimumMixedTemperature < M AND M < maximumMixedTemperature",
+    "separation": "abs(O - R) >= minimumTemperatureSeparation",
+    "coolingCall": "C > coolingCallThreshold",
+    "favorableDDB": "(R - O) > economizerTemperatureMargin",
+    "favorableFixedHighLimit": "(fixedHighLimitTemperature - O) > economizerTemperatureMargin"
+  },
+  "evaluation": "All parameter operands above denote resolved source-wire binary64. Subtract exactly in displayed order, round the subtraction then abs where present, then compare; do not rewrite to O < R - margin or O < highLimit - margin. Equality is excluded at both envelope bounds and at favorable/cooling thresholds; separation equality is included. Required parent completeness precedes these arithmetic tests. Only selected economizer method is evaluated, never the two-if overwrite. Cooling-call is only an applicability gate where the condition definition requires it, not a global sensor gate. Existing attempted-nonfinite policy applies.",
+  "nominalSourceDefaults": {
+    "outdoorEnvelopeF": [
+      30,
+      100
+    ],
+    "returnEnvelopeF": [
+      50,
+      90
+    ],
+    "mixedEnvelopeF": [
+      50,
+      90
+    ],
+    "minimumTemperatureSeparationDeltaF": 4,
+    "economizerTemperatureMarginDeltaF": 1,
+    "fixedHighLimitTemperatureF": 65,
+    "coolingCallThresholdPercent": 5
+  },
+  "provenance": "Source subtraction operand order is printed in \u00a73.1 and Figure3.1, and reviewed econ-global selection preserves it. Ordered primitive rounding is already frozen in the packet. No new threshold, inequality or golden value is introduced."
+}

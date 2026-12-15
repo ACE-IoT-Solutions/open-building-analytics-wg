@@ -17,7 +17,9 @@ defineProps<{ rule: Rule }>();
       <summary>
         Literal hand timing bounds and actual emission observations
       </summary>
-      <pre>{{ JSON.stringify(rule.figureData.timing, null, 2) }}</pre>
+      <pre tabindex="0" role="region" aria-label="Literal timing JSON">{{
+        JSON.stringify(rule.figureData.timing, null, 2)
+      }}</pre>
     </details>
   </template>
   <template v-else-if="rule.sourceProfile">
@@ -43,7 +45,9 @@ defineProps<{ rule: Rule }>();
       </p>
       <details>
         <summary>Literal timing figure data</summary>
-        <pre>{{ JSON.stringify(rule.figureData.timing, null, 2) }}</pre>
+        <pre tabindex="0" role="region" aria-label="Literal timing JSON">{{
+          JSON.stringify(rule.figureData.timing, null, 2)
+        }}</pre>
       </details>
     </figure>
   </template>

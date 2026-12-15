@@ -204,6 +204,12 @@ function download(value: unknown, filename: string) {
         </li>
       </ol>
       <p>{{ rule.logic.cdlReason }}</p>
+      <LogicDiagram
+        v-if="rule.aircxPresentation"
+        :graph="rule.figureData.logic.graph"
+        :viewer-id="`${rule.id}-collector-policy`"
+        viewer-label="Completed-window collector policy diagram"
+      />
     </template>
     <template v-else>
       <p v-if="rule.sourceProfile">

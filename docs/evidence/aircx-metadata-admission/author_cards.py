@@ -290,7 +290,7 @@ for entry in json.loads((PROPOSAL / "condition-index.json").read_text())["condit
         "implementations": implementations,
         "reviewers": [],
         "nextChecks": [
-            "Independent full-corpus and metadata review before native implementation",
+            "Independent metadata review and native acceptance before public execution",
             *facts["nextChecks"],
         ],
     }

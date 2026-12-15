@@ -47,7 +47,15 @@ const format = (value: unknown) => JSON.stringify(value, null, 2);
         </option>
       </select>
     </label>
-    <p>{{ example.case.basis.derivation }}</p>
+    <p v-if="example.inputCorrection">
+      This case uses a separately reviewed input-only correction. Expected
+      result bytes are unchanged; the original supplied case remains archived.
+      Correction manifest SHA256:
+      <code>{{ example.inputCorrection.inputCorrectionManifestSha256 }}</code>.
+    </p>
+    <p v-if="!example.editorialAnnotation">
+      {{ example.case.basis.derivation }}
+    </p>
     <template v-if="example.editorialAnnotation">
       <p>
         Reviewed explanatory annotation; the original case download retains its
@@ -63,7 +71,7 @@ const format = (value: unknown) => JSON.stringify(value, null, 2);
     </p>
     <details>
       <summary>Qualified binding and parameter overrides</summary>
-      <pre>{{
+      <pre tabindex="0" role="region" aria-label="Binding and parameter JSON">{{
         format({
           binding: example.case.binding,
           parameters: example.case.parameters,
@@ -72,27 +80,35 @@ const format = (value: unknown) => JSON.stringify(value, null, 2);
     </details>
     <details>
       <summary>Original input rows or repeated blocks</summary>
-      <pre>{{ format(example.case.input) }}</pre>
+      <pre tabindex="0" role="region" aria-label="Original input JSON">{{
+        format(example.case.input)
+      }}</pre>
     </details>
     <details open>
       <summary>Completed records and independent companions</summary>
-      <pre>{{ format(envelope?.completedRecords) }}</pre>
+      <pre tabindex="0" role="region" aria-label="Completed record JSON">{{
+        format(envelope?.completedRecords)
+      }}</pre>
     </details>
     <details>
       <summary>
         Observation eligibility, sensor qualification, pending and aborted banks
       </summary>
-      <pre>{{
-        format({
-          observationEligibility: observations,
-          pendingState: envelope?.pendingState,
-          abortedBanks: envelope?.abortedBanks,
-        })
-      }}</pre>
+      <pre
+        tabindex="0"
+        role="region"
+        aria-label="Eligibility and pending JSON"
+        >{{
+          format({
+            observationEligibility: observations,
+            pendingState: envelope?.pendingState,
+            abortedBanks: envelope?.abortedBanks,
+          })
+        }}</pre>
     </details>
     <p>
       <a :href="`./vectors/${rule.id}/${example.case.id}/case.json`" download
-        >Download original case and embedded input</a
+        >Download case and embedded input</a
       >
       ·
       <a
