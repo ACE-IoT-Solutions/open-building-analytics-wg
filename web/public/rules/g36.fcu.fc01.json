@@ -1,0 +1,313 @@
+{
+  "id": "g36.fcu.fc01",
+  "family": "g36.fcu",
+  "title": "Excessive diagnostic-state changes",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "g36-2024-e",
+      "locator": "g36-2024-e printed4-5 final table",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/unitary/README.md; reviewed operational policy and hand controls",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "FCU-specific state and RAT/SAT geometry"
+  ],
+  "licenceNote": "Original notes and figures CC-BY-4.0; no ASHRAE table, artwork or licensed guideline text is reproduced. No endorsement or complete guideline-compliance claim.",
+  "equipment": [
+    "fan-coil-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "requiredGates": [
+      "Explicit own operating status",
+      "Qualified family classifier and installed/absent coils",
+      "Known served-group mode history",
+      "Known own-condition alarm reportability"
+    ],
+    "limitations": "No thermal sensor is required by this condition; explicit installed/absent coil bindings still qualify classification. RAT absence is distinct from a row hole and disables only dependent conditions. No room/zone temperature inference."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "zone_group_mode_last_changed_at",
+        "quantityKind": "time",
+        "unit": "s"
+      },
+      {
+        "name": "unitary_equipment_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "unitary_alarm_suppression_status",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      }
+    ],
+    "optional": [
+      {
+        "name": "fan_coil_cooling_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "fan_coil_heating_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "alarmDelaySeconds",
+      "label": "Alarm delay seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2024-e"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Coverage floor",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxTransitions",
+      "label": "Max transitions",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "1",
+      "default": 7,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2024-e"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Mode delay seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2024-e"
+    },
+    {
+      "name": "startupSeconds",
+      "label": "Startup seconds",
+      "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 0,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Test mode duration seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2024-e"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Test mode started at",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": -1,
+      "min": -1.7976931348623157e+308,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "transitionWindowSeconds",
+      "label": "Transition window seconds",
+      "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+      "unit": "s",
+      "default": 3600,
+      "min": 3600,
+      "max": 3600,
+      "defaultSource": "g36-2024-e"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "unitaryOperand": "transitions"
+        },
+        {
+          "unitaryOperand": "maxTransitions"
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "\\left(N_{\\mathrm{changes}} > N_{\\max}\\right)",
+    "symbols": [
+      {
+        "symbol": "N_{\\max}",
+        "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+        "unit": "1",
+        "unitaryOperand": "maxTransitions"
+      },
+      {
+        "symbol": "N_{\\mathrm{changes}}",
+        "meaning": "Number of actual known diagnostic-state changes; first entry excluded.",
+        "unit": "1",
+        "unitaryOperand": "transitions"
+      }
+    ]
+  },
+  "pipeline": {
+    "unitary": {
+      "policyId": "oba-g36-fcu-sz-60s-v1",
+      "family": "fcu",
+      "condition": 1,
+      "classifierId": "oba-g36-fcu-state-v1"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "unsuppressedConfirmed",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "Excessive diagnostic-state changes. Reviewed source and operational metadata; native execution is unavailable.",
+  "whyItMatters": "This screening condition identifies evidence worth investigating without establishing a unique root cause.",
+  "likelyCauses": [
+    "Use the qualified physical context and original notes to investigate a screening alarm."
+  ],
+  "falsePositiveNotes": [
+    "Missing measurements and unavailable structural branches are not healthy evidence.",
+    "Sensor placement, commissioned allowances and actual controller targets must match the binding."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": false,
+      "reason": "No reviewed CDL mapping exists for the separate unitary classifier, branch-local readiness and alarm-only suppression policy; the canonical AHU generator is not a substitute."
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Independent agent source and hand-arithmetic review",
+      "date": "2026-12-14",
+      "scope": "Immutable 470 condition controls and 155 operational controls; metadata projection and native execution require separate review."
+    }
+  ],
+  "nextChecks": [
+    "Independent review of the admitted metadata projection.",
+    "Implement and verify this exact unitary policy independently before promoting any runtime capability."
+  ]
+}
