@@ -122,4 +122,13 @@ export class AparTransportCache {
     }
     return this.prepared!.batch.run(id, params, binding);
   }
+
+  runRetained(
+    id: string,
+    params: Record<string, number>,
+    binding?: AparBinding,
+  ): unknown {
+    if (!this.prepared) throw new Error("No prepared APAR input");
+    return this.prepared.batch.run(id, params, binding);
+  }
 }
