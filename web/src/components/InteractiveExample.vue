@@ -43,6 +43,11 @@ const diagnosticUnits: Record<string, string> = {
 };
 const isSource = computed(() => "profile" in props.rule.pipeline);
 const isApar = computed(() => "apar" in props.rule.pipeline);
+const aparBinding = computed(() =>
+  "aparBinding" in vector.value.case
+    ? vector.value.case.aparBinding
+    : undefined,
+);
 const exactClock = computed(() => isSource.value || isApar.value);
 const selectedCase = ref(props.rule.workedExample);
 const vector = computed(
@@ -121,9 +126,7 @@ async function evaluate() {
       {
         ...params.value,
       },
-      isApar.value
-        ? structuredClone(toRaw(vector.value.case.aparBinding))
-        : undefined,
+      isApar.value ? structuredClone(toRaw(aparBinding.value)) : undefined,
     );
     if (current === revision) {
       result.value = output;
@@ -213,7 +216,7 @@ const displayGap = computed(() =>
         mode cannot replace missing actuator evidence. These bindings describe
         the example, not your equipment.
       </p>
-      <pre>{{ JSON.stringify(vector.case.aparBinding, null, 2) }}</pre>
+      <pre>{{ JSON.stringify(aparBinding, null, 2) }}</pre>
     </details>
     <div v-for="parameter in rule.parameters" :key="parameter.name">
       <label :for="parameter.name"

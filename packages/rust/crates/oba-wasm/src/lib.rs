@@ -29,6 +29,11 @@ pub fn describe(id: &str) -> Result<JsValue, JsValue> {
     let card = oba_rules::describe(id).map_err(error)?;
     js_sys::JSON::parse(&serde_json::to_string(&card).map_err(error)?)
 }
+/// Check native availability before decoding browser request fields.
+#[wasm_bindgen]
+pub fn ensure_native(id: &str) -> Result<(), JsValue> {
+    oba_rules::require_native(id).map_err(error)
+}
 /// Run one rule with SI typed-array columns. NaN inputs represent missing observations.
 /// Outputs use Int8Array codes -1 unknown, 0 false, 1 true and a JSON-compatible summary.
 #[wasm_bindgen]

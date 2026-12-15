@@ -135,7 +135,7 @@ export function usePlayground() {
               {
                 id: `${card.id}-1`,
                 ruleId: card.id,
-                ...("apar" in card.pipeline
+                ...("apar" in card.pipeline && "aparBinding" in vector.case
                   ? {
                       aparBindingText: JSON.stringify(
                         vector.case.aparBinding,

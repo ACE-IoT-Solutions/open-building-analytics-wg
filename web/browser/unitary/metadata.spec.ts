@@ -33,6 +33,7 @@ test("compiled worker refuses unitary metadata before invalid numerical input", 
           ruleId: card.id,
           input: {
             timestamps: new Float64Array([NaN]),
+            timestampsUtc: ["invalid-clock-before-NIM"],
             columns: { invalid: "bad" },
           },
           params: { invalid: true },

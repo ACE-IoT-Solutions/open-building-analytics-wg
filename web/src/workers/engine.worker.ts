@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import init, {
   list_rules,
+  ensure_native,
   describe,
   run,
   run_source,
@@ -21,6 +22,7 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
     else {
       if (!data.input || !data.ruleId)
         throw new Error("Run needs rule id and input");
+      ensure_native(data.ruleId);
       sourceRules ||= new Set(
         (list_rules() as { id: string; pipeline: { profile?: unknown } }[])
           .filter((card) => card.pipeline.profile)
