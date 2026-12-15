@@ -1,3 +1,4 @@
+> Historical checkpoint ledger: later admissions supersede some breadth/pending claims. See the [2026-12-15 exact-base verification ledger](plan-verification-20261215/README.md); original checkpoint text and receipts below are preserved.
 # Full workplan status audit
 
 The overall objective is **incomplete**. M1 remains accepted at deployed
