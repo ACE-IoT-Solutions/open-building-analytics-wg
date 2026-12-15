@@ -1,0 +1,1941 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                             [100%]
+=================================== FAILURES ===================================
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc01] _
+
+rule_id = 'g36.fcu.fc01', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc01', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc02] _
+
+rule_id = 'g36.fcu.fc02', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc02', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc03] _
+
+rule_id = 'g36.fcu.fc03', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc03', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc04] _
+
+rule_id = 'g36.fcu.fc04', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc04', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc05] _
+
+rule_id = 'g36.fcu.fc05', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc05', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc02] _
+
+rule_id = 'g36.szvav.fc02', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc02', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc03] _
+
+rule_id = 'g36.szvav.fc03', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc03', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc04] _
+
+rule_id = 'g36.szvav.fc04', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc04', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc05] _
+
+rule_id = 'g36.szvav.fc05', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc05', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc06] _
+
+rule_id = 'g36.szvav.fc06', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc06', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc07] _
+
+rule_id = 'g36.szvav.fc07', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc07', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc08] _
+
+rule_id = 'g36.szvav.fc08', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc08', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc09] _
+
+rule_id = 'g36.szvav.fc09', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc09', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc10] _
+
+rule_id = 'g36.szvav.fc10', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc10', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc11] _
+
+rule_id = 'g36.szvav.fc11', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc11', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc12] _
+
+rule_id = 'g36.szvav.fc12', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc12', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc13] _
+
+rule_id = 'g36.szvav.fc13', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc13', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc14] _
+
+rule_id = 'g36.szvav.fc14', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc14', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc15] _
+
+rule_id = 'g36.szvav.fc15', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc15', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-vpacc.airflow] _
+
+rule_id = 'vpacc.airflow', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'vpacc.airflow', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-vpacc.reheat-differential] _
+
+rule_id = 'vpacc.reheat-differential', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'vpacc.reheat-differential', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-vpacc.zone-temperature] _
+
+rule_id = 'vpacc.zone-temperature', binding = {}
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'vpacc.zone-temperature', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc01] _
+
+rule_id = 'g36.fcu.fc01', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc01', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc02] _
+
+rule_id = 'g36.fcu.fc02', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc02', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc03] _
+
+rule_id = 'g36.fcu.fc03', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc03', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc04] _
+
+rule_id = 'g36.fcu.fc04', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc04', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc05] _
+
+rule_id = 'g36.fcu.fc05', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.fcu.fc05', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc02] _
+
+rule_id = 'g36.szvav.fc02', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc02', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc03] _
+
+rule_id = 'g36.szvav.fc03', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc03', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc04] _
+
+rule_id = 'g36.szvav.fc04', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc04', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc05] _
+
+rule_id = 'g36.szvav.fc05', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc05', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc06] _
+
+rule_id = 'g36.szvav.fc06', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc06', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc07] _
+
+rule_id = 'g36.szvav.fc07', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc07', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc08] _
+
+rule_id = 'g36.szvav.fc08', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc08', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc09] _
+
+rule_id = 'g36.szvav.fc09', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc09', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc10] _
+
+rule_id = 'g36.szvav.fc10', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc10', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc11] _
+
+rule_id = 'g36.szvav.fc11', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc11', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc12] _
+
+rule_id = 'g36.szvav.fc12', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc12', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc13] _
+
+rule_id = 'g36.szvav.fc13', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc13', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc14] _
+
+rule_id = 'g36.szvav.fc14', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc14', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc15] _
+
+rule_id = 'g36.szvav.fc15', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'g36.szvav.fc15', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-vpacc.airflow] _
+
+rule_id = 'vpacc.airflow', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'vpacc.airflow', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-vpacc.reheat-differential] _
+
+rule_id = 'vpacc.reheat-differential', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'vpacc.reheat-differential', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+_ test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-vpacc.zone-temperature] _
+
+rule_id = 'vpacc.zone-temperature', binding = True
+
+    @pytest.mark.parametrize("rule_id", UNAVAILABLE_IDS)
+    @pytest.mark.parametrize("binding", [{}, True], ids=["foreign-object", "foreign-boolean"])
+    def test_unavailable_precedes_foreign_binding_and_bad_frame(rule_id, binding):
+        with pytest.raises(NotImplementedError, match=f"no native Python kernel for {rule_id}"):
+>           run(rule_id, pd.DataFrame({"bad_clock": ["invalid"]}), {"bad": True}, apar_binding=binding)
+
+conformance/tests/test_native_unavailable_priority.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'vpacc.zone-temperature', frame =   bad_clock
+0   invalid
+params = {'bad': True}
+
+    def run(
+        rule_id: str,
+        frame: pd.DataFrame,
+        params: dict | None = None,
+        *,
+        apar_binding: dict | None = None,
+    ) -> RuleResult:
+        """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
+        card = describe(rule_id)
+        if "apar" in card["pipeline"]:
+            if card["implementations"]["python"]["status"] == "not_implemented":
+                raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+            from .apar import APARError, evaluate
+    
+            if apar_binding is None:
+                raise APARError(
+                    "invalid_configuration", "/apar_binding", "explicit APAR binding required"
+                )
+            return RuleResult(**evaluate(card, frame, params, apar_binding=apar_binding))
+        if apar_binding is not None:
+            from .apar import APARError
+    
+>           raise APARError("invalid_configuration", "/apar_binding", "binding is only valid for APAR")
+E           open_building_analytics.apar.context.APARError: invalid_configuration /apar_binding: binding is only valid for APAR
+
+packages/python/src/open_building_analytics/engine.py:77: APARError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc01]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc02]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc03]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc04]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.fcu.fc05]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc02]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc03]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc04]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc05]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc06]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc07]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc08]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc09]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc10]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc11]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc12]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc13]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc14]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-g36.szvav.fc15]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-vpacc.airflow]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-vpacc.reheat-differential]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-object-vpacc.zone-temperature]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc01]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc02]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc03]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc04]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.fcu.fc05]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc02]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc03]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc04]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc05]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc06]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc07]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc08]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc09]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc10]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc11]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc12]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc13]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc14]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-g36.szvav.fc15]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-vpacc.airflow]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-vpacc.reheat-differential]
+FAILED conformance/tests/test_native_unavailable_priority.py::test_unavailable_precedes_foreign_binding_and_bad_frame[foreign-boolean-vpacc.zone-temperature]
+44 failed in 2.16s

@@ -20,8 +20,8 @@ from open_building_analytics.core.timebase import utc_index
 from open_building_analytics.source_profile import read_source_csv
 
 ROOT = Path("/tmp/oba-apar-native-admission-20261214").resolve()
-ARTIFACTS = Path("/tmp/oba-apar-native-python-package/composition81")
-INSTALLED = Path("/tmp/oba-apar-native-python-installed-composition81").resolve()
+ARTIFACTS = Path("/tmp/oba-apar-native-python-package/composition81-availability-final")
+INSTALLED = Path("/tmp/oba-apar-native-python-installed-composition81-availability-final").resolve()
 assert Path.cwd() == Path("/private/tmp")
 assert Path(oba.__file__).resolve().is_relative_to(INSTALLED)
 assert Path(oba.run.__code__.co_filename).resolve().is_relative_to(INSTALLED)
@@ -93,12 +93,13 @@ for path in maintained:
     card = json.loads(path.read_text())
     rule_id, pipeline = card["id"], card["pipeline"]
     if card["implementations"]["python"]["status"] == "not_implemented":
-        try:
-            oba.run(rule_id, pd.DataFrame(), {"invalid": True})
-        except NotImplementedError as error:
-            assert "not_implemented" in str(error)
-        else:
-            raise AssertionError(rule_id + " must refuse before invalid input")
+        for binding in (None, {}, True):
+            try:
+                oba.run(rule_id, pd.DataFrame(), {"invalid": True}, apar_binding=binding)
+            except NotImplementedError as error:
+                assert "not_implemented" in str(error)
+            else:
+                raise AssertionError(rule_id + " must refuse before invalid input or keyword")
         continue
     count = 0
     for case_path in sorted(path.parent.glob("vectors/*/case.json")):
@@ -164,6 +165,8 @@ receipt = {
     },
     "ruleIds": ids,
     "describeAndRawBundledCards": 81,
+    "unavailableRules": 22,
+    "unavailableKeywordVariantsEach": 3,
     "casesPerLoader": {"nativeExplicitCsv": 1769, "builtinFloat": 1769},
     "fullOutputBitExactLoaderParity": 1769,
     "aparCasesPerLoader": 351,

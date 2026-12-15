@@ -52,7 +52,7 @@ def test_apar_and_vpacc_keep_disjoint_metadata_namespaces():
     assert not schema.is_valid(vpacc)
 
 
-def test_combined_catalog_retains_unavailable_metadata_without_new_native_claims():
+def test_combined_catalog_keeps_vpacc_unavailable_and_apar_capabilities_explicit():
     cards = [json.loads(path.read_text()) for path in (ROOT / "rules").glob("*/*/card.yaml")]
     apar = [card for card in cards if "apar" in card["pipeline"]]
     vpacc = [card for card in cards if "vpacc" in card["pipeline"]]
@@ -63,8 +63,16 @@ def test_combined_catalog_retains_unavailable_metadata_without_new_native_claims
             item["status"] == "not_implemented" and item["path"] is None
             for item in card["implementations"].values()
         )
-        for card in apar + vpacc
+        for card in vpacc
     )
+    for card in apar:
+        assert card["status"] == "draft"
+        for language, item in card["implementations"].items():
+            if language in {"python", "rust"}:
+                assert item["status"] == "implemented"
+                assert (ROOT / item["path"]).is_file()
+            else:
+                assert item["status"] == "not_implemented" and item["path"] is None
     compatibility = json.loads((ROOT / "spec/compatibility.json").read_text())
     assert compatibility["current"] == "0.4.0"
     assert compatibility["sourceProfileVersions"]["openfdd-postgres-16b34032-v1"] == "0.3.0"

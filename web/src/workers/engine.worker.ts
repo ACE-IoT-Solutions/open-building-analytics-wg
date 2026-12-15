@@ -20,9 +20,9 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
     if (data.type === "list") result = list_rules();
     else if (data.type === "describe") result = describe(data.ruleId!);
     else {
-      if (!data.input || !data.ruleId)
-        throw new Error("Run needs rule id and input");
+      if (!data.ruleId) throw new Error("Run needs rule id and input");
       ensure_native(data.ruleId);
+      if (!data.input) throw new Error("Run needs rule id and input");
       sourceRules ||= new Set(
         (list_rules() as { id: string; pipeline: { profile?: unknown } }[])
           .filter((card) => card.pipeline.profile)

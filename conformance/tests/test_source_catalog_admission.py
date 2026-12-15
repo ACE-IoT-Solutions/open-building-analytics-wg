@@ -43,8 +43,8 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["specVersion"] == "0.4.0" and card["status"] == "draft"
-        for language,entry in card["implementations"].items():
-            if language in {"python","rust"}:
+        for language, entry in card["implementations"].items():
+            if language in {"python", "rust"}:
                 assert entry["status"] == "implemented"
                 assert (ROOT / entry["path"]).is_file()
             else:

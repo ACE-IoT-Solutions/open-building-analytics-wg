@@ -19,7 +19,10 @@ test.beforeAll(() => {
   // Generate the complete fresh oracle once, outside browser interaction deadlines.
   // Worker and DOM performance cohorts retain their independent 5ms/16.7ms gates.
   test.setTimeout(120_000);
-  referenceDiagnostics = pythonDiagnostics();
+  referenceDiagnostics = [
+    ...pythonDiagnostics("g36.mzvav.*"),
+    ...pythonDiagnostics("oba.sensor.flatline"),
+  ];
 });
 
 function hasRustImplementation(card: {
@@ -45,6 +48,7 @@ function vectorCases(root = resolve("..", "rules")) {
         const card = JSON.parse(readFileSync(path, "utf8"));
         if (
           !hasRustImplementation(card) ||
+          card.specVersion !== "0.2.0" ||
           (card.pipeline && "profile" in card.pipeline)
         )
           continue;
@@ -105,6 +109,7 @@ test("native vector admission excludes missing Rust and retains declared impleme
         resolve(root, id, "card.yaml"),
         JSON.stringify({
           id,
+          specVersion: "0.2.0",
           implementations: { rust: { path, status } },
         }),
       );
@@ -136,6 +141,7 @@ test("actual browser worker matches every independent vector and meets warm perf
   await expect(page.getByRole("status")).toContainText("fault seconds");
   expect(workerUrl).not.toBe("");
   const vectors = vectorCases();
+  expect(vectors).toHaveLength(1005);
   const expectedDiagnostics = referenceDiagnostics;
   const evidence = await page.evaluate(
     async ({ url, cases }) => {
