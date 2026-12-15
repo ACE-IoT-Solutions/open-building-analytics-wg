@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 4 * * *"
+    - cron: '17 4 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -97,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with: { enable-cache: true }
+        with: {enable-cache: true}
       - run: uv sync --locked
       - run: uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/sql/openfdd_profile packages/axon packages/cdl scripts conformance
       - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/sql/openfdd_profile packages/axon packages/cdl scripts conformance
@@ -115,7 +115,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: wasm32-unknown-unknown, components: "rustfmt, clippy" }
+        with: {targets: wasm32-unknown-unknown, components: 'rustfmt, clippy'}
       - uses: Swatinem/rust-cache@v2
       - run: make rust
       - run: cargo build -p oba-wasm --target wasm32-unknown-unknown
@@ -127,8 +127,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { version: "4.6.2", role: current }
-          - { version: "4.5.3", role: previous }
+          - {version: '4.6.2', role: current}
+          - {version: '4.5.3', role: previous}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -159,7 +159,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with: { enable-cache: true }
+        with: {enable-cache: true}
       - run: uv sync --locked
       - name: Install the container engine
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
@@ -196,12 +196,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with: { enable-cache: true }
+        with: {enable-cache: true}
       - uses: dtolnay/rust-toolchain@stable
-        with: { components: "rustfmt, clippy" }
+        with: {components: 'rustfmt, clippy'}
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: "packages/cdl -> target"
+          workspaces: 'packages/cdl -> target'
       - run: uv sync --locked
       - uses: actions/cache@v4
         with:
@@ -244,18 +244,18 @@ jobs:
     services:
       postgres:
         image: postgres:17
-        env: { POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba }
-        ports: ["5432:5432"]
+        env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
+        ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with: { enable-cache: true }
+        with: {enable-cache: true}
       - run: uv sync --locked
       - run: make sql
-        env: { OBA_POSTGRES_DSN: "postgresql://oba:oba@localhost:5432/oba" }
+        env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
       - run: uv run python scripts/check_sql_portability.py
-        env: { OBA_POSTGRES_DSN: "postgresql://oba:oba@localhost:5432/oba" }
+        env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
   cards:
     runs-on: ubuntu-24.04
     steps:
@@ -272,17 +272,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with: { enable-cache: true }
+        with: {enable-cache: true}
       - run: uv sync --locked
       - uses: actions/setup-node@v4
-        with:
-          {
-            node-version: "22",
-            cache: npm,
-            cache-dependency-path: web/package-lock.json,
-          }
+        with: {node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json}
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: wasm32-unknown-unknown }
+        with: {targets: wasm32-unknown-unknown}
       - uses: Swatinem/rust-cache@v2
       - run: cargo install wasm-pack --version 0.15.1 --locked
       - run: cd web && npm ci && npx playwright install --with-deps chromium
@@ -300,8 +295,8 @@ jobs:
     services:
       postgres:
         image: postgres:17
-        env: { POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba }
-        ports: ["5432:5432"]
+        env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
+        ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
@@ -317,7 +312,7 @@ jobs:
         run: exit 1
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with: { enable-cache: true }
+        with: {enable-cache: true}
       - uses: dtolnay/rust-toolchain@stable
       - run: uv sync --locked
       - uses: actions/download-artifact@v4
@@ -337,4 +332,4 @@ jobs:
           path: conformance/results
       - run: make conformance
       - uses: actions/upload-artifact@v4
-        with: { name: conformance, path: "conformance/results/*.json" }
+        with: {name: conformance, path: 'conformance/results/*.json'}
