@@ -4,7 +4,7 @@ use serde_json::json;
 #[test]
 fn unavailable_economizer_precedes_malformed_json_values() {
     for id in ["vpacc.airflow", "g36.fcu.fc01"] {
-        let available = oba_rules::require_native(&id);
+        let available = oba_rules::require_native(id);
         assert!(
             available.is_err(),
             "unadmitted rule must remain unavailable"
@@ -15,24 +15,24 @@ fn unavailable_economizer_precedes_malformed_json_values() {
             "not_implemented"
         };
         for root in [json!(null), json!(false), json!(0), json!(""), json!([])] {
-            let error = economizer_screening::evaluate(&id, &root, Some(&root), &root, Some(&root))
+            let error = economizer_screening::evaluate(id, &root, Some(&root), &root, Some(&root))
                 .unwrap_err();
             assert_eq!(error.code, expected);
             assert_eq!(error.path, "/ruleId");
             assert_eq!(
-                economizer_screening::preflight_request(&id, &root)
+                economizer_screening::preflight_request(id, &root)
                     .unwrap_err()
                     .code,
                 expected
             );
             assert_eq!(
-                economizer_screening::preflight(&id, Some(&root), &root, Some(&root))
+                economizer_screening::preflight(id, Some(&root), &root, Some(&root))
                     .unwrap_err()
                     .code,
                 expected
             );
             assert_eq!(
-                economizer_screening::evaluate_request(&id, &root)
+                economizer_screening::evaluate_request(id, &root)
                     .unwrap_err()
                     .code,
                 expected
@@ -43,14 +43,14 @@ fn unavailable_economizer_precedes_malformed_json_values() {
             columns: Default::default(),
         };
         assert_eq!(
-            oba_rules::evaluate(&id, &input, &Default::default()).unwrap_err(),
-            oba_rules::require_native(&id).unwrap_err()
+            oba_rules::evaluate(id, &input, &Default::default()).unwrap_err(),
+            oba_rules::require_native(id).unwrap_err()
         );
         assert_eq!(
-            oba_rules::RuleState::new(&id, &Default::default())
+            oba_rules::RuleState::new(id, &Default::default())
                 .err()
                 .unwrap(),
-            oba_rules::require_native(&id).unwrap_err()
+            oba_rules::require_native(id).unwrap_err()
         );
     }
 }
