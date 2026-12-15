@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, toRaw } from "vue";
+import { DisplayCoordinates } from "../lib/display-coordinates";
 const props = defineProps<{
   rows: Record<string, string>[];
   roles: string[];
@@ -10,9 +11,10 @@ const props = defineProps<{
   cadenceSeconds?: number;
 }>();
 const role = ref(props.roles[0]);
+const displayCoordinates = new DisplayCoordinates();
 const times = computed(() =>
   props.coordinates
-    ? Array.from(toRaw(props.coordinates))
+    ? displayCoordinates.read(toRaw(props.coordinates))
     : toRaw(props.rows).map((row) => Date.parse(row.timestamp_utc) / 1000),
 );
 const duration = computed(() => times.value.at(-1)! - times.value[0] || 1);
