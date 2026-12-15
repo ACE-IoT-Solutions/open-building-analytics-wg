@@ -104,6 +104,7 @@ pub(super) fn evaluate(
         .get("smoothingWeight")
         .copied()
         .unwrap_or(1.0);
+    let mut operand_values = Vec::with_capacity(contract.operands.len());
     for (row, now) in times.iter().copied().enumerate() {
         if row > 0 && now - times[row - 1] != 60.0 {
             state.clear_all();
@@ -146,26 +147,26 @@ pub(super) fn evaluate(
             None
         };
         let predicate_commands = normalize(input, &contract.binding.commands, row);
-        let mut operands = BTreeMap::new();
+        operand_values.clear();
         let mut missing = false;
         let mut invalid = false;
         let mut arithmetic = false;
         for (symbol, definition) in &contract.operands {
             match definition["stage"].as_str().unwrap() {
                 "parameter" => {
-                    operands.insert(
-                        symbol.clone(),
+                    operand_values.push((
+                        symbol.as_str(),
                         contract.parameters[definition["parameter"].as_str().unwrap()],
-                    );
+                    ));
                 }
                 "left-open-known-hour-count" => {
                     if let Some(count) = count {
-                        operands.insert(symbol.clone(), count);
+                        operand_values.push((symbol.as_str(), count));
                     }
                 }
                 "current-setting" => {
                     if let Some(value) = input.value(definition["role"].as_str().unwrap(), row) {
-                        operands.insert(symbol.clone(), value);
+                        operand_values.push((symbol.as_str(), value));
                     } else {
                         missing = true;
                     }
@@ -192,12 +193,12 @@ pub(super) fn evaluate(
                     }
                     arithmetic |= state.update_bank(symbol, value, weight);
                     if let Some(value) = state.banks[symbol] {
-                        operands.insert(symbol.clone(), value);
+                        operand_values.push((symbol.as_str(), value));
                     }
                 }
             }
         }
-        let operands = Operands(operands);
+        let operands = Operands(operand_values.as_slice());
         let eligible = match predicates::eligible(contract.number, &operands) {
             Ok(value) => Some(value),
             Err(MathError::Unrepresentable) => {

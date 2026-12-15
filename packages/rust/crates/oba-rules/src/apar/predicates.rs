@@ -1,20 +1,37 @@
 //! Handwritten NIST APAR comparisons. The registry supplies names, never execution.
 
 use super::math::{add, divide, sub, MathError, MathResult};
-use std::collections::BTreeMap;
+use std::{borrow::Borrow, collections::BTreeMap};
 
-pub(super) struct Operands(pub BTreeMap<String, f64>);
+pub(super) trait OperandValues {
+    fn lookup(&self, name: &str) -> Option<f64>;
+}
 
-impl Operands {
+impl<K: Ord + Borrow<str>> OperandValues for BTreeMap<K, f64> {
+    fn lookup(&self, name: &str) -> Option<f64> {
+        self.get(name).copied()
+    }
+}
+
+impl OperandValues for &[(&str, f64)] {
+    fn lookup(&self, name: &str) -> Option<f64> {
+        self.iter()
+            .find(|(symbol, _)| *symbol == name)
+            .map(|(_, value)| *value)
+    }
+}
+
+pub(super) struct Operands<T: OperandValues>(pub T);
+
+impl<T: OperandValues> Operands<T> {
     fn get(&self, name: &str) -> MathResult<f64> {
         self.0
-            .get(name)
-            .copied()
+            .lookup(name)
             .ok_or_else(|| MathError::Missing(name.to_owned()))
     }
 }
 
-pub(super) fn eligible(rule: u8, operands: &Operands) -> MathResult<bool> {
+pub(super) fn eligible(rule: u8, operands: &Operands<impl OperandValues>) -> MathResult<bool> {
     if rule != 2 && rule != 18 {
         return Ok(true);
     }
@@ -27,7 +44,7 @@ pub(super) fn eligible(rule: u8, operands: &Operands) -> MathResult<bool> {
     Ok(sub(o, r)? != 0.0)
 }
 
-pub(super) fn evaluate(rule: u8, operands: &Operands) -> MathResult<bool> {
+pub(super) fn evaluate(rule: u8, operands: &Operands<impl OperandValues>) -> MathResult<bool> {
     let v = |name| operands.get(name);
     Ok(match rule {
         1 => v("S")? < sub(add(v("M")?, v("fs")?)?, v("et")?)?,

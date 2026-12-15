@@ -199,3 +199,21 @@ def test_common_counters_refuse_nonfinite_binary64(bad):
         reader = csv.DictReader(stream)
         rows = list(reader)
         assert validate_case(card, case, expected, reader.fieldnames or [], rows, ROOT)
+
+
+@pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+def test_native_card_limitations_do_not_claim_no_evaluator(path):
+    card = read(path)
+    assert all(
+        card["implementations"][target]["status"] in {"implemented", "verified"}
+        for target in ("python", "rust")
+    )
+    text = card["applicability"]["limitations"].lower()
+    for obsolete in (
+        "draft metadata only",
+        "native implementations remain pending",
+        "no native evaluator is available",
+    ):
+        assert obsolete not in text
+    assert "qualified" in text and "retrospectively" in text
+    assert "not sensor completeness" in text and "missing-as-false" in text
