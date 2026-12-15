@@ -35,18 +35,22 @@ All target paths are null and capabilities remain not_implemented. Original teac
 
 ## Comparison and symbols
 
-The following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.
+This is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.
 
-$$c(t)=h(t)>h_{min}\ \land\ \Big[\big(T_{oa}>T_{sp}\land T_{ph}-T_{oa}>\Delta_{over}\big)\ \lor\ \big(T_{oa}<T_{sp}\land T_{ph}-T_{sp}>\Delta_{over}\big)\Big]$$
+$\text{Row predicate after native gates:}\quad \begin{gathered}c(t)=\bigl(h_0(t)>h_{min}\bigr)\land\Bigl[\bigl(T_{oa}(t)>T_{sp}(t)\land T_{ph}(t)-T_{oa}(t)>\Delta_{over}\bigr)\lor\bigl(T_{oa}(t)<T_{sp}(t)\land T_{ph}(t)-T_{sp}(t)>\Delta_{over}\bigr)\Bigr]\\ h_0(t)=\operatorname{COALESCE}(h(t),0)\end{gathered}$
 
-| Symbol | Meaning |
-| --- | --- |
-| T_{ph} | preheat coil leaving air temperature, degC |
-| T_{sp} | supply air temperature setpoint, degC |
-| T_{oa} | outdoor air temperature, degC |
-| h | heating valve command, % |
-| h_{min} | heating valve open minimum |
-| \Delta_{over} | preheat over-temperature |
+Keep both strict outdoor-versus-setpoint branches. Equal outdoor temperature and target make both branches false, even for a high preheat outlet. Do not replace them with preheat greater than max(outdoor,target) plus tolerance. Missing heating command is literal COALESCE with zero; missing required temperatures produce raw0. The complete preheatCoilBinding must assert the same coil for the heating actuator and leaving sensor before row evaluation.
+
+| Symbol | Meaning | Unit |
+| --- | --- | --- |
+| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |
+| $T_{ph}(t)$ | Qualified temperature downstream of bound preheat coil; not inferred MAT/SAT. | °C |
+| $T_{sp}(t)$ | Explicit current discharge-air temperature setpoint consumed by source. | °C |
+| $T_{oa}(t)$ | Current measured BAS outdoor-intake temperature; never passive web weather. | °C |
+| $h(t)$ | Heating command controlling same physically qualified preheat coil. | % |
+| $h_0(t)$ | Literal SQL COALESCE of same-coil heating command with zero, percent. | % |
+| $h_{min}$ | Strict same-coil heating command open threshold. | % |
+| $\Delta_{over}$ | Strict selected preheat temperature-rise threshold; temperature difference. | K |
 
 Optional role bindings that are omitted remain null, even when a same-named extra column exists. Own-fan command and proof remain start/stop values in unit1; actuator commands and minimum outdoor-air settings remain percent. Weather dry bulb and dewpoint are passive qualified web observations, not BAS sensors. ECON-5 needs the complete same-coil assertion before inspecting rows.
 

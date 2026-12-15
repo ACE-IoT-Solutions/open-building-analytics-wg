@@ -35,20 +35,24 @@ All target paths are null and capabilities remain not_implemented. Original teac
 
 ## Comparison and symbols
 
-The following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.
+This is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.
 
-$$c(t)=T_{lo}\le T_{wx}(t)<T_{hi}\ \land\ T_{dp}(t)<T_{dp,max}\ \land\ k(t)>k_{min}\ \land\ d_{oa}(t)<d_{int}$$
+$\text{Row predicate after native gates:}\quad c(t)=\bigl(T_{lo}\le T_{wx}(t)<T_{hi}\bigr)\land\bigl(T_{dp}(t)<T_{dp,max}\bigr)\land\bigl(k(t)>k_{min}\bigr)\land\bigl(d_{oa}(t)<d_{int}\bigr)$
 
-| Symbol | Meaning |
-| --- | --- |
-| T_{wx}, T_{dp} | web weather dry-bulb and dew point, degC |
-| k | cooling valve command, % |
-| d_{oa} | outdoor-air damper command, % |
-| T_{lo} | free-cool dry-bulb minimum |
-| T_{hi} | free-cool dry-bulb maximum |
-| T_{dp,max} | free-cool dew point maximum |
-| k_{min} | cooling valve open minimum |
-| d_{int} | integrated-economizer damper |
+Both effective web variables must be known, along with cooling and damper commands. Weather association is explicit even for an empty sidecar; per-variable MAX at duplicate coordinates, latest-at-or-before lookup and the inclusive 1500 second age bound remain source semantics. Neither BAS outdoor temperature nor relative humidity substitutes for these operands.
+
+| Symbol | Meaning | Unit |
+| --- | --- | --- |
+| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |
+| $T_{wx}(t)$ | Effective passive web dry bulb: explicitly mapped history value first, otherwise the associated per-variable MAX/as-of sidecar observation no older than 1500 seconds; no BAS fallback. | °C |
+| $T_{dp}(t)$ | Effective passive web dewpoint: explicitly mapped history value first, otherwise its independent per-variable MAX/as-of associated sidecar observation no older than 1500 seconds; no relative-humidity conversion. | °C |
+| $k(t)$ | Current own-AHU mechanical cooling-valve command, percent. | % |
+| $d_{oa}(t)$ | Own-AHU outdoor-air damper position command; percent, never inferred fraction. | % |
+| $T_{lo}$ | Inclusive passive-weather dry-bulb lower bound. | °C |
+| $T_{hi}$ | Exclusive passive-weather dry-bulb upper bound. | °C |
+| $T_{dp,max}$ | Exclusive passive-weather dewpoint upper bound. | °C |
+| $k_{min}$ | Strict cooling-valve open command threshold. | % |
+| $d_{int}$ | Exclusive integrated-economizer damper command threshold. | % |
 
 Optional role bindings that are omitted remain null, even when a same-named extra column exists. Own-fan command and proof remain start/stop values in unit1; actuator commands and minimum outdoor-air settings remain percent. Weather dry bulb and dewpoint are passive qualified web observations, not BAS sensors. ECON-5 needs the complete same-coil assertion before inspecting rows.
 

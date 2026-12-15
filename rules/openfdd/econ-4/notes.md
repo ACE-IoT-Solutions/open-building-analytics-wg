@@ -35,16 +35,24 @@ All target paths are null and capabilities remain not_implemented. Original teac
 
 ## Comparison and symbols
 
-The following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.
+This is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.
 
-$$c(t)=\lvert T_{ra}-T_{oa}\rvert>\Delta T_{min}\ \land\ f(t)<f_{min},\qquad f=100\,\frac{T_{ma}-T_{ra}}{T_{oa}-T_{ra}}$$
+$\text{Row predicate after native gates:}\quad \begin{gathered}c(t)=\bigl(\lvert T_{ra}(t)-T_{oa}(t)\rvert>\Delta T_{min}\bigr)\land\bigl(f(t)<f_{min}(t)\bigr)\\ f(t)=\left(\frac{T_{ma}(t)-T_{ra}(t)}{\operatorname{NULLIF}(T_{oa}(t)-T_{ra}(t),0)}\right)\times100\\ f_{min}(t)=\begin{cases}f_{default}&m(t)\operatorname{\ IS\ NULL}\ \lor\ m(t)<0\ \lor\ m(t)>100\\ \mathrm{NULL}&m(t)=0\\ \max(m(t)-\mu,0)&0<m(t)\le100\end{cases}\end{gathered}$
 
-| Symbol | Meaning |
-| --- | --- |
-| T_{ma}, T_{ra}, T_{oa} | mixed, return and outdoor air temperature, degC |
-| f | estimated outdoor-air fraction, % |
-| f_{min} | minimum outdoor-air percent |
-| \Delta T_{min} | minimum |return - outdoor| for a valid estimate |
+The row-dependent threshold is NULL for bound minimum 0; absent, NULL, below 0 or above 100 uses oa_min_pct (default 21) without subtracting the margin. A positive in-range minimum uses max(minimum minus oa_min_margin_pct,0), with source margin default 5. The signed estimate is not clamped. The fraction notation preserves source subtraction, division and multiplication order; it is descriptive, not permission to algebraically reorder. A NULL comparison threshold does not suppress selected arithmetic: eligible subtraction/division/multiplication can still overflow and refuse the batch. Zero or failed separation and a NULL ratio/threshold yield raw0 when the source reaches an ordinary non-true comparison.
+
+| Symbol | Meaning | Unit |
+| --- | --- | --- |
+| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |
+| $T_{ma}(t)$ | Current qualified mixed-air temperature. | °C |
+| $T_{ra}(t)$ | Current qualified return-air temperature. | °C |
+| $T_{oa}(t)$ | Current measured BAS outdoor-intake temperature; never passive web weather. | °C |
+| $\Delta T_{min}$ | Strict absolute return-minus-outdoor separation threshold; temperature difference. | K |
+| $f(t)$ | Signed estimate: subtract current temperatures, divide using source NULLIF for zero denominator, then multiply by 100; never clamp. | % |
+| $f_{min}(t)$ | Row threshold from displayed SQL CASE; NULL for bound zero, unreduced fallback for missing/out-of-range minimum, otherwise nonnegative minimum-minus-margin. | % |
+| $m(t)$ | Explicitly bound minimum outdoor-air percentage; missing or out-of-range selects source fallback. | % |
+| $f_{default}$ | Fallback minimum percentage; source default 21. Fallback is not reduced by margin. | % |
+| $\mu$ | Margin subtracted only from positive in-range bound minimum; source default 5 percentage points. | % |
 
 Optional role bindings that are omitted remain null, even when a same-named extra column exists. Own-fan command and proof remain start/stop values in unit1; actuator commands and minimum outdoor-air settings remain percent. Weather dry bulb and dewpoint are passive qualified web observations, not BAS sensors. ECON-5 needs the complete same-coil assertion before inspecting rows.
 

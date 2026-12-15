@@ -35,16 +35,19 @@ All target paths are null and capabilities remain not_implemented. Original teac
 
 ## Comparison and symbols
 
-The following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.
+This is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.
 
-$$c(t)=d_{oa}(t)<d_{max}\ \land\ T_{oa}(t)>T_{min}$$
+$\text{Row predicate after native gates:}\quad c(t)=\bigl(d_{oa}(t)<d_{max}\bigr)\land\bigl(T_{oa}(t)>T_{min}\bigr)$
 
-| Symbol | Meaning |
-| --- | --- |
-| d_{oa} | outdoor-air damper command, % |
-| T_{oa} | outdoor air temperature (building sensor), degC |
-| d_{max} | damper treated as closed |
-| T_{min} | favorable outdoor temperature |
+The optional resolved proof gate precedes the status-first own-fan and current-inclusive startup gates. Required-column presence does not imply nonnull sensor cells.
+
+| Symbol | Meaning | Unit |
+| --- | --- | --- |
+| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |
+| $d_{oa}(t)$ | Own-AHU outdoor-air damper position command; percent, never inferred fraction. | % |
+| $T_{oa}(t)$ | Current measured BAS outdoor-intake temperature; never passive web weather. | °C |
+| $d_{max}$ | Strict closed-damper command threshold. | % |
+| $T_{min}$ | Strict favorable measured outdoor-temperature threshold; no upper bound in this rule. | °C |
 
 Optional role bindings that are omitted remain null, even when a same-named extra column exists. Own-fan command and proof remain start/stop values in unit1; actuator commands and minimum outdoor-air settings remain percent. Weather dry bulb and dewpoint are passive qualified web observations, not BAS sensors. ECON-5 needs the complete same-coil assertion before inspecting rows.
 
