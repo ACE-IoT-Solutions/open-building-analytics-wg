@@ -14,8 +14,9 @@ export function inputGeometry(
   const scaled = finite.map((value) => value / magnitude);
   const low = Math.min(...scaled, 0),
     high = Math.max(...scaled, 0);
+  // Leave a separate gutter for the full raw/confirmed row labels.
   const x = (offset: number) =>
-    45 + (offset / Math.max(1, points.length - 1)) * 710;
+    108 + (offset / Math.max(1, points.length - 1)) * 667;
   const y = (value: number) =>
     high === low ? 100 : 25 + ((high - value / magnitude) / (high - low)) * 125;
   const paths: string[] = [],
