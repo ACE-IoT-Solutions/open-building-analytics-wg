@@ -1,4 +1,4 @@
-import type { Command, Reply, Snapshot } from "./protocol";
+import type { Command, Reply, Snapshot, Observation } from "./protocol";
 export class EconomizerEngine {
   private worker = new Worker(
     new URL("../../workers/economizer.worker.ts", import.meta.url),
@@ -51,9 +51,22 @@ export class EconomizerEngine {
     ]) as Promise<Snapshot>;
   }
   read(token: string, index: number) {
-    return this.call({ type: "read", token, index }) as Promise<
-      [boolean, boolean]
+    return this.call({ type: "read", token, index }) as Promise<Observation>;
+  }
+  window(token: string, start: number, count = 200) {
+    return this.call({ type: "window", token, start, count }) as Promise<
+      Observation[]
     >;
+  }
+  parameters(ruleId: string, paramsJson: string) {
+    return this.call({
+      type: "parameters",
+      ruleId,
+      paramsJson,
+    }) as Promise<Snapshot>;
+  }
+  invalidate() {
+    return this.call({ type: "invalidate" });
   }
   export(token: string) {
     return this.call({ type: "export", token }) as Promise<{

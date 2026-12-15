@@ -1,5 +1,8 @@
 /** UTF-8 CSV and typed numeric ingress only. This module contains no rule logic. */
-export function parseCsv(bytes: ArrayBuffer): {
+export function parseCsv(
+  bytes: ArrayBuffer,
+  allowEmpty = false,
+): {
   headers: string[];
   rows: string[][];
 } {
@@ -54,7 +57,8 @@ export function parseCsv(bytes: ArrayBuffer): {
     throw new Error("CSV headers must be nonempty.");
   if (new Set(headers).size !== headers.length)
     throw new Error("Duplicate CSV headers.");
-  if (!records.length) throw new Error("CSV has no observations.");
+  if (!records.length && !allowEmpty)
+    throw new Error("CSV has no observations.");
   if (records.length > 250_000) throw new Error("CSV exceeds 250,000 rows.");
   if (records.some((r) => r.length !== headers.length))
     throw new Error("CSV row width differs from its header.");
