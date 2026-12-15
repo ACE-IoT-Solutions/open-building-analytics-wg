@@ -12,7 +12,12 @@ from packages.sql.openfdd_profile import evaluate  # noqa: E402
 from packages.sql.openfdd_profile.conformance import FIELDS  # noqa: E402
 from packages.sql.openfdd_profile.transport import read_csv  # noqa: E402
 
-CASES = sorted((ROOT / "rules/openfdd").glob("*/vectors/*/case.json"))
+CASES = sorted(
+    path
+    for number in range(1, 16)
+    for path in (ROOT / "rules/openfdd" / f"fc{number}").glob("vectors/*/case.json")
+)
+assert {p.parents[2].name for p in CASES} == {f"fc{number}" for number in range(1, 16)}
 assert len(CASES) == 413, "Complete original369 plus separately frozen44 required"
 assert len({(p.parents[2].name, json.loads(p.read_text())["id"]) for p in CASES}) == 413
 
