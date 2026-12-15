@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "raw": {
+      "type": "array",
+      "items": {
+        "type": "boolean"
+      }
+    },
+    "confirmed": {
+      "type": "array",
+      "items": {
+        "type": "boolean"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "fault",
+            "pass",
+            "not_assessed",
+            "not_applicable"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "faultSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "coveredSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "activeSeconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "faultSeconds",
+        "coveredSeconds",
+        "activeSeconds"
+      ],
+      "additionalProperties": false
+    },
+    "profileId": {
+      "const": "openfdd-ahu-screening-postgres-16b34032-v1"
+    },
+    "sourceSummary": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "faultHours": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$",
+              "not": {
+                "type": "string",
+                "pattern": "\\s"
+              }
+            },
+            "coveredHours": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$",
+              "not": {
+                "type": "string",
+                "pattern": "\\s"
+              }
+            },
+            "activeHours": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$",
+              "not": {
+                "type": "string",
+                "pattern": "\\s"
+              }
+            },
+            "faultPercent": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[+-]?[0-9]+(?:\\.[0-9]+)?$",
+              "not": {
+                "type": "string",
+                "pattern": "\\s"
+              }
+            }
+          },
+          "required": [
+            "faultHours",
+            "coveredHours",
+            "faultPercent"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "raw",
+    "confirmed",
+    "summary",
+    "profileId",
+    "sourceSummary"
+  ],
+  "additionalProperties": false,
+  "$id": "https://open-building-analytics.org/spec/source-screening-expected.schema.json"
+}

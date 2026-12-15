@@ -9,6 +9,11 @@ export interface RuleInput {
 }
 export type AparBinding =
   import("./generated/cards").HttpsOpenBuildingAnalyticsOrgSpecAparBindingSchemaJson;
+export type ScreeningBinding =
+  import("./generated/cards").SourceScreeningCase["screeningBinding"];
+export type ScreeningSourceSummary = NonNullable<
+  import("./generated/cards").SourceScreeningExpected["sourceSummary"]
+>;
 export interface SourceExecution {
   version: string;
   clockMicroseconds: string[];
@@ -37,7 +42,7 @@ export interface RuleOutput {
   timeline: { timestamps: Float64Array; raw: Int8Array; confirmed: Int8Array };
   summary: Summary;
   profileId?: string;
-  sourceSummary?: SourceSummary | null;
+  sourceSummary?: SourceSummary | ScreeningSourceSummary | null;
   sourceExecution?: SourceExecution;
 }
 export interface EngineRequest {
@@ -48,6 +53,7 @@ export interface EngineRequest {
   input?: RuleInput;
   params?: Record<string, number>;
   aparBinding?: AparBinding;
+  screeningBinding?: ScreeningBinding;
 }
 export interface EngineResponse {
   requestId: number;
@@ -105,8 +111,9 @@ export class Engine {
     input: RuleInput,
     params: Record<string, number>,
     aparBinding?: AparBinding,
+    screeningBinding?: ScreeningBinding,
   ): Promise<RuleOutput> {
-    if (ruleId.startsWith("apar."))
+    if (ruleId.startsWith("apar.") && screeningBinding == null)
       return this.aparTransport.run(ruleId, input, params, aparBinding);
     return (await this.request({
       type: "run",
@@ -114,6 +121,7 @@ export class Engine {
       input,
       params,
       aparBinding,
+      screeningBinding,
     })) as RuleOutput;
   }
   close() {

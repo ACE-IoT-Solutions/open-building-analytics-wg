@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import type { SourceExecution, SourceSummary } from "../lib/runtime";
+import type {
+  SourceExecution,
+  SourceSummary,
+  ScreeningSourceSummary,
+} from "../lib/runtime";
 defineProps<{
   profileId: string;
   execution: SourceExecution;
-  summary: SourceSummary | null;
+  summary: SourceSummary | ScreeningSourceSummary | null;
   sample: number;
 }>();
 </script>

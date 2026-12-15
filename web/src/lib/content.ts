@@ -12,10 +12,14 @@ export async function loadRule(id: string): Promise<Rule> {
 export type CanonicalRule = Rule & {
   pipeline: Exclude<
     Rule["pipeline"],
-    { profile: unknown } | { vpacc: unknown }
+    { profile: unknown } | { vpacc: unknown } | { sourceScreening: unknown }
   >;
 };
 /** Metadata distinction only; never evaluate source AST or timing in the browser. */
 export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
-  return !("profile" in rule.pipeline) && !("vpacc" in rule.pipeline);
+  return (
+    !("profile" in rule.pipeline) &&
+    !("vpacc" in rule.pipeline) &&
+    !("sourceScreening" in rule.pipeline)
+  );
 }

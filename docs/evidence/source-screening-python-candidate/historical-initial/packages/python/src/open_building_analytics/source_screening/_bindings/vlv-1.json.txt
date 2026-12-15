@@ -1,0 +1,180 @@
+{
+  "cardId": "openfdd.vlv-1",
+  "sourceRuleId": "VLV-1",
+  "roles": {
+    "required": [
+      {
+        "name": "cooling_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "discharge_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "\u00b0C"
+      },
+      {
+        "name": "discharge_air_temperature_setpoint",
+        "quantityKind": "temperature",
+        "unit": "\u00b0C"
+      },
+      {
+        "name": "mixed_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "\u00b0C"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "confirmationSeconds",
+      "description": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.",
+      "unit": "s",
+      "default": 900.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "mixedTemperatureDelta",
+      "label": "mixedTemperatureDelta",
+      "description": "identity finite binary64; original wire key mat_leak_delta.",
+      "unit": "K",
+      "default": 1.111111,
+      "min": 0.277778,
+      "max": 6.666667,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "requireRunProof",
+      "description": "identity finite binary64; original wire key require_run_proof.",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "supplyTemperatureError",
+      "label": "supplyTemperatureError",
+      "description": "identity finite binary64; original wire key sat_err.",
+      "unit": "K",
+      "default": 1.111111,
+      "min": 0.277778,
+      "max": 4.444444,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared poll cadence",
+      "description": "Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "steps": [
+    "Bind the declared own-AHU columns and explicit resolved-proof provenance. Missing cells retain literal SQL CASE/COALESCE behavior; no canonical measurement-validity gate.",
+    "Apply the exact original source fan/proof/startup branches documented in the notes.",
+    "coolingPercent <= 5 AND ((SP known AND SAT < SP - supplyTemperatureError) OR (MAT known AND SAT < MAT - mixedTemperatureDelta))",
+    "Compute eligible completed forward holds up to 3600 seconds, with last hold zero. Long gaps break confirmation.",
+    "Apply the original retrospective current-forward-held confirmation and source summary; preserve nullable exact decimals and pre-hour common counters."
+  ],
+  "source": {
+    "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+    "template": "sql/fdd/postgres/rules/vlv1_clg_valve_leak.sql",
+    "sha256": "dbf2c76a46afd5c1a8b632a55d8031d7ad06fdb028a5562f9794d8a8e6fd92dd",
+    "licence": "MIT; original OBA teaching prose/figures use project CC BY 4.0 terms"
+  },
+  "sourceTemporal": {
+    "held": "original exact positive forward interval<=3600 seconds; last0",
+    "confirmation": "original retrospective current-forward-held cumulative streak",
+    "startup": "none in this SQL template",
+    "streaming": false
+  },
+  "wireParameters": [
+    {
+      "name": "confirmationSeconds",
+      "sourceWireKey": "confirm_min",
+      "sourceUnit": "MIN",
+      "sourceDefault": 15.0,
+      "sourceMinimum": 0.0,
+      "sourceMaximum": 60.0,
+      "sqlPlaceholder": "CONFIRM_SECONDS",
+      "unit": "s",
+      "default": 900.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "wireAdapter": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60"
+    },
+    {
+      "name": "mixedTemperatureDelta",
+      "sourceWireKey": "mat_leak_delta",
+      "sourceUnit": "K",
+      "sourceDefault": 1.111111,
+      "sourceMinimum": 0.277778,
+      "sourceMaximum": 6.666667,
+      "sqlPlaceholder": "MAT_LEAK_DELTA",
+      "unit": "K",
+      "default": 1.111111,
+      "min": 0.277778,
+      "max": 6.666667,
+      "wireAdapter": "identity finite binary64"
+    },
+    {
+      "name": "requireRunProof",
+      "sourceWireKey": "require_run_proof",
+      "sourceUnit": "boolean",
+      "sourceDefault": 1.0,
+      "sourceMinimum": 0.0,
+      "sourceMaximum": 1.0,
+      "sqlPlaceholder": "REQUIRE_RUN_PROOF",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "wireAdapter": "identity finite binary64"
+    },
+    {
+      "name": "supplyTemperatureError",
+      "sourceWireKey": "sat_err",
+      "sourceUnit": "K",
+      "sourceDefault": 1.111111,
+      "sourceMinimum": 0.277778,
+      "sourceMaximum": 4.444444,
+      "sqlPlaceholder": "SAT_ERR",
+      "unit": "K",
+      "default": 1.111111,
+      "min": 0.277778,
+      "max": 4.444444,
+      "wireAdapter": "identity finite binary64"
+    }
+  ],
+  "sourceSummaryFields": [
+    "faultHours",
+    "coveredHours",
+    "activeHours",
+    "faultPercent"
+  ]
+}

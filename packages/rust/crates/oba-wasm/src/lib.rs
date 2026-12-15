@@ -2,9 +2,11 @@
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 mod apar;
+mod screening;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};
 use oba_rules::{Inputs, Params};
+pub use screening::{preflight_screening, run_screening};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
@@ -44,6 +46,14 @@ pub fn run(
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    if oba_rules::describe(id).map_err(error)?["pipeline"]
+        .get("sourceScreening")
+        .is_some()
+    {
+        return Err(error(
+            "invalid_binding at /screeningBinding: use run_screening with explicit binding",
+        ));
+    }
     let mut input = Inputs {
         timestamps: checked_timestamps(timestamps)?,
         columns: Default::default(),
@@ -157,6 +167,14 @@ pub fn run_source(
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    if oba_rules::describe(id).map_err(error)?["pipeline"]
+        .get("sourceScreening")
+        .is_some()
+    {
+        return Err(error(
+            "invalid_binding at /screeningBinding: use run_screening with explicit binding",
+        ));
+    }
     use oba_rules::source_profile::{SourceInput, SourceTimestamp};
     let mut input = SourceInput {
         timestamps: checked_timestamps(timestamps)?

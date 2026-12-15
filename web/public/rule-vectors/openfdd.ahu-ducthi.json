@@ -1,0 +1,335 @@
+{
+  "ruleId": "openfdd.ahu-ducthi",
+  "vectors": [
+    {
+      "id": "comparison-equality",
+      "kind": "boundary",
+      "title": "Comparison equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exact integer equality on the strict source comparison is false. CMD equality0.05 is off on both sides; inclusive closed command alone is not a leak fault. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/comparison-equality/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/comparison-equality/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/comparison-equality/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "title": "Empty",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Empty original SQL has no group row/sourceSummary; common counters0 and no_data. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/empty/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/empty/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/empty/expected.json"
+      }
+    },
+    {
+      "id": "exact-hour-gap-cap",
+      "kind": "gap",
+      "title": "Exact hour gap cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exactly3600s is eligible. First forward interval meets inclusive confirmation3600, and next60s remains in the same true streak. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/exact-hour-gap-cap/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/exact-hour-gap-cap/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/exact-hour-gap-cap/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "100 > 0+62.21; known own fan on. Explicit confirmation0 labels every raw-true row; last row holds0. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/fault/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/fault/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/fault/expected.json"
+      }
+    },
+    {
+      "id": "gap-resets-pending-streak",
+      "kind": "gap",
+      "title": "Gap resets pending streak",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Offsets0/300/600/4500/4800 hold300/300/0/300/0s. Gap3900s resets a nonzero true streak. SAT first row is startup false; its300s prior streak cannot join the300s returned streak. Others already confirm the second held interval before the gap. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/gap-resets-pending-streak/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/gap-resets-pending-streak/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/gap-resets-pending-streak/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The selected comparison is false with known source gates; source-covered is600s, not proof of complete physical health. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/healthy/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/healthy/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/healthy/expected.json"
+      }
+    },
+    {
+      "id": "irregular-forward-holds",
+      "kind": "irregular",
+      "title": "Irregular forward holds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Offsets0/300/390/600 hold300/90/210/0s. Confirm120 counts the current forward interval. SAT startup makes row0 false; its90s true interval is pending and the210s interval confirms. Other rules confirm on the first300s hold. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/irregular-forward-holds/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/irregular-forward-holds/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/irregular-forward-holds/expected.json"
+      }
+    },
+    {
+      "id": "known-off",
+      "kind": "gate_off",
+      "title": "Known off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Own fan off stops the fan-gated comparison; resolved proof1 remains known. CMD-1 is explicitly gate-exempt: this is off/off agreement, not a fabricated operational gate. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/known-off/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/known-off/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/known-off/expected.json"
+      }
+    },
+    {
+      "id": "missing-first-required-measurement",
+      "kind": "missing",
+      "title": "Missing first required measurement",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The required column exists but its cells are NULL. The source CASE returns false; full600s remains covered. No canonical all-input quality gate is added. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/missing-first-required-measurement/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/missing-first-required-measurement/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/missing-first-required-measurement/expected.json"
+      }
+    },
+    {
+      "id": "missing-status-known-command-off",
+      "kind": "boundary",
+      "title": "Missing status known command off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A known command0 is fan off when status is NULL; pressure cannot substitute for a known-off command. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/missing-status-known-command-off/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/missing-status-known-command-off/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/missing-status-known-command-off/expected.json"
+      }
+    },
+    {
+      "id": "missing-status-known-command-on",
+      "kind": "boundary",
+      "title": "Missing status known command on",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A known command1 supplies on evidence when status is NULL; ordinary high-pressure comparison is true. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/missing-status-known-command-on/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/missing-status-known-command-on/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/missing-status-known-command-on/expected.json"
+      }
+    },
+    {
+      "id": "modern-microsecond-holds",
+      "kind": "irregular",
+      "title": "Modern microsecond holds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "ISO source clocks carry exact1us/1us/0 holds; total2us is projected once, never obtained by epoch-f64 subtraction. Poll600 makes SAT startup one row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/modern-microsecond-holds/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/modern-microsecond-holds/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/modern-microsecond-holds/expected.json"
+      }
+    },
+    {
+      "id": "negative-pressure-proxy",
+      "kind": "boundary",
+      "title": "Negative pressure proxy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "abs(-100)=100>49.768 and-100>-200+50=-150. Unknown fan permits magnitude evidence; do not replace abs(P) with P. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/negative-pressure-proxy/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/negative-pressure-proxy/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/negative-pressure-proxy/expected.json"
+      }
+    },
+    {
+      "id": "null-discharge_air_static_pressure",
+      "kind": "missing",
+      "title": "Null discharge_air_static_pressure",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/null-discharge_air_static_pressure/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/null-discharge_air_static_pressure/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/null-discharge_air_static_pressure/expected.json"
+      }
+    },
+    {
+      "id": "null-discharge_air_static_pressure_setpoint",
+      "kind": "missing",
+      "title": "Null discharge_air_static_pressure_setpoint",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/null-discharge_air_static_pressure_setpoint/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/null-discharge_air_static_pressure_setpoint/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/null-discharge_air_static_pressure_setpoint/expected.json"
+      }
+    },
+    {
+      "id": "null-supply_fan_command",
+      "kind": "missing",
+      "title": "Null supply_fan_command",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only this required measurement is NULL; all columns stay present. Known status supplies DUCTHI fan proof, or VLV alternate known target branch is independently true. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/null-supply_fan_command/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/null-supply_fan_command/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/null-supply_fan_command/expected.json"
+      }
+    },
+    {
+      "id": "one-microsecond-above-gap-cap",
+      "kind": "gap",
+      "title": "One microsecond above gap cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A3600.000001s gap is strictly too long and contributes0. Confirmation0 can label true, but creates no duration. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/one-microsecond-above-gap-cap/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/one-microsecond-above-gap-cap/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/one-microsecond-above-gap-cap/expected.json"
+      }
+    },
+    {
+      "id": "pressure-proxy-equality",
+      "kind": "boundary",
+      "title": "Pressure proxy equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "High-pressure condition holds but abs(50)>50 fails strictly. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/pressure-proxy-equality/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/pressure-proxy-equality/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/pressure-proxy-equality/expected.json"
+      }
+    },
+    {
+      "id": "pressure-proxy-not-status-override",
+      "kind": "fault",
+      "title": "Pressure proxy not status override",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Own fan entirely unknown permits pressure proxy100>49.768 and100>62.21. DUCTHI has no rp aggregate. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/pressure-proxy-not-status-override/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/pressure-proxy-not-status-override/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/pressure-proxy-not-status-override/expected.json"
+      }
+    },
+    {
+      "id": "single-row-no-held-tail",
+      "kind": "boundary",
+      "title": "Single row no held tail",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A final-only observation contributes no held interval, even if raw/confirmed true. SAT first startup row remains false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/single-row-no-held-tail/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/single-row-no-held-tail/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/single-row-no-held-tail/expected.json"
+      }
+    },
+    {
+      "id": "source-default-confirmation",
+      "kind": "fault",
+      "title": "Source default confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Original confirmation default300s; forward-held threshold is inclusive. These literal flags include SATDEV two-row startup only. Nominal poll300 remains explicit even for SIMUL actual60s observations. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/source-default-confirmation/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/source-default-confirmation/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/source-default-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "status-off-wins-command-on",
+      "kind": "gate_off",
+      "title": "Status off wins command on",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Nonnull status0 wins over command1; high pressure cannot override proven-off fan. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-ducthi/status-off-wins-command-on/case.json",
+        "input": "../vectors/openfdd.ahu-ducthi/status-off-wins-command-on/input.csv",
+        "expected": "../vectors/openfdd.ahu-ducthi/status-off-wins-command-on/expected.json"
+      }
+    }
+  ]
+}

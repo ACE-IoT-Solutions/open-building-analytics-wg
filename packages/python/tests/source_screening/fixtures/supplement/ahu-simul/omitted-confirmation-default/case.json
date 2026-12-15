@@ -1,0 +1,26 @@
+{
+  "id": "omitted-confirmation-default",
+  "kind": "fault",
+  "ruleId": "openfdd.ahu-simul",
+  "sourceRuleId": "AHU-SIMUL",
+  "proposedProfileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+  "params": {},
+  "pollSeconds": 300,
+  "binding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "heating_valve_position_command": "heating_valve_position_command",
+      "cooling_valve_position_command": "cooling_valve_position_command",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "source": "Original Open-FDD16b34032 SQL plus OBA1897 common projection",
+    "derivation": "No confirmationSeconds key is supplied. Original defaults are300/600/300/600/900/900s for DUCT/SAT/SIMUL/CMD/DMP/VLV. Each eligible forward hold is300s and last0. SAT startup raw0 at row0, then its600s default confirms row2; CMD600 confirms row1; DMP/VLV900 confirm row2; DUCT/SIMUL300 confirm row0. Decimal hours use20 fractional digits for ratios below1; nonzero percentages use16."
+  },
+  "sourceSummaryBasis": "Hand-derived exact decimal strings from pinned PG17 NUMERIC division/scale rules; frozen before this control's first original SQL replay."
+}

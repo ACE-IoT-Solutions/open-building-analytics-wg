@@ -1,0 +1,11 @@
+{
+  "scope": "Before-correction transport expectations; original inputs and five-field goldens remain unchanged",
+  "controls": [
+    {"id":"full-apar-foreign-screening-binding-invalidates-token","sequence":["successful APAR full registration yields token","full APAR attempt with foreign screeningBinding fails","run-retained with previous token"],"expectedLast":{"code":"stale_apar_input"}},
+    {"id":"screening-falsy-root-params-false","params":false,"expected":{"code":"invalid_parameter","path":"/params"}},
+    {"id":"screening-falsy-root-params-zero","params":0,"expected":{"code":"invalid_parameter","path":"/params"}},
+    {"id":"screening-falsy-root-params-empty-string","params":"","expected":{"code":"invalid_parameter","path":"/params"}},
+    {"id":"reserved-numeric-equipment-column","columns.equipment_id":"Float64Array length1","equipment_ids":["AHU-six","AHU-six","AHU-six"],"expected":{"code":"invalid_input","path":"/columns/equipment_id"}},
+    {"id":"dynamic-column-pointer","columns.a/b~c":"Float32Array length3","expected":{"code":"invalid_input","path":"/columns/a~1b~0c"}}
+  ]
+}

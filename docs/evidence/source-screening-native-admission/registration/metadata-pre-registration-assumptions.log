@@ -1,0 +1,429 @@
+FFFFFF............F......FFFFFF.........                                 [100%]
+=================================== FAILURES ===================================
+_________ test_card_is_explicit_unavailable_fixed_profile[ahu-ducthi] __________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/ahu-ducthi/card.yaml')
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_card_is_explicit_unavailable_fixed_profile(path):
+        card = read(path)
+        assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
+        assert not validate_card(card, ROOT)
+        assert card["status"] == "draft"
+>       assert all(
+            c["status"] == "not_implemented" and c["path"] is None
+            for c in card["implementations"].values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_card_is_explicit_unavailable_fixed_profile.<locals>.<genexpr> at 0x1073cedc0>)
+
+conformance/tests/test_source_screening_metadata.py:42: AssertionError
+____________ test_card_is_explicit_unavailable_fixed_profile[dmp-1] ____________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/dmp-1/card.yaml')
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_card_is_explicit_unavailable_fixed_profile(path):
+        card = read(path)
+        assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
+        assert not validate_card(card, ROOT)
+        assert card["status"] == "draft"
+>       assert all(
+            c["status"] == "not_implemented" and c["path"] is None
+            for c in card["implementations"].values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_card_is_explicit_unavailable_fixed_profile.<locals>.<genexpr> at 0x1073cfed0>)
+
+conformance/tests/test_source_screening_metadata.py:42: AssertionError
+__________ test_card_is_explicit_unavailable_fixed_profile[ahu-simul] __________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/ahu-simul/card.yaml')
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_card_is_explicit_unavailable_fixed_profile(path):
+        card = read(path)
+        assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
+        assert not validate_card(card, ROOT)
+        assert card["status"] == "draft"
+>       assert all(
+            c["status"] == "not_implemented" and c["path"] is None
+            for c in card["implementations"].values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_card_is_explicit_unavailable_fixed_profile.<locals>.<genexpr> at 0x1073cf1d0>)
+
+conformance/tests/test_source_screening_metadata.py:42: AssertionError
+_________ test_card_is_explicit_unavailable_fixed_profile[ahu-satdev] __________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/ahu-satdev/card.yaml')
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_card_is_explicit_unavailable_fixed_profile(path):
+        card = read(path)
+        assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
+        assert not validate_card(card, ROOT)
+        assert card["status"] == "draft"
+>       assert all(
+            c["status"] == "not_implemented" and c["path"] is None
+            for c in card["implementations"].values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_card_is_explicit_unavailable_fixed_profile.<locals>.<genexpr> at 0x1074f0a00>)
+
+conformance/tests/test_source_screening_metadata.py:42: AssertionError
+____________ test_card_is_explicit_unavailable_fixed_profile[cmd-1] ____________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/cmd-1/card.yaml')
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_card_is_explicit_unavailable_fixed_profile(path):
+        card = read(path)
+        assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
+        assert not validate_card(card, ROOT)
+        assert card["status"] == "draft"
+>       assert all(
+            c["status"] == "not_implemented" and c["path"] is None
+            for c in card["implementations"].values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_card_is_explicit_unavailable_fixed_profile.<locals>.<genexpr> at 0x1074f17d0>)
+
+conformance/tests/test_source_screening_metadata.py:42: AssertionError
+____________ test_card_is_explicit_unavailable_fixed_profile[vlv-1] ____________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/vlv-1/card.yaml')
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_card_is_explicit_unavailable_fixed_profile(path):
+        card = read(path)
+        assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
+        assert not validate_card(card, ROOT)
+        assert card["status"] == "draft"
+>       assert all(
+            c["status"] == "not_implemented" and c["path"] is None
+            for c in card["implementations"].values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_card_is_explicit_unavailable_fixed_profile.<locals>.<genexpr> at 0x1074f1f20>)
+
+conformance/tests/test_source_screening_metadata.py:42: AssertionError
+__________________ test_binding_mutations_refuse[capability] ___________________
+
+mutation = 'capability'
+
+    @pytest.mark.parametrize(
+        "mutation", ["sourceId", "family", "unit", "bounds", "roles", "steps", "capability"]
+    )
+    def test_binding_mutations_refuse(mutation):
+        card = copy.deepcopy(read(CARDS[0]))
+        if mutation == "sourceId":
+            card["pipeline"]["sourceScreening"]["sourceRuleId"] = "FC1"
+        elif mutation == "family":
+            card["family"] = "apar"
+        elif mutation == "unit":
+            card["parameters"][0]["unit"] = "min"
+        elif mutation == "bounds":
+            card["parameters"][0]["max"] += 1
+        elif mutation == "roles":
+            card["roles"]["required"].pop()
+        elif mutation == "steps":
+            card["logic"]["steps"] = ["Use canonical confirmation instead"]
+        else:
+            card["implementations"]["rust"]["status"] = "implemented"
+>       assert validate_card(card, ROOT)
+E       AssertionError: assert []
+E        +  where [] = validate_card({'applicability': {'limitations': 'Draft metadata only. Independent source/corpus review covers the original163 cases ...control', 'derivedFrom': ['Open-FDD AHU-DUCTHI PostgreSQL template 16b34032'], 'equipment': ['air-handling-unit'], ...}, PosixPath('/private/tmp/oba-source-screening-native-admission-20261215'))
+
+conformance/tests/test_source_screening_metadata.py:92: AssertionError
+______ test_public_python_refuses_before_input_or_parameters[ahu-ducthi] _______
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/ahu-ducthi/card.yaml')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1074ecc30>
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_public_python_refuses_before_input_or_parameters(path, monkeypatch):
+        from open_building_analytics import engine
+    
+        monkeypatch.setattr(engine, "describe", lambda _: read(path))
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+>           engine.run(read(path)["id"], cast(Any, object()), {"bad": object()})
+
+conformance/tests/test_source_screening_metadata.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/python/src/open_building_analytics/engine.py:82: in run
+    return evaluate_batch(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:110: in evaluate_batch
+    actual = evaluate_exact(rule_id, frame, params, screening_binding=screening_binding)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:79: in evaluate_exact
+    return evaluate_candidate(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/engine.py:15: in evaluate_candidate
+    selected, threshold, startup_rows = parameters(rule, params)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule = {'cardId': 'openfdd.ahu-ducthi', 'parameters': [{'default': 300.0, 'defaultSource': 'openfdd-5.1.0', 'description': 'b...e69e4376d95322ab90430e9eb99506a214f3374a28e3c7cefd87e323c4', 'template': 'sql/fdd/postgres/rules/ahu_ducthi.sql'}, ...}
+overrides = {'bad': <object object at 0x108e38a90>}
+
+    def parameters(rule: dict, overrides: object) -> tuple[dict[str, float], SqlLiteral, int]:
+        if overrides is None:
+            overrides = {}
+        if not isinstance(overrides, Mapping):
+            raise ScreeningError("invalid_parameter", "Expected a parameter mapping", "/params")
+        declared = {entry["name"]: entry for entry in rule["parameters"]}
+        for name in overrides:
+            if name not in declared:
+>               raise ScreeningError(
+                    "invalid_parameter", "Unknown canonical parameter", pointer("/params", name)
+                )
+E               open_building_analytics.source_screening.contracts.ScreeningError: Unknown canonical parameter
+
+packages/python/src/open_building_analytics/source_screening/contracts.py:40: ScreeningError
+_________ test_public_python_refuses_before_input_or_parameters[dmp-1] _________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/dmp-1/card.yaml')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a279f30>
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_public_python_refuses_before_input_or_parameters(path, monkeypatch):
+        from open_building_analytics import engine
+    
+        monkeypatch.setattr(engine, "describe", lambda _: read(path))
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+>           engine.run(read(path)["id"], cast(Any, object()), {"bad": object()})
+
+conformance/tests/test_source_screening_metadata.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/python/src/open_building_analytics/engine.py:82: in run
+    return evaluate_batch(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:110: in evaluate_batch
+    actual = evaluate_exact(rule_id, frame, params, screening_binding=screening_binding)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:79: in evaluate_exact
+    return evaluate_candidate(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/engine.py:15: in evaluate_candidate
+    selected, threshold, startup_rows = parameters(rule, params)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule = {'cardId': 'openfdd.dmp-1', 'parameters': [{'default': 900.0, 'defaultSource': 'openfdd-5.1.0', 'description': 'binary...77878f5043e91a388dbd00358e7cbe05ab31ff8e346715d36', 'template': 'sql/fdd/postgres/rules/dmp1_oa_damper_leak.sql'}, ...}
+overrides = {'bad': <object object at 0x108e3bc70>}
+
+    def parameters(rule: dict, overrides: object) -> tuple[dict[str, float], SqlLiteral, int]:
+        if overrides is None:
+            overrides = {}
+        if not isinstance(overrides, Mapping):
+            raise ScreeningError("invalid_parameter", "Expected a parameter mapping", "/params")
+        declared = {entry["name"]: entry for entry in rule["parameters"]}
+        for name in overrides:
+            if name not in declared:
+>               raise ScreeningError(
+                    "invalid_parameter", "Unknown canonical parameter", pointer("/params", name)
+                )
+E               open_building_analytics.source_screening.contracts.ScreeningError: Unknown canonical parameter
+
+packages/python/src/open_building_analytics/source_screening/contracts.py:40: ScreeningError
+_______ test_public_python_refuses_before_input_or_parameters[ahu-simul] _______
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/ahu-simul/card.yaml')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a20a0f0>
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_public_python_refuses_before_input_or_parameters(path, monkeypatch):
+        from open_building_analytics import engine
+    
+        monkeypatch.setattr(engine, "describe", lambda _: read(path))
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+>           engine.run(read(path)["id"], cast(Any, object()), {"bad": object()})
+
+conformance/tests/test_source_screening_metadata.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/python/src/open_building_analytics/engine.py:82: in run
+    return evaluate_batch(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:110: in evaluate_batch
+    actual = evaluate_exact(rule_id, frame, params, screening_binding=screening_binding)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:79: in evaluate_exact
+    return evaluate_candidate(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/engine.py:15: in evaluate_candidate
+    selected, threshold, startup_rows = parameters(rule, params)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule = {'cardId': 'openfdd.ahu-simul', 'parameters': [{'default': 300.0, 'defaultSource': 'openfdd-5.1.0', 'description': 'bi...0a92c3673dcb23766acfe04ce3cf30c2d1ee9866b67f3f0b13e023a1a72', 'template': 'sql/fdd/postgres/rules/ahu_simul.sql'}, ...}
+overrides = {'bad': <object object at 0x108e39830>}
+
+    def parameters(rule: dict, overrides: object) -> tuple[dict[str, float], SqlLiteral, int]:
+        if overrides is None:
+            overrides = {}
+        if not isinstance(overrides, Mapping):
+            raise ScreeningError("invalid_parameter", "Expected a parameter mapping", "/params")
+        declared = {entry["name"]: entry for entry in rule["parameters"]}
+        for name in overrides:
+            if name not in declared:
+>               raise ScreeningError(
+                    "invalid_parameter", "Unknown canonical parameter", pointer("/params", name)
+                )
+E               open_building_analytics.source_screening.contracts.ScreeningError: Unknown canonical parameter
+
+packages/python/src/open_building_analytics/source_screening/contracts.py:40: ScreeningError
+______ test_public_python_refuses_before_input_or_parameters[ahu-satdev] _______
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/ahu-satdev/card.yaml')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a285150>
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_public_python_refuses_before_input_or_parameters(path, monkeypatch):
+        from open_building_analytics import engine
+    
+        monkeypatch.setattr(engine, "describe", lambda _: read(path))
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+>           engine.run(read(path)["id"], cast(Any, object()), {"bad": object()})
+
+conformance/tests/test_source_screening_metadata.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/python/src/open_building_analytics/engine.py:82: in run
+    return evaluate_batch(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:110: in evaluate_batch
+    actual = evaluate_exact(rule_id, frame, params, screening_binding=screening_binding)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:79: in evaluate_exact
+    return evaluate_candidate(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/engine.py:15: in evaluate_candidate
+    selected, threshold, startup_rows = parameters(rule, params)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule = {'cardId': 'openfdd.ahu-satdev', 'parameters': [{'default': 600.0, 'defaultSource': 'openfdd-5.1.0', 'description': 'b...a342a2b1abde0bf482aea73983a54fc27a0e0fbd821a5e764c853a8577', 'template': 'sql/fdd/postgres/rules/ahu_satdev.sql'}, ...}
+overrides = {'bad': <object object at 0x108e3b340>}
+
+    def parameters(rule: dict, overrides: object) -> tuple[dict[str, float], SqlLiteral, int]:
+        if overrides is None:
+            overrides = {}
+        if not isinstance(overrides, Mapping):
+            raise ScreeningError("invalid_parameter", "Expected a parameter mapping", "/params")
+        declared = {entry["name"]: entry for entry in rule["parameters"]}
+        for name in overrides:
+            if name not in declared:
+>               raise ScreeningError(
+                    "invalid_parameter", "Unknown canonical parameter", pointer("/params", name)
+                )
+E               open_building_analytics.source_screening.contracts.ScreeningError: Unknown canonical parameter
+
+packages/python/src/open_building_analytics/source_screening/contracts.py:40: ScreeningError
+_________ test_public_python_refuses_before_input_or_parameters[cmd-1] _________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/cmd-1/card.yaml')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a285bf0>
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_public_python_refuses_before_input_or_parameters(path, monkeypatch):
+        from open_building_analytics import engine
+    
+        monkeypatch.setattr(engine, "describe", lambda _: read(path))
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+>           engine.run(read(path)["id"], cast(Any, object()), {"bad": object()})
+
+conformance/tests/test_source_screening_metadata.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/python/src/open_building_analytics/engine.py:82: in run
+    return evaluate_batch(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:110: in evaluate_batch
+    actual = evaluate_exact(rule_id, frame, params, screening_binding=screening_binding)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:79: in evaluate_exact
+    return evaluate_candidate(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/engine.py:15: in evaluate_candidate
+    selected, threshold, startup_rows = parameters(rule, params)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule = {'cardId': 'openfdd.cmd-1', 'parameters': [{'default': 600.0, 'defaultSource': 'openfdd-5.1.0', 'description': 'binary...c801d706a74d4195bf895aa6cf1e0dda08711c4e303da2165f3', 'template': 'sql/fdd/postgres/rules/cmd1_fan_mismatch.sql'}, ...}
+overrides = {'bad': <object object at 0x108e38fc0>}
+
+    def parameters(rule: dict, overrides: object) -> tuple[dict[str, float], SqlLiteral, int]:
+        if overrides is None:
+            overrides = {}
+        if not isinstance(overrides, Mapping):
+            raise ScreeningError("invalid_parameter", "Expected a parameter mapping", "/params")
+        declared = {entry["name"]: entry for entry in rule["parameters"]}
+        for name in overrides:
+            if name not in declared:
+>               raise ScreeningError(
+                    "invalid_parameter", "Unknown canonical parameter", pointer("/params", name)
+                )
+E               open_building_analytics.source_screening.contracts.ScreeningError: Unknown canonical parameter
+
+packages/python/src/open_building_analytics/source_screening/contracts.py:40: ScreeningError
+_________ test_public_python_refuses_before_input_or_parameters[vlv-1] _________
+
+path = PosixPath('/private/tmp/oba-source-screening-native-admission-20261215/rules/openfdd/vlv-1/card.yaml')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a2a5050>
+
+    @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
+    def test_public_python_refuses_before_input_or_parameters(path, monkeypatch):
+        from open_building_analytics import engine
+    
+        monkeypatch.setattr(engine, "describe", lambda _: read(path))
+        with pytest.raises(NotImplementedError, match="not_implemented"):
+>           engine.run(read(path)["id"], cast(Any, object()), {"bad": object()})
+
+conformance/tests/test_source_screening_metadata.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packages/python/src/open_building_analytics/engine.py:82: in run
+    return evaluate_batch(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:110: in evaluate_batch
+    actual = evaluate_exact(rule_id, frame, params, screening_binding=screening_binding)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/public.py:79: in evaluate_exact
+    return evaluate_candidate(rule_id, frame, params, screening_binding=screening_binding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packages/python/src/open_building_analytics/source_screening/engine.py:15: in evaluate_candidate
+    selected, threshold, startup_rows = parameters(rule, params)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule = {'cardId': 'openfdd.vlv-1', 'parameters': [{'default': 900.0, 'defaultSource': 'openfdd-5.1.0', 'description': 'binary...1a8b632a55d8031d7ad06fdb028a5562f9794d8a8e6fd92dd', 'template': 'sql/fdd/postgres/rules/vlv1_clg_valve_leak.sql'}, ...}
+overrides = {'bad': <object object at 0x108e3ba80>}
+
+    def parameters(rule: dict, overrides: object) -> tuple[dict[str, float], SqlLiteral, int]:
+        if overrides is None:
+            overrides = {}
+        if not isinstance(overrides, Mapping):
+            raise ScreeningError("invalid_parameter", "Expected a parameter mapping", "/params")
+        declared = {entry["name"]: entry for entry in rule["parameters"]}
+        for name in overrides:
+            if name not in declared:
+>               raise ScreeningError(
+                    "invalid_parameter", "Unknown canonical parameter", pointer("/params", name)
+                )
+E               open_building_analytics.source_screening.contracts.ScreeningError: Unknown canonical parameter
+
+packages/python/src/open_building_analytics/source_screening/contracts.py:40: ScreeningError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_source_screening_metadata.py::test_card_is_explicit_unavailable_fixed_profile[ahu-ducthi]
+FAILED conformance/tests/test_source_screening_metadata.py::test_card_is_explicit_unavailable_fixed_profile[dmp-1]
+FAILED conformance/tests/test_source_screening_metadata.py::test_card_is_explicit_unavailable_fixed_profile[ahu-simul]
+FAILED conformance/tests/test_source_screening_metadata.py::test_card_is_explicit_unavailable_fixed_profile[ahu-satdev]
+FAILED conformance/tests/test_source_screening_metadata.py::test_card_is_explicit_unavailable_fixed_profile[cmd-1]
+FAILED conformance/tests/test_source_screening_metadata.py::test_card_is_explicit_unavailable_fixed_profile[vlv-1]
+FAILED conformance/tests/test_source_screening_metadata.py::test_binding_mutations_refuse[capability]
+FAILED conformance/tests/test_source_screening_metadata.py::test_public_python_refuses_before_input_or_parameters[ahu-ducthi]
+FAILED conformance/tests/test_source_screening_metadata.py::test_public_python_refuses_before_input_or_parameters[dmp-1]
+FAILED conformance/tests/test_source_screening_metadata.py::test_public_python_refuses_before_input_or_parameters[ahu-simul]
+FAILED conformance/tests/test_source_screening_metadata.py::test_public_python_refuses_before_input_or_parameters[ahu-satdev]
+FAILED conformance/tests/test_source_screening_metadata.py::test_public_python_refuses_before_input_or_parameters[cmd-1]
+FAILED conformance/tests/test_source_screening_metadata.py::test_public_python_refuses_before_input_or_parameters[vlv-1]
+13 failed, 27 passed in 1.12s

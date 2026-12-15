@@ -1,0 +1,146 @@
+{
+  "cardId": "openfdd.ahu-simul",
+  "sourceRuleId": "AHU-SIMUL",
+  "roles": {
+    "required": [
+      {
+        "name": "heating_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "cooling_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "confirmationSeconds",
+      "description": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.",
+      "unit": "s",
+      "default": 300.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "requireRunProof",
+      "description": "identity finite binary64; original wire key require_run_proof.",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "valveOpenPercent",
+      "label": "valveOpenPercent",
+      "description": "identity finite binary64; original wire key valve_open_pct.",
+      "unit": "%",
+      "default": 10.0,
+      "min": 5.0,
+      "max": 50.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared poll cadence",
+      "description": "Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "steps": [
+    "Bind the declared own-AHU columns and explicit resolved-proof provenance. Missing cells retain literal SQL CASE/COALESCE behavior; no canonical measurement-validity gate.",
+    "Apply the exact original source fan/proof/startup branches documented in the notes.",
+    "heatingPercent > valveOpenPercent AND coolingPercent > valveOpenPercent",
+    "Compute eligible completed forward holds up to 3600 seconds, with last hold zero. Long gaps break confirmation.",
+    "Apply the original retrospective current-forward-held confirmation and source summary; preserve nullable exact decimals and pre-hour common counters."
+  ],
+  "source": {
+    "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+    "template": "sql/fdd/postgres/rules/ahu_simul.sql",
+    "sha256": "5a5520a92c3673dcb23766acfe04ce3cf30c2d1ee9866b67f3f0b13e023a1a72",
+    "licence": "MIT; original OBA teaching prose/figures use project CC BY 4.0 terms"
+  },
+  "sourceTemporal": {
+    "held": "original exact positive forward interval<=3600 seconds; last0",
+    "confirmation": "original retrospective current-forward-held cumulative streak",
+    "startup": "none in this SQL template",
+    "streaming": false
+  },
+  "wireParameters": [
+    {
+      "name": "confirmationSeconds",
+      "sourceWireKey": "confirm_min",
+      "sourceUnit": "MIN",
+      "sourceDefault": 5.0,
+      "sourceMinimum": 0.0,
+      "sourceMaximum": 60.0,
+      "sqlPlaceholder": "CONFIRM_SECONDS",
+      "unit": "s",
+      "default": 300.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "wireAdapter": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60"
+    },
+    {
+      "name": "requireRunProof",
+      "sourceWireKey": "require_run_proof",
+      "sourceUnit": "boolean",
+      "sourceDefault": 1.0,
+      "sourceMinimum": 0.0,
+      "sourceMaximum": 1.0,
+      "sqlPlaceholder": "REQUIRE_RUN_PROOF",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "wireAdapter": "identity finite binary64"
+    },
+    {
+      "name": "valveOpenPercent",
+      "sourceWireKey": "valve_open_pct",
+      "sourceUnit": "PERCENT",
+      "sourceDefault": 10.0,
+      "sourceMinimum": 5.0,
+      "sourceMaximum": 50.0,
+      "sqlPlaceholder": "VALVE_OPEN_PCT",
+      "unit": "%",
+      "default": 10.0,
+      "min": 5.0,
+      "max": 50.0,
+      "wireAdapter": "identity finite binary64"
+    }
+  ],
+  "sourceSummaryFields": [
+    "faultHours",
+    "coveredHours",
+    "activeHours",
+    "faultPercent"
+  ]
+}

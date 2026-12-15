@@ -12,6 +12,10 @@ import referencing
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.source_screening import (
+    validate_card as validate_screening,
+    validate_case as validate_screening_case,
+)
 from scripts.logic_tools import analyse
 from scripts.source_profiles import validate_profile
 from scripts.apar_profiles import validate_apar
@@ -91,6 +95,7 @@ def validate(root=ROOT):
             continue
         errors.extend(f"{label}: profile: {error}" for error in validate_profile(card, root))
         errors.extend(f"{label}: APAR: {error}" for error in validate_apar(card, root))
+        errors.extend(f"{label}: screening: {e}" for e in validate_screening(card, root))
         for source in card["sources"]:
             if source["id"] not in sources:
                 errors.append(f"{label}: unknown source {source['id']}")
@@ -222,13 +227,20 @@ def validate(root=ROOT):
             expected = json.loads((case_path.parent / "expected.json").read_text())
             before = len(errors)
             vpacc = "vpacc" in card["pipeline"]
+            screening = "sourceScreening" in card["pipeline"]
             selected_case_validator = (
-                validator("vpacc-vector-case.schema.json", root) if vpacc else case_validator
+                validator("source-screening-case.schema.json", root)
+                if screening
+                else (validator("vpacc-vector-case.schema.json", root) if vpacc else case_validator)
             )
             selected_expected_validator = (
-                validator("vpacc-vector-expected.schema.json", root)
-                if vpacc
-                else expected_validator
+                validator("source-screening-expected.schema.json", root)
+                if screening
+                else (
+                    validator("vpacc-vector-expected.schema.json", root)
+                    if vpacc
+                    else expected_validator
+                )
             )
             schema_errors(selected_case_validator, case, str(case_path.relative_to(root)))
             schema_errors(selected_expected_validator, expected, str(case_path.relative_to(root)))
@@ -266,7 +278,9 @@ def validate(root=ROOT):
                     if len(values) != len(vpacc_rows):
                         errors.append(f"{case_path}: VPACC diagnostic length differs from input")
             summary = expected["summary"]
-            source_profile = card["pipeline"].get("profile")
+            source_profile = card["pipeline"].get("profile") or card["pipeline"].get(
+                "sourceScreening"
+            )
             if source_profile:
                 if expected.get("profileId") != source_profile["id"]:
                     errors.append(f"{case_path}: expected source profile does not match card")
@@ -299,6 +313,13 @@ def validate(root=ROOT):
                 required = {r["name"] for r in card["roles"]["required"]}
                 if not required.issubset(reader.fieldnames or []):
                     errors.append(f"{case_path}: required CSV role columns missing")
+            if screening:
+                errors.extend(
+                    f"{case_path}: screening: {e}"
+                    for e in validate_screening_case(
+                        card, case, expected, reader.fieldnames or [], rows, root
+                    )
+                )
             if len(expected["raw"]) != len(rows) or len(expected["confirmed"]) != len(rows):
                 errors.append(f"{case_path}: expected series lengths differ from input")
             parameters = {p["name"]: p for p in card["parameters"]}

@@ -138,12 +138,24 @@ fn catalog_separates_definitions_from_native_capabilities() {
         .iter()
         .filter(|card| card["implementations"]["rust"]["status"] != "not_implemented")
         .collect();
-    assert_eq!(native.len(), 59);
+    assert_eq!(native.len(), 65);
+    let screening: BTreeSet<_> = [
+        "ahu-ducthi",
+        "ahu-satdev",
+        "ahu-simul",
+        "cmd-1",
+        "dmp-1",
+        "vlv-1",
+    ]
+    .map(|slug| format!("openfdd.{slug}"))
+    .into_iter()
+    .collect();
     let expected_native: BTreeSet<_> = (1..=15)
         .map(|n| format!("g36.mzvav.fc{n:02}"))
         .chain(std::iter::once("oba.sensor.flatline".to_owned()))
         .chain(source)
         .chain(apar.iter().cloned())
+        .chain(screening.iter().cloned())
         .collect();
     let native_ids: BTreeSet<_> = native
         .iter()
@@ -153,6 +165,23 @@ fn catalog_separates_definitions_from_native_capabilities() {
     assert!(expected_native
         .union(&apar)
         .all(|id| actual.contains_key(id)));
+    for id in &screening {
+        assert!(require_native(id).is_ok());
+        assert!(RuleState::new(id, &Params::new())
+            .err()
+            .unwrap()
+            .contains("batch_only"));
+        assert!(evaluate(
+            id,
+            &Inputs {
+                timestamps: vec![f64::NAN],
+                columns: BTreeMap::new()
+            },
+            &Params::new()
+        )
+        .unwrap_err()
+        .contains("screening_binding"));
+    }
     for number in 1..=15 {
         let id = format!("openfdd.fc{number}");
         let card = describe(&id).unwrap();

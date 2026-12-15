@@ -15,6 +15,8 @@ CASES: list[tuple[Path, Path]] = []
 CARDS: dict[str, Path] = {}
 for directory in sorted((CORPUS / "rules/openfdd").glob("*/card.yaml")):
     card = json.loads(directory.read_text())
+    if card["pipeline"].get("profile", {}).get("id") != "openfdd-postgres-16b34032-v1":
+        continue
     CARDS[card["id"]] = directory
     CASES.extend((directory, path) for path in directory.parent.glob("vectors/*/case.json"))
     if SUPPLEMENT:

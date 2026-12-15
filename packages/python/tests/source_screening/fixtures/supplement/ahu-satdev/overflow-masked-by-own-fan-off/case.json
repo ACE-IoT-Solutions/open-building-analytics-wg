@@ -1,0 +1,28 @@
+{
+  "id": "overflow-masked-by-own-fan-off",
+  "kind": "boundary",
+  "ruleId": "openfdd.ahu-satdev",
+  "sourceRuleId": "AHU-SATDEV",
+  "proposedProfileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0
+  },
+  "pollSeconds": 300,
+  "binding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "discharge_air_temperature": "discharge_air_temperature",
+      "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "source": "Original Open-FDD16b34032 SQL plus OBA1897 common projection",
+    "derivation": "Finite opposite-sign1e308 inputs would overflow the active subtraction. An earlier literal CASE proof/fan blocker returns0, so unused comparison arithmetic must not execute. Covered600s. Resolved proof0 leaves active0 and source COALESCE faultPercent literal0.0; known fan0 with proof1 still has active600 by source proof_active."
+  },
+  "sourceSummaryBasis": "Hand-derived exact decimal strings from pinned PG17 NUMERIC division/scale rules; frozen before this control's first original SQL replay."
+}

@@ -14,8 +14,12 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
         "profile" in card.pipeline ? card.pipeline.profile.id : undefined,
       aparPolicyId:
         "apar" in card.pipeline ? card.pipeline.apar.policyId : undefined,
+      screeningProfileId:
+        "sourceScreening" in card.pipeline
+          ? card.pipeline.sourceScreening.id
+          : undefined,
       roles:
-        "profile" in card.pipeline
+        "profile" in card.pipeline || "sourceScreening" in card.pipeline
           ? [
               ...card.roles.required,
               ...card.roles.optional.map((role) => ({

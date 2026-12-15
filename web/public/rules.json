@@ -14,16 +14,16 @@
     "provenance": "./catalog-provenance.json"
   },
   "provenance": {
-    "buildCommit": "5b74620ea1b9c2abb7766f0693e7294028186833",
+    "buildCommit": "506327441ee0195bd166f44278186e1b6f81391e",
     "worktreeDirty": true,
-    "corpusDigest": "462dacbd295c9b7efc3c77530c2bb5e504724f4272294aade47b016e3a203e87",
+    "corpusDigest": "fa6bcacf87fbbde6903a5f1a781286bc91f0e65b8f9a22fb97292e026f48d167",
     "implementationDigests": {
-      "python": "3ce214c22ed715fc441d5a8776c7c874ae35ad167df4f44c5819a369a63b5a77",
-      "rust": "197f34e70cd41e92e0d09ead7c90f690bb805b427fc5bd4c33105aab12a94093",
-      "sql": "73cee52f6df3f992e89c9b52b66c632aa6656a99b552e6a6306efb1ea664e1de",
-      "r": "f0678db19e5effa19462dc3628b45510ececc07bfc984620d4cdb0e7c872724a",
-      "axon": "ef8aa89aa68c439025d7a211bbac34be0893b496288d174bb303f7fae6205aaa",
-      "cdl": "9dba6c8d7e3e30a5e5eeaf7d5150b43a991bf0eed1fed331fcb17f640466fe8b"
+      "python": "22230c8049c94ba0f2f8272370d8826ee6263c236d40002dedd8bbc9b28595ae",
+      "rust": "5ce70e9ba7e1de8684e3e8e98787b5c011ebba604843142af61d56c777b16ee4",
+      "sql": "6eadd56c48cabd296ee1acec76ed9af27ef13042f3e3c555f1cd9a780bfacded",
+      "r": "8968ae91d56c999b4bba6ca075845e35b36b770ea0f67768a61aa436e7599669",
+      "axon": "cdf83929ee84bff7f6f0552186733811d4f59282ef5d3aad55eaa323a18f9df3",
+      "cdl": "62366b6b79e5469ee869742fcb570431bed1c62b266d1117a65e9967c2a0477f"
     },
     "upstream": {
       "repository": "https://github.com/bbartling/open-fdd.git",
@@ -197,6 +197,11 @@
         "Retrospective hours, partial row windows, UTC microsecond clocks and source decimal summaries require the declared profile; streaming and CDL mapping are not admitted."
       ],
       "ruleIds": [
+        "openfdd.ahu-ducthi",
+        "openfdd.ahu-satdev",
+        "openfdd.ahu-simul",
+        "openfdd.cmd-1",
+        "openfdd.dmp-1",
         "openfdd.fc1",
         "openfdd.fc10",
         "openfdd.fc11",
@@ -211,7 +216,8 @@
         "openfdd.fc6",
         "openfdd.fc7",
         "openfdd.fc8",
-        "openfdd.fc9"
+        "openfdd.fc9",
+        "openfdd.vlv-1"
       ],
       "sourceIds": [
         "oba-original",
@@ -6213,6 +6219,423 @@
       }
     },
     {
+      "id": "openfdd.ahu-ducthi",
+      "title": "Open-FDD SQL screen: High duct static pressure",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "P > Psp + margin, with fan on; unknown fan instead requires abs(P) > pressureOnMinimum. This attributed screen is not a healthy-equipment verdict.",
+      "revision": 2,
+      "status": "draft",
+      "requiredRoles": [
+        "discharge_air_static_pressure",
+        "discharge_air_static_pressure_setpoint",
+        "supply_fan_command"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 22,
+          "casesRequired": 22,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 22,
+          "casesRequired": 22,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 22,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 22,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 22,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+          "casesPassed": 0,
+          "casesRequired": 22,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 22,
+      "source": {
+        "path": "rules/openfdd/ahu-ducthi/card.yaml",
+        "sha256": "004f25f594ec4cb161c24f849612847b1206291657e8eff669dbd0645b490a3c",
+        "commit": "506327441ee0195bd166f44278186e1b6f81391e",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/506327441ee0195bd166f44278186e1b6f81391e/rules/openfdd/ahu-ducthi/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.ahu-ducthi",
+        "definition": "./rules/openfdd.ahu-ducthi.json",
+        "vectors": "./rule-vectors/openfdd.ahu-ducthi.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.ahu-satdev",
+      "title": "Open-FDD SQL screen: Supply temperature deviation",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "abs(SAT - SP) > satDeviation. This attributed screen is not a healthy-equipment verdict.",
+      "revision": 2,
+      "status": "draft",
+      "requiredRoles": [
+        "discharge_air_temperature",
+        "discharge_air_temperature_setpoint"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 27,
+          "casesRequired": 27,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 27,
+          "casesRequired": 27,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+          "casesPassed": 0,
+          "casesRequired": 27,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 27,
+      "source": {
+        "path": "rules/openfdd/ahu-satdev/card.yaml",
+        "sha256": "437f6f22e67202267924aa26d452f9f56baedb5c3ba4fa8d03e764849cf66536",
+        "commit": "506327441ee0195bd166f44278186e1b6f81391e",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/506327441ee0195bd166f44278186e1b6f81391e/rules/openfdd/ahu-satdev/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.ahu-satdev",
+        "definition": "./rules/openfdd.ahu-satdev.json",
+        "vectors": "./rule-vectors/openfdd.ahu-satdev.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.ahu-simul",
+      "title": "Open-FDD SQL screen: Simultaneous heating and cooling commands",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "heatingPercent > valveOpenPercent AND coolingPercent > valveOpenPercent. This attributed screen is not a healthy-equipment verdict.",
+      "revision": 2,
+      "status": "draft",
+      "requiredRoles": [
+        "heating_valve_position_command",
+        "cooling_valve_position_command"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 30,
+          "casesRequired": 30,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 30,
+          "casesRequired": 30,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 30,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 30,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 30,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+          "casesPassed": 0,
+          "casesRequired": 30,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 30,
+      "source": {
+        "path": "rules/openfdd/ahu-simul/card.yaml",
+        "sha256": "8d22fe7a174306aaf55b24c0c84ef8e386a0b5822d31a9665ee20c6839734bba",
+        "commit": "506327441ee0195bd166f44278186e1b6f81391e",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/506327441ee0195bd166f44278186e1b6f81391e/rules/openfdd/ahu-simul/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.ahu-simul",
+        "definition": "./rules/openfdd.ahu-simul.json",
+        "vectors": "./rule-vectors/openfdd.ahu-simul.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.cmd-1",
+      "title": "Open-FDD SQL screen: Fan command and status disagreement",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "(fanCommand > 0.05) != (fanStatus > 0.05). This attributed screen is not a healthy-equipment verdict.",
+      "revision": 2,
+      "status": "draft",
+      "requiredRoles": [
+        "supply_fan_command",
+        "supply_fan_operating_status"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 17,
+          "casesRequired": 17,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 17,
+          "casesRequired": 17,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 17,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 17,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 17,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+          "casesPassed": 0,
+          "casesRequired": 17,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 17,
+      "source": {
+        "path": "rules/openfdd/cmd-1/card.yaml",
+        "sha256": "3f8a7652d36330317bc3f1aaec2eaca12f19e7a53ed37b8d48bb4070283d6243",
+        "commit": "506327441ee0195bd166f44278186e1b6f81391e",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/506327441ee0195bd166f44278186e1b6f81391e/rules/openfdd/cmd-1/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.cmd-1",
+        "definition": "./rules/openfdd.cmd-1.json",
+        "vectors": "./rule-vectors/openfdd.cmd-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.dmp-1",
+      "title": "Open-FDD SQL screen: Closed outdoor damper temperature screen",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "damperPercent <= 5 AND abs(MAT - OAT) < leakDelta. This attributed screen is not a healthy-equipment verdict.",
+      "revision": 2,
+      "status": "draft",
+      "requiredRoles": [
+        "outdoor_air_intake_damper_position_command",
+        "outdoor_air_intake_temperature",
+        "mixed_air_temperature"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 31,
+          "casesRequired": 31,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 31,
+          "casesRequired": 31,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 31,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 31,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 31,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+          "casesPassed": 0,
+          "casesRequired": 31,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 31,
+      "source": {
+        "path": "rules/openfdd/dmp-1/card.yaml",
+        "sha256": "839a241899640dba10af1be93096ffc7583e617ec39f602c0988e69f47ec33dd",
+        "commit": "506327441ee0195bd166f44278186e1b6f81391e",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/506327441ee0195bd166f44278186e1b6f81391e/rules/openfdd/dmp-1/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.dmp-1",
+        "definition": "./rules/openfdd.dmp-1.json",
+        "vectors": "./rule-vectors/openfdd.dmp-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
       "id": "openfdd.fc1",
       "title": "Open-FDD SQL variant: low duct pressure at near-full fan command",
       "family": "openfdd",
@@ -7617,6 +8040,91 @@
         "page": "./#rules/openfdd.fc9",
         "definition": "./rules/openfdd.fc9.json",
         "vectors": "./rule-vectors/openfdd.fc9.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.vlv-1",
+      "title": "Open-FDD SQL screen: Closed cooling valve temperature screen",
+      "family": "openfdd",
+      "category": "control",
+      "equipment": [
+        "air-handling-unit"
+      ],
+      "summary": "coolingPercent <= 5 AND ((SP known AND SAT < SP - supplyTemperatureError) OR (MAT known AND SAT < MAT - mixedTemperatureDelta)). This attributed screen is not a healthy-equipment verdict.",
+      "revision": 2,
+      "status": "draft",
+      "requiredRoles": [
+        "cooling_valve_position_command",
+        "discharge_air_temperature",
+        "discharge_air_temperature_setpoint",
+        "mixed_air_temperature"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 32,
+          "casesRequired": 32,
+          "reports": [
+            "python.json"
+          ]
+        },
+        "rust": {
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 32,
+          "casesRequired": 32,
+          "reports": [
+            "rust.json"
+          ]
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 32,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 32,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 32,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not expressible",
+          "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+          "casesPassed": 0,
+          "casesRequired": 32,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [
+        "python",
+        "rust"
+      ],
+      "browserExampleDeclared": true,
+      "vectorCount": 32,
+      "source": {
+        "path": "rules/openfdd/vlv-1/card.yaml",
+        "sha256": "07b09626a04cbc62f2149eaf25995d5c25eaa52d6acf0c0653075a2dd410a49b",
+        "commit": "506327441ee0195bd166f44278186e1b6f81391e",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/506327441ee0195bd166f44278186e1b6f81391e/rules/openfdd/vlv-1/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.vlv-1",
+        "definition": "./rules/openfdd.vlv-1.json",
+        "vectors": "./rule-vectors/openfdd.vlv-1.json",
         "family": "./#families/openfdd"
       }
     },

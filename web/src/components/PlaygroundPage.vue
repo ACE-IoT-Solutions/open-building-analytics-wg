@@ -211,8 +211,7 @@ function change() {
         </button>
         <p>
           {{ s.profiles.length }} distinct native rules; up to 20 configured
-          jobs, including repeated rules with different parameters. Twenty
-          distinct rules are not yet available.
+          jobs, including repeated rules with different parameters.
         </p>
         <details v-for="job in s.jobs" :key="job.id" class="configuration">
           <summary>
@@ -263,6 +262,23 @@ function change() {
             bindings and derived or qualified supplied context. Mapping does not
             infer them from your CSV. Classifier tolerances must match the
             parameters.
+          </label>
+          <label
+            v-if="
+              s.profiles.find((p) => p.id === job.ruleId)?.screeningProfileId
+            "
+          >
+            Qualified Source screening binding (JSON)
+            <textarea
+              v-model="job.screeningBindingText"
+              rows="12"
+              @input="change"
+            />
+            Supply equipmentId, identity sourceRoleColumns and
+            resolvedProofProvenance explicitly. Map CSV columns and their units
+            below. Unmapped optional operands remain null; a declared optional
+            operand must be mapped to a real CSV column. No proof, aliases or
+            equipment identity are inferred.
           </label>
         </details>
       </fieldset>

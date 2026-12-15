@@ -6,6 +6,9 @@ import init, {
   source_utc_seconds,
   apar_utc_seconds,
   run_apar,
+  ensure_native,
+  preflight_screening,
+  run_screening,
 } from "../../pkg/oba_wasm";
 import type { RuleOutput } from "../lib/runtime";
 import type {
@@ -19,6 +22,10 @@ import { parseCsv, scalar, clock, cell } from "../lib/playground/csv";
 import { toSi } from "../lib/playground/units";
 import { displayWindow } from "../lib/playground/display";
 import { aparBinding, jobProfile } from "../lib/playground/apar";
+import {
+  screeningBinding,
+  mappedScreeningRole,
+} from "../lib/playground/screening";
 const ready = init();
 let profiles = new Map<string, Profile>();
 let headers: string[] = [],
@@ -51,6 +58,25 @@ function dataset(bytes: ArrayBuffer, label: string) {
 }
 async function assess(mapping: Mapping, jobs: Job[]) {
   outputs.clear();
+  // Native availability and configuration outrank CSV clock/role conversion.
+  const screeningBindings = new Map<
+    string,
+    ReturnType<typeof screeningBinding>
+  >();
+  for (const job of jobs) {
+    ensure_native(job.ruleId);
+    if (!requiredProfile(job.ruleId).screeningProfileId) continue;
+    let binding;
+    try {
+      binding = screeningBinding(job);
+    } catch (error) {
+      preflight_screening(job.ruleId, job.params, undefined);
+      throw error;
+    }
+    preflight_screening(job.ruleId, job.params, binding);
+    screeningBindings.set(job.id, binding);
+  }
+  const screeningSelected = screeningBindings.size > 0;
   if (!rows.length) throw new Error("Load a CSV first.");
   if (!mapping.equipment.trim())
     throw new Error("Choose equipment explicitly.");
@@ -67,7 +93,10 @@ async function assess(mapping: Mapping, jobs: Job[]) {
   const aparSelected = jobs.some(
     (job) => requiredProfile(job.ruleId).aparPolicyId,
   );
-  if ((sourceSelected || aparSelected) && mapping.timestamp.format !== "iso")
+  if (
+    (sourceSelected || aparSelected || screeningSelected) &&
+    mapping.timestamp.format !== "iso"
+  )
     throw new Error(
       "Source and APAR CSV clocks require explicit UTC ISO text; direct typed-f64 APIs have separate documented clock subsets.",
     );
@@ -81,7 +110,8 @@ async function assess(mapping: Mapping, jobs: Job[]) {
   const canonicalSelected = jobs.some(
     (job) =>
       !requiredProfile(job.ruleId).profileId &&
-      !requiredProfile(job.ruleId).aparPolicyId,
+      !requiredProfile(job.ruleId).aparPolicyId &&
+      !requiredProfile(job.ruleId).screeningProfileId,
   );
   times = canonicalSelected
     ? Float64Array.from(rows, (r, i) => {
@@ -91,7 +121,7 @@ async function assess(mapping: Mapping, jobs: Job[]) {
           throw new Error(`Row ${i + 2}: ${(error as Error).message}`);
         }
       })
-    : sourceTimes || aparTimes!;
+    : sourceTimes || aparTimes || new Float64Array();
   for (let i = 1; i < times.length; i++)
     if (times[i] <= times[i - 1])
       throw new Error(
@@ -110,14 +140,25 @@ async function assess(mapping: Mapping, jobs: Job[]) {
     )
       throw new Error(`Equipment does not match ${profile.id}.`);
     for (const role of profile.roles) {
+      if (
+        profile.screeningProfileId &&
+        !mappedScreeningRole(screeningBindings.get(job.id)!, role.name)
+      )
+        continue;
       const binding = mapping.roles[role.name];
-      if ((!binding || !binding.column) && role.optional) continue;
+      if (
+        (!binding || !binding.column) &&
+        role.optional &&
+        !profile.screeningProfileId
+      )
+        continue;
       if (!binding || !headers.includes(binding.column))
         throw new Error(
           `Map required role ${role.name}; no evidence is inferred.`,
         );
       toSi(0, binding.unit, role);
     }
+    if (profile.screeningProfileId) continue; // Native preflight above validates actual parameter semantics.
     if (
       Object.keys(job.params).some(
         (name) => !profile.parameters.some((p) => p.name === name),
@@ -139,6 +180,11 @@ async function assess(mapping: Mapping, jobs: Job[]) {
     const profile = jobProfile(requiredProfile(job.ruleId), job),
       columns: Record<string, Float64Array> = Object.create(null);
     for (const role of profile.roles) {
+      if (
+        profile.screeningProfileId &&
+        !mappedScreeningRole(screeningBindings.get(job.id)!, role.name)
+      )
+        continue;
       const optionalBinding = mapping.roles[role.name];
       if (role.optional && !optionalBinding?.column) {
         columns[role.name] = new Float64Array(rows.length).fill(NaN);
@@ -156,42 +202,59 @@ async function assess(mapping: Mapping, jobs: Job[]) {
         );
       columns[role.name] = cache.get(key)!;
     }
-    const jobTimes = profile.aparPolicyId
+    let jobTimes = profile.aparPolicyId
       ? aparTimes!
       : profile.profileId
         ? sourceTimes!
         : times;
     const identityColumn = headers.indexOf("equipment_id");
     const output = (
-      profile.aparPolicyId
-        ? run_apar(
+      profile.screeningProfileId
+        ? run_screening(
             job.ruleId,
-            jobTimes,
+            new Float64Array(),
             columns,
             job.params,
-            aparBinding(job),
+            screeningBindings.get(job.id),
             identityColumn < 0
               ? undefined
               : rows.map((row) => row[identityColumn]),
+            rows.map((row) => row[index]),
+            undefined,
           )
-        : profile.profileId
-          ? run_source(
+        : profile.aparPolicyId
+          ? run_apar(
               job.ruleId,
               jobTimes,
               columns,
               job.params,
+              aparBinding(job),
               identityColumn < 0
                 ? undefined
                 : rows.map((row) => row[identityColumn]),
             )
-          : run(job.ruleId, jobTimes, columns, job.params)
+          : profile.profileId
+            ? run_source(
+                job.ruleId,
+                jobTimes,
+                columns,
+                job.params,
+                identityColumn < 0
+                  ? undefined
+                  : rows.map((row) => row[identityColumn]),
+              )
+            : run(job.ruleId, jobTimes, columns, job.params)
     ) as RuleOutput;
+    if (profile.screeningProfileId) {
+      // Core validated exact UTC and plotting fidelity before returning these original coordinates.
+      jobTimes = output.timeline.timestamps;
+    }
     outputs.set(job.id, {
       job,
       output,
       columns,
       times: jobTimes,
-      ...(profile.aparPolicyId
+      ...(profile.aparPolicyId || profile.screeningProfileId
         ? { originalUtc: rows.map((row) => row[index]) }
         : {}),
     });
@@ -219,15 +282,29 @@ function view(id: string, role: string, start: number) {
     selected = profile.roles.find((r) => r.name === role) || profile.roles[0];
   const display = displayWindow(
     result.times,
-    result.columns[selected.name],
+    result.columns[selected.name] ??
+      new Float64Array(result.times.length).fill(NaN),
     result.output,
     selected.name,
     selected.unit,
     start,
     result.output.sourceExecution?.fixedSourceLiterals.clockMaxGapSeconds ??
-      (profile.aparPolicyId ? 60 : result.job.params.maxGapSeconds),
+      (profile.screeningProfileId
+        ? 3600
+        : profile.aparPolicyId
+          ? 60
+          : result.job.params.maxGapSeconds),
     profile.aparPolicyId ? 60 : undefined,
   );
+  if (profile.screeningProfileId)
+    return {
+      ...display,
+      screening: {
+        profileId: profile.screeningProfileId,
+        summary: result.output.sourceSummary ?? null,
+        binding: screeningBinding(result.job),
+      },
+    };
   const execution = result.output.sourceExecution;
   if (execution && result.output.profileId) {
     // Transfer one inspected original row, never the full captured history to the UI.
@@ -268,7 +345,7 @@ function exportResult(id: string) {
     [
       "timestamp_unix_seconds",
       ...(item.originalUtc ? ["timestamp_utc_original"] : []),
-      ...(output.profileId ? ["timestamp_utc_microseconds"] : []),
+      ...(output.sourceExecution ? ["timestamp_utc_microseconds"] : []),
       "job",
       "rule",
       "raw",
@@ -286,8 +363,8 @@ function exportResult(id: string) {
       [
         times[i],
         ...(item.originalUtc ? [item.originalUtc[i]] : []),
-        ...(output.profileId
-          ? [output.sourceExecution!.clockMicroseconds[i]]
+        ...(output.sourceExecution
+          ? [output.sourceExecution.clockMicroseconds[i]]
           : []),
         job.id,
         job.ruleId,
@@ -317,13 +394,18 @@ self.onmessage = async ({ data }: MessageEvent<Envelope>) => {
         (
           list_rules() as {
             id: string;
-            pipeline: { profile?: { id: string }; apar?: { policyId: string } };
+            pipeline: {
+              profile?: { id: string };
+              apar?: { policyId: string };
+              sourceScreening?: { id: string };
+            };
           }[]
         ).map((card) => [
           card.id,
           {
             source: card.pipeline.profile?.id,
             apar: card.pipeline.apar?.policyId,
+            screening: card.pipeline.sourceScreening?.id,
           },
         ]),
       );
@@ -332,7 +414,8 @@ self.onmessage = async ({ data }: MessageEvent<Envelope>) => {
           (profile) =>
             !compiled.has(profile.id) ||
             compiled.get(profile.id)?.source !== profile.profileId ||
-            compiled.get(profile.id)?.apar !== profile.aparPolicyId,
+            compiled.get(profile.id)?.apar !== profile.aparPolicyId ||
+            compiled.get(profile.id)?.screening !== profile.screeningProfileId,
         )
       )
         throw new Error(
@@ -349,7 +432,22 @@ self.onmessage = async ({ data }: MessageEvent<Envelope>) => {
     else if (data.type === "view")
       result = view(p.id as string, p.role as string, p.start as number);
     else if (data.type === "export") result = exportResult(p.id as string);
-    else if (data.type === "clear") {
+    else if (data.type === "export-evidence") {
+      const item = outputs.get(p.id as string);
+      if (!item) throw new Error("Evaluate before export.");
+      result = {
+        ruleId: item.job.ruleId,
+        profileId: item.output.profileId,
+        screeningBinding: requiredProfile(item.job.ruleId).screeningProfileId
+          ? screeningBinding(item.job)
+          : undefined,
+        canonicalSiParameters: item.job.params,
+        sourceSummary: item.output.sourceSummary ?? null,
+      };
+    } else if (data.type === "invalidate") {
+      outputs.clear();
+      result = true;
+    } else if (data.type === "clear") {
       rows = [];
       headers = [];
       times = new Float64Array();
@@ -361,6 +459,7 @@ self.onmessage = async ({ data }: MessageEvent<Envelope>) => {
       data.type === "export" ? (result as ArrayBuffer[]) : [],
     );
   } catch (error) {
+    if (data.type === "assess") outputs.clear();
     self.postMessage({
       requestId: data.requestId,
       error: error instanceof Error ? error.message : String(error),

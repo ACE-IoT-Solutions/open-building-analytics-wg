@@ -14,6 +14,8 @@ const schemas = [
   ["vector-case.schema.json", "VectorCase"],
   ["vector-expected.schema.json", "VectorExpected"],
   ["vpacc-vector-case.schema.json", "VpaccVectorCase"],
+  ["source-screening-case.schema.json", "SourceScreeningCase"],
+  ["source-screening-expected.schema.json", "SourceScreeningExpected"],
   ["vpacc-vector-expected.schema.json", "VpaccVectorExpected"],
   ["unitary-binding.schema.json", "UnitaryBinding"],
   ["unitary-clock-case.schema.json", "UnitaryClockCase"],
@@ -47,7 +49,7 @@ for (const [path, name] of schemas) {
 const enriched = `
 /** The portal index is a projection of the canonical card, never a second card model. */
 export type RuleIndex = Pick<RuleCard, "id" | "title" | "family" | "status" | "revision" | "equipment" | "category" | "summary">;
-export type RuleVector = { case: VectorCase | VpaccVectorCase; input: Record<string, string>[]; expected: VectorExpected | VpaccVectorExpected };
+export type RuleVector = { case: VectorCase | VpaccVectorCase | SourceScreeningCase; input: Record<string, string>[]; expected: VectorExpected | VpaccVectorExpected | SourceScreeningExpected };
 /** Read-only metadata controls include typed refusal envelopes, never native RuleOutput coercion. */
 export type UnitaryVector = { case: UnitaryVectorCase; input: Record<string, string>[]; expected: UnitaryVectorExpected };
 /** Integrity reference for a deferred, build-generated implementation source payload. */

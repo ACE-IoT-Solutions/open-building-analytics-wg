@@ -1,6 +1,8 @@
 //! CSV runner and shared-vector conformance CLI.
 #![forbid(unsafe_code)]
 mod apar;
+mod screening;
+mod screening_compare;
 use oba_rules::{evaluate, Inputs, Params};
 use serde_json::{json, Value};
 use std::{
@@ -143,13 +145,6 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
             })
             .map(|e| e.path().to_path_buf()),
     );
-    paths.extend(
-        walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
-            .into_iter()
-            .filter_map(Result::ok)
-            .filter(|entry| entry.file_type().is_file())
-            .map(|entry| entry.path().to_path_buf()),
-    );
     for name in [
         "packages/rust/crates/oba-rules/src/openfdd_profile/bindings.json",
         "packages/rust/crates/oba-rules/src/openfdd_profile/provenance.json",
@@ -162,6 +157,23 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
             paths.push(root.join(name));
         }
     }
+    for entry in walkdir::WalkDir::new(
+        root.join("packages/rust/crates/oba-rules/src/source_screening/bindings"),
+    )
+    .into_iter()
+    .filter_map(Result::ok)
+    .filter(|entry| {
+        entry.file_type().is_file() && entry.path().extension().is_some_and(|ext| ext == "json")
+    }) {
+        paths.push(entry.path().to_path_buf());
+    }
+    paths.extend(
+        walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_type().is_file())
+            .map(|entry| entry.path().to_path_buf()),
+    );
     paths.sort();
     paths.dedup();
     let mut digest = Sha256::new();
@@ -190,6 +202,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .cloned()
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    if args.get(1).map(String::as_str) == Some("screening") {
+        let id = option("--rule").ok_or("screening requires --rule")?;
+        oba_rules::require_native(&id)?;
+        let params: Value = match option("--params") {
+            Some(path) => serde_json::from_slice(&fs::read(path)?)?,
+            None => json!({}),
+        };
+        oba_rules::screening_profile::preflight_parameters(&id, Some(&params))?;
+        let binding: Value = serde_json::from_slice(&fs::read(
+            option("--binding").ok_or("screening requires --binding JSON")?,
+        )?)?;
+        oba_rules::screening_profile::preflight_configuration(&id, Some(&params), &binding)?;
+        let input = screening::read(Path::new(
+            &option("--input").ok_or("screening requires --input CSV")?,
+        ))?;
+        match oba_rules::screening_profile::evaluate_exact(&id, &input, Some(&params), &binding) {
+            Ok(output) => println!("{}", serde_json::to_string(&output)?),
+            Err(error) => {
+                eprintln!("{}", error.envelope());
+                process::exit(1);
+            }
+        }
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("apar") {
         let id = option("--rule").ok_or("apar requires --rule")?;
         oba_rules::require_native(&id)?;
@@ -220,7 +256,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) != Some("conformance") {
         return Err(
-            "Usage: oba-cli list | describe --rule ID | conformance --rules GLOB --out FILE".into(),
+            "Usage: oba-cli list | describe --rule ID | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
         );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;
@@ -233,12 +269,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let source_profile = card["pipeline"].get("profile").is_some();
         let apar_profile = card["pipeline"].get("apar").is_some();
+        let screening_profile = card["pipeline"].get("sourceScreening").is_some();
         let folder = if apar_profile {
             format!(
                 "apar/{}",
                 id.strip_prefix("apar.").ok_or("Unknown APAR binding")?
             )
-        } else if source_profile {
+        } else if source_profile || screening_profile {
             format!(
                 "openfdd/{}",
                 id.strip_prefix("openfdd.")
@@ -279,75 +316,92 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let parent = path.parent().unwrap();
             let expected = load(&parent.join("expected.json"));
             let mut differences = vec![];
-            let actual = if apar_profile {
-                let params = serde_json::from_value(case["params"].clone())?;
-                oba_rules::apar::evaluate(
-                    id,
-                    &apar::read(&parent.join("input.csv"))?,
-                    &params,
-                    &case["aparBinding"],
-                )?
-            } else if source_profile {
+            let actual_json = if screening_profile {
                 let mut parameters = case["params"].clone();
                 if !case["pollSeconds"].is_null() {
                     parameters["pollSeconds"] = case["pollSeconds"].clone();
                 }
-                oba_rules::source_profile::evaluate_source_input(
+                oba_rules::screening_profile::evaluate_exact(
                     id,
-                    &read_source(&parent.join("input.csv"))?,
+                    &screening::read(&parent.join("input.csv"))?,
                     Some(&parameters),
+                    &case["screeningBinding"],
                 )?
             } else {
-                let params: Params = serde_json::from_value(case["params"].clone())?;
-                let input = read_inputs(&parent.join("input.csv"))?;
-                let actual = evaluate(id, &input, &params)?;
-                let mut state = oba_rules::RuleState::new(id, &params)?;
-                for (i, timestamp) in input.timestamps.iter().enumerate() {
-                    state.step(oba_rules::Sample {
-                        timestamp: *timestamp,
-                        values: input
-                            .columns
-                            .iter()
-                            .map(|(k, c)| (k.clone(), c[i]))
-                            .collect(),
-                    })?;
-                }
-                if actual != state.finish() {
-                    differences.push("Batch/streaming mismatch".to_string());
-                }
-                actual
-            };
-            let actual_json = serde_json::to_value(actual)?;
-            let tolerance = case["tolerance"]["absoluteSeconds"].as_f64().unwrap_or(0.);
-            for key in ["raw", "confirmed"] {
-                if actual_json[key] != expected[key] {
-                    differences.push(format!(
-                        "{key}: expected {}, got {}",
-                        expected[key], actual_json[key]
-                    ));
-                }
-            }
-            for (key, value) in expected["summary"].as_object().unwrap() {
-                let got = &actual_json["summary"][key];
-                let equal = if key.ends_with("Seconds") {
-                    if source_profile || apar_profile {
-                        got.as_f64().unwrap().to_bits() == value.as_f64().unwrap().to_bits()
-                    } else {
-                        (got.as_f64().unwrap() - value.as_f64().unwrap()).abs() <= tolerance
+                let actual = if apar_profile {
+                    let params = serde_json::from_value(case["params"].clone())?;
+                    oba_rules::apar::evaluate(
+                        id,
+                        &apar::read(&parent.join("input.csv"))?,
+                        &params,
+                        &case["aparBinding"],
+                    )?
+                } else if source_profile {
+                    let mut parameters = case["params"].clone();
+                    if !case["pollSeconds"].is_null() {
+                        parameters["pollSeconds"] = case["pollSeconds"].clone();
                     }
+                    oba_rules::source_profile::evaluate_source_input(
+                        id,
+                        &read_source(&parent.join("input.csv"))?,
+                        Some(&parameters),
+                    )?
                 } else {
-                    got == value
+                    let params: Params = serde_json::from_value(case["params"].clone())?;
+                    let input = read_inputs(&parent.join("input.csv"))?;
+                    let actual = evaluate(id, &input, &params)?;
+                    let mut state = oba_rules::RuleState::new(id, &params)?;
+                    for (i, timestamp) in input.timestamps.iter().enumerate() {
+                        state.step(oba_rules::Sample {
+                            timestamp: *timestamp,
+                            values: input
+                                .columns
+                                .iter()
+                                .map(|(k, c)| (k.clone(), c[i]))
+                                .collect(),
+                        })?;
+                    }
+                    if actual != state.finish() {
+                        differences.push("Batch/streaming mismatch".to_string());
+                    }
+                    actual
                 };
-                if !equal {
-                    differences.push(format!("summary.{key}: expected {value}, got {got}"));
+                serde_json::to_value(actual)?
+            };
+            if screening_profile {
+                differences.extend(screening_compare::differences(&expected, &actual_json));
+            } else {
+                let tolerance = case["tolerance"]["absoluteSeconds"].as_f64().unwrap_or(0.);
+                for key in ["raw", "confirmed"] {
+                    if actual_json[key] != expected[key] {
+                        differences.push(format!(
+                            "{key}: expected {}, got {}",
+                            expected[key], actual_json[key]
+                        ));
+                    }
                 }
-            }
-            for key in ["profileId", "sourceSummary"] {
-                if expected.get(key).is_some() && actual_json[key] != expected[key] {
-                    differences.push(format!(
-                        "{key}: expected {}, got {}",
-                        expected[key], actual_json[key]
-                    ));
+                for (key, value) in expected["summary"].as_object().unwrap() {
+                    let got = &actual_json["summary"][key];
+                    let equal = if key.ends_with("Seconds") {
+                        if source_profile || apar_profile || screening_profile {
+                            got.as_f64().unwrap().to_bits() == value.as_f64().unwrap().to_bits()
+                        } else {
+                            (got.as_f64().unwrap() - value.as_f64().unwrap()).abs() <= tolerance
+                        }
+                    } else {
+                        got == value
+                    };
+                    if !equal {
+                        differences.push(format!("summary.{key}: expected {value}, got {got}"));
+                    }
+                }
+                for key in ["profileId", "sourceSummary"] {
+                    if expected.get(key).is_some() && actual_json[key] != expected[key] {
+                        differences.push(format!(
+                            "{key}: expected {}, got {}",
+                            expected[key], actual_json[key]
+                        ));
+                    }
                 }
             }
             if !differences.is_empty() {
