@@ -78,12 +78,27 @@ def test_reproducible_archive_excludes_unlisted_file(tmp_path):
 
 
 def test_reuse_rejects_omitted_new_source(tmp_path, monkeypatch):
+    import shutil
+
     root = tmp_path / "packages/rust/crates/oba-rules"
     (root / "src").mkdir(parents=True)
-    (root / "Cargo.toml").write_text('[package]\ninclude=["src/**"]\n')
-    (root / "src/original.rs").write_text("original")
+    (root / "Cargo.toml").write_text(
+        '[package]\nname="oba-rules"\nversion="1.2.3"\ninclude=["src/**"]\n'
+    )
+    (root / "src/lib.rs").write_text("pub fn original() {}")
+    (tmp_path / "Cargo.toml").write_text('[workspace.package]\nversion="1.2.3"\n')
+    (tmp_path / "Cargo.lock").write_text(
+        'version=4\n[[package]]\nname="oba-rules"\nversion="1.2.3"\n'
+    )
+    stage = tmp_path / "stage"
+    shutil.copytree(root, stage)
+    shutil.copy2(root / "Cargo.toml", stage / "Cargo.toml.orig")
+    (stage / "Cargo.toml").write_text(
+        (stage / "Cargo.toml").read_text() + '[lib]\nname="oba_rules"\npath="src/lib.rs"\n'
+    )
+    shutil.copy2(tmp_path / "Cargo.lock", stage / "Cargo.lock")
     artifact = tmp_path / "oba-rules-1.2.3.crate"
-    archive(root, [root / "src/original.rs"], artifact, "oba-rules-1.2.3")
+    archive(stage, [p for p in stage.rglob("*") if p.is_file()], artifact, "oba-rules-1.2.3")
     monkeypatch.setattr(native, "ROOT", tmp_path)
     native.crate_sources(artifact, "oba-rules")
     (root / "src/new.rs").write_text("new implementation")

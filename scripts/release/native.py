@@ -6,7 +6,6 @@ from pathlib import Path
 import shutil
 import tomllib
 import tarfile
-import zipfile
 
 from scripts.release.common import ROOT, run, sha, write
 
@@ -27,21 +26,12 @@ def python_artifacts(out: Path, reuse: Path | None) -> list[Path]:
         raise ValueError("Python artifact was not built from the unmodified distribution")
     if sha(wheel) != receipt["wheelSha256"] or sha(sdist) != receipt["sdistSha256"]:
         raise ValueError("Python artifact checksum differs from installed receipt")
-    checked = []
-    with zipfile.ZipFile(wheel) as package:
-        for path in (ROOT / "packages/python/src").rglob("*.py"):
-            if "__pycache__" not in path.parts:
-                name = path.relative_to(ROOT / "packages/python/src").as_posix()
-                if package.read(name) != path.read_bytes():
-                    raise ValueError(f"Stale wheel source: {name}")
-                checked.append(name)
-        cards = sorted((ROOT / "rules").glob("*/*/card.yaml"))
-        for card in cards:
-            name = "open_building_analytics/data/" + card.relative_to(ROOT / "rules").as_posix()
-            if package.read(name) != card.read_bytes():
-                raise ValueError(f"Stale wheel card: {card}")
-        if receipt["bundledCardsRawByteExact"] != len(cards):
-            raise ValueError("Installed Python catalog mismatch")
+    from scripts.release.python_guard import source_proof
+
+    proof = source_proof(ROOT, wheel, sdist, out / "python-current-source-reference")
+    cards = sorted((ROOT / "rules").glob("*/*/card.yaml"))
+    if receipt["bundledCardsRawByteExact"] != len(cards):
+        raise ValueError("Installed Python catalog mismatch")
     if receipt["consumerSha256"] != sha(ROOT / "scripts/python_package/consumer.py"):
         raise ValueError("Installed Python consumer changed")
     destination = out / "evidence/python"
@@ -51,7 +41,7 @@ def python_artifacts(out: Path, reuse: Path | None) -> list[Path]:
         destination / "reuse.json",
         {
             "source": str(reuse),
-            "sourceModulesChecked": checked,
+            "completeCurrentSourceProof": proof,
             "wheelSha256": sha(wheel),
             "sdistSha256": sha(sdist),
         },
@@ -65,6 +55,9 @@ def crate_sources(artifact: Path, name: str) -> None:
     with tarfile.open(artifact) as package:
         prefixes = artifact.name.removesuffix(".crate")
         members = {str(Path(m.name).relative_to(prefixes)): m for m in package.getmembers()}
+        from scripts.release.cargo_guard import validate_archive
+
+        validate_archive(ROOT, root, package, members)
         included = tomllib.loads((root / "Cargo.toml").read_text())["package"].get(
             "include", ["src/**"]
         )

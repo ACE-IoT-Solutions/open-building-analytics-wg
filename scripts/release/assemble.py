@@ -67,6 +67,16 @@ def assemble(args) -> None:
             ):
                 raise ValueError(f"Prior bundle has stale {language} implementation")
             previous = json.loads((prior / f"{language}.json").read_text())
+            if language == "python":
+                from scripts.release.python_guard import source_proof
+
+                proof = source_proof(
+                    ROOT,
+                    next((prior / "artifacts").glob("*.whl")),
+                    next((prior / "artifacts").glob("open_building_analytics-*.tar.gz")),
+                    out / "retained-python-current-source-reference",
+                )
+                write(out / "retained-python-complete-source-proof.json", proof)
             for name, digest in previous["artifacts"].items():
                 source = prior / "artifacts" / name
                 if sha(source) != digest:
