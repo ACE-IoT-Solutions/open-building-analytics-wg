@@ -23,7 +23,7 @@ test("FC07: controller bindings are distinct from physical feedback", async ({
     diagram.locator("#point-discharge_air_temperature circle"),
   ).toHaveCount(1);
   await expect(
-    page.getByText(/Square markers identify the current own-AHU controller/),
+    page.getByText(/Square markers identify required controller setpoints,/),
   ).toBeVisible();
   await expect(page.locator(".katex-error")).toHaveCount(0);
   const violations = (
@@ -238,7 +238,7 @@ test("FC09: controller target alone creates no SAT, MAT or heating-command evide
   await expect(target.locator("circle, line")).toHaveCount(0);
   await expect(
     page.getByText(
-      /Square markers identify the current own-AHU controller setpoints or commands required by this rule/,
+      /Square markers identify required controller setpoints, commands or caller-supplied diagnostic context/,
     ),
   ).toBeVisible();
   await expect(page.locator("#supplyAirError")).toBeVisible();

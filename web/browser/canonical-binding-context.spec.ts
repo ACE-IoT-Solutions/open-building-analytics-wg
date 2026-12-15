@@ -71,7 +71,7 @@ for (let number = 1; number <= 15; number++) {
       }
       if ([1, 6, 14].includes(number)) {
         await diagram.locator("xpath=ancestor::figure").screenshot({
-          path: `../docs/evidence/canonical-page-acceptance/_generated/fc${suffix}-${width}.png`,
+          path: `test-results/canonical-binding/fc${suffix}-${width}.png`,
         });
       }
     }
