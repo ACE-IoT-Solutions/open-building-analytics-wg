@@ -4,34 +4,39 @@ A language cell verifies vector behavior, not source review or guideline complia
 
 | Rule | Review state | python | rust | sql | r | axon | cdl |
 |---|---|---|---|---|---|---|---|
-| apar.r01 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r02 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r03 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r04 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r05 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r06 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r07 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r08 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r09 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r10 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r11 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r12 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r13 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r14 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r15 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r16 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r17 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r18 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r19 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r20 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r21 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r22 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r23 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r24 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r25 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r26 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r27 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| apar.r28 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
+| apar.r01 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r02 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r03 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r04 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r05 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r06 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r07 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r08 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r09 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r10 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r11 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r12 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r13 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r14 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r15 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r16 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r17 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r18 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r19 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r20 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r21 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r22 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r23 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r24 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r25 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r26 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r27 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| apar.r28 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| g36.fcu.fc01 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.fcu.fc02 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.fcu.fc03 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.fcu.fc04 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.fcu.fc05 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | g36.mzvav.fc01 | reviewed | verified | verified | verified | verified | verified | verified |
 | g36.mzvav.fc02 | reviewed | verified | verified | verified | verified | verified | verified |
 | g36.mzvav.fc03 | reviewed | verified | verified | verified | verified | verified | verified |
@@ -47,6 +52,20 @@ A language cell verifies vector behavior, not source review or guideline complia
 | g36.mzvav.fc13 | reviewed | verified | verified | verified | verified | verified | verified |
 | g36.mzvav.fc14 | reviewed | verified | verified | verified | verified | verified | verified |
 | g36.mzvav.fc15 | reviewed | verified | verified | verified | verified | verified | verified |
+| g36.szvav.fc02 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc03 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc04 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc05 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc06 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc07 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc08 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc09 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc10 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc11 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc12 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc13 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc14 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| g36.szvav.fc15 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | oba.sensor.flatline | reviewed | verified | verified | verified | verified | verified | verified |
 | openfdd.fc1 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc10 | draft | verified | verified | verified | verified | verified | not expressible |

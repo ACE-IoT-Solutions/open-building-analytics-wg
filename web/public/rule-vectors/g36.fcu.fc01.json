@@ -1,0 +1,260 @@
+{
+  "ruleId": "g36.fcu.fc01",
+  "vectors": [
+    {
+      "id": "all-supported-states-hour",
+      "kind": "boundary",
+      "title": "All supported states hour",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Cycle every supplied original row through all family states, including FCU4/SZ5knownother; no unsupported known state exists for this counter.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/all-supported-states-hour/case.json",
+        "input": "../vectors/g36.fcu.fc01/all-supported-states-hour/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/all-supported-states-hour/expected.json"
+      }
+    },
+    {
+      "id": "custom-maximum-eight-boundary",
+      "kind": "boundary",
+      "title": "Custom maximum eight boundary",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Source default7 is adjustable; use maxTransitions, not a hardcoded7.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/custom-maximum-eight-boundary/case.json",
+        "input": "../vectors/g36.fcu.fc01/custom-maximum-eight-boundary/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/custom-maximum-eight-boundary/expected.json"
+      }
+    },
+    {
+      "id": "edge",
+      "kind": "boundary",
+      "title": "Edge",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Eight changes including known-other states count exactly like other known transitions. Count8 at3600 faults; event60 expires at3660, count7 passes. The3600..3660 interval supplies60covered/fault seconds;3660active.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/edge/case.json",
+        "input": "../vectors/g36.fcu.fc01/edge/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/edge/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exactly eight real changes at60..480 remain in(0,3600].8>7 is true at3600. At3660 the first change60 is on the excluded left edge, leaving7 and false. The only assessed60s interval faults;3660s active,60covered/fault.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/fault/case.json",
+        "input": "../vectors/g36.fcu.fc01/fault/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/fault/expected.json"
+      }
+    },
+    {
+      "id": "gap-resets-confirmation",
+      "kind": "gap",
+      "title": "Gap resets confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Hand count: first full hour3600 has60changes, true streak has60s by3660. Missing3720 makes3660..3780 a120s excluded gap. Fresh baseline3780 needs3600s until7380; confirmation120 reaches7500 only at endpoint. Active3660+3720=7380; known raw3600..3660 and7380..7500 totals180; publicfault0.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/gap-resets-confirmation/case.json",
+        "input": "../vectors/g36.fcu.fc01/gap-resets-confirmation/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/gap-resets-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "title": "Irregular",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Omitting1800 creates1740..1860 as a120s excluded gap. A new history baseline1860 never reaches a full hour by3660. Active3660-120=3540, no covered/fault seconds, transition_history_warmup.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/irregular/case.json",
+        "input": "../vectors/g36.fcu.fc01/irregular/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/irregular/expected.json"
+      }
+    },
+    {
+      "id": "missing",
+      "kind": "missing",
+      "title": "Missing",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing current installed heating command at1800 makes context unknown and resets continuous-known-hour history. Known context returns at1860 and has only1800s by3660, so no row completes the new hour. All3660s remain known-running active, no coverage; unknown_context evidence is retained.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/missing/case.json",
+        "input": "../vectors/g36.fcu.fc01/missing/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/missing/expected.json"
+      }
+    },
+    {
+      "id": "missing-C",
+      "kind": "missing",
+      "title": "Missing c",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "An installed classifier command/endpoint hole cannot become known-other; known running unknown applicability remains active/uncovered.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/missing-C/case.json",
+        "input": "../vectors/g36.fcu.fc01/missing-C/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/missing-C/expected.json"
+      }
+    },
+    {
+      "id": "missing-H",
+      "kind": "missing",
+      "title": "Missing h",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "An installed classifier command/endpoint hole cannot become known-other; known running unknown applicability remains active/uncovered.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/missing-H/case.json",
+        "input": "../vectors/g36.fcu.fc01/missing-H/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/missing-H/expected.json"
+      }
+    },
+    {
+      "id": "missing-modeChangedAt",
+      "kind": "missing",
+      "title": "Missing modechangedat",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing served-group mode evidence blocks raw even with zero delay; valid measurement/state histories are not erased.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/missing-modeChangedAt/case.json",
+        "input": "../vectors/g36.fcu.fc01/missing-modeChangedAt/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/missing-modeChangedAt/expected.json"
+      }
+    },
+    {
+      "id": "missing-operationStatus",
+      "kind": "missing",
+      "title": "Missing operationstatus",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing numerical operation status cannot fall back to fan/coil commands. No active time, unknown proof retained.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/missing-operationStatus/case.json",
+        "input": "../vectors/g36.fcu.fc01/missing-operationStatus/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/missing-operationStatus/expected.json"
+      }
+    },
+    {
+      "id": "missing-operatorSuppression",
+      "kind": "missing",
+      "title": "Missing operatorsuppression",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Actual predicate/unsuppressed confirmation continue; missing suppression is unknown reportability and blocks public covered/fault.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/missing-operatorSuppression/case.json",
+        "input": "../vectors/g36.fcu.fc01/missing-operatorSuppression/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/missing-operatorSuppression/expected.json"
+      }
+    },
+    {
+      "id": "normal",
+      "kind": "healthy",
+      "title": "Normal",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "No changes occur. Initial entry is excluded. After a full hour the count is0 at3600 and3660;0>7 is false. Only3600..3660 is assessed, yielding60covered and0fault seconds; all3660s are active.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/normal/case.json",
+        "input": "../vectors/g36.fcu.fc01/normal/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/normal/expected.json"
+      }
+    },
+    {
+      "id": "off",
+      "kind": "gate_off",
+      "title": "Off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit operationStatus0 throughout makes equipment known off. No history or transition count is assessed; active/covered/fault are0 and equipment_off is not_applicable.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/off/case.json",
+        "input": "../vectors/g36.fcu.fc01/off/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/off/expected.json"
+      }
+    },
+    {
+      "id": "published-timing-defaults",
+      "kind": "boundary",
+      "title": "Published timing defaults",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A real known diagnostic-state change every60s gives60changes in each complete left-open hour. First raw true is3600. Default confirmation1800 reaches5400; endpoint5460 adds no hold. Active5460,covered5460-3600=1860,fault5460-5400=60.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/published-timing-defaults/case.json",
+        "input": "../vectors/g36.fcu.fc01/published-timing-defaults/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/published-timing-defaults/expected.json"
+      }
+    },
+    {
+      "id": "suppression-release",
+      "kind": "boundary",
+      "title": "Suppression release",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known diagnostic states alternate each60s and a complete hour first yields60changes/raw true3600. Zero-delay unsuppressed confirmation is true3600; operator suppression remains1 until3720 then releases the already-valid streak. Public covered/fault only3720..3780=60; all3780s active.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/suppression-release/case.json",
+        "input": "../vectors/g36.fcu.fc01/suppression-release/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/suppression-release/expected.json"
+      }
+    },
+    {
+      "id": "threshold",
+      "kind": "boundary",
+      "title": "Threshold",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exactly seven changes at60..420 remain at3600, so strict7>7 is false. At3660 event60 expires, leaving6. There are60covered healthy seconds and3660active seconds.",
+        "source": "g36-2024-e"
+      },
+      "links": {
+        "case": "../vectors/g36.fcu.fc01/threshold/case.json",
+        "input": "../vectors/g36.fcu.fc01/threshold/input.csv",
+        "expected": "../vectors/g36.fcu.fc01/threshold/expected.json"
+      }
+    }
+  ]
+}

@@ -68,6 +68,12 @@ codec applies. Only exact 60-second adjacent observations form an admitted inter
 other spacings reset the whole sequence and contribute no held duration.
 No interpolation or synthetic deadline observations are introduced.
 
+UTC-text transports validate original precision/order before projecting to this
+numeric API. The CSV/browser subset uses ASCII RFC3339 T with Z or+00:00 and at
+most nine fractional digits, rejects ambiguous offsets/leap seconds, and refuses
+a projection that changes exact60-second classification. Native raw numeric
+seconds retain their declared contract; no Source microsecond codec is implied.
+
 On known occupied rows, occupancy/mode clocks and role-local EWMAs start
 immediately. Seed a newly valid bank with its current value, then use
 `lambda*current+(1-lambda)*previous`,0<lambda≤1. Update valid banks during warm-up
