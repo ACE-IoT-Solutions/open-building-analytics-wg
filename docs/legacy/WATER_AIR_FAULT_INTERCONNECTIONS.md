@@ -84,7 +84,7 @@ WATER-SIDE SYSTEM                    AIR-SIDE SYSTEM
 
 **Total Alarms Without Suppression:** 223+ individual alarms
 **Actionable Alarms With Suppression:** 1 alarm (Cooling Tower Fan Motor Degradation)
-**Suppression Benefit:** 99.6% alarm reduction
+**Suppression example:** synthetic counts only; no measured alarm-reduction claim
 
 **Suppression Logic:**
 ```python
@@ -108,7 +108,7 @@ if cooling_tower_fan_fault.active and confidence > 0.8:
 1. **Chiller (Level 3 - Equipment)**
    - Fault: Condenser approach temperature increases
    - Fault: Chiller lift increases
-   - Fault: kW/ton increases 10-30%
+   - Illustrative symptom: kW/ton above a site-specific baseline
    - Symptom: Chilled water supply temp may rise slightly
 
 2. **AHUs (Level 4 - System)**
@@ -119,7 +119,7 @@ if cooling_tower_fan_fault.active and confidence > 0.8:
 3. **VAVs (Level 5 - System)**
    - Symptom: Zone temps harder to maintain during peak load
 
-**Economic Impact:** $5,000-$15,000/year in energy waste
+**Economic impact:** not quantified by this reference library
 **Suppression Benefit:** Prevents false diagnosis of "AHU cooling problems"
 
 ---
@@ -149,7 +149,7 @@ if cooling_tower_fan_fault.active and confidence > 0.8:
    - Symptom: Reheat valves oscillate
    - Alarm: "Zone Temperature Unstable"
 
-**Economic Impact:** 15-50% efficiency loss, $50,000-$123,000/year fuel waste
+**Economic impact:** not quantified by this reference library
 **Suppression Benefit:** Identifies root cause vs. dozens of "temperature control" alarms
 
 ---
@@ -179,7 +179,7 @@ if cooling_tower_fan_fault.active and confidence > 0.8:
    - Symptom: Zone temps unstable
    - Alarm: "Zone Temperature Control Unstable"
 
-**Critical:** Cavitation can destroy impeller in days → $50K+ unplanned downtime
+**Maintenance concern:** suspected cavitation requires qualified inspection; no time-to-failure or cost estimate is established here
 **Suppression Benefit:** Immediate dispatch to pump vs. chasing "control problems"
 
 ---
@@ -309,7 +309,7 @@ Level 5: BUILDING-LEVEL
 
 Implement highest-impact cascading faults first:
 
-1. **Cooling Tower Fan Failure/Degradation** (99.6% alarm reduction potential)
+1. **Cooling Tower Fan Failure/Degradation** (illustrative grouping only)
 2. **Chiller Condenser Fouling** (Common, costly, cascades)
 3. **Pump Cavitation** (Critical equipment protection)
 4. **Boiler Short Cycling** (Massive energy waste)
@@ -394,10 +394,10 @@ ROOT CAUSE: Cooling Tower CT-1 Fan Motor Degradation
   Equipment: Cooling_Tower_1
   Component: Fan_Motor
   Detected: 2025-10-15T18:45:00Z
-  Confidence: 94%
+  Confidence: not calibrated
 
   Symptoms Observed:
-  ├─ Fan motor current: 12.3A (Expected: 18.5A) - 33% below normal
+  ├─ Fan motor current: 12.3A (Expected: 18.5A) - illustrative comparison, not a field measurement
   ├─ Fan speed: 720 RPM (Command: 1080 RPM) - Belt slippage suspected
   └─ Leaving water temp: 89°F (Expected: 78°F) - 11°F above normal
 
@@ -407,7 +407,7 @@ CASCADING IMPACT ANALYSIS:
 ├─────────────────────────────────────────────────────────────────┤
 │ Chiller Plant:                                                  │
 │   └─ Chiller CH-1: High condenser pressure (symptom)           │
-│   └─ Chiller CH-1: kW/ton degraded 28% (symptom)               │
+│   └─ Chiller CH-1: kW/ton above illustrative baseline (symptom)               │
 │   └─ CHW supply temp 48°F (setpoint 42°F) (symptom)            │
 │                                                                  │
 │ Air Handling Units: (20 affected)                               │
@@ -427,7 +427,7 @@ RECOMMENDED ACTIONS:
   5. If motor failure: Dispatch emergency motor replacement
 
 ECONOMIC IMPACT:
-  ├─ Current energy waste: 28% chiller inefficiency = $450/day
+  ├─ Energy and cost impact: not quantified
   ├─ Comfort impact: 850 occupants in 187 zones
   └─ If unresolved: Potential chiller high-pressure trip (building shutdown risk)
 
@@ -475,7 +475,7 @@ RESOLUTION VERIFICATION:
 | VAVs | 0 | 187 | None (symptom) |
 | **TOTAL** | **1** | **241** | **Fix root cause** |
 
-**Alarm Reduction: 99.6%**
+**Synthetic alarm counts only; no measured reduction claim**
 **Operator Experience:** Clear diagnosis, immediate action on root cause
 
 ---
@@ -486,9 +486,9 @@ Cross-system fault suppression is **critical** for preventing alarm fatigue in c
 
 1. **Single water-side fault** can create **200+ air-side alarms**
 2. **Thermal dependency chain** requires topology-aware suppression
-3. **99.6% alarm reduction** achievable with proper implementation
+3. **Suppression effectiveness** requires separately measured evidence and C10 review
 4. **Root cause diagnosis** enables immediate, effective repairs
-5. **Massive energy savings** from addressing water-side efficiency losses
+5. **Energy impact** is not estimated by these reference screens
 
 **Next Steps:**
 1. Implement water-side fault detection rules (see `rules/waterside/`)
