@@ -41,3 +41,39 @@ unchanged. Fresh Python conformance is captured outside the checkout at
 `/tmp/oba-vpacc-shallow-checkout-fix-proof-20261215/python-conformance.json`.
 No generated portal content or native scientific source changes in this fix.
 These rules remain educational reference screening logic, not commissioned controls.
+
+The actual shallow-checkout proof clones source commit
+`605ce7f96100043441947de7ea8229cb34495346` with `--no-local --depth 1
+--single-branch`. The clone contains exactly one commit. `git cat-file -e
+65e3d8c5e6def3cd20af3f0bc415d891ec4498a5^{commit}` fails with exit 128 before
+and after testing. The previously failing test passes there, and all 21 tests
+in its owned module also pass. The clone remains clean, with no history fetched.
+`shallow-clone-proof.json` preserves commands, commit identity, absence checks
+and results. Original terminal logs are losslessly archived with the explicit
+raw/archive SHA256 mappings in `verification-receipt-locations.json`.
+
+Validation commands include:
+
+```
+uv run pytest packages/python/tests/vpacc_metadata/test_vpacc_contract_corrections.py -q
+uv run pytest packages/python/tests/vpacc_metadata/test_vpacc_contract_corrections.py::test_explicit_typed_route_preserves_numeric_text_and_csv_preimage -q
+uv run ruff check packages/python/tests/vpacc_metadata/test_vpacc_contract_corrections.py
+uv run ruff format --check packages/python/tests/vpacc_metadata/test_vpacc_contract_corrections.py
+uv run python scripts/check_types.py
+uv run python scripts/check_file_length.py
+uv run python scripts/check_links.py
+```
+
+Ruff, formatting, explicit maintained-source type checks (zero errors, 11 existing
+ignored checks), global file length and global Markdown links all pass. No full
+Python or repository suite was rerun. The complete first hosted failure remains
+preserved independently from the successful focused checks.
+
+Fresh Python conformance passes 2,810/2,810. The external report SHA256 is
+`c0590183f286285ba1a476c4cd72df4f851fcec35e2e3d4ecaf223e6f0941486`.
+`python-conformance-proof.json` pins that report path/hash, confirms its digest
+matches the final worktree, and maps the complete log to its gzip archive.
+`change-scope-proof.json` records the single changed Python test and confirms
+that the original VP production worktree remained clean at
+`8cbfc59b922e57c4aade4299eb2ed449818dfb72` during this isolated correction.
+No remote branch or hosted CI was changed by this work.
