@@ -1,0 +1,73 @@
+{
+  "id": "base-raw-false-reentry",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-1",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 600,
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "supply_fan_command": "supply_fan_command",
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    300,
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Each300-second hold is known. First true streak completes at row2; false row3 resets it. Reentry row4 has only300, row5 reaches600. Fault time300+300=600, not900.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "independent literal hand arithmetic and source control-flow reading; frozen before query replay",
+  "literalRle": {
+    "raw": [
+      [
+        true,
+        2
+      ],
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        3
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        1
+      ],
+      [
+        false,
+        2
+      ],
+      [
+        true,
+        2
+      ]
+    ]
+  },
+  "title": "base raw false reentry"
+}

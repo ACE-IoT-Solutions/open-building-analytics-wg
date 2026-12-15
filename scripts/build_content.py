@@ -11,7 +11,7 @@ DESTINATION = ROOT / "web/src/data/generated"
 PUBLIC_VECTORS = ROOT / "web/public/vectors"
 sys.path.insert(0, str(ROOT))
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
-from scripts.unitary_figures import teaching_figures  # noqa: E402
+from scripts.unitary_figures import diagram, teaching_figures  # noqa: E402
 from scripts.aircx_presentation import presentation as aircx_presentation  # noqa: E402
 
 
@@ -46,6 +46,12 @@ def build():
                 ).read_bytes()
             if "aircx" in card["pipeline"]:
                 continue
+            if "economizerScreening" in card["pipeline"]:
+                for extra in ("request.json", "weather.csv"):
+                    if (case.parent / extra).is_file():
+                        public_files[f"{card['id']}/{case.parent.name}/{extra}"] = (
+                            case.parent / extra
+                        ).read_bytes()
             with (case.parent / "input.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
             vectors.append(
@@ -84,6 +90,22 @@ def build():
             payload["unitaryFigures"] = teaching_figures(path.parent / "figures")
             payload["unitaryVectors"] = vectors
             payload["vectors"] = []
+        if "economizerScreening" in card["pipeline"]:
+            payload["economizerVectors"] = vectors
+            payload["vectors"] = []
+            payload["economizerFigures"] = [
+                {
+                    "id": name,
+                    "title": title,
+                    "source": (path.parent / f"figures/{name}.mmd").read_text(),
+                    "graph": diagram((path.parent / f"figures/{name}.mmd").read_text()),
+                }
+                for name, title in [
+                    ("processing", "Physical scope and measurements"),
+                    ("logic", "Literal source comparison"),
+                    ("pipeline", "Completed batch processing"),
+                ]
+            ]
         profile = card["pipeline"].get("profile")
         if profile:
             registry_path = ROOT / f"spec/profiles/{profile['id']}/registry.json"

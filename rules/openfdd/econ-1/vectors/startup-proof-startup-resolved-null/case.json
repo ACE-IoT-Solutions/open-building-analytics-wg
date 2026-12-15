@@ -1,0 +1,120 @@
+{
+  "id": "startup-proof-startup-resolved-null",
+  "kind": "missing",
+  "ruleId": "openfdd.econ-1",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 300
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "supply_fan_command": "supply_fan_command",
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "Caller-owned synthetic station-01/AHU-01/resolved-operating-proof explicitly scoped to this equipment; no inferred fan or upstream hierarchy."
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The own fan is on for every row. Resolved proof is off or unknown only at row 0. It gates that raw row but never resets the separate two-row own-fan startup bank. Row 1 is ready and contributes its 300-second fault/active hold. Row 0 remains covered. ECON-2 applies the proof gate without any startup bank.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "Independent full Source5 hand contract frozen before this new history is queried.",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ]
+  },
+  "handClockMicroseconds": [
+    "1767225600000000",
+    "1767225900000000",
+    "1767226200000000"
+  ],
+  "handOwnFanOn": [
+    1,
+    1,
+    1
+  ],
+  "handSourceStartupReady": [
+    false,
+    true,
+    true
+  ],
+  "handProofActive": [
+    0,
+    1,
+    1
+  ],
+  "handPointBindings": {
+    "supply_fan_command": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/supply_fan_command",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "1",
+      "sourceKind": "own equipment start/stop or explicitly resolved proof, never fan speed"
+    },
+    "outdoor_air_intake_damper_position_command": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/outdoor_air_intake_damper_position_command",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "%",
+      "sourceKind": "qualified command for the named AHU actuator"
+    },
+    "outdoor_air_intake_temperature": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/outdoor_air_intake_temperature",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "degC",
+      "sourceKind": "qualified measured airstream or explicit temperature target"
+    },
+    "supply_fan_operating_status": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/supply_fan_operating_status",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "1",
+      "sourceKind": "own equipment start/stop or explicitly resolved proof, never fan speed"
+    },
+    "operating_status": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/operating_status",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "1",
+      "sourceKind": "own equipment start/stop or explicitly resolved proof, never fan speed"
+    }
+  },
+  "title": "startup proof startup resolved null"
+}

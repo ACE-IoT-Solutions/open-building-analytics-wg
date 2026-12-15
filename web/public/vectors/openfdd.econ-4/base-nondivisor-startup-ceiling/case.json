@@ -1,0 +1,60 @@
+{
+  "id": "base-nondivisor-startup-ceiling",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-4",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 400
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "mixed_air_temperature": "mixed_air_temperature",
+      "return_air_temperature": "return_air_temperature",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status",
+      "outdoor_air_intake_minimum": "outdoor_air_intake_minimum"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Declared poll400 gives ceil(600/400)=2 on rows, current row included, not floor1. The five gated templates have raw/confirmed FTT and fault300. ECON2 has no startup and retains TTT/fault600.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "Independent source/row-count hand discriminator, frozen before this new input is queried. No source oracle or native function generated the expected values.",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        1
+      ],
+      [
+        true,
+        2
+      ]
+    ]
+  },
+  "title": "base nondivisor startup ceiling"
+}

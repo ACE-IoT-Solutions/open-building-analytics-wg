@@ -1,0 +1,244 @@
+{
+  "id": "openfdd.econ-1",
+  "family": "openfdd",
+  "title": "Open-FDD SQL screen: Economizer closed during warm outdoor conditions",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/econ1_stuck_closed.sql",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json; independently frozen355 handcases.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD ECON-1 PostgreSQL template16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "Literal pinned source branches; no canonical G36 state gate"
+    ],
+    "requiredGates": [
+      "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
+      "Explicit resolved-proof provenance; required-column presence differs from nonnull row eligibility."
+    ],
+    "limitations": "Metadata only; all six native targets unavailable. Reviewed handcases establish source evidence, not installed evaluator capability. Percent commands remain percent, weather remains passive qualified sidecar data, and preheat roles require same-coil evidence. Completed forward holds label retrospectively; no timeline or immediate streaming result is supplied."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "outdoor_air_intake_damper_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "outdoor_air_intake_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirm delay",
+      "description": "Canonical seconds divided once by60 before original renderer multiplies by60; preserve binary64 order and literal kind.",
+      "unit": "s",
+      "default": 600.0,
+      "min": 0.0,
+      "max": 7200.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "econ1_damper_max",
+      "label": "Outdoor damper maximum command",
+      "description": "Original source tuning key econ1_damper_max; inclusive finite binary64 bounds; no UI-step quantization.",
+      "unit": "%",
+      "default": 5.0,
+      "min": 0.0,
+      "max": 20.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "econ1_oat_min",
+      "label": "Favorable OAT",
+      "description": "Original source tuning key econ1_oat_min; inclusive finite binary64 bounds; no UI-step quantization.",
+      "unit": "°C",
+      "default": 12.777778,
+      "min": 7.222222,
+      "max": 21.111111,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "require_run_proof",
+      "label": "Require motor status",
+      "description": "Original source tuning key require_run_proof; inclusive finite binary64 bounds; no UI-step quantization.",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared poll cadence",
+      "description": "OBA API bound1..86400seconds; selects row bank, never resampling. Fixed source startup600seconds; ECON-2 has no startup stage.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Bind one explicit equipment scope, required identity role columns and resolved operating-proof provenance. Required roles win dedup; omitted optional bindings remain null.",
+      "Require passive weather association for ECON-3/6 even when weather is None; ECON-5 requires the complete same-preheat-coil assertion. Other conditions forbid those fields.",
+      "Status-first own fan; ceil(600/poll) current-inclusive on-row bank",
+      "Damper <5 and BAS OAT >12.777778, after proof and own-fan row startup.",
+      "Preserve literal source float8 operation order and lazy CASE branches. Eligible arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.",
+      "Use exact UTC microticks and completed forward holds capped at3600seconds; last hold is zero. Longer gaps break confirmation. Current-inclusive forward confirmation labels completed batches retrospectively.",
+      "Return exactly profileId, raw, confirmed, summary and sourceSummary. Preserve nullable PostgreSQL NUMERIC decimal text and common counters projected once from pre-hour suppressed held totals."
+    ],
+    "cdlReason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation."
+  },
+  "math": {
+    "latex": "\\text{ECON-1 source screening procedure}",
+    "symbols": []
+  },
+  "pipeline": {
+    "economizerScreening": {
+      "profileId": "openfdd-economizer-postgres-16b34032-v1",
+      "sourceId": "ECON-1",
+      "pollSecondsParameter": "pollSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "Damper <5 and BAS OAT >12.777778, after proof and own-fan row startup. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
+  "whyItMatters": "A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.",
+  "likelyCauses": [
+    "Control or setpoint behavior, incorrect point binding, or a physical fault requires separate investigation."
+  ],
+  "falsePositiveNotes": [
+    "Missing source operands can yield false while held time remains covered; covered time is not sensor completeness.",
+    "Point names and numeric magnitudes cannot establish equipment scope, same-coil binding, weather association or percent/fraction conversion."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "base-fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only adoption. Independent source and handcase review does not install or qualify this target."
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only adoption. Independent source and handcase review does not install or qualify this target."
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only adoption. Independent source and handcase review does not install or qualify this target."
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only adoption. Independent source and handcase review does not install or qualify this target."
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only adoption. Independent source and handcase review does not install or qualify this target."
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": false,
+      "reason": "Retrospective whole-batch forward holds, qualified weather association and exact nullable PostgreSQL NUMERIC results have no admitted portable logical CDL representation.",
+      "notes": "Metadata-only adoption. Independent source and handcase review does not install or qualify this target."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Review metadata custody and renderings separately from native target implementation. No capability promotion is authorized by metadata admission."
+  ]
+}
