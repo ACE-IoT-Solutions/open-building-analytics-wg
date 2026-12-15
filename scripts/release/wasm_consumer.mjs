@@ -102,7 +102,7 @@ for (const id of new Set(data.requests.map((r) => r.id))) {
   const unavailable = data.cards.find(
     (c) => c.implementations.rust.status === "not_implemented",
   ).id;
-  for (const missing of ["unknown.rule", unavailable])
+  for (const missing of ["unknown.rule", ...(unavailable ? [unavailable] : [])])
     for (const fn of [
       () => new engine.EconomizerBatch(missing, proxy),
       () => batch.run(missing, proxy),

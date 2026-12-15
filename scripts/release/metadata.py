@@ -97,3 +97,16 @@ def snapshot(root: Path) -> dict:
             ),
         ),
     }
+
+
+def unchanged_package_sources(previous: dict, current: dict, language: str) -> None:
+    """Runtime JSON and notices are authoritative even when a runner digest omits a suffix."""
+    prefix = f"packages/{language}/"
+    before = {p: digest for p, digest in previous["sourceFiles"].items() if p.startswith(prefix)}
+    after = {p: digest for p, digest in current["sourceFiles"].items() if p.startswith(prefix)}
+    if (
+        not before
+        or before != after
+        or previous["versions"][language] != current["versions"][language]
+    ):
+        raise ValueError(f"Prior bundle package source/data/metadata differs: {language}")

@@ -7,7 +7,7 @@ import shutil
 
 from scripts.release.common import ROOT, inventory, sha, tracked, write
 from scripts.release.distributions import distribution
-from scripts.release.metadata import snapshot
+from scripts.release.metadata import snapshot, unchanged_package_sources
 from scripts.release.native import python_artifacts, rust_artifacts
 from scripts.release.other import axon_artifacts, r_artifacts
 
@@ -66,6 +66,15 @@ def assemble(args) -> None:
                 != current["implementationDigests"][language]
             ):
                 raise ValueError(f"Prior bundle has stale {language} implementation")
+            unchanged_package_sources(old, current, language)
+            notice_files = tracked(ROOT, "LICENSE", "licenses", "docs/THIRD_PARTY_NOTICES.md")
+            notice_files += [
+                p for p in tracked(ROOT, "packages") if p.name in {"LICENSE", "NOTICE"}
+            ]
+            if json.loads((prior / "artifacts/notice-sources.json").read_text()) != inventory(
+                ROOT, notice_files
+            ):
+                raise ValueError("Prior bundle notices differ from current source")
             previous = json.loads((prior / f"{language}.json").read_text())
             if language == "python":
                 from scripts.release.python_guard import source_proof
