@@ -11,6 +11,43 @@ pub fn run_economizer(id: &str, request: JsValue) -> Result<String, JsValue> {
     let result = economizer_screening::evaluate_request(id, &request).map_err(failure)?;
     serde_json::to_string(&result).map_err(|error| super::error(error.to_string()))
 }
+/// Owned JSON history transport; no admission, parameters, state or result is cached.
+#[wasm_bindgen]
+pub struct EconomizerBatch {
+    request: serde_json::Value,
+}
+#[wasm_bindgen]
+impl EconomizerBatch {
+    /// Decode an immutable source request once, after ordinary native availability.
+    #[wasm_bindgen(constructor)]
+    pub fn new(id: &str, request: JsValue) -> Result<EconomizerBatch, JsValue> {
+        Ok(Self {
+            request: decode_request(id, request)?,
+        })
+    }
+    /// Replace parameters from fresh lexical JSON and perform the full native batch.
+    /// Original history, binding and weather remain private and caller-independent.
+    pub fn run(&mut self, id: &str, params: JsValue) -> Result<String, JsValue> {
+        economizer_screening::ensure_available(id).map_err(failure)?;
+        let invalid = |message: String| {
+            failure(Failure {
+                code: "invalid_parameter".into(),
+                path: "/params".into(),
+                message,
+                sqlstate: None,
+            })
+        };
+        let text = params
+            .as_string()
+            .ok_or_else(|| invalid("Expected raw JSON parameter string".into()))?;
+        let params = serde_json::from_str(&text).map_err(|error| invalid(error.to_string()))?;
+        if let Some(request) = self.request.as_object_mut() {
+            request.insert("params".into(), params);
+        }
+        let result = economizer_screening::evaluate_request(id, &self.request).map_err(failure)?;
+        serde_json::to_string(&result).map_err(|error| super::error(error.to_string()))
+    }
+}
 /// Validate actual params/binding/weather presence before parsing caller history CSV.
 #[wasm_bindgen]
 pub fn preflight_economizer(id: &str, request: JsValue) -> Result<String, JsValue> {
