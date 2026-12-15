@@ -1,0 +1,140 @@
+{
+  "cardId": "openfdd.ahu-ducthi",
+  "sourceRuleId": "AHU-DUCTHI",
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_static_pressure",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "discharge_air_static_pressure_setpoint",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "confirmationSeconds",
+      "description": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.",
+      "unit": "s",
+      "default": 300.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "ductHighMargin",
+      "label": "ductHighMargin",
+      "description": "identity finite binary64; original wire key duct_high_margin.",
+      "unit": "Pa",
+      "default": 62.21,
+      "min": 12.442,
+      "max": 248.84,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pressureOnMinimum",
+      "label": "pressureOnMinimum",
+      "description": "identity finite binary64; original wire key pressure_on_min.",
+      "unit": "Pa",
+      "default": 49.768,
+      "min": 12.442,
+      "max": 248.84,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared poll cadence",
+      "description": "Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "steps": [
+    "Bind the declared own-AHU columns and explicit resolved-proof provenance. Missing cells retain literal SQL CASE/COALESCE behavior; no canonical measurement-validity gate.",
+    "Apply the exact original source fan/proof/startup branches documented in the notes.",
+    "P > Psp + margin, with fan on; unknown fan instead requires abs(P) > pressureOnMinimum",
+    "Compute eligible completed forward holds up to 3600 seconds, with last hold zero. Long gaps break confirmation.",
+    "Apply the original retrospective current-forward-held confirmation and source summary; preserve nullable exact decimals and pre-hour common counters."
+  ],
+  "source": {
+    "commit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+    "template": "sql/fdd/postgres/rules/ahu_ducthi.sql",
+    "sha256": "54bebbe69e4376d95322ab90430e9eb99506a214f3374a28e3c7cefd87e323c4",
+    "licence": "MIT; original OBA teaching prose/figures use project CC BY 4.0 terms"
+  },
+  "sourceTemporal": {
+    "held": "original exact positive forward interval<=3600 seconds; last0",
+    "confirmation": "original retrospective current-forward-held cumulative streak",
+    "startup": "none in this SQL template",
+    "streaming": false
+  },
+  "wireParameters": [
+    {
+      "name": "confirmationSeconds",
+      "sourceWireKey": "confirm_min",
+      "sourceUnit": "MIN",
+      "sourceDefault": 5.0,
+      "sourceMinimum": 0.0,
+      "sourceMaximum": 60.0,
+      "sqlPlaceholder": "CONFIRM_SECONDS",
+      "unit": "s",
+      "default": 300.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "wireAdapter": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60"
+    },
+    {
+      "name": "ductHighMargin",
+      "sourceWireKey": "duct_high_margin",
+      "sourceUnit": "PA",
+      "sourceDefault": 62.21,
+      "sourceMinimum": 12.442,
+      "sourceMaximum": 248.84,
+      "sqlPlaceholder": "DUCT_HIGH_MARGIN",
+      "unit": "Pa",
+      "default": 62.21,
+      "min": 12.442,
+      "max": 248.84,
+      "wireAdapter": "identity finite binary64"
+    },
+    {
+      "name": "pressureOnMinimum",
+      "sourceWireKey": "pressure_on_min",
+      "sourceUnit": "PA",
+      "sourceDefault": 49.768,
+      "sourceMinimum": 12.442,
+      "sourceMaximum": 248.84,
+      "sqlPlaceholder": "PRESSURE_ON_MIN",
+      "unit": "Pa",
+      "default": 49.768,
+      "min": 12.442,
+      "max": 248.84,
+      "wireAdapter": "identity finite binary64"
+    }
+  ],
+  "sourceSummaryFields": [
+    "faultHours",
+    "coveredHours",
+    "faultPercent"
+  ]
+}

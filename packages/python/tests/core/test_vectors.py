@@ -25,7 +25,11 @@ def test_golden_vector(path):
     card = json.loads((path.parents[2] / "card.yaml").read_text())
     case = json.loads(path.read_text())
     expected = json.loads((path.parent / "expected.json").read_text())
-    if "apar" in card["pipeline"]:
+    if "sourceScreening" in card["pipeline"]:
+        from open_building_analytics.source_profile import read_source_csv
+
+        frame = read_source_csv(path.parent / "input.csv")
+    elif "apar" in card["pipeline"]:
         from open_building_analytics.apar.csv_ingress import read_apar_csv
 
         frame = read_apar_csv(path.parent / "input.csv")
@@ -38,11 +42,20 @@ def test_golden_vector(path):
             else pd.DatetimeIndex(pd.to_datetime(clock, utc=True))
         )
     parameters = dict(case.get("params", {}))
-    if "profile" in card["pipeline"] and case.get("pollSeconds") is not None:
+    if ("profile" in card["pipeline"] or "sourceScreening" in card["pipeline"]) and case.get(
+        "pollSeconds"
+    ) is not None:
         parameters["pollSeconds"] = case["pollSeconds"]
     kwargs = {"apar_binding": case["aparBinding"]} if "apar" in card["pipeline"] else {}
+    if "sourceScreening" in card["pipeline"]:
+        kwargs["screening_binding"] = case["screeningBinding"]
     actual = run(card["id"], frame, parameters, **kwargs).as_dict()
-    assert not compare(actual, expected, 0, strict="apar" in card["pipeline"])
+    if "sourceScreening" in card["pipeline"]:
+        from open_building_analytics.source_screening.comparison import compare_five_fields
+
+        assert not compare_five_fields({key: actual[key] for key in expected}, expected)
+    else:
+        assert not compare(actual, expected, 0, strict="apar" in card["pipeline"])
 
 
 @pytest.mark.parametrize(

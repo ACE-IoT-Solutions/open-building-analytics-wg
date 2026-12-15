@@ -12,7 +12,7 @@ small, code { overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid #005b85; outline-offset: 2px; }
 @media print { .table-scroll { overflow: visible; } table { min-width: 0; } }
 </style></head><body>
-<h1>Rule review table</h1><p>81 cards. Source register SHA256 00cc711ccf9144bdadf18965031eebbc24a183c97a4f042557f4188d2798eaa9.</p>
+<h1>Rule review table</h1><p>87 cards. Source register SHA256 00cc711ccf9144bdadf18965031eebbc24a183c97a4f042557f4188d2798eaa9.</p>
 <p>This table preserves recorded reviewer names and scopes. An agent record is not human signoff. Register retrieval status and scoped card review are separate; this tool neither establishes original prose nor promotes any status.</p>
 <p>Follow <a href="../rule-review.md">the rule-review checklist</a>. Recompute the worked example independently and inspect source, defaults, units and original explanations.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Rule review table"><table><caption>Recorded card, equation, input, default, source and reviewer evidence</caption><thead><tr><th scope="col">Identity and purpose</th><th scope="col">Equation and inputs</th><th scope="col">Parameter units, bounds and default sources</th><th scope="col">Reviewers and source status</th></tr></thead><tbody><tr><th scope="row">apar.r01<br>revision 1 · draft<p>Supply air too cool during heating</p><p>A persistent relationship can reveal a control or sensor condition worth inspecting. A command describes controller intent; it does not prove valve, damper or coil response.</p><small>rules/apar/r01/card.yaml<br>SHA256 1338049167fa5a9d4980deee20d5667689cc0002cc4d604eff96e99afd7bf41f</small></th><td><pre>(\bar T_s &lt; ((\bar T_m + \Delta T_{sf}) - \varepsilon_t))</pre><pre>{
@@ -12295,7 +12295,421 @@ small, code { overflow-wrap: anywhere; }
     &quot;max&quot;: 1,
     &quot;defaultSource&quot;: &quot;oba-original&quot;
   }
-]</pre></td><td><ul><li><strong>Codex agent /root/sources</strong> · 2026-12-13<br>explicit agent record<p>Independent agent source/content review: public addendum equations/defaults and mode/confirmation/test locators where applicable; representative pinned Open-FDD variant comparison; LBNL structure/operator scope; original prose, matching math/logic/types, SI inputs, all final timer and coverage-floor hand derivations. Not human or full licensed-guideline approval.</p></li></ul><ul><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: spec/semantics.md; trailing-range original example<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: sql/fdd/postgres/rules/sv_flatline.sql and registry SV-FLATLINE at pinned commit; comparison only, not semantic equivalence<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li></ul><p>Original explanatory prose and independently authored logic. No ASHRAE table or clause text reproduced. Original normalized screening interpretation; independent agent review recorded below.</p></td></tr><tr><th scope="row">openfdd.fc1<br>revision 3 · draft<p>Open-FDD SQL variant: low duct pressure at near-full fan command</p><p>A strong fan request without sufficient duct pressure can reveal distribution restrictions, fan problems, pressure sensing errors or a target that does not match actual system demand. Source PASS is screening output, not proof of healthy equipment.</p><small>rules/openfdd/fc1/card.yaml<br>SHA256 6bf754a32ff023be1fe493f5813264751badd1446a29e7d4b814440f924dc841</small></th><td><pre>((P &lt; (P_{sp} - e_P)) \land (V \ge (100 - e_V)))</pre><pre>{
+]</pre></td><td><ul><li><strong>Codex agent /root/sources</strong> · 2026-12-13<br>explicit agent record<p>Independent agent source/content review: public addendum equations/defaults and mode/confirmation/test locators where applicable; representative pinned Open-FDD variant comparison; LBNL structure/operator scope; original prose, matching math/logic/types, SI inputs, all final timer and coverage-floor hand derivations. Not human or full licensed-guideline approval.</p></li></ul><ul><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: spec/semantics.md; trailing-range original example<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: sql/fdd/postgres/rules/sv_flatline.sql and registry SV-FLATLINE at pinned commit; comparison only, not semantic equivalence<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li></ul><p>Original explanatory prose and independently authored logic. No ASHRAE table or clause text reproduced. Original normalized screening interpretation; independent agent review recorded below.</p></td></tr><tr><th scope="row">openfdd.ahu-ducthi<br>revision 2 · draft<p>Open-FDD SQL screen: High duct static pressure</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/ahu-ducthi/card.yaml<br>SHA256 004f25f594ec4cb161c24f849612847b1206291657e8eff669dbd0645b490a3c</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_static_pressure&quot;,
+      &quot;quantityKind&quot;: &quot;pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_static_pressure_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source screening branches; no G36 state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;none in this SQL template&quot;,
+      &quot;Explicit own/resolved proof bindings, where consumed by the original SQL&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;sourceScreening&quot;: {
+      &quot;id&quot;: &quot;openfdd-ahu-screening-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;AHU-DUCTHI&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;confirmationSeconds&quot;,
+    &quot;description&quot;: &quot;binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;ductHighMargin&quot;,
+    &quot;label&quot;: &quot;ductHighMargin&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key duct_high_margin.&quot;,
+    &quot;unit&quot;: &quot;Pa&quot;,
+    &quot;default&quot;: 62.21,
+    &quot;min&quot;: 12.442,
+    &quot;max&quot;: 248.84,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pressureOnMinimum&quot;,
+    &quot;label&quot;: &quot;pressureOnMinimum&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key pressure_on_min.&quot;,
+    &quot;unit&quot;: &quot;Pa&quot;,
+    &quot;default&quot;: 49.768,
+    &quot;min&quot;: 12.442,
+    &quot;max&quot;: 248.84,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;Declared poll cadence&quot;,
+    &quot;description&quot;: &quot;Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/ahu_ducthi.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.</p></td></tr><tr><th scope="row">openfdd.ahu-satdev<br>revision 2 · draft<p>Open-FDD SQL screen: Supply temperature deviation</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/ahu-satdev/card.yaml<br>SHA256 437f6f22e67202267924aa26d452f9f56baedb5c3ba4fa8d03e764849cf66536</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source screening branches; no G36 state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;fixed600-second nominal ROWS bank&quot;,
+      &quot;Explicit own/resolved proof bindings, where consumed by the original SQL&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;sourceScreening&quot;: {
+      &quot;id&quot;: &quot;openfdd-ahu-screening-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;AHU-SATDEV&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;confirmationSeconds&quot;,
+    &quot;description&quot;: &quot;binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;requireRunProof&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key require_run_proof.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;satDeviation&quot;,
+    &quot;label&quot;: &quot;satDeviation&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key sat_dev_err.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 2.777778,
+    &quot;min&quot;: 0.555556,
+    &quot;max&quot;: 8.333333,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;Declared poll cadence&quot;,
+    &quot;description&quot;: &quot;Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/ahu_satdev.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.</p></td></tr><tr><th scope="row">openfdd.ahu-simul<br>revision 2 · draft<p>Open-FDD SQL screen: Simultaneous heating and cooling commands</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/ahu-simul/card.yaml<br>SHA256 8d22fe7a174306aaf55b24c0c84ef8e386a0b5822d31a9665ee20c6839734bba</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;heating_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source screening branches; no G36 state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;none in this SQL template&quot;,
+      &quot;Explicit own/resolved proof bindings, where consumed by the original SQL&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;sourceScreening&quot;: {
+      &quot;id&quot;: &quot;openfdd-ahu-screening-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;AHU-SIMUL&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;confirmationSeconds&quot;,
+    &quot;description&quot;: &quot;binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;requireRunProof&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key require_run_proof.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;valveOpenPercent&quot;,
+    &quot;label&quot;: &quot;valveOpenPercent&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key valve_open_pct.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 10.0,
+    &quot;min&quot;: 5.0,
+    &quot;max&quot;: 50.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;Declared poll cadence&quot;,
+    &quot;description&quot;: &quot;Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/ahu_simul.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.</p></td></tr><tr><th scope="row">openfdd.cmd-1<br>revision 2 · draft<p>Open-FDD SQL screen: Fan command and status disagreement</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/cmd-1/card.yaml<br>SHA256 3f8a7652d36330317bc3f1aaec2eaca12f19e7a53ed37b8d48bb4070283d6243</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;optional&quot;: []
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source screening branches; no G36 state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;none in this SQL template&quot;,
+      &quot;Explicit own/resolved proof bindings, where consumed by the original SQL&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;sourceScreening&quot;: {
+      &quot;id&quot;: &quot;openfdd-ahu-screening-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;CMD-1&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;confirmationSeconds&quot;,
+    &quot;description&quot;: &quot;binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 600.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;Declared poll cadence&quot;,
+    &quot;description&quot;: &quot;Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/cmd1_fan_mismatch.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.</p></td></tr><tr><th scope="row">openfdd.dmp-1<br>revision 2 · draft<p>Open-FDD SQL screen: Closed outdoor damper temperature screen</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/dmp-1/card.yaml<br>SHA256 839a241899640dba10af1be93096ffc7583e617ec39f602c0988e69f47ec33dd</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_damper_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source screening branches; no G36 state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;none in this SQL template&quot;,
+      &quot;Explicit own/resolved proof bindings, where consumed by the original SQL&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;sourceScreening&quot;: {
+      &quot;id&quot;: &quot;openfdd-ahu-screening-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;DMP-1&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;confirmationSeconds&quot;,
+    &quot;description&quot;: &quot;binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 900.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;leakDelta&quot;,
+    &quot;label&quot;: &quot;leakDelta&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key leak_delta.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 1.111111,
+    &quot;min&quot;: 0.277778,
+    &quot;max&quot;: 3.333333,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;requireRunProof&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key require_run_proof.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;Declared poll cadence&quot;,
+    &quot;description&quot;: &quot;Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/dmp1_oa_damper_leak.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.</p></td></tr><tr><th scope="row">openfdd.fc1<br>revision 3 · draft<p>Open-FDD SQL variant: low duct pressure at near-full fan command</p><p>A strong fan request without sufficient duct pressure can reveal distribution restrictions, fan problems, pressure sensing errors or a target that does not match actual system demand. Source PASS is screening output, not proof of healthy equipment.</p><small>rules/openfdd/fc1/card.yaml<br>SHA256 6bf754a32ff023be1fe493f5813264751badd1446a29e7d4b814440f924dc841</small></th><td><pre>((P &lt; (P_{sp} - e_P)) \land (V \ge (100 - e_V)))</pre><pre>{
   &quot;required&quot;: [
     {
       &quot;name&quot;: &quot;discharge_air_static_pressure&quot;,
@@ -15111,7 +15525,117 @@ small, code { overflow-wrap: anywhere; }
     &quot;max&quot;: 86400,
     &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
   }
-]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc9_oa_sat_sp_econ.sql; registry FC9; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">vpacc.airflow<br>revision 1 · draft<p>Signed terminal airflow tracking error</p><p>Repeated small departures can accumulate into an investigation signal; a statistical alarm is not a diagnosis or commissioned control.</p><small>rules/vpacc/airflow/card.yaml<br>SHA256 f8f1b472ae79285235301f4b65080dc9a8426e3a488a486cc3323e6dceaf64cc</small></th><td><pre>z=\frac{x-\mu}{\sigma},\quad S_n=\max(0,S_{n-1}+z_n-k_{+}),\quad T_n=\min(0,T_{n-1}+z_n+k_{-}),\quad (S_n&gt;h_{+})\lor(T_n&lt;-h_{-})</pre><pre>{
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc9_oa_sat_sp_econ.sql; registry FC9; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.vlv-1<br>revision 2 · draft<p>Open-FDD SQL screen: Closed cooling valve temperature screen</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/vlv-1/card.yaml<br>SHA256 07b09626a04cbc62f2149eaf25995d5c25eaa52d6acf0c0653075a2dd410a49b</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;cooling_valve_position_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;%&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;mixed_air_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Literal source screening branches; no G36 state input&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;none in this SQL template&quot;,
+      &quot;Explicit own/resolved proof bindings, where consumed by the original SQL&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;sourceScreening&quot;: {
+      &quot;id&quot;: &quot;openfdd-ahu-screening-postgres-16b34032-v1&quot;,
+      &quot;sourceRuleId&quot;: &quot;VLV-1&quot;,
+      &quot;pollSecondsParameter&quot;: &quot;pollSeconds&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirmationSeconds&quot;,
+    &quot;label&quot;: &quot;confirmationSeconds&quot;,
+    &quot;description&quot;: &quot;binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 900.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 3600.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;mixedTemperatureDelta&quot;,
+    &quot;label&quot;: &quot;mixedTemperatureDelta&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key mat_leak_delta.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 1.111111,
+    &quot;min&quot;: 0.277778,
+    &quot;max&quot;: 6.666667,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;requireRunProof&quot;,
+    &quot;label&quot;: &quot;requireRunProof&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key require_run_proof.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;supplyTemperatureError&quot;,
+    &quot;label&quot;: &quot;supplyTemperatureError&quot;,
+    &quot;description&quot;: &quot;identity finite binary64; original wire key sat_err.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 1.111111,
+    &quot;min&quot;: 0.277778,
+    &quot;max&quot;: 4.444444,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  },
+  {
+    &quot;name&quot;: &quot;pollSeconds&quot;,
+    &quot;label&quot;: &quot;Declared poll cadence&quot;,
+    &quot;description&quot;: &quot;Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.&quot;,
+    &quot;unit&quot;: &quot;s&quot;,
+    &quot;default&quot;: 300,
+    &quot;min&quot;: 1,
+    &quot;max&quot;: 86400,
+    &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/vlv1_clg_valve_leak.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.</p></td></tr><tr><th scope="row">vpacc.airflow<br>revision 1 · draft<p>Signed terminal airflow tracking error</p><p>Repeated small departures can accumulate into an investigation signal; a statistical alarm is not a diagnosis or commissioned control.</p><small>rules/vpacc/airflow/card.yaml<br>SHA256 f8f1b472ae79285235301f4b65080dc9a8426e3a488a486cc3323e6dceaf64cc</small></th><td><pre>z=\frac{x-\mu}{\sigma},\quad S_n=\max(0,S_{n-1}+z_n-k_{+}),\quad T_n=\min(0,T_{n-1}+z_n+k_{-}),\quad (S_n&gt;h_{+})\lor(T_n&lt;-h_{-})</pre><pre>{
   &quot;required&quot;: [
     {
       &quot;name&quot;: &quot;terminal_air_volume_flow_rate&quot;,

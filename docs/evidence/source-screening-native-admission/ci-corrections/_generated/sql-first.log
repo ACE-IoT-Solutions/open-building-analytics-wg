@@ -1,0 +1,425 @@
+﻿2026-12-15T08:06:41.7550062Z Current runner version: '2.338.2'
+2026-12-15T08:06:41.7570227Z ##[group]Runner Image Provisioner
+2026-12-15T08:06:41.7570952Z Hosted Compute Agent
+2026-12-15T08:06:41.7571457Z Version: 20261111.635
+2026-12-15T08:06:41.7572056Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-15T08:06:41.7572657Z Build Date: 2026-11-11T01:49:01Z
+2026-12-15T08:06:41.7573209Z Worker ID: {76d11347-b0e0-425f-b407-c47e499fe19e}
+2026-12-15T08:06:41.7573838Z Region: centralus
+2026-12-15T08:06:41.7574332Z Cloud: Azure
+2026-12-15T08:06:41.7574831Z ##[endgroup]
+2026-12-15T08:06:41.7575919Z ##[group]Operating System
+2026-12-15T08:06:41.7576405Z Ubuntu
+2026-12-15T08:06:41.7576905Z 26.04.1
+2026-12-15T08:06:41.7577352Z LTS
+2026-12-15T08:06:41.7577792Z ##[endgroup]
+2026-12-15T08:06:41.7578352Z ##[group]Runner Image
+2026-12-15T08:06:41.7578855Z Image: ubuntu-26.04
+2026-12-15T08:06:41.7579362Z Version: 20261129.15.1
+2026-12-15T08:06:41.7580537Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-15T08:06:41.7581826Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-15T08:06:41.7582620Z ##[endgroup]
+2026-12-15T08:06:41.7583672Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T08:06:41.7585194Z Contents: read
+2026-12-15T08:06:41.7585827Z Metadata: read
+2026-12-15T08:06:41.7586299Z PullRequests: read
+2026-12-15T08:06:41.7586793Z ##[endgroup]
+2026-12-15T08:06:41.7588427Z Secret source: Actions
+2026-12-15T08:06:41.7589302Z Cache mode: write
+2026-12-15T08:06:41.7590026Z Prepare workflow directory
+2026-12-15T08:06:41.7957622Z Prepare all required actions
+2026-12-15T08:06:41.8021543Z Getting action download info
+2026-12-15T08:06:42.1518811Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-15T08:06:42.2240603Z Download action repository 'astral-sh/setup-uv@v6' (SHA:d0cc045d04ccac9d8b7881df0226f9e82c39688e)
+2026-12-15T08:06:42.7921414Z Complete job name: sql
+2026-12-15T08:06:42.8443481Z ##[group]Checking docker version
+2026-12-15T08:06:42.8454465Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+2026-12-15T08:06:42.9532643Z '1.54'
+2026-12-15T08:06:42.9549341Z Docker daemon API version: '1.54'
+2026-12-15T08:06:42.9550958Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+2026-12-15T08:06:42.9705953Z '1.54'
+2026-12-15T08:06:42.9720894Z Docker client API version: '1.54'
+2026-12-15T08:06:42.9726021Z ##[endgroup]
+2026-12-15T08:06:42.9728465Z ##[group]Clean up resources from previous jobs
+2026-12-15T08:06:42.9734031Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=ba733d"
+2026-12-15T08:06:42.9880681Z ##[command]/usr/bin/docker network prune --force --filter "label=ba733d"
+2026-12-15T08:06:43.0012876Z ##[endgroup]
+2026-12-15T08:06:43.0013782Z ##[group]Create local container network
+2026-12-15T08:06:43.0023593Z ##[command]/usr/bin/docker network create --label ba733d github_network_4fdb16588d8442619dfaf4a1984c1439
+2026-12-15T08:06:43.0399168Z 872e5ed47786889c42e50f0e11b755f3b6666d0b7d410e95b3c32ea9d1208241
+2026-12-15T08:06:43.0419417Z ##[endgroup]
+2026-12-15T08:06:43.0442628Z ##[group]Starting postgres service container
+2026-12-15T08:06:43.0461077Z ##[command]/usr/bin/docker pull postgres:17
+2026-12-15T08:06:43.5986685Z 17: Pulling from library/postgres
+2026-12-15T08:06:43.7805235Z 7bc04a78df3b: Pulling fs layer
+2026-12-15T08:06:43.7811193Z a7589d02dec6: Pulling fs layer
+2026-12-15T08:06:43.7813332Z 6c01c7b031f6: Pulling fs layer
+2026-12-15T08:06:43.7814937Z 40748add9f4f: Pulling fs layer
+2026-12-15T08:06:43.7816561Z bc01b986a545: Pulling fs layer
+2026-12-15T08:06:43.7818061Z 2149995cda83: Pulling fs layer
+2026-12-15T08:06:43.7819523Z 5560a5ec5caf: Pulling fs layer
+2026-12-15T08:06:43.7821367Z cab0e189e71d: Pulling fs layer
+2026-12-15T08:06:43.7822888Z 9c65968cf2ec: Pulling fs layer
+2026-12-15T08:06:43.7824396Z c5d30bae042e: Pulling fs layer
+2026-12-15T08:06:43.7825855Z 56af9fffdfa1: Pulling fs layer
+2026-12-15T08:06:43.7827346Z 41741ad8f18b: Pulling fs layer
+2026-12-15T08:06:43.7829308Z 09a41098055b: Pulling fs layer
+2026-12-15T08:06:43.9608514Z 7bc04a78df3b: Download complete
+2026-12-15T08:06:43.9610061Z 9c65968cf2ec: Download complete
+2026-12-15T08:06:43.9620289Z 41741ad8f18b: Download complete
+2026-12-15T08:06:43.9628023Z a7589d02dec6: Download complete
+2026-12-15T08:06:43.9642403Z c5d30bae042e: Download complete
+2026-12-15T08:06:43.9650133Z 56af9fffdfa1: Download complete
+2026-12-15T08:06:43.9672839Z 6c01c7b031f6: Download complete
+2026-12-15T08:06:44.0704955Z 2149995cda83: Download complete
+2026-12-15T08:06:44.0715162Z cab0e189e71d: Download complete
+2026-12-15T08:06:44.0724813Z 5560a5ec5caf: Download complete
+2026-12-15T08:06:44.1606082Z 09a41098055b: Download complete
+2026-12-15T08:06:44.3614399Z 66b88252486e: Download complete
+2026-12-15T08:06:44.4596801Z 817f3e423ed6: Download complete
+2026-12-15T08:06:44.5603182Z 40748add9f4f: Download complete
+2026-12-15T08:06:44.9596870Z bc01b986a545: Download complete
+2026-12-15T08:06:45.2647370Z c5d30bae042e: Pull complete
+2026-12-15T08:06:45.2713005Z 40748add9f4f: Pull complete
+2026-12-15T08:06:45.3673739Z cab0e189e71d: Pull complete
+2026-12-15T08:06:45.3699292Z 09a41098055b: Pull complete
+2026-12-15T08:06:45.4612353Z 7bc04a78df3b: Pull complete
+2026-12-15T08:06:45.4619137Z 9c65968cf2ec: Pull complete
+2026-12-15T08:06:45.4668656Z 2149995cda83: Pull complete
+2026-12-15T08:06:45.4678417Z 5560a5ec5caf: Pull complete
+2026-12-15T08:06:47.0634857Z 41741ad8f18b: Pull complete
+2026-12-15T08:06:47.0635900Z a7589d02dec6: Pull complete
+2026-12-15T08:06:47.0636398Z 56af9fffdfa1: Pull complete
+2026-12-15T08:06:47.0646984Z 6c01c7b031f6: Pull complete
+2026-12-15T08:06:47.0657441Z bc01b986a545: Pull complete
+2026-12-15T08:06:47.0726961Z Digest: sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+2026-12-15T08:06:47.0727558Z Status: Downloaded newer image for postgres:17
+2026-12-15T08:06:47.0733173Z docker.io/library/postgres:17
+2026-12-15T08:06:47.0807777Z ##[command]/usr/bin/docker create --name f4f84b5c0168437b95cf62e2d3b20b3b_postgres17_77a8be --label ba733d --network github_network_4fdb16588d8442619dfaf4a1984c1439 --network-alias postgres -p 5432:5432 --health-cmd pg_isready --health-interval 5s --health-retries 10 -e "POSTGRES_PASSWORD=oba" -e "POSTGRES_USER=oba" -e "POSTGRES_DB=oba" -e GITHUB_ACTIONS=true -e CI=true postgres:17
+2026-12-15T08:06:51.0058374Z 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:06:51.0083001Z ##[command]/usr/bin/docker start 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:06:51.2139923Z 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:06:51.2160049Z ##[command]/usr/bin/docker ps --all --filter id=07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+2026-12-15T08:06:51.2417259Z 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d Up Less than a second (health: starting)
+2026-12-15T08:06:51.2441460Z ##[command]/usr/bin/docker port 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:06:51.2577525Z 5432/tcp -> 0.0.0.0:5432
+2026-12-15T08:06:51.2578386Z 5432/tcp -> [::]:5432
+2026-12-15T08:06:51.2645171Z ##[endgroup]
+2026-12-15T08:06:51.2654401Z ##[group]Waiting for all services to be ready
+2026-12-15T08:06:51.2668829Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:06:51.2798219Z starting
+2026-12-15T08:06:51.2824116Z postgres service is starting, waiting 2 seconds before checking again.
+2026-12-15T08:06:53.2831406Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:06:53.2955871Z starting
+2026-12-15T08:06:53.2969090Z postgres service is starting, waiting 3 seconds before checking again.
+2026-12-15T08:06:56.8977557Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:06:56.9099897Z healthy
+2026-12-15T08:06:56.9118387Z postgres service is healthy.
+2026-12-15T08:06:56.9118777Z ##[endgroup]
+2026-12-15T08:06:56.9418551Z ##[group]Run actions/checkout@v4
+2026-12-15T08:06:56.9418990Z with:
+2026-12-15T08:06:56.9419230Z   repository: ACE-IoT-Solutions/open-building-analytics-wg
+2026-12-15T08:06:56.9421532Z   token: ***
+2026-12-15T08:06:56.9421714Z   ssh-strict: true
+2026-12-15T08:06:56.9421888Z   ssh-user: git
+2026-12-15T08:06:56.9422069Z   persist-credentials: true
+2026-12-15T08:06:56.9422259Z   clean: true
+2026-12-15T08:06:56.9422439Z   sparse-checkout-cone-mode: true
+2026-12-15T08:06:56.9422647Z   fetch-depth: 1
+2026-12-15T08:06:56.9422810Z   fetch-tags: false
+2026-12-15T08:06:56.9422979Z   show-progress: true
+2026-12-15T08:06:56.9423145Z   lfs: false
+2026-12-15T08:06:56.9423308Z   submodules: false
+2026-12-15T08:06:56.9423474Z   set-safe-directory: true
+2026-12-15T08:06:56.9423672Z   allow-unsafe-pr-checkout: false
+2026-12-15T08:06:56.9424165Z ##[endgroup]
+2026-12-15T08:06:57.1768607Z Syncing repository: ACE-IoT-Solutions/open-building-analytics-wg
+2026-12-15T08:06:57.1770282Z ##[group]Getting Git version info
+2026-12-15T08:06:57.1770721Z Working directory is '/home/runner/work/open-building-analytics-wg/open-building-analytics-wg'
+2026-12-15T08:06:57.1771288Z [command]/usr/bin/git version
+2026-12-15T08:06:57.1777571Z git version 2.56.1
+2026-12-15T08:06:57.1792694Z ##[endgroup]
+2026-12-15T08:06:57.1802847Z Temporarily overriding HOME='/home/runner/work/_temp/cce5cf54-9038-4c96-946d-a3bd48fa82fc' before making global git config changes
+2026-12-15T08:06:57.1803776Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T08:06:57.1807071Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-building-analytics-wg/open-building-analytics-wg
+2026-12-15T08:06:57.1856835Z Deleting the contents of '/home/runner/work/open-building-analytics-wg/open-building-analytics-wg'
+2026-12-15T08:06:57.1859314Z ##[group]Initializing the repository
+2026-12-15T08:06:57.1863373Z [command]/usr/bin/git init /home/runner/work/open-building-analytics-wg/open-building-analytics-wg
+2026-12-15T08:06:57.1949716Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T08:06:57.1950489Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T08:06:57.1951089Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T08:06:57.1951401Z hint: call:
+2026-12-15T08:06:57.1951560Z hint:
+2026-12-15T08:06:57.1951781Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T08:06:57.1952069Z hint:
+2026-12-15T08:06:57.1952365Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T08:06:57.1952939Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T08:06:57.1953252Z hint:
+2026-12-15T08:06:57.1953440Z hint: 	git branch -m <name>
+2026-12-15T08:06:57.1953630Z hint:
+2026-12-15T08:06:57.1953889Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T08:06:57.1962803Z Initialized empty Git repository in /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/.git/
+2026-12-15T08:06:57.1971031Z [command]/usr/bin/git remote add origin https://github.com/ACE-IoT-Solutions/open-building-analytics-wg
+2026-12-15T08:06:57.2013083Z ##[endgroup]
+2026-12-15T08:06:57.2013611Z ##[group]Disabling automatic garbage collection
+2026-12-15T08:06:57.2016896Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T08:06:57.2042383Z ##[endgroup]
+2026-12-15T08:06:57.2042843Z ##[group]Setting up auth
+2026-12-15T08:06:57.2048169Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T08:06:57.2074587Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T08:06:57.2427909Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T08:06:57.2455661Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T08:06:57.2677402Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T08:06:57.2711330Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T08:06:57.2931603Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T08:06:57.3019208Z ##[endgroup]
+2026-12-15T08:06:57.3019702Z ##[group]Fetching the repository
+2026-12-15T08:06:57.3029320Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +98a26fb995d6815a75634d7e983343d79e09b6ba:refs/remotes/pull/43/merge
+2026-12-15T08:06:59.0530520Z From https://github.com/ACE-IoT-Solutions/open-building-analytics-wg
+2026-12-15T08:06:59.0531212Z  * [new ref]         98a26fb995d6815a75634d7e983343d79e09b6ba -> pull/43/merge
+2026-12-15T08:06:59.0534970Z ##[endgroup]
+2026-12-15T08:06:59.0535434Z ##[group]Determining the checkout info
+2026-12-15T08:06:59.0537723Z ##[endgroup]
+2026-12-15T08:06:59.0542687Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T08:06:59.0597678Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T08:06:59.0622726Z ##[group]Checking out the ref
+2026-12-15T08:06:59.0626576Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/43/merge
+2026-12-15T08:07:00.1002581Z Note: switching to 'refs/remotes/pull/43/merge'.
+2026-12-15T08:07:00.1002964Z 
+2026-12-15T08:07:00.1003203Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T08:07:00.1003761Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T08:07:00.1004138Z state without impacting any branches by switching back to a branch.
+2026-12-15T08:07:00.1004378Z 
+2026-12-15T08:07:00.1004646Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T08:07:00.1005001Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T08:07:00.1005200Z 
+2026-12-15T08:07:00.1005292Z   git switch -c <new-branch-name>
+2026-12-15T08:07:00.1005435Z 
+2026-12-15T08:07:00.1005524Z Or undo this operation with:
+2026-12-15T08:07:00.1005649Z 
+2026-12-15T08:07:00.1005726Z   git switch -
+2026-12-15T08:07:00.1005867Z 
+2026-12-15T08:07:00.1006043Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T08:07:00.1006276Z 
+2026-12-15T08:07:00.1006556Z HEAD is now at 98a26fb Merge 1d9cfa3fe51170f227b56858a1a9a37b0a730d4c into f5bff25f25e214eee58ac2088cfbb82b0399a853
+2026-12-15T08:07:00.1041577Z ##[endgroup]
+2026-12-15T08:07:00.1086319Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T08:07:00.1107509Z 98a26fb995d6815a75634d7e983343d79e09b6ba
+2026-12-15T08:07:00.1341507Z ##[group]Run astral-sh/setup-uv@v6
+2026-12-15T08:07:00.1341735Z with:
+2026-12-15T08:07:00.1341904Z   enable-cache: true
+2026-12-15T08:07:00.1342107Z   activate-environment: false
+2026-12-15T08:07:00.1342458Z   working-directory: /home/runner/work/open-building-analytics-wg/open-building-analytics-wg
+2026-12-15T08:07:00.1342840Z   server-url: https://github.com
+2026-12-15T08:07:00.1344793Z   github-token: ***
+2026-12-15T08:07:00.1345232Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-15T08:07:00.1345710Z   restore-cache: true
+2026-12-15T08:07:00.1345885Z   save-cache: true
+2026-12-15T08:07:00.1346056Z   prune-cache: true
+2026-12-15T08:07:00.1346398Z   ignore-nothing-to-cache: false
+2026-12-15T08:07:00.1346615Z   ignore-empty-workdir: false
+2026-12-15T08:07:00.1346822Z   add-problem-matchers: true
+2026-12-15T08:07:00.1347015Z ##[endgroup]
+2026-12-15T08:07:00.2866992Z (node:2581) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T08:07:00.2867887Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T08:07:00.2943958Z Trying to find version for uv in: /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/uv.toml
+2026-12-15T08:07:00.2944713Z Could not find file: /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/uv.toml
+2026-12-15T08:07:00.2945355Z Trying to find version for uv in: /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/pyproject.toml
+2026-12-15T08:07:00.2960482Z Could not determine uv version from uv.toml or pyproject.toml. Falling back to latest.
+2026-12-15T08:07:00.2961642Z Getting latest version from GitHub API...
+2026-12-15T08:07:00.6599549Z manifest-file not provided, reading from local file.
+2026-12-15T08:07:00.6630407Z manifest-file does not contain version 0.13.15, arch x86_64, platform unknown-linux-gnu. Falling back to GitHub releases.
+2026-12-15T08:07:00.6631493Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2026-12-15T08:07:00.9923835Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/f2e13a88-2c19-40d7-b560-4dd1d4fe06bf -f /home/runner/work/_temp/dd807b78-4152-43b1-822c-70aba57684b9
+2026-12-15T08:07:01.3005787Z Added /home/runner/.local/bin to the path
+2026-12-15T08:07:01.3008003Z Added /opt/hostedtoolcache/uv/0.13.15/x86_64 to the path
+2026-12-15T08:07:01.3025451Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+2026-12-15T08:07:01.3025779Z Successfully installed uv version 0.13.15
+2026-12-15T08:07:01.3027713Z Searching files using cache dependency glob: /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/**/*requirements*.txt,/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/**/*requirements*.in,/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/**/*constraints*.txt,/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/**/*constraints*.in,/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/**/pyproject.toml,/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/**/uv.lock,/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/**/*.py.lock
+2026-12-15T08:07:01.8263311Z /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/packages/python/pyproject.toml
+2026-12-15T08:07:01.9675789Z /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/packages/sql/openfdd_profile/pyproject.toml
+2026-12-15T08:07:01.9776490Z /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/pyproject.toml
+2026-12-15T08:07:02.8540649Z /home/runner/work/open-building-analytics-wg/open-building-analytics-wg/uv.lock
+2026-12-15T08:07:03.6959501Z Found 4 files to hash.
+2026-12-15T08:07:03.7922083Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-unknown-pruned-fef7d4cafc430163f6451b3698ba73dcce7e143379feb97e23fd534d42206de7
+2026-12-15T08:07:03.9304205Z No GitHub Actions cache found for key: setup-uv-1-x86_64-unknown-linux-gnu-unknown-pruned-fef7d4cafc430163f6451b3698ba73dcce7e143379feb97e23fd534d42206de7
+2026-12-15T08:07:03.9480469Z ##[group]Run uv sync --locked
+2026-12-15T08:07:03.9480755Z [36;1muv sync --locked[0m
+2026-12-15T08:07:03.9515637Z shell: /usr/bin/bash -e {0}
+2026-12-15T08:07:03.9515854Z env:
+2026-12-15T08:07:03.9516066Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-15T08:07:03.9516333Z ##[endgroup]
+2026-12-15T08:07:04.0626382Z Downloading cpython-3.13.18-linux-x86_64-gnu (download) (30.2MiB)
+2026-12-15T08:07:04.4863957Z  Downloaded cpython-3.13.18-linux-x86_64-gnu (download)
+2026-12-15T08:07:04.6101878Z Using CPython 3.13.18
+2026-12-15T08:07:04.6102260Z Creating virtual environment at: .venv
+2026-12-15T08:07:04.6121867Z Resolved 32 packages in 0.68ms
+2026-12-15T08:07:04.6183616Z    Building open-building-analytics @ file:///home/runner/work/open-building-analytics-wg/open-building-analytics-wg/packages/python
+2026-12-15T08:07:04.6637672Z Downloading pygments (1.2MiB)
+2026-12-15T08:07:04.6639779Z Downloading pandas (11.7MiB)
+2026-12-15T08:07:04.6641172Z Downloading pydantic-core (2.0MiB)
+2026-12-15T08:07:04.6643302Z Downloading psycopg-binary (3.7MiB)
+2026-12-15T08:07:04.6647980Z Downloading ruff (12.8MiB)
+2026-12-15T08:07:04.6653407Z Downloading duckdb (23.8MiB)
+2026-12-15T08:07:04.6656853Z Downloading numpy (15.9MiB)
+2026-12-15T08:07:04.6661836Z Downloading pyrefly (6.9MiB)
+2026-12-15T08:07:04.8227065Z  Downloaded pydantic-core
+2026-12-15T08:07:04.8371371Z  Downloaded pygments
+2026-12-15T08:07:04.8691325Z  Downloaded psycopg-binary
+2026-12-15T08:07:04.9307536Z  Downloaded pyrefly
+2026-12-15T08:07:05.0151166Z  Downloaded ruff
+2026-12-15T08:07:05.0552025Z  Downloaded pandas
+2026-12-15T08:07:05.0605911Z  Downloaded numpy
+2026-12-15T08:07:05.0881694Z  Downloaded duckdb
+2026-12-15T08:07:05.4414978Z       Built open-building-analytics @ file:///home/runner/work/open-building-analytics-wg/open-building-analytics-wg/packages/python
+2026-12-15T08:07:05.4476148Z Prepared 30 packages in 834ms
+2026-12-15T08:07:05.4794529Z Installed 30 packages in 31ms
+2026-12-15T08:07:05.4794958Z  + annotated-types==0.7.0
+2026-12-15T08:07:05.4795258Z  + attrs==26.1.0
+2026-12-15T08:07:05.4795501Z  + duckdb==2.0.1
+2026-12-15T08:07:05.4795738Z  + iniconfig==2.1.0
+2026-12-15T08:07:05.4795995Z  + jsonschema==4.26.0
+2026-12-15T08:07:05.4796287Z  + jsonschema-specifications==2025.9.1
+2026-12-15T08:07:05.4796612Z  + numpy==2.3.4
+2026-12-15T08:07:05.4797284Z  + open-building-analytics==0.1.0 (from file:///home/runner/work/open-building-analytics-wg/open-building-analytics-wg/packages/python)
+2026-12-15T08:07:05.4798022Z  + packaging==25.0
+2026-12-15T08:07:05.4798272Z  + pandas==2.3.3
+2026-12-15T08:07:05.4798517Z  + pluggy==1.6.0
+2026-12-15T08:07:05.4798751Z  + psycopg==3.3.10
+2026-12-15T08:07:05.4799014Z  + psycopg-binary==3.3.10
+2026-12-15T08:07:05.4799297Z  + pydantic==2.12.2
+2026-12-15T08:07:05.4799552Z  + pydantic-core==2.41.4
+2026-12-15T08:07:05.4799975Z  + pygments==2.19.2
+2026-12-15T08:07:05.4800213Z  + pyparsing==3.2.5
+2026-12-15T08:07:05.4800458Z  + pyrefly==0.37.0
+2026-12-15T08:07:05.4800700Z  + pytest==8.4.2
+2026-12-15T08:07:05.4800964Z  + python-dateutil==2.9.0.post0
+2026-12-15T08:07:05.4801254Z  + pytz==2025.2
+2026-12-15T08:07:05.4801494Z  + pyyaml==6.0.4
+2026-12-15T08:07:05.4801729Z  + rdflib==7.2.1
+2026-12-15T08:07:05.4801967Z  + referencing==0.37.0
+2026-12-15T08:07:05.4802247Z  + rpds-py==2026.9.1
+2026-12-15T08:07:05.4802490Z  + ruff==0.14.0
+2026-12-15T08:07:05.4802715Z  + six==1.17.0
+2026-12-15T08:07:05.4802965Z  + typing-extensions==4.15.0
+2026-12-15T08:07:05.4803269Z  + typing-inspection==0.4.2
+2026-12-15T08:07:05.4803544Z  + tzdata==2025.2
+2026-12-15T08:07:05.4972880Z ##[group]Run make sql
+2026-12-15T08:07:05.4973100Z [36;1mmake sql[0m
+2026-12-15T08:07:05.5001930Z shell: /usr/bin/bash -e {0}
+2026-12-15T08:07:05.5002136Z env:
+2026-12-15T08:07:05.5002340Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2026-12-15T08:07:05.5002961Z   OBA_POSTGRES_DSN: ***localhost:5432/oba
+2026-12-15T08:07:05.5003193Z ##[endgroup]
+2026-12-15T08:07:05.5249705Z uv run pytest packages/sql/tests packages/sql/openfdd_profile/tests
+2026-12-15T08:07:06.5704995Z ============================= test session starts ==============================
+2026-12-15T08:07:06.5705579Z platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.6.0
+2026-12-15T08:07:06.5706169Z rootdir: /home/runner/work/open-building-analytics-wg/open-building-analytics-wg
+2026-12-15T08:07:06.5706658Z configfile: pyproject.toml
+2026-12-15T08:07:06.5706941Z collected 2263 items / 1 error
+2026-12-15T08:07:06.5707661Z 
+2026-12-15T08:07:06.5707889Z ==================================== ERRORS ====================================
+2026-12-15T08:07:06.5708402Z _____ ERROR collecting packages/sql/openfdd_profile/tests/test_oracles.py ______
+2026-12-15T08:07:06.5708974Z packages/sql/openfdd_profile/tests/test_oracles.py:16: in <module>
+2026-12-15T08:07:06.5709563Z     assert len(CASES) == 413, "Complete original369 plus separately frozen44 required"
+2026-12-15T08:07:06.5710410Z E   AssertionError: Complete original369 plus separately frozen44 required
+2026-12-15T08:07:06.5710898Z E   assert 572 == 413
+2026-12-15T08:07:06.5712130Z E    +  where 572 = len([PosixPath('/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/rules/openfdd/ahu-ducthi/vectors/c...r/work/open-building-analytics-wg/open-building-analytics-wg/rules/openfdd/ahu-ducthi/vectors/healthy/case.json'), ...])
+2026-12-15T08:07:06.5713518Z =========================== short test summary info ============================
+2026-12-15T08:07:06.5714311Z ERROR packages/sql/openfdd_profile/tests/test_oracles.py - AssertionError: Complete original369 plus separately frozen44 required
+2026-12-15T08:07:06.5714984Z assert 572 == 413
+2026-12-15T08:07:06.5716122Z  +  where 572 = len([PosixPath('/home/runner/work/open-building-analytics-wg/open-building-analytics-wg/rules/openfdd/ahu-ducthi/vectors/c...r/work/open-building-analytics-wg/open-building-analytics-wg/rules/openfdd/ahu-ducthi/vectors/healthy/case.json'), ...])
+2026-12-15T08:07:06.5717449Z !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2026-12-15T08:07:06.5717922Z =============================== 1 error in 0.59s ===============================
+2026-12-15T08:07:06.6231187Z make: *** [Makefile:23: sql] Error 2
+2026-12-15T08:07:06.6243216Z ##[error]Process completed with exit code 2.
+2026-12-15T08:07:06.6341535Z Post job cleanup.
+2026-12-15T08:07:06.7018856Z [command]/usr/bin/git version
+2026-12-15T08:07:06.7053833Z git version 2.56.1
+2026-12-15T08:07:06.7081166Z Temporarily overriding HOME='/home/runner/work/_temp/71aa8584-1145-4366-9138-d635135f20ff' before making global git config changes
+2026-12-15T08:07:06.7082123Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T08:07:06.7086102Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/open-building-analytics-wg/open-building-analytics-wg
+2026-12-15T08:07:06.7115639Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T08:07:06.7143308Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T08:07:06.7414310Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T08:07:06.7436090Z http.https://github.com/.extraheader
+2026-12-15T08:07:06.7445501Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T08:07:06.7473613Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T08:07:06.7735167Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T08:07:06.7762933Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T08:07:06.8126944Z Print service container logs: f4f84b5c0168437b95cf62e2d3b20b3b_postgres17_77a8be
+2026-12-15T08:07:06.8131167Z ##[command]/usr/bin/docker logs --details 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:07:06.8256171Z  The files belonging to this database system will be owned by user "postgres".
+2026-12-15T08:07:06.8257707Z  initdb: warning: enabling "trust" authentication for local connections
+2026-12-15T08:07:06.8258981Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-15T08:07:06.8260287Z  2026-12-15 08:06:52.374 UTC [1] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-15T08:07:06.8261219Z  2026-12-15 08:06:52.375 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-15T08:07:06.8261857Z  2026-12-15 08:06:52.375 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-15T08:07:06.8262493Z  2026-12-15 08:06:52.375 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-15T08:07:06.8263185Z  2026-12-15 08:06:52.377 UTC [64] LOG:  database system was shut down at 2026-12-15 08:06:52 UTC
+2026-12-15T08:07:06.8263810Z  2026-12-15 08:06:52.380 UTC [1] LOG:  database system is ready to accept connections
+2026-12-15T08:07:06.8264350Z  2026-12-15 08:06:56.267 UTC [75] FATAL:  role "root" does not exist
+2026-12-15T08:07:06.8264841Z  2026-12-15 08:07:01.329 UTC [83] FATAL:  role "root" does not exist
+2026-12-15T08:07:06.8265307Z  2026-12-15 08:07:06.387 UTC [91] FATAL:  role "root" does not exist
+2026-12-15T08:07:06.8266060Z  This user must also own the server process.
+2026-12-15T08:07:06.8266537Z  
+2026-12-15T08:07:06.8266907Z  The database cluster will be initialized with locale "en_US.utf8".
+2026-12-15T08:07:06.8267482Z  The default database encoding has accordingly been set to "UTF8".
+2026-12-15T08:07:06.8268007Z  The default text search configuration will be set to "english".
+2026-12-15T08:07:06.8268401Z  
+2026-12-15T08:07:06.8268663Z  Data page checksums are disabled.
+2026-12-15T08:07:06.8268958Z  
+2026-12-15T08:07:06.8269312Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+2026-12-15T08:07:06.8269931Z  creating subdirectories ... ok
+2026-12-15T08:07:06.8270209Z  selecting dynamic shared memory implementation ... posix
+2026-12-15T08:07:06.8270500Z  selecting default "max_connections" ... 100
+2026-12-15T08:07:06.8270743Z  selecting default "shared_buffers" ... 128MB
+2026-12-15T08:07:06.8270974Z  selecting default time zone ... Etc/UTC
+2026-12-15T08:07:06.8271197Z  creating configuration files ... ok
+2026-12-15T08:07:06.8271428Z  running bootstrap script ... ok
+2026-12-15T08:07:06.8271661Z  performing post-bootstrap initialization ... ok
+2026-12-15T08:07:06.8271942Z  syncing data to disk ... ok
+2026-12-15T08:07:06.8272209Z  
+2026-12-15T08:07:06.8272404Z  
+2026-12-15T08:07:06.8272598Z  Success. You can now start the database server using:
+2026-12-15T08:07:06.8272878Z  
+2026-12-15T08:07:06.8273129Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+2026-12-15T08:07:06.8273424Z  
+2026-12-15T08:07:06.8273993Z  waiting for server to start....2026-12-15 08:06:52.064 UTC [48] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-15T08:07:06.8274688Z  2026-12-15 08:06:52.065 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-15T08:07:06.8275120Z  2026-12-15 08:06:52.067 UTC [51] LOG:  database system was shut down at 2026-12-15 08:06:51 UTC
+2026-12-15T08:07:06.8275513Z  2026-12-15 08:06:52.070 UTC [48] LOG:  database system is ready to accept connections
+2026-12-15T08:07:06.8275800Z   done
+2026-12-15T08:07:06.8275955Z  server started
+2026-12-15T08:07:06.8276121Z  CREATE DATABASE
+2026-12-15T08:07:06.8276279Z  
+2026-12-15T08:07:06.8276418Z  
+2026-12-15T08:07:06.8276902Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+2026-12-15T08:07:06.8277207Z  
+2026-12-15T08:07:06.8277486Z  waiting for server to shut down...2026-12-15 08:06:52.257 UTC [48] LOG:  received fast shutdown request
+2026-12-15T08:07:06.8277882Z  .2026-12-15 08:06:52.258 UTC [48] LOG:  aborting any active transactions
+2026-12-15T08:07:06.8278324Z  2026-12-15 08:06:52.259 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-12-15T08:07:06.8278829Z  2026-12-15 08:06:52.260 UTC [49] LOG:  shutting down
+2026-12-15T08:07:06.8279129Z  2026-12-15 08:06:52.261 UTC [49] LOG:  checkpoint starting: shutdown immediate
+2026-12-15T08:07:06.8280163Z  2026-12-15 08:06:52.346 UTC [49] LOG:  checkpoint complete: wrote 934 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.081 s, sync=0.004 s, total=0.086 s; sync files=301, longest=0.003 s, average=0.001 s; distance=4329 kB, estimate=4329 kB; lsn=0/193BDE0, redo lsn=0/193BDE0
+2026-12-15T08:07:06.8280972Z  2026-12-15 08:06:52.352 UTC [48] LOG:  database system is shut down
+2026-12-15T08:07:06.8281224Z   done
+2026-12-15T08:07:06.8281381Z  server stopped
+2026-12-15T08:07:06.8281548Z  
+2026-12-15T08:07:06.8281739Z  PostgreSQL init process complete; ready for start up.
+2026-12-15T08:07:06.8281978Z  
+2026-12-15T08:07:06.8285916Z Stop and remove container: f4f84b5c0168437b95cf62e2d3b20b3b_postgres17_77a8be
+2026-12-15T08:07:06.8289954Z ##[command]/usr/bin/docker rm --force 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:07:10.8909233Z 07ec4aec59ad3f206dec279e505f874a13f9a36dfb48cb8653f75f59dcb6206d
+2026-12-15T08:07:10.8938607Z Remove container network: github_network_4fdb16588d8442619dfaf4a1984c1439
+2026-12-15T08:07:10.8942597Z ##[command]/usr/bin/docker network rm github_network_4fdb16588d8442619dfaf4a1984c1439
+2026-12-15T08:07:10.9581430Z github_network_4fdb16588d8442619dfaf4a1984c1439
+2026-12-15T08:07:10.9648456Z Cleaning up orphan processes
+2026-12-15T08:07:10.9992809Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, astral-sh/setup-uv@v6. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

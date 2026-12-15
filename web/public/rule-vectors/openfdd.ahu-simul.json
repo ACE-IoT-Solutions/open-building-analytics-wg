@@ -1,0 +1,455 @@
+{
+  "ruleId": "openfdd.ahu-simul",
+  "vectors": [
+    {
+      "id": "comparison-equality",
+      "kind": "boundary",
+      "title": "Comparison equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exact integer equality on the strict source comparison is false. CMD equality0.05 is off on both sides; inclusive closed command alone is not a leak fault. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/comparison-equality/case.json",
+        "input": "../vectors/openfdd.ahu-simul/comparison-equality/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/comparison-equality/expected.json"
+      }
+    },
+    {
+      "id": "cooling-threshold-equality",
+      "kind": "boundary",
+      "title": "Cooling threshold equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Heating20 exceeds10 but cooling exactly10 does not. Both strict conjuncts are required. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/cooling-threshold-equality/case.json",
+        "input": "../vectors/openfdd.ahu-simul/cooling-threshold-equality/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/cooling-threshold-equality/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "title": "Empty",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Empty original SQL has no group row/sourceSummary; common counters0 and no_data. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/empty/case.json",
+        "input": "../vectors/openfdd.ahu-simul/empty/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/empty/expected.json"
+      }
+    },
+    {
+      "id": "exact-hour-gap-cap",
+      "kind": "gap",
+      "title": "Exact hour gap cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exactly3600s is eligible. First forward interval meets inclusive confirmation3600, and next60s remains in the same true streak. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/exact-hour-gap-cap/case.json",
+        "input": "../vectors/openfdd.ahu-simul/exact-hour-gap-cap/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/exact-hour-gap-cap/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "20>10 on both percent commands; SQL has no startup bank. Explicit confirmation0 labels every raw-true row; last row holds0. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/fault/case.json",
+        "input": "../vectors/openfdd.ahu-simul/fault/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/fault/expected.json"
+      }
+    },
+    {
+      "id": "finite-percent-outside-domain-is-literal",
+      "kind": "boundary",
+      "title": "Finite percent outside domain is literal",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "101>10 on both source commands. This faithful source profile adds no canonical0..100 quality gate. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/finite-percent-outside-domain-is-literal/case.json",
+        "input": "../vectors/openfdd.ahu-simul/finite-percent-outside-domain-is-literal/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/finite-percent-outside-domain-is-literal/expected.json"
+      }
+    },
+    {
+      "id": "gap-resets-pending-streak",
+      "kind": "gap",
+      "title": "Gap resets pending streak",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Offsets0/300/600/4500/4800 hold300/300/0/300/0s. Gap3900s resets a nonzero true streak. SAT first row is startup false; its300s prior streak cannot join the300s returned streak. Others already confirm the second held interval before the gap. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/gap-resets-pending-streak/case.json",
+        "input": "../vectors/openfdd.ahu-simul/gap-resets-pending-streak/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/gap-resets-pending-streak/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The selected comparison is false with known source gates; source-covered is600s, not proof of complete physical health. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/healthy/case.json",
+        "input": "../vectors/openfdd.ahu-simul/healthy/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/healthy/expected.json"
+      }
+    },
+    {
+      "id": "irregular-forward-holds",
+      "kind": "irregular",
+      "title": "Irregular forward holds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Offsets0/300/390/600 hold300/90/210/0s. Confirm120 counts the current forward interval. SAT startup makes row0 false; its90s true interval is pending and the210s interval confirms. Other rules confirm on the first300s hold. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/irregular-forward-holds/case.json",
+        "input": "../vectors/openfdd.ahu-simul/irregular-forward-holds/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/irregular-forward-holds/expected.json"
+      }
+    },
+    {
+      "id": "known-off",
+      "kind": "gate_off",
+      "title": "Known off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Own fan off stops the fan-gated comparison; resolved proof1 remains known. CMD-1 is explicitly gate-exempt: this is off/off agreement, not a fabricated operational gate. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/known-off/case.json",
+        "input": "../vectors/openfdd.ahu-simul/known-off/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/known-off/expected.json"
+      }
+    },
+    {
+      "id": "known-off-fan-is-source-active",
+      "kind": "boundary",
+      "title": "Known off fan is source active",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known-off own fan plus resolved proof1 is source proof-active: the CASE checks knownness before proof, not fan-on truth. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/known-off-fan-is-source-active/case.json",
+        "input": "../vectors/openfdd.ahu-simul/known-off-fan-is-source-active/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/known-off-fan-is-source-active/expected.json"
+      }
+    },
+    {
+      "id": "known-status-needs-no-command-measurement",
+      "kind": "missing",
+      "title": "Known status needs no command measurement",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Known own-fan status1 alone supplies the source fan state; optional command NULL must not block raw. Resolved proof1 remains separate and known. SAT keeps its first-row startup false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/known-status-needs-no-command-measurement/case.json",
+        "input": "../vectors/openfdd.ahu-simul/known-status-needs-no-command-measurement/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/known-status-needs-no-command-measurement/expected.json"
+      }
+    },
+    {
+      "id": "missing-first-required-measurement",
+      "kind": "missing",
+      "title": "Missing first required measurement",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The required column exists but its cells are NULL. The source CASE returns false; full600s remains covered. No canonical all-input quality gate is added. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/missing-first-required-measurement/case.json",
+        "input": "../vectors/openfdd.ahu-simul/missing-first-required-measurement/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/missing-first-required-measurement/expected.json"
+      }
+    },
+    {
+      "id": "modern-microsecond-holds",
+      "kind": "irregular",
+      "title": "Modern microsecond holds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "ISO source clocks carry exact1us/1us/0 holds; total2us is projected once, never obtained by epoch-f64 subtraction. Poll600 makes SAT startup one row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/modern-microsecond-holds/case.json",
+        "input": "../vectors/openfdd.ahu-simul/modern-microsecond-holds/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/modern-microsecond-holds/expected.json"
+      }
+    },
+    {
+      "id": "no-five-percent-running-floor",
+      "kind": "fault",
+      "title": "No five percent running floor",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only1/21 resolved-proof samples runs. No source floor exists: first300s faults, active300, covered6000. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/no-five-percent-running-floor/case.json",
+        "input": "../vectors/openfdd.ahu-simul/no-five-percent-running-floor/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/no-five-percent-running-floor/expected.json"
+      }
+    },
+    {
+      "id": "no-resolved-proof",
+      "kind": "gate_off",
+      "title": "No resolved proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "All resolved proof cells NULL with required proof triggers the actual rp suppression: source fault/percentNULL, covered/active0. No false physical healthy result. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/no-resolved-proof/case.json",
+        "input": "../vectors/openfdd.ahu-simul/no-resolved-proof/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/no-resolved-proof/expected.json"
+      }
+    },
+    {
+      "id": "null-cooling_valve_position_command",
+      "kind": "missing",
+      "title": "Null cooling_valve_position_command",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/null-cooling_valve_position_command/case.json",
+        "input": "../vectors/openfdd.ahu-simul/null-cooling_valve_position_command/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/null-cooling_valve_position_command/expected.json"
+      }
+    },
+    {
+      "id": "null-heating_valve_position_command",
+      "kind": "missing",
+      "title": "Null heating_valve_position_command",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/null-heating_valve_position_command/case.json",
+        "input": "../vectors/openfdd.ahu-simul/null-heating_valve_position_command/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/null-heating_valve_position_command/expected.json"
+      }
+    },
+    {
+      "id": "one-microsecond-above-gap-cap",
+      "kind": "gap",
+      "title": "One microsecond above gap cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A3600.000001s gap is strictly too long and contributes0. Confirmation0 can label true, but creates no duration. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/one-microsecond-above-gap-cap/case.json",
+        "input": "../vectors/openfdd.ahu-simul/one-microsecond-above-gap-cap/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/one-microsecond-above-gap-cap/expected.json"
+      }
+    },
+    {
+      "id": "own-status-null-command-fallback",
+      "kind": "missing",
+      "title": "Own status null command fallback",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Missing own status falls back per row to known command1; resolved proof remains separately supplied1. No status zero is inferred. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/own-status-null-command-fallback/case.json",
+        "input": "../vectors/openfdd.ahu-simul/own-status-null-command-fallback/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/own-status-null-command-fallback/expected.json"
+      }
+    },
+    {
+      "id": "proof-disabled-is-explicit",
+      "kind": "boundary",
+      "title": "Proof disabled is explicit",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit requireRunProof0 permits NULL resolved proof while known own fan passes; no implicit resolved proof is manufactured. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/proof-disabled-is-explicit/case.json",
+        "input": "../vectors/openfdd.ahu-simul/proof-disabled-is-explicit/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/proof-disabled-is-explicit/expected.json"
+      }
+    },
+    {
+      "id": "proof-threshold-adjacent-above",
+      "kind": "boundary",
+      "title": "Proof threshold adjacent above",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The explicit adjacent binary64 value above0.05 passes strict resolved proof; source actual status/command and SAT startup remain independent. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/proof-threshold-adjacent-above/case.json",
+        "input": "../vectors/openfdd.ahu-simul/proof-threshold-adjacent-above/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/proof-threshold-adjacent-above/expected.json"
+      }
+    },
+    {
+      "id": "proof-threshold-exact",
+      "kind": "boundary",
+      "title": "Proof threshold exact",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Resolved proof exactly0.05 is not strictly on; values are nonnull so rp does not suppress source covered time. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/proof-threshold-exact/case.json",
+        "input": "../vectors/openfdd.ahu-simul/proof-threshold-exact/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/proof-threshold-exact/expected.json"
+      }
+    },
+    {
+      "id": "require-proof-adjacent-below-half",
+      "kind": "boundary",
+      "title": "Require proof adjacent below half",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Explicit binary64 value0.49999999999999994 is below0.5, disabling only resolved proof. Own fan still passes; SAT first startup row remains false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/require-proof-adjacent-below-half/case.json",
+        "input": "../vectors/openfdd.ahu-simul/require-proof-adjacent-below-half/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/require-proof-adjacent-below-half/expected.json"
+      }
+    },
+    {
+      "id": "require-proof-half-inclusive",
+      "kind": "boundary",
+      "title": "Require proof half inclusive",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Source literal requireRunProof0.5 satisfies>=0.5, so supplied proof0 blocks assessment and active time; covered600 remains. Nonnull zero avoids no-proof suppression. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/require-proof-half-inclusive/case.json",
+        "input": "../vectors/openfdd.ahu-simul/require-proof-half-inclusive/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/require-proof-half-inclusive/expected.json"
+      }
+    },
+    {
+      "id": "resolved-known-off-no-active",
+      "kind": "gate_off",
+      "title": "Resolved known off no active",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Nonnull resolved zero is supplied proof, so no global no-proof suppression. Active0 but source full-held coverage600 persists. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/resolved-known-off-no-active/case.json",
+        "input": "../vectors/openfdd.ahu-simul/resolved-known-off-no-active/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/resolved-known-off-no-active/expected.json"
+      }
+    },
+    {
+      "id": "single-row-no-held-tail",
+      "kind": "boundary",
+      "title": "Single row no held tail",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A final-only observation contributes no held interval, even if raw/confirmed true. SAT first startup row remains false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/single-row-no-held-tail/case.json",
+        "input": "../vectors/openfdd.ahu-simul/single-row-no-held-tail/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/single-row-no-held-tail/expected.json"
+      }
+    },
+    {
+      "id": "source-default-confirmation",
+      "kind": "fault",
+      "title": "Source default confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Original confirmation default300s; forward-held threshold is inclusive. These literal flags include SATDEV two-row startup only. Nominal poll300 remains explicit even for SIMUL actual60s observations. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/source-default-confirmation/case.json",
+        "input": "../vectors/openfdd.ahu-simul/source-default-confirmation/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/source-default-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "unknown-fan-not-active-despite-proof",
+      "kind": "missing",
+      "title": "Unknown fan not active despite proof",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The last known own-fan0 avoids rp suppression but holds0. First two held rows have unknown own fan, hence source proof_active0 despite resolved proof1. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/unknown-fan-not-active-despite-proof/case.json",
+        "input": "../vectors/openfdd.ahu-simul/unknown-fan-not-active-despite-proof/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/unknown-fan-not-active-despite-proof/expected.json"
+      }
+    },
+    {
+      "id": "unknown-fan-still-no-proof-when-disabled",
+      "kind": "missing",
+      "title": "Unknown fan still no proof when disabled",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "No own-fan sample anywhere suppresses the equipment even with run-proof disabled. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.ahu-simul/unknown-fan-still-no-proof-when-disabled/case.json",
+        "input": "../vectors/openfdd.ahu-simul/unknown-fan-still-no-proof-when-disabled/input.csv",
+        "expected": "../vectors/openfdd.ahu-simul/unknown-fan-still-no-proof-when-disabled/expected.json"
+      }
+    }
+  ]
+}

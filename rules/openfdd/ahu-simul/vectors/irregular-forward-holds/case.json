@@ -1,0 +1,28 @@
+{
+  "id": "irregular-forward-holds",
+  "kind": "irregular",
+  "params": {
+    "confirmationSeconds": 120
+  },
+  "pollSeconds": 300,
+  "screeningBinding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "heating_valve_position_command": "heating_valve_position_command",
+      "cooling_valve_position_command": "cooling_valve_position_command",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Offsets0/300/390/600 hold300/90/210/0s. Confirm120 counts the current forward interval. SAT startup makes row0 false; its90s true interval is pending and the210s interval confirms. Other rules confirm on the first300s hold. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+    "source": "openfdd-5.1.0"
+  },
+  "title": "Irregular forward holds",
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

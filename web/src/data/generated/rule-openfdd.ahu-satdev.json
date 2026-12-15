@@ -1,0 +1,2539 @@
+{
+  "id": "openfdd.ahu-satdev",
+  "family": "openfdd",
+  "title": "Open-FDD SQL screen: Supply temperature deviation",
+  "revision": 2,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/ahu_satdev.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD AHU-SATDEV PostgreSQL template 16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "Literal source screening branches; no G36 state input"
+    ],
+    "requiredGates": [
+      "fixed600-second nominal ROWS bank",
+      "Explicit own/resolved proof bindings, where consumed by the original SQL"
+    ],
+    "limitations": "Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "discharge_air_temperature_setpoint",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "confirmationSeconds",
+      "description": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.",
+      "unit": "s",
+      "default": 600,
+      "min": 0,
+      "max": 3600,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "requireRunProof",
+      "description": "identity finite binary64; original wire key require_run_proof.",
+      "unit": "1",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "satDeviation",
+      "label": "satDeviation",
+      "description": "identity finite binary64; original wire key sat_dev_err.",
+      "unit": "K",
+      "default": 2.777778,
+      "min": 0.555556,
+      "max": 8.333333,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared poll cadence",
+      "description": "Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Bind the declared own-AHU columns and explicit resolved-proof provenance. Missing cells retain literal SQL CASE/COALESCE behavior; no canonical measurement-validity gate.",
+      "Apply the exact original source fan/proof/startup branches documented in the notes.",
+      "abs(SAT - SP) > satDeviation",
+      "Compute eligible completed forward holds up to 3600 seconds, with last hold zero. Long gaps break confirmation.",
+      "Apply the original retrospective current-forward-held confirmation and source summary; preserve nullable exact decimals and pre-hour common counters."
+    ],
+    "cdlReason": "This draft documents literal SQL gates, forward confirmation and nullable source summaries; no admitted CDL compiler or numerical AST for this profile."
+  },
+  "math": {
+    "latex": "\\text{SQL screening procedure}",
+    "symbols": []
+  },
+  "pipeline": {
+    "sourceScreening": {
+      "id": "openfdd-ahu-screening-postgres-16b34032-v1",
+      "sourceRuleId": "AHU-SATDEV",
+      "pollSecondsParameter": "pollSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "abs(SAT - SP) > satDeviation. This attributed screen is not a healthy-equipment verdict.",
+  "whyItMatters": "A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.",
+  "likelyCauses": [
+    "Control or setpoint behavior, incorrect point binding, or a physical fault requires separate investigation."
+  ],
+  "falsePositiveNotes": [
+    "Missing comparisons can become raw false while held time remains covered.",
+    "Source run-proof denominators and startup rows differ from canonical G36."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/source_screening/public.py",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native fixed-profile batch screening; independently reviewed source vectors and implementation. Explicit screening binding required. Exact five-field API preserves UTC microseconds; plotting adapters refuse unsupported absolute Float64 clocks. No streaming implementation."
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/screening_profile.rs",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native fixed-profile batch screening; independently reviewed source vectors and implementation. Explicit screening binding required. Exact five-field API preserves UTC microseconds; plotting adapters refuse unsupported absolute Float64 clocks. No streaming implementation."
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Draft metadata only; independent source/corpus review is complete, and a separate native implementation is required."
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Draft metadata only; independent source/corpus review is complete, and a separate native implementation is required."
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Draft metadata only; independent source/corpus review is complete, and a separate native implementation is required."
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": false,
+      "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+      "notes": "Draft metadata only; independent source/corpus review is complete, and a separate native implementation is required."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Implement each native target separately after approval; preserve exact original SQL behavior."
+  ],
+  "vectors": [
+    {
+      "case": {
+        "id": "comparison-equality",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "satDeviation": 2
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Exact integer equality on the strict source comparison is false. CMD equality0.05 is off on both sides; inclusive closed command alone is not a leak fault. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Comparison equality",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "22",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "empty",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Empty original SQL has no group row/sourceSummary; common counters0 and no_data. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Empty",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [],
+        "confirmed": [],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_data",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "sourceSummary": null
+      }
+    },
+    {
+      "case": {
+        "id": "exact-hour-gap-cap",
+        "kind": "gap",
+        "params": {
+          "confirmationSeconds": 3600
+        },
+        "pollSeconds": 600,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Exactly3600s is eligible. First forward interval meets inclusive confirmation3600, and next60s remains in the same true streak. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Exact hour gap cap",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:01:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 3660,
+          "coveredSeconds": 3660,
+          "faultSeconds": 3660
+        },
+        "sourceSummary": {
+          "faultHours": "1.0166666666666667",
+          "coveredHours": "1.0166666666666667",
+          "activeHours": "1.0166666666666667",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "fault",
+        "kind": "fault",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(23-20)=3 > 2.777778; only the first row lacks the two-row startup bank at poll300. Explicit confirmation0 labels every raw-true row; last row holds0. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Fault",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap-resets-pending-streak",
+        "kind": "gap",
+        "params": {
+          "confirmationSeconds": 600
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Offsets0/300/600/4500/4800 hold300/300/0/300/0s. Gap3900s resets a nonzero true streak. SAT first row is startup false; its300s prior streak cannot join the300s returned streak. Others already confirm the second held interval before the gap. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Gap resets pending streak",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:15:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:20:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 900,
+          "coveredSeconds": 900,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.25000000000000000000",
+          "activeHours": "0.25000000000000000000",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "healthy",
+        "kind": "healthy",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The selected comparison is false with known source gates; source-covered is600s, not proof of complete physical health. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Healthy",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "20",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "20",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "20",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "irregular-forward-holds",
+        "kind": "irregular",
+        "params": {
+          "confirmationSeconds": 120
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Offsets0/300/390/600 hold300/90/210/0s. Confirm120 counts the current forward interval. SAT startup makes row0 false; its90s true interval is pending and the210s interval confirms. Other rules confirm on the first300s hold. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Irregular forward holds",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:06:30Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 210
+        },
+        "sourceSummary": {
+          "faultHours": "0.05833333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "35.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "known-off",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Own fan off stops the fan-gated comparison; resolved proof1 remains known. CMD-1 is explicitly gate-exempt: this is off/off agreement, not a fabricated operational gate. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Known off",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "0",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "0",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "0",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "known-off-fan-is-source-active",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known-off own fan plus resolved proof1 is source proof-active: the CASE checks knownness before proof, not fan-on truth. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Known off fan is source active",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "0",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "known-status-needs-no-command-measurement",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known own-fan status1 alone supplies the source fan state; optional command NULL must not block raw. Resolved proof1 remains separate and known. SAT keeps its first-row startup false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Known status needs no command measurement",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "low-temperature-deviation",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(17-20)=3>2.777778. Negative signed residual still faults after the same two-row startup; no one-sided deviation substitute. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Low temperature deviation",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "17",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "17",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "17",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-first-required-measurement",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The required column exists but its cells are NULL. The source CASE returns false; full600s remains covered. No canonical all-input quality gate is added. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Missing first required measurement",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "modern-microsecond-holds",
+        "kind": "irregular",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 600,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "ISO source clocks carry exact1us/1us/0 holds; total2us is projected once, never obtained by epoch-f64 subtraction. Poll600 makes SAT startup one row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Modern microsecond holds",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.000000Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.000001Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.000002Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 0.000002,
+          "coveredSeconds": 0.000002,
+          "faultSeconds": 0.000002
+        },
+        "sourceSummary": {
+          "faultHours": "0.0000000005555555555555555556",
+          "coveredHours": "0.0000000005555555555555555556",
+          "activeHours": "0.0000000005555555555555555556",
+          "faultPercent": "100.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "no-resolved-proof",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "All resolved proof cells NULL with required proof triggers the actual rp suppression: source fault/percentNULL, covered/active0. No false physical healthy result. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "No resolved proof",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_no_run_proof",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": null,
+          "coveredHours": "0.0",
+          "activeHours": "0.0",
+          "faultPercent": null
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "null-discharge_air_temperature",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Null discharge_air_temperature",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "null-discharge_air_temperature_setpoint",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Null discharge_air_temperature_setpoint",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "0.00000000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "one-microsecond-above-gap-cap",
+        "kind": "gap",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 600,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "A3600.000001s gap is strictly too long and contributes0. Confirmation0 can label true, but creates no duration. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "One microsecond above gap cap",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00.000000Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T01:00:00.000001Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.00000000000000000000",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "own-status-null-command-fallback",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing own status falls back per row to known command1; resolved proof remains separately supplied1. No status zero is inferred. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Own status null command fallback",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "proof-disabled-is-explicit",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "requireRunProof": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Explicit requireRunProof0 permits NULL resolved proof while known own fan passes; no implicit resolved proof is manufactured. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Proof disabled is explicit",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": ""
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "proof-threshold-adjacent-above",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "The explicit adjacent binary64 value above0.05 passes strict resolved proof; source actual status/command and SAT startup remain independent. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Proof threshold adjacent above",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05000000000000001"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05000000000000001"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05000000000000001"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "proof-threshold-exact",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Resolved proof exactly0.05 is not strictly on; values are nonnull so rp does not suppress source covered time. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Proof threshold exact",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0.05"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "activeSeconds": 0,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "require-proof-adjacent-below-half",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "requireRunProof": 0.49999999999999994
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Explicit binary64 value0.49999999999999994 is below0.5, disabling only resolved proof. Own fan still passes; SAT first startup row remains false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Require proof adjacent below half",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 600,
+          "coveredSeconds": 600,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.16666666666666666667",
+          "faultPercent": "50.0000000000000000"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "require-proof-half-inclusive",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0,
+          "requireRunProof": 0.5
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Source literal requireRunProof0.5 satisfies>=0.5, so supplied proof0 blocks assessment and active time; covered600 remains. Nonnull zero avoids no-proof suppression. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Require proof half inclusive",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "activeSeconds": 0,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "resolved-known-off-no-active",
+        "kind": "gate_off",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Nonnull resolved zero is supplied proof, so no global no-proof suppression. Active0 but source full-held coverage600 persists. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Resolved known off no active",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "0"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "activeSeconds": 0,
+          "coveredSeconds": 600,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.16666666666666666667",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "single-row-no-held-tail",
+        "kind": "boundary",
+        "params": {
+          "confirmationSeconds": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "A final-only observation contributes no held interval, even if raw/confirmed true. SAT first startup row remains false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Single row no held tail",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false
+        ],
+        "confirmed": [
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "no_active_time",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": "0.00000000000000000000",
+          "coveredHours": "0.00000000000000000000",
+          "activeHours": "0.00000000000000000000",
+          "faultPercent": "0.0"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "source-default-confirmation",
+        "kind": "fault",
+        "params": {
+          "confirmationSeconds": 600
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Original confirmation default600s; forward-held threshold is inclusive. These literal flags include SATDEV two-row startup only. Nominal poll300 remains explicit even for SIMUL actual60s observations. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Source default confirmation",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:15:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "1",
+          "supply_fan_command": "1",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 900,
+          "coveredSeconds": 900,
+          "faultSeconds": 300
+        },
+        "sourceSummary": {
+          "faultHours": "0.08333333333333333333",
+          "coveredHours": "0.25000000000000000000",
+          "activeHours": "0.25000000000000000000",
+          "faultPercent": "33.3333333333333333"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "unknown-fan-still-no-proof-when-disabled",
+        "kind": "missing",
+        "params": {
+          "confirmationSeconds": 0,
+          "requireRunProof": 0
+        },
+        "pollSeconds": 300,
+        "screeningBinding": {
+          "equipmentId": "AHU-six",
+          "sourceRoleColumns": {
+            "discharge_air_temperature": "discharge_air_temperature",
+            "discharge_air_temperature_setpoint": "discharge_air_temperature_setpoint",
+            "supply_fan_operating_status": "supply_fan_operating_status",
+            "supply_fan_command": "supply_fan_command",
+            "operating_status": "operating_status"
+          },
+          "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "No own-fan sample anywhere suppresses the equipment even with run-proof disabled. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+          "source": "openfdd-5.1.0"
+        },
+        "title": "Unknown fan still no proof when disabled",
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "2026-01-01T00:00:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:05:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        },
+        {
+          "timestamp_utc": "2026-01-01T00:10:00Z",
+          "equipment_id": "AHU-six",
+          "discharge_air_temperature": "23",
+          "discharge_air_temperature_setpoint": "20",
+          "supply_fan_operating_status": "",
+          "supply_fan_command": "",
+          "operating_status": "1"
+        }
+      ],
+      "expected": {
+        "profileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "source_no_run_proof",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "sourceSummary": {
+          "faultHours": null,
+          "coveredHours": "0.0",
+          "activeHours": "0.0",
+          "faultPercent": null
+        }
+      }
+    }
+  ],
+  "figureData": {
+    "equipment": {
+      "highlightRoles": [
+        "discharge_air_temperature",
+        "discharge_air_temperature_setpoint"
+      ],
+      "textAlternative": "Own-AHU measurements and explicitly qualified proof; no topology or missing point is inferred."
+    },
+    "logic": {
+      "expressible": false,
+      "reason": "This draft documents literal SQL gates, forward confirmation and nullable source summaries; no admitted CDL compiler or numerical AST for this profile.",
+      "errors": [],
+      "latex": null,
+      "latexMatches": null,
+      "graph": null
+    },
+    "timing": {
+      "textAlternative": "original exact positive forward interval<=3600 seconds; last0; original retrospective current-forward-held cumulative streak; fixed600-second nominal ROWS bank"
+    }
+  },
+  "code": {
+    "python": "\"\"\"Normal availability-gated exact and plotting adapters; no screening arithmetic.\"\"\"\n\nfrom typing import Any\nimport json\nimport pandas as pd\nfrom ..cards import describe\nfrom ..core.result import RuleResult\nfrom ..openfdd_profile._codec import CodecError, microseconds_from_float, seconds_from_microseconds\nfrom .contracts import PROFILE, ScreeningError, definition\nfrom .engine import evaluate_candidate\nfrom .frame import clock\n\n\ndef _same_metadata(actual: object, expected: object) -> bool:\n    try:\n        return json.dumps(actual, sort_keys=True, allow_nan=False) == json.dumps(\n            expected, sort_keys=True, allow_nan=False\n        )\n    except (TypeError, ValueError):\n        return False\n\n\ndef _card(rule_id: str) -> dict[str, Any]:\n    card = describe(rule_id)\n    capability = card.get(\"implementations\", {}).get(\"python\", {})\n    status = capability.get(\"status\") if isinstance(capability, dict) else None\n    if not isinstance(status, str) or status not in {\"implemented\", \"verified\"}:\n        raise NotImplementedError(f\"not_implemented: no native Python kernel for {rule_id}\")\n    rule = definition(rule_id)\n    expected = {\n        \"sourceScreening\": {\n            \"id\": PROFILE,\n            \"sourceRuleId\": rule[\"sourceRuleId\"],\n            \"pollSecondsParameter\": \"pollSeconds\",\n        }\n    }\n    for field, value in (\n        (\"id\", rule[\"cardId\"]),\n        (\"specVersion\", \"0.4.0\"),\n        (\"family\", \"openfdd\"),\n        (\"pipeline\", expected),\n        (\"roles\", rule[\"roles\"]),\n        (\"parameters\", rule[\"parameters\"]),\n    ):\n        if not _same_metadata(card.get(field), value):\n            raise ScreeningError(\n                \"invalid_card\", \"Card differs from immutable screening metadata\", \"/card/\" + field\n            )\n    logic = card.get(\"logic\")\n    if (\n        not isinstance(logic, dict)\n        or logic.get(\"kind\") != \"procedural\"\n        or logic.get(\"steps\") != rule[\"steps\"]\n    ):\n        raise ScreeningError(\n            \"invalid_card\", \"Card procedure differs from fixed screening profile\", \"/card/logic\"\n        )\n    return card\n\n\nclass ScreeningResult(RuleResult):\n    \"\"\"The normal result envelope without an invented Source execution trace.\"\"\"\n\n    def as_dict(self) -> dict:\n        result = super().as_dict()\n        result.pop(\"sourceExecution\", None)\n        return result\n\n\ndef evaluate_exact(\n    rule_id: str,\n    frame: pd.DataFrame,\n    params: dict | None = None,\n    *,\n    screening_binding: dict | None = None,\n) -> dict:\n    \"\"\"Return all five exact profile fields across the full admitted microsecond domain.\"\"\"\n    _card(rule_id)\n    return evaluate_candidate(rule_id, frame, params, screening_binding=screening_binding)\n\n\ndef plotting_clock(frame: pd.DataFrame) -> list[float]:\n    \"\"\"Refuse an unsupported plotting coordinate; never discard successful native points.\"\"\"\n    ticks = [clock(value) for value in frame.index]\n    coordinates = [seconds_from_microseconds(tick) for tick in ticks]\n    try:\n        valid = all(a < b for a, b in zip(coordinates, coordinates[1:])) and all(\n            microseconds_from_float(value) == tick\n            for value, tick in zip(coordinates, ticks, strict=True)\n        )\n    except CodecError:\n        valid = False\n    if not valid:\n        raise ScreeningError(\n            \"unsupported_clock\",\n            \"Exact source clock has no unique absolute binary64 plotting representation; use evaluate_exact\",\n            \"/timeline/timestamps\",\n        )\n    return coordinates\n\n\ndef evaluate_batch(\n    rule_id: str,\n    frame: pd.DataFrame,\n    params: dict | None = None,\n    *,\n    screening_binding: dict | None = None,\n) -> RuleResult:\n    \"\"\"Normal RuleResult adapter. Native config/input/arithmetic failures retain priority.\"\"\"\n    actual = evaluate_exact(rule_id, frame, params, screening_binding=screening_binding)\n    coordinates = plotting_clock(frame)\n    return ScreeningResult(\n        **actual,\n        diagnostics={},\n        timeline={\n            \"timestamps\": coordinates,\n            \"raw\": actual[\"raw\"],\n            \"confirmed\": actual[\"confirmed\"],\n        },\n    )\n",
+    "rust": "//! Availability-gated, explicit-binding six-screen APIs and plotting transport.\n/// Exact input retaining UTC text, integer microseconds or uniquely admitted float seconds.\npub use crate::openfdd_profile::Input as ScreeningInput;\n/// Exact clock variant accepted by the screening input.\npub use crate::openfdd_profile::Timestamp as ScreeningTimestamp;\nuse crate::openfdd_profile::{clock, Input, Timestamp};\nuse crate::{describe, require_native, source_screening as native, RuleOutput};\n/// Typed source-screening failures with code, JSON pointer and optional SQLSTATE.\npub use native::error::Error as ScreeningError;\nuse serde_json::{json, Value};\n\nfn checked_card(id: &str) -> Result<(), ScreeningError> {\n    require_native(id).map_err(|message| ScreeningError {\n        code: if message.starts_with(\"Unknown rule\") {\n            \"unknown_rule\"\n        } else {\n            \"not_implemented\"\n        }\n        .into(),\n        path: \"/ruleId\".into(),\n        message,\n        source_sql_state: None,\n    })?;\n    let card = describe(id).expect(\"availability checked\");\n    let metadata = native::trusted_definition(id)?;\n    let pipeline = json!({\"sourceScreening\":{\"id\":native::PROFILE_ID,\"sourceRuleId\":metadata[\"sourceRuleId\"],\"pollSecondsParameter\":\"pollSeconds\"}});\n    for (name, expected) in [\n        (\"id\", metadata[\"cardId\"].clone()),\n        (\"family\", json!(\"openfdd\")),\n        (\"specVersion\", json!(\"0.4.0\")),\n        (\"pipeline\", pipeline),\n        (\"roles\", metadata[\"roles\"].clone()),\n        (\"parameters\", metadata[\"parameters\"].clone()),\n    ] {\n        if card[name] != expected {\n            return Err(native::error::Error::new(\n                \"invalid_card\",\n                &format!(\"/card/{name}\"),\n                \"Card differs from immutable screening metadata\",\n            ));\n        }\n    }\n    if card[\"logic\"][\"kind\"] != \"procedural\" || card[\"logic\"][\"steps\"] != metadata[\"steps\"] {\n        return Err(native::error::Error::new(\n            \"invalid_card\",\n            \"/card/logic\",\n            \"Card procedure differs from the fixed profile\",\n        ));\n    }\n    Ok(())\n}\n/// Validate parameters before browser binding/input deserialization; no fabricated binding.\npub fn preflight_parameters(id: &str, params: Option<&Value>) -> Result<(), ScreeningError> {\n    checked_card(id)?;\n    native::parameters_only(id, params)\n}\n/// Validate the actual current parameter and binding pair before input deserialization.\npub fn preflight_configuration(\n    id: &str,\n    params: Option<&Value>,\n    binding: &Value,\n) -> Result<(), ScreeningError> {\n    checked_card(id)?;\n    native::configuration_only(id, params, binding)\n}\n/// Evaluate all five fields across the full admitted exact microsecond clock domain.\npub fn evaluate_exact(\n    id: &str,\n    input: &Input,\n    params: Option<&Value>,\n    screening_binding: &Value,\n) -> Result<Value, ScreeningError> {\n    checked_card(id)?;\n    native::evaluate_unregistered(id, input, params, screening_binding)\n}\nfn plotting_clock(input: &Input) -> Result<Vec<f64>, ScreeningError> {\n    let mut ticks = Vec::with_capacity(input.timestamps.len());\n    for value in &input.timestamps {\n        ticks.push(match value {\n            Timestamp::Utc(token) => clock::parse_utc(token)?,\n            Timestamp::Seconds(value) => clock::float_tick(*value)?,\n            Timestamp::Microseconds(value) => *value,\n        });\n    }\n    let coordinates: Vec<f64> = ticks\n        .iter()\n        .map(|tick| clock::exact_ratio(*tick, 1_000_000))\n        .collect::<Result<_, _>>()?;\n    if !coordinates.windows(2).all(|pair| pair[0] < pair[1])\n        || !coordinates\n            .iter()\n            .zip(&ticks)\n            .all(|(value, tick)| clock::float_tick(*value) == Ok(*tick))\n    {\n        return Err(native::error::Error::new(\"unsupported_clock\", \"/timeline/timestamps\", \"Exact source clock has no unique absolute binary64 plotting representation; use evaluate_exact\"));\n    }\n    Ok(coordinates)\n}\n/// Normal plotting result. Native validation/evaluation precedes any plotting-only refusal.\npub fn evaluate_for_plot(\n    id: &str,\n    input: &Input,\n    params: Option<&Value>,\n    screening_binding: &Value,\n) -> Result<RuleOutput, ScreeningError> {\n    let mut actual = evaluate_exact(id, input, params, screening_binding)?;\n    let coordinates = plotting_clock(input)?;\n    actual[\"timeline\"] =\n        json!({\"timestamps\":coordinates,\"raw\":actual[\"raw\"],\"confirmed\":actual[\"confirmed\"]});\n    actual[\"diagnostics\"] = json!({});\n    let source = actual[\"sourceSummary\"].clone();\n    let mut output: RuleOutput = serde_json::from_value(actual)\n        .map_err(|error| native::error::Error::new(\"invalid_output\", \"\", &error.to_string()))?;\n    output.source_summary = Some(source); // Explicit JSON null survives the common Option envelope.\n    Ok(output)\n}\n"
+  },
+  "notes": "# Supply temperature deviation: an attributed SQL screen\n\nThis screen asks whether the current supply temperature lies outside an allowed band around its current target. It treats deviations above and below the target alike; it does not determine which sensor or control caused the mismatch.\n\n## Source and physical inputs\n\nThe primary algorithm is `sql/fdd/postgres/rules/ahu_satdev.sql` at Open-FDD commit\n`16b34032255f76fc4ff527c094c1b63f6f7085bd`, SHA256\n`12a53ea342a2b1abde0bf482aea73983a54fc27a0e0fbd821a5e764c853a8577`. The full original renderer, tuning catalog,\nruntime defaults and pandas paths are pinned in the preceding contract evidence.\nThis is original explanatory content, not copied ASHRAE text or a general\nGuideline 36 compliance claim.\n\nBind these required own-AHU source columns: discharge_air_temperature, discharge_air_temperature_setpoint.\nOptional columns are supply_fan_operating_status, supply_fan_command, operating_status.\nRequired-wins dedup concerns column presence, not nonnull measurement quality.\nTemperatures are Celsius, differences K, pressure Pa, valve/damper commands\npercent, and fan start/stop/status/resolved proof numeric fractions. Commands\nare not feedback. Operating status here is explicitly resolved model-qualified\nrun proof, not a G36 state, occupancy schedule or served-zone group mode.\nNo weather, feeder, physical coil pairing or missing point is inferred.\n\nThe existing binary-on/off ontology roles retain their semantic metadata.\nThe source numeric wire transport still uses numeric 0/1 or fractions: typed\nBoolean cells are not silently coerced into numeric observations. This profile\ndoes not change any existing role object or invent a whole-role ontology mapping.\n\n## Literal comparison and source controls\n\n`abs(SAT - SP) > satDeviation`.\n\nThe original SQL alone adds a fixed ten-minute nominal startup row bank. With a nominal 300-second poll it needs two consecutive known-on fan rows, including the current row. The row bank is not an elapsed warmup clock and does not restart at a long timestamp gap. Required resolved proof and the actual own-fan gate remain separate from this bank.\n\n| Canonical control | Default | Bounds | Original wire key |\n| --- | --- | --- | --- |\n| confirmationSeconds | 600.0 s | 0.0–3600.0 | confirm_min (MIN) |\n| requireRunProof | 1.0 (dimensionless) | 0.0–1.0 | require_run_proof (boolean) |\n| satDeviation | 2.777778 K | 0.555556–8.333333 | sat_dev_err (K) |\n\nConfirmation uses canonical seconds through an explicit one-way adapter to the\noriginal `confirm_min` tuner. Preserve the effective wire number and original\nrendered literal text/type, including explicit override keys. The defaults and\nbounds above are attributed Open-FDD controls, not universal commissioning limits.\nRetired and unknown source tuner keys are rejected, rather than becoming hidden\nextra gates. No mode suppression, test mode or held-temperature mean is added.\n\n## Timing and missing observations\n\nEvery positive interval to the next original row counts only if at most 3600 s.\nA longer gap contributes no duration and clears the next confirmation streak;\nexactly 3600 s remains eligible. The last row adds no synthetic tail. The current\nrow's forward duration can reach confirmation and label that entire interval.\nThese are retrospective batch labels, not an online alarm deadline.\n\nSQL explicitly maps missing predicate observations to raw false. This remains\nsource screening behavior, not a claim of complete measurement evidence or a\nhealthy component. Required column omissions are separate shape refusals.\nFor the four proof-gated rules, whole-history missing resolved proof (when\nrequired), or no own-fan value anywhere, suppresses fault hours/percent to NULL\nand covered/active to 0. There is no 5 percent running-sample floor in any of\nthese six SQL templates. DUCTHI and CMD-1 are explicitly exempt from that proof\naggregate; their source summaries contain no active-hours field.\n\n## Worked hand example\n\nAt 0, 300 and 600 s choose SAT = 23 °C, target = 20 °C, own status and command = 1, and resolved proof = 1. Set confirmation explicitly to 0 s for\nthis worked case; the source default above remains separately tested.\nThen abs(23-20)=3>2.777778. Raw and confirmed are `false/true/true`. Forward holds\nare 300, 300 and 0 s, giving 600 s covered and 300 s confirmed fault time.\nSATDEV alone starts with its two-row startup bank incomplete at nominal poll 300 s.\nThe source common-active projection is 600 s in this example. It describes the\napproved screening denominator, not valid sensor coverage or physical health.\n\nExact source-summary decimal strings are separately attributed to the pinned\noriginal PostgreSQL replay after input/manual-contract freeze; common counters\nare authored directly from held totals, never reconstructed from rounded hours.\nThe modern-microsecond case retains exact 1 µs, 1 µs and 0 µs holds without epoch-f64\nsubtraction. Ordinary values and all adversarial machine-boundary examples remain\nclearly separated from commissioned field validation.\n\n## Variant and review boundary\n\nThe SQL is primary. Its actual pandas twin and operational runner have documented\nstartup, role-admission, NULL fallback, quality and display-status differences.\nSee the frozen six-contract pandas comparison, not just the bare equation or a\nnull registry function locator. In particular, source coverage can include\nmissing-data false rows and can exceed proof-active time.\n\n### Historical pre-native checkpoint\n\nThe original notes, three diagrams and literal cases are pre-native candidates.\nAll six language capabilities remain unavailable. There is no live interactive\nfault calculator, runtime implementation, public page admission or numerical\nAST execution in this checkpoint. Source replay is independent oracle evidence,\nnot a new OBA kernel or proof of field diagnostic accuracy.\n\n### Current native admission\n\nPython and Rust, including the compiled browser worker, now implement this fixed\nscreening profile with an explicit qualified binding. SQL, R, Axon and CDL remain\nunavailable for this profile. The historical paragraph above records the earlier\ncheckpoint; current per-target availability appears in the implementation table.\nThe authored examples use native evaluation. They do not infer proof, optional\npoint bindings or equipment identity, and do not establish field diagnostic accuracy.\n",
+  "notesSourcePath": "rules/openfdd/ahu-satdev/notes.md",
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mtext>SQL screening procedure</mtext></mrow><annotation encoding=\"application/x-tex\">\\text{SQL screening procedure}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8889em;vertical-align:-0.1944em;\"></span><span class=\"mord text\"><span class=\"mord\">SQL screening procedure</span></span></span></span></span>",
+  "symbolHtml": {},
+  "notesHtml": "<h1>Supply temperature deviation: an attributed SQL screen</h1>\n<p>This screen asks whether the current supply temperature lies outside an allowed band around its current target. It treats deviations above and below the target alike; it does not determine which sensor or control caused the mismatch.</p>\n<h2>Source and physical inputs</h2>\n<p>The primary algorithm is <code>sql/fdd/postgres/rules/ahu_satdev.sql</code> at Open-FDD commit\n<code>16b34032255f76fc4ff527c094c1b63f6f7085bd</code>, SHA256\n<code>12a53ea342a2b1abde0bf482aea73983a54fc27a0e0fbd821a5e764c853a8577</code>. The full original renderer, tuning catalog,\nruntime defaults and pandas paths are pinned in the preceding contract evidence.\nThis is original explanatory content, not copied ASHRAE text or a general\nGuideline 36 compliance claim.</p>\n<p>Bind these required own-AHU source columns: discharge_air_temperature, discharge_air_temperature_setpoint.\nOptional columns are supply_fan_operating_status, supply_fan_command, operating_status.\nRequired-wins dedup concerns column presence, not nonnull measurement quality.\nTemperatures are Celsius, differences K, pressure Pa, valve/damper commands\npercent, and fan start/stop/status/resolved proof numeric fractions. Commands\nare not feedback. Operating status here is explicitly resolved model-qualified\nrun proof, not a G36 state, occupancy schedule or served-zone group mode.\nNo weather, feeder, physical coil pairing or missing point is inferred.</p>\n<p>The existing binary-on/off ontology roles retain their semantic metadata.\nThe source numeric wire transport still uses numeric 0/1 or fractions: typed\nBoolean cells are not silently coerced into numeric observations. This profile\ndoes not change any existing role object or invent a whole-role ontology mapping.</p>\n<h2>Literal comparison and source controls</h2>\n<p><code>abs(SAT - SP) &gt; satDeviation</code>.</p>\n<p>The original SQL alone adds a fixed ten-minute nominal startup row bank. With a nominal 300-second poll it needs two consecutive known-on fan rows, including the current row. The row bank is not an elapsed warmup clock and does not restart at a long timestamp gap. Required resolved proof and the actual own-fan gate remain separate from this bank.</p>\n<div class=\"table-scroll\" role=\"region\" aria-label=\"Rule note table\" tabindex=\"0\"><table>\n<thead>\n<tr>\n<th>Canonical control</th>\n<th>Default</th>\n<th>Bounds</th>\n<th>Original wire key</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>confirmationSeconds</td>\n<td>600.0 s</td>\n<td>0.0–3600.0</td>\n<td>confirm_min (MIN)</td>\n</tr>\n<tr>\n<td>requireRunProof</td>\n<td>1.0 (dimensionless)</td>\n<td>0.0–1.0</td>\n<td>require_run_proof (boolean)</td>\n</tr>\n<tr>\n<td>satDeviation</td>\n<td>2.777778 K</td>\n<td>0.555556–8.333333</td>\n<td>sat_dev_err (K)</td>\n</tr>\n</tbody>\n</table></div>\n<p>Confirmation uses canonical seconds through an explicit one-way adapter to the\noriginal <code>confirm_min</code> tuner. Preserve the effective wire number and original\nrendered literal text/type, including explicit override keys. The defaults and\nbounds above are attributed Open-FDD controls, not universal commissioning limits.\nRetired and unknown source tuner keys are rejected, rather than becoming hidden\nextra gates. No mode suppression, test mode or held-temperature mean is added.</p>\n<h2>Timing and missing observations</h2>\n<p>Every positive interval to the next original row counts only if at most 3600 s.\nA longer gap contributes no duration and clears the next confirmation streak;\nexactly 3600 s remains eligible. The last row adds no synthetic tail. The current\nrow's forward duration can reach confirmation and label that entire interval.\nThese are retrospective batch labels, not an online alarm deadline.</p>\n<p>SQL explicitly maps missing predicate observations to raw false. This remains\nsource screening behavior, not a claim of complete measurement evidence or a\nhealthy component. Required column omissions are separate shape refusals.\nFor the four proof-gated rules, whole-history missing resolved proof (when\nrequired), or no own-fan value anywhere, suppresses fault hours/percent to NULL\nand covered/active to 0. There is no 5 percent running-sample floor in any of\nthese six SQL templates. DUCTHI and CMD-1 are explicitly exempt from that proof\naggregate; their source summaries contain no active-hours field.</p>\n<h2>Worked hand example</h2>\n<p>At 0, 300 and 600 s choose SAT = 23 °C, target = 20 °C, own status and command = 1, and resolved proof = 1. Set confirmation explicitly to 0 s for\nthis worked case; the source default above remains separately tested.\nThen abs(23-20)=3&gt;2.777778. Raw and confirmed are <code>false/true/true</code>. Forward holds\nare 300, 300 and 0 s, giving 600 s covered and 300 s confirmed fault time.\nSATDEV alone starts with its two-row startup bank incomplete at nominal poll 300 s.\nThe source common-active projection is 600 s in this example. It describes the\napproved screening denominator, not valid sensor coverage or physical health.</p>\n<p>Exact source-summary decimal strings are separately attributed to the pinned\noriginal PostgreSQL replay after input/manual-contract freeze; common counters\nare authored directly from held totals, never reconstructed from rounded hours.\nThe modern-microsecond case retains exact 1 µs, 1 µs and 0 µs holds without epoch-f64\nsubtraction. Ordinary values and all adversarial machine-boundary examples remain\nclearly separated from commissioned field validation.</p>\n<h2>Variant and review boundary</h2>\n<p>The SQL is primary. Its actual pandas twin and operational runner have documented\nstartup, role-admission, NULL fallback, quality and display-status differences.\nSee the frozen six-contract pandas comparison, not just the bare equation or a\nnull registry function locator. In particular, source coverage can include\nmissing-data false rows and can exceed proof-active time.</p>\n<h3>Historical pre-native checkpoint</h3>\n<p>The original notes, three diagrams and literal cases are pre-native candidates.\nAll six language capabilities remain unavailable. There is no live interactive\nfault calculator, runtime implementation, public page admission or numerical\nAST execution in this checkpoint. Source replay is independent oracle evidence,\nnot a new OBA kernel or proof of field diagnostic accuracy.</p>\n<h3>Current native admission</h3>\n<p>Python and Rust, including the compiled browser worker, now implement this fixed\nscreening profile with an explicit qualified binding. SQL, R, Axon and CDL remain\nunavailable for this profile. The historical paragraph above records the earlier\ncheckpoint; current per-target availability appears in the implementation table.\nThe authored examples use native evaluation. They do not infer proof, optional\npoint bindings or equipment identity, and do not establish field diagnostic accuracy.</p>\n",
+  "codeHtml": {
+    "python": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"\"\"Normal availability-gated exact and plotting adapters; no screening arithmetic.\"\"\"</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">from</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> typing </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> Any</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> json</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> pandas </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">as</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> pd</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">from</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ..cards </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> describe</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">from</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ..core.result </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> RuleResult</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">from</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ..openfdd_profile._codec </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> CodecError, microseconds_from_float, seconds_from_microseconds</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">from</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> .contracts </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> PROFILE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, ScreeningError, definition</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">from</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> .engine </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> evaluate_candidate</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">from</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> .frame </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">import</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> clock</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">def</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> _same_metadata</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(actual: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">object</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, expected: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">object</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) -> </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">bool</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">:</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    try</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">:</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> json.dumps(actual, </span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">sort_keys</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">True</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">allow_nan</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">False</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">==</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> json.dumps(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">            expected, </span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">sort_keys</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">True</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">allow_nan</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">False</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        )</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    except</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">TypeError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">ValueError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">):</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        return</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> False</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">def</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> _card</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(rule_id: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) -> dict[</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, Any]:</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    card </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> describe(rule_id)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    capability </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> card.get(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"implementations\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, {}).get(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"python\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, {})</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    status </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> capability.get(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"status\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">if</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> isinstance</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(capability, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">else</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    if</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> not</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> isinstance</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(status, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">or</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> status </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">not</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> in</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"implemented\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"verified\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}:</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        raise</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> NotImplementedError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">f</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"not_implemented: no native Python kernel for </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">{</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">rule_id</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">}</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    rule </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> definition(rule_id)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    expected </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">        \"sourceScreening\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: {</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"id\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">PROFILE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"sourceRuleId\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: rule[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"sourceRuleId\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"pollSecondsParameter\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"pollSeconds\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        }</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    }</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    for</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> field, value </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">in</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"id\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, rule[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"cardId\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"specVersion\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"0.4.0\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"family\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"openfdd\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"pipeline\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, expected),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"roles\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, rule[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"roles\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"parameters\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, rule[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"parameters\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    ):</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        if</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> not</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> _same_metadata(card.get(field), value):</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            raise</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ScreeningError(</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">                \"invalid_card\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Card differs from immutable screening metadata\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"/card/\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> +</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> field</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">            )</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    logic </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> card.get(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"logic\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    if</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        not</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> isinstance</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(logic, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        or</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> logic.get(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"kind\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">!=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"procedural\"</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        or</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> logic.get(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"steps\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">!=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> rule[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"steps\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    ):</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        raise</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ScreeningError(</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"invalid_card\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Card procedure differs from fixed screening profile\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"/card/logic\"</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        )</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> card</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">class</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> ScreeningResult</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">RuleResult</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">):</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">    \"\"\"The normal result envelope without an invented Source execution trace.\"\"\"</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    def</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> as_dict</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(self) -> </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">:</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        result </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> super</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">().as_dict()</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        result.pop(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"sourceExecution\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">None</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> result</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">def</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> evaluate_exact</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    rule_id: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    frame: pd.DataFrame,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    params: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> |</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    *</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    screening_binding: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> |</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) -> </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">:</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">    \"\"\"Return all five exact profile fields across the full admitted microsecond domain.\"\"\"</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    _card(rule_id)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> evaluate_candidate(rule_id, frame, params, </span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">screening_binding</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">screening_binding)</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">def</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> plotting_clock</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(frame: pd.DataFrame) -> list[</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">float</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]:</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">    \"\"\"Refuse an unsupported plotting coordinate; never discard successful native points.\"\"\"</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    ticks </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> [clock(value) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">for</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> value </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">in</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> frame.index]</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    coordinates </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> [seconds_from_microseconds(tick) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">for</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> tick </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">in</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ticks]</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    try</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">:</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        valid </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> all</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x3C;</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">for</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a, b </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">in</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> zip</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(coordinates, coordinates[</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">:])) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">and</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> all</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">            microseconds_from_float(value) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">==</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> tick</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            for</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> value, tick </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">in</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> zip</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(coordinates, ticks, </span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">strict</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">True</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        )</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    except</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> CodecError:</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        valid </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> False</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    if</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> not</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> valid:</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        raise</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ScreeningError(</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"unsupported_clock\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"Exact source clock has no unique absolute binary64 plotting representation; use evaluate_exact\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"/timeline/timestamps\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        )</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> coordinates</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">def</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> evaluate_batch</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    rule_id: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    frame: pd.DataFrame,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    params: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> |</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    *</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    screening_binding: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">dict</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> |</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> None</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) -> RuleResult:</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">    \"\"\"Normal RuleResult adapter. Native config/input/arithmetic failures retain priority.\"\"\"</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    actual </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> evaluate_exact(rule_id, frame, params, </span><span style=\"color:#E36209;--shiki-dark:#FFAB70\">screening_binding</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">screening_binding)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    coordinates </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> plotting_clock(frame)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    return</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ScreeningResult(</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        **</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">actual,</span></span>\n<span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">        diagnostics</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{},</span></span>\n<span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">        timeline</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"timestamps\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: coordinates,</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"raw\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: actual[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"raw\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"confirmed\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: actual[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"confirmed\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        },</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    )</span></span>\n<span class=\"line\"></span></code></pre>",
+    "rust": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">//! Availability-gated, explicit-binding six-screen APIs and plotting transport.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Exact input retaining UTC text, integer microseconds or uniquely admitted float seconds.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> use</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> crate::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">openfdd_profile</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Input</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> as</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> ScreeningInput</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Exact clock variant accepted by the screening input.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> use</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> crate::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">openfdd_profile</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Timestamp</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> as</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> ScreeningTimestamp</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">use</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> crate::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">openfdd_profile</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{clock, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Input</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Timestamp</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">};</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">use</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> crate::</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{describe, require_native, source_screening </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">as</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> native, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">RuleOutput</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">};</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Typed source-screening failures with code, JSON pointer and optional SQLSTATE.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> use</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> as</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">use</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> serde_json</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{json, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">};</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> checked_card</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Result</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;(), </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">> {</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    require_native</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">map_err</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">message</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        code</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> if</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> message</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">starts_with</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Unknown rule\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"unknown_rule\"</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        } </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">else</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"not_implemented\"</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        }</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">into</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        path</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"/ruleId\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">into</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        message,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        source_sql_state</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> None</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    })</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> card </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> describe</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">expect</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"availability checked\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">);</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> metadata </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">trusted_definition</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> pipeline </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> json!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">({</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"sourceScreening\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"id\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">PROFILE_ID</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"sourceRuleId\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">metadata[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"sourceRuleId\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">],</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"pollSecondsParameter\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"pollSeconds\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}});</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    for</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (name, expected) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">in</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"id\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, metadata[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"cardId\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">clone</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"family\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">json!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"openfdd\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"specVersion\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">json!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"0.4.0\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"pipeline\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, pipeline),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"roles\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, metadata[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"roles\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">clone</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"parameters\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, metadata[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"parameters\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">clone</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()),</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    ] {</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        if</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> card[name] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">!=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> expected {</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            return</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Err</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">new</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">                \"invalid_card\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">                &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">format!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"/card/{name}\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">),</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">                \"Card differs from immutable screening metadata\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">            ));</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        }</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    }</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    if</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> card[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"logic\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">][</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"kind\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">!=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"procedural\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> ||</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> card[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"logic\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">][</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"steps\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">!=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> metadata[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"steps\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] {</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        return</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Err</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">new</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"invalid_card\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"/card/logic\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">            \"Card procedure differs from the fixed profile\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        ));</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    }</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    Ok</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(())</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Validate parameters before browser binding/input deserialization; no fabricated binding.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> preflight_parameters</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, params</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Option</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">>) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Result</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;(), </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">> {</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    checked_card</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">parameters_only</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id, params)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Validate the actual current parameter and binding pair before input deserialization.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> preflight_configuration</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    id</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    params</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Option</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">>,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    binding</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Result</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;(), </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">> {</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    checked_card</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">configuration_only</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id, params, binding)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Evaluate all five fields across the full admitted exact microsecond clock domain.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> evaluate_exact</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    id</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    input</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Input</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    params</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Option</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">>,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    screening_binding</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Result</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">> {</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    checked_card</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">evaluate_unregistered</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id, input, params, screening_binding)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> plotting_clock</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(input</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Input</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Result</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Vec</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">f64</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">>, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">> {</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> mut</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ticks </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Vec</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">with_capacity</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(input</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">timestamps</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">len</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">());</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    for</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> value </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">in</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">input</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">timestamps {</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        ticks</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">push</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">match</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> value {</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">            Timestamp</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Utc</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(token) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> clock</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">parse_utc</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(token)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">            Timestamp</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Seconds</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(value) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> clock</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">float_tick</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">value)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">            Timestamp</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Microseconds</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(value) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=></span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> *</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">value,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        });</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    }</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> coordinates</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Vec</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">f64</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">> </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> ticks</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">iter</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">map</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">tick</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> clock</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">exact_ratio</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">tick, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1_000_000</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">))</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">collect</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Result</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;_, _>>()</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    if</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> !</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">coordinates</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">windows</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">2</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">all</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">pair</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> pair[</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x3C;</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> pair[</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">])</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        ||</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> !</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">coordinates</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">iter</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">zip</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x26;</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">ticks)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">all</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(value, tick)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> clock</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">float_tick</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">value) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">==</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Ok</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">tick))</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    {</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        return</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Err</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">new</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"unsupported_clock\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"/timeline/timestamps\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Exact source clock has no unique absolute binary64 plotting representation; use evaluate_exact\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">));</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    }</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    Ok</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(coordinates)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Normal plotting result. Native validation/evaluation precedes any plotting-only refusal.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">pub</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> evaluate_for_plot</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    id</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">str</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    input</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Input</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    params</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Option</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">>,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    screening_binding</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x26;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-></span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Result</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&#x3C;</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">RuleOutput</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">ScreeningError</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">> {</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> mut</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> actual </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> evaluate_exact</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(id, input, params, screening_binding)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> coordinates </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> plotting_clock</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(input)</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    actual[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"timeline\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">        json!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">({</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"timestamps\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">coordinates,</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"raw\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">actual[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"raw\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">],</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"confirmed\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">actual[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"confirmed\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]});</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    actual[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"diagnostics\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">] </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> json!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">({});</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> source </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> actual[</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"sourceSummary\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">clone</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> mut</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> output</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> RuleOutput</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> serde_json</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">from_value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(actual)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        .</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">map_err</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">|</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> native</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">Error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">::</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">new</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"invalid_output\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x26;</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">error</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">to_string</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()))</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">    output</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">.</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">source_summary </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> Some</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(source); </span><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// Explicit JSON null survives the common Option envelope.</span></span>\n<span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    Ok</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(output)</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\"></span></code></pre>"
+  },
+  "codeAssets": {},
+  "presentationDigest": "908f31c2c7604efdfae597738b3445c62710d4314b1ce2113af8e87463218b1f"
+}

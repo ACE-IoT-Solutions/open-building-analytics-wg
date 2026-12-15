@@ -1,0 +1,45 @@
+{
+  "decision": "CLEAR: independent read-only reusable-storage delta review; no open findings",
+  "head": "54035ed1f4a4460b6772766f1caabdf0f0191148",
+  "baseline": "f5bff25f25e214eee58ac2088cfbb82b0399a853",
+  "previousBorrowedOnlyProposal": "5b74620ea1b9c2abb7766f0693e7294028186833",
+  "priorReviewScope": "75d1fb0a21bce8896c869bf027ba62b8ff27a9b8dc64a3ad7a08ec2a9983a3ae covers borrowed-key proposal only; this receipt separately reviews Vec reuse.",
+  "manifest": {
+    "path": "/tmp/oba-apar-borrowed-operands-20261215/docs/evidence/apar-borrowed-operands/reusable-storage/manifest.json",
+    "sha256": "6d69d5abecb51c3ab9b1f45062cba8e123257f1527a49311fe91d4601955ac3e",
+    "allPinsVerified": 18
+  },
+  "runtimePins": {
+    "packages/rust/crates/oba-rules/src/apar/engine.rs": "8f1b32fa109b0c3f4ec9373fb91577c9661d009f176b78fd402656783da6e360",
+    "packages/rust/crates/oba-rules/src/apar/predicates.rs": "f9778a1dc684fdcc339d92b90e06fb3797f93c240755277ff4b08b7b6494953d"
+  },
+  "semanticReview": [
+    "Contract.operands is a BTreeMap<String,Value> constructed from immutable trusted registry object keys. Keys are unique; each matching stage pushes at most once per contract entry. Thus slice find-first and former map get have exactly equivalent membership/value selection; no duplicate-first/last semantic divergence is reachable.",
+    "One Vec is allocated per evaluate call with capacity contract.operands.len(). clear() runs unconditionally for every original row before any operand population. Missing current/settings/count or cleared EWMA slots omit the current key; no prior-row value can survive.",
+    "Key &str borrows point into immutable Contract String storage for the duration of evaluate. They do not borrow mutable state or transient input values. The local slice is consumed only by same-row eligible/evaluate and does not escape into RuleOutput, diagnostics, state or another call.",
+    "Every f64 is copied without conversion; NaN/missing validation, bit patterns, operand creation stage order and predicate arithmetic bodies remain unchanged. Linear lookup performs key equality only and does not reorder numerical evaluation.",
+    "State.banks remains owning String map allocated once per call; bank reset/update, occupancy/mode/confirmation clocks, summaries and diagnostics are unchanged. Vec reuse is temporary storage reuse, not state/result caching.",
+    "Generic OperandValues retains owned BTreeMap<K,f64> with K:Ord+Borrow<str> for existing frozen controls and adds read-only slice lookup. The trait is crate-private APAR implementation detail; no public API/capability behavior changes."
+  ],
+  "independentStaticChecks": [
+    "All18 manifest file hashes verified against current clean head.",
+    "Reusable before engine.rs/predicates.rs match borrowed-only5b746 source bytes.",
+    "Contract, diagnostics, arithmetic_controls and frozen_controls source bytes equal f5 baseline.",
+    "Worker and chart maintained benchmark sources byte-exact f5; all28 raw artifact rows retain5warm/25timed/30full-native/1full+29retained requests."
+  ],
+  "authorEvidenceReadNotRerun": {
+    "workspaceRustTests": 109,
+    "normalRustCases": 1769,
+    "actualWasmFiveFieldCases": 351,
+    "browserTests": 9,
+    "workerMaximumP95Ms": 1.8999998569488525,
+    "budgetMs": 5,
+    "rust185ClippyBuild": "Pinned logs read; no independent compiler/native/browser rerun."
+  },
+  "findings": [],
+  "limits": [
+    "No implementation edits or test/performance rerun by reviewer.",
+    "Linux CI49492922683 was pending at task assignment; no remote success/deploy acceptance claimed.",
+    "Prior Linux timing failure and borrowed-only evidence remain historical, not overwritten by this receipt."
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "ruleId": "openfdd.cmd-1",
+  "vectors": [
+    {
+      "id": "command-threshold-equality-is-off",
+      "kind": "boundary",
+      "title": "Command threshold equality is off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "0.05>0.05 is false, whereas1>0.05 is true; equality must not be treated as on. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/command-threshold-equality-is-off/case.json",
+        "input": "../vectors/openfdd.cmd-1/command-threshold-equality-is-off/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/command-threshold-equality-is-off/expected.json"
+      }
+    },
+    {
+      "id": "comparison-equality",
+      "kind": "boundary",
+      "title": "Comparison equality",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exact integer equality on the strict source comparison is false. CMD equality0.05 is off on both sides; inclusive closed command alone is not a leak fault. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/comparison-equality/case.json",
+        "input": "../vectors/openfdd.cmd-1/comparison-equality/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/comparison-equality/expected.json"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "title": "Empty",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Empty original SQL has no group row/sourceSummary; common counters0 and no_data. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/empty/case.json",
+        "input": "../vectors/openfdd.cmd-1/empty/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/empty/expected.json"
+      }
+    },
+    {
+      "id": "exact-hour-gap-cap",
+      "kind": "gap",
+      "title": "Exact hour gap cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Exactly3600s is eligible. First forward interval meets inclusive confirmation3600, and next60s remains in the same true streak. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/exact-hour-gap-cap/case.json",
+        "input": "../vectors/openfdd.cmd-1/exact-hour-gap-cap/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/exact-hour-gap-cap/expected.json"
+      }
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "title": "Fault",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Command1>0.05 while status0 is not; no operational fan gate applies. Explicit confirmation0 labels every raw-true row; last row holds0. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/fault/case.json",
+        "input": "../vectors/openfdd.cmd-1/fault/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/fault/expected.json"
+      }
+    },
+    {
+      "id": "gap-resets-pending-streak",
+      "kind": "gap",
+      "title": "Gap resets pending streak",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Offsets0/300/600/4500/4800 hold300/300/0/300/0s. Gap3900s resets a nonzero true streak. SAT first row is startup false; its300s prior streak cannot join the300s returned streak. Others already confirm the second held interval before the gap. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/gap-resets-pending-streak/case.json",
+        "input": "../vectors/openfdd.cmd-1/gap-resets-pending-streak/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/gap-resets-pending-streak/expected.json"
+      }
+    },
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "title": "Healthy",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The selected comparison is false with known source gates; source-covered is600s, not proof of complete physical health. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/healthy/case.json",
+        "input": "../vectors/openfdd.cmd-1/healthy/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/healthy/expected.json"
+      }
+    },
+    {
+      "id": "irregular-forward-holds",
+      "kind": "irregular",
+      "title": "Irregular forward holds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Offsets0/300/390/600 hold300/90/210/0s. Confirm120 counts the current forward interval. SAT startup makes row0 false; its90s true interval is pending and the210s interval confirms. Other rules confirm on the first300s hold. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/irregular-forward-holds/case.json",
+        "input": "../vectors/openfdd.cmd-1/irregular-forward-holds/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/irregular-forward-holds/expected.json"
+      }
+    },
+    {
+      "id": "known-off",
+      "kind": "gate_off",
+      "title": "Known off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Own fan off stops the fan-gated comparison; resolved proof1 remains known. CMD-1 is explicitly gate-exempt: this is off/off agreement, not a fabricated operational gate. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/known-off/case.json",
+        "input": "../vectors/openfdd.cmd-1/known-off/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/known-off/expected.json"
+      }
+    },
+    {
+      "id": "missing-first-required-measurement",
+      "kind": "missing",
+      "title": "Missing first required measurement",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "The required column exists but its cells are NULL. The source CASE returns false; full600s remains covered. No canonical all-input quality gate is added. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/missing-first-required-measurement/case.json",
+        "input": "../vectors/openfdd.cmd-1/missing-first-required-measurement/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/missing-first-required-measurement/expected.json"
+      }
+    },
+    {
+      "id": "modern-microsecond-holds",
+      "kind": "irregular",
+      "title": "Modern microsecond holds",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "ISO source clocks carry exact1us/1us/0 holds; total2us is projected once, never obtained by epoch-f64 subtraction. Poll600 makes SAT startup one row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/modern-microsecond-holds/case.json",
+        "input": "../vectors/openfdd.cmd-1/modern-microsecond-holds/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/modern-microsecond-holds/expected.json"
+      }
+    },
+    {
+      "id": "null-supply_fan_command",
+      "kind": "missing",
+      "title": "Null supply_fan_command",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/null-supply_fan_command/case.json",
+        "input": "../vectors/openfdd.cmd-1/null-supply_fan_command/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/null-supply_fan_command/expected.json"
+      }
+    },
+    {
+      "id": "null-supply_fan_operating_status",
+      "kind": "missing",
+      "title": "Null supply_fan_operating_status",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Only this required measurement is NULL; all columns stay present. Source current-null CASE or unavailable comparison returns false; held coverage is retained. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/null-supply_fan_operating_status/case.json",
+        "input": "../vectors/openfdd.cmd-1/null-supply_fan_operating_status/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/null-supply_fan_operating_status/expected.json"
+      }
+    },
+    {
+      "id": "one-microsecond-above-gap-cap",
+      "kind": "gap",
+      "title": "One microsecond above gap cap",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A3600.000001s gap is strictly too long and contributes0. Confirmation0 can label true, but creates no duration. SAT poll600 needs one startup row. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/one-microsecond-above-gap-cap/case.json",
+        "input": "../vectors/openfdd.cmd-1/one-microsecond-above-gap-cap/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/one-microsecond-above-gap-cap/expected.json"
+      }
+    },
+    {
+      "id": "single-row-no-held-tail",
+      "kind": "boundary",
+      "title": "Single row no held tail",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "A final-only observation contributes no held interval, even if raw/confirmed true. SAT first startup row remains false. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/single-row-no-held-tail/case.json",
+        "input": "../vectors/openfdd.cmd-1/single-row-no-held-tail/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/single-row-no-held-tail/expected.json"
+      }
+    },
+    {
+      "id": "source-default-confirmation",
+      "kind": "fault",
+      "title": "Source default confirmation",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Original confirmation default600s; forward-held threshold is inclusive. These literal flags include SATDEV two-row startup only. Nominal poll300 remains explicit even for SIMUL actual60s observations. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/source-default-confirmation/case.json",
+        "input": "../vectors/openfdd.cmd-1/source-default-confirmation/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/source-default-confirmation/expected.json"
+      }
+    },
+    {
+      "id": "status-threshold-equality-is-off",
+      "kind": "boundary",
+      "title": "Status threshold equality is off",
+      "basis": {
+        "kind": "hand-derived",
+        "derivation": "Command1 is on; status exactly0.05 is off. No operational gate erases this mismatch. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+        "source": "openfdd-5.1.0"
+      },
+      "links": {
+        "case": "../vectors/openfdd.cmd-1/status-threshold-equality-is-off/case.json",
+        "input": "../vectors/openfdd.cmd-1/status-threshold-equality-is-off/input.csv",
+        "expected": "../vectors/openfdd.cmd-1/status-threshold-equality-is-off/expected.json"
+      }
+    }
+  ]
+}

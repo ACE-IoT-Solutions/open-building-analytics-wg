@@ -58,11 +58,36 @@ def run(
     params: dict | None = None,
     *,
     apar_binding: dict | None = None,
+    screening_binding: dict | None = None,
 ) -> RuleResult:
     """Evaluate SI, UTC role-named data; defaults are read from the rule card."""
     card = describe(rule_id)
-    if card["implementations"]["python"]["status"] == "not_implemented":
+    capability = card.get("implementations", {}).get("python", {})
+    status = capability.get("status") if isinstance(capability, dict) else None
+    if not isinstance(status, str) or status not in {"implemented", "verified"}:
         raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+    if "sourceScreening" in card["pipeline"]:
+        from .source_screening.contracts import ScreeningError
+        from .source_screening.public import evaluate_batch
+
+        if apar_binding is not None:
+            from .source_screening.contracts import definition, parameters
+
+            parameters(definition(rule_id), params)
+            raise ScreeningError(
+                "invalid_binding",
+                "apar_binding is not valid for a screening profile",
+                "/apar_binding",
+            )
+        return evaluate_batch(rule_id, frame, params, screening_binding=screening_binding)
+    if screening_binding is not None:
+        from .source_screening.contracts import ScreeningError
+
+        raise ScreeningError(
+            "invalid_binding",
+            "screening_binding is only valid for sourceScreening",
+            "/screening_binding",
+        )
     if "apar" in card["pipeline"]:
         from .apar import APARError, evaluate
 

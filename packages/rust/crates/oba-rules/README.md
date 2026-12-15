@@ -32,3 +32,10 @@ acceptance driver separately checks every public native fixture.
 
 Code is MIT; original authored card prose and figure data are CC BY 4.0. See `NOTICE`,
 `bundle/LICENSE`, `bundle/docs/THIRD_PARTY_NOTICES.md` and retained source notices.
+
+Six additional AHU source screens have a distinct qualified `screening_profile` API.
+Call `evaluate_exact` with `ScreeningInput`, explicit parameters and the screening binding
+for the exact five-field source result. `evaluate_for_plot` adds a timeline and rejects
+unsupported absolute binary64 clock projections after native validation. Canonical streaming,
+Source15 profile dispatch and APAR bindings remain separate. No optional role or proof
+relationship is inferred from an available column.

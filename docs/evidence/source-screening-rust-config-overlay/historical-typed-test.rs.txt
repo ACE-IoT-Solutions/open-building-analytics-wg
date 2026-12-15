@@ -1,0 +1,45 @@
+use oba_screening_candidate::{openfdd_profile::Input, source_screening};
+use serde_json::Value;
+
+/// These 37 independently authored expectations were frozen before their first execution.
+#[test]
+fn frozen_typed_binding_and_clock_controls() {
+    let text = include_str!(
+        "../../../../docs/evidence/source-screening-rust-candidate/hand-typed-controls.json"
+    );
+    let mut count = 0;
+    for line in text.lines() {
+        let control: Value = serde_json::from_str(line).unwrap();
+        let request = &control["request"];
+        let input: Input = serde_json::from_value(request["input"].clone()).unwrap();
+        let actual = source_screening::evaluate_unregistered(
+            request["id"].as_str().unwrap(),
+            &input,
+            Some(&request["params"]),
+            &request["screeningBinding"],
+        )
+        .unwrap_or_else(|error| error.envelope());
+        for (key, expected) in control["expected"].as_object().unwrap() {
+            let pass = match key.as_str() {
+                "code" | "path" => actual["error"][key] == *expected,
+                "errorAny" => actual.get("error").is_some(),
+                "reason" => actual["summary"]["reason"] == *expected,
+                "rawAll" => actual["raw"].as_array().is_some_and(|a| {
+                    !a.is_empty() && a.iter().all(|v| v.is_boolean() && v == expected)
+                }),
+                "sourceNull" => actual.get("sourceSummary") == Some(&Value::Null),
+                _ => panic!("Unknown hand assertion"),
+            };
+            assert!(pass, "{}: {key}: {actual}", control["id"]);
+        }
+        count += 1;
+    }
+    assert_eq!(count, 37);
+}
+
+#[test]
+fn no_live_dispatch_registration() {
+    assert!(!oba_rules::metadata()
+        .iter()
+        .any(|card| card["id"] == "openfdd.ahu-ducthi"));
+}

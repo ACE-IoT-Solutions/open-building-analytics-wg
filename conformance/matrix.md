@@ -67,6 +67,11 @@ A language cell verifies vector behavior, not source review or guideline complia
 | g36.szvav.fc14 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | g36.szvav.fc15 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | oba.sensor.flatline | reviewed | verified | verified | verified | verified | verified | verified |
+| openfdd.ahu-ducthi | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.ahu-satdev | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.ahu-simul | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.cmd-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.dmp-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | openfdd.fc1 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc10 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc11 | draft | verified | verified | verified | verified | verified | not expressible |
@@ -82,6 +87,7 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.fc7 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc8 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc9 | draft | verified | verified | verified | verified | verified | not expressible |
+| openfdd.vlv-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | vpacc.airflow | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | vpacc.reheat-differential | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | vpacc.zone-temperature | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |

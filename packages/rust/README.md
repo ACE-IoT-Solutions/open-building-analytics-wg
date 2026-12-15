@@ -1,7 +1,8 @@
 # Native Rust and WebAssembly
 
 `oba-rules` implements 16 canonical rules and 15 separately named pinned
-Open-FDD source-profile rules, plus28 separately bound APAR conditions. Cards compile into metadata; they do not generate
+Open-FDD source-profile rules, 28 separately bound APAR conditions and six distinct AHU
+source screens. Cards compile into metadata; they do not generate
 the handwritten native predicates. No dataframe, Python or SQL runtime is used.
 
 ```sh
@@ -69,3 +70,17 @@ cargo run -p oba-cli -- apar --rule apar.r25 --input observations.csv \
 
 These are educational screening references. The current conformance matrix
 states per-language vector verification; it does not establish field accuracy.
+
+The separate fixed six-screen AHU profile is exposed by
+`oba_rules::screening_profile::evaluate_exact`, with `ScreeningInput`, canonical SI role
+values, explicit parameters and the qualified screening binding. `evaluate_for_plot` adds
+original-row plotting coordinates and refuses unsupported absolute binary64 clocks after
+native validation; the exact API preserves the approved UTC-microsecond domain. Generic
+`evaluate` and streaming APIs do not infer a screening binding.
+
+The one-rule CLI preserves exact source clocks and all five source-contract fields:
+`oba-cli screening --rule openfdd.ahu-ducthi --input input.csv --params params.json
+--binding binding.json`. The CSV's equipment labels are literal strings. No proof provenance,
+optional point binding or source-role alias is inferred. These source-screening results retain
+retrospective SQL semantics and nullable decimal-string summaries; they are not commissioned
+controls or a physical health guarantee.

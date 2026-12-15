@@ -11,7 +11,11 @@ mod independent;
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
 pub mod openfdd_profile;
 pub mod rules;
+/// Explicit-binding six-rule AHU screening APIs, separate from the fifteen-rule Source profile.
+pub mod screening_profile;
 pub mod source_profile;
+#[allow(missing_docs)]
+mod source_screening;
 pub mod stages;
 mod state;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
@@ -121,7 +125,10 @@ pub fn require_native(id: &str) -> Result<(), String> {
         .iter()
         .find(|card| card["id"] == id)
         .ok_or_else(|| format!("Unknown rule: {id}"))?;
-    if card["implementations"]["rust"]["status"] == "not_implemented" {
+    if !matches!(
+        card["implementations"]["rust"]["status"].as_str(),
+        Some("implemented" | "verified")
+    ) {
         return Err(format!("not_implemented: no native Rust kernel for {id}"));
     }
     Ok(())
@@ -149,6 +156,12 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    if describe(id)?["pipeline"].get("sourceScreening").is_some() {
+        require_native(id)?;
+        return Err(
+            "invalid_binding: screening_profile::evaluate_exact requires screening_binding".into(),
+        );
+    }
     if describe(id)?["pipeline"].get("apar").is_some() {
         require_native(id)?;
         return Err(

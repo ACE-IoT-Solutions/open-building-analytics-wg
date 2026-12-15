@@ -1,0 +1,11 @@
+flowchart TD
+  A["Resolved proof and own fan pass?"] -->|no| F["Source raw false"]
+  A -->|yes| B["Current cooling command and SAT known?"]
+  B -->|no| F
+  B -->|yes| C["Cooling command at most 5 percent?"]
+  C -->|no| F
+  C -->|yes| D["Known target and SAT < target minus error"]
+  C -->|yes| E["Known MAT and SAT < MAT minus delta"]
+  D --> G["Either branch true?"]
+  E --> G
+  G --> H["Literal raw Boolean; missing alternate need not block"]

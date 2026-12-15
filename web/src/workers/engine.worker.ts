@@ -5,6 +5,7 @@ import init, {
   describe,
   run,
   run_source,
+  run_screening,
   source_utc_seconds,
   apar_utc_seconds,
   AparBatch,
@@ -19,6 +20,7 @@ const aparTransport = new AparTransportCache(
 );
 let sourceRules: Set<string> | undefined;
 let aparRules: Set<string> | undefined;
+let screeningRules: Set<string> | undefined;
 const aparSession = crypto.randomUUID();
 let aparSequence = 0;
 let aparInputToken: string | undefined;
@@ -39,6 +41,20 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
       );
       if (data.type !== "run-retained" && aparRules.has(data.ruleId))
         aparInputToken = undefined;
+      screeningRules ||= new Set(
+        (
+          list_rules() as {
+            id: string;
+            pipeline: { sourceScreening?: unknown };
+          }[]
+        )
+          .filter((card) => card.pipeline.sourceScreening)
+          .map((card) => card.id),
+      );
+      if (data.screeningBinding != null && !screeningRules.has(data.ruleId))
+        throw new Error(
+          "invalid_binding at /screening_binding: binding is only valid for sourceScreening",
+        );
       if (data.type !== "run-retained" && !data.input)
         throw new Error("Run needs rule id and input");
       sourceRules ||= new Set(
@@ -66,6 +82,17 @@ self.onmessage = async ({ data }: MessageEvent<EngineRequest>) => {
           data.aparBinding,
         );
         inputToken = aparInputToken;
+      } else if (screeningRules.has(data.ruleId)) {
+        result = run_screening(
+          data.ruleId,
+          data.input!.timestamps,
+          data.input!.columns,
+          data.params ?? {},
+          data.screeningBinding,
+          data.input!.equipmentIds,
+          data.input!.timestampsUtc,
+          data.aparBinding,
+        );
       } else if (aparRules.has(data.ruleId)) {
         result = aparTransport.run(
           data.ruleId,

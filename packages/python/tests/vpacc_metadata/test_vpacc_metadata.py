@@ -90,8 +90,11 @@ def test_procedural_namespace_cannot_become_a_canonical_or_source_expression():
         card = read(path)
         if card["family"] == "vpacc":
             card["logic"] = {"kind": "expression", "expression": {"constant": True}}
-        else:
+        elif card["math"]["symbols"]:
             card["math"]["symbols"][0]["vpaccOperand"] = "S"
+        else:
+            # Screening procedures admit no expression symbols at all.
+            card["math"]["symbols"].append({"vpaccOperand": "S"})
         assert not validator("rule-card.schema.json", ROOT).is_valid(card)
     for schema in ("vector-case.schema.json", "vector-expected.schema.json"):
         assert not validator(schema, ROOT).is_valid({"policyId": "oba-vpacc-6964-corrected-60s-v1"})

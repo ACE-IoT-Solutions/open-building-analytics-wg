@@ -9,8 +9,13 @@ import {
   watch,
 } from "vue";
 import { scalar } from "../lib/playground/csv";
-import { Engine, type RuleOutput } from "../lib/runtime";
+import {
+  Engine,
+  type RuleOutput,
+  type ScreeningSourceSummary,
+} from "../lib/runtime";
 import type { Rule } from "../lib/generated/cards";
+import SourceScreeningSummary from "./SourceScreeningSummary.vue";
 import SourceExecutionView from "./SourceExecutionView.vue";
 import TrendChart from "./TrendChart.vue";
 import UnitValue from "./UnitValue.vue";
@@ -42,13 +47,21 @@ const diagnosticUnits: Record<string, string> = {
   inputEligibility: "1",
 };
 const isSource = computed(() => "profile" in props.rule.pipeline);
+const isScreening = computed(() => "sourceScreening" in props.rule.pipeline);
+const screeningBinding = computed(() =>
+  "screeningBinding" in vector.value.case
+    ? vector.value.case.screeningBinding
+    : undefined,
+);
 const isApar = computed(() => "apar" in props.rule.pipeline);
 const aparBinding = computed(() =>
   "aparBinding" in vector.value.case
     ? vector.value.case.aparBinding
     : undefined,
 );
-const exactClock = computed(() => isSource.value || isApar.value);
+const exactClock = computed(
+  () => isSource.value || isApar.value || isScreening.value,
+);
 const selectedCase = ref(props.rule.workedExample);
 const vector = computed(
   () =>
@@ -64,19 +77,19 @@ function currentRoleValue(role: string): number | null {
 }
 const params = ref<Record<string, number>>({
   ...Object.fromEntries(
-    (isSource.value ? [] : props.rule.parameters).map((parameter) => [
-      parameter.name,
-      parameter.default,
-    ]),
+    (isSource.value || isScreening.value ? [] : props.rule.parameters).map(
+      (parameter) => [parameter.name, parameter.default],
+    ),
   ),
   ...vector.value?.case.params,
-  ...(isSource.value && vector.value?.case.pollSeconds != null
+  ...((isSource.value || isScreening.value) &&
+  vector.value?.case.pollSeconds != null
     ? { pollSeconds: vector.value.case.pollSeconds }
     : {}),
 });
 // Inputs are immutable per example: parse once, not on each parameter change.
 const roleNames = computed(() =>
-  (isSource.value
+  (isSource.value || isScreening.value
     ? [...toRaw(props.rule).roles.required, ...toRaw(props.rule).roles.optional]
     : toRaw(props.rule).roles.required
   ).map((role) => role.name),
@@ -96,21 +109,29 @@ const input = computed(() => {
         }
       : {}),
     columns: Object.fromEntries(
-      roleNames.value.map((name) => [
-        name,
-        Float64Array.from(rows, (row) =>
-          exactClock.value
-            ? scalar(row[name] ?? "")
-            : row[name] === ""
-              ? NaN
-              : Number(row[name]),
-        ),
-      ]),
+      roleNames.value
+        .filter(
+          (name) =>
+            !isScreening.value || vector.value.input.some((row) => name in row),
+        )
+        .map((name) => [
+          name,
+          Float64Array.from(rows, (row) =>
+            exactClock.value
+              ? scalar(row[name] ?? "")
+              : row[name] === ""
+                ? NaN
+                : Number(row[name]),
+          ),
+        ]),
     ),
   };
 });
 // Worker results are immutable snapshots; avoid wrapping nested output objects.
 const result = shallowRef<RuleOutput | null>(null);
+const screeningSummary = computed(
+  () => (result.value?.sourceSummary ?? null) as ScreeningSourceSummary | null,
+);
 const error = ref("");
 const elapsed = ref(0);
 const sample = ref(0);
@@ -127,6 +148,9 @@ async function evaluate() {
         ...params.value,
       },
       isApar.value ? structuredClone(toRaw(aparBinding.value)) : undefined,
+      isScreening.value
+        ? structuredClone(toRaw(screeningBinding.value))
+        : undefined,
     );
     if (current === revision) {
       result.value = output;
@@ -134,7 +158,10 @@ async function evaluate() {
       error.value = "";
     }
   } catch (failure) {
-    if (current === revision) error.value = String(failure);
+    if (current === revision) {
+      error.value = String(failure);
+      if (isScreening.value) result.value = null;
+    }
   }
 }
 onMounted(() => {
@@ -145,13 +172,13 @@ onUnmounted(() => engine?.close());
 watch(selectedCase, () => {
   params.value = {
     ...Object.fromEntries(
-      (isSource.value ? [] : props.rule.parameters).map((parameter) => [
-        parameter.name,
-        parameter.default,
-      ]),
+      (isSource.value || isScreening.value ? [] : props.rule.parameters).map(
+        (parameter) => [parameter.name, parameter.default],
+      ),
     ),
     ...vector.value.case.params,
-    ...(isSource.value && vector.value.case.pollSeconds != null
+    ...((isSource.value || isScreening.value) &&
+    vector.value.case.pollSeconds != null
       ? { pollSeconds: vector.value.case.pollSeconds }
       : {}),
   };
@@ -179,10 +206,12 @@ function diagnosticUnit(name: string): string {
 const displayGap = computed(() =>
   isApar.value
     ? 60
-    : isSource.value
-      ? (result.value?.sourceExecution?.fixedSourceLiterals
-          .clockMaxGapSeconds ?? 3600)
-      : params.value.maxGapSeconds,
+    : isScreening.value
+      ? 3600
+      : isSource.value
+        ? (result.value?.sourceExecution?.fixedSourceLiterals
+            .clockMaxGapSeconds ?? 3600)
+        : params.value.maxGapSeconds,
 );
 </script>
 <template>
@@ -208,6 +237,15 @@ const displayGap = computed(() =>
       Each example starts with its stated parameter overrides. The table below
       lists the card defaults.
     </p>
+    <details v-if="isScreening">
+      <summary>Qualified Source screening example binding</summary>
+      <p>
+        This authored example explicitly supplies equipment identity, canonical
+        role bindings and proof provenance. It does not establish those
+        qualifications for your equipment.
+      </p>
+      <pre>{{ JSON.stringify(screeningBinding, null, 2) }}</pre>
+    </details>
     <details v-if="isApar">
       <summary>Qualified APAR example binding</summary>
       <p>
@@ -225,10 +263,12 @@ const displayGap = computed(() =>
       ><input
         :id="parameter.name"
         :value="params[parameter.name] ?? parameter.default"
-        :type="isApar ? 'number' : 'range'"
+        :type="isApar || isScreening ? 'number' : 'range'"
         :min="parameter.min"
         :max="parameter.max"
-        :step="isApar ? 'any' : parameter.unit === '1' ? 0.01 : 1"
+        :step="
+          isApar || isScreening ? 'any' : parameter.unit === '1' ? 0.01 : 1
+        "
         @input="
           params[parameter.name] = Number(
             ($event.target as HTMLInputElement).value,
@@ -249,7 +289,7 @@ const displayGap = computed(() =>
         Covered {{ result.summary.coveredSeconds }} of
         {{ result.summary.activeSeconds }}
         {{
-          isSource
+          isSource || isScreening
             ? "source-active"
             : isApar
               ? "occupied applicable or unknown-context"
@@ -263,6 +303,12 @@ const displayGap = computed(() =>
           sample bands.</span
         >
       </p>
+      <SourceScreeningSummary
+        v-if="isScreening && result.profileId"
+        :profile-id="result.profileId"
+        :summary="screeningSummary"
+        :binding="screeningBinding"
+      />
       <SourceExecutionView
         v-if="result.profileId && result.sourceExecution"
         :profile-id="result.profileId"
@@ -270,6 +316,13 @@ const displayGap = computed(() =>
         :summary="result.sourceSummary ?? null"
         :sample="sample"
       />
+      <p v-if="isScreening">
+        This batch screen labels original rows retrospectively from forward
+        holds. Only SAT deviation has a startup row bank. False CASE results can
+        include missing inputs. Plotting requires unique absolute Float64
+        coordinates after exact native validation; the direct evaluate_exact API
+        and exact CLI retain the broader UTC-microsecond domain.
+      </p>
       <p v-if="isSource">
         This retrospective batch profile labels original rows using their
         completed forward hold. False is a source CASE or confirmation outcome;

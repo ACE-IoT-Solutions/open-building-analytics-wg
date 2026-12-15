@@ -1,0 +1,29 @@
+{
+  "id": "overflow-masked-by-missing-command",
+  "kind": "boundary",
+  "ruleId": "openfdd.dmp-1",
+  "sourceRuleId": "DMP-1",
+  "proposedProfileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0
+  },
+  "pollSeconds": 300,
+  "binding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "mixed_air_temperature": "mixed_air_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "source": "Original Open-FDD16b34032 SQL plus OBA1897 common projection",
+    "derivation": "Missing command is an explicit earlier CASE blocker. Command6 makes the left oa_d<=5 AND term false; the hand expectation is that this pinned PostgreSQL17 execution does not evaluate the unused overflowing subtraction. That optimizer-visible AND expectation is a hypothesis to check against original SQL, not a general SQL evaluation-order guarantee."
+  },
+  "sourceSummaryBasis": "Hand-derived exact decimal strings from pinned PG17 NUMERIC division/scale rules; frozen before this control's first original SQL replay."
+}

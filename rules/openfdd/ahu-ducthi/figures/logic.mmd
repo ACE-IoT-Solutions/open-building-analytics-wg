@@ -1,0 +1,9 @@
+flowchart TD
+  A["Current pressure and target known?"] -->|no| F["Source raw false"]
+  A -->|yes| B["Own fan status, else command"]
+  B -->|known off| F
+  B -->|known on| C["Pressure > target + margin?"]
+  B -->|both missing| D["abs pressure > pressure-on minimum?"]
+  D -->|yes| C
+  D -->|no| F
+  C --> E["Literal raw Boolean"]

@@ -1,0 +1,29 @@
+{
+  "id": "pressure-proxy-equality",
+  "kind": "boundary",
+  "params": {
+    "confirmationSeconds": 0,
+    "ductHighMargin": 50,
+    "pressureOnMinimum": 50
+  },
+  "pollSeconds": 300,
+  "screeningBinding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "discharge_air_static_pressure": "discharge_air_static_pressure",
+      "discharge_air_static_pressure_setpoint": "discharge_air_static_pressure_setpoint",
+      "supply_fan_command": "supply_fan_command",
+      "supply_fan_operating_status": "supply_fan_operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "High-pressure condition holds but abs(50)>50 fails strictly. SourceSummary decimal strings independently observed only after the frozen hand-input contract; see oracle-basis.json.",
+    "source": "openfdd-5.1.0"
+  },
+  "title": "Pressure proxy equality",
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

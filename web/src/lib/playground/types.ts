@@ -16,6 +16,7 @@ export interface Parameter {
 export interface Profile {
   profileId?: string;
   aparPolicyId?: string;
+  screeningProfileId?: string;
   id: string;
   title: string;
   equipment: string[];
@@ -37,6 +38,7 @@ export interface Job {
   ruleId: string;
   params: Record<string, number>;
   aparBindingText?: string;
+  screeningBindingText?: string;
 }
 export interface Dataset {
   headers: string[];
@@ -50,9 +52,14 @@ export interface Result {
   summary: Summary;
   samples: number;
   profileId?: string;
-  sourceSummary?: import("../runtime").SourceSummary | null;
+  sourceSummary?: import("../runtime").RuleOutput["sourceSummary"];
 }
 export interface Display {
+  screening?: {
+    profileId: string;
+    summary: import("../runtime").ScreeningSourceSummary | null;
+    binding: import("../runtime").ScreeningBinding;
+  };
   source?: {
     profileId: string;
     execution: import("../runtime").SourceExecution;

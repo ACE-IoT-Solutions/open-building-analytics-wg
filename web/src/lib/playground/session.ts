@@ -79,6 +79,7 @@ export function usePlayground() {
   function invalidate() {
     evaluation.value = undefined;
     display.value = undefined;
+    void engine.request("invalidate").catch(() => undefined);
   }
   async function action(task: () => Promise<void>) {
     busy.value = true;
@@ -125,7 +126,10 @@ export function usePlayground() {
               roles: Object.fromEntries(
                 [
                   ...card.roles.required,
-                  ...("profile" in card.pipeline ? card.roles.optional : []),
+                  ...("profile" in card.pipeline ||
+                  "sourceScreening" in card.pipeline
+                    ? card.roles.optional
+                    : []),
                 ]
                   .filter((r) => headers.includes(r.name))
                   .map((r) => [r.name, { column: r.name, unit: r.unit }]),
@@ -144,8 +148,19 @@ export function usePlayground() {
                       ),
                     }
                   : {}),
+                ...("sourceScreening" in card.pipeline &&
+                "screeningBinding" in vector.case
+                  ? {
+                      screeningBindingText: JSON.stringify(
+                        vector.case.screeningBinding,
+                        null,
+                        2,
+                      ),
+                    }
+                  : {}),
                 params:
-                  "profile" in card.pipeline
+                  "profile" in card.pipeline ||
+                  "sourceScreening" in card.pipeline
                     ? {
                         ...vector.case.params,
                         ...(vector.case.pollSeconds != null
@@ -276,6 +291,18 @@ export function usePlayground() {
       );
     });
   }
+  async function exportEvidence() {
+    await action(async () => {
+      const evidence = await engine.request("export-evidence", {
+        id: selected.value,
+      });
+      download(
+        [JSON.stringify(evidence, null, 2)],
+        "oba-screening-evidence.json",
+        "application/json",
+      );
+    });
+  }
   function exportMapping() {
     download(
       [JSON.stringify({ mapping: mapping.value, jobs: jobs.value }, null, 2)],
@@ -315,6 +342,7 @@ export function usePlayground() {
     assess,
     exportCsv,
     exportMapping,
+    exportEvidence,
     clear,
   };
 }

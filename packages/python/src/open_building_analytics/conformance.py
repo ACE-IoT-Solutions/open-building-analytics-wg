@@ -63,6 +63,10 @@ def main():
                     from .apar.csv_ingress import read_apar_csv
 
                     frame = read_apar_csv(case_path.parent / "input.csv")
+                elif "sourceScreening" in card["pipeline"]:
+                    from .source_screening.frame import csv_frame
+
+                    frame = csv_frame(case_path.parent / "input.csv")
                 elif "profile" in card["pipeline"]:
                     from .source_profile import read_source_csv
 
@@ -71,17 +75,26 @@ def main():
                     frame = read_numeric_csv(case_path.parent / "input.csv")
                     frame.index = utc_index(frame.pop("timestamp_utc"))
                 parameters = dict(case.get("params", {}))
-                if "profile" in card["pipeline"] and case.get("pollSeconds") is not None:
+                if (
+                    "profile" in card["pipeline"] or "sourceScreening" in card["pipeline"]
+                ) and case.get("pollSeconds") is not None:
                     parameters["pollSeconds"] = case["pollSeconds"]
                 arguments = (
                     {"apar_binding": case.get("aparBinding")} if "apar" in card["pipeline"] else {}
                 )
-                actual = run(card["id"], frame, parameters, **arguments).as_dict()
+                if "sourceScreening" in card["pipeline"]:
+                    arguments = {"screening_binding": case["screeningBinding"]}
+                if "sourceScreening" in card["pipeline"]:
+                    from .source_screening.public import evaluate_exact
+
+                    actual = evaluate_exact(card["id"], frame, parameters, **arguments)
+                else:
+                    actual = run(card["id"], frame, parameters, **arguments).as_dict()
                 diagnostics.append(
                     {
                         "ruleId": card["id"],
                         "caseId": case["id"],
-                        "diagnostics": actual["diagnostics"],
+                        "diagnostics": actual.get("diagnostics", {}),
                         **(
                             {"sourceExecution": actual["sourceExecution"]}
                             if "sourceExecution" in actual
@@ -92,7 +105,12 @@ def main():
                 tolerance = case.get("tolerance", 0)
                 if isinstance(tolerance, dict):
                     tolerance = tolerance.get("absoluteSeconds", 0)
-                errors = compare(actual, expected, tolerance, strict="apar" in card["pipeline"])
+                if "sourceScreening" in card["pipeline"]:
+                    from .source_screening.comparison import compare_five_fields
+
+                    errors = compare_five_fields(actual, expected)
+                else:
+                    errors = compare(actual, expected, tolerance, strict="apar" in card["pipeline"])
             except (ValueError, KeyError, NotImplementedError) as error:
                 errors = [str(error)]
             results.append(

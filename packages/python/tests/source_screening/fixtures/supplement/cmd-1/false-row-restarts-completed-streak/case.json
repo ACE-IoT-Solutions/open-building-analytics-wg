@@ -1,0 +1,25 @@
+{
+  "id": "false-row-restarts-completed-streak",
+  "kind": "boundary",
+  "ruleId": "openfdd.cmd-1",
+  "sourceRuleId": "CMD-1",
+  "proposedProfileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 600
+  },
+  "pollSeconds": 300,
+  "binding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "supply_fan_command": "supply_fan_command",
+      "supply_fan_operating_status": "supply_fan_operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "source": "Original Open-FDD16b34032 SQL plus OBA1897 common projection",
+    "derivation": "A prior true streak already confirms and holds300s before the deliberately false comparison. That false row resets confirmation independently of a clock gap. Reentry is not confirmed on its first300s hold; its second300s hold confirms. The final endpoint is true/confirmed but holds0. SAT retains its separate initial one-row startup holdoff. Confirmed held total900s; other rules total1800s, SAT2100s."
+  },
+  "sourceSummaryBasis": "Hand-derived exact decimal strings from pinned PG17 NUMERIC division/scale rules; frozen before this control's first original SQL replay."
+}
