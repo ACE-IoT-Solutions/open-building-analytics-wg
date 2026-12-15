@@ -34,6 +34,7 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
             "conformance/provenance.py",
             "conformance/results.schema.json",
             "conformance/aircx.py",
+            "conformance/economizer.py",
         ]
         if (root / name).exists()
     )
@@ -85,6 +86,12 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         if aircx_runtime is not None:
             directory, names = aircx_runtime
             paths.extend(path for name in names if (path := directory / name).is_file())
+        economizer_runtime = {
+            "python": package / "src/open_building_analytics/economizer_screening",
+            "rust": package / "crates/oba-rules/src/economizer_screening",
+        }.get(language)
+        if economizer_runtime is not None:
+            paths.extend(economizer_runtime.rglob("*.json"))
         if language == "rust":
             # Exact runtime metadata/registry/notices shipped in the standalone crate.
             paths.extend((package / "crates/oba-rules/bundle").rglob("*"))

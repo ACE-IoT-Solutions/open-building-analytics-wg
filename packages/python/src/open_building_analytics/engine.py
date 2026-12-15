@@ -71,6 +71,11 @@ def run(
             "batch_only: use evaluate_aircx with explicit aircx_binding and exact "
             "completed-window output; canonical raw/confirmed projection is unavailable"
         )
+    if "economizerScreening" in card["pipeline"]:
+        raise ValueError(
+            "batch_only: use evaluate_economizer with explicit economizer_binding "
+            "and qualified passive weather; immediate streaming completion is unavailable"
+        )
     if "sourceScreening" in card["pipeline"]:
         from .source_screening.contracts import ScreeningError
         from .source_screening.public import evaluate_batch

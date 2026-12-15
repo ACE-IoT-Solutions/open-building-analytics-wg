@@ -9,6 +9,8 @@ from .aircx import evaluate_condition as evaluate_aircx
 from .cards import describe, list_rules
 from .core.operating_state import classify_operating_state
 from .engine import run
+from .economizer_screening import EconomizerError
+from .economizer_screening import evaluate_exact as evaluate_economizer
 
 __all__ = [
     "APARError",
@@ -16,6 +18,8 @@ __all__ = [
     "normalize_apar_commands",
     "classify_operating_state",
     "evaluate_aircx",
+    "EconomizerError",
+    "evaluate_economizer",
     "describe",
     "list_rules",
     "run",

@@ -91,6 +91,32 @@ def main():
                     errors = [str(error)]
                 results.append(result_record(card["id"], case["id"], errors))
                 continue
+            if "economizerScreening" in card["pipeline"]:
+                from conformance.economizer import compare as compare_economizer
+                from conformance.economizer import decode_case as decode_economizer
+                from conformance.economizer import pandas_frame
+                from .economizer_screening import EconomizerError, evaluate_exact
+
+                try:
+                    request = decode_economizer(case_path, card["id"])
+                    try:
+                        actual = evaluate_exact(
+                            card["id"], pandas_frame(request["frame"]), request["params"],
+                            economizer_binding=request["economizerBinding"],
+                            weather=pandas_frame(request["weather"]) if "weather" in request else None,
+                        )
+                    except EconomizerError as error:
+                        actual = {"error": {"code": error.code, "path": error.path}}
+                        if error.sqlstate is not None:
+                            actual["error"]["sqlstate"] = error.sqlstate
+                    errors = compare_economizer(actual, expected)
+                    diagnostics.append({
+                        "ruleId": card["id"], "caseId": case["id"], "economizerExecution": actual,
+                    })
+                except (ValueError, KeyError, NotImplementedError) as error:
+                    errors = [str(error)]
+                results.append(result_record(card["id"], case["id"], errors))
+                continue
             try:
                 if "apar" in card["pipeline"]:
                     from .apar.csv_ingress import read_apar_csv
