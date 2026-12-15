@@ -164,3 +164,10 @@ correctness or independent goldens. The exact raw log and audit verification are
 preserved with this evidence. Ruff, pyrefly and the authored-file length check
 cover the new read-only audit checker. Native numerical conformance was not rerun:
 no rule kernel, card, vector, dispatcher, capability or status changed.
+
+## Current admission
+
+The original audit and archived card witnesses retain their baseline scope. PR43
+merged the six Source screening implementations and corrected their availability
+prose at `50632744`. This resolves the historical prose observation; all seventeen
+legacy migrations remain blocked by the definition and verification work above.
