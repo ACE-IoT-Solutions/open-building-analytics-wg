@@ -1,0 +1,122 @@
+{
+  "id": "openfdd.fc3",
+  "family": "openfdd",
+  "title": "Open-FDD SQL variant: current mixed air above the adjusted inlet envelope",
+  "revision": 3,
+  "status": "draft",
+  "specVersion": "0.3.0",
+  "sources": [
+    {"id": "openfdd-5.1.0", "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc3_mat_high.sql; registry FC3; cookbook_catalog.py fc3; tuning_catalog.json; render_rule.py", "basis": "open-source-code"},
+    {"id": "oba-original", "locator": "Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence", "basis": "oba-original"}
+  ],
+  "derivedFrom": ["Open-FDD FC3 PostgreSQL template at16b34032"],
+  "variants": ["g36.mzvav.fc03"],
+  "licenceNote": "Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.",
+  "equipment": ["air-handling-unit"],
+  "category": "control",
+  "applicability": {
+    "operatingStates": ["Source own-fan and resolved proof gates; no G36 state classifier"],
+    "requiredGates": ["Literal own status/command fallback >0.05", "Resolved operating_status when requireRunProof>=0.5", "Available current-inclusive mode row window contains no off/unknown own-fan observation", "Complete current-inclusive startup row window contains only own-fan-on observations"],
+    "limitations": "Current MAT/OAT/RAT, not averaged temperatures. In addition to its available mode row guard this source requires the full startup row count; two rows at declared300s cadence. Missing comparisons become CASE false, while source covered time remains. Own status may supply proof when required fan command cells are null. Forward confirmation is retrospective, not online streaming."
+  },
+  "roles": {
+    "required": [
+      {"name": "mixed_air_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "outdoor_air_intake_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "return_air_temperature", "quantityKind": "temperature", "unit": "°C"},
+      {"name": "supply_fan_command", "quantityKind": "dimensionless", "unit": "1"}
+    ],
+    "optional": [
+      {"name": "supply_fan_operating_status", "quantityKind": "status", "unit": "1"},
+      {"name": "operating_status", "quantityKind": "dimensionless", "unit": "1"}
+    ]
+  },
+  "parameters": [
+    {"name": "confirmationSeconds", "label": "Fault confirm delay", "description": "Canonical seconds adapt one-way to source confirm_min; renderer multiplies the admitted wire minutes by60 before literal rendering.", "unit": "s", "default": 600.0, "min": 0.0, "max": 3600.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "mixedAirError", "label": "MAT sensor eps", "description": "Effective MAT allowance; explicit per-sensor override wins over explicitly supplied legacy mixTolerance.", "unit": "K", "default": 0.638888889, "min": 0.0, "max": 5.555555556, "defaultSource": "openfdd-5.1.0"},
+    {"name": "outdoorAirError", "label": "OAT sensor eps", "description": "OAT allowance added BEFORE selecting the larger adjusted inlet bound.", "unit": "K", "default": 0.638888889, "min": 0.0, "max": 5.555555556, "defaultSource": "openfdd-5.1.0"},
+    {"name": "returnAirError", "label": "RAT sensor eps", "description": "RAT allowance added BEFORE selecting the larger adjusted inlet bound.", "unit": "K", "default": 0.638888889, "min": 0.0, "max": 5.555555556, "defaultSource": "openfdd-5.1.0"},
+    {"name": "mixTolerance", "label": "Legacy master sensor tolerance (sets all eps values)", "description": "Legacy master affects unsupplied sensor allowances only when this key is explicitly overridden; a default-resolved value is not an explicit override.", "unit": "K", "default": 0.638888889, "min": 0.0, "max": 5.555555556, "defaultSource": "openfdd-5.1.0"},
+    {"name": "requireRunProof", "label": "Require motor status", "description": "At>=0.5 require resolved operating_status; disabling does not fabricate own fan evidence.", "unit": "1", "default": 1.0, "min": 0.0, "max": 1.0, "defaultSource": "openfdd-5.1.0"},
+    {"name": "pollSeconds", "label": "pollSeconds", "description": "Declared cadence fixes the source row guard length; default300s, OBA API maximum86400s.", "unit": "s", "default": 300, "min": 1, "max": 86400, "defaultSource": "openfdd-5.1.0"}
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "op": "sub",
+          "args": [
+            {"sourceOperand": "wire.mixed_air_temperature"},
+            {"sourceOperand": "wire.mixedAirError"}
+          ]
+        },
+        {
+          "op": "max",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {"sourceOperand": "wire.return_air_temperature"},
+                {"sourceOperand": "wire.returnAirError"}
+              ]
+            },
+            {
+              "op": "add",
+              "args": [
+                {"sourceOperand": "wire.outdoor_air_intake_temperature"},
+                {"sourceOperand": "wire.outdoorAirError"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "((M - e_M) > \\operatorname{max}((R + e_R),(O + e_O)))",
+    "symbols": [
+      {"symbol": "M", "meaning": "Current own-AHU mixed-air observation", "sourceOperand": "wire.mixed_air_temperature", "unit": "°C"},
+      {"symbol": "R", "meaning": "Current return-air observation", "sourceOperand": "wire.return_air_temperature", "unit": "°C"},
+      {"symbol": "O", "meaning": "Current outdoor-intake observation", "sourceOperand": "wire.outdoor_air_intake_temperature", "unit": "°C"},
+      {"symbol": "e_M", "meaning": "Effective MAT allowance", "sourceOperand": "wire.mixedAirError", "unit": "K"},
+      {"symbol": "e_R", "meaning": "Effective RAT allowance", "sourceOperand": "wire.returnAirError", "unit": "K"},
+      {"symbol": "e_O", "meaning": "Effective OAT allowance", "sourceOperand": "wire.outdoorAirError", "unit": "K"}
+    ]
+  },
+  "pipeline": {
+    "profile": {"id": "openfdd-postgres-16b34032-v1", "sourceRuleId": "FC3", "pollSecondsParameter": "pollSeconds"}
+  },
+  "outputs": {
+    "series": [
+      {"name": "raw", "unit": "1"},
+      {"name": "confirmed", "unit": "1"}
+    ],
+    "summary": [
+      {"name": "faultSeconds", "unit": "s"},
+      {"name": "coveredSeconds", "unit": "s"},
+      {"name": "activeSeconds", "unit": "s"}
+    ]
+  },
+  "summary": "The pinned SQL screens current mixed air above both independently error-adjusted inlet streams. Its complete startup row guard and strict comparison remain distinct from canonical G36 independent means and elapsed timers.",
+  "whyItMatters": "Mixed air warmer than both qualified inlet streams can reveal a biased station, an unmodeled warm path or measurements outside the intended mixing envelope. Source PASS does not establish sensor health.",
+  "likelyCauses": ["MAT observation biased high", "Return/outdoor station bias or air-path binding mismatch", "Unmodeled warm-air entry or mixing stratification at the selected station"],
+  "falsePositiveNotes": ["All temperatures are current; a canonical averaging bank changes this variant.", "Each inlet allowance is added before selecting the larger bound. Choosing the raw warmer inlet first can be wrong.", "A complete startup row count is required, but oversized elapsed gaps do not reset this source row bank.", "Explicit mixTolerance fans out only to unsupplied sensor allowances; explicit children win.", "CASE false and elapsed covered time do not establish complete sensor evidence."],
+  "figures": [
+    {"kind": "equipment", "path": "figures/equipment.json"},
+    {"kind": "logic", "path": "figures/logic.json"},
+    {"kind": "timing", "path": "figures/timing.json"}
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {"path": "packages/python/src/open_building_analytics/source_profile.py", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "rust": {"path": "packages/rust/crates/oba-rules/src/source_profile.rs", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "sql": {"path": "packages/sql/openfdd_profile/api.py", "status": "implemented", "notes": "Native pinned PostgreSQL 17 Source queries and typed execution capture; batch only, no DuckDB approximation.", "expressible": true, "reason": null},
+    "r": {"path": "packages/r/R/openfdd_profile_engine.R", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "axon": {"path": "packages/axon/native/openfdd_profile/engine.axon", "status": "implemented", "notes": "Native handwritten retrospective batch Source profile with captured execution evidence; no streaming claim.", "expressible": true, "reason": null},
+    "cdl": {"path": null, "status": "not_implemented", "notes": "Source profile/card/independent hand corpus only; no native source-profile kernel admitted.", "expressible": false, "reason": "Retrospective forward-held/source NUMERIC profile has no approved CDL mapping."}
+  },
+  "reviewers": [],
+  "nextChecks": ["Confirm MAT/RAT/outdoor-intake stations serve the same own AHU air path.", "Review effective eM/eR/eO and explicit override keys before selecting the adjusted upper bound.", "Inspect missing observations, own fan proof and resolved model proof separately from source PASS.", "Compare current SQL operands with the canonical G36 variant’s independent means and elapsed timers before choosing a rule."]
+}

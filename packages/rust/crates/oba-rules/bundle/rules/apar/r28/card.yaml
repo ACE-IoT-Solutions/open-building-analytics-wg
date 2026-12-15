@@ -1,0 +1,270 @@
+{
+  "id": "apar.r28",
+  "family": "apar",
+  "title": "Operating context changes too often",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "nistir-6964",
+      "locator": "NISTIR 6964 Table 3.1 row28, printed25/PDF30; Table 3.2 applicability; section3.2.3 default allowances",
+      "basis": "government-report"
+    },
+    {
+      "id": "nist-tn1924",
+      "locator": "TN 1924 Table2 row28, printed3/PDF8; later correction for Rule 18 and all-occupied mode5",
+      "basis": "government-report"
+    },
+    {
+      "id": "nistir-7365",
+      "locator": "Table 4.1 and Appendix 1; EWMA/delay context only, not literal pseudocode parity",
+      "basis": "government-report"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/apar/README.md; approved concurrent-clock, missing-data, cadence and summary policy",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [],
+  "licenceNote": "Original explanation, symbolic metadata and independent hand vectors. Government report facts are attributed; no report table or licensed guideline text copied.",
+  "equipment": [
+    "single-duct-hydronic-ahu"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "requiredGates": [
+      "Explicit controller occupied proof",
+      "APAR classifier identity and exact tolerance provenance",
+      "Fixed60s sequence and policy-specific warm-up"
+    ],
+    "limitations": "APAR modes are not G36 states. This OBA table policy differs from literal NISTIR 7365 Appendix 1; no controller writes or field-accuracy claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "ahu_occupied_operation_status",
+        "quantityKind": "status",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "apar_operating_mode",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "maximumTransitionsPerHour",
+      "label": "Allowed changes in one continuous known hour",
+      "description": "Allowed changes in one continuous known hour",
+      "unit": "1",
+      "default": 6,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "heatingTolerance",
+      "label": "Heating command classification/comparison tolerance",
+      "description": "Heating command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "coolingTolerance",
+      "label": "Cooling command classification/comparison tolerance",
+      "description": "Cooling command classification/comparison tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "damperTolerance",
+      "label": "Normalized mixing command tolerance",
+      "description": "Normalized mixing command tolerance",
+      "unit": "1",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.49999999999999994,
+      "defaultSource": "nistir-6964"
+    },
+    {
+      "name": "occupancyDelaySeconds",
+      "label": "Concurrent occupied warm-up; OBA timing interpretation",
+      "description": "Concurrent occupied warm-up; OBA timing interpretation",
+      "unit": "s",
+      "default": 5400,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "nistir-7365"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "aparOperand": "transitionsPerHour"
+        },
+        {
+          "aparOperand": "maximumTransitionsPerHour"
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "(N_{\\Delta OS} > N_{max})",
+    "symbols": [
+      {
+        "symbol": "N_{max}",
+        "meaning": "Allowed changes in one continuous known hour",
+        "unit": "1",
+        "aparOperand": "maximumTransitionsPerHour"
+      },
+      {
+        "symbol": "N_{\\Delta OS}",
+        "meaning": "Real known APAR mode changes in the left-open rolling hour",
+        "unit": "1",
+        "aparOperand": "transitionsPerHour"
+      }
+    ]
+  },
+  "pipeline": {
+    "apar": {
+      "policyId": "oba-apar-table-v1",
+      "ruleNumber": 28
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "In APAR modes 1,2,3,4,5, screen the published relationship modeTransitionCount > maximumTransitionsPerHour. Read every allowance and input qualification before interpreting a result.",
+  "whyItMatters": "Frequent control-context changes can merit investigation of loop sequencing and command stability. A transition count alone does not diagnose a mechanical failure.",
+  "likelyCauses": [
+    "Unstable control sequencing or changing command thresholds",
+    "Intentional operating transitions that require site context",
+    "An inconsistent classifier or equipment binding"
+  ],
+  "falsePositiveNotes": [
+    "Classifier identity, tolerances and hardware provenance must be stable and qualified; changing their meaning can manufacture apparent transitions.",
+    "Incomplete known-hour history is unassessed. A completed calendar-hour count is not this rolling-window convention.",
+    "A high count is a screening condition; intentional sequencing may also explain the changes."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/apar/__init__.py",
+      "status": "implemented",
+      "notes": "Handwritten APAR batch kernel with explicit qualified hardware/context binding; current corpus-bound matrix determines verification. No streaming or field-validation claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/apar/mod.rs",
+      "status": "implemented",
+      "notes": "Handwritten APAR batch kernel with explicit qualified hardware/context binding; current corpus-bound matrix determines verification. No streaming or field-validation claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Pre-native APAR source/card draft. No numerical implementation or conformance claim.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Verify every binding against the declared hardware and APAR classifier provenance.",
+    "Inspect the independent worked example and missing/cadence cases.",
+    "Native implementations remain unavailable pending independent card/vector review."
+  ]
+}

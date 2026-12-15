@@ -143,6 +143,13 @@ fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
             })
             .map(|e| e.path().to_path_buf()),
     );
+    paths.extend(
+        walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_type().is_file())
+            .map(|entry| entry.path().to_path_buf()),
+    );
     for name in [
         "packages/rust/crates/oba-rules/src/openfdd_profile/bindings.json",
         "packages/rust/crates/oba-rules/src/openfdd_profile/provenance.json",

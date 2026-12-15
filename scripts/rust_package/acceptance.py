@@ -1,0 +1,193 @@
+"""Exercise the packaged core in an external consumer using frozen public fixtures."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import shutil
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def prepare(destination: Path) -> dict[tuple[str, str], dict]:
+    expected = {}
+    requests: list[dict[str, Any]] = [{"metadata": True}]
+    cards = []
+    for path in sorted((ROOT / "rules").glob("*/*/card.yaml")):
+        card = json.loads(path.read_text())
+        cards.append(card)
+        if card["implementations"]["rust"]["status"] not in ("implemented", "verified"):
+            continue
+        for folder in sorted((path.parent / "vectors").iterdir()):
+            case = json.loads((folder / "case.json").read_text())
+            result = json.loads((folder / "expected.json").read_text())
+            with (folder / "input.csv").open(newline="") as stream:
+                reader = csv.DictReader(stream)
+                headers = reader.fieldnames
+                assert headers is not None
+                rows = list(reader)
+            columns = {}
+            for name in headers:
+                if name == "timestamp_utc":
+                    continue
+                values = []
+                for row in rows:
+                    if name == "equipment_id":
+                        values.append(row[name])
+                    else:
+                        value = float(row[name]) if row[name] else None
+                        values.append(value if value is None or math.isfinite(value) else None)
+                columns[name] = values
+            key = (card["id"], case["id"])
+            assert key not in expected
+            expected[key] = result
+            parameters = dict(case["params"])
+            if card["pipeline"].get("profile") and case.get("pollSeconds") is not None:
+                parameters["pollSeconds"] = case["pollSeconds"]
+            requests.append(
+                {
+                    "ruleId": card["id"],
+                    "caseId": case["id"],
+                    "params": parameters,
+                    "timestampsUtc": [row["timestamp_utc"] for row in rows],
+                    "columns": columns,
+                    "aparBinding": case.get("aparBinding"),
+                }
+            )
+    (destination / "requests.jsonl").write_text(
+        "".join(json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n" for row in requests)
+    )
+    (destination / "expected.json").write_text(json.dumps(cards))
+    (destination / "frozen-results.json").write_text(
+        json.dumps([{"ruleId": k[0], "caseId": k[1], "expected": v} for k, v in expected.items()])
+    )
+    return expected
+
+
+def main() -> None:
+    sys.path.insert(0, str(ROOT))
+    from scripts.rust_package.compare import exact, output_field
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--toolchain", default="1.85.0")
+    args = parser.parse_args()
+    destination = args.out.resolve()
+    destination.mkdir(parents=True, exist_ok=False)
+    archive = ROOT / "target/package/oba-rules-0.1.0.crate"
+    shutil.copyfile(archive, destination / archive.name)
+    with tarfile.open(destination / archive.name) as package:
+        package.extractall(destination, filter="data")
+    consumer = destination / "consumer"
+    (consumer / "src").mkdir(parents=True)
+    shutil.copyfile(Path(__file__).with_name("consumer.rs"), consumer / "src/main.rs")
+    (consumer / "Cargo.toml").write_text(
+        '[package]\nname="oba-external-acceptance"\nversion="0.0.0"\nedition="2021"\n'
+        'rust-version="1.85"\npublish=false\n[workspace]\n[dependencies]\n'
+        'oba-rules={version="=0.1.0",path="../oba-rules-0.1.0"}\n'
+        'serde_json={version="=1.0.145",features=["float_roundtrip","arbitrary_precision"]}\n'
+        'chrono="0.4"\n'
+    )
+    expected = prepare(destination)
+    command = ["rustup", "run", args.toolchain, "cargo"]
+    with (destination / "packaged-tests.log").open("w") as log:
+        subprocess.run(
+            command + ["test", "--offline", "--locked"],
+            cwd=destination / "oba-rules-0.1.0",
+            stdout=log,
+            stderr=log,
+            check=True,
+        )
+    with (destination / "build.log").open("w") as log:
+        subprocess.run(
+            command + ["build", "--offline"], cwd=consumer, stdout=log, stderr=log, check=True
+        )
+    with (
+        (destination / "requests.jsonl").open() as source,
+        (destination / "actual.jsonl").open("w") as target,
+    ):
+        subprocess.run(
+            [str(consumer / "target/debug/oba-external-acceptance")],
+            cwd=destination,
+            stdin=source,
+            stdout=target,
+            check=True,
+        )
+    actual = [json.loads(line) for line in (destination / "actual.jsonl").read_text().splitlines()]
+    assert exact(actual[0], json.loads((destination / "expected.json").read_text()))
+    assert len(actual) == len(expected) + 1
+    seen = set()
+    for row in actual[1:]:
+        key = (row["ruleId"], row["caseId"])
+        assert key not in seen
+        seen.add(key)
+        for field, value in expected[key].items():
+            assert output_field(row["output"][field], value, field), (key, field)
+    assert seen == expected.keys()
+    with (destination / "guards.json").open("w") as target:
+        subprocess.run(
+            [str(consumer / "target/debug/oba-external-acceptance")],
+            cwd=destination,
+            input='{ "guards": true }\n',
+            text=True,
+            stdout=target,
+            check=True,
+        )
+    bundled_registry = destination / "oba-rules-0.1.0/bundle/spec/apar/registry.json"
+    original = bundled_registry.read_bytes()
+    tamper_checks = []
+    for name in ("changed", "missing"):
+        if name == "changed":
+            bundled_registry.write_bytes(original + b" ")
+        else:
+            bundled_registry.unlink()
+        with (destination / f"tamper-{name}.log").open("w") as log:
+            result = subprocess.run(
+                command + ["build", "--offline"], cwd=consumer, stdout=log, stderr=log, check=False
+            )
+        assert result.returncode != 0
+        text = (destination / f"tamper-{name}.log").read_text()
+        assert "checksum mismatch" in text if name == "changed" else "bundled metadata file" in text
+        bundled_registry.write_bytes(original)
+        tamper_checks.append(name)
+    with (destination / "restored-build.log").open("w") as log:
+        subprocess.run(
+            command + ["build", "--offline", "--locked"],
+            cwd=consumer,
+            stdout=log,
+            stderr=log,
+            check=True,
+        )
+    receipt = {
+        "actualArtifactTamperRefusals": tamper_checks,
+        "packagedCargoTestPassed": True,
+        "externalTypedGuards": json.loads((destination / "guards.json").read_text()),
+        "scope": "Extracted crate and external consumer; no checkout reads at build/runtime",
+        "toolchain": args.toolchain,
+        "nativeCases": len(expected),
+        "exactExpectedFields": True,
+        "catalogCards": len(actual[0]),
+        "catalogAllParsedObjectsExact": True,
+        "crateSha256": digest(archive),
+        "inputSha256": digest(destination / "requests.jsonl"),
+        "actualSha256": digest(destination / "actual.jsonl"),
+        "consumerSourceSha256": digest(consumer / "src/main.rs"),
+    }
+    (destination / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt, indent=2))
+
+
+if __name__ == "__main__":
+    main()

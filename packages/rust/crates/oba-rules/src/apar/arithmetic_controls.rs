@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, fs, path::PathBuf};
 
 fn load(name: &str) -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../docs/evidence/apar-intake")
+        .join("bundle/docs/evidence/apar-intake")
         .join(name);
     serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
 }

@@ -3,6 +3,7 @@
 OBA_CDL_CLI ?= cdl
 
 lint:
+	uv run python scripts/sync_rust_package.py --check
 	uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
 	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
 	uv run python scripts/check_types.py
