@@ -22,6 +22,8 @@ import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
 import ImplementationCode from "./ImplementationCode.vue";
 import RuleVectors from "./RuleVectors.vue";
+import ResetTrimWorkspace from "./ResetTrimWorkspace.vue";
+import ResetTrimDefinition from "./ResetTrimDefinition.vue";
 import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
@@ -118,6 +120,10 @@ watch(
       </p>
       <EconomizerFigures :figures="rule.economizerFigures || []" />
     </section>
+    <ResetTrimDefinition
+      v-else-if="'resetTrim' in rule.pipeline"
+      :rule="rule"
+    />
     <VpaccDefinition v-else-if="'vpacc' in rule.pipeline" :rule="rule" />
     <section
       v-else-if="'unitary' in rule.pipeline"
@@ -194,7 +200,8 @@ watch(
       <p
         v-else-if="
           'sourceScreening' in rule.pipeline ||
-          'economizerScreening' in rule.pipeline
+          'economizerScreening' in rule.pipeline ||
+          'resetTrim' in rule.pipeline
         "
       >
         This draft preserves the literal SQL comparison and numbered screening
@@ -243,7 +250,7 @@ watch(
       />
     </template>
     <InputEligibility
-      v-if="rule.figureData.logic.eligibility"
+      v-if="rule.figureData.logic?.eligibility"
       :graph="rule.figureData.logic.eligibility.graph"
       :math-html="rule.eligibilityMathHtml || ''"
       :policy="'apar' in rule.pipeline ? 'apar' : 'canonical'"
@@ -325,10 +332,16 @@ watch(
       :key="rule.id"
       :rule="rule"
     />
+    <ResetTrimWorkspace
+      v-if="'resetTrim' in rule.pipeline"
+      :key="rule.id"
+      :rule="rule"
+    />
     <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="
         !('economizerScreening' in rule.pipeline) &&
+        !('resetTrim' in rule.pipeline) &&
         !('vpacc' in rule.pipeline) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
@@ -340,6 +353,7 @@ watch(
     <p
       v-else-if="
         !('economizerScreening' in rule.pipeline) &&
+        !('resetTrim' in rule.pipeline) &&
         !(
           'vpacc' in rule.pipeline &&
           rule.implementations.rust.status !== 'not_implemented' &&
@@ -351,7 +365,14 @@ watch(
       vectors and available language implementations remain available below.
     </p>
     <h2>Parameters</h2>
-    <p>Display units can change. Evaluation always uses canonical SI values.</p>
+    <p v-if="'resetTrim' in rule.pipeline">
+      This source profile retains declared tuner units, including confirm_min
+      minutes and RESET slope percent. Poll cadence is a separate request field;
+      display units do not change the raw request.
+    </p>
+    <p v-else>
+      Display units can change. Evaluation always uses canonical SI values.
+    </p>
     <div
       class="table-scroll"
       tabindex="0"

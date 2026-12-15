@@ -36,6 +36,7 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
             "conformance/aircx.py",
             "conformance/economizer.py",
             "conformance/vpacc.py",
+            "conformance/reset_trim.py",
         ]
         if (root / name).exists()
     )

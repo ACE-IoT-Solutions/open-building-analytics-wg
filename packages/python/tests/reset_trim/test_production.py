@@ -159,13 +159,20 @@ def test_postfreeze_object_keyset_paths(available, location, change):
     }
 
 
-def test_generic_run_refuses_batch_before_observations(monkeypatch):
+def test_generic_run_refuses_batch_before_observations():
     import open_building_analytics.engine as engine
 
-    monkeypatch.setattr(engine, "describe", capability_card)
+    class Poison:
+        def __getattribute__(self, name):
+            raise AssertionError(f"Caller input touched: {name}")
+
     for rule in public.CARD_IDS.values():
+        assert public.describe(rule)["implementations"]["python"]["status"] in {
+            "implemented",
+            "verified",
+        }
         with pytest.raises(ValueError, match="batch_only: use evaluate_reset_trim"):
-            engine.run(rule, object(), {"invalid": object()})
+            engine.run(rule, Poison(), Poison())
 
 
 def test_generic_run_checks_capability_before_batch_refusal(monkeypatch):

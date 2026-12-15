@@ -57,7 +57,9 @@ export function inspectSource(source, filename) {
   );
   const worker = filename
     .replaceAll("\\", "/")
-    .match(/workers\/(engine|playground|aircx|economizer|vpacc)\.worker\.ts$/);
+    .match(
+      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim)\.worker\.ts$/,
+    );
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
     errors.push(`${filename}:${line + 1}: ${message}`);
@@ -131,11 +133,30 @@ export function inspectSource(source, filename) {
 }
 function selfTest() {
   assert.equal(
-    inspectSource('import {run_vpacc} from "../../pkg/oba_wasm"', "workers/vpacc.worker.ts").length,
+    inspectSource(
+      'import {run_reset_trim} from "../../pkg/oba_wasm"',
+      "workers/resetTrim.worker.ts",
+    ).length,
     0,
   );
   assert.ok(
-    inspectSource('import {run_vpacc} from "../../pkg/oba_wasm"', "components/Vpacc.ts").length,
+    inspectSource(
+      'import {run_reset_trim} from "../../pkg/oba_wasm"',
+      "components/ResetTrim.ts",
+    ).length,
+  );
+  assert.equal(
+    inspectSource(
+      'import {run_vpacc} from "../../pkg/oba_wasm"',
+      "workers/vpacc.worker.ts",
+    ).length,
+    0,
+  );
+  assert.ok(
+    inspectSource(
+      'import {run_vpacc} from "../../pkg/oba_wasm"',
+      "components/Vpacc.ts",
+    ).length,
   );
   assert.equal(
     inspectSource(

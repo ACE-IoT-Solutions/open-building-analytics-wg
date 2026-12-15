@@ -68,8 +68,25 @@ def main():
             continue
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
             case = json.loads(case_path.read_text())
-            expected = json.loads((case_path.parent / "expected.json").read_text())
             errors = []
+            if "resetTrim" in card["pipeline"]:
+                from conformance.reset_trim import compare as compare_reset_trim
+                from conformance.reset_trim import decode_case as decode_reset_trim
+                from .reset_trim import evaluate_request
+
+                literal = decode_reset_trim(case_path, card["id"], root=root)
+                actual = evaluate_request(literal["request"])
+                errors = compare_reset_trim(actual, literal["expected"])
+                diagnostics.append(
+                    {
+                        "ruleId": card["id"],
+                        "caseId": literal["case_id"],
+                        "resetTrimExecution": actual,
+                    }
+                )
+                results.append(result_record(card["id"], literal["case_id"], errors))
+                continue
+            expected = json.loads((case_path.parent / "expected.json").read_text())
             if "vpacc" in card["pipeline"]:
                 from conformance.vpacc import compare as compare_vpacc
                 from conformance.vpacc import decode_case as decode_vpacc

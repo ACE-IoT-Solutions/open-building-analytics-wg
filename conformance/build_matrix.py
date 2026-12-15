@@ -41,9 +41,15 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
         card = json.loads(path.read_text())
         required = set()
         for case_path in path.parent.glob("vectors/*/case.json"):
-            case = json.loads(case_path.read_text())
-            if case["basis"]["kind"] != "regression":
-                required.add(case["id"])
+            if "resetTrim" in card["pipeline"]:
+                from conformance.reset_trim import decode_case
+
+                case = decode_case(case_path, card["id"], root=root)
+                required.add(case["case_id"])
+            else:
+                case = json.loads(case_path.read_text())
+                if case["basis"]["kind"] != "regression":
+                    required.add(case["id"])
         cells = {}
         for language in LANGUAGES:
             implementation = card["implementations"][language]
@@ -73,9 +79,12 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
                         r["caseId"]: r for r in report["results"] if r["ruleId"] == card["id"]
                     }
                     missing = required - set(records)
-                    unexpected = set(records) - {
-                        p.parent.name for p in path.parent.glob("vectors/*/case.json")
-                    }
+                    known = (
+                        required
+                        if "resetTrim" in card["pipeline"]
+                        else {p.parent.name for p in path.parent.glob("vectors/*/case.json")}
+                    )
+                    unexpected = set(records) - known
                     if missing:
                         errors.append(f"{report['_path']}: missing cases {sorted(missing)}")
                     if unexpected:

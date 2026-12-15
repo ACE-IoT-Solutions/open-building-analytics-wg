@@ -17,6 +17,7 @@ export type CanonicalRule = Rule & {
     | { sourceScreening: unknown }
     | { economizerScreening: unknown }
     | { aircx: unknown }
+    | { resetTrim: unknown }
   >;
 };
 /** Metadata distinction only; never evaluate source AST or timing in the browser. */
@@ -26,6 +27,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
     !("vpacc" in rule.pipeline) &&
     !("sourceScreening" in rule.pipeline) &&
     !("economizerScreening" in rule.pipeline) &&
-    !("aircx" in rule.pipeline)
+    !("aircx" in rule.pipeline) &&
+    !("resetTrim" in rule.pipeline)
   );
 }

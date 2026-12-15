@@ -1,0 +1,220 @@
+<script setup lang="ts">
+import { ref, shallowRef, watch } from "vue";
+import type { ResetTrimEngine } from "../lib/resetTrim/runtime";
+import type { Snapshot, Page, Section } from "../lib/resetTrim/protocol";
+const props = defineProps<{ snapshot?: Snapshot; engine: ResetTrimEngine }>();
+const index = ref(0),
+  summaryIndex = ref(0),
+  timeline = shallowRef<Page>(),
+  summary = shallowRef<Page>(),
+  error = ref("");
+const slots = shallowRef<number[]>([]),
+  summarySlots = shallowRef<number[]>([]);
+const timelineKeys = [
+  "equipment_id",
+  "timestamp_utc",
+  "held_seconds",
+  "gap_after",
+  "proof_active",
+  "raw_fault",
+  "streak_elapsed",
+  "confirmed",
+];
+const summaryKeys = [
+  "equipment_id",
+  "fault_hours",
+  "covered_hours",
+  "active_hours",
+  "fault_pct",
+];
+let revision = 0;
+watch(
+  () => props.snapshot?.token,
+  () => {
+    index.value = 0;
+    summaryIndex.value = 0;
+  },
+  { immediate: true },
+);
+watch(
+  () => [props.snapshot?.token, index.value, summaryIndex.value],
+  async () => {
+    const current = ++revision;
+    timeline.value = undefined;
+    summary.value = undefined;
+    error.value = "";
+    const snapshot = props.snapshot;
+    if (!snapshot) return;
+    try {
+      const read = async (section: Section, start: number) =>
+        start === 0
+          ? section === "timeline"
+            ? snapshot.timeline
+            : snapshot.summary
+          : props.engine.window(snapshot.token, section, start, 200);
+      const [rows, summaries] = await Promise.all([
+        read("timeline", index.value),
+        read("source_summary", summaryIndex.value),
+      ]);
+      if (current === revision) {
+        if (
+          slots.value.length !== rows.rows.length ||
+          slots.value[0] !== rows.start
+        )
+          slots.value = rows.rows.map((_, offset) => rows.start + offset);
+        if (
+          summarySlots.value.length !== summaries.rows.length ||
+          summarySlots.value[0] !== summaries.start
+        )
+          summarySlots.value = summaries.rows.map(
+            (_, offset) => summaries.start + offset,
+          );
+        timeline.value = rows;
+        summary.value = summaries;
+      }
+    } catch (value) {
+      if (current === revision) error.value = String(value);
+    }
+  },
+  { immediate: true },
+);
+function cell(row: Page["rows"][number] | undefined, key: string): string {
+  if (!row) return "";
+  const value = (row as unknown as Record<string, unknown>)[key];
+  return value === null
+    ? "NULL"
+    : Object.is(value, -0)
+      ? "-0.0"
+      : String(value);
+}
+</script>
+<template>
+  <section
+    v-show="snapshot"
+    aria-label="Exact native RESET/TRIM result"
+    :data-token="timeline ? snapshot?.token : undefined"
+    :data-view-index="timeline?.start"
+  >
+    <h4>Actual native retrospective result</h4>
+    <p>
+      {{ snapshot?.timelineCount }} timeline rows;
+      {{ snapshot?.summaryCount }} equipment summaries. At most 200 consecutive
+      response rows per table are displayed; the worker retains the complete
+      native result for export. Timeline identity, timestamp and original input
+      order come directly from native output.
+    </p>
+    <p>
+      Flags remain native 0/1. NULL is distinct from a decimal zero string.
+      Summary strings retain every source NUMERIC digit and trailing zero; they
+      are never converted to floating point.
+    </p>
+    <label v-if="snapshot?.timelineCount"
+      >Timeline row scrubber<input
+        v-model.number="index"
+        type="range"
+        min="0"
+        :max="snapshot?.timelineCount - 1"
+        step="1"
+    /></label>
+    <label v-if="snapshot?.timelineCount"
+      >Original response row index<input
+        v-model.number="index"
+        type="number"
+        min="0"
+        :max="snapshot?.timelineCount - 1"
+        step="1"
+    /></label>
+    <div
+      class="table-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Native RESET/TRIM timeline"
+    >
+      <table>
+        <caption>
+          Native timeline (seconds; no invented endpoint hold)
+        </caption>
+        <thead>
+          <tr>
+            <th>Response index</th>
+            <th v-for="key in timelineKeys" :key="key">{{ key }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(original, offset) in slots"
+            :key="original"
+            :data-native-row="timeline ? original : undefined"
+          >
+            <td>{{ timeline ? original : "" }}</td>
+            <td v-for="key in timelineKeys" :key="key">
+              {{ cell(timeline?.rows[offset], key) }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <label v-if="snapshot?.summaryCount"
+      >Summary row index<input
+        v-model.number="summaryIndex"
+        type="number"
+        min="0"
+        :max="snapshot?.summaryCount - 1"
+        step="1"
+    /></label>
+    <div
+      class="table-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Native RESET/TRIM source summaries"
+    >
+      <table>
+        <caption>
+          Exact source summaries; hours and percent
+        </caption>
+        <thead>
+          <tr>
+            <th v-for="key in summaryKeys" :key="key">{{ key }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(original, offset) in summarySlots"
+            :key="original"
+            :data-summary-row="summary ? original : undefined"
+          >
+            <td v-for="key in summaryKeys" :key="key">
+              <code>{{ cell(summary?.rows[offset], key) }}</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p v-if="error" role="alert">{{ error }}</p>
+  </section>
+</template>
+<style scoped lang="scss">
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.35rem;
+  text-align: left;
+  white-space: nowrap;
+}
+label {
+  display: grid;
+  gap: 0.3rem;
+  margin-block: 0.7rem;
+}
+input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+</style>

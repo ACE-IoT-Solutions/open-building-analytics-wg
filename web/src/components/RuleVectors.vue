@@ -13,46 +13,71 @@ function download(value: unknown, filename: string) {
 }
 </script>
 <template>
-  <h2>
-    {{
-      rule.economizerVectors ||
-      rule.unitaryVectors ||
-      rule.aircxVectors ||
-      "vpacc" in rule.pipeline
-        ? rule.implementations.rust.status !== "not_implemented" &&
-          rule.implementations.rust.path
-          ? "Hand vectors (native batch available)"
-          : "Hand vectors (native unavailable)"
-        : "Golden vectors"
-    }}
-  </h2>
-  <ul>
-    <li
-      v-for="item in rule.economizerVectors ||
-      rule.aircxVectors ||
-      rule.unitaryVectors ||
-      rule.vectors"
-      :key="item.case.id"
-    >
-      {{ item.case.title || item.case.id }} ({{ item.case.kind }})
-      <button @click="download(item, `${rule.id}-${item.case.id}.json`)">
-        Download vector
-      </button>
-      <span
-        v-for="filename in rule.aircxVectors
-          ? ['case.json', 'expected.json']
-          : 'typedInput' in item.case
-            ? ['input.typed.json', 'input.csv', 'case.json', 'expected.json']
-            : ['input.csv', 'case.json', 'expected.json']"
-        :key="filename"
-      >
+  <template v-if="rule.resetTrimVectors"
+    ><h2>Literal composite source cases</h2>
+    <ul>
+      <li v-for="item in rule.resetTrimVectors" :key="item.case.case_id">
+        {{ item.case.case_id }} ({{ item.case.kind }}) ·
+        <a
+          :href="`./vectors/${rule.id}/${item.case.case_id}/case.json`"
+          download
+          >Original case.json</a
+        >
         ·
         <a
-          :href="`./vectors/${rule.id}/${item.case.id}/${filename}`"
-          download
-          >{{ filename }}</a
-        ></span
+          :href="`./vectors/${rule.id}/${item.case.case_id}/case.json#/request`"
+          >Request JSON</a
+        >
+        ·
+        <a
+          :href="`./vectors/${rule.id}/${item.case.case_id}/case.json#/expected`"
+          >Literal expected JSON</a
+        >
+      </li>
+    </ul></template
+  >
+  <template v-else>
+    <h2>
+      {{
+        rule.economizerVectors ||
+        rule.unitaryVectors ||
+        rule.aircxVectors ||
+        "vpacc" in rule.pipeline
+          ? rule.implementations.rust.status !== "not_implemented" &&
+            rule.implementations.rust.path
+            ? "Hand vectors (native batch available)"
+            : "Hand vectors (native unavailable)"
+          : "Golden vectors"
+      }}
+    </h2>
+    <ul>
+      <li
+        v-for="item in rule.economizerVectors ||
+        rule.aircxVectors ||
+        rule.unitaryVectors ||
+        rule.vectors"
+        :key="item.case.id"
       >
-    </li>
-  </ul>
+        {{ item.case.title || item.case.id }} ({{ item.case.kind }})
+        <button @click="download(item, `${rule.id}-${item.case.id}.json`)">
+          Download vector
+        </button>
+        <span
+          v-for="filename in rule.aircxVectors
+            ? ['case.json', 'expected.json']
+            : 'typedInput' in item.case
+              ? ['input.typed.json', 'input.csv', 'case.json', 'expected.json']
+              : ['input.csv', 'case.json', 'expected.json']"
+          :key="filename"
+        >
+          ·
+          <a
+            :href="`./vectors/${rule.id}/${item.case.id}/${filename}`"
+            download
+            >{{ filename }}</a
+          ></span
+        >
+      </li>
+    </ul>
+  </template>
 </template>

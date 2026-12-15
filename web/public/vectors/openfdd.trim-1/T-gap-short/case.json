@@ -1,0 +1,74 @@
+{
+  "case_id": "T-gap-short",
+  "kind": "gap",
+  "request": {
+    "profile_id": "openfdd-reset-trim-pg17.12-fixed-v1",
+    "rule_id": "TRIM-1",
+    "poll_seconds": 300,
+    "parameters": {
+      "duct_hi": 300,
+      "request_lo": 0.75
+    },
+    "history": [
+      {
+        "equipment_id": "T-gap-short",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "values": {
+          "discharge_air_static_pressure": 301,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      },
+      {
+        "equipment_id": "T-gap-short",
+        "timestamp_utc": "2026-12-15T00:59:59Z",
+        "values": {
+          "discharge_air_static_pressure": 301,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "timeline": [
+      {
+        "equipment_id": "T-gap-short",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "held_seconds": 3599,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 1,
+        "streak_elapsed": 3599,
+        "confirmed": 1
+      },
+      {
+        "equipment_id": "T-gap-short",
+        "timestamp_utc": "2026-12-15T00:59:59Z",
+        "held_seconds": 0,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 1,
+        "streak_elapsed": 3599,
+        "confirmed": 1
+      }
+    ],
+    "source_summary": [
+      {
+        "equipment_id": "T-gap-short",
+        "fault_hours": "0.99972222222222222222",
+        "covered_hours": "0.99972222222222222222",
+        "active_hours": "0.99972222222222222222",
+        "fault_pct": "100.0000000000000000"
+      }
+    ]
+  },
+  "authority": {
+    "literal_record": "T-gap-short",
+    "summary_table_selection": 22
+  }
+}

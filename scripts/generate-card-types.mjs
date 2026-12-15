@@ -23,6 +23,10 @@ const schemas = [
   ["source-screening-expected.schema.json", "SourceScreeningExpected"],
   ["vpacc-vector-expected.schema.json", "VpaccVectorExpected"],
   ["vpacc-native-result.schema.json", "VpaccNativeResult"],
+  [
+    "../docs/evidence/openfdd-reset-trim-authority-20261215/_generated/source-only-packet-execution/response.schema.json",
+    "ResetTrimNativeResult",
+  ],
   ["unitary-binding.schema.json", "UnitaryBinding"],
   ["unitary-clock-case.schema.json", "UnitaryClockCase"],
   ["unitary-vector-case.schema.json", "UnitaryVectorCase"],
@@ -52,7 +56,7 @@ for (const [path, name] of schemas) {
   // Scope C6's schema-local declarations without TS namespaces or global Record/Tick aliases.
   // Preserve root export names; old schema output is unchanged.
   let scoped = compiled;
-  if (path.startsWith("aircx-")) {
+  if (path.startsWith("aircx-") || name === "ResetTrimNativeResult") {
     const declarations = [
       ...compiled.matchAll(
         /export (?:type|interface) ([A-Za-z_][A-Za-z_0-9]*)/g,
@@ -94,7 +98,10 @@ export interface SourceProfilePresentation {
 export interface AircxVector { case: AircxVectorCase; expected: AircxVectorExpected; editorialAnnotation?: Record<string, unknown>; inputCorrection?: { originalCaseSha256: string; inputCorrectionManifestSha256: string }; }
 export interface AircxPresentation { policyId: string; condition: Record<string, unknown>; bindingSchema: string; outputSchema: string; parameterContract: string; sourceScope: string; conversion: string[]; }
 export type EconomizerVector = { case: EconomizerCase; input: Record<string, string>[]; weather?: Record<string, string>[]; expected: EconomizerExpected };
+export interface ResetTrimVector { case: { case_id: string; kind: string; request: unknown; expected: ResetTrimNativeResult; authority: Record<string, unknown> }; requestJson: string; expectedJson: string; caseJson: string; }
 export interface Rule extends RuleCard {
+  resetTrimVectors?: ResetTrimVector[];
+  resetTrimFigures?: { id: string; title: string; source: string; graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] } }[];
   economizerVectors?: EconomizerVector[];
   economizerFigures?: { id: string; title: string; source: string; graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] } }[];
   aircxVectors?: AircxVector[];

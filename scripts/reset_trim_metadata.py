@@ -24,9 +24,19 @@ def validate_reset_trim(path: Path, root: Path) -> list[str]:
     for key, value in definition.items():
         if card[key] != value:
             errors.append(f"{key} differs from frozen source-derived definition")
+    native = {
+        "python": "packages/python/src/open_building_analytics/reset_trim/public.py",
+        "rust": "packages/rust/crates/oba-rules/src/reset_trim/mod.rs",
+    }
     for language, capability in card["implementations"].items():
-        if capability["path"] is not None or capability["status"] != "not_implemented":
-            errors.append(f"{language}: metadata-only admission cannot claim native capability")
+        unavailable = capability["path"] is None and capability["status"] == "not_implemented"
+        implemented = (
+            language in native
+            and capability["path"] == native[language]
+            and capability["status"] == "implemented"
+        )
+        if not (unavailable or implemented):
+            errors.append(f"{language}: unsupported native capability or implementation path")
     roles = {
         r["name"]: r for r in json.loads((root / "spec/roles/oba-roles.json").read_text())["roles"]
     }

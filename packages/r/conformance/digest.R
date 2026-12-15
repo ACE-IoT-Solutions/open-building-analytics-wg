@@ -9,6 +9,8 @@ corpus_digest <- function(root) {
   if (file.exists(common_aircx)) paths <- c(paths, common_aircx)
   common_economizer <- file.path(root, "conformance/economizer.py")
   if (file.exists(common_economizer)) paths <- c(paths, common_economizer)
+  common_reset_trim <- file.path(root, "conformance/reset_trim.py")
+  if (file.exists(common_reset_trim)) paths <- c(paths, common_reset_trim)
   common_vpacc <- file.path(root, "conformance/vpacc.py")
   if (file.exists(common_vpacc)) paths <- c(paths, common_vpacc)
   for (name in c("vpacc-rich-hand-contracts", "vpacc-rich-supplement")) {

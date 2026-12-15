@@ -1,0 +1,77 @@
+{
+  "case_id": "T-alias-new-on",
+  "kind": "missing",
+  "request": {
+    "profile_id": "openfdd-reset-trim-pg17.12-fixed-v1",
+    "rule_id": "TRIM-1",
+    "poll_seconds": 300,
+    "parameters": {
+      "duct_hi": 300,
+      "request_lo": 0.75,
+      "confirm_min": 0,
+      "require_operational_gate": 0,
+      "require_run_proof": 1
+    },
+    "history": [
+      {
+        "equipment_id": "T-alias-new-on",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "values": {
+          "discharge_air_static_pressure": 301,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": null,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      },
+      {
+        "equipment_id": "T-alias-new-on",
+        "timestamp_utc": "2026-12-15T00:15:00Z",
+        "values": {
+          "discharge_air_static_pressure": 301,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": null,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null
+        }
+      }
+    ]
+  },
+  "expected": {
+    "timeline": [
+      {
+        "equipment_id": "T-alias-new-on",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "held_seconds": 900,
+        "gap_after": 0,
+        "proof_active": 0,
+        "raw_fault": 0,
+        "streak_elapsed": 900,
+        "confirmed": 0
+      },
+      {
+        "equipment_id": "T-alias-new-on",
+        "timestamp_utc": "2026-12-15T00:15:00Z",
+        "held_seconds": 0,
+        "gap_after": 0,
+        "proof_active": 0,
+        "raw_fault": 0,
+        "streak_elapsed": 900,
+        "confirmed": 0
+      }
+    ],
+    "source_summary": [
+      {
+        "equipment_id": "T-alias-new-on",
+        "fault_hours": null,
+        "covered_hours": "0.0",
+        "active_hours": "0.0",
+        "fault_pct": null
+      }
+    ]
+  },
+  "authority": {
+    "literal_record": "T-no-proof",
+    "summary_table_selection": "skip"
+  }
+}

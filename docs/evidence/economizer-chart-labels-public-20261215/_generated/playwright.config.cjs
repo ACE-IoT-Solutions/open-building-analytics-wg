@@ -1,0 +1,2 @@
+const {defineConfig}=require('/Users/acedrew/aceiot-projects/open-building-analytics-wg/web/node_modules/@playwright/test');
+module.exports=defineConfig({"testDir": "/Users/acedrew/aceiot-projects/open-building-analytics-wg/web/browser", "testMatch": "economizer-w3.spec.ts", "workers": 1, "use": {"baseURL": "https://ace-iot-solutions.github.io/open-building-analytics-wg/"}, "reporter": [["line"], ["json", {"outputFile": "/tmp/oba-public-labels-verification-20261215/results.json"}]], "outputDir": "/tmp/oba-public-labels-verification-20261215/results"});

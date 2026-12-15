@@ -25,7 +25,7 @@ def digest(path: Path) -> str:
 
 def prepare(destination: Path) -> dict[tuple[str, str], dict]:
     expected = {}
-    requests: list[dict[str, Any]] = [{"metadata": True}]
+    requests: list[dict[str, Any] | str] = [{"metadata": True}]
     cards = []
     for path in sorted((ROOT / "rules").glob("*/*/card.yaml")):
         card = json.loads(path.read_text())
@@ -34,6 +34,20 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
             continue
         for folder in sorted((path.parent / "vectors").iterdir()):
             case = json.loads((folder / "case.json").read_text())
+            if "resetTrim" in card["pipeline"]:
+                from conformance.reset_trim import decode_case, request_json
+
+                literal = decode_case(folder / "case.json", card["id"], root=ROOT)
+                key = (card["id"], literal["case_id"])
+                assert key not in expected
+                expected[key] = literal["expected"]
+                header = json.dumps({"ruleId": card["id"], "caseId": literal["case_id"]})
+                # JSONL removes only structural CR/LF. Escaped string content,
+                # source object insertion order and numeric lexemes stay intact.
+                raw = request_json(folder / "case.json", card["id"], root=ROOT)
+                raw = raw.replace("\r", "").replace("\n", "")
+                requests.append(header[:-1] + ',"resetTrimRequest":' + raw + "}")
+                continue
             result = json.loads((folder / "expected.json").read_text())
             key = (card["id"], case["id"])
             assert key not in expected
@@ -119,7 +133,15 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
                 }
             )
     (destination / "requests.jsonl").write_text(
-        "".join(json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n" for row in requests)
+        "".join(
+            (
+                row
+                if isinstance(row, str)
+                else json.dumps(row, separators=(",", ":"), allow_nan=False)
+            )
+            + "\n"
+            for row in requests
+        )
     )
     (destination / "expected.json").write_text(json.dumps(cards))
     (destination / "frozen-results.json").write_text(
@@ -150,7 +172,7 @@ def main() -> None:
         '[package]\nname="oba-external-acceptance"\nversion="0.0.0"\nedition="2021"\n'
         'rust-version="1.85"\npublish=false\n[workspace]\n[dependencies]\n'
         'oba-rules={version="=0.1.0",path="../oba-rules-0.1.0"}\n'
-        'serde_json={version="=1.0.145",features=["float_roundtrip","arbitrary_precision"]}\n'
+        'serde_json={version="=1.0.145",features=["float_roundtrip","arbitrary_precision","raw_value"]}\n'
         'chrono="0.4"\n'
     )
     expected = prepare(destination)
@@ -199,7 +221,11 @@ def main() -> None:
         key = (row["ruleId"], row["caseId"])
         assert key not in seen
         seen.add(key)
-        if key[0].startswith("vpacc."):
+        if key[0] in {"openfdd.reset-1", "openfdd.trim-1"}:
+            from conformance.reset_trim import compare as compare_reset_trim
+
+            assert not compare_reset_trim(row["output"], expected[key]), key
+        elif key[0].startswith("vpacc."):
             from conformance.vpacc import compare as compare_vpacc
 
             assert not compare_vpacc(row["output"], expected[key]), key
@@ -267,6 +293,9 @@ def main() -> None:
         "completedWindowTenFieldCases": sum(key[0].startswith("aircx.") for key in seen),
         "economizerExactSourceFiveOrTypedErrorCases": sum(
             key[0].startswith("openfdd.econ-") for key in seen
+        ),
+        "resetTrimExactLiteralCases": sum(
+            key[0] in {"openfdd.reset-1", "openfdd.trim-1"} for key in seen
         ),
         "catalogCards": len(actual[0]),
         "catalogAllParsedObjectsExact": True,

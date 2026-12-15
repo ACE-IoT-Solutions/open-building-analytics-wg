@@ -117,19 +117,14 @@ fn separate_production_shape_pointer_overlay() {
     }
 }
 #[test]
-fn public_availability_precedes_invalid_request() {
+fn public_admitted_availability_owns_invalid_request() {
     for id in ["openfdd.reset-1", "openfdd.trim-1"] {
-        assert_eq!(
-            evaluate_request(id, "invalid").unwrap_err().code,
-            "not_implemented"
-        );
-        assert_eq!(
-            evaluate_request(id, "{}").unwrap_err().code,
-            "not_implemented"
-        );
-        assert!(reject_generic(id)
-            .unwrap_err()
-            .starts_with("not_implemented"));
+        for text in ["invalid", "{}"] {
+            let failure = evaluate_request(id, text).unwrap_err();
+            assert_eq!(failure.code, "shape");
+            assert_eq!(failure.path, "");
+        }
+        assert!(reject_generic(id).unwrap_err().starts_with("batch_only:"));
     }
     assert_eq!(
         evaluate_request("other", "invalid").unwrap_err().code,

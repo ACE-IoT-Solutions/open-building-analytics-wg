@@ -1,0 +1,300 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync, writeFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import {
+  resetTrimCards,
+  resetTrimCases,
+  resetTrimCohort,
+} from "./reset-trim-fixtures";
+import {
+  observeResetTrimWorker,
+  resetTrimTransport,
+} from "./reset-trim-preview-client";
+test.beforeEach(({ page }) => observeResetTrimWorker(page));
+async function download(page: Page) {
+  const next = page.waitForEvent("download");
+  await page
+    .getByRole("button", {
+      name: "Download exact native response JSON",
+      exact: true,
+    })
+    .click();
+  return readFileSync((await (await next).path())!, "utf8");
+}
+test("all70 literal RESET/TRIM responses match the actual public native worker exactly", async ({
+  page,
+}, info) => {
+  await page.goto("./#rules/openfdd.reset-1");
+  const actual = await resetTrimTransport(
+    page,
+    async (Engine, fixtures) => {
+      const engine = new Engine();
+      const result = [];
+      for (const fixture of fixtures) {
+        try {
+          const snap = await engine.evaluate(
+            fixture.ruleId,
+            fixture.requestJson,
+          );
+          result.push(JSON.parse((await engine.export(snap.token)).resultJson));
+        } catch (error) {
+          const value = error as { nativeJson?: string };
+          if (!value.nativeJson) throw error;
+          result.push(JSON.parse(value.nativeJson));
+        }
+      }
+      engine.close();
+      return result;
+    },
+    resetTrimCases,
+  );
+  const file = info.outputPath("actual70.json");
+  writeFileSync(file, JSON.stringify(actual, null, 2));
+  await info.attach("actual70", {
+    path: file,
+    contentType: "application/json",
+  });
+  expect(actual).toHaveLength(70);
+  for (let i = 0; i < 70; i++)
+    expect(actual[i], resetTrimCases[i].caseId).toEqual(
+      resetTrimCases[i].expected,
+    );
+});
+test("both literal worked examples, source controls and exact native downloads stay local", async ({
+  page,
+}) => {
+  for (const card of resetTrimCards) {
+    await page.goto(`./#rules/${card.id}`);
+    const load = page.getByRole("button", {
+      name: "Load literal request and evaluate natively",
+      exact: true,
+    });
+    await expect(load).toBeEnabled();
+    const outbound: string[] = [];
+    page.on("request", (r) => outbound.push(r.url()));
+    await load.click();
+    const view = page.getByRole("region", {
+      name: "Exact native RESET/TRIM result",
+      exact: true,
+    });
+    await expect(view).toHaveAttribute("data-view-index", "0");
+    const vector = card.resetTrimVectors.find(
+      (v: { case: { case_id: string } }) =>
+        v.case.case_id === card.workedExample,
+    );
+    expect(JSON.parse(await download(page))).toEqual(vector.case.expected);
+    const before = await page
+      .getByLabel("Original raw JSON request", { exact: true })
+      .inputValue();
+    await expect(page.locator("#reset-trim-confirm_min")).toHaveAttribute(
+      "step",
+      "any",
+    );
+    await page.locator("#reset-trim-confirm_min").fill("60");
+    await expect(view).toHaveAttribute("data-view-index", "0");
+    const after = await page
+      .getByLabel("Original raw JSON request", { exact: true })
+      .inputValue();
+    expect(JSON.parse(after).history).toEqual(JSON.parse(before).history);
+    const actual = JSON.parse(await download(page));
+    expect(
+      actual.timeline.map((r: { confirmed: number }) => r.confirmed),
+    ).not.toEqual(
+      vector.case.expected.timeline.map(
+        (r: { confirmed: number }) => r.confirmed,
+      ),
+    );
+    await page
+      .getByLabel("Original raw JSON request", { exact: true })
+      .fill("{}");
+    await expect(
+      page.getByRole("button", {
+        name: "Download exact native response JSON",
+        exact: true,
+      }),
+    ).toBeDisabled();
+    expect(outbound).toEqual([]);
+    page.removeAllListeners("request");
+  }
+});
+test("native availability and source config errors precede history; no generic fallback", async ({
+  page,
+}) => {
+  await page.goto("./#rules/openfdd.reset-1");
+  const errors = await resetTrimTransport(
+    page,
+    async (Engine, fixture) => {
+      const engine = new Engine(),
+        results = [];
+      for (const [id, request] of [
+        ["openfdd.unknown-reset", "poison"],
+        [
+          fixture.ruleId,
+          fixture.requestJson
+            .replace('"poll_seconds": 300', '"poll_seconds": false')
+            .replace('"history": [', '"history": ['),
+        ],
+      ]) {
+        try {
+          await engine.evaluate(id, request);
+          results.push(null);
+        } catch (error) {
+          results.push(
+            JSON.parse((error as { nativeJson: string }).nativeJson),
+          );
+        }
+      }
+      engine.close();
+      return results;
+    },
+    resetTrimCases.find((v) => v.caseId === "R-fault")!,
+  );
+  expect(errors[0]).toEqual({
+    error: { code: "unknown_rule", path: "/ruleId" },
+  });
+  expect(errors[1]).toEqual({ error: { code: "poll", path: "/poll_seconds" } });
+});
+test("mobile native tables and three diagrams per rule are keyboard accessible and bounded", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const card of resetTrimCards) {
+    await page.goto(`./#rules/${card.id}`);
+    await expect(
+      page.getByRole("button", {
+        name: "Load literal request and evaluate natively",
+        exact: true,
+      }),
+    ).toBeEnabled();
+    await page
+      .getByRole("button", {
+        name: "Load literal request and evaluate natively",
+        exact: true,
+      })
+      .click();
+    const view = page.getByRole("region", {
+      name: "Exact native RESET/TRIM result",
+      exact: true,
+    });
+    await expect(view).toHaveAttribute("data-view-index", "0");
+    await page.getByLabel("Timeline row scrubber", { exact: true }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(view).toHaveAttribute("data-view-index", "1");
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .include("#reset-trim-workspace")
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    expect(
+      await page
+        .getByRole("complementary", {
+          name: "RESET/TRIM source profile context",
+        })
+        .locator(":scope > figure")
+        .count(),
+    ).toBe(3);
+    const file = info.outputPath(`${card.id}-mobile.png`);
+    await view.screenshot({ path: file });
+    await info.attach(card.id, { path: file, contentType: "image/png" });
+  }
+});
+test("six frozen ordinary JSON sentinel controls retain native kinds and exact refusal order", async ({
+  page,
+}) => {
+  await page.goto("./#rules/openfdd.reset-1");
+  const controls = readFileSync(
+    new URL(
+      "../../packages/rust/crates/oba-rules/src/reset_trim/fixtures/peer-sentinel.jsonl",
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  const actual = await resetTrimTransport(
+    page,
+    async (Engine, controls) => {
+      const engine = new Engine(),
+        values = [];
+      for (const control of controls) {
+        const id = /"rule_id"\s*:\s*"TRIM-1"/.test(control.line)
+          ? "openfdd.trim-1"
+          : "openfdd.reset-1";
+        try {
+          const snapshot = await engine.evaluate(id, control.line);
+          values.push(
+            JSON.parse((await engine.export(snapshot.token)).resultJson),
+          );
+        } catch (error) {
+          values.push(JSON.parse((error as { nativeJson: string }).nativeJson));
+        }
+      }
+      engine.close();
+      return values;
+    },
+    controls,
+  );
+  expect(actual).toHaveLength(6);
+  for (let i = 0; i < 6; i++)
+    expect(actual[i], controls[i].name).toEqual(controls[i].expected);
+});
+test("full2000-row evaluation and indexed pages match every native field without narrowing", async ({
+  page,
+}) => {
+  await page.goto("./#rules/openfdd.trim-1");
+  const fixture = resetTrimCohort("openfdd.trim-1", 2000);
+  const actual = await resetTrimTransport(
+    page,
+    async (Engine, fixture) => {
+      const engine = new Engine();
+      const snapshot = await engine.evaluate(
+        fixture.ruleId,
+        JSON.stringify(fixture.request),
+      );
+      const output = JSON.parse(
+        (await engine.export(snapshot.token)).resultJson,
+      );
+      const view = await engine.window(snapshot.token, "timeline", 1500, 200);
+      let refusal = "";
+      try {
+        await engine.window(snapshot.token, "timeline", 0, 201);
+      } catch (error) {
+        refusal = (error as { code: string }).code;
+      }
+      engine.close();
+      return { snapshot, output, view, refusal };
+    },
+    fixture,
+  );
+  expect(actual.snapshot.timelineCount).toBe(2000);
+  expect(actual.output.timeline).toHaveLength(2000);
+  expect(actual.view.rows).toEqual(actual.output.timeline.slice(1500, 1700));
+  expect(actual.refusal).toBe("invalid_window");
+  await page
+    .getByLabel("Original raw JSON request", { exact: true })
+    .fill(JSON.stringify(fixture.request));
+  await page
+    .getByRole("button", { name: "Evaluate native RESET/TRIM", exact: true })
+    .click();
+  const view = page.getByRole("region", {
+    name: "Exact native RESET/TRIM result",
+    exact: true,
+  });
+  await expect(view).toHaveAttribute("data-view-index", "0");
+  await expect(view.locator("[data-native-row]")).toHaveCount(200);
+  await page
+    .getByLabel("Original response row index", { exact: true })
+    .fill("1500");
+  await expect(view).toHaveAttribute("data-view-index", "1500");
+  await expect(view.locator('[data-native-row="1500"]')).toContainText(
+    fixture.request.history[1500].timestamp_utc,
+  );
+});
