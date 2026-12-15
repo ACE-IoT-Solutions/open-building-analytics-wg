@@ -1,0 +1,474 @@
+{
+  "id": "g36.mzvav.fc08",
+  "family": "g36.mzvav",
+  "title": "Supply and mixed-air temperatures disagree in free cooling",
+  "revision": 5,
+  "status": "reviewed",
+  "specVersion": "0.2.0",
+  "sources": [
+    {
+      "id": "g36-2018-u",
+      "locator": "§5.16.14.5 SAT/MAT inputs; .6(a) independent adjustable means; Table.7 sensor/fan/delay defaults; Table.8 placement note and FC8 RSS equation/state2/MAT omission; .11b/.14/.15 controls",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "g36-2021-p",
+      "locator": "Physical PDFpage12/printed10 FC8 root-sum-square inequality, state2 and MAT omission; placement footnote on PDFpage11; existing registered pin",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "Pinned commit16b34032255f76fc4ff527c094c1b63f6f7085bd notebookFC8/cookbookfc8/native fc8_sat_mat_econ.sql/registryFC8; current-temperature/command-gate variant",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "lbnl-buildings-13.0.1",
+      "locator": "Pinned independent MovingAverage/TrueDelay operator context only; not an FC8 predicate or sensor-placement oracle",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Independent stages and explicit staged operands; approved dimensional multiplication/square-root repair is presentation only, never an expected-output oracle",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "openfdd.fc8"
+  ],
+  "licenceNote": "Original explanatory prose and independently authored logic. Public addendum plus accepted representative Open-FDD source; LBNL source supplies control/operator context. No ASHRAE table or clause text reproduced.",
+  "equipment": [
+    "multi-zone-vav-ahu"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "2"
+    ],
+    "requiredGates": [
+      "Fan proven running",
+      "Supplied diagnostic operating_state2 via explicit classifier/topology binding",
+      "Latest actual group-mode change exceeds configured delay except bounded commissioning"
+    ],
+    "limitations": "Requires own-AHU SAT and MAT with documented sensor placement. Published positive fanRise is subtracted from SAT before comparison; default assumes SAT downstream of the fan. Set0 only with explicit outside-measurement-pair provenance. Omit FC08 when MAT is structurally unavailable. No cooling/valve/damper signals are inferred from missing measurements; supplied state2 establishes applicability."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "mixed_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "operating_state",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "zone_group_mode_last_changed_at",
+        "quantityKind": "time",
+        "unit": "s"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "supplyAirError",
+      "label": "Supply-air sensor allowance",
+      "description": "SAT allowance contributing its square to the root-sum-square threshold; default1K. API bounds are original OBA validation choices.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "mixedAirError",
+      "label": "Mixed-air sensor allowance",
+      "description": "MAT allowance contributing its square to the root-sum-square threshold; default3K.",
+      "unit": "K",
+      "default": 3,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "supplyFanTemperatureRise",
+      "label": "Supply-fan temperature rise",
+      "description": "Positive fan rise subtracted from SAT before the two-sided comparison. Set0 only with explicit fan-outside-pair provenance; no inferred negative correction.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 10,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "supplyAirSmoothingSeconds",
+      "label": "Supply-air averaging window",
+      "description": "Independent complete held-time mean of own-AHU discharge temperature.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "mixedAirSmoothingSeconds",
+      "label": "Mixed-air averaging window",
+      "description": "Independent complete held-time mean of mixed-air temperature.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Fault confirmation delay",
+      "description": "Uninterrupted raw-fault duration before confirmation; counts only subsequent time.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Separate optional fan-start holdoff. Diagnostic-state changes never restart it; zone-group-mode suppression is a distinct sourced stage.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum covered sample gap",
+      "description": "Larger forward intervals are uncovered and reset state.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum active-time coverage",
+      "description": "Minimum covered-to-active fraction for assessment.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Zone-group mode-change suppression",
+      "description": "Suppress evaluation until this elapsed interval has passed after the latest change in any served zone group.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "g36-2018-u"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Commissioning test start",
+      "description": "UTC Unix seconds at test start; -1 disables the bounded commissioning override.",
+      "unit": "s",
+      "default": -1,
+      "min": -1,
+      "max": 4102444800,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Commissioning test duration",
+      "description": "Temporarily zero mode-change and alarm delays for at most two hours, then restore normal delays.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2018-u"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "op": "abs",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    {
+                      "role": "discharge_air_temperature",
+                      "stage": "processed"
+                    },
+                    {
+                      "parameter": "supplyFanTemperatureRise"
+                    }
+                  ]
+                },
+                {
+                  "role": "mixed_air_temperature",
+                  "stage": "processed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "sqrt",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "parameter": "supplyAirError"
+                    },
+                    {
+                      "parameter": "supplyAirError"
+                    }
+                  ]
+                },
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "parameter": "mixedAirError"
+                    },
+                    {
+                      "parameter": "mixedAirError"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "(|((\\bar T_{sa} - \\Delta T_{sf}) - \\bar T_{ma})| > \\sqrt{((\\epsilon_{sa} \\cdot \\epsilon_{sa}) + (\\epsilon_{ma} \\cdot \\epsilon_{ma}))})",
+    "symbols": [
+      {
+        "role": "discharge_air_temperature",
+        "stage": "processed",
+        "symbol": "\\bar T_{sa}",
+        "meaning": "Independent own-AHU trailing SAT mean",
+        "unit": "°C"
+      },
+      {
+        "role": "mixed_air_temperature",
+        "stage": "processed",
+        "symbol": "\\bar T_{ma}",
+        "meaning": "Independent trailing MAT mean",
+        "unit": "°C"
+      },
+      {
+        "symbol": "\\epsilon_{sa}",
+        "meaning": "SAT allowance in root-sum-square threshold",
+        "unit": "K",
+        "parameter": "supplyAirError"
+      },
+      {
+        "symbol": "\\epsilon_{ma}",
+        "meaning": "MAT allowance in root-sum-square threshold",
+        "unit": "K",
+        "parameter": "mixedAirError"
+      },
+      {
+        "symbol": "\\Delta T_{sf}",
+        "meaning": "Positive supply-fan rise for the declared measurement path",
+        "unit": "K",
+        "parameter": "supplyFanTemperatureRise"
+      }
+    ]
+  },
+  "pipeline": {
+    "runProof": {
+      "statusRole": "supply_fan_operating_status",
+      "threshold": 0.05
+    },
+    "holdoff": {
+      "secondsParameter": "holdoffSeconds"
+    },
+    "smoothing": {
+      "windows": [
+        {
+          "role": "discharge_air_temperature",
+          "secondsParameter": "supplyAirSmoothingSeconds"
+        },
+        {
+          "role": "mixed_air_temperature",
+          "secondsParameter": "mixedAirSmoothingSeconds"
+        }
+      ]
+    },
+    "confirmation": {
+      "secondsParameter": "confirmationSeconds"
+    },
+    "coverageFloor": {
+      "fractionParameter": "coverageFloor"
+    },
+    "maxGap": {
+      "secondsParameter": "maxGapSeconds"
+    },
+    "modeChangeSuppression": {
+      "lastChangedRole": "zone_group_mode_last_changed_at",
+      "secondsParameter": "modeDelaySeconds"
+    },
+    "testMode": {
+      "startedAtParameter": "testModeStartedAt",
+      "durationParameter": "testModeDurationSeconds"
+    },
+    "operatingStateGate": {
+      "role": "operating_state",
+      "allowedStates": [
+        2
+      ]
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "boolean-or-null"
+      },
+      {
+        "name": "confirmed",
+        "unit": "boolean-or-null"
+      }
+    ],
+    "summary": [
+      {
+        "name": "status",
+        "unit": "enum"
+      },
+      {
+        "name": "reason",
+        "unit": "code-or-null"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "In supplied free-cooling state2, averaged SAT corrected for the documented fan rise differs from averaged MAT by more than the combined sensor allowance.",
+  "whyItMatters": "The discrepancy directs investigation of sensor evidence and unintended heating/cooling; this screen does not identify a failed coil or quantify energy use.",
+  "likelyCauses": [
+    "Biased or unrepresentative SAT/MAT measurements",
+    "Incorrect sensor/fan placement or bindings",
+    "Unintended heating or cooling after the measurement evidence is verified"
+  ],
+  "falsePositiveNotes": [
+    "SAT and MAT use independent windows and can describe different transient histories.",
+    "The fan correction follows the published placement convention, not an inferred sign.",
+    "MAT stratification can distort a comparison despite individually valid numbers.",
+    "No blanket exclusion is inferred from missing heating/cooling measurements; supplied state and real equipment topology require explicit binding."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "vectors/fault/expected.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/g36/mzvav/fc08.py",
+      "status": "implemented",
+      "notes": "Handwritten Python evaluation in canonical SI with explicit unknown evidence and elapsed-time stages.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/rules/g36/mzvav/fc08.rs",
+      "status": "implemented",
+      "notes": "Handwritten native Rust batch/streaming evaluation; interactive examples use its compiled WebAssembly worker.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": "packages/sql/rules/g36/mzvav/fc08.sql",
+      "status": "implemented",
+      "notes": "Handwritten DuckDB/PostgreSQL queries; the harness transports inputs and results without evaluating fault logic.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {"path": "packages/r/R/rules-independent.R", "status": "implemented", "notes": "Handwritten native R kernel selected by rule identifier with compiled role bindings and continuous independent measurement banks in core-independent.R. Canonical startup, supplied-state, mode/test and confirmation stages use the same native fold. Current and previous R runtimes are checked against the corpus; no numerical AST or foreign runtime is used.", "expressible": true, "reason": null},
+    "axon": {
+      "path": "packages/axon/src/predicates.axon",
+      "status": "implemented",
+      "notes": "Handwritten native Axon on pinned Haxall4.0.7; trusted card bindings, held-time stages and explicit quality/state/control semantics. Current corpus-bound conformance establishes coverage; DateTime grid/control ingress is millisecond aligned.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": "packages/cdl/rules/g36.mzvav.fc08.jsonld",
+      "status": "implemented",
+      "notes": "Generated standard-block CXF executed by cdl-exec 0.2.0; bounded profiles and limits are documented in packages/cdl/README.md.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Codex agent /root/spec",
+      "date": "2026-12-14",
+      "scope": "Independent pre-native public-source, exact RSS/sign/state/fan-placement and all76 literal case/input/expected arithmetic and durations reviewed. No native oracle generation, human approval or general G36 compliance claim."
+    }
+  ],
+  "nextChecks": [
+    "Verify SAT/MAT calibration, averaging sensor placement and timestamp alignment.",
+    "Document the fan location relative to the bound sensors and the positive fan-rise correction.",
+    "Verify supplied state2 from actual topology/commands through the classifier boundary.",
+    "Inspect unintended heat/cooling only after measurement and binding evidence is sound."
+  ]
+}

@@ -1,0 +1,9 @@
+# F7 retained-input transport follow-up
+
+F7 merged the exact final Native PR40 retained-input update. The product now admits an APAR dataset once and sends a session token with current rule, parameters and binding on unchanged-input updates. Every accepted request still runs the complete native batch. Exact snapshots, failed admission, current argument capture, stale-token retry, session ownership and disposal are separately checked.
+
+F7 rebuilt its actual frontend and passed all 48 Node tests, including 15 focused transport checks, and ten functional browsers in 4.1 seconds. The browsers include all 351 APAR five-field cases, real token invalidation and cache mutation, and unavailable-rule precedence. The isolated port adapter changed only preview/configuration paths. No additional timing cohort or whole browser suite was run for this follow-up.
+
+The prior F7 Linux run passed 147 tests and failed one unchanged APAR worker timing gate. Its raw log and artifact remain in the inherited upstream evidence. Root subsequently measured the actual retained-input product protocol with the same 28 rules, 2,000 samples, 30 evaluations, five warmups, 25 timed requests and 5 ms limit. Registration occurs in the first warmup; the other 29 requests still run the full native batch. Root measured maximum worker p95 2.0 ms and UI p95 2.4/2.5 ms under the unchanged 16.7 ms limits. These are inherited Root measurements, not an F7 rerun. Worker timing excludes main snapshot comparison, which the separate product UI tests exercise. The cause of the earlier timing tails remains a hypothesis.
+
+Rust/core/CLI/package/provenance inputs and the existing WASM binary are unchanged. The actual seven normal reports and matrix remain byte-identical. Earlier extracted-package, native and compiler proofs retain their stated scope. Current exact-head remote CI is pending. No registry publication or merge is authorized by this receipt.
