@@ -5,6 +5,7 @@ __version__ = "0.1.0"
 from .apar import APARError
 from .apar import classify_context as classify_apar_context
 from .apar import normalize_commands as normalize_apar_commands
+from .aircx import evaluate_condition as evaluate_aircx
 from .cards import describe, list_rules
 from .core.operating_state import classify_operating_state
 from .engine import run
@@ -14,6 +15,7 @@ __all__ = [
     "classify_apar_context",
     "normalize_apar_commands",
     "classify_operating_state",
+    "evaluate_aircx",
     "describe",
     "list_rules",
     "run",
