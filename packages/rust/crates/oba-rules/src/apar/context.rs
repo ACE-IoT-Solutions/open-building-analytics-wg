@@ -2,7 +2,7 @@
 
 use super::{
     binding::{Binding, Commands, Endpoint, ModeSource},
-    types::AparInput,
+    types::Observation,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -21,7 +21,7 @@ impl Evidence {
     }
 }
 
-fn command(input: &AparInput, column: &Option<String>, row: usize) -> Evidence {
+fn command(input: &impl Observation, column: &Option<String>, row: usize) -> Evidence {
     match column.as_deref().and_then(|name| input.value(name, row)) {
         Some(value) if (0.0..=100.0).contains(&value) => Evidence::Known(value),
         Some(_) => Evidence::Invalid,
@@ -29,7 +29,7 @@ fn command(input: &AparInput, column: &Option<String>, row: usize) -> Evidence {
     }
 }
 
-fn minimum(input: &AparInput, endpoint: &Option<Endpoint>, row: usize) -> Evidence {
+fn minimum(input: &impl Observation, endpoint: &Option<Endpoint>, row: usize) -> Evidence {
     let value = match endpoint {
         Some(Endpoint::Constant(value)) => Some(*value),
         Some(Endpoint::Column(column)) => input.value(column, row),
@@ -42,7 +42,7 @@ fn minimum(input: &AparInput, endpoint: &Option<Endpoint>, row: usize) -> Eviden
     }
 }
 
-pub(super) fn normalize(input: &AparInput, source: &Commands, row: usize) -> [Evidence; 3] {
+pub(super) fn normalize(input: &impl Observation, source: &Commands, row: usize) -> [Evidence; 3] {
     let h = match command(input, &source.heating, row) {
         Evidence::Known(v) => Evidence::Known(v / 100.0),
         other => other,
@@ -72,7 +72,7 @@ pub(super) struct Context {
     pub reason: Option<&'static str>,
 }
 
-pub(super) fn classify(input: &AparInput, binding: &Binding, row: usize) -> Context {
+pub(super) fn classify(input: &impl Observation, binding: &Binding, row: usize) -> Context {
     let mut result = Context {
         occupied: None,
         mode: None,
