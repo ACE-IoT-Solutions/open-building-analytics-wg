@@ -40,7 +40,9 @@ the owned directory first allowed the actual consumer run. No numerical outcome 
 
 `make lint` passes, including the inherited SHA-bound archived-link-origin checker. Release and
 conformance unit checks pass1,101 tests with one PostgreSQL ASCII-ingress check skipped because
-no explicit isolated PostgreSQL DSN was supplied; workspace Rust fmt/clippy/tests
+no explicit isolated PostgreSQL DSN was supplied. Root then provided a fresh isolated UTF-8
+PostgreSQL database; rerunning the exact parametrized ASCII-ingress test passes both engines
+(2 passed, no skips), closing that gap while retaining the first skip log. Workspace Rust fmt/clippy/tests
 and the native WASM target build pass. Web TypeScript,71 unit tests, lint, formatting and production
 build pass using the actual extracted release WASM. The existing Vite chunk-size advisory is
 retained in logs. No browser timing test was run in this packaging batch. All first command logs
