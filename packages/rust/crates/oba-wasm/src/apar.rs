@@ -57,7 +57,7 @@ impl AparBatch {
             serde_wasm_bindgen::from_value(params).map_err(super::error)?
         };
         let binding: Value = serde_wasm_bindgen::from_value(apar_binding).map_err(super::error)?;
-        super::encode_output(
+        super::apar_output::encode(
             self.input
                 .evaluate(id, &params, &binding)
                 .map_err(super::error)?,

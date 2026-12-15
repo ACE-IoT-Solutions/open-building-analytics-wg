@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 mod aircx;
 mod apar;
+mod apar_output;
 mod economizer;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer};
