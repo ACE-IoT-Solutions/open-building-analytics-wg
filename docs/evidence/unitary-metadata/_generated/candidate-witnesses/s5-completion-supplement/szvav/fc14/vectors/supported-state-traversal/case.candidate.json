@@ -1,0 +1,175 @@
+{
+  "id": "supported-state-traversal",
+  "kind": "edge",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 1800,
+    "alarmDelaySeconds": 120,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0,
+    "includedFanRise": 0.5,
+    "eCE": 3,
+    "eCL": 4
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "referenceStations": {
+      "path": "own cooling coil",
+      "enteringColumn": "CE",
+      "leavingColumn": "CL",
+      "physicalQualification": "explicit authored example station pair includes own supply-fan heat",
+      "exactOntologyPortClaim": false,
+      "includedFanRiseK": 0.5,
+      "sensorErrors": "explicit commissioned3K/4K fixture values; not source defaults"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120,
+      180
+    ],
+    "columns": {
+      "H": [
+        100,
+        0,
+        100,
+        0
+      ],
+      "C": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "D": [
+        20,
+        50,
+        20,
+        50
+      ],
+      "MinOA": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "CE": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "CL": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "unsuppressedConfirmed": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "confirmed": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "classification": {
+      "states": [
+        1,
+        2,
+        1,
+        2
+      ]
+    },
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 180,
+      "coveredSeconds": 180,
+      "faultSeconds": 60
+    }
+  },
+  "authority": "Independent hand supported-state/current-command traversal. Physical fault inputs stay constant and true; only diagnostic context changes, never served-group mode timestamp.",
+  "basis": "ModeChangedAt remains historical-3600 withmodeDelay1800. All traversed states apply. True-since0 persists across supported changes and confirms120; source-state changes must not restart zone-group mode delay or confirmation."
+}

@@ -4,8 +4,9 @@ test_that("catalog and actual native dispatch include the admitted Source family
   expect_length(native, 31L)
   apar <- sprintf("apar.r%02d", 1:28)
   vpacc <- paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))
-  expect_length(catalog, 62L)
-  expect_setequal(setdiff(catalog, native), c(apar, vpacc))
+  expect_length(catalog, 81L)
+  unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
+  expect_setequal(setdiff(catalog, native), c(apar, vpacc, unitary))
   expect_true(all(native %in% catalog))
   for (id in sprintf("openfdd.fc%d", 1:15)) {
     card <- oba_describe(id)
@@ -35,6 +36,17 @@ test_that("VPACC metadata refuses before input or commissioning preprocessing", 
   for (id in paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))) {
     card <- oba_describe(id)
     expect_identical(card$pipeline$vpacc$policyId, "oba-vpacc-6964-corrected-60s-v1")
+    expect_identical(card$implementations$r$status, "not_implemented")
+    expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")
+  }
+})
+
+
+test_that("unitary metadata refuses before input or conditional binding preprocessing", {
+  ids <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
+  for (id in ids) {
+    card <- oba_describe(id)
+    expect_identical(card$pipeline$unitary$policyId, "oba-g36-fcu-sz-60s-v1")
     expect_identical(card$implementations$r$status, "not_implemented")
     expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")
   }

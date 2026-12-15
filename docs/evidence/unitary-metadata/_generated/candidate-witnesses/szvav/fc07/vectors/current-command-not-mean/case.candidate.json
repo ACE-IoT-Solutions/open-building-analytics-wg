@@ -1,0 +1,149 @@
+{
+  "id": "current-command-not-mean",
+  "kind": "edge",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 60,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "H": [
+        0,
+        100,
+        100
+      ],
+      "C": [
+        0,
+        0,
+        0
+      ],
+      "D": [
+        20,
+        20,
+        20
+      ],
+      "MinOA": [
+        20,
+        20,
+        20
+      ],
+      "S": [
+        18,
+        18,
+        18
+      ],
+      "SP": [
+        20,
+        20,
+        20
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      null,
+      true,
+      true
+    ],
+    "unsuppressedConfirmed": [
+      null,
+      true,
+      true
+    ],
+    "confirmed": [
+      null,
+      true,
+      true
+    ],
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 60,
+      "coveredSeconds": 60,
+      "faultSeconds": 60
+    },
+    "classification": {
+      "states": [
+        5,
+        1,
+        1
+      ]
+    }
+  },
+  "authority": "independent hand arithmetic/current state/policy; no runtime evaluator",
+  "basis": "Supply mean bank survives the initial known unsupported state. At60 it is ready and CURRENT command100 qualifies; a past command mean0 would incorrectly prevent the fault. Only60..120 is active/applicable."
+}

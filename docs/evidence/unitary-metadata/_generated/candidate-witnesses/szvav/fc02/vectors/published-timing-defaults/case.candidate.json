@@ -1,0 +1,100 @@
+{
+  "id": "published-timing-defaults",
+  "kind": "edge",
+  "candidateEncoding": "explicit-rle-v1-not-a-public-schema",
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "outdoorTemperatureReference": {
+      "scope": "local sensor at own AHU",
+      "nominalAllowanceK": 1,
+      "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+    }
+  },
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 300,
+    "modeDelaySeconds": 1800,
+    "alarmDelaySeconds": 1800,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0
+  },
+  "inputRle": {
+    "start": 0,
+    "through": 3660,
+    "stepSeconds": 60,
+    "constants": {
+      "H": 100,
+      "C": 0,
+      "D": 20,
+      "MinOA": 20,
+      "M": 5,
+      "R": 20,
+      "O": 10,
+      "operationStatus": 1,
+      "modeChangedAt": 0,
+      "operatorSuppression": 0
+    }
+  },
+  "expectedRle": {
+    "rawBefore1800": null,
+    "rawFrom1800": true,
+    "unsuppressedConfirmedBefore1800": null,
+    "unsuppressedConfirmedFrom1800Until3600": false,
+    "unsuppressedConfirmedFrom3600": true,
+    "confirmedSameAsUnsuppressed": true,
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 3660,
+      "coveredSeconds": 1860,
+      "faultSeconds": 60
+    }
+  },
+  "authority": "Hand constant means ready300; mode delay dominates until1800; true persistence1800 reports3600. Only3600..3660 faults. Published timing defaults, with explicit commissioned error overrides retained where stated."
+}

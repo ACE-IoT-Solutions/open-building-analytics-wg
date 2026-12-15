@@ -1,0 +1,219 @@
+{
+  "id": "station-current-MAT-hole-false",
+  "kind": "edge",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 60,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": "airflowStation",
+    "outdoorStationColumn": "Voa",
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "totalFlow": {
+      "source": "measured",
+      "column": "Vtotal",
+      "unit": "m³/s",
+      "scope": "current own total fan airflow"
+    },
+    "activeMinimumDemand": {
+      "column": "Vmin",
+      "unit": "m³/s",
+      "scope": "current active minimum OA demand"
+    },
+    "outdoorFlowStation": {
+      "column": "Voa",
+      "unit": "m³/s",
+      "scope": "qualified current own outdoor intake flow"
+    },
+    "outdoorTemperatureReference": {
+      "scope": "local sensor at own AHU",
+      "nominalAllowanceK": 1,
+      "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "H": [
+        100,
+        100,
+        100
+      ],
+      "C": [
+        0,
+        0,
+        0
+      ],
+      "D": [
+        20,
+        20,
+        20
+      ],
+      "MinOA": [
+        20,
+        20,
+        20
+      ],
+      "R": [
+        20,
+        20,
+        20
+      ],
+      "O": [
+        10,
+        10,
+        10
+      ],
+      "M": [
+        18,
+        null,
+        18
+      ],
+      "Vmin": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "Vtotal": [
+        1,
+        1,
+        1
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0
+      ],
+      "Voa": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      null,
+      null,
+      null
+    ],
+    "unsuppressedConfirmed": [
+      null,
+      null,
+      null
+    ],
+    "confirmed": [
+      null,
+      null,
+      null
+    ],
+    "summary": {
+      "status": "not_assessed",
+      "reason": "missing_required_input",
+      "activeSeconds": 120,
+      "coveredSeconds": 0,
+      "faultSeconds": 0
+    },
+    "classification": {
+      "states": [
+        1,
+        1,
+        1
+      ],
+      "provenance": "hand current-command classification, not predicate output"
+    },
+    "processedMeans": {
+      "R": [
+        null,
+        20,
+        20
+      ],
+      "O": [
+        null,
+        10,
+        10
+      ],
+      "M": [
+        null,
+        18,
+        null
+      ]
+    },
+    "distanceBranch": [
+      null,
+      null,
+      null
+    ],
+    "fractionBranch": [
+      null,
+      false,
+      false
+    ]
+  },
+  "authority": "Independent hand current/processed/three-valued OR reasoning, before any C7 kernel; no evaluator.",
+  "basis": "At0 shared means unavailable. At60 currentMAT missing blocks distance despite pastmean18; at120 meanMAT hole blocks distance. Current station20% versus minimum60% differs40>30, or station60%=minimum60% differs0. No blanket currentMAT gate on station branch. Fraction-branch execution witness is null at0 because sharedguard is not ready; scalar arithmetic is explained separately in basis."
+}

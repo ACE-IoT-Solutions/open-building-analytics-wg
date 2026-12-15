@@ -16,6 +16,7 @@ from scripts.logic_tools import analyse
 from scripts.source_profiles import validate_profile
 from scripts.apar_profiles import validate_apar
 from scripts.vpacc_profiles import fixture_admission, validate_admission_controls
+from scripts.unitary_metadata import validate_shared_clock, validate_unitary
 
 ROOT = Path(__file__).resolve().parents[1]
 MINIMUM_KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate_off", "irregular"}
@@ -37,6 +38,9 @@ def validator(name, root=ROOT):
         resource = referencing.Resource.from_contents(document)
         resources.extend([(document["$id"], resource), (filename, resource)])
     registry = referencing.Registry().with_resources(resources)
+    for schema_path in (root / "spec").glob("unitary-*.schema.json"):
+        extra = json.loads(schema_path.read_text())
+        registry = registry.with_resource(extra["$id"], referencing.Resource.from_contents(extra))
     validator_class = jsonschema.validators.validator_for(schema)
     return cast(Any, validator_class)(schema, registry=registry)
 
@@ -82,6 +86,9 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "unitary" in card["pipeline"]:
+            errors.extend(f"{label}: unitary: {error}" for error in validate_unitary(path, root))
+            continue
         errors.extend(f"{label}: profile: {error}" for error in validate_profile(card, root))
         errors.extend(f"{label}: APAR: {error}" for error in validate_apar(card, root))
         for source in card["sources"]:
@@ -314,6 +321,8 @@ def validate(root=ROOT):
             errors.extend(validate_projection(root))
         except (OSError, ValueError, KeyError) as error:
             errors.append(f"VPACC custody witnesses unavailable or invalid: {error}")
+    if (root / "classifiers/unitary").exists():
+        errors.extend(validate_shared_clock(root))
     if verified_claims:
         from conformance.build_matrix import build_matrix, load_reports
 

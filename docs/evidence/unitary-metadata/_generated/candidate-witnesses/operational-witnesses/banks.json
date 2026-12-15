@@ -1,0 +1,14 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "Independent held-time means; temperatures in K; proof1 unless stated.",
+  "defaults": {"proof": 1, "applicable": true, "suppression": 0, "modeDelay": 0, "alarmDelay": 0, "predicate": "true whenever declared current values and means are ready"},
+  "cases": [
+    {"id":"constant-full-window","input":{"times":[0,60,120],"x":[20,20,20],"window":120},"expected":{"mean":[null,null,20]},"basis":"Full120s first known at120."},
+    {"id":"weighted-two-intervals","input":{"times":[0,60,120],"x":[10,30,99],"window":120},"expected":{"mean":[null,null,20]},"basis":"(10*60+30*60)/120=20; current99 excluded from past integral."},
+    {"id":"independent-hole","input":{"times":[0,60,120,180],"x":[10,null,30,30],"y":[20,20,20,20],"window":120},"expected":{"meanX":[null,null,null,null],"meanY":[null,null,20,20]},"basis":"Hole60..120 breaks x window until240; y unaffected."},
+    {"id":"current-hole-blocks","input":{"times":[0,60,120],"x":[20,20,null],"window":120},"expected":{"mean":[null,null,20],"currentReady":[true,true,false],"raw":[null,null,null]},"basis":"Past mean is known, but current required x is missing."},
+    {"id":"unknown-state-retains-bank","input":{"times":[0,60,120],"x":[20,20,20],"state":[1,null,1],"window":120},"expected":{"mean":[null,null,20],"raw":[null,null,true]},"basis":"Valid measurement bank survives state unknown."},
+    {"id":"proof-off-resets","input":{"times":[0,60,120,180,240],"x":[20,20,20,20,20],"proof":[1,0,1,1,1],"window":120},"expected":{"mean":[null,null,null,null,20]},"basis":"Fresh running bank starts120, full at240."},
+    {"id":"unsupported-retains-bank","input":{"times":[0,60,120],"x":[20,20,20],"state":[1,3,1],"allowed":[1],"window":120},"expected":{"mean":[null,null,20],"raw":[null,null,true]},"basis":"Unsupported state stops predicate, not measurement."}
+  ]
+}

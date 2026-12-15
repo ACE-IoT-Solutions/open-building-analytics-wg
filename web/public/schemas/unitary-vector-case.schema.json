@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-building-analytics.org/spec/unitary-vector-case.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "healthy",
+        "fault",
+        "boundary",
+        "missing",
+        "gap",
+        "gate_off",
+        "irregular"
+      ]
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "pollSeconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "hand-derived",
+            "source-example",
+            "oracle",
+            "regression"
+          ]
+        },
+        "derivation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "derivation",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "tolerance": {
+      "type": "object",
+      "properties": {
+        "absoluteSeconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "absoluteSeconds"
+      ],
+      "additionalProperties": false
+    },
+    "unitaryPolicyId": {
+      "const": "oba-g36-fcu-sz-60s-v1"
+    },
+    "unitaryBinding": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "bindingControl": {
+      "type": "object",
+      "properties": {
+        "validBindingBeforeDelete": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "operation": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "delete-binding-field"
+            },
+            "path": {
+              "const": "/totalFlow/designCoolingFlow"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "validBindingBeforeDelete",
+        "operation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "kind",
+    "params",
+    "pollSeconds",
+    "basis",
+    "tolerance",
+    "unitaryPolicyId",
+    "unitaryBinding"
+  ],
+  "additionalProperties": false
+}

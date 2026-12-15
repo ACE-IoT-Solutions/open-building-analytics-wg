@@ -11,6 +11,7 @@ DESTINATION = ROOT / "web/src/data/generated"
 PUBLIC_VECTORS = ROOT / "web/public/vectors"
 sys.path.insert(0, str(ROOT))
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
+from scripts.unitary_figures import teaching_figures  # noqa: E402
 
 
 def encoded(value):
@@ -70,6 +71,10 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        if "unitary" in card["pipeline"]:
+            payload["unitaryFigures"] = teaching_figures(path.parent / "figures")
+            payload["unitaryVectors"] = vectors
+            payload["vectors"] = []
         profile = card["pipeline"].get("profile")
         if profile:
             registry_path = ROOT / f"spec/profiles/{profile['id']}/registry.json"

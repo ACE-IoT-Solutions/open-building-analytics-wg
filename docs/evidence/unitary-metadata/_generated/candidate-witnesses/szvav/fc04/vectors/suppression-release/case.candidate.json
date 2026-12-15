@@ -1,0 +1,141 @@
+{
+  "id": "suppression-release",
+  "kind": "edge",
+  "candidateEncoding": "explicit-rle-v1-not-a-public-schema",
+  "parametersPatch": {
+    "transitionWindowSeconds": 3600,
+    "maxTransitions": 7,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "startupSeconds": 0,
+    "testModeStartedAt": -1
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    }
+  },
+  "inputRle": {
+    "start": 0,
+    "through": 3780,
+    "stepSeconds": 60,
+    "stateCommandDictionary": {
+      "1": {
+        "H": 100,
+        "C": 0,
+        "D": 20,
+        "MinOA": 20
+      },
+      "2": {
+        "H": 0,
+        "C": 0,
+        "D": 50,
+        "MinOA": 20
+      },
+      "3": {
+        "H": 0,
+        "C": 100,
+        "D": 100,
+        "MinOA": 20
+      },
+      "4": {
+        "H": 0,
+        "C": 100,
+        "D": 20,
+        "MinOA": 20
+      },
+      "5": {
+        "H": 0,
+        "C": 0,
+        "D": 20,
+        "MinOA": 20
+      }
+    },
+    "stateCycleEveryRow": [
+      1,
+      2
+    ],
+    "constants": {
+      "operationStatus": 1,
+      "operatorSuppression": 1,
+      "modeChangedAt": -3600
+    },
+    "operatorSuppressionRanges": [
+      {
+        "from": 0,
+        "until": 3720,
+        "value": 1
+      },
+      {
+        "from": 3720,
+        "value": 0
+      }
+    ]
+  },
+  "expectedRle": {
+    "rawBefore3600": null,
+    "rawFrom3600": true,
+    "unsuppressedConfirmedBefore3600": null,
+    "unsuppressedConfirmedFrom3600": true,
+    "publicConfirmedBefore3720": null,
+    "publicConfirmedFrom3720": true,
+    "transitionCountAt": {
+      "3600": 60,
+      "3720": 60,
+      "3780": 60
+    },
+    "summary": {
+      "status": "fault",
+      "reason": null,
+      "activeSeconds": 3780,
+      "coveredSeconds": 60,
+      "faultSeconds": 60
+    }
+  },
+  "authority": "independent hand event counting and elapsed intervals; no evaluator",
+  "basis": "Known continuous alternating states give60 changes each full hour; raw/unsuppressed true3600 while suppressed, release3720 immediate, only3720..3780 publicfault60."
+}

@@ -1,0 +1,5374 @@
+{
+  "id": "g36.szvav.fc10",
+  "family": "g36.szvav",
+  "title": "Mixed and outdoor temperatures differ at full outdoor air",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "g36-2021-p",
+      "locator": "g36-2021-p printed22-25 final table",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/unitary/README.md; reviewed operational policy and hand controls",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "g36.mzvav"
+  ],
+  "licenceNote": "Original notes and figures CC-BY-4.0; no ASHRAE table, artwork or licensed guideline text is reproduced. No endorsement or complete guideline-compliance claim.",
+  "equipment": [
+    "single-zone-vav-air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "3"
+    ],
+    "requiredGates": [
+      "Explicit own operating status",
+      "Qualified family classifier and installed/absent coils",
+      "Known served-group mode history",
+      "Known own-condition alarm reportability"
+    ],
+    "limitations": "Omit when MAT is structurally absent. Positive SZ fixtures qualify integrated common-OA topology. An absent economizer is not fabricated as a measured endpoint; future schema must explicitly refuse unsupported topology or separately review omission/classification behavior."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "outdoor_air_intake_damper_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "mixed_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "single_zone_minimum_outdoor_air_damper_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "outdoor_air_temperature_reference",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "zone_group_mode_last_changed_at",
+        "quantityKind": "time",
+        "unit": "s"
+      },
+      {
+        "name": "unitary_equipment_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "unitary_alarm_suppression_status",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      }
+    ],
+    "optional": [
+      {
+        "name": "cooling_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "heating_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "alarmDelaySeconds",
+      "label": "Alarm delay seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "allMeasurementWindowSeconds",
+      "label": "All measurement window seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Coverage floor",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "eM",
+      "label": "E m",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "K",
+      "default": 3,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "eO",
+      "label": "E o",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "K",
+      "default": 1,
+      "min": 0,
+      "max": 20,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Mode delay seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "startupSeconds",
+      "label": "Startup seconds",
+      "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 0,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Test mode duration seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Test mode started at",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": -1,
+      "min": -1.7976931348623157e+308,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "oba-original"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "op": "abs",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "unitaryOperand": "Mmean"
+                },
+                {
+                  "unitaryOperand": "Omean"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "sqrt",
+          "args": [
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "unitaryOperand": "eM"
+                    },
+                    {
+                      "unitaryOperand": "eM"
+                    }
+                  ]
+                },
+                {
+                  "op": "mul",
+                  "args": [
+                    {
+                      "unitaryOperand": "eO"
+                    },
+                    {
+                      "unitaryOperand": "eO"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "\\left(\\left|\\left(\\overline{M} - \\overline{O}\\right)\\right| > \\sqrt{\\left(\\left(e_{\\mathrm{M}} \\cdot e_{\\mathrm{M}}\\right) + \\left(e_{\\mathrm{O}} \\cdot e_{\\mathrm{O}}\\right)\\right)}\\right)",
+    "symbols": [
+      {
+        "symbol": "\\overline{M}",
+        "meaning": "Qualified own-equipment independent held mean plus current availability",
+        "unit": "°C",
+        "unitaryOperand": "Mmean"
+      },
+      {
+        "symbol": "\\overline{O}",
+        "meaning": "Qualified own-equipment independent held mean plus current availability",
+        "unit": "°C",
+        "unitaryOperand": "Omean"
+      },
+      {
+        "symbol": "e_{\\mathrm{M}}",
+        "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+        "unit": "K",
+        "unitaryOperand": "eM"
+      },
+      {
+        "symbol": "e_{\\mathrm{O}}",
+        "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+        "unit": "K",
+        "unitaryOperand": "eO"
+      }
+    ]
+  },
+  "pipeline": {
+    "unitary": {
+      "policyId": "oba-g36-fcu-sz-60s-v1",
+      "family": "szvav",
+      "condition": 10,
+      "classifierId": "oba-g36-sz-common-oa-state-v1"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "unsuppressedConfirmed",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "Mixed and outdoor temperatures differ at full outdoor air. Reviewed source and operational metadata; native execution is unavailable.",
+  "whyItMatters": "This screening condition identifies evidence worth investigating without establishing a unique root cause.",
+  "likelyCauses": [
+    "Use the qualified physical context and original notes to investigate a screening alarm."
+  ],
+  "falsePositiveNotes": [
+    "Missing measurements and unavailable structural branches are not healthy evidence.",
+    "Sensor placement, commissioned allowances and actual controller targets must match the binding."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": false,
+      "reason": "No reviewed CDL mapping exists for the separate unitary classifier, branch-local readiness and alarm-only suppression policy; the canonical AHU generator is not a substitute."
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Independent agent source and hand-arithmetic review",
+      "date": "2026-12-14",
+      "scope": "Immutable 470 condition controls and 155 operational controls; metadata projection and native execution require separate review."
+    }
+  ],
+  "nextChecks": [
+    "Independent review of the admitted metadata projection.",
+    "Implement and verify this exact unitary policy independently before promoting any runtime capability."
+  ],
+  "vectors": [],
+  "figureData": {
+    "equipment": {
+      "highlightRoles": [
+        "cooling_valve_position_command",
+        "outdoor_air_intake_damper_position_command",
+        "heating_valve_position_command",
+        "mixed_air_temperature",
+        "single_zone_minimum_outdoor_air_damper_position_command",
+        "outdoor_air_temperature_reference",
+        "zone_group_mode_last_changed_at",
+        "unitary_equipment_operating_status",
+        "unitary_alarm_suppression_status"
+      ],
+      "textAlternative": "own single-zone VAV AHU with qualified common-OA economizer and explicitly installed/absent hydronic paths Positive SZ fixtures qualify integrated common-OA topology. An absent economizer is not fabricated as a measured endpoint; future schema must explicitly refuse unsupported topology or separately review omission/classification behavior.",
+      "originalMermaid": "physical.mmd"
+    },
+    "logic": {
+      "expressible": false,
+      "reason": "No reviewed CDL mapping exists for the separate unitary classifier, branch-local readiness and alarm-only suppression policy.",
+      "errors": [],
+      "latex": "\\left(\\left|\\left(\\overline{M} - \\overline{O}\\right)\\right| > \\sqrt{\\left(\\left(e_{\\mathrm{M}} \\cdot e_{\\mathrm{M}}\\right) + \\left(e_{\\mathrm{O}} \\cdot e_{\\mathrm{O}}\\right)\\right)}\\right)",
+      "latexMatches": true,
+      "graph": {
+        "nodes": [
+          {
+            "id": "u0",
+            "label": "gt"
+          },
+          {
+            "id": "u1",
+            "label": "abs"
+          },
+          {
+            "id": "u2",
+            "label": "sub"
+          },
+          {
+            "id": "u3",
+            "label": "Mmean (held-mean)"
+          },
+          {
+            "id": "u4",
+            "label": "Omean (held-mean)"
+          },
+          {
+            "id": "u5",
+            "label": "sqrt"
+          },
+          {
+            "id": "u6",
+            "label": "add"
+          },
+          {
+            "id": "u7",
+            "label": "mul"
+          },
+          {
+            "id": "u8",
+            "label": "eM (parameter)"
+          },
+          {
+            "id": "u9",
+            "label": "eM (parameter)"
+          },
+          {
+            "id": "u10",
+            "label": "mul"
+          },
+          {
+            "id": "u11",
+            "label": "eO (parameter)"
+          },
+          {
+            "id": "u12",
+            "label": "eO (parameter)"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u3",
+            "to": "u2"
+          },
+          {
+            "from": "u4",
+            "to": "u2"
+          },
+          {
+            "from": "u2",
+            "to": "u1"
+          },
+          {
+            "from": "u8",
+            "to": "u7"
+          },
+          {
+            "from": "u9",
+            "to": "u7"
+          },
+          {
+            "from": "u11",
+            "to": "u10"
+          },
+          {
+            "from": "u12",
+            "to": "u10"
+          },
+          {
+            "from": "u7",
+            "to": "u6"
+          },
+          {
+            "from": "u10",
+            "to": "u6"
+          },
+          {
+            "from": "u6",
+            "to": "u5"
+          },
+          {
+            "from": "u1",
+            "to": "u0"
+          },
+          {
+            "from": "u5",
+            "to": "u0"
+          }
+        ]
+      }
+    },
+    "timing": {
+      "policyId": "oba-g36-fcu-sz-60s-v1",
+      "textAlternative": "Supplied 60 s grid; independent full 300 s means, 1800 s mode and reporting delays, explicit alarm-only suppression. Counter conditions require a complete known hour. No native execution is available.",
+      "originalMermaid": [
+        "processing.mmd",
+        "applicability.mmd"
+      ]
+    }
+  },
+  "code": {},
+  "notes": "# Mixed and outdoor temperatures differ at full outdoor air\n\nThis is an original teaching page for a draft metadata card, not a commissioned control.\nIts source equation and applicable states are independently read; native execution\nis absent. Use this metadata only with the named C7 operational policy.\n\n## Physical question\n\nBind the mixed and outdoor air sensors at this AHU. The classifier proves the full-OA mechanical state; the detector does not infer it from temperature similarity.\n\nRSS 3 K/4 K gives an exact 5 K threshold. Both signed equality cases are healthy; a larger magnitude on either side faults. There is no fan term.\n\n## Inputs and interpretation\n\nOmit when MAT is structurally absent. Structurally unavailable equipment is different from a missing\ncurrent cell. Absolute temperatures are °C and allowances/differences K. Current\ncommands, targets and mode evidence must not be replaced by averaged values.\nDefault means are 300 s over supplied 60 s observations with independent banks. The\nsmall arithmetic vectors explicitly set windows/delays to 0 to isolate comparisons;\nthey do not prove the default warmup/timing behavior. Frozen operational controls\nseparately discriminate banks, delays, proof, suppression and moving-hour history.\n\n## Reading the examples\n\nThe normal/fault/threshold records are literal hand choices, not outputs from a\nfault engine. The threshold record preserves the equation's strict or inclusive\nrelation. Off proof stops assessment without proving the physical equation false.\nA missing required current input is unknown, never healthy. The irregular record\ncontains a missing 60 s step: no interpolation or evidence is created across that gap.\n\n## Reporting and limits\n\nOperator suppression keeps eligible running time active and preserves actual raw\nand unsuppressed-confirmed diagnostics, while public alarm coverage/fault is gated.\nUnknown context and unknown reportability cannot become known-other or suppressed.\nA screening alarm points to investigation, not a guaranteed root cause. No complete\nlicensed-guideline compliance or ASHRAE endorsement is asserted. The three authored\nfigures show only data roles, processing and applicability; they reproduce no source\nartwork. Metadata is readable; native admission remains pending.\n\n\n## Available implementations\n\nAll six runtime capabilities are unavailable. These literal hand examples are review evidence, not live demonstrations or native execution results.\n",
+  "notesSourcePath": "rules/g36.szvav/fc10/notes.md",
+  "unitaryFigures": [
+    {
+      "id": "physical",
+      "title": "Qualified physical measurements",
+      "source": "flowchart LR\n  own[\"Explicit own equipment\"] --> proof[\"Qualified operation status\"]\n  own --> sensors[\"M; O\"]\n  geometry[\"Explicit coil and sensor geometry\"] --> sensors\n  sensors --> condition[\"Mixed and outdoor temperatures differ at full outdoor air\"]\n  proof --> condition\n",
+      "graph": {
+        "nodes": [
+          {
+            "id": "own",
+            "label": "Explicit own equipment"
+          },
+          {
+            "id": "proof",
+            "label": "Qualified operation status"
+          },
+          {
+            "id": "sensors",
+            "label": "M; O"
+          },
+          {
+            "id": "geometry",
+            "label": "Explicit coil and sensor geometry"
+          },
+          {
+            "id": "condition",
+            "label": "Mixed and outdoor temperatures differ at full outdoor air"
+          }
+        ],
+        "edges": [
+          {
+            "from": "own",
+            "to": "proof"
+          },
+          {
+            "from": "own",
+            "to": "sensors"
+          },
+          {
+            "from": "geometry",
+            "to": "sensors"
+          },
+          {
+            "from": "sensors",
+            "to": "condition"
+          },
+          {
+            "from": "proof",
+            "to": "condition"
+          }
+        ]
+      }
+    },
+    {
+      "id": "applicability",
+      "title": "Structural and operating-state applicability",
+      "source": "flowchart TD\n  bound[\"Explicit installed / absent bindings\"] --> available{\"Condition structurally available?\"}\n  available -->|no| omitted[\"Not applicable: no invented inputs\"]\n  available -->|yes| context[\"Own-family current classifier\"]\n  context --> known[\"Known supported states 3\"]\n  context --> unknown[\"Unknown evidence: not residual state\"]\n  known --> assess[\"Assess only with local operand readiness\"]\n  unknown --> uncovered[\"Active running time remains uncovered\"]\n",
+      "graph": {
+        "nodes": [
+          {
+            "id": "bound",
+            "label": "Explicit installed / absent bindings"
+          },
+          {
+            "id": "available",
+            "label": "Condition structurally available?"
+          },
+          {
+            "id": "omitted",
+            "label": "Not applicable: no invented inputs"
+          },
+          {
+            "id": "branch1",
+            "label": "no"
+          },
+          {
+            "id": "context",
+            "label": "Own-family current classifier"
+          },
+          {
+            "id": "branch3",
+            "label": "yes"
+          },
+          {
+            "id": "known",
+            "label": "Known supported states 3"
+          },
+          {
+            "id": "unknown",
+            "label": "Unknown evidence: not residual state"
+          },
+          {
+            "id": "assess",
+            "label": "Assess only with local operand readiness"
+          },
+          {
+            "id": "uncovered",
+            "label": "Active running time remains uncovered"
+          }
+        ],
+        "edges": [
+          {
+            "from": "bound",
+            "to": "available"
+          },
+          {
+            "from": "available",
+            "to": "branch1"
+          },
+          {
+            "from": "branch1",
+            "to": "omitted"
+          },
+          {
+            "from": "available",
+            "to": "branch3"
+          },
+          {
+            "from": "branch3",
+            "to": "context"
+          },
+          {
+            "from": "context",
+            "to": "known"
+          },
+          {
+            "from": "context",
+            "to": "unknown"
+          },
+          {
+            "from": "known",
+            "to": "assess"
+          },
+          {
+            "from": "unknown",
+            "to": "uncovered"
+          }
+        ]
+      }
+    },
+    {
+      "id": "processing",
+      "title": "Independent evidence and alarm reporting",
+      "source": "flowchart LR\n  rows[\"Supplied 60s observations\"] --> banks[\"Independent full windows\"]\n  rows --> current[\"Current commands and proof\"]\n  banks --> raw[\"Handwritten condition: native absent\"]\n  current --> raw\n  raw --> streak[\"Unsuppressed confirmation\"]\n  streak --> report[\"Reportability gate\"]\n  suppress[\"Operator suppression: separate\"] --> report\n  report --> summary[\"Public covered and fault time\"]\n",
+      "graph": {
+        "nodes": [
+          {
+            "id": "rows",
+            "label": "Supplied 60s observations"
+          },
+          {
+            "id": "banks",
+            "label": "Independent full windows"
+          },
+          {
+            "id": "current",
+            "label": "Current commands and proof"
+          },
+          {
+            "id": "raw",
+            "label": "Handwritten condition: native absent"
+          },
+          {
+            "id": "streak",
+            "label": "Unsuppressed confirmation"
+          },
+          {
+            "id": "report",
+            "label": "Reportability gate"
+          },
+          {
+            "id": "suppress",
+            "label": "Operator suppression: separate"
+          },
+          {
+            "id": "summary",
+            "label": "Public covered and fault time"
+          }
+        ],
+        "edges": [
+          {
+            "from": "rows",
+            "to": "banks"
+          },
+          {
+            "from": "rows",
+            "to": "current"
+          },
+          {
+            "from": "banks",
+            "to": "raw"
+          },
+          {
+            "from": "current",
+            "to": "raw"
+          },
+          {
+            "from": "raw",
+            "to": "streak"
+          },
+          {
+            "from": "streak",
+            "to": "report"
+          },
+          {
+            "from": "suppress",
+            "to": "report"
+          },
+          {
+            "from": "report",
+            "to": "summary"
+          }
+        ]
+      }
+    }
+  ],
+  "unitaryVectors": [
+    {
+      "case": {
+        "id": "edge",
+        "title": "Edge",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "5",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "5",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "5",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "unsuppressedConfirmed": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "fault",
+        "title": "Fault",
+        "kind": "fault",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 120
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "gap-resets-confirmation",
+        "title": "Gap resets confirmation",
+        "kind": "gap",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 120,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Hand true-since0 has60s by60. Gap60..180 excludes120s and resets streak at180; new120s reaches300 only at endpoint. Eligible intervals0..60,180..240,240..300 total180; all rawknown, no held confirmedtrue interval.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:03:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:04:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:05:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "classification": {
+          "states": [
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 180,
+          "coveredSeconds": 180,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "irregular",
+        "title": "Irregular",
+        "kind": "irregular",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:03:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 60,
+          "coveredSeconds": 60,
+          "faultSeconds": 60
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "known-unsupported-state",
+        "title": "Known unsupported state",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Condition does not apply to known state1. Constant physical fault inputs cannot bypass the state gate. Eligible held intervals are excluded from active for this condition.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "100",
+          "C": "0",
+          "D": "20",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "100",
+          "C": "0",
+          "D": "20",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "100",
+          "C": "0",
+          "D": "20",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "classification": {
+          "states": [
+            1,
+            1,
+            1
+          ]
+        },
+        "summary": {
+          "status": "not_applicable",
+          "reason": "operating_state_not_applicable",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing",
+        "title": "Missing",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "missing_required_input",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-C",
+        "title": "Missing c",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "An installed classifier command/endpoint hole cannot become known-other; known running unknown applicability remains active/uncovered.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_context",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            null,
+            null,
+            null
+          ],
+          "reason": "missing_input"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-D",
+        "title": "Missing d",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "An installed classifier command/endpoint hole cannot become known-other; known running unknown applicability remains active/uncovered.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_context",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            null,
+            null,
+            null
+          ],
+          "reason": "missing_input"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-H",
+        "title": "Missing h",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "An installed classifier command/endpoint hole cannot become known-other; known running unknown applicability remains active/uncovered.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_context",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            null,
+            null,
+            null
+          ],
+          "reason": "missing_input"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-M",
+        "title": "Missing m",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing current/mean operand or shared guard cannot be replaced with0 or another role; raw unknown and no reportable coverage.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "missing_required_input",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-MinOA",
+        "title": "Missing minoa",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "An installed classifier command/endpoint hole cannot become known-other; known running unknown applicability remains active/uncovered.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_context",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            null,
+            null,
+            null
+          ],
+          "reason": "missing_input"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-O",
+        "title": "Missing o",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing current/mean operand or shared guard cannot be replaced with0 or another role; raw unknown and no reportable coverage.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "missing_required_input",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-modeChangedAt",
+        "title": "Missing modechangedat",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing served-group mode evidence blocks raw even with zero delay; valid measurement/state histories are not erased.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "missing_required_input",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-operationStatus",
+        "title": "Missing operationstatus",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Missing numerical operation status cannot fall back to fan/coil commands. No active time, unknown proof retained.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_proof",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            null,
+            null,
+            null
+          ],
+          "reason": "unknown_proof"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "missing-operatorSuppression",
+        "title": "Missing operatorsuppression",
+        "kind": "missing",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Actual predicate/unsuppressed confirmation continue; missing suppression is unknown reportability and blocks public covered/fault.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": ""
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": ""
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": ""
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "unknown_reportability",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "negative-difference-fault",
+        "title": "Negative difference fault",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "4",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "4",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "4",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          true,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 120
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "negative-residual-overflow",
+        "title": "Negative residual overflow",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "-1e+308",
+          "O": "1e+308",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "-1e+308",
+          "O": "1e+308",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "-1e+308",
+          "O": "1e+308",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "arithmetic_unavailable",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "normal",
+        "title": "Normal",
+        "kind": "healthy",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "10",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "10",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "10",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "unsuppressedConfirmed": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "off",
+        "title": "Off",
+        "kind": "gate_off",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "0",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "0",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "0",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_applicable",
+          "reason": "equipment_off",
+          "activeSeconds": 0,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            null,
+            null,
+            null
+          ],
+          "reason": "not_evaluated_equipment_off",
+          "provenance": "no diagnostic history evaluated while operation proof is false"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "positive-residual-overflow",
+        "title": "Positive residual overflow",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "1e+308",
+          "O": "-1e+308",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "1e+308",
+          "O": "-1e+308",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "1e+308",
+          "O": "-1e+308",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          null,
+          null,
+          null
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null
+        ],
+        "confirmed": [
+          null,
+          null,
+          null
+        ],
+        "summary": {
+          "status": "not_assessed",
+          "reason": "arithmetic_unavailable",
+          "activeSeconds": 120,
+          "coveredSeconds": 0,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "published-timing-defaults",
+        "title": "Published timing defaults",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 300,
+          "modeDelaySeconds": 1800,
+          "alarmDelaySeconds": 1800,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Hand constant means ready300; mode delay dominates until1800; true persistence1800 reports3600. Only3600..3660 faults. Published timing defaults, with explicit commissioned error overrides retained where stated.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:03:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:04:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:05:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:06:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:07:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:08:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:09:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:10:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:11:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:12:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:13:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:14:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:15:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:16:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:17:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:18:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:19:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:20:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:21:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:22:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:23:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:24:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:25:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:26:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:27:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:28:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:29:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:30:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:31:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:32:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:33:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:34:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:35:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:36:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:37:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:38:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:39:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:40:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:41:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:42:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:43:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:44:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:45:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:46:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:47:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:48:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:49:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:50:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:51:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:52:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:53:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:54:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:55:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:56:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:57:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:58:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:59:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T01:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T01:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "0",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 3660,
+          "coveredSeconds": 1860,
+          "faultSeconds": 60
+        },
+        "raw": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "handDiagnostics": {}
+      }
+    },
+    {
+      "case": {
+        "id": "suppression-release",
+        "title": "Suppression release",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 120,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Hand timing: true-since0 confirms120 while suppressed; release180 reports immediately, only180..240 covered/fault.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "1"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "1"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "1"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:03:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:04:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          null,
+          null,
+          null,
+          true,
+          true
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 240,
+          "coveredSeconds": 60,
+          "faultSeconds": 60
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "threshold",
+        "title": "Threshold",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 0,
+          "alarmDelaySeconds": 0,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "abs(Mmean - Omean) > sqrt(eM^2 + eO^2)",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "15",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "15",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "15",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          false,
+          false,
+          false
+        ],
+        "unsuppressedConfirmed": [
+          false,
+          false,
+          false
+        ],
+        "confirmed": [
+          false,
+          false,
+          false
+        ],
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 120,
+          "coveredSeconds": 120,
+          "faultSeconds": 0
+        },
+        "classification": {
+          "states": [
+            3,
+            3,
+            3
+          ],
+          "provenance": "hand current-command classification, not predicate output"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "unsupported-breaks-confirmation",
+        "title": "Unsupported breaks confirmation",
+        "kind": "boundary",
+        "params": {
+          "allMeasurementWindowSeconds": 0,
+          "modeDelaySeconds": 1800,
+          "alarmDelaySeconds": 120,
+          "testModeStartedAt": -1,
+          "startupSeconds": 0,
+          "eM": 3,
+          "eO": 4
+        },
+        "pollSeconds": null,
+        "unitaryPolicyId": "oba-g36-fcu-sz-60s-v1",
+        "unitaryBinding": {
+          "family": "szvav",
+          "hardwareId": "example-szvav",
+          "heatingInstalled": true,
+          "coolingInstalled": true,
+          "proof": {
+            "column": "operationStatus",
+            "domain": [
+              0,
+              1
+            ],
+            "scope": "explicit own-equipment operating status",
+            "fallback": null
+          },
+          "method": null,
+          "coils": {
+            "heating": {
+              "installed": true,
+              "commandColumn": "H"
+            },
+            "cooling": {
+              "installed": true,
+              "commandColumn": "C"
+            }
+          },
+          "operatorSuppression": {
+            "column": "operatorSuppression",
+            "scope": "this condition only",
+            "domain": [
+              0,
+              1
+            ],
+            "missing": "unknown reportability"
+          },
+          "servedGroups": {
+            "ids": [
+              "example-zone-group"
+            ],
+            "latestModeChangedColumn": "modeChangedAt",
+            "coverage": "all declared served groups; not diagnostic-state changes"
+          },
+          "outdoorTopology": {
+            "kind": "commonOA",
+            "damperColumn": "D",
+            "minimumEndpoint": {
+              "column": "MinOA",
+              "unit": "%"
+            }
+          },
+          "outdoorTemperatureReference": {
+            "scope": "local sensor at own AHU",
+            "nominalAllowanceK": 1,
+            "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+          }
+        },
+        "basis": {
+          "kind": "hand-derived",
+          "derivation": "Known unsupported60..120 excludes60active seconds and clears the true streak. Return120starts new persistence;240reaches120only at final endpoint. ModeChangedAt stays-3600, so diagnostic transitions do not restart the1800served-group delay. Active/covered0..60 +120..240=180; heldfault0.",
+          "source": "g36-2021-p"
+        },
+        "tolerance": {
+          "absoluteSeconds": 0
+        }
+      },
+      "input": [
+        {
+          "timestamp_utc": "1970-01-01T00:00:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:01:00Z",
+          "H": "100",
+          "C": "0",
+          "D": "20",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:02:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:03:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        },
+        {
+          "timestamp_utc": "1970-01-01T00:04:00Z",
+          "H": "0",
+          "C": "100",
+          "D": "100",
+          "MinOA": "20",
+          "M": "16",
+          "O": "10",
+          "operationStatus": "1",
+          "modeChangedAt": "-3600",
+          "operatorSuppression": "0"
+        }
+      ],
+      "expected": {
+        "policyId": "oba-g36-fcu-sz-60s-v1",
+        "raw": [
+          true,
+          null,
+          true,
+          true,
+          true
+        ],
+        "unsuppressedConfirmed": [
+          false,
+          null,
+          false,
+          false,
+          true
+        ],
+        "confirmed": [
+          false,
+          null,
+          false,
+          false,
+          true
+        ],
+        "classification": {
+          "states": [
+            3,
+            1,
+            3,
+            3,
+            3
+          ]
+        },
+        "summary": {
+          "status": "pass",
+          "reason": null,
+          "activeSeconds": 180,
+          "coveredSeconds": 180,
+          "faultSeconds": 0
+        }
+      }
+    }
+  ],
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo fence=\"true\">(</mo><mrow><mo fence=\"true\">∣</mo><mrow><mo fence=\"true\">(</mo><mover accent=\"true\"><mi>M</mi><mo stretchy=\"true\">‾</mo></mover><mo>−</mo><mover accent=\"true\"><mi>O</mi><mo stretchy=\"true\">‾</mo></mover><mo fence=\"true\">)</mo></mrow><mo fence=\"true\">∣</mo></mrow><mo>&gt;</mo><msqrt><mrow><mo fence=\"true\">(</mo><mrow><mo fence=\"true\">(</mo><msub><mi>e</mi><mi mathvariant=\"normal\">M</mi></msub><mo>⋅</mo><msub><mi>e</mi><mi mathvariant=\"normal\">M</mi></msub><mo fence=\"true\">)</mo></mrow><mo>+</mo><mrow><mo fence=\"true\">(</mo><msub><mi>e</mi><mi mathvariant=\"normal\">O</mi></msub><mo>⋅</mo><msub><mi>e</mi><mi mathvariant=\"normal\">O</mi></msub><mo fence=\"true\">)</mo></mrow><mo fence=\"true\">)</mo></mrow></msqrt><mo fence=\"true\">)</mo></mrow><annotation encoding=\"application/x-tex\">\\left(\\left|\\left(\\overline{M} - \\overline{O}\\right)\\right| &gt; \\sqrt{\\left(\\left(e_{\\mathrm{M}} \\cdot e_{\\mathrm{M}}\\right) + \\left(e_{\\mathrm{O}} \\cdot e_{\\mathrm{O}}\\right)\\right)}\\right)</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1.8em;vertical-align:-0.65em;\"></span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\"><span class=\"delimsizing size2\">(</span></span><span class=\"minner\"><span class=\"mopen\"><span class=\"delimsizing mult\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-2.85em;\"><span class=\"pstrut\" style=\"height:3.2em;\"></span><span style=\"width:0.333em;height:1.2em;\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0.333em\" height=\"1.2em\" viewBox=\"0 0 333 1200\"><path d=\"M145 15 v585 v0 v585 c2.667,10,9.667,15,21,15\nc10,0,16.667,-5,20,-15 v-585 v0 v-585 c-2.667,-10,-9.667,-15,-21,-15\nc-10,0,-16.667,5,-20,15z M188 15 H145 v585 v0 v585 h43z\"/></svg></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span></span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\"><span class=\"delimsizing size1\">(</span></span><span class=\"mord overline\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8833em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span></span></span><span style=\"top:-3.8033em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"overline-line\" style=\"border-bottom-width:0.04em;\"></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord overline\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8833em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">O</span></span></span><span style=\"top:-3.8033em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"overline-line\" style=\"border-bottom-width:0.04em;\"></span></span></span></span></span></span><span class=\"mclose delimcenter\" style=\"top:0em;\"><span class=\"delimsizing size1\">)</span></span></span><span class=\"mclose\"><span class=\"delimsizing mult\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-2.85em;\"><span class=\"pstrut\" style=\"height:3.2em;\"></span><span style=\"width:0.333em;height:1.2em;\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0.333em\" height=\"1.2em\" viewBox=\"0 0 333 1200\"><path d=\"M145 15 v585 v0 v585 c2.667,10,9.667,15,21,15\nc10,0,16.667,-5,20,-15 v-585 v0 v-585 c-2.667,-10,-9.667,-15,-21,-15\nc-10,0,-16.667,5,-20,15z M188 15 H145 v585 v0 v585 h43z\"/></svg></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord sqrt\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.935em;\"><span class=\"svg-align\" style=\"top:-3.2em;\"><span class=\"pstrut\" style=\"height:3.2em;\"></span><span class=\"mord\" style=\"padding-left:1em;\"><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\">(</span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\">(</span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">M</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">⋅</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">M</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose delimcenter\" style=\"top:0em;\">)</span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">+</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\">(</span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">O</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">⋅</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">O</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose delimcenter\" style=\"top:0em;\">)</span></span><span class=\"mclose delimcenter\" style=\"top:0em;\">)</span></span></span></span><span style=\"top:-2.895em;\"><span class=\"pstrut\" style=\"height:3.2em;\"></span><span class=\"hide-tail\" style=\"min-width:1.02em;height:1.28em;\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400em\" height=\"1.28em\" viewBox=\"0 0 400000 1296\" preserveAspectRatio=\"xMinYMin slice\"><path d=\"M263,681c0.7,0,18,39.7,52,119\nc34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120\nc340,-704.7,510.7,-1060.3,512,-1067\nl0 -0\nc4.7,-7.3,11,-11,19,-11\nH40000v40H1012.3\ns-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232\nc-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1\ns-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26\nc-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z\nM1001 80h400000v40h-400000z\"/></svg></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.305em;\"><span></span></span></span></span></span><span class=\"mclose delimcenter\" style=\"top:0em;\"><span class=\"delimsizing size2\">)</span></span></span></span></span></span>",
+  "symbolHtml": {
+    "\\overline{M}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mover accent=\"true\"><mi>M</mi><mo stretchy=\"true\">‾</mo></mover></mrow><annotation encoding=\"application/x-tex\">\\overline{M}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8833em;\"></span><span class=\"mord overline\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8833em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M</span></span></span><span style=\"top:-3.8033em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"overline-line\" style=\"border-bottom-width:0.04em;\"></span></span></span></span></span></span></span></span></span>",
+    "\\overline{O}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mover accent=\"true\"><mi>O</mi><mo stretchy=\"true\">‾</mo></mover></mrow><annotation encoding=\"application/x-tex\">\\overline{O}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8833em;\"></span><span class=\"mord overline\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8833em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">O</span></span></span><span style=\"top:-3.8033em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"overline-line\" style=\"border-bottom-width:0.04em;\"></span></span></span></span></span></span></span></span></span>",
+    "e_{\\mathrm{M}}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>e</mi><mi mathvariant=\"normal\">M</mi></msub></mrow><annotation encoding=\"application/x-tex\">e_{\\mathrm{M}}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">M</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "e_{\\mathrm{O}}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>e</mi><mi mathvariant=\"normal\">O</mi></msub></mrow><annotation encoding=\"application/x-tex\">e_{\\mathrm{O}}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.5806em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3283em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">O</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Mixed and outdoor temperatures differ at full outdoor air</h1>\n<p>This is an original teaching page for a draft metadata card, not a commissioned control.\nIts source equation and applicable states are independently read; native execution\nis absent. Use this metadata only with the named C7 operational policy.</p>\n<h2>Physical question</h2>\n<p>Bind the mixed and outdoor air sensors at this AHU. The classifier proves the full-OA mechanical state; the detector does not infer it from temperature similarity.</p>\n<p>RSS 3 K/4 K gives an exact 5 K threshold. Both signed equality cases are healthy; a larger magnitude on either side faults. There is no fan term.</p>\n<h2>Inputs and interpretation</h2>\n<p>Omit when MAT is structurally absent. Structurally unavailable equipment is different from a missing\ncurrent cell. Absolute temperatures are °C and allowances/differences K. Current\ncommands, targets and mode evidence must not be replaced by averaged values.\nDefault means are 300 s over supplied 60 s observations with independent banks. The\nsmall arithmetic vectors explicitly set windows/delays to 0 to isolate comparisons;\nthey do not prove the default warmup/timing behavior. Frozen operational controls\nseparately discriminate banks, delays, proof, suppression and moving-hour history.</p>\n<h2>Reading the examples</h2>\n<p>The normal/fault/threshold records are literal hand choices, not outputs from a\nfault engine. The threshold record preserves the equation's strict or inclusive\nrelation. Off proof stops assessment without proving the physical equation false.\nA missing required current input is unknown, never healthy. The irregular record\ncontains a missing 60 s step: no interpolation or evidence is created across that gap.</p>\n<h2>Reporting and limits</h2>\n<p>Operator suppression keeps eligible running time active and preserves actual raw\nand unsuppressed-confirmed diagnostics, while public alarm coverage/fault is gated.\nUnknown context and unknown reportability cannot become known-other or suppressed.\nA screening alarm points to investigation, not a guaranteed root cause. No complete\nlicensed-guideline compliance or ASHRAE endorsement is asserted. The three authored\nfigures show only data roles, processing and applicability; they reproduce no source\nartwork. Metadata is readable; native admission remains pending.</p>\n<h2>Available implementations</h2>\n<p>All six runtime capabilities are unavailable. These literal hand examples are review evidence, not live demonstrations or native execution results.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "544291f2d819d4de90d277d603d2be2d2af4e6ab6682d7bdc2870bad43fc50c0"
+}

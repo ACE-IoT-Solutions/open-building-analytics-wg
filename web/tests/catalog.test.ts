@@ -65,7 +65,9 @@ test("column matching requires every declared name and never infers aliases", ()
   }
 });
 test("case-insensitive search includes exact IDs, role names and fault ideas", () => {
-  const first = catalog.rules[0];
+  const first = catalog.rules.find(
+    (rule) => rule.requiredRoles.length && rule.faultIdeas.length,
+  )!;
   for (const query of [
     first.id.toUpperCase(),
     first.requiredRoles[0],
