@@ -1,0 +1,125 @@
+{
+  "scope": "Adopted field/phase transport classifications, not scientific/rich outcomes or native runs",
+  "examples": [
+    {
+      "id": "unknown-id-before-overflow",
+      "inputPath": "examples/unknown-id-before-overflow.json",
+      "sha256": "c3774283cde7dfd7bacf4979490c03560e39ee13292231083b5ec31460361863",
+      "description": "Valid numeric overflow cannot preempt fixed ID.",
+      "adoptedClassificationOnly": "unknown_rule at /ruleId",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "parameter-before-calibration",
+      "inputPath": "examples/parameter-before-calibration.json",
+      "sha256": "48413c45b5b1ecc1496c15559d3cf2a9409ebd496f5dd45c4862d36881003be5",
+      "description": "The parameter owns first conversion.",
+      "adoptedClassificationOnly": "invalid_parameter at /params/coverageFloor",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "role-before-calibration",
+      "inputPath": "examples/role-before-calibration.json",
+      "sha256": "a34045cf59fa68ccd47d849500c44d099a638674e0062a848c08af258200cc65",
+      "description": "Full numeric parsing must not preempt role semantics.",
+      "adoptedClassificationOnly": "invalid_binding at /vpaccBinding/roles/flow/unit",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "calibration-overflow",
+      "inputPath": "examples/calibration-overflow.json",
+      "sha256": "d553c55ab509477ae877286f8be2001c25032c8a8c47f8af165aebbe75e1c447",
+      "description": "Available calibration consumes the number.",
+      "adoptedClassificationOnly": "invalid_calibration at /vpaccBinding/calibration/sigma",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "structural-omission-skips-overflow",
+      "inputPath": "examples/structural-omission-skips-overflow.json",
+      "sha256": "ab0adba96a8dd172414247115c8a366da1087c991847f9d610cf328044416272",
+      "description": "Calibration contents and frame are not reached.",
+      "adoptedClassificationOnly": "structural_unavailable; no frame or calibration numeric conversion",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "timestamp-overflow",
+      "inputPath": "examples/timestamp-overflow.json",
+      "sha256": "92dd23881dd3ef8155d954c42042c758d4e179b378e3d4f978c4bf287544f34a",
+      "description": "Timestamp conversion is clock admission.",
+      "adoptedClassificationOnly": "invalid_timestamp at /frame/timestamps/0",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "numeric-identity-never-label",
+      "inputPath": "examples/numeric-identity-never-label.json",
+      "sha256": "582ebf72f93fe991ce39ba8ceba660e57b4ade0a76551cec78d1cf23eaead228",
+      "description": "A number cannot become an equipment label.",
+      "adoptedClassificationOnly": "invalid_binding at /frame/equipment_ids/0",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "warmup-skips-overflowing-cell",
+      "inputPath": "examples/warmup-skips-overflowing-cell.json",
+      "sha256": "fcbb640506c5e76f1baee56fc0dcbf75af2eda090cf4b44582d76eb86a7d9313",
+      "description": "First occupied row is warmup; no numerical role is inspected.",
+      "adoptedClassificationOnly": "cell conversion skipped; no numerical row outcome asserted",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "underflow-sigma-zero",
+      "inputPath": "examples/underflow-sigma-zero.json",
+      "sha256": "3c644671ba7241db777db8e7761ea88485cad170e69efb862d68a62e82929c33",
+      "description": "Conversion is finite +0, then positive-sigma domain fails.",
+      "adoptedClassificationOnly": "invalid_calibration at /vpaccBinding/calibration/sigma",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "underflow-clock-zero",
+      "inputPath": "examples/underflow-clock-zero.json",
+      "sha256": "80c37cd91b9212a3f427864cb11b809db43c7fe2c5ea6509a2ef6e21012853f3",
+      "description": "Numeric token maps to binary64+0 before exact coordinate codec.",
+      "adoptedClassificationOnly": "coordinate conversion accepts +0; no history outcome asserted",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "occupancy-overflow",
+      "inputPath": "examples/occupancy-overflow.json",
+      "sha256": "78e0de8dc99d90f0d8426c4ad0ae48b8351bd3071350c6a430a4503cdf343643",
+      "description": "Numeric occupancy conversion cannot imply truth.",
+      "adoptedClassificationOnly": "unknown_occupancy when evaluated; no held outcome asserted",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "unused-overflow",
+      "inputPath": "examples/unused-overflow.json",
+      "sha256": "0eb35a72ffe2c8ffab97374a901e3d328a066c363f9c37e70d002a2e3501578a",
+      "description": "Aligned unused column is not an operand.",
+      "adoptedClassificationOnly": "unused cell not converted",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "nan-identifier-is-invalid-json",
+      "inputPath": "examples/nan-identifier-is-invalid-json.json.txt",
+      "sha256": "d360d61c9c9d62c58e0bb6cc811daecf4a1496055b50ddac00af8bff62e3a9a3",
+      "description": "NaN identifier is transport syntax, not numeric overflow.",
+      "adoptedClassificationOnly": "transport-invalid JSON at root before private call",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "eligible-observation-overflow",
+      "inputPath": "examples/eligible-observation-overflow.json",
+      "sha256": "25c00548518312e41ac4b9389c1d82671d278c48bbb6cb30be365bd6feb3e871",
+      "description": "Existing literal history copied as input context; no CUSUM or rich outcome generated.",
+      "adoptedClassificationOnly": "After warmup, row60 role conversion is missing_required_input; prior warmup cells not evaluated.",
+      "notRichExpectedOutput": true
+    },
+    {
+      "id": "commanded-open-skips-overflow",
+      "inputPath": "examples/commanded-open-skips-overflow.json",
+      "sha256": "6d032b32bfd1cc532b3e0dc25053fca0bdd2ea430729abd1ea328b842ca75844",
+      "description": "Existing literal history copied as input context; no CUSUM or rich outcome generated.",
+      "adoptedClassificationOnly": "At ready row60 command100 forces reset; upstream overflow not inspected.",
+      "notRichExpectedOutput": true
+    }
+  ]
+}

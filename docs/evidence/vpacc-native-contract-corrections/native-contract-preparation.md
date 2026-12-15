@@ -207,8 +207,10 @@ canonical role column; unused columns are allowed but must have aligned arrays.
 The explicit typed fixture decoder separately requires its pinned exact role
 inventory. For the native Python DataFrame, the ORIGINAL INDEX supplies timestamps in
 original order; equipment_id and the canonical role columns are required data
-columns. A UTC-aware lossless DatetimeIndex is accepted only at microsecond or
-coarser precision, using the explicit nanosecond guard. An extra timestamp_utc data
+columns. A UTC-aware DatetimeIndex is admitted per coordinate, using the explicit
+nanosecond guard. A datetime64[ns]-backed index IS accepted when every coordinate
+has zero submicrosecond remainder; nanosecond storage dtype alone is not grounds
+for refusal. Any nonzero remainder refuses without rounding or casting. An extra timestamp_utc data
 column is NOT a clock source, alias or fallback. The CSV adapter explicitly validates
 its timestamp_utc/equipment_id headers and sets an OBJECT index from raw timestamp_utc
 tokens; the native function never infers that column. This does not change metadata
@@ -258,3 +260,23 @@ with known rawBoolean, including valid forced-open rows and zero-hold endpoints.
 It is independent of held coverage and is not evidence of complete inputs or health.
 All aggregates are batch-global and retain history across resets. No richer
 numerical golden corpus is authored here; fresh peer review precedes that step.
+
+## Adopted JSON number boundary
+
+The transport contract in transport-contract/TRANSPORT.md is adopted separately
+before rich hand expectations. Preserve valid JSON number kind/tokens through
+syntax parsing and defer finite binary64 conversion to the phase that consumes
+the field. Numeric overflow is not a global malformed-frame refusal and cannot
+preempt fixed ID, earlier params/binding or a shortcircuited branch. Params own
+invalid_parameter, calibration owns invalid_calibration, clocks own
+invalid_timestamp, identities retain invalid_binding. An actually evaluated
+unrepresentable numerical observation/reheat command is missing_required_input;
+numeric occupancy becomes unknown. Ignored cells are not inspected. This is
+input conversion, not arithmetic_unavailable from finite arithmetic.
+
+Finite wire underflow follows binary64:1e-999 becomes+0 and -1e-999 becomes-0.
+The resulting domain still applies (for example sigma must remain positive).
+Branch tests use the decoded value, never the decimal token's apparent sign or
+magnitude. Exact ISO string precision rules are unchanged. NaN/Infinity identifiers
+are invalid JSON at the transport syntax boundary, not admitted number tokens.
+No eager whole-request numeric conversion may disturb the adopted API order.
