@@ -42,7 +42,74 @@ def test_all_old_schema_branches_exact_from_pre_registration_snapshot():
         ).read_text()
     )
     after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
-    # Project only C6's additive namespace; preserve the complete older schema below it.
+    # Project exactly the economizer additions first; no older branch may disappear.
+    pipelines = after["properties"]["pipeline"]["oneOf"]
+    assert pipelines[-1] == {
+        "type": "object",
+        "properties": {
+            "economizerScreening": {
+                "type": "object",
+                "properties": {
+                    "profileId": {"const": "openfdd-economizer-postgres-16b34032-v1"},
+                    "sourceId": {"enum": [f"ECON-{i}" for i in range(1, 7)]},
+                    "pollSecondsParameter": {"const": "pollSeconds"},
+                },
+                "required": ["profileId", "sourceId", "pollSecondsParameter"],
+                "additionalProperties": False,
+            }
+        },
+        "required": ["economizerScreening"],
+        "additionalProperties": False,
+    }
+    pipelines.pop()
+    symbol_properties = after["properties"]["math"]["properties"]["symbols"]["items"]["properties"]
+    assert symbol_properties.pop("economizerOperand") == {
+        "enum": [
+            "row-predicate",
+            "effective-weather-dry-bulb",
+            "effective-weather-dew-point",
+            "estimated-outdoor-air-percent",
+            "minimum-outdoor-air-threshold",
+            "heating-command-coalesced",
+        ]
+    }
+    economizer = after["allOf"].pop()
+    assert economizer["if"] == {"properties": {"pipeline": {"required": ["economizerScreening"]}}}
+    assert economizer["else"] == {
+        "properties": {
+            "math": {
+                "properties": {"symbols": {"items": {"not": {"required": ["economizerOperand"]}}}}
+            }
+        }
+    }
+    added = economizer["then"]["properties"]
+    assert set(added) == {
+        "id",
+        "family",
+        "specVersion",
+        "status",
+        "logic",
+        "math",
+        "implementations",
+    }
+    assert added["id"] == {"enum": [f"openfdd.econ-{i}" for i in range(1, 7)]}
+    assert added["family"] == {"const": "openfdd"}
+    assert added["specVersion"] == {"const": "0.4.0"}
+    assert added["status"] == {"const": "draft"}
+    assert added["logic"] == {"properties": {"kind": {"const": "procedural"}}}
+    assert set(added["math"]) == {"properties"}
+    assert set(added["math"]["properties"]) == {"symbols"}
+    assert added["math"]["properties"]["symbols"]["minItems"] == 1
+    assert set(added["implementations"]["properties"]) == {
+        "python",
+        "rust",
+        "sql",
+        "r",
+        "axon",
+        "cdl",
+    }
+    # Now project only C6's additive namespace, preserving the complete older schema.
+
     outer = after["allOf"][0]
     assert outer["if"] == {"properties": {"pipeline": {"required": ["aircx"]}}}
     assert after["properties"]["pipeline"]["oneOf"][-1]["required"] == ["aircx"]
