@@ -1,4 +1,4 @@
-"""NONLIVE static canonical/default/wire validation; no detector or row arithmetic."""
+"""Static static canonical/default/wire validation; no detector or row arithmetic."""
 
 import json
 import math

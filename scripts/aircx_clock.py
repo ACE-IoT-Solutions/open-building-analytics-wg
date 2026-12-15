@@ -1,4 +1,4 @@
-"""NONLIVE C6 clock admission/representation checks; no detector or window evaluator."""
+"""Static C6 clock admission/representation checks; no detector or window evaluator."""
 
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path

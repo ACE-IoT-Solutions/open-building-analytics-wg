@@ -1,4 +1,4 @@
-"""NONLIVE configuration/table semantic checks; no detector or collection evaluator."""
+"""Static configuration/table semantic checks; no detector or collection evaluator."""
 
 from copy import deepcopy
 from datetime import date

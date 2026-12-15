@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import type { Rule } from "../lib/content";
+import { exactJson } from "../lib/aircx/transport";
 const props = defineProps<{ rule: Rule }>();
 const selected = ref(0);
 watch(
@@ -25,7 +26,8 @@ const observations = computed(() => {
       ? expected.observationEligibility
       : undefined;
 });
-const format = (value: unknown) => JSON.stringify(value, null, 2);
+const format = (value: unknown) =>
+  value === undefined ? "" : exactJson(value, 2);
 </script>
 <template>
   <section v-if="example" aria-label="Read-only completed-window hand example">
