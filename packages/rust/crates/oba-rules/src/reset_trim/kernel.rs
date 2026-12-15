@@ -1,6 +1,13 @@
-use super::{admission::Request, float, numeric, Error};
+use super::{
+    admission::Request,
+    float, numeric,
+    output::{Output, Summary, TimelineRow},
+    Error,
+};
 use numeric::{exact_seconds, Decimal};
-use serde_json::{json, Value};
+#[cfg(test)]
+use serde_json::json;
+use serde_json::Value;
 use std::collections::BTreeMap;
 
 /// Complete batch evaluation. This educational screening candidate has no commissioned-control claim.
@@ -9,11 +16,17 @@ pub(super) fn evaluate_request(value: &Value) -> Result<Value, Error> {
     evaluate_admitted(Request::admit(value)?)
 }
 pub(super) fn evaluate_admitted(request: Request) -> Result<Value, Error> {
+    Ok(
+        serde_json::to_value(evaluate_serializable(request)?)
+            .expect("typed output is serializable"),
+    )
+}
+pub(super) fn evaluate_serializable(request: Request) -> Result<Output, Error> {
     let mut groups: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
     for (i, row) in request.rows.iter().enumerate() {
         groups.entry(&row.equipment).or_default().push(i);
     }
-    let mut timeline = vec![Value::Null; request.rows.len()];
+    let mut timeline = vec![None; request.rows.len()];
     let mut summaries = Vec::new();
     let gate = request.controls["require_run_proof"] >= 0.5;
     for (equipment, mut indices) in groups {
@@ -77,12 +90,27 @@ pub(super) fn evaluate_admitted(request: Request) -> Result<Value, Error> {
             } else {
                 Decimal::parse("0.0")
             });
-            timeline[index] = json!({"equipment_id": row.equipment, "timestamp_utc": row.timestamp, "raw_fault": u8::from(raw), "proof_active":u8::from(proof_active), "held_seconds":exact_seconds(held), "gap_after":u8::from(gap), "streak_elapsed":exact_seconds(streak), "confirmed":u8::from(confirmed)});
+            timeline[index] = Some(TimelineRow {
+                equipment_id: row.equipment.clone(),
+                timestamp_utc: row.timestamp.clone(),
+                raw_fault: u8::from(raw),
+                proof_active: u8::from(proof_active),
+                held_seconds: exact_seconds(held),
+                gap_after: u8::from(gap),
+                streak_elapsed: exact_seconds(streak),
+                confirmed: u8::from(confirmed),
+            });
             previous = Some(raw);
             previous_gap = gap;
         }
         if skip {
-            summaries.push(json!({"equipment_id":equipment,"fault_hours":null,"covered_hours":"0.0","active_hours":"0.0","fault_pct":null}));
+            summaries.push(Summary {
+                equipment_id: equipment.to_owned(),
+                fault_hours: None,
+                covered_hours: "0.0".to_owned(),
+                active_hours: Some("0.0".to_owned()),
+                fault_pct: None,
+            });
         } else {
             let denominator = Decimal::parse("3600.0");
             let pct = if active.units == 0.into() {
@@ -90,10 +118,19 @@ pub(super) fn evaluate_admitted(request: Request) -> Result<Value, Error> {
             } else {
                 Decimal::parse("100.0").mul(&fault).div(&active).text()
             };
-            summaries.push(json!({"equipment_id":equipment,"fault_hours":fault.div(&denominator).text(),"covered_hours":covered.div(&denominator).text(),"active_hours":active.div(&denominator).text(),"fault_pct":pct}));
+            summaries.push(Summary {
+                equipment_id: equipment.to_owned(),
+                fault_hours: Some(fault.div(&denominator).text()),
+                covered_hours: covered.div(&denominator).text(),
+                active_hours: Some(active.div(&denominator).text()),
+                fault_pct: Some(pct),
+            });
         }
     }
-    Ok(json!({"timeline":timeline,"source_summary":summaries}))
+    Ok(Output {
+        timeline,
+        source_summary: summaries,
+    })
 }
 #[cfg(test)]
 pub(super) fn response(value: &Value) -> Value {
