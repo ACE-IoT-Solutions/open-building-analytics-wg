@@ -6,6 +6,7 @@ mod float;
 mod ingress;
 mod kernel;
 mod numeric;
+mod output;
 /// Stable semantic or source-execution refusal, preserving the reviewed error ABI.
 pub use admission::Error;
 use serde_json::{json, Value};
@@ -47,12 +48,58 @@ pub fn evaluate_request(id: &str, request: &str) -> Result<Value, Error> {
 }
 fn evaluate_admitted_request(id: &str, request: &str) -> Result<Value, Error> {
     let (request, order) = ingress::parse(request)?;
-    // Preserve the source admission phases before checking the selected public rule identity.
-    let admitted = admission::Request::admit_ordered(&request, &order)?;
+    kernel::evaluate_admitted(admit_parsed(id, &request, &order)?)
+}
+fn admit_parsed(
+    id: &str,
+    request: &Value,
+    order: &ingress::Order,
+) -> Result<admission::Request, Error> {
+    // Preserve all source admission phases before selected public rule identity.
+    let admitted = admission::Request::admit_ordered(request, order)?;
     if admitted.reset != (id == "openfdd.reset-1") {
         return Err(admission::fail("rule", "/rule_id"));
     }
-    kernel::evaluate_admitted(admitted)
+    Ok(admitted)
+}
+/// Complete fresh evaluation with owned serializable fields and no intermediate output maps.
+pub fn evaluate_serializable_request(
+    id: &str,
+    request: &str,
+) -> Result<impl serde::Serialize, Error> {
+    ensure_available(id)?;
+    let (request, order) = ingress::parse(request)?;
+    kernel::evaluate_serializable(admit_parsed(id, &request, &order)?)
+}
+/// Owned immutable history transport. No admitted rows, clocks, controls or results are retained.
+#[derive(Default)]
+pub struct RetainedInput {
+    history: Option<ingress::History>,
+}
+impl RetainedInput {
+    /// Release the entire captured history and source key order.
+    pub fn clear(&mut self) {
+        self.history = None;
+    }
+    /// Reparse all current metadata and run full native admission and evaluation afresh.
+    pub fn evaluate_serializable(
+        &mut self,
+        id: &str,
+        text: &str,
+    ) -> Result<impl serde::Serialize, Error> {
+        let result = self.evaluate_owned(id, text);
+        if result.is_err() {
+            self.clear();
+        }
+        result
+    }
+    fn evaluate_owned(&mut self, id: &str, text: &str) -> Result<output::Output, Error> {
+        ensure_available(id)?;
+        let mut parsed = ingress::parse_reusing(text, self.history.take())?;
+        let admitted = admit_parsed(id, &parsed.value, &parsed.order)?;
+        self.history = parsed.take_history();
+        kernel::evaluate_serializable(admitted)
+    }
 }
 /// Reject generic transport before accessing history, parameters or columns.
 pub fn reject_generic(id: &str) -> Result<(), String> {
@@ -76,3 +123,9 @@ mod test_source_experiments;
 
 #[cfg(test)]
 mod kind_controls;
+
+#[cfg(test)]
+mod ingress_controls;
+
+#[cfg(test)]
+mod retained_controls;

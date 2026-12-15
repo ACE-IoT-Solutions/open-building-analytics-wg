@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import init, { run_reset_trim } from "../../pkg/oba_wasm";
+import init, { ResetTrimBatch, run_reset_trim } from "../../pkg/oba_wasm";
 import type {
   Command,
   Output,
@@ -8,16 +8,22 @@ import type {
   Section,
   Snapshot,
 } from "../lib/resetTrim/protocol";
+const encoder = new TextEncoder();
 const ready = init(),
   session = crypto.randomUUID();
 let counter = 0;
+let batch: ResetTrimBatch | undefined;
 let stored: { token: string; raw: string; output: Output } | undefined;
 function refused(code: string, path: string): never {
   throw { code, path };
 }
-function native(id: string, text: string): string {
+function native(id: string, text: string, retained = false): string {
   try {
-    return run_reset_trim(id, text);
+    if (!retained) return run_reset_trim(id, text);
+    batch ||= new ResetTrimBatch(id);
+    return typeof text === "string"
+      ? batch.run_utf8(id, encoder.encode(text))
+      : batch.run(id, text);
   } catch (value) {
     if (typeof value === "string") {
       const parsed = JSON.parse(value);
@@ -55,11 +61,13 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
       result = { ready: true };
     } else if (data.type === "clear") {
       stored = undefined;
+      batch?.free();
+      batch = undefined;
       result = null;
     } else if (data.type === "evaluate") {
       stored = undefined;
       available(data.ruleId);
-      const raw = native(data.ruleId, data.requestJson),
+      const raw = native(data.ruleId, data.requestJson, true),
         output: Output = JSON.parse(raw);
       if (Object.keys(output).sort().join(",") !== "source_summary,timeline")
         refused("invalid_native_response", "");
@@ -83,6 +91,10 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
     }
     self.postMessage({ id: data.id, result });
   } catch (value) {
+    if (data.type === "evaluate") {
+      batch?.free();
+      batch = undefined;
+    }
     const error = value as NonNullable<Reply["error"]>;
     self.postMessage({
       id: data.id,
