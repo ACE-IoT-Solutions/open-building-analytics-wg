@@ -1,0 +1,48 @@
+{
+  "card": "rules/openfdd/econ-6/card.yaml",
+  "cardField": "/math",
+  "mathBefore": {
+    "latex": "\\text{ECON-6 source screening procedure}",
+    "symbols": []
+  },
+  "mathAfter": {
+    "latex": "\\text{Row predicate after native gates:}\\quad c(t)=\\bigl(T_{wx}(t)<T_{max}\\bigr)\\land\\bigl(d_{oa}(t)>d_{max}\\bigr)",
+    "symbols": [
+      {
+        "symbol": "c(t)",
+        "meaning": "Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation.",
+        "unit": "1",
+        "economizerOperand": "row-predicate"
+      },
+      {
+        "symbol": "T_{wx}(t)",
+        "meaning": "Effective passive web dry bulb: explicitly mapped history value first, otherwise the associated per-variable MAX/as-of sidecar observation no older than 1500 seconds; no BAS fallback.",
+        "unit": "°C",
+        "economizerOperand": "effective-weather-dry-bulb"
+      },
+      {
+        "symbol": "d_{oa}(t)",
+        "meaning": "Own-AHU outdoor-air damper position command; percent, never inferred fraction.",
+        "unit": "%",
+        "role": "outdoor_air_intake_damper_position_command"
+      },
+      {
+        "symbol": "T_{max}",
+        "meaning": "Exclusive passive-weather winter temperature ceiling.",
+        "unit": "°C",
+        "parameter": "econ6_oat_max"
+      },
+      {
+        "symbol": "d_{max}",
+        "meaning": "Strict winter damper command ceiling; percent.",
+        "unit": "%",
+        "parameter": "econ6_damper_max"
+      }
+    ]
+  },
+  "notes": "rules/openfdd/econ-6/notes.md",
+  "notesField": "Comparison and symbols section only",
+  "notesSectionBefore": "## Comparison and symbols\n\nThe following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.\n\n$$c(t)=T_{wx}(t)<T_{max}\\ \\land\\ d_{oa}(t)>d_{max}$$\n\n| Symbol | Meaning |\n| --- | --- |\n| T_{wx} | web outdoor dry-bulb temperature (equipment weather column, else the site weather table within 25 min), degC |\n| d_{oa} | outdoor-air damper command, % |\n| T_{max} | winter outdoor temperature ceiling |\n| d_{max} | winter minimum-OA damper ceiling |\n\n",
+  "notesSectionAfter": "## Comparison and symbols\n\nThis is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.\n\n$\\text{Row predicate after native gates:}\\quad c(t)=\\bigl(T_{wx}(t)<T_{max}\\bigr)\\land\\bigl(d_{oa}(t)>d_{max}\\bigr)$\n\nThe effective web dry bulb and damper command must be known. History weather, when explicitly mapped and nonnull, takes precedence over the caller-associated sidecar. Otherwise the source uses its per-variable MAX and latest-at-or-before observation within inclusive 1500 seconds; there is no BAS fallback or inferred weather association.\n\n| Symbol | Meaning | Unit |\n| --- | --- | --- |\n| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |\n| $T_{wx}(t)$ | Effective passive web dry bulb: explicitly mapped history value first, otherwise the associated per-variable MAX/as-of sidecar observation no older than 1500 seconds; no BAS fallback. | °C |\n| $d_{oa}(t)$ | Own-AHU outdoor-air damper position command; percent, never inferred fraction. | % |\n| $T_{max}$ | Exclusive passive-weather winter temperature ceiling. | °C |\n| $d_{max}$ | Strict winter damper command ceiling; percent. | % |\n\n",
+  "allOtherCardAndNoteFields": "exactly unchanged"
+}

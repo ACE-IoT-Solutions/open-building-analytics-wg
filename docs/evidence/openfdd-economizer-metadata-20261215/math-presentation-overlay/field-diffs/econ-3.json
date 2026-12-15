@@ -1,0 +1,78 @@
+{
+  "card": "rules/openfdd/econ-3/card.yaml",
+  "cardField": "/math",
+  "mathBefore": {
+    "latex": "\\text{ECON-3 source screening procedure}",
+    "symbols": []
+  },
+  "mathAfter": {
+    "latex": "\\text{Row predicate after native gates:}\\quad c(t)=\\bigl(T_{lo}\\le T_{wx}(t)<T_{hi}\\bigr)\\land\\bigl(T_{dp}(t)<T_{dp,max}\\bigr)\\land\\bigl(k(t)>k_{min}\\bigr)\\land\\bigl(d_{oa}(t)<d_{int}\\bigr)",
+    "symbols": [
+      {
+        "symbol": "c(t)",
+        "meaning": "Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation.",
+        "unit": "1",
+        "economizerOperand": "row-predicate"
+      },
+      {
+        "symbol": "T_{wx}(t)",
+        "meaning": "Effective passive web dry bulb: explicitly mapped history value first, otherwise the associated per-variable MAX/as-of sidecar observation no older than 1500 seconds; no BAS fallback.",
+        "unit": "°C",
+        "economizerOperand": "effective-weather-dry-bulb"
+      },
+      {
+        "symbol": "T_{dp}(t)",
+        "meaning": "Effective passive web dewpoint: explicitly mapped history value first, otherwise its independent per-variable MAX/as-of associated sidecar observation no older than 1500 seconds; no relative-humidity conversion.",
+        "unit": "°C",
+        "economizerOperand": "effective-weather-dew-point"
+      },
+      {
+        "symbol": "k(t)",
+        "meaning": "Current own-AHU mechanical cooling-valve command, percent.",
+        "unit": "%",
+        "role": "cooling_valve_position_command"
+      },
+      {
+        "symbol": "d_{oa}(t)",
+        "meaning": "Own-AHU outdoor-air damper position command; percent, never inferred fraction.",
+        "unit": "%",
+        "role": "outdoor_air_intake_damper_position_command"
+      },
+      {
+        "symbol": "T_{lo}",
+        "meaning": "Inclusive passive-weather dry-bulb lower bound.",
+        "unit": "°C",
+        "parameter": "econ3_db_min"
+      },
+      {
+        "symbol": "T_{hi}",
+        "meaning": "Exclusive passive-weather dry-bulb upper bound.",
+        "unit": "°C",
+        "parameter": "econ3_db_max"
+      },
+      {
+        "symbol": "T_{dp,max}",
+        "meaning": "Exclusive passive-weather dewpoint upper bound.",
+        "unit": "°C",
+        "parameter": "econ3_dp_max"
+      },
+      {
+        "symbol": "k_{min}",
+        "meaning": "Strict cooling-valve open command threshold.",
+        "unit": "%",
+        "parameter": "clg_open_min"
+      },
+      {
+        "symbol": "d_{int}",
+        "meaning": "Exclusive integrated-economizer damper command threshold.",
+        "unit": "%",
+        "parameter": "econ3_damper_hi"
+      }
+    ]
+  },
+  "notes": "rules/openfdd/econ-3/notes.md",
+  "notesField": "Comparison and symbols section only",
+  "notesSectionBefore": "## Comparison and symbols\n\nThe following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.\n\n$$c(t)=T_{lo}\\le T_{wx}(t)<T_{hi}\\ \\land\\ T_{dp}(t)<T_{dp,max}\\ \\land\\ k(t)>k_{min}\\ \\land\\ d_{oa}(t)<d_{int}$$\n\n| Symbol | Meaning |\n| --- | --- |\n| T_{wx}, T_{dp} | web weather dry-bulb and dew point, degC |\n| k | cooling valve command, % |\n| d_{oa} | outdoor-air damper command, % |\n| T_{lo} | free-cool dry-bulb minimum |\n| T_{hi} | free-cool dry-bulb maximum |\n| T_{dp,max} | free-cool dew point maximum |\n| k_{min} | cooling valve open minimum |\n| d_{int} | integrated-economizer damper |\n\n",
+  "notesSectionAfter": "## Comparison and symbols\n\nThis is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.\n\n$\\text{Row predicate after native gates:}\\quad c(t)=\\bigl(T_{lo}\\le T_{wx}(t)<T_{hi}\\bigr)\\land\\bigl(T_{dp}(t)<T_{dp,max}\\bigr)\\land\\bigl(k(t)>k_{min}\\bigr)\\land\\bigl(d_{oa}(t)<d_{int}\\bigr)$\n\nBoth effective web variables must be known, along with cooling and damper commands. Weather association is explicit even for an empty sidecar; per-variable MAX at duplicate coordinates, latest-at-or-before lookup and the inclusive 1500 second age bound remain source semantics. Neither BAS outdoor temperature nor relative humidity substitutes for these operands.\n\n| Symbol | Meaning | Unit |\n| --- | --- | --- |\n| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |\n| $T_{wx}(t)$ | Effective passive web dry bulb: explicitly mapped history value first, otherwise the associated per-variable MAX/as-of sidecar observation no older than 1500 seconds; no BAS fallback. | °C |\n| $T_{dp}(t)$ | Effective passive web dewpoint: explicitly mapped history value first, otherwise its independent per-variable MAX/as-of associated sidecar observation no older than 1500 seconds; no relative-humidity conversion. | °C |\n| $k(t)$ | Current own-AHU mechanical cooling-valve command, percent. | % |\n| $d_{oa}(t)$ | Own-AHU outdoor-air damper position command; percent, never inferred fraction. | % |\n| $T_{lo}$ | Inclusive passive-weather dry-bulb lower bound. | °C |\n| $T_{hi}$ | Exclusive passive-weather dry-bulb upper bound. | °C |\n| $T_{dp,max}$ | Exclusive passive-weather dewpoint upper bound. | °C |\n| $k_{min}$ | Strict cooling-valve open command threshold. | % |\n| $d_{int}$ | Exclusive integrated-economizer damper command threshold. | % |\n\n",
+  "allOtherCardAndNoteFields": "exactly unchanged"
+}

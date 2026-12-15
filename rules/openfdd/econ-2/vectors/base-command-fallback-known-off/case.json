@@ -1,0 +1,50 @@
+{
+  "id": "base-command-fallback-known-off",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-2",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "explicit caller-owned resolved evidence; no inferred hierarchy"
+    }
+  },
+  "handHeldSeconds": [
+    300,
+    300,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Known own statusNULL selects the bound command. Command0 or .05 is known off, so the five gated templates are false but active600; ECON2 ignores own fan entirely. No global missing-fan suppression applies because command is nonnull.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "Independent source/row-count hand discriminator, frozen before this new input is queried. No source oracle or native function generated the expected values.",
+  "literalRle": {
+    "raw": [
+      [
+        true,
+        3
+      ]
+    ],
+    "confirmed": [
+      [
+        true,
+        3
+      ]
+    ]
+  },
+  "title": "base command fallback known off"
+}

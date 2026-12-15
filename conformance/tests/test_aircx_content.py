@@ -123,7 +123,7 @@ def test_prior_card_role_and_source_content_survives_current_merge():
     old_roles = json.loads((baseline / "base-roles.json").read_text())
     current = json.loads((ROOT / "spec/roles/oba-roles.json").read_text())
     by_name = {item["name"]: item for item in current["roles"]}
-    assert len(old_roles["roles"]) == 56 and len(by_name) == 74
+    assert len(old_roles["roles"]) == 56 and len(by_name) == 78
     assert all(by_name[item["name"]] == item for item in old_roles["roles"])
     old_sources = json.loads((baseline / "base-sources.json").read_text())
     by_id = {

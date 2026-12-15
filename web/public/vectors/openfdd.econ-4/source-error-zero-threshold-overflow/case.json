@@ -1,0 +1,32 @@
+{
+  "id": "source-error-zero-threshold-overflow",
+  "kind": "boundary",
+  "ruleId": "openfdd.econ-4",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "pollSeconds": 600
+  },
+  "economizerBinding": {
+    "equipmentId": "01",
+    "sourceRoleColumns": {
+      "mixed_air_temperature": "mixed_air_temperature",
+      "operating_status": "operating_status",
+      "outdoor_air_intake_minimum": "outdoor_air_intake_minimum",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "return_air_temperature": "return_air_temperature",
+      "supply_fan_command": "supply_fan_command",
+      "supply_fan_operating_status": "supply_fan_operating_status"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "independent review"
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Frozen source-control-flow hypothesis: eligible float8 overflow precedes null minimum-OA comparison. Whole batch refuses SQLSTATE22003.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "Independent expectation frozen before original PostgreSQL first execution.",
+  "title": "source error zero threshold overflow"
+}

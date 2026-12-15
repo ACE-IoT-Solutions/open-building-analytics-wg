@@ -1,0 +1,179 @@
+{
+  "id": "startup-startup-recovery-off",
+  "kind": "gate_off",
+  "ruleId": "openfdd.econ-4",
+  "profileId": "openfdd-economizer-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "pollSeconds": 200
+  },
+  "economizerBinding": {
+    "equipmentId": "AHU-01",
+    "sourceRoleColumns": {
+      "mixed_air_temperature": "mixed_air_temperature",
+      "return_air_temperature": "return_air_temperature",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status",
+      "outdoor_air_intake_minimum": "outdoor_air_intake_minimum"
+    },
+    "resolvedProofProvenance": {
+      "role": "operating_status",
+      "basis": "Caller-owned synthetic station-01/AHU-01/resolved-operating-proof explicitly scoped to this equipment; no inferred fan or upstream hierarchy."
+    }
+  },
+  "handHeldSeconds": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    0
+  ],
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Eight rows at200-second intervals. The five gated rules need three consecutive fan-on rows; the current row participates. A known-off or unknown fan at row3 invalidates that window and two following windows, so recovery occurs at row6. ECON2 has no own-fan/startup gate. The final confirmed endpoint holds zero.",
+    "source": "openfdd-5.1.0"
+  },
+  "expectedOrigin": "Independent literal hand rows/arrays/seconds/decimal strings frozen before these histories are replayed on original PostgreSQL.",
+  "literalRle": {
+    "raw": [
+      [
+        false,
+        2
+      ],
+      [
+        true,
+        1
+      ],
+      [
+        false,
+        3
+      ],
+      [
+        true,
+        2
+      ]
+    ],
+    "confirmed": [
+      [
+        false,
+        2
+      ],
+      [
+        true,
+        1
+      ],
+      [
+        false,
+        3
+      ],
+      [
+        true,
+        2
+      ]
+    ]
+  },
+  "handClockMicroseconds": [
+    "1767225600000000",
+    "1767225800000000",
+    "1767226000000000",
+    "1767226200000000",
+    "1767226400000000",
+    "1767226600000000",
+    "1767226800000000",
+    "1767227000000000"
+  ],
+  "handOwnFanOn": [
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1
+  ],
+  "handSourceStartupReady": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    true,
+    true
+  ],
+  "handProofActive": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "handPointBindings": {
+    "mixed_air_temperature": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/mixed_air_temperature",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "degC",
+      "sourceKind": "qualified measured airstream or explicit temperature target"
+    },
+    "return_air_temperature": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/return_air_temperature",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "degC",
+      "sourceKind": "qualified measured airstream or explicit temperature target"
+    },
+    "outdoor_air_intake_temperature": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/outdoor_air_intake_temperature",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "degC",
+      "sourceKind": "qualified measured airstream or explicit temperature target"
+    },
+    "supply_fan_operating_status": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/supply_fan_operating_status",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "1",
+      "sourceKind": "own equipment start/stop or explicitly resolved proof, never fan speed"
+    },
+    "supply_fan_command": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/supply_fan_command",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "1",
+      "sourceKind": "own equipment start/stop or explicitly resolved proof, never fan speed"
+    },
+    "operating_status": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/operating_status",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "1",
+      "sourceKind": "own equipment start/stop or explicitly resolved proof, never fan speed"
+    },
+    "outdoor_air_intake_minimum": {
+      "stationId": "station-01",
+      "equipmentId": "AHU-01",
+      "pointId": "station-01/AHU-01/outdoor_air_intake_minimum",
+      "basis": "Synthetic hand-fixture physical assertion, not evidence of an actual commissioned point.",
+      "unit": "%",
+      "sourceKind": "bound minimum outside-air percentage configuration, not an actual flow target or damper position"
+    }
+  },
+  "title": "startup startup recovery off"
+}

@@ -14,6 +14,8 @@ const schemas = [
   ["aircx-vector-expected.schema.json", "AircxVectorExpected"],
   ["aircx-completed-output.schema.json", "AircxCompletedOutput"],
   ["rule-card.schema.json", "RuleCard"],
+  ["economizer-case.schema.json", "EconomizerCase"],
+  ["economizer-expected.schema.json", "EconomizerExpected"],
   ["vector-case.schema.json", "VectorCase"],
   ["vector-expected.schema.json", "VectorExpected"],
   ["vpacc-vector-case.schema.json", "VpaccVectorCase"],
@@ -90,7 +92,10 @@ export interface SourceProfilePresentation {
 }
 export interface AircxVector { case: AircxVectorCase; expected: AircxVectorExpected; editorialAnnotation?: Record<string, unknown>; inputCorrection?: { originalCaseSha256: string; inputCorrectionManifestSha256: string }; }
 export interface AircxPresentation { policyId: string; condition: Record<string, unknown>; bindingSchema: string; outputSchema: string; parameterContract: string; sourceScope: string; conversion: string[]; }
+export type EconomizerVector = { case: EconomizerCase; input: Record<string, string>[]; expected: EconomizerExpected };
 export interface Rule extends RuleCard {
+  economizerVectors?: EconomizerVector[];
+  economizerFigures?: { id: string; title: string; source: string; graph: { nodes: { id: string; label: string }[]; edges: { from: string; to: string }[] } }[];
   aircxVectors?: AircxVector[];
   aircxPresentation?: AircxPresentation;
   sourceProfile?: SourceProfilePresentation;

@@ -55,6 +55,22 @@ defineProps<{ rule: Rule }>();
     v-else-if="'sourceScreening' in rule.pipeline"
     :rule="rule"
   />
+  <template v-else-if="'economizerScreening' in rule.pipeline">
+    <p>
+      Completed forward holds label rows retrospectively. The last hold is zero;
+      gaps over one hour contribute zero and break confirmation. Five conditions
+      use a current-inclusive startup row bank from the fixed 600-second
+      constant and declared poll cadence. ECON-2 has no own-fan or startup
+      stage.
+    </p>
+    <p>
+      Exact source summaries retain nullable PostgreSQL decimal text. Common SI
+      seconds come directly from suppressed held totals before hours division;
+      covered time does not measure sensor completeness. Arithmetic overflow
+      refuses the whole batch as source_execution_error with SQLSTATE22003.
+      There is no timeline or immediate streaming completion.
+    </p>
+  </template>
   <template v-else-if="'apar' in rule.pipeline">
     <p>
       This APAR table policy starts occupied and mode clocks concurrently and

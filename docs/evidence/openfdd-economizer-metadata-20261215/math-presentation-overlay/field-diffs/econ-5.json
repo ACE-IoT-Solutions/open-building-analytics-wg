@@ -1,0 +1,66 @@
+{
+  "card": "rules/openfdd/econ-5/card.yaml",
+  "cardField": "/math",
+  "mathBefore": {
+    "latex": "\\text{ECON-5 source screening procedure}",
+    "symbols": []
+  },
+  "mathAfter": {
+    "latex": "\\text{Row predicate after native gates:}\\quad \\begin{gathered}c(t)=\\bigl(h_0(t)>h_{min}\\bigr)\\land\\Bigl[\\bigl(T_{oa}(t)>T_{sp}(t)\\land T_{ph}(t)-T_{oa}(t)>\\Delta_{over}\\bigr)\\lor\\bigl(T_{oa}(t)<T_{sp}(t)\\land T_{ph}(t)-T_{sp}(t)>\\Delta_{over}\\bigr)\\Bigr]\\\\ h_0(t)=\\operatorname{COALESCE}(h(t),0)\\end{gathered}",
+    "symbols": [
+      {
+        "symbol": "c(t)",
+        "meaning": "Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation.",
+        "unit": "1",
+        "economizerOperand": "row-predicate"
+      },
+      {
+        "symbol": "T_{ph}(t)",
+        "meaning": "Qualified temperature downstream of bound preheat coil; not inferred MAT/SAT.",
+        "unit": "°C",
+        "role": "preheat_heating_coil_outlet_air_temperature"
+      },
+      {
+        "symbol": "T_{sp}(t)",
+        "meaning": "Explicit current discharge-air temperature setpoint consumed by source.",
+        "unit": "°C",
+        "role": "discharge_air_temperature_setpoint"
+      },
+      {
+        "symbol": "T_{oa}(t)",
+        "meaning": "Current measured BAS outdoor-intake temperature; never passive web weather.",
+        "unit": "°C",
+        "role": "outdoor_air_intake_temperature"
+      },
+      {
+        "symbol": "h(t)",
+        "meaning": "Heating command controlling same physically qualified preheat coil.",
+        "unit": "%",
+        "role": "heating_valve_position_command"
+      },
+      {
+        "symbol": "h_0(t)",
+        "meaning": "Literal SQL COALESCE of same-coil heating command with zero, percent.",
+        "unit": "%",
+        "economizerOperand": "heating-command-coalesced"
+      },
+      {
+        "symbol": "h_{min}",
+        "meaning": "Strict same-coil heating command open threshold.",
+        "unit": "%",
+        "parameter": "htg_open_min"
+      },
+      {
+        "symbol": "\\Delta_{over}",
+        "meaning": "Strict selected preheat temperature-rise threshold; temperature difference.",
+        "unit": "K",
+        "parameter": "preheat_over"
+      }
+    ]
+  },
+  "notes": "rules/openfdd/econ-5/notes.md",
+  "notesField": "Comparison and symbols section only",
+  "notesSectionBefore": "## Comparison and symbols\n\nThe following source comparison is descriptive mathematics, not a numerical AST or a canonical G36 pipeline. The exact SQL branches and evaluation order remain authoritative.\n\n$$c(t)=h(t)>h_{min}\\ \\land\\ \\Big[\\big(T_{oa}>T_{sp}\\land T_{ph}-T_{oa}>\\Delta_{over}\\big)\\ \\lor\\ \\big(T_{oa}<T_{sp}\\land T_{ph}-T_{sp}>\\Delta_{over}\\big)\\Big]$$\n\n| Symbol | Meaning |\n| --- | --- |\n| T_{ph} | preheat coil leaving air temperature, degC |\n| T_{sp} | supply air temperature setpoint, degC |\n| T_{oa} | outdoor air temperature, degC |\n| h | heating valve command, % |\n| h_{min} | heating valve open minimum |\n| \\Delta_{over} | preheat over-temperature |\n\n",
+  "notesSectionAfter": "## Comparison and symbols\n\nThis is the row predicate after the pinned native SQL gates, not a canonical timing equation or an executable expression tree. The source CASE returns raw1 only for SQL TRUE and raw0 for FALSE or NULL; it preserves its own missing-value checks, lazy branches and float8 operation order. Confirmation, held durations, suppression and exact summaries follow the separate procedural contract. Eligible source arithmetic overflow refuses the whole batch as source_execution_error/SQLSTATE22003.\n\n$\\text{Row predicate after native gates:}\\quad \\begin{gathered}c(t)=\\bigl(h_0(t)>h_{min}\\bigr)\\land\\Bigl[\\bigl(T_{oa}(t)>T_{sp}(t)\\land T_{ph}(t)-T_{oa}(t)>\\Delta_{over}\\bigr)\\lor\\bigl(T_{oa}(t)<T_{sp}(t)\\land T_{ph}(t)-T_{sp}(t)>\\Delta_{over}\\bigr)\\Bigr]\\\\ h_0(t)=\\operatorname{COALESCE}(h(t),0)\\end{gathered}$\n\nKeep both strict outdoor-versus-setpoint branches. Equal outdoor temperature and target make both branches false, even for a high preheat outlet. Do not replace them with preheat greater than max(outdoor,target) plus tolerance. Missing heating command is literal COALESCE with zero; missing required temperatures produce raw0. The complete preheatCoilBinding must assert the same coil for the heating actuator and leaving sensor before row evaluation.\n\n| Symbol | Meaning | Unit |\n| --- | --- | --- |\n| $c(t)$ | Current SQL comparison after native gates; SQL TRUE yields raw1, FALSE or NULL yields raw0. This is not confirmation. | 1 |\n| $T_{ph}(t)$ | Qualified temperature downstream of bound preheat coil; not inferred MAT/SAT. | °C |\n| $T_{sp}(t)$ | Explicit current discharge-air temperature setpoint consumed by source. | °C |\n| $T_{oa}(t)$ | Current measured BAS outdoor-intake temperature; never passive web weather. | °C |\n| $h(t)$ | Heating command controlling same physically qualified preheat coil. | % |\n| $h_0(t)$ | Literal SQL COALESCE of same-coil heating command with zero, percent. | % |\n| $h_{min}$ | Strict same-coil heating command open threshold. | % |\n| $\\Delta_{over}$ | Strict selected preheat temperature-rise threshold; temperature difference. | K |\n\n",
+  "allOtherCardAndNoteFields": "exactly unchanged"
+}
