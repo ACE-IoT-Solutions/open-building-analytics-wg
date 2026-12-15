@@ -1,0 +1,28 @@
+{
+  "id": "negative-pressure-proxy",
+  "kind": "boundary",
+  "ruleId": "openfdd.ahu-ducthi",
+  "sourceRuleId": "AHU-DUCTHI",
+  "proposedProfileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0,
+    "ductHighMargin": 50
+  },
+  "pollSeconds": 300,
+  "binding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "discharge_air_static_pressure": "discharge_air_static_pressure",
+      "discharge_air_static_pressure_setpoint": "discharge_air_static_pressure_setpoint",
+      "supply_fan_command": "supply_fan_command",
+      "supply_fan_operating_status": "supply_fan_operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "abs(-100)=100>49.768 and-100>-200+50=-150. Unknown fan permits magnitude evidence; do not replace abs(P) with P.",
+    "source": "Original SQL16b34032; newly authored after initial140replay and before this supplement replay; no native kernel."
+  },
+  "sourceSummaryBasis": "Exact decimal strings are independently replay-observed AFTER this input/manual-contract freeze; see the final per-case oracle-basis.json. Hand raw/confirmed/common counters remain separately attributable."
+}

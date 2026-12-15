@@ -1,0 +1,29 @@
+{
+  "id": "gap-resets-pending-streak",
+  "kind": "gap",
+  "ruleId": "openfdd.dmp-1",
+  "sourceRuleId": "DMP-1",
+  "proposedProfileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 600
+  },
+  "pollSeconds": 300,
+  "binding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "outdoor_air_intake_damper_position_command": "outdoor_air_intake_damper_position_command",
+      "outdoor_air_intake_temperature": "outdoor_air_intake_temperature",
+      "mixed_air_temperature": "mixed_air_temperature",
+      "supply_fan_operating_status": "supply_fan_operating_status",
+      "supply_fan_command": "supply_fan_command",
+      "operating_status": "operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Offsets0/300/600/4500/4800 hold300/300/0/300/0s. Gap3900s resets a nonzero true streak. SAT first row is startup false; its300s prior streak cannot join the300s returned streak. Others already confirm the second held interval before the gap.",
+    "source": "Open-FDD16b34032 exact SQL; OBA1897 screening projection"
+  },
+  "sourceSummaryBasis": "Exact decimal strings are independently replay-observed AFTER this input/manual-contract freeze; see the final per-case oracle-basis.json. Hand raw/confirmed/common counters remain separately attributable."
+}

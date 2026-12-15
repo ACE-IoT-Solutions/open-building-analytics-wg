@@ -1,4 +1,4 @@
-"""Immutable draft SQL-screening metadata bindings; no numerical evaluator."""
+"""Immutable six-screen metadata coupling; native arithmetic stays in target packages."""
 
 import json
 import math
@@ -39,9 +39,22 @@ def validate_card(card, root=ROOT):
         errors.append("Screening requires its exact numbered source procedure")
     if card["math"]["symbols"]:
         errors.append("Screening does not admit expression operands or foreign family symbols")
+    paths = {
+        "python": "packages/python/src/open_building_analytics/source_screening/public.py",
+        "rust": "packages/rust/crates/oba-rules/src/screening_profile.rs",
+    }
     for target, capability in card["implementations"].items():
-        if capability["status"] != "not_implemented" or capability["path"] is not None:
-            errors.append(f"Screening {target} has no admitted runtime")
+        status = capability["status"]
+        if status == "not_implemented":
+            if capability["path"] is not None:
+                errors.append(f"Unavailable screening {target} requires path:null")
+        elif (
+            target not in paths
+            or status not in {"implemented", "verified"}
+            or capability["path"] != paths[target]
+        ):
+            errors.append(f"Screening {target} lacks the fixed admitted target binding")
+
     return errors
 
 

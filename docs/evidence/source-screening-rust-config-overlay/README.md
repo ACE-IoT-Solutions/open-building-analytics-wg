@@ -1,0 +1,9 @@
+# Source screening Rust configuration ABI overlay
+
+This new worktree preserves the original b4d9 candidate and first-run evidence. Only configuration resolution changes: known fixed-ID lookup stays first; numeric parameters and confirmation wire validation precede binding; malformed bindings use invalid_binding. Confirmation wire underflow now becomes invalid_parameter at /params/confirmationSeconds. The source arithmetic path still returns the exact whole-batch SQLSTATE 22003 refusal. No predicate, hold, proof, startup, confirmation comparison, summary calculation or readonly binding definition changed.
+
+Forty-four configuration/typed controls were frozen before the correction. Thirty-seven retain their original hand facts, with the approved binding error code explicitly rebased in the new record; seven add smallest-positive conversion and simultaneous invalid-parameter/binding/clock priority cases. Historical outputs before correction are preserved. All 44 controls and two Cargo tests pass. The same 179 successful five-field outputs, four minimal source refusal envelopes, 57 parameter controls and 16 column controls pass unchanged. Historical aggregate183 counts success and refusal cases together, not183 successful five-field outputs.
+
+Strict Clippy, formatting, explicit Rust 1.85 all-targets and wasm32 compilation pass. Actual public dispatch and browser ABI remain outside this unregistered candidate. Public capability guards are owned by the admission layer; this function does not promote or bypass the six all-unavailable metadata claims. No registry publication occurred.
+
+All 34 original handoff pins are reverified in the untouched original tree. Every native file except config.rs and every fixture byte remain equal in the overlay. The temporary Cargo test points at the new hand-control file; its original source is retained here. Baseline evidence copied from the original tree is historical, and this receipt states the current policy.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UnwrapNestedRefs } from "vue";
+import SourceScreeningSummary from "./SourceScreeningSummary.vue";
 import SourceExecutionView from "./SourceExecutionView.vue";
 import type { usePlayground } from "../lib/playground/session";
 const emit = defineEmits<{ job: [id: string]; role: [name: string] }>();
@@ -79,6 +80,10 @@ defineProps<{ session: UnwrapNestedRefs<ReturnType<typeof usePlayground>> }>();
         </option>
       </select></label
     >
+    <SourceScreeningSummary
+      v-if="session.display?.screening"
+      v-bind="session.display.screening"
+    />
     <SourceExecutionView
       v-if="session.display?.source"
       :profile-id="session.display.source.profileId"
@@ -150,6 +155,14 @@ defineProps<{ session: UnwrapNestedRefs<ReturnType<typeof usePlayground>> }>();
         </p>
       </details></template
     >
+    <button
+      v-if="session.display?.screening"
+      type="button"
+      :disabled="session.busy"
+      @click="session.exportEvidence"
+    >
+      Download qualified binding and source summary JSON
+    </button>
     <button type="button" :disabled="session.busy" @click="session.exportCsv">
       Download selected full CSV results
     </button>

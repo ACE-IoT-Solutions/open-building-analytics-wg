@@ -1,0 +1,25 @@
+{
+  "id": "modern-microsecond-holds",
+  "kind": "irregular",
+  "ruleId": "openfdd.cmd-1",
+  "sourceRuleId": "CMD-1",
+  "proposedProfileId": "openfdd-ahu-screening-postgres-16b34032-v1",
+  "params": {
+    "confirmationSeconds": 0
+  },
+  "pollSeconds": 600,
+  "binding": {
+    "equipmentId": "AHU-six",
+    "sourceRoleColumns": {
+      "supply_fan_command": "supply_fan_command",
+      "supply_fan_operating_status": "supply_fan_operating_status"
+    },
+    "resolvedProofProvenance": "Explicit supplied model-qualified own-AHU or feeding-equipment proof; no resolver is inferred."
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "ISO source clocks carry exact1us/1us/0 holds; total2us is projected once, never obtained by epoch-f64 subtraction. Poll600 makes SAT startup one row.",
+    "source": "Open-FDD16b34032 exact SQL; OBA1897 screening projection"
+  },
+  "sourceSummaryBasis": "Exact decimal strings are independently replay-observed AFTER this input/manual-contract freeze; see the final per-case oracle-basis.json. Hand raw/confirmed/common counters remain separately attributable."
+}

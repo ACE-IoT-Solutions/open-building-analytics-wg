@@ -62,6 +62,12 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
                     paths.append(source_path)
             if language == "sql":
                 paths.extend((package / source_runtime / "upstream").rglob("*.json"))
+        screening_bindings = {
+            "python": package / "src/open_building_analytics/source_screening/_bindings",
+            "rust": package / "crates/oba-rules/src/source_screening/bindings",
+        }.get(language)
+        if screening_bindings is not None:
+            paths.extend(screening_bindings.glob("*.json"))
         if language == "axon":
             # Maintained runtime pins/bootstrap markers and hand input fixtures only.
             paths.extend(
