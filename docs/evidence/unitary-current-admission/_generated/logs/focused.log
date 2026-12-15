@@ -1,0 +1,27 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+...............................................F........................ [ 79%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_procedural_namespace_cannot_become_a_canonical_or_source_expression ___
+
+    def test_procedural_namespace_cannot_become_a_canonical_or_source_expression():
+        for path in (ROOT / "rules").glob("*/*/card.yaml"):
+            card = read(path)
+            if card["family"] == "vpacc":
+                card["logic"] = {"kind": "expression", "expression": {"constant": True}}
+            else:
+                card["math"]["symbols"][0]["vpaccOperand"] = "S"
+>           assert not validator("rule-card.schema.json", ROOT).is_valid(card)
+E           AssertionError: assert not True
+E            +  where True = is_valid({'applicability': {'limitations': 'Requires an installed cooling coil and real return sensor. It is not restricted to ...wn own-condition alarm reportability']}, 'category': 'control', 'derivedFrom': [], 'equipment': ['fan-coil-unit'], ...})
+E            +    where is_valid = Draft202012Validator(schema={'$id': 'https://open...d.schema.json', '$schema': 'https://json...020-12/schema', 'additi...additionalProperties': False, 'properties': {...}, 'required': [...], 'type': 'object'}}}}], ...}, format_checker=None).is_valid
+E            +      where Draft202012Validator(schema={'$id': 'https://open...d.schema.json', '$schema': 'https://json...020-12/schema', 'additi...additionalProperties': False, 'properties': {...}, 'required': [...], 'type': 'object'}}}}], ...}, format_checker=None) = validator('rule-card.schema.json', PosixPath('/private/tmp/oba-c7-current-admission-20261214'))
+
+packages/python/tests/vpacc_metadata/test_vpacc_metadata.py:95: AssertionError
+=========================== short test summary info ============================
+FAILED packages/python/tests/vpacc_metadata/test_vpacc_metadata.py::test_procedural_namespace_cannot_become_a_canonical_or_source_expression
+1 failed, 361 passed in 14.67s
