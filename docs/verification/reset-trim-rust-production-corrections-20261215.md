@@ -66,5 +66,55 @@ The existing poisoned-input test now requires exact equality with RESET/TRIM's
 own availability refusal. Source, legacy core and WASM routes already guard
 RESET/TRIM first and need no change. The full workspace suite then passed.
 
-The package SPDX metadata correction is also tracked separately; existing exact
-PostgreSQL terms remain unchanged.
+## Package license metadata
+
+The separate metadata correction changes `oba-rules`' SPDX expression to
+`MIT AND CC-BY-4.0 AND PostgreSQL` and makes NOTICE's distribution expression agree.
+It retains each component's existing license scope. The PostgreSQL copyright
+payload is byte-identical, SHA256
+`3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd`.
+Existing `src/**` inclusion already carries both the exact PostgreSQL and Open-FDD
+notices, so no include-list change is needed.
+
+Offline `cargo package -p oba-rules --locked --allow-dirty --no-verify` produced an
+archive whose normalized Cargo.toml has the corrected expression. Archive NOTICE,
+PostgreSQL terms, Open-FDD MIT terms and bundled LICENSE match the checkout byte
+for byte. `package-license-proof.json` pins the archive and payload hashes. This
+is metadata/payload proof; it does not claim an extracted package success path or
+public card capability. Nothing was published.
+
+## Final checks
+
+All Rust commands selected actual Rust 1.85.0 compiler, documentation tool and
+cargo through `RUSTC`, `RUSTDOC`, and PATH, with
+`CARGO_HOME=/tmp/oba-fc06-cargo-cache`; all cargo work was offline. Commands:
+
+```sh
+cargo fmt --all -- --check
+cargo test -p oba-rules reset_trim --offline --locked
+cargo test --workspace --offline --locked
+cargo clippy --workspace --all-targets --offline --locked -- -D warnings
+cargo clippy --workspace --all-targets --offline --locked -- \
+  -D warnings -A clippy::precedence -A clippy::nonminimal_bool
+python3 scripts/check_rust_types.py --check
+cargo run -p oba-cli --offline --locked -- conformance --out /tmp/rust-results.json
+cargo build -p oba-wasm --target wasm32-unknown-unknown --offline --locked
+```
+
+Results: 184 full workspace tests passed, including 23 RESET/TRIM unit tests.
+All 70 + 174 + 20 + 6 expected full responses passed natively and through the
+controlled actual-module Node/WASM build. The public Node/WASM hostile-proxy and
+unavailable-family test also passed. Rust conformance passed 2810/2810, generated
+Rust TypeScript declarations matched, and formatting passed. Strict clippy still
+reports exactly the inherited precedence warning at `openfdd_profile/numeric.rs:301`
+and nonminimal Boolean warning at `classifier/config.rs:42`; the scoped command
+passes. No source-level lint allowances were added.
+
+`final-validation.json` records the results and byte parity against the supplied
+integration base. `kernel.rs`, `clock.rs`, `float.rs`, `numeric.rs` and
+`admission.rs` are unchanged. Every original private Rust frozen-file hash still
+matches and the original FREEZE SHA256 remains
+`349f68e3203a7657b81001d11675467e801144628d6e0cb9353500789db8f560`.
+No card, shared expectation, global serde configuration, VPACC kernel or Source
+profile changed. Public success-path package proof remains pending separate source
+card admission.
