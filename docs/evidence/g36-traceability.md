@@ -233,3 +233,14 @@ The [fifteen-condition public acceptance](fc13-fc15-live-acceptance.md) now pass
 1,005 exact worker cases, sixteen HTTPS pages/downloads,48 green cells and49 UI checks.
 PR16 CI49222466920 and mainCI49223404420 pass; deployment49223443817 succeeds.
 This establishes public native/page regression evidence, not dataset, lesson or full-workplan closure.
+
+The later current-base C6 admission preserves all87 prior card bytes and all8,541 vector
+files. Its seven actual reports cover2,382 Python/Rust cases,1,418 PostgreSQL/R/Axon
+cases and1,005 DuckDB/CDL cases:104 definitions and273 verified cells. These include
+17 draft C6 conditions with separate completed-window outputs, not a G36 alarm-series
+projection. The [current admission](aircx-final-admission/README.md) retains the first
+193-browser run (189 passes/four fixture failures),44 corrected focused checks and
+mounted acceptance. The [15×14 canonical page ledger](canonical-page-acceptance/README.md)
+adds required controller/proof anchors and worked examples without changing predicates.
+[Public87 acceptance](public87-acceptance/receipt.json) remains the deployed D1 scope;
+C6 public104 acceptance and final exact-head CI are separate pending gates.

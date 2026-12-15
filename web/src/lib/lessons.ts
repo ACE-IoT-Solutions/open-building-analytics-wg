@@ -42,6 +42,7 @@ export interface Lesson {
   sources: string[];
   sections: LessonSection[];
   unavailableRules?: string[];
+  nativeRules?: string[];
 }
 // Small authored lesson texts load with the index; large rule examples stay lazy.
 const modules = import.meta.glob<Lesson>("../data/lessons/*.json", {
@@ -59,6 +60,7 @@ const order = [
   "terminal-units",
   "cusum",
   "plants",
+  "aircx-completed-windows",
   "sensor-validation",
   "data-bindings",
   "alarm-fatigue",

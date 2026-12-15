@@ -1,6 +1,8 @@
 //! Native, SI-only educational screening rules with elapsed-time semantics.
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
+/// Completed-window AIRCx batch APIs with explicit commissioned cohort binding.
+pub mod aircx;
 /// Handwritten APAR batch evaluation with explicit qualified hardware/context binding.
 pub mod apar;
 pub mod classifier;
@@ -156,6 +158,13 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    if id.starts_with("aircx.") {
+        aircx::preflight(id).map_err(|e| e.to_string())?;
+        return Err(
+            "batch_only: use aircx::evaluate_condition with explicit aircx_binding and completed-window output"
+                .into(),
+        );
+    }
     if describe(id)?["pipeline"].get("sourceScreening").is_some() {
         require_native(id)?;
         return Err(

@@ -1,0 +1,157 @@
+{
+  "id": "econ-sensor-mixing-count20",
+  "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+  "kind": "boundary",
+  "title": "Mixing inclusive20 samples at1800seconds",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic ownAHU explicit aligned sensor/controller cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {
+            "memberId": "proof.1",
+            "equipmentId": "AHU-A",
+            "column": "proof",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "outdoor.1",
+            "equipmentId": "AHU-A",
+            "column": "outdoor",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "return.1",
+            "equipmentId": "AHU-A",
+            "column": "return",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {
+            "memberId": "mixed.1",
+            "equipmentId": "AHU-A",
+            "column": "mixed",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "cooling.1",
+            "equipmentId": "AHU-A",
+            "column": "cooling",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {
+            "memberId": "damper.1",
+            "equipmentId": "AHU-A",
+            "column": "damper",
+            "provenance": "Shape-only authored binding, no installation claim"
+          }
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 19,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 20.0,
+          "return": 30.0,
+          "mixed": 15.0,
+          "damper": 50,
+          "cooling": 0
+        }
+      },
+      {
+        "startMicroseconds": "1800000000",
+        "stepMicroseconds": "90000000",
+        "repeat": 1,
+        "values": {
+          "equipment_id": "AHU-A",
+          "proof": 1,
+          "outdoor": 20.0,
+          "return": 30.0,
+          "mixed": 15.0,
+          "damper": 50,
+          "cooling": 0
+        }
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Nineteen observations0..1620 every90s plus original1800s give exactly20, span1800 with lastgap180<=300. Inclusive>=20 mixing gate assesses: constant paired9/27 have exact means9/27, first conjunction true, fault. This kills a strict>20 gate. No fully-open timer at damper50.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "°F:86",
+      "°F:59"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+      "ea926 append-current/independent sensor collectors/latches",
+      "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

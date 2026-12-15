@@ -42,6 +42,16 @@ def test_all_old_schema_branches_exact_from_pre_registration_snapshot():
         ).read_text()
     )
     after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+    # Project only C6's additive namespace; preserve the complete older schema below it.
+    outer = after["allOf"][0]
+    assert outer["if"] == {"properties": {"pipeline": {"required": ["aircx"]}}}
+    assert after["properties"]["pipeline"]["oneOf"][-1]["required"] == ["aircx"]
+    after["properties"]["outputs"] = outer["else"]["properties"]["outputs"]
+    after["allOf"] = outer["else"]["allOf"]
+    after["properties"]["pipeline"]["oneOf"].pop()
+    assert after["properties"]["math"]["properties"]["symbols"]["items"]["properties"].pop(
+        "aircxOperand"
+    ) == {"type": "string", "minLength": 1}
     assert before["allOf"][:-1] == after["allOf"][:-1]
     # Only the last independently namespaced profile's two implementation guards change.
     after["allOf"][-1]["then"]["properties"]["implementations"] = before["allOf"][-1]["then"][

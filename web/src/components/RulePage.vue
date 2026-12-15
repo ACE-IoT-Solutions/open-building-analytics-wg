@@ -9,6 +9,9 @@ import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
 import UnitaryFigures from "./UnitaryFigures.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
+import AircxDefinition from "./AircxDefinition.vue";
+import AircxInteractive from "./AircxInteractive.vue";
+import AircxExamples from "./AircxExamples.vue";
 import VpaccDefinition from "./VpaccDefinition.vue";
 import SourceScreeningDetails from "./SourceScreeningDetails.vue";
 import RuleTimingPolicy from "./RuleTimingPolicy.vue";
@@ -99,8 +102,9 @@ function download(value: unknown, filename: string) {
       <OperatingStates :rule-id="rule.id" />
     </details>
     <h2>Measurements in context</h2>
+    <AircxDefinition v-if="rule.aircxPresentation" :rule="rule" />
     <SourceProfileDetails
-      v-if="rule.sourceProfile"
+      v-else-if="rule.sourceProfile"
       :rule="rule"
       :profile="rule.sourceProfile"
       :highlighted="highlighted"
@@ -186,6 +190,11 @@ function download(value: unknown, filename: string) {
         This draft preserves the literal SQL comparison and numbered screening
         procedure. It does not substitute a canonical or browser evaluator.
       </p>
+      <p v-else-if="rule.aircxPresentation">
+        This completed-window condition is a fixed procedure over qualified
+        cohorts, collectors and local dates. Read-only labels describe stored
+        evidence; they are not an executable Boolean or browser evaluator.
+      </p>
       <p v-else>
         This VPACC condition is an explicitly specified procedure. It has no
         substitute Boolean or CDL expression.
@@ -196,6 +205,12 @@ function download(value: unknown, filename: string) {
         </li>
       </ol>
       <p>{{ rule.logic.cdlReason }}</p>
+      <LogicDiagram
+        v-if="rule.aircxPresentation"
+        :graph="rule.figureData.logic.graph"
+        :viewer-id="`${rule.id}-collector-policy`"
+        viewer-label="Completed-window collector policy diagram"
+      />
     </template>
     <template v-else>
       <p v-if="rule.sourceProfile">
@@ -277,6 +292,16 @@ function download(value: unknown, filename: string) {
     </div>
     <h2>Timing example</h2>
     <RuleTimingPolicy :rule="rule" />
+    <AircxInteractive
+      v-if="
+        rule.aircxPresentation &&
+        rule.implementations.rust.status !== 'not_implemented' &&
+        rule.implementations.rust.path
+      "
+      :key="rule.id"
+      :rule="rule"
+    />
+    <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="
         rule.vectors.length &&
@@ -399,14 +424,14 @@ function download(value: unknown, filename: string) {
     </section>
     <h2>
       {{
-        rule.unitaryVectors
+        rule.unitaryVectors || rule.aircxVectors
           ? "Hand vectors (native unavailable)"
           : "Golden vectors"
       }}
     </h2>
     <ul>
       <li
-        v-for="item in rule.unitaryVectors || rule.vectors"
+        v-for="item in rule.aircxVectors || rule.unitaryVectors || rule.vectors"
         :key="item.case.id"
       >
         {{ item.case.title }} ({{ item.case.kind }})
@@ -414,7 +439,9 @@ function download(value: unknown, filename: string) {
           Download vector
         </button>
         <span
-          v-for="filename in ['input.csv', 'case.json', 'expected.json']"
+          v-for="filename in rule.aircxVectors
+            ? ['case.json', 'expected.json']
+            : ['input.csv', 'case.json', 'expected.json']"
           :key="filename"
         >
           ·

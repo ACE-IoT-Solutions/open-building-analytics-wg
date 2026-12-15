@@ -1,10 +1,13 @@
 import type { Rule } from "../generated/cards";
 import type { Profile } from "./types";
-/** Source metadata capability admission; this does not establish vector verification. */
+/** Source metadata capability admission; this does not establish vector verification. C6 completed windows use their separate explicit-cohort workspace. */
 export function nativeProfiles(cards: Rule[]): Profile[] {
   return cards
-    .filter((card) =>
-      ["implemented", "verified"].includes(card.implementations.rust.status),
+    .filter(
+      (card) =>
+        ["implemented", "verified"].includes(
+          card.implementations.rust.status,
+        ) && !("aircx" in card.pipeline),
     )
     .map((card) => ({
       id: card.id,

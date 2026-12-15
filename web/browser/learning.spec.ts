@@ -12,6 +12,55 @@ for (const lesson of lessons.filter((item) => item.status !== "pre-native")) {
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    if (lesson.status === "native-completed-window") {
+      expect(lesson.id).toBe("aircx-completed-windows");
+      expect(lesson.nativeRules).toHaveLength(17);
+      const reasoning = lesson.sections.find(
+        (section: { workedExample?: unknown }) => section.workedExample,
+      );
+      expect(reasoning).toBeDefined();
+      await page.goto(`/#learn/${lesson.id}/${reasoning.id}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        lesson.title,
+      );
+      await expect(
+        page.getByRole("complementary", { name: "Worked reasoning" }),
+      ).toBeVisible();
+      const examples = page.getByRole("complementary", {
+        name: "Native completed-window examples",
+      });
+      await expect(examples).toBeVisible();
+      await expect(examples.getByRole("link")).toHaveCount(17);
+      await expect(
+        page.getByRole("button", { name: "Open live example" }),
+      ).toHaveCount(0);
+      for (const id of lesson.nativeRules) {
+        await expect(
+          examples.getByRole("link", { name: id, exact: true }),
+        ).toHaveAttribute("href", `#rules/${id}`);
+      }
+      await examples
+        .getByRole("link", { name: lesson.nativeRules[0], exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Evaluate native C6", exact: true })
+        .click();
+      const output = page.getByRole("region", {
+        name: "Actual native completed-window result",
+        exact: true,
+      });
+      await expect(output).toBeVisible();
+      await expect(output).toContainText(lesson.nativeRules[0]);
+      await expect(output).not.toContainText("fault seconds");
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(
+        results.violations.filter((item) =>
+          ["serious", "critical"].includes(item.impact ?? ""),
+        ),
+      ).toEqual([]);
+      expect(errors).toEqual([]);
+      return;
+    }
     const demoSection = lesson.sections.find(
       (section: { demo?: unknown }) => section.demo,
     );

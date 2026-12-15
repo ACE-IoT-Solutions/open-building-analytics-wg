@@ -55,7 +55,29 @@ fn compare(a: &Value, b: &Value, path: &str) {
 }
 #[test]
 fn compiled_catalog_matches_positive_authority() {
-    assert_eq!(oba_rules::metadata().len(), 87);
+    let mut expected = std::collections::BTreeSet::new();
+    for family in fs::read_dir(root().join("rules")).unwrap() {
+        let family = family.unwrap().path();
+        if !family.is_dir() {
+            continue;
+        }
+        for entry in fs::read_dir(family).unwrap() {
+            let path = entry.unwrap().path().join("card.yaml");
+            if !path.is_file() {
+                continue;
+            }
+            let card: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            assert!(expected.insert(card["id"].as_str().unwrap().to_owned()));
+        }
+    }
+    let actual: std::collections::BTreeSet<_> = oba_rules::metadata()
+        .into_iter()
+        .map(|card| card["id"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(actual, expected);
+    for id in IDS {
+        assert!(actual.contains(id));
+    }
     if std::env::var_os("OBA_SCREENING_REQUIRE_NATIVE").is_some() {
         assert!(
             native(),

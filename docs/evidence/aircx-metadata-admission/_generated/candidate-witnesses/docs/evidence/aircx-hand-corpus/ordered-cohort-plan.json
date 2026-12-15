@@ -1,0 +1,29 @@
+{
+  "scope": "Literal ordered member arithmetic before whole expected outputs; no evaluator",
+  "controls": [
+    {
+      "id": "target-order-lost-small-addend",
+      "orderedSourceMembers": [
+        1e+16,
+        1,
+        -1e+16
+      ],
+      "handSum": 0,
+      "handMean": 0,
+      "restOfDayTargetMean": 0,
+      "handRange": 0
+    },
+    {
+      "id": "target-order-cancellation-first",
+      "orderedSourceMembers": [
+        1e+16,
+        -1e+16,
+        1
+      ],
+      "handSum": 1,
+      "handMean": 0.3333333333333333,
+      "handRangeHex": "0x1.5555555555555p-2"
+    }
+  ],
+  "derivation": "At binary64 1e16, spacing is 2. The tie 1e16+1 rounds to even 1e16; subtracting 1e16 then gives zero. Cancellation first gives exact zero plus exact one; division by exact three rounds once to 0x1.5555555555555p-2. All subsequent ordered cohort values are exact source Fahrenheit zero. The explicit order is binding order, not column-name sorting. Primitive conversion witnesses preserve every source value bit exactly."
+}

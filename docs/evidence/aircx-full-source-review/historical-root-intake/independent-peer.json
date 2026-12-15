@@ -1,0 +1,93 @@
+{
+  "reviewer": {
+    "kind": "independent_agent",
+    "agent": "/root/spec",
+    "date": "2026-12-14"
+  },
+  "scope": "Bounded read-only primary-source intake review; no rules, vectors, kernels, numerical oracle or certification/legal applicability assessment",
+  "verdict": "CLEAR_WITH_TWO_ADDITIONAL_SOURCE_CONFLICTS",
+  "reviewedFiles": [
+    {
+      "path": "/tmp/oba-aircx-source-intake-20261214/docs/evidence/aircx-intake/source-pins.json",
+      "sha256": "91f213299c789d15ae4a1e842e62997c5fd092f545f58f1d4128d1b60e2c0614"
+    },
+    {
+      "path": "/tmp/oba-aircx-source-intake-20261214/docs/evidence/aircx-intake/hot-water-candidate.json",
+      "sha256": "4f285b44536d4e533adf3d81fd970b0e6e680651bd631d4beb061f9323631895"
+    },
+    {
+      "path": "/tmp/oba-aircx-source-intake-20261214/docs/evidence/aircx-intake/intake.md",
+      "sha256": "a930104212e0a8ae2dd1b320f55d4ac6388198813d910954c69e816b46411018"
+    },
+    {
+      "path": "/tmp/oba-aircx-source-intake-20261214/docs/evidence/aircx-intake/manifest.json",
+      "sha256": "6fb8e081d3c38f41d5b996cbabdde29344ce6f7fa16a347edd4aa09f80a4b584"
+    }
+  ],
+  "primaryPins": [
+    {
+      "path": "/tmp/oba-c6-source-20261214/pnnl-27338.pdf",
+      "sha256": "58d7b662086a87ec38ee36877b78cb6d8481240ec46aa6f6b40afee5f6ab7f11"
+    },
+    {
+      "path": "/tmp/oba-c6-source-20261214/cec-2025-reference-appendices.pdf",
+      "sha256": "46b0d52ee3bb06df326c316c7c4e2f2afb599cf2d56f3ee2978fc90dcc11ea13"
+    }
+  ],
+  "checks": [
+    {
+      "id": "five-hot-water-prose-extractions",
+      "result": "match",
+      "details": "All five thresholds, strict inequalities, elapsed>=window prose and count>20 prose agree with sections4.2.2 through4.6.2. Windowed leaf defaults60min, daily reset at midnight, and listed-but-unused supply-reset60min are accurately qualified."
+    },
+    {
+      "id": "common-prose-prerequisites",
+      "result": "match",
+      "details": "Section4.1 printed4.1-4.2 specifies at least one boiler operational/ON, strict2.5<DP<25psi,125<HWST<190F,115<HWRT<180F, main120min and required count20. Figure4.1 conflicts below."
+    },
+    {
+      "id": "inventory-seventeen",
+      "result": "match",
+      "details": "Contents and actual section headings2.2-2.8,3.2-3.6,4.2-4.6 establish7airside+5economizer+5hot-water diagnostics. Candidate section/subsection references match. No independent detailed review of all12airside/economizer numerical algorithms claimed."
+    },
+    {
+      "id": "ja6-categories",
+      "result": "match",
+      "details": "Official2025 JA6.3.1(f), printedJA6-4, lists air-temperature sensor failure/fault; not economizing when it should; economizing when it should not; damper not modulating; excess outdoor air. Intake correctly treats these as certification requirements rather than five new algorithms. JA6.3 spansJA6-3 throughJA6-10."
+    },
+    {
+      "id": "pins",
+      "result": "pass",
+      "details": "Both exact PDF SHA256/byte lengths and all3 intake manifest file hashes verified locally."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PNNL-HW-MINIMUM-CONFLICT",
+      "severity": "source_contract_pending",
+      "locator": "PNNL-27338 section4.1 printed4.2 versus Figure4.1 printed4.3/PDF93",
+      "details": "Prose defaultsMinHWST125F/MinHWRT115F; actual Figure4.1 default box prints100F/90F. Candidate chooses prose accurately but does not yet enumerate this additional figure conflict. Decide/label the interpretation before any common-gate expected arrays."
+    },
+    {
+      "id": "PNNL-HW-MAXDP-SIGN",
+      "severity": "source_contract_pending",
+      "locator": "PNNL-27338 section4.1 printed4.1 versus Figure4.1 printed4.3/PDF93",
+      "details": "Prose requiresHWLoopDP<MaxDP. Actual figure decision isHWLoopDP>MaxDP withYes continuing andNo logging pressure higher than maximum, internally inconsistent. Candidate prose gate is accurate; explicitly register apparent figure sign/branch defect rather than silently claiming diagram parity."
+    }
+  ],
+  "existingLimitsConfirmed": [
+    "Main120min versus leaf60min remains unresolved.",
+    "Main Figure4.2/4.3/4.4 counts>=20 differ from leaf prose>20; exact20 needs a named interpretation.",
+    "Daily midnight needs explicit reporting calendar/timezone; no sourceUTC inference.",
+    "Cross-equipment averaging at a timestamp and subsequent temporalAVG must be qualified; scalar aliases alone do not establish aggregation weights/cohorts.",
+    "Controller corrections remain outside detector scope.",
+    "VOLTTRON revision/defaults and inaccessible finalIECC2024 citation remain pending; no legal applicability or certification claim.",
+    "No extra low-load gate appears in section4.6.2 low-delta diagnostic."
+  ],
+  "visualWitness": {
+    "path": "/tmp/oba-c6-source-20261214/figure4-1-peer.png",
+    "sha256": "b0a2c131446aee7ea77640789f84f88a7f69558ccaef4b30d94b4e78bce3f948",
+    "method": "pdftoppm actual PDF93, independently visually inspected"
+  },
+  "mutations": "None to Root intake, PDFs, APAR checkpoint or any shared project file"
+}

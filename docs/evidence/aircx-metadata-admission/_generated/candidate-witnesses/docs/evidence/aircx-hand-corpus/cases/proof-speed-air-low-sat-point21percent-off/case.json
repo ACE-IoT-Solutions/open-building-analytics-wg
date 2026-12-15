@@ -1,0 +1,97 @@
+{
+  "id": "proof-speed-air-low-sat-point21percent-off",
+  "conditionId": "aircx.air.low-sat",
+  "kind": "boundary",
+  "title": "Explicit speed point21percent-off",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.air.low-sat",
+    "groupId": "airside",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 60,
+    "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+    "proof": {
+      "kind": "mean-speed",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "%",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Explicit source-selected complete speed proof; no status fallback"
+      }
+    },
+    "cohorts": {
+      "supplyTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {"memberId": "supply.1", "equipmentId": "AHU-A", "column": "supply", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "ductPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {"memberId": "pressure.1", "equipmentId": "AHU-A", "column": "pressure", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneDampers": {
+        "cohortId": "dampers",
+        "unit": "%",
+        "members": [
+          {"memberId": "dampers.1", "equipmentId": "AHU-A", "column": "dampers", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "zoneReheat": {
+        "cohortId": "reheat",
+        "unit": "%",
+        "members": [
+          {"memberId": "reheat.1", "equipmentId": "AHU-A", "column": "reheat", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "optionalTargets": {
+      "supplyTemperatureTarget": {"kind": "absent", "reason": "Not commissioned"},
+      "ductPressureTarget": {"kind": "absent", "reason": "Not commissioned"}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "dampers",
+      "equipment_id",
+      "pressure",
+      "proof",
+      "reheat",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "60000000",
+        "repeat": 32,
+        "values": {"equipment_id": "AHU-A", "proof": 0.21, "supply": 20.0, "pressure": 249.08891, "dampers": 50, "reheat": 100}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Explicitbinding chooses complete mean-speed proof in SIpercent. Source/OBA threshold20percent is included in parameterEvidence. .21 is.21percent, not21percent; no fraction inference, knownOFF. AIR retains complete-parent daily policy; ECON knownOFF skips unusedmean conversions. No implicit status fallback or boiler-speed proof is introduced.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "inH2O:1"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 2.2.2–2.2.3 Figure2.9",
+      "ea926 operational AIR OLD bank/full-parent/concurrent startup rules"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

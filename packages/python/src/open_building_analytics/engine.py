@@ -66,6 +66,11 @@ def run(
     status = capability.get("status") if isinstance(capability, dict) else None
     if not isinstance(status, str) or status not in {"implemented", "verified"}:
         raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+    if "aircx" in card["pipeline"]:
+        raise ValueError(
+            "batch_only: use evaluate_aircx with explicit aircx_binding and exact "
+            "completed-window output; canonical raw/confirmed projection is unavailable"
+        )
     if "sourceScreening" in card["pipeline"]:
         from .source_screening.contracts import ScreeningError
         from .source_screening.public import evaluate_batch

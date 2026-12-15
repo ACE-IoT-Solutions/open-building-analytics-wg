@@ -1,0 +1,117 @@
+{
+  "id": "hw-high-pressure-missing-cohort-outdoor-member-a",
+  "conditionId": "aircx.hw.high-loop-pressure",
+  "kind": "missing",
+  "title": "Required outdoorTemperature membera unknown; preserve whole cohort",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.hw.high-loop-pressure",
+    "groupId": "hot-water",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 300,
+    "scopeProvenance": "Synthetic explicit full ordered HW loop cohort; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "loopPressure": {
+        "cohortId": "pressure",
+        "unit": "Pa",
+        "members": [
+          {"memberId": "pressure.1", "equipmentId": "AHU-A", "column": "pressure", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "supplyWaterTemperature": {
+        "cohortId": "supply",
+        "unit": "°C",
+        "members": [
+          {"memberId": "supply.1", "equipmentId": "AHU-A", "column": "supply", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnWaterTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "pumpCommands": {
+        "cohortId": "pumps",
+        "unit": "%",
+        "members": [
+          {"memberId": "pumps.1", "equipmentId": "AHU-A", "column": "pumps", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {"memberId": "outdoor.1.a", "equipmentId": "AHU-A", "column": "outdoor__a", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"},
+          {"memberId": "outdoor.1.b", "equipmentId": "AHU-A", "column": "outdoor__b", "provenance": "Synthetic distinct declared aggregate member; fixed order, no point dropping"}
+        ],
+        "scopeProvenance": "Fixed two-member ordered source-role inventory; both required for a mean"
+      }
+    },
+    "optionalTargets": {
+      "loopPressureTarget": {"kind": "absent", "reason": "Not commissioned"},
+      "supplyWaterTemperatureTarget": {"kind": "absent", "reason": "Not commissioned"}
+    }
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "equipment_id",
+      "outdoor__a",
+      "outdoor__b",
+      "pressure",
+      "proof",
+      "pumps",
+      "return",
+      "supply"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "300000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "proof": 1, "pumps": 50, "supply": 65.55555555555556, "return": 54.44444444444444, "outdoor__a": null, "outdoor__b": 21.11111111111111}
+      },
+      {
+        "startMicroseconds": "300000000",
+        "stepMicroseconds": "300000000",
+        "repeat": 24,
+        "values": {"equipment_id": "AHU-A", "pressure": 68947.57293168, "proof": 1, "pumps": 50, "supply": 65.55555555555556, "return": 54.44444444444444, "outdoor__a": 21.11111111111111, "outdoor__b": 21.11111111111111}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "This is a DATA-cell hole: both fixed member columns remain declared. At first original row, membera is null and its partner is known; the requiredleaf cohort cannot drop a member or read only one endpoint. Every later row duplicates the original bounded known wire value in both members, so exact ordered sum/divide2 preserves that value. Global parent remains eligible; only the selected DP-specific OAT collection is unknown; no global HW temperature/daily prerequisite is introduced. Original template hw-high-pressure-missing preserves all literal phase times, bounds, verdicts, means and RLE apart from this explicitly declared cohort/parent qualification. No evaluator is used.",
+    "canonicalWireWitnessIds": [
+      "psi:10",
+      "°F:150",
+      "°F:130",
+      "°F:70"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 4.2.1–4.2.2 Figure4.5",
+      "ea926 operational HW append-current/short-circuit/full-parent contract",
+      "Member-hole projection hand-plan: fixed all-member means, no proof-ANY projection"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

@@ -1,0 +1,72 @@
+FFFF..                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_reserved_identity_is_never_numeric_member_even_empty[proof-identity-alias] _
+
+control = {'code': 'invalid_configuration', 'id': 'proof-identity-alias', 'identityColumn': 'equipment_id', 'path': '/binding/proof/cohort/members/0/column', ...}
+
+    @pytest.mark.parametrize('control', CONTROLS['negatives'], ids=lambda c: c['id'])
+    def test_reserved_identity_is_never_numeric_member_even_empty(control):
+        binding = binding_for(control)
+        with pytest.raises(ContractError) as caught:
+            inspect_request(CASE['conditionId'], binding, {'columns': [], 'rows': []})
+>       assert (caught.value.code, caught.value.path) == (control['code'], control['path'])
+E       AssertionError: assert ('missing_col...umns/dampers') == ('invalid_con...ers/0/column')
+E         
+E         At index 0 diff: 'missing_column' != 'invalid_configuration'
+E         Use -v to get more diff
+
+docs/evidence/aircx-static-identity-overlay/test_static_identity.py:45: AssertionError
+_ test_reserved_identity_is_never_numeric_member_even_empty[mean-identity-alias] _
+
+control = {'code': 'invalid_configuration', 'id': 'mean-identity-alias', 'identityColumn': 'equipment_id', 'path': '/binding/cohorts/supplyTemperature/members/0/column', ...}
+
+    @pytest.mark.parametrize('control', CONTROLS['negatives'], ids=lambda c: c['id'])
+    def test_reserved_identity_is_never_numeric_member_even_empty(control):
+        binding = binding_for(control)
+        with pytest.raises(ContractError) as caught:
+            inspect_request(CASE['conditionId'], binding, {'columns': [], 'rows': []})
+>       assert (caught.value.code, caught.value.path) == (control['code'], control['path'])
+E       AssertionError: assert ('missing_col...umns/dampers') == ('invalid_con...ers/0/column')
+E         
+E         At index 0 diff: 'missing_column' != 'invalid_configuration'
+E         Use -v to get more diff
+
+docs/evidence/aircx-static-identity-overlay/test_static_identity.py:45: AssertionError
+_ test_reserved_identity_is_never_numeric_member_even_empty[selected-target-identity-alias] _
+
+control = {'code': 'invalid_configuration', 'id': 'selected-target-identity-alias', 'identityColumn': 'equipment_id', 'path': '/binding/optionalTargets/supplyTemperatureTarget/members/0/column', ...}
+
+    @pytest.mark.parametrize('control', CONTROLS['negatives'], ids=lambda c: c['id'])
+    def test_reserved_identity_is_never_numeric_member_even_empty(control):
+        binding = binding_for(control)
+        with pytest.raises(ContractError) as caught:
+            inspect_request(CASE['conditionId'], binding, {'columns': [], 'rows': []})
+>       assert (caught.value.code, caught.value.path) == (control['code'], control['path'])
+E       AssertionError: assert ('missing_col...umns/dampers') == ('invalid_con...ers/0/column')
+E         
+E         At index 0 diff: 'missing_column' != 'invalid_configuration'
+E         Use -v to get more diff
+
+docs/evidence/aircx-static-identity-overlay/test_static_identity.py:45: AssertionError
+_ test_reserved_identity_is_never_numeric_member_even_empty[unselected-target-identity-alias] _
+
+control = {'code': 'invalid_configuration', 'id': 'unselected-target-identity-alias', 'identityColumn': 'equipment/id~raw', 'path': '/binding/optionalTargets/ductPressureTarget/members/0/column', ...}
+
+    @pytest.mark.parametrize('control', CONTROLS['negatives'], ids=lambda c: c['id'])
+    def test_reserved_identity_is_never_numeric_member_even_empty(control):
+        binding = binding_for(control)
+        with pytest.raises(ContractError) as caught:
+            inspect_request(CASE['conditionId'], binding, {'columns': [], 'rows': []})
+>       assert (caught.value.code, caught.value.path) == (control['code'], control['path'])
+E       AssertionError: assert ('missing_col...umns/dampers') == ('invalid_con...ers/0/column')
+E         
+E         At index 0 diff: 'missing_column' != 'invalid_configuration'
+E         Use -v to get more diff
+
+docs/evidence/aircx-static-identity-overlay/test_static_identity.py:45: AssertionError
+=========================== short test summary info ============================
+FAILED docs/evidence/aircx-static-identity-overlay/test_static_identity.py::test_reserved_identity_is_never_numeric_member_even_empty[proof-identity-alias]
+FAILED docs/evidence/aircx-static-identity-overlay/test_static_identity.py::test_reserved_identity_is_never_numeric_member_even_empty[mean-identity-alias]
+FAILED docs/evidence/aircx-static-identity-overlay/test_static_identity.py::test_reserved_identity_is_never_numeric_member_even_empty[selected-target-identity-alias]
+FAILED docs/evidence/aircx-static-identity-overlay/test_static_identity.py::test_reserved_identity_is_never_numeric_member_even_empty[unselected-target-identity-alias]
+4 failed, 2 passed in 0.05s

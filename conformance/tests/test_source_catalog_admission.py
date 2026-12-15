@@ -19,6 +19,10 @@ from packages.sql.harness import run as sql  # noqa: E402
 
 SOURCE_IDS = {f"openfdd.fc{number}" for number in range(1, 16)}
 APAR_IDS = {f"apar.r{number:02}" for number in range(1, 29)}
+AIRCX_IDS = {
+    row["conditionId"]
+    for row in json.loads((ROOT / "spec/aircx/registry.json").read_text())["conditions"]
+}
 SCREENING_IDS = {
     "openfdd." + slug
     for slug in ("ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1")
@@ -31,7 +35,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
     }
     assert identifiers == maintained
-    assert len(SOURCE_IDS) == 15 and len(APAR_IDS) == 28
+    assert len(SOURCE_IDS) == 15 and len(APAR_IDS) == 28 and len(AIRCX_IDS) == 17
     assert set(engine.PREDICATES) == {f"g36.mzvav.fc{n:02}" for n in range(1, 16)} | {
         "oba.sensor.flatline"
     }
@@ -42,7 +46,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         identifier
         for identifier in identifiers
         if describe(identifier)["implementations"]["python"]["status"] != "not_implemented"
-    } == existing | APAR_IDS | SCREENING_IDS
+    } == existing | APAR_IDS | SCREENING_IDS | AIRCX_IDS
     for identifier in SCREENING_IDS:
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
@@ -50,6 +54,15 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
             card["pipeline"]["sourceScreening"]["id"]
             == "openfdd-ahu-screening-postgres-16b34032-v1"
         )
+        for language, entry in card["implementations"].items():
+            if language in {"python", "rust"}:
+                assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
+            else:
+                assert entry["status"] == "not_implemented" and entry["path"] is None
+    for identifier in AIRCX_IDS:
+        card = describe(identifier)
+        assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+        assert card["status"] == "draft" and card["specVersion"] == "0.4.0"
         for language, entry in card["implementations"].items():
             if language in {"python", "rust"}:
                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()

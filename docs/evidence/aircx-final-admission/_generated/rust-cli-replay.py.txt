@@ -1,0 +1,15 @@
+import importlib.util,json,subprocess,hashlib
+from pathlib import Path
+root=Path('/tmp/oba-aircx-native-current-admission-20261215');binary=Path('/tmp/oba-aircx-final-rust-cli-installed-20261215/bin/oba-cli');out=Path('/tmp/oba-aircx-final-rust-cli-check-20261215/c6');out.mkdir()
+spec=importlib.util.spec_from_file_location('literal',root/'conformance/aircx.py');lit=importlib.util.module_from_spec(spec);spec.loader.exec_module(lit)
+counts={};captures=[]
+for cp in sorted((root/'rules/aircx').glob('*/vectors/*/case.json')):
+ case=json.loads(cp.read_text());frame=lit.decode_case(case);expected=lit.decode_expected(json.loads(cp.with_name('expected.json').read_text()),frame)
+ request={'frame':frame,'parameters':case.get('parameters',{}),'aircx_binding':case['binding']};(out/'request.json').write_text(json.dumps(request,allow_nan=False))
+ p=subprocess.run([str(binary),'aircx','--rule',case['conditionId'],'--request','request.json'],cwd=out,text=True,capture_output=True)
+ actual=json.loads(p.stdout);errors=lit.compare(actual,expected);assert not errors,(case['id'],errors[:3],p.stderr)
+ assert p.returncode==(2 if 'error' in expected else 0)
+ counts[case['conditionId']]=counts.get(case['conditionId'],0)+1;captures.append({'ruleId':case['conditionId'],'caseId':case['id'],'aircxExecution':actual})
+assert sum(counts.values())==454 and len(counts)==17
+(out/'capture.json').write_text(json.dumps(captures,separators=(',',':'))+'\n')
+receipt={'exactTenFieldCases':454,'conditions':17,'binarySha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'captureSha256':hashlib.sha256((out/'capture.json').read_bytes()).hexdigest(),'cwd':str(out),'scope':'Actual Rust1.85 installed CLI, linked to the independently extracted local core package; immutable hand/RLE fixtures, no output generation.'};(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt))

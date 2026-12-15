@@ -1,0 +1,140 @@
+{
+  "id": "aircx-completed-windows",
+  "revision": 2,
+  "status": "native-completed-window",
+  "title": "A completed window is different from a held alarm",
+  "summary": "Read qualified cohorts, actual collector bounds and incomplete days without inventing alarm duration. The17condition pages now offer native Rust completed-window workspaces; Python exposes the same explicit ten-field batch contract.",
+  "sources": ["pnnl-27338", "oba-original"],
+  "sections": [
+    {
+      "id": "aircx-cohorts",
+      "heading": "Bind the whole parent before selecting a leaf",
+      "body": [
+        "A temperature-named screen can still require pressure, damper, reheat and operation evidence. Each commissioned cohort has a fixed member inventory. A missing zone does not disappear from the denominator. Role names help find candidates; they do not establish physical qualification.",
+        "Measurements enter in canonical SI units. The named policy converts each member to its source unit before ordered aggregation. Absolute Fahrenheit includes an offset; a Kelvin difference does not. The source-wire value and exact binary64 representation remain visible in hand outcomes."
+      ],
+      "sourceRefs": [
+        {
+          "id": "pnnl-27338",
+          "locator": "§2.1, §3.1 and §4.1 parent collection processes"
+        }
+      ]
+    },
+    {
+      "id": "aircx-collectors",
+      "heading": "Read readiness separately from a verdict",
+      "body": [
+        "Air ordinary collectors inspect the old bank before appending the current row. Hot-water and economizer collectors append first. Count, elapsed span, startup, maximum span and sensor qualification are separate gates, not one reusable G36 confirmation timer.",
+        "Both economizer sensor tests collect before downstream screening. Their independent failure latches and dated positive passes describe current evidence. A missing row or closed damper does not prove that a failed sensor was repaired."
+      ],
+      "figure": {
+        "kind": "flow",
+        "caption": "Original view of the completed-window policy",
+        "alt": "Qualified complete parent observations feed independent collectors. Readiness either retains pending evidence or emits selected completed records; actual interruption produces a separate abort.",
+        "roles": [],
+        "nodes": [
+          {
+            "id": "parent",
+            "label": "Qualified complete parent",
+            "column": 0,
+            "lane": 1
+          },
+          {
+            "id": "bank",
+            "label": "Actual observations in a collector",
+            "column": 1,
+            "lane": 1
+          },
+          {
+            "id": "pending",
+            "label": "Pending: no verdict yet",
+            "column": 2,
+            "lane": 0
+          },
+          {
+            "id": "complete",
+            "label": "Completed selected record",
+            "column": 2,
+            "lane": 1
+          },
+          {
+            "id": "abort",
+            "label": "Interrupted bank with real bounds",
+            "column": 2,
+            "lane": 2
+          }
+        ],
+        "edges": [
+          {
+            "fromId": "parent",
+            "toId": "bank",
+            "label": "eligible"
+          },
+          {
+            "fromId": "bank",
+            "toId": "pending",
+            "label": "not ready"
+          },
+          {
+            "fromId": "bank",
+            "toId": "complete",
+            "label": "ready and qualified"
+          },
+          {
+            "fromId": "bank",
+            "toId": "abort",
+            "label": "interrupted"
+          }
+        ]
+      },
+      "sourceRefs": [
+        {
+          "id": "pnnl-27338",
+          "locator": "Figures 2.7, 3.2–3.7 and 4.2–4.3; explicitly named OBA collection corrections"
+        }
+      ]
+    },
+    {
+      "id": "aircx-dates",
+      "heading": "EOF is not a midnight observation",
+      "body": [
+        "A daily record closes when the next local date is actually observed. A spring day and a fall day can contain different numbers of observations. The final unclosed date remains pending, with no fabricated midnight, intervening date or healthy outcome.",
+        "The named policy keeps completed records, row eligibility, pending banks and actual aborts distinct. These are educational screens, not energy estimates, an adopted-code certification or evidence that a particular component failed."
+      ],
+      "workedExample": {
+        "prompt": "A complete observed date has no following date observation before EOF. Should a date verdict be created?",
+        "reasoning": [
+          "Date completion requires an actual next-date observation.",
+          "EOF does not supply new sensor or clock evidence.",
+          "Keep the existing daily bank pending; retain its observed counts and bounds."
+        ],
+        "answer": "No completed date record is fabricated. The final date remains pending."
+      },
+      "sourceRefs": [
+        {
+          "id": "pnnl-27338",
+          "locator": "Daily processes §2.4–2.5, §2.8, §4.3 and §4.5, with explicit OBA completeness policy"
+        }
+      ]
+    }
+  ],
+  "nativeRules": [
+    "aircx.air.high-duct-pressure",
+    "aircx.air.high-sat",
+    "aircx.air.low-duct-pressure",
+    "aircx.air.low-sat",
+    "aircx.air.no-pressure-target-reset",
+    "aircx.air.no-sat-target-reset",
+    "aircx.air.unoccupied-fan-operation",
+    "aircx.econ.excess-outdoor-intake",
+    "aircx.econ.insufficient-economizing",
+    "aircx.econ.insufficient-outdoor-intake",
+    "aircx.econ.temperature-sensor-inconsistency",
+    "aircx.econ.unnecessary-economizing",
+    "aircx.hw.high-loop-pressure",
+    "aircx.hw.high-supply-water-temperature",
+    "aircx.hw.low-water-delta-t",
+    "aircx.hw.no-loop-pressure-target-reset",
+    "aircx.hw.no-supply-water-target-reset"
+  ]
+}

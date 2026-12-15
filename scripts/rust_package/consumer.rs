@@ -45,13 +45,55 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 precise.as_f64().unwrap().to_bits(),
                 0.30000000000000004_f64.to_bits()
             );
+            let mut completed = 0;
+            for card in oba_rules::metadata()
+                .into_iter()
+                .filter(|card| card["pipeline"].get("aircx").is_some())
+            {
+                let id = card["id"].as_str().unwrap();
+                oba_rules::require_native(id)?;
+                let invalid = Inputs {
+                    timestamps: vec![f64::NAN],
+                    columns: BTreeMap::new(),
+                };
+                let params = BTreeMap::from([("unknown".to_owned(), -1.0)]);
+                assert!(oba_rules::evaluate(id, &invalid, &params)
+                    .unwrap_err()
+                    .starts_with("batch_only:"));
+                assert!(oba_rules::RuleState::new(id, &params)
+                    .err()
+                    .unwrap()
+                    .starts_with("batch_only:"));
+                let failure: Value = serde_json::from_str(
+                    &oba_rules::aircx::validate_configuration_json(id, "bad JSON"),
+                )?;
+                assert_eq!(
+                    failure,
+                    json!({"error":{"code":"invalid_shape","path":"/request"}})
+                );
+                completed += 1;
+            }
+            assert_eq!(completed, 17);
             println!(
                 "{}",
-                json!({"unavailableBeforeInput":unavailable,"sourceTypedParameterRefusals":2,"floatRoundtrip":true})
+                json!({"unavailableBeforeInput":unavailable,"sourceTypedParameterRefusals":2,"floatRoundtrip":true,"completedWindowBatchGuards":completed})
             );
             continue;
         }
         let id = request["ruleId"].as_str().ok_or("ruleId")?;
+        if let Some(configuration) = request.get("aircxRequest") {
+            let output = oba_rules::aircx::evaluate_condition(
+                id,
+                &configuration["frame"],
+                configuration.get("parameters"),
+                &configuration["aircx_binding"],
+            )?;
+            println!(
+                "{}",
+                json!({"ruleId":id,"caseId":request["caseId"],"output":output})
+            );
+            continue;
+        }
         let params = &request["params"];
         let columns: BTreeMap<String, Vec<Value>> =
             serde_json::from_value(request["columns"].clone())?;
@@ -66,7 +108,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 serde_json::to_string(&raw)?,
                 serde_json::to_string(&output)?
             );
-            output
+            serde_json::to_value(output)?
+        } else if !request["screeningBinding"].is_null() {
+            let input = oba_rules::screening_profile::ScreeningInput {
+                timestamps: tokens
+                    .into_iter()
+                    .map(oba_rules::screening_profile::ScreeningTimestamp::Utc)
+                    .collect(),
+                columns,
+            };
+            oba_rules::screening_profile::evaluate_exact(
+                id,
+                &input,
+                Some(params),
+                &request["screeningBinding"],
+            )?
         } else if id.starts_with("openfdd.") {
             let input = source_profile::SourceInput {
                 timestamps: tokens
@@ -75,7 +131,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     .collect(),
                 columns,
             };
-            source_profile::evaluate_source_input(id, &input, Some(params))?
+            serde_json::to_value(source_profile::evaluate_source_input(
+                id,
+                &input,
+                Some(params),
+            )?)?
         } else {
             let timestamps = tokens
                 .iter()
@@ -89,14 +149,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .map(|(name, cells)| (name, cells.iter().map(Value::as_f64).collect()))
                 .collect();
             let parameters: Params = serde_json::from_value(params.clone())?;
-            oba_rules::evaluate(
+            serde_json::to_value(oba_rules::evaluate(
                 id,
                 &Inputs {
                     timestamps,
                     columns,
                 },
                 &parameters,
-            )?
+            )?)?
         };
         println!(
             "{}",

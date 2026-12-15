@@ -27,8 +27,9 @@ root,context=map(Path,sys.argv[1:])
 for name in ['packages/r','rules','spec','classifiers']:
     shutil.copytree(root/name,context/name)
 (context/'conformance').mkdir()
-for name in ['provenance.py','results.schema.json']:
-    shutil.copy2(root/'conformance'/name,context/'conformance'/name)
+for name in ['provenance.py','results.schema.json','aircx.py']:
+    if (root/'conformance'/name).is_file():
+        shutil.copy2(root/'conformance'/name,context/'conformance'/name)
 PY
 podman build --layers --cpu-period=100000 --cpu-quota=200000 --memory=3g \
   --build-arg "R_IMAGE=$oba_image" -t "localhost/$oba_task" \

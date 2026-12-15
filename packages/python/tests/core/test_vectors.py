@@ -25,6 +25,17 @@ def test_golden_vector(path):
     card = json.loads((path.parents[2] / "card.yaml").read_text())
     case = json.loads(path.read_text())
     expected = json.loads((path.parent / "expected.json").read_text())
+    if "aircx" in card["pipeline"]:
+        from conformance.aircx import compare as compare_completed
+        from conformance.aircx import decode_case, decode_expected
+        from open_building_analytics import evaluate_aircx
+
+        table = decode_case(case)
+        actual = evaluate_aircx(
+            card["id"], table, parameters=case["parameters"], aircx_binding=case["binding"]
+        )
+        assert not compare_completed(actual, decode_expected(expected, table))
+        return
     if "sourceScreening" in card["pipeline"]:
         from open_building_analytics.source_profile import read_source_csv
 

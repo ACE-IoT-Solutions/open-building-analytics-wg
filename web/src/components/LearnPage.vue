@@ -77,11 +77,34 @@ watch(
     </p>
     <h1>{{ lesson.title }}</h1>
     <p>{{ lesson.summary }}</p>
-    <p v-if="lesson.status === 'pre-native'" role="note">
+    <p
+      v-if="lesson.status === 'pre-native' && lesson.id === 'cusum'"
+      role="note"
+    >
       Pre-native teaching draft: only frozen hand presets are interactive. No
       VPACC native evaluator, fitted baseline or live diagnostic assessment is
       available.
     </p>
+    <p v-else-if="lesson.status === 'pre-native'" role="note">
+      Pre-native teaching draft: read-only authored figures and literal hand
+      evidence are available. No AIRCx native evaluator or live assessment is
+      available.
+    </p>
+    <aside
+      v-if="lesson.status === 'native-completed-window'"
+      aria-label="Native completed-window examples"
+    >
+      <p>
+        These condition pages use the native Rust worker with explicit
+        commissioned JSON binding and exact ten-field results. The corresponding
+        Python API is separate from canonical raw/confirmed alarms.
+      </p>
+      <ul>
+        <li v-for="id in lesson.nativeRules" :key="id">
+          <a :href="`#rules/${id}`">{{ id }}</a>
+        </li>
+      </ul>
+    </aside>
     <nav aria-label="Lesson sections">
       <a
         v-for="section in lesson.sections"

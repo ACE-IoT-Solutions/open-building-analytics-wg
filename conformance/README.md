@@ -24,12 +24,30 @@ uv run python conformance/build_matrix.py
 ```
 
 PostgreSQL requires the harness's connection option/environment; see `packages/sql/README.md`.
-Other language runners are not implemented yet and their cells remain `not implemented`.
+The other current producers are native R, Axon on Haxall and CDL execution:
+
+```sh
+Rscript packages/r/conformance/run.R --root . --rules '*' --out conformance/results/r.json
+uv run python -m packages.axon.runner --rules '*' --out conformance/results/axon.json
+uv run python -m packages.cdl.generator.run --root . --artifacts packages/cdl/build/canonical conformance --out conformance/results/cdl.json
+```
+
+See the [R](../packages/r/README.md), [Axon](../packages/axon/README.md) and
+[CDL](../packages/cdl/README.md) setup instructions before running these commands: R card
+metadata must be synchronized, Axon requires its pinned runtime and compiled library, and CDL
+requires its generated execution artifacts. CI imports their actual reports from their package
+jobs; `make conformance` refreshes Python, Rust and both SQL engines before rebuilding the matrix.
+These seven reports represent six language columns. Native coverage differs by family and engine;
+the [matrix](matrix.md) is authoritative. In particular, Source PostgreSQL profiles do not imply
+DuckDB support, and draft cards with unavailable implementations remain explicit gaps. The
+[current workplan audit](../docs/evidence/plan-verification-20261215/README.md) separates executable
+coverage from metadata, source review and release acceptance.
 
 Level 1 compares summary status, reason and durations; Level 2 also compares raw and confirmed
 arrays. Every currently implemented runner produces series, so the slice requires Level 2.
 Duration tolerances come from each case; booleans, nulls, status and reasons compare exactly.
-The SQL cell currently requires both DuckDB and PostgreSQL reports. A future summary-only
+The portable SQL profile requires both DuckDB and PostgreSQL reports; cards declaring a bounded
+engine-specific profile require the engines named by that profile. A future summary-only
 implementation must add an explicitly reviewed Level 1 exception to the contract and card.
 
 `provenance.corpus_digest(root)` hashes shared specification, cards, vectors, the report schema

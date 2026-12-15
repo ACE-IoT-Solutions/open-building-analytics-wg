@@ -3,7 +3,9 @@
   "highlightRoles": [
     "discharge_air_temperature",
     "mixed_air_temperature",
-    "operating_state"
+    "operating_state",
+    "supply_fan_operating_status",
+    "zone_group_mode_last_changed_at"
   ],
   "nodes": [
     {
@@ -20,6 +22,16 @@
       "id": "operating_state",
       "label": "Supplied diagnostic state[2, 3, 4]",
       "unit": "1"
+    },
+    {
+      "id": "supply_fan_operating_status",
+      "label": "Required own-AHU fan run proof",
+      "unit": "1"
+    },
+    {
+      "id": "zone_group_mode_last_changed_at",
+      "label": "Latest actual change across all served zone groups; caller-supplied UTC epoch seconds",
+      "unit": "s"
     }
   ],
   "edges": [
@@ -28,5 +40,5 @@
       "to": "mixed_air_temperature"
     }
   ],
-  "textAlternative": "Requires own-AHU SAT/MAT; omit when MAT is structurally unavailable. Inclusive equality is a fault in each supported state2/3/4. No setpoint/OAT/command input is required. Preserve literal separately corrected sides rather than rewriting as a potentially overflowing SAT\u2212MAT residual. Measurement windows and supplied state are independent; no runtime command inference is used."
+  "textAlternative": "Requires own-AHU SAT/MAT; omit when MAT is structurally unavailable. Inclusive equality is a fault in each supported state2/3/4. No setpoint/OAT/command input is required. Preserve literal separately corrected sides rather than rewriting as a potentially overflowing SAT\u2212MAT residual. Measurement windows and supplied state are independent; no runtime command inference is used. Required fan run proof is distinct from fan command. The latest served-zone-group mode-change time is caller-supplied controller metadata, not a sensor mounting location or a time inferred from AHU state."
 }

@@ -1,0 +1,39 @@
+{
+  "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+  "groupId": "economizer",
+  "profileId": "oba-aircx-pnnl27338-corrected-v1",
+  "source": {
+    "checkpoint": "c40b62c7b37f904aa5cbb2c9ab818aba0a7bf6bd10e6c840ba23bee7bb036e41",
+    "file": "economizer-diagnostics.json",
+    "section": "3.2.1–3.2.2",
+    "figure": "3.2 +3.3",
+    "sourceArithmetic": "(AVG(O-M)>4 AND AVG(R-M)>4) OR (AVG(M-O)>4 AND AVG(M-R)>4); separately after damper>90 stabilization: AVG(abs(O-M))>5"
+  },
+  "fullParent": {
+    "requiredCohorts": ["outdoorTemperature", "returnTemperature", "mixedTemperature", "coolingCommand", "outdoorDamperCommand"],
+    "proof": "explicit status-any or mean-speed; no dynamic fallback",
+    "memberOrder": "binding order, complete mean cohorts; no point dropping"
+  },
+  "collectorIds": ["econ.sensor.mixing", "econ.sensor.fully-open"],
+  "resultKind": "window",
+  "parentTiming": {"seconds": 1800, "count": 20, "exclusiveMaximumSpanSeconds": 3600, "currentOrder": "append current before readiness; both sensor collectors always run first"},
+  "namedComponentOrder": ["outdoorMinusMixedAbove", "returnMinusMixedAbove", "mixedMinusOutdoorAbove", "mixedMinusReturnAbove"],
+  "sourceUnitMetrics": {"meanOutdoorMinusMixed": "°F difference", "meanReturnMinusMixed": "°F difference", "meanMixedMinusOutdoor": "°F difference", "meanMixedMinusReturn": "°F difference"},
+  "companionOrder": [],
+  "status": "NONLIVE proposed condition contract; no kernel or full-condition expected file yet",
+  "mandatorySensorCollectors": ["econ.sensor.mixing", "econ.sensor.fully-open"],
+  "sensorGate": "No latches, fresh mixing pass, and fresh open pass when damper>90; blocked_problem survives missing/off/gap/closed damper.",
+  "fullyOpenContract": {
+    "damperStrictlyAbove": 90,
+    "stabilizationSeconds": 300,
+    "postStabilizationCountStrictlyAbove": 20,
+    "componentOrder": ["meanAbsoluteDifferenceAbove"],
+    "sourceUnitMetrics": {"meanAbsoluteOutdoorMixedDifference": "°F difference"},
+    "thresholdSourceF": 5
+  },
+  "parameterNames": ["fullyOpenDamperThreshold", "maximumMixedTemperature", "maximumOutdoorTemperature", "maximumReturnTemperature", "minimumMixedTemperature", "minimumOutdoorTemperature", "minimumReturnTemperature", "minimumTemperatureSeparation", "mixingAllowance", "mixingMaximumSpanSeconds", "mixingMinimumSamples", "mixingWindowSeconds", "openAllowance", "openMinimumSamplesExclusive", "openStabilizationSeconds"],
+  "bindingConditionalParameters": {"proof.kind=mean-speed": ["operationSpeedThreshold"]},
+  "defaultOverridesByGroup": {},
+  "fixedPolicy": {"maximumObservedGapSeconds": 300, "airStartupSeconds": 900, "sensorQualificationFreshnessSeconds": 3600},
+  "fixedPolicyApplication": "both sensor collectors/latches run for every eligible parent row, independent of selected downstream condition"
+}

@@ -1,0 +1,114 @@
+{
+  "id": "proof-any-econ-temperature-sensor-inconsistency-known1-unknown-b",
+  "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+  "kind": "fault",
+  "title": "ProofANY known1 plus unknown memberb",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.temperature-sensor-inconsistency",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic ownAHU explicit aligned sensor/controller cohorts; no field installation claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1.a", "equipmentId": "AHU-A", "column": "proof__a", "provenance": "Synthetic distinct status member of explicitANY proof cohort"},
+          {"memberId": "proof.1.b", "equipmentId": "AHU-A", "column": "proof__b", "provenance": "Synthetic distinct status member of explicitANY proof cohort"}
+        ],
+        "scopeProvenance": "Two fixed status members, logicalANY with unknown evidence; no fallback"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {"memberId": "outdoor.1", "equipmentId": "AHU-A", "column": "outdoor", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {"memberId": "mixed.1", "equipmentId": "AHU-A", "column": "mixed", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {"memberId": "cooling.1", "equipmentId": "AHU-A", "column": "cooling", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {"memberId": "damper.1", "equipmentId": "AHU-A", "column": "damper", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof__a",
+      "proof__b",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "outdoor": 20.0, "return": 30.0, "mixed": 15.0, "damper": 50, "cooling": 0, "proof__a": 1, "proof__b": null}
+      },
+      {
+        "startMicroseconds": "90000000",
+        "stepMicroseconds": "90000000",
+        "repeat": 20,
+        "values": {"equipment_id": "AHU-A", "outdoor": 20.0, "return": 30.0, "mixed": 15.0, "damper": 50, "cooling": 0, "proof__a": 1, "proof__b": 1}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "First original row has two fixed status members, oneknown1 and one unknown. ANY resolvesON despite the unavailable member; reuse the complete knownON hand fault trace unchanged. Both later statuses are known1. Member order is tested with the unknown in each position. No numerical detector/state fold is run.",
+    "canonicalWireWitnessIds": [
+      "°F:68",
+      "°F:86",
+      "°F:59"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 §3.2.1–3.2.2 Figures3.2/3.3",
+      "ea926 append-current/independent sensor collectors/latches",
+      "7fa450 sensor collection+short-circuit and57ce18 positive timestamp exposure",
+      "Proof-projection hand plan and frozen sourceANY proof policy"
+    ]
+  },
+  "expectedPath": "expected.json"
+}

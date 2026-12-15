@@ -1,0 +1,142 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: learning.spec.ts >> aircx-completed-windows: deep link, original reasoning and actual native demo
+- Location: browser/learning.spec.ts:10:3
+
+# Error details
+
+```
+TypeError: Cannot read properties of undefined (reading 'demo')
+```
+
+# Test source
+
+```ts
+  1   | import { test, expect } from "@playwright/test";
+  2   | import AxeBuilder from "@axe-core/playwright";
+  3   | import { readFileSync, readdirSync } from "node:fs";
+  4   | 
+  5   | const lessons = readdirSync("src/data/lessons").map((file) =>
+  6   |   JSON.parse(readFileSync(`src/data/lessons/${file}`, "utf8")),
+  7   | );
+  8   | 
+  9   | for (const lesson of lessons.filter((item) => item.status !== "pre-native")) {
+  10  |   test(`${lesson.id}: deep link, original reasoning and actual native demo`, async ({
+  11  |     page,
+  12  |   }) => {
+  13  |     const errors: string[] = [];
+  14  |     page.on("pageerror", (error) => errors.push(error.message));
+  15  |     const demoSection = lesson.sections.find(
+  16  |       (section: { demo?: unknown }) => section.demo,
+  17  |     );
+  18  |     const card = JSON.parse(
+  19  |       readFileSync(
+> 20  |         `src/data/generated/rule-${demoSection.demo.ruleId}.json`,
+      |                                                ^ TypeError: Cannot read properties of undefined (reading 'demo')
+  21  |         "utf8",
+  22  |       ),
+  23  |     );
+  24  |     const expected = card.vectors.find(
+  25  |       (vector: { case: { id: string } }) =>
+  26  |         vector.case.id === card.workedExample,
+  27  |     ).expected.summary;
+  28  |     await page.goto(`/#learn/${lesson.id}/${demoSection.id}`);
+  29  |     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+  30  |       lesson.title,
+  31  |     );
+  32  |     await expect(
+  33  |       page.getByRole("complementary", { name: "Worked reasoning" }),
+  34  |     ).toBeAttached();
+  35  |     // Lesson text alone must not start a worker or load a large rule payload.
+  36  |     expect(
+  37  |       await page.evaluate(
+  38  |         () =>
+  39  |           performance
+  40  |             .getEntriesByType("resource")
+  41  |             .filter((item) => /rule-(?:g36|oba)|engine\.worker/.test(item.name))
+  42  |             .length,
+  43  |       ),
+  44  |     ).toBe(0);
+  45  |     await page.getByRole("button", { name: "Open live example" }).click();
+  46  |     const status = page.locator(".lesson-demo [role=status]");
+  47  |     await expect(status).toContainText(
+  48  |       `${expected.status} · ${expected.faultSeconds} fault seconds`,
+  49  |     );
+  50  |     await expect(
+  51  |       page.getByRole("combobox", { name: "Example", exact: true }),
+  52  |     ).toHaveValue(card.workedExample);
+  53  |     await expect(page.locator("[role=alert]")).toHaveCount(0);
+  54  |     const results = await new AxeBuilder({ page }).analyze();
+  55  |     expect(
+  56  |       results.violations.filter((item) =>
+  57  |         ["serious", "critical"].includes(item.impact ?? ""),
+  58  |       ),
+  59  |     ).toEqual([]);
+  60  |     expect(errors).toEqual([]);
+  61  |   });
+  62  | }
+  63  | 
+  64  | test("state map preserves every card membership and distinguishes state-free checks", async ({
+  65  |   page,
+  66  | }) => {
+  67  |   await page.goto("/#learn/g36-system/g36-system-map");
+  68  |   const states = page.locator(".state-map > li");
+  69  |   await expect(states).toHaveCount(5);
+  70  |   for (const [index, count] of [8, 9, 9, 8, 4].entries()) {
+  71  |     await expect(states.nth(index).getByRole("link")).toHaveCount(count);
+  72  |     await expect(
+  73  |       states.nth(index).getByRole("link", { name: /FC01 / }),
+  74  |     ).toBeVisible();
+  75  |     await expect(
+  76  |       states.nth(index).getByRole("link", { name: /FC04 / }),
+  77  |     ).toBeVisible();
+  78  |   }
+  79  |   await expect(page.locator(".operating-states")).toContainText(
+  80  |     "FC01–FC03 do not require a state input",
+  81  |   );
+  82  |   await expect(states.nth(1).getByRole("link", { name: /FC13 / })).toHaveCount(
+  83  |     0,
+  84  |   );
+  85  |   await states.nth(1).getByRole("link", { name: /FC08 / }).click();
+  86  |   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+  87  |     "Supply and mixed-air temperatures disagree in free cooling",
+  88  |   );
+  89  |   await page
+  90  |     .getByText("See this condition in the operating-state system", {
+  91  |       exact: true,
+  92  |     })
+  93  |     .click();
+  94  |   await expect(page.locator(".state-map a[aria-current=page]")).toHaveCount(1);
+  95  | });
+  96  | 
+  97  | test("learning index and section navigation work on mobile in both themes", async ({
+  98  |   page,
+  99  | }) => {
+  100 |   await page.setViewportSize({ width: 390, height: 844 });
+  101 |   for (const theme of ["light", "dark"]) {
+  102 |     await page.goto("/#learn");
+  103 |     await page
+  104 |       .getByRole("combobox", { name: "Theme", exact: true })
+  105 |       .selectOption(theme);
+  106 |     await expect(page.locator(".lesson-list > li")).toHaveCount(lessons.length);
+  107 |     await page
+  108 |       .getByRole("link", {
+  109 |         name: "Sensor error and tolerance terms",
+  110 |         exact: true,
+  111 |       })
+  112 |       .click();
+  113 |     await page
+  114 |       .getByRole("navigation", { name: "Lesson sections" })
+  115 |       .getByRole("link")
+  116 |       .last()
+  117 |       .click();
+  118 |     await expect(page).toHaveURL(/#learn\/sensor-error\/sensor-error-path$/);
+  119 |     expect(
+  120 |       await page.evaluate(
+```

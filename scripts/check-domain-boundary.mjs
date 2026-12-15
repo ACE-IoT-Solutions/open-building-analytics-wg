@@ -57,7 +57,7 @@ export function inspectSource(source, filename) {
   );
   const worker = filename
     .replaceAll("\\", "/")
-    .match(/workers\/(engine|playground)\.worker\.ts$/);
+    .match(/workers\/(engine|playground|aircx)\.worker\.ts$/);
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
     errors.push(`${filename}:${line + 1}: ${message}`);
@@ -68,7 +68,7 @@ export function inspectSource(source, filename) {
       /(?:pkg\/|oba_wasm|\.wasm)/.test(node.moduleSpecifier.text) &&
       !worker
     )
-      report(node, "Only the engine worker may import WASM bindings.");
+      report(node, "Only declared native workers may import WASM bindings.");
     if (
       (ts.isFunctionDeclaration(node) ||
         ts.isVariableDeclaration(node) ||
@@ -121,6 +121,25 @@ export function inspectSource(source, filename) {
   return errors;
 }
 function selfTest() {
+  assert.equal(
+    inspectSource(
+      'import {run_aircx} from "../../pkg/oba_wasm"',
+      "workers/aircx.worker.ts",
+    ).length,
+    0,
+  );
+  assert.ok(
+    inspectSource(
+      'import {run_aircx} from "../../pkg/oba_wasm"',
+      "components/Aircx.ts",
+    ).length,
+  );
+  assert.ok(
+    inspectSource(
+      'import {run_aircx} from "../../pkg/oba_wasm"',
+      "workers/unknown.worker.ts",
+    ).length,
+  );
   for (const source of [
     "function predicate(x) { return x > 1 }",
     "const rollingMean = xs => xs.reduce((a,b)=>a+b)",

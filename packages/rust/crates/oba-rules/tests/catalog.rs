@@ -138,7 +138,7 @@ fn catalog_separates_definitions_from_native_capabilities() {
         .iter()
         .filter(|card| card["implementations"]["rust"]["status"] != "not_implemented")
         .collect();
-    assert_eq!(native.len(), 65);
+    assert_eq!(native.len(), 82);
     let screening: BTreeSet<_> = [
         "ahu-ducthi",
         "ahu-satdev",
@@ -156,6 +156,12 @@ fn catalog_separates_definitions_from_native_capabilities() {
         .chain(source)
         .chain(apar.iter().cloned())
         .chain(screening.iter().cloned())
+        .chain(
+            cards
+                .iter()
+                .filter(|card| card["pipeline"].get("aircx").is_some())
+                .map(|card| card["id"].as_str().unwrap().to_owned()),
+        )
         .collect();
     let native_ids: BTreeSet<_> = native
         .iter()

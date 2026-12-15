@@ -1,0 +1,117 @@
+{
+  "id": "econ-unnecessary-economizing-irregular",
+  "conditionId": "aircx.econ.unnecessary-economizing",
+  "kind": "irregular",
+  "title": "econ-unnecessary-economizing irregular qualified full-parent case",
+  "binding": {
+    "profileId": "oba-aircx-pnnl27338-corrected-v1",
+    "conditionId": "aircx.econ.unnecessary-economizing",
+    "groupId": "economizer",
+    "equipmentId": "AHU-A",
+    "identityColumn": "equipment_id",
+    "reportingTimezone": "UTC",
+    "intendedSamplePeriodSeconds": 90,
+    "scopeProvenance": "Synthetic fixed ownAHU complete aligned sensor/controller cohorts; no field claim",
+    "proof": {
+      "kind": "status-any",
+      "cohort": {
+        "cohortId": "proof",
+        "unit": "1",
+        "members": [
+          {"memberId": "proof.1", "equipmentId": "AHU-A", "column": "proof", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "cohorts": {
+      "outdoorTemperature": {
+        "cohortId": "outdoor",
+        "unit": "°C",
+        "members": [
+          {"memberId": "outdoor.1", "equipmentId": "AHU-A", "column": "outdoor", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "returnTemperature": {
+        "cohortId": "return",
+        "unit": "°C",
+        "members": [
+          {"memberId": "return.1", "equipmentId": "AHU-A", "column": "return", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "mixedTemperature": {
+        "cohortId": "mixed",
+        "unit": "°C",
+        "members": [
+          {"memberId": "mixed.1", "equipmentId": "AHU-A", "column": "mixed", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "coolingCommand": {
+        "cohortId": "cooling",
+        "unit": "%",
+        "members": [
+          {"memberId": "cooling.1", "equipmentId": "AHU-A", "column": "cooling", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      },
+      "outdoorDamperCommand": {
+        "cohortId": "damper",
+        "unit": "%",
+        "members": [
+          {"memberId": "damper.1", "equipmentId": "AHU-A", "column": "damper", "provenance": "Shape-only authored binding, no installation claim"}
+        ],
+        "scopeProvenance": "Shape-only explicit cohort"
+      }
+    },
+    "economizerMethod": "differential-dry-bulb"
+  },
+  "parameters": {},
+  "input": {
+    "columns": [
+      "cooling",
+      "damper",
+      "equipment_id",
+      "mixed",
+      "outdoor",
+      "proof",
+      "return"
+    ],
+    "blocks": [
+      {
+        "startMicroseconds": "0",
+        "stepMicroseconds": "90000000",
+        "repeat": 21,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 30.0, "return": 20.0, "mixed": 26.666666666666664, "damper": 50, "cooling": 0}
+      },
+      {
+        "startMicroseconds": "1830000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 1,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 30.0, "return": 20.0, "mixed": 26.666666666666664, "damper": 50, "cooling": 0}
+      },
+      {
+        "startMicroseconds": "1860000000",
+        "stepMicroseconds": "60000000",
+        "repeat": 30,
+        "values": {"equipment_id": "AHU-A", "proof": 1, "outdoor": 30.0, "return": 20.0, "mixed": 26.666666666666664, "damper": 50, "cooling": 0}
+      }
+    ]
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "Sensorpass1800 is unchanged. An actual1830s row adds one observed downstream value, giving32samples/span1800 at3600; mandatorymix31samples1830..3600/span1770 stayspending. No interpolation/duration weighting. Constant binary-exact ratios/commands preserve the same mean and hand verdict. Favorable condition false becauseR68-O86=-18 is not>1. No cooling-call requirement: cooling0 still collects. MeanD50>30 faults; no thermalQ is computed.",
+    "canonicalWireWitnessIds": [
+      "°F:86",
+      "°F:68",
+      "°F:80"
+    ],
+    "sourceLocators": [
+      "PNNL-27338 3.4.1–3.4.2 Figure3.5",
+      "ea926 current sensor tests before downstream/qualification/strict1800<=span<3600",
+      "7fa450 and57ce18 sensor output/positive timestamp registry"
+    ]
+  },
+  "expectedPath": "expected.json"
+}
