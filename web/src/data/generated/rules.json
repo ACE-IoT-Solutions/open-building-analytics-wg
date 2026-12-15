@@ -756,6 +756,66 @@
     "summary": "This rule finds an input that has stopped changing while the monitored equipment is running. It is an educational normalized-signal example, not a universal test of sensor health."
   },
   {
+    "id": "openfdd.ahu-ducthi",
+    "title": "Open-FDD SQL screen: High duct static pressure",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "P > Psp + margin, with fan on; unknown fan instead requires abs(P) > pressureOnMinimum. This attributed screen is not a healthy-equipment verdict."
+  },
+  {
+    "id": "openfdd.ahu-satdev",
+    "title": "Open-FDD SQL screen: Supply temperature deviation",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "abs(SAT - SP) > satDeviation. This attributed screen is not a healthy-equipment verdict."
+  },
+  {
+    "id": "openfdd.ahu-simul",
+    "title": "Open-FDD SQL screen: Simultaneous heating and cooling commands",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "heatingPercent > valveOpenPercent AND coolingPercent > valveOpenPercent. This attributed screen is not a healthy-equipment verdict."
+  },
+  {
+    "id": "openfdd.cmd-1",
+    "title": "Open-FDD SQL screen: Fan command and status disagreement",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "(fanCommand > 0.05) != (fanStatus > 0.05). This attributed screen is not a healthy-equipment verdict."
+  },
+  {
+    "id": "openfdd.dmp-1",
+    "title": "Open-FDD SQL screen: Closed outdoor damper temperature screen",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "damperPercent <= 5 AND abs(MAT - OAT) < leakDelta. This attributed screen is not a healthy-equipment verdict."
+  },
+  {
     "id": "openfdd.fc1",
     "title": "Open-FDD SQL variant: low duct pressure at near-full fan command",
     "family": "openfdd",
@@ -934,6 +994,18 @@
     ],
     "category": "control",
     "summary": "D>E AND C<C_inactive AND O-eO>SP-fanRise+eS. Only current OAT and SAT SETPOINT are measured inputs. There is no measured SAT/MAT role; eS remains a source parameter."
+  },
+  {
+    "id": "openfdd.vlv-1",
+    "title": "Open-FDD SQL screen: Closed cooling valve temperature screen",
+    "family": "openfdd",
+    "status": "draft",
+    "revision": 1,
+    "equipment": [
+      "air-handling-unit"
+    ],
+    "category": "control",
+    "summary": "coolingPercent <= 5 AND ((SP known AND SAT < SP - supplyTemperatureError) OR (MAT known AND SAT < MAT - mixedTemperatureDelta)). This attributed screen is not a healthy-equipment verdict."
   },
   {
     "id": "vpacc.airflow",

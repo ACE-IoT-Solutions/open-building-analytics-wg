@@ -1,0 +1,141 @@
+{
+  "appendPipelineOneOf": {
+    "type": "object",
+    "properties": {
+      "sourceScreening": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "const": "openfdd-ahu-screening-postgres-16b34032-v1"
+          },
+          "sourceRuleId": {
+            "enum": [
+              "AHU-DUCTHI",
+              "AHU-SATDEV",
+              "AHU-SIMUL",
+              "CMD-1",
+              "DMP-1",
+              "VLV-1"
+            ]
+          },
+          "pollSecondsParameter": {
+            "const": "pollSeconds"
+          }
+        },
+        "required": [
+          "id",
+          "sourceRuleId",
+          "pollSecondsParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "sourceScreening"
+    ],
+    "additionalProperties": false
+  },
+  "appendAllOf": {
+    "if": {
+      "properties": {
+        "pipeline": {
+          "required": [
+            "sourceScreening"
+          ]
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "family": {
+          "const": "openfdd"
+        },
+        "specVersion": {
+          "const": "0.4.0"
+        },
+        "status": {
+          "const": "draft"
+        },
+        "logic": {
+          "properties": {
+            "kind": {
+              "const": "procedural"
+            }
+          }
+        },
+        "math": {
+          "properties": {
+            "symbols": {
+              "maxItems": 0
+            }
+          }
+        },
+        "implementations": {
+          "properties": {
+            "python": {
+              "properties": {
+                "status": {
+                  "const": "not_implemented"
+                },
+                "path": {
+                  "type": "null"
+                }
+              }
+            },
+            "rust": {
+              "properties": {
+                "status": {
+                  "const": "not_implemented"
+                },
+                "path": {
+                  "type": "null"
+                }
+              }
+            },
+            "sql": {
+              "properties": {
+                "status": {
+                  "const": "not_implemented"
+                },
+                "path": {
+                  "type": "null"
+                }
+              }
+            },
+            "r": {
+              "properties": {
+                "status": {
+                  "const": "not_implemented"
+                },
+                "path": {
+                  "type": "null"
+                }
+              }
+            },
+            "axon": {
+              "properties": {
+                "status": {
+                  "const": "not_implemented"
+                },
+                "path": {
+                  "type": "null"
+                }
+              }
+            },
+            "cdl": {
+              "properties": {
+                "status": {
+                  "const": "not_implemented"
+                },
+                "path": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "instruction": "Append only these objects to the combined schema. Do not overwrite current APAR/VPACC/unitary objects."
+}

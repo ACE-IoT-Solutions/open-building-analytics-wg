@@ -1,0 +1,49 @@
+{
+  "scope": "Hand typed-boundary declarations only; not public runtime evidence.",
+  "controls": [
+    {
+      "id": "cmd-1-confirmationSeconds-boolean",
+      "ruleId": "CMD-1",
+      "parameter": "confirmationSeconds",
+      "value": true,
+      "expected": {
+        "accepted": false,
+        "code": "invalid_parameter"
+      },
+      "scope": "Declared finite-real canonical API contract; no unimplemented API was executed."
+    },
+    {
+      "id": "cmd-1-confirmationSeconds-numeric-text",
+      "ruleId": "CMD-1",
+      "parameter": "confirmationSeconds",
+      "value": "1",
+      "expected": {
+        "accepted": false,
+        "code": "invalid_parameter"
+      },
+      "scope": "Declared finite-real canonical API contract; no unimplemented API was executed."
+    },
+    {
+      "id": "cmd-1-confirmationSeconds-null-cell",
+      "ruleId": "CMD-1",
+      "parameter": "confirmationSeconds",
+      "value": null,
+      "expected": {
+        "accepted": false,
+        "code": "invalid_parameter"
+      },
+      "scope": "Declared finite-real canonical API contract; no unimplemented API was executed."
+    },
+    {
+      "id": "cmd-1-negative-subnormal-seconds",
+      "ruleId": "CMD-1",
+      "parameter": "confirmationSeconds",
+      "value": -5e-324,
+      "expected": {
+        "accepted": false,
+        "code": "invalid_parameter"
+      },
+      "scope": "Canonical lower bound precedes seconds/60; underflow must not turn invalid negative into admitted negative-zero."
+    }
+  ]
+}

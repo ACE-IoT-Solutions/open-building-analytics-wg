@@ -1,0 +1,79 @@
+<script setup lang="ts">
+import type { Rule } from "../lib/content";
+import SourceScreeningTiming from "./SourceScreeningTiming.vue";
+defineProps<{ rule: Rule }>();
+</script>
+<template>
+  <template v-if="rule.sourceProfile">
+    <p>
+      This source profile counts forward-held row durations and can label a row
+      retrospectively after its completed hold. FC4 additionally uses completed
+      UTC clock-hour destination counts. Source CASE outcomes, row-window
+      readiness and source summary suppression differ from the canonical
+      profile.
+    </p>
+    <p>
+      Exact source summary decimals and nulls are preserved in downloadable
+      expected files. Common SI counters use the profile's separate documented
+      assessment; covered time can exceed active time in this source profile.
+    </p>
+    <figure>
+      <figcaption>Authored source-profile timing witness</figcaption>
+      <p>
+        {{
+          (rule.figureData.timing as { textAlternative?: string })
+            ?.textAlternative
+        }}
+      </p>
+      <details>
+        <summary>Literal timing figure data</summary>
+        <pre>{{ JSON.stringify(rule.figureData.timing, null, 2) }}</pre>
+      </details>
+    </figure>
+  </template>
+  <SourceScreeningTiming
+    v-else-if="'sourceScreening' in rule.pipeline"
+    :rule="rule"
+  />
+  <template v-else-if="'apar' in rule.pipeline">
+    <p>
+      This APAR table policy starts occupied and mode clocks concurrently and
+      normalizes commands before role-local EWMA. Defaults first assess a stable
+      initial mode at 90 minutes and confirm continuous true at 150 minutes.
+      Rule 28 instead requires occupied delay and a full known rolling hour.
+      Only exact 60-second links contribute duration. Native examples use their
+      explicit qualified APAR hardware and context binding.
+    </p>
+    <p>
+      {{
+        (rule.figureData.timing as { textAlternative?: string })
+          ?.textAlternative
+      }}
+    </p>
+  </template>
+  <template v-else-if="'vpacc' in rule.pipeline">
+    <p>
+      This separate VPACC policy uses explicit occupied truth, a fixed supplied
+      60-second grid and a first occupied hour without assessment. Raw equals
+      confirmed; there is no G36 fan proof, test mode or confirmation delay.
+      Missing channel values reset only that channel. Unoccupied, unknown
+      occupancy and gaps reset the occupied clock and all sums.
+    </p>
+    <p>
+      Commissioned mean, positive standard deviation, slack and strict limits
+      are required explicit bindings, not universal card defaults.
+      <a href="#learn/cusum">Inspect the frozen hand CUSUM lesson</a>.
+    </p>
+  </template>
+  <p v-else-if="'unitary' in rule.pipeline">
+    Independent evidence banks and unsuppressed confirmation follow the unitary
+    policy. Alarm suppression preserves raw evidence and the actual streak but
+    gates public coverage. Counter conditions require a complete known hour;
+    missing grid steps exclude the gap and restart history. These are reviewed
+    hand timing controls, with no native evaluator available.
+  </p>
+  <p v-else>
+    Unknown intervals are unassessed. Confirmation begins after the required
+    elapsed duration; it does not add fault time retroactively.
+  </p>
+</template>
