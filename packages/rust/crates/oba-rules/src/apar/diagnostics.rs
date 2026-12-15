@@ -32,21 +32,43 @@ pub(super) fn averaged_name(symbol: &str) -> &'static str {
     }
 }
 
-pub(super) fn empty(contract: &Contract, capacity: usize) -> BTreeMap<String, Vec<Option<f64>>> {
-    let mut result: BTreeMap<String, Vec<Option<f64>>> = BASE_KEYS
-        .iter()
-        .filter(|key| **key != "transitionCount" || contract.number == 28)
-        .map(|key| ((*key).to_owned(), Vec::with_capacity(capacity)))
-        .collect();
-    for (symbol, definition) in &contract.operands {
-        if matches!(
-            definition["stage"].as_str(),
-            Some("EWMA" | "normalized-EWMA")
-        ) {
-            result.insert(averaged_name(symbol).into(), Vec::with_capacity(capacity));
+/// Resolve diagnostic destinations once per fresh fold. Positional appends avoid
+/// repeated string-tree searches while retaining every original diagnostic cell.
+pub(super) struct Diagnostics {
+    base: Vec<(usize, &'static str, Vec<Option<f64>>)>,
+    banks: Vec<(&'static str, Vec<Option<f64>>)>,
+}
+impl Diagnostics {
+    pub fn new(contract: &Contract, capacity: usize) -> Self {
+        Self {
+            base: BASE_KEYS
+                .iter()
+                .enumerate()
+                .filter(|(_, key)| **key != "transitionCount" || contract.number == 28)
+                .map(|(index, key)| (index, *key, Vec::with_capacity(capacity)))
+                .collect(),
+            banks: contract
+                .operands
+                .iter()
+                .filter(|(_, definition)| {
+                    matches!(
+                        definition["stage"].as_str(),
+                        Some("EWMA" | "normalized-EWMA")
+                    )
+                })
+                .map(|(symbol, _)| (averaged_name(symbol), Vec::with_capacity(capacity)))
+                .collect(),
         }
     }
-    result
+
+    pub fn finish(self) -> BTreeMap<String, Vec<Option<f64>>> {
+        self.base
+            .into_iter()
+            .map(|(_, key, values)| (key, values))
+            .chain(self.banks)
+            .map(|(key, values)| (key.to_owned(), values))
+            .collect()
+    }
 }
 
 pub(super) struct RowDiagnostics<'a> {
@@ -59,7 +81,7 @@ pub(super) struct RowDiagnostics<'a> {
     pub banks: &'a BTreeMap<String, Option<f64>>,
 }
 
-pub(super) fn push(out: &mut BTreeMap<String, Vec<Option<f64>>>, row: RowDiagnostics<'_>) {
+pub(super) fn push(out: &mut Diagnostics, row: RowDiagnostics<'_>) {
     let boolean = |value: bool| if value { 1.0 } else { 0.0 };
     let values = [
         row.context.mode.map(f64::from),
@@ -75,12 +97,11 @@ pub(super) fn push(out: &mut BTreeMap<String, Vec<Option<f64>>>, row: RowDiagnos
         row.context.normalized[2],
         Some(boolean(row.arithmetic)),
     ];
-    for (key, value) in BASE_KEYS.iter().zip(values) {
-        if let Some(series) = out.get_mut(*key) {
-            series.push(value);
-        }
+    for (index, _, series) in &mut out.base {
+        series.push(values[*index]);
     }
-    for (symbol, value) in row.banks {
-        out.get_mut(averaged_name(symbol)).unwrap().push(*value);
+    // Both sequences follow the same sorted operand symbols from this contract.
+    for ((_, series), value) in out.banks.iter_mut().zip(row.banks.values()) {
+        series.push(*value);
     }
 }
