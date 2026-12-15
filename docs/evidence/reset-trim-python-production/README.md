@@ -125,3 +125,19 @@ The optional closure command sets both `OBA_POSTGRES_DSN` and
 the four collected node IDs with `python -m pytest -q -rs`. It performs primitive
 codec checks; no RESET/TRIM SQL template is executed and no new RESET/TRIM
 expected output is produced.
+
+
+An evidence-location closure archives the two raw pytest logs that contain
+terminal whitespace as deterministic gzip (`mtime=0`, no embedded filename).
+`_generated/receipt-location-overlay.json` maps each original path and raw SHA256
+to its archive path and SHA256. Decompression is verified byte for byte against
+commit `288d8afa9e9fa5d6ba9bf0009d9d5089a98c5c77`. Historical receipt names above
+refer to those original locations through this overlay. No receipt was trimmed
+or reexecuted, and no scientific source changed. The temporary whitespace rule
+has been removed; `.gitattributes` matches the branch base exactly.
+
+Closure validation passes: `git diff 59a1723b6695a0e624a785bd3e0caf503ea39dc4 --check`,
+`uv run python scripts/check_file_length.py`, and
+`uv run python scripts/check_links.py`. Complete check output is retained as the
+three `_generated/location-closure-*.txt` receipts. No Python source or tests
+changed in this closure.
