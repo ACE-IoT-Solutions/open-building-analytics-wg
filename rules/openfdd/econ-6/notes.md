@@ -50,7 +50,7 @@ Optional role bindings that are omitted remain null, even when a same-named extr
 
 ## Worked fault vector
 
-The immutable `base-fault` vector has the following original clock coordinates and reviewed labels. Each held interval ends at the next row, capped at one hour; the final row contributes zero. These completed-batch labels are retrospective.
+The immutable `base-fault` vector has the following original clock coordinates and reviewed labels. Each positive forward delta up to and including 3600 seconds contributes its exact duration. A delta greater than 3600 seconds contributes zero and breaks confirmation; the final row contributes zero. These completed-batch labels are retrospective.
 
 | UTC clock | Held seconds | Raw | Confirmed |
 | --- | ---: | --- | --- |

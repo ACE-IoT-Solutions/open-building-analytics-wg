@@ -95,3 +95,24 @@ def test_18_read_only_original_diagrams_are_renderable():
     for figure in figures:
         graph = diagram(figure.read_text())
         assert graph["nodes"] and graph["edges"]
+
+
+def test_gap_wording_overlay_preserves_the_reviewed_registry_science():
+    overlay = ROOT / EVIDENCE / "gap-wording-overlay"
+    ledger = json.loads((overlay / "field-overlay.json").read_text())
+    before_path = overlay / "_generated/registry-before.json"
+    after_path = ROOT / f"spec/profiles/{PROFILE}/registry.json"
+    assert hashlib.sha256(before_path.read_bytes()).hexdigest() == ledger["registryBeforeSha256"]
+    assert hashlib.sha256(after_path.read_bytes()).hexdigest() == ledger["registryAfterSha256"]
+    before = json.loads(before_path.read_text())
+    after = json.loads(after_path.read_text())
+    changes = [c for c in ledger["changes"] if c["path"] == str(after_path.relative_to(ROOT))]
+    assert len(changes) == 6
+    for index, change in enumerate(changes):
+        assert change["pointer"] == f"/rules/{index}/steps/5"
+        assert before["rules"][index]["steps"][5] == change["before"]
+        assert after["rules"][index]["steps"][5] == change["after"]
+        assert "including 3600 seconds contribute their exact duration" in change["after"]
+        assert "greater than 3600 seconds contribute zero and break confirmation" in change["after"]
+        before["rules"][index]["steps"][5] = change["after"]
+    assert before == after
