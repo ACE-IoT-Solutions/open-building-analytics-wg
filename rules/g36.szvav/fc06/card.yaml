@@ -1,0 +1,485 @@
+{
+  "id": "g36.szvav.fc06",
+  "family": "g36.szvav",
+  "title": "Excess outdoor-air indication at minimum demand",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "g36-2021-p",
+      "locator": "g36-2021-p printed22-25 final table",
+      "basis": "public-addendum"
+    },
+    {
+      "id": "oba-original",
+      "locator": "spec/unitary/README.md; reviewed operational policy and hand controls",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [
+    "g36.mzvav"
+  ],
+  "licenceNote": "Original notes and figures CC-BY-4.0; no ASHRAE table, artwork or licensed guideline text is reproduced. No endorsement or complete guideline-compliance claim.",
+  "equipment": [
+    "single-zone-vav-air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "1",
+      "4"
+    ],
+    "requiredGates": [
+      "Explicit own operating status",
+      "Qualified family classifier and installed/absent coils",
+      "Known served-group mode history",
+      "Known own-condition alarm reportability"
+    ],
+    "limitations": "Thermal selection requires MAT. Station selection without MAT allows partial true/unknown assessment; it never silently removes the distance branch. Positive SZ fixtures qualify integrated common-OA topology. An absent economizer is not fabricated as a measured endpoint; future schema must explicitly refuse unsupported topology or separately review omission/classification behavior."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "outdoor_air_intake_damper_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "mixed_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "single_zone_minimum_outdoor_air_damper_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "outdoor_air_temperature_reference",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "return_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "zone_group_mode_last_changed_at",
+        "quantityKind": "time",
+        "unit": "s"
+      },
+      {
+        "name": "unitary_equipment_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "unitary_alarm_suppression_status",
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "allowedValues": [
+          0,
+          1
+        ]
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_speed_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "single_zone_maximum_cooling_fan_speed_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "active_minimum_outdoor_air_volume_flow_rate_setpoint",
+        "quantityKind": "volumeFlowRate",
+        "unit": "m³/s"
+      },
+      {
+        "name": "outdoor_air_volume_flow_rate",
+        "quantityKind": "volumeFlowRate",
+        "unit": "m³/s"
+      },
+      {
+        "name": "single_zone_total_supply_air_volume_flow_rate",
+        "quantityKind": "volumeFlowRate",
+        "unit": "m³/s"
+      },
+      {
+        "name": "cooling_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "heating_valve_position_command",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "alarmDelaySeconds",
+      "label": "Alarm delay seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "allMeasurementWindowSeconds",
+      "label": "All measurement window seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 300,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Coverage floor",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "flowErrorPercentagePoints",
+      "label": "Flow error percentage points",
+      "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+      "unit": "%",
+      "default": 30,
+      "min": 30,
+      "max": 30,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "minimumSeparationK",
+      "label": "Minimum separation k",
+      "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+      "unit": "K",
+      "default": 6,
+      "min": 6,
+      "max": 6,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "modeDelaySeconds",
+      "label": "Mode delay seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 1800,
+      "min": 0,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "startupSeconds",
+      "label": "Startup seconds",
+      "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 0,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "testModeDurationSeconds",
+      "label": "Test mode duration seconds",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": 7200,
+      "min": 1,
+      "max": 7200,
+      "defaultSource": "g36-2021-p"
+    },
+    {
+      "name": "testModeStartedAt",
+      "label": "Test mode started at",
+      "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+      "unit": "s",
+      "default": -1,
+      "min": -1.7976931348623157e+308,
+      "max": 1.7976931348623157e+308,
+      "defaultSource": "oba-original"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "assessWhen",
+      "args": [
+        {
+          "op": "gte",
+          "args": [
+            {
+              "op": "abs",
+              "args": [
+                {
+                  "op": "sub",
+                  "args": [
+                    {
+                      "unitaryOperand": "Rmean"
+                    },
+                    {
+                      "unitaryOperand": "Omean"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "unitaryOperand": "minimumSeparationK"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "gt",
+              "args": [
+                {
+                  "op": "abs",
+                  "args": [
+                    {
+                      "op": "sub",
+                      "args": [
+                        {
+                          "unitaryOperand": "Rmean"
+                        },
+                        {
+                          "unitaryOperand": "Mmean"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "abs",
+                  "args": [
+                    {
+                      "op": "sub",
+                      "args": [
+                        {
+                          "unitaryOperand": "Omean"
+                        },
+                        {
+                          "unitaryOperand": "Mmean"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "gt",
+              "args": [
+                {
+                  "op": "abs",
+                  "args": [
+                    {
+                      "op": "sub",
+                      "args": [
+                        {
+                          "unitaryOperand": "selectedOutdoorFraction"
+                        },
+                        {
+                          "unitaryOperand": "minimumOutdoorFraction"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "unitaryOperand": "flowErrorPercentagePoints"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "\\begin{cases}\\left(\\left(\\left|\\left(\\overline{R} - \\overline{M}\\right)\\right| > \\left|\\left(\\overline{O} - \\overline{M}\\right)\\right|\\right) \\lor \\left(\\left|\\left(f_{\\mathrm{selected}} - f_{\\mathrm{min}}\\right)\\right| > e_{\\mathrm{fraction}}\\right)\\right), & \\left(\\left|\\left(\\overline{R} - \\overline{O}\\right)\\right| \\ge \\Delta T_{\\min}\\right) = \\mathrm{true} \\\\ \\mathrm{unknown}, & \\mathrm{otherwise} \\end{cases}",
+    "symbols": [
+      {
+        "symbol": "\\overline{M}",
+        "meaning": "Qualified own-equipment independent held mean plus current availability",
+        "unit": "°C",
+        "unitaryOperand": "Mmean"
+      },
+      {
+        "symbol": "\\overline{O}",
+        "meaning": "Qualified own-equipment independent held mean plus current availability",
+        "unit": "°C",
+        "unitaryOperand": "Omean"
+      },
+      {
+        "symbol": "\\overline{R}",
+        "meaning": "Qualified own-equipment independent held mean plus current availability",
+        "unit": "°C",
+        "unitaryOperand": "Rmean"
+      },
+      {
+        "symbol": "e_{\\mathrm{fraction}}",
+        "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+        "unit": "%",
+        "unitaryOperand": "flowErrorPercentagePoints"
+      },
+      {
+        "symbol": "f_{\\mathrm{min}}",
+        "meaning": "100 * (current active minimum flow / current total flow), without clamping.",
+        "unit": "%",
+        "unitaryOperand": "minimumOutdoorFraction"
+      },
+      {
+        "symbol": "\\Delta T_{\\min}",
+        "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+        "unit": "K",
+        "unitaryOperand": "minimumSeparationK"
+      },
+      {
+        "symbol": "f_{\\mathrm{selected}}",
+        "meaning": "Selected current thermal-ratio or measured-station percentage, without clamping; binding-specific availability.",
+        "unit": "%",
+        "unitaryOperand": "selectedOutdoorFraction"
+      }
+    ]
+  },
+  "pipeline": {
+    "unitary": {
+      "policyId": "oba-g36-fcu-sz-60s-v1",
+      "family": "szvav",
+      "condition": 6,
+      "classifierId": "oba-g36-sz-common-oa-state-v1"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "unsuppressedConfirmed",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "Excess outdoor-air indication at minimum demand. Reviewed source and operational metadata; native execution is unavailable.",
+  "whyItMatters": "This screening condition identifies evidence worth investigating without establishing a unique root cause.",
+  "likelyCauses": [
+    "Use the qualified physical context and original notes to investigate a screening alarm."
+  ],
+  "falsePositiveNotes": [
+    "Missing measurements and unavailable structural branches are not healthy evidence.",
+    "Sensor placement, commissioned allowances and actual controller targets must match the binding."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Readable reviewed metadata and hand vectors only. This runtime has no unitary policy implementation.",
+      "expressible": false,
+      "reason": "No reviewed CDL mapping exists for the separate unitary classifier, branch-local readiness and alarm-only suppression policy; the canonical AHU generator is not a substitute."
+    }
+  },
+  "reviewers": [
+    {
+      "name": "Independent agent source and hand-arithmetic review",
+      "date": "2026-12-14",
+      "scope": "Immutable 470 condition controls and 155 operational controls; metadata projection and native execution require separate review."
+    }
+  ],
+  "nextChecks": [
+    "Independent review of the admitted metadata projection.",
+    "Implement and verify this exact unitary policy independently before promoting any runtime capability."
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "known-unsupported-state",
+  "kind": "edge",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0,
+    "includedFanRise": 0.5,
+    "eR": 3,
+    "eS": 4
+  },
+  "binding": {
+    "family": "fcu",
+    "hardwareId": "example-fcu",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "temperatureGeometry": {
+      "qualifiedOwnFCU": true,
+      "returnSensor": "R upstream of own supply fan",
+      "supplySensor": "S downstream of own supply fan",
+      "pairIncludesFan": true,
+      "nominalPhysicalFanRiseK": 0.5,
+      "includedFanRiseK": 0.5,
+      "coilPath": "heating"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "H": [
+        100,
+        100,
+        100
+      ],
+      "C": [
+        0,
+        0,
+        0
+      ],
+      "S": [
+        26,
+        26,
+        26
+      ],
+      "R": [
+        20,
+        20,
+        20
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      null,
+      null,
+      null
+    ],
+    "unsuppressedConfirmed": [
+      null,
+      null,
+      null
+    ],
+    "confirmed": [
+      null,
+      null,
+      null
+    ],
+    "classification": {
+      "states": [
+        1,
+        1,
+        1
+      ]
+    },
+    "summary": {
+      "status": "not_applicable",
+      "reason": "operating_state_not_applicable",
+      "activeSeconds": 0,
+      "coveredSeconds": 0,
+      "faultSeconds": 0
+    }
+  },
+  "authority": "Independent hand known applicability exclusion; all supplied status/commands/endpoints remain finite/valid. This is not missing/unknown context and not a healthy predicate verdict.",
+  "basis": "Condition does not apply to known state1. Constant physical fault inputs cannot bypass the state gate. Eligible held intervals are excluded from active for this condition."
+}

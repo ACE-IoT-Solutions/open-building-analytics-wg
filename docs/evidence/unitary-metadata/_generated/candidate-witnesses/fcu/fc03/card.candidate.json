@@ -1,0 +1,105 @@
+{
+  "candidateOnly": true,
+  "notNormativeCardSchema": true,
+  "candidateId": "g36.fcu.fc03",
+  "title": "Supply air too warm at full cooling command",
+  "family": "fcu",
+  "status": "pre-native-contract-candidate",
+  "operationalPolicy": "oba-g36-fcu-sz-60s-v1",
+  "sourceIntakeSha256": "921c192942237febb2fccd5af120639b728eccefeaa0320466be7be330ded46e",
+  "sourceLocator": "g36-2024-e printed4-5 final table",
+  "displayEquation": "Smean > currentSP + eS AND currentC >= 99",
+  "nativeExecution": "absent",
+  "capabilities": {},
+  "applicableStates": [
+    3
+  ],
+  "conditionalStructuralApplicability": "Omit when the cooling coil is structurally absent.",
+  "candidateOperandBindings": [
+    {
+      "symbol": "S",
+      "proposedRole": "discharge_air_temperature",
+      "unit": "°C",
+      "schemaStatus": "existing role or proposed family-qualified binding; not registered here",
+      "readinessScope": "this condition only; current target/command or independently processed temperature as displayed"
+    },
+    {
+      "symbol": "SP",
+      "proposedRole": "discharge_air_temperature_setpoint",
+      "unit": "°C",
+      "schemaStatus": "existing role or proposed family-qualified binding; not registered here",
+      "readinessScope": "this condition only; current target/command or independently processed temperature as displayed"
+    },
+    {
+      "symbol": "C",
+      "proposedRole": "cooling_valve_position_command",
+      "unit": "%",
+      "schemaStatus": "existing role or proposed family-qualified binding; not registered here",
+      "readinessScope": "this condition only; current target/command or independently processed temperature as displayed"
+    }
+  ],
+  "bindingFlags": [
+    "installed/absent coils explicit",
+    "own hardware identity and operation status",
+    "FCU classifier distinct from SZ common-OA classifier",
+    "current command0..100; no feedback fallback",
+    "per-condition alarm suppression0/1/unknown",
+    "current mode change covers every served group"
+  ],
+  "publishedFamilyDefaults": {
+    "measurementWindowSeconds": 300,
+    "sampleStepSeconds": 60,
+    "fanRiseK": 0.5,
+    "maxTransitions": 7,
+    "modeDelaySeconds": 1800,
+    "alarmDelaySeconds": 1800,
+    "testModeDurationSeconds": 7200,
+    "eS": 1,
+    "eR": 1,
+    "transitionWindowSeconds": 3600
+  },
+  "obaPolicyBounds": {
+    "sensorAllowanceK": [
+      0,
+      20
+    ],
+    "testModeSeconds": [
+      1,
+      7200
+    ],
+    "fanSpeedPercent": [
+      0,
+      100
+    ],
+    "MaxCoolSpeedPercent": "(0,100]"
+  },
+  "outputContractCandidates": [
+    "raw",
+    "unsuppressedConfirmed",
+    "confirmed",
+    "summary",
+    "suppression and actual operand diagnostics"
+  ],
+  "schemaUnresolved": "Exact family discriminator, conditional-role shapes and output tags await separate additive post-APAR schema; no pipeline.apar reuse.",
+  "originalMaterialLicence": "Original teaching prose and figures CC-BY-4.0; no source figure/table copied.",
+  "sourceDerivedStatus": "Independent source reading only; full candidate corpus review pending",
+  "conditionalSchemaFlags": [
+    "Explicit family-specific classifier identity; FCU1..4 differs from SZ1..5",
+    "Tagged installed/absent coil union; no absent measured zero",
+    "Per-condition suppression input and actual unsuppressed-confirmed output",
+    "Initial60s supplied grid; missing steps are excluded gaps",
+    "Branch-local current/processed operands and unavailable structural branches",
+    "Strict thermalRatio/airflowStation binding discriminators only for SZ6",
+    "Physical station qualification and separate SZ heating/economizer vs cooling targets",
+    "Implementation/capability fields absent until independent native admission"
+  ],
+  "obaOperationalDefaults": {
+    "startupSeconds": 0,
+    "coverageFloor": 0,
+    "meanReadiness": "complete per-role held window plus current required evidence",
+    "samplingAdmission": "supplied uniform60s grid; missing grid steps are excluded gaps",
+    "suppression": "explicit own-condition numeric0/1/unknown; no silent missing default"
+  },
+  "equipmentProfileCandidate": "own fan-coil unit with explicitly installed/absent hydronic paths",
+  "structuralSchemaBoundary": "RAT absence is distinct from a row hole and disables only dependent conditions. No room/zone temperature inference."
+}

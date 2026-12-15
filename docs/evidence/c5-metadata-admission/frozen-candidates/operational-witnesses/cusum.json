@@ -1,0 +1,26 @@
+{
+  "scope": "Primitive already-eligible normalized observations, not a shortcut around whole-run occupancy warmup; toy controls",
+  "defaults": {
+    "initialS": 0,
+    "initialT": 0,
+    "kPlus": 3,
+    "kMinus": 3,
+    "hPlus": 5,
+    "hMinus": 5,
+    "automaticAlarmReset": false
+  },
+  "cases": [
+    {"id": "positive-strict", "input": {"z": [5, 5, 5, 5]}, "expected": {"S": [2, 4, 6, 8], "T": [0, 0, 0, 0], "raw": [false, false, true, true], "confirmed": [false, false, true, true], "upperCrossings": 1}, "basis": "The current increment precedes the strict comparison; an alarm does not reset the sum."},
+    {"id": "negative-strict", "input": {"z": [-5, -5, -5, -5]}, "expected": {"S": [0, 0, 0, 0], "T": [-2, -4, -6, -8], "lowerMagnitude": [2, 4, 6, 8], "raw": [false, false, true, true], "lowerCrossings": 1}, "basis": "The signed lower trace is the negative of the 6964 magnitude."},
+    {"id": "upper-equality", "input": {"z": [4, 4, 4, 4, 4, 4]}, "expected": {"S": [1, 2, 3, 4, 5, 6], "raw": [false, false, false, false, false, true]}, "basis": "The fifth sum equals the limit; the sixth exceeds it."},
+    {"id": "lower-equality", "input": {"z": [-4, -4, -4, -4, -4, -4]}, "expected": {"T": [-1, -2, -3, -4, -5, -6], "raw": [false, false, false, false, false, true]}, "basis": "A sum of -5 does not fall below a lower threshold of -5."},
+    {"id": "slack-equality", "input": {"z": [3, -3, 3, -3]}, "expected": {"S": [0, 0, 0, 0], "T": [0, 0, 0, 0], "raw": [false, false, false, false]}, "basis": "A value equal to slack adds no evidence from zero."},
+    {"id": "gradual-recovery", "input": {"z": [5, 5, 5, 0, 0]}, "expected": {"S": [2, 4, 6, 3, 0], "raw": [false, false, true, false, false]}, "basis": "Slack drains the accumulated sum naturally; no post-alarm reset is applied."},
+    {"id": "direction-change", "input": {"z": [5, 5, -5, -5, -5]}, "expected": {"S": [2, 4, 0, 0, 0], "T": [0, 0, -2, -4, -6], "raw": [false, false, false, false, true]}, "basis": "The two directional recursions retain separate state."},
+    {"id": "asymmetric-slack", "input": {"z": [4, -4, -4], "kPlus": 1, "kMinus": 2}, "expected": {"S": [3, 0, 0], "T": [0, -2, -4], "raw": [false, false, false]}, "basis": "The lower slack is not copied from the upper slack."},
+    {"id": "asymmetric-limits", "input": {"z": [-5, -5, -5], "hPlus": 10, "hMinus": 3}, "expected": {"T": [-2, -4, -6], "raw": [false, true, true]}, "basis": "Compare each sum with its explicitly configured directional limit."},
+    {"id": "missing-resets", "input": {"z": [5, 5, null, 5, 5, 5]}, "expected": {"S": [2, 4, 0, 2, 4, 6], "T": [0, 0, 0, 0, 0, 0], "raw": [false, false, null, false, false, true]}, "basis": "A missing sample is not normalized zero; it clears the affected channel."},
+    {"id": "zero-slack", "input": {"z": [1, 1, -1, -1], "kPlus": 0, "kMinus": 0, "hPlus": 1, "hMinus": 1}, "expected": {"S": [1, 2, 1, 0], "T": [0, 0, -1, -2], "raw": [false, true, false, true]}, "basis": "Zero slack is permitted, and both alarm comparisons remain strict."},
+    {"id": "repeat-crossing-without-reset", "input": {"z": [5, 5, 5, 0, 5, 5]}, "expected": {"S": [2, 4, 6, 3, 5, 7], "raw": [false, false, true, false, false, true], "upperCrossings": 2}, "basis": "Crossing counts are diagnostic and do not reset accumulated evidence."}
+  ]
+}

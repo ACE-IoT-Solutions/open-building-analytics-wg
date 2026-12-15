@@ -1,0 +1,47 @@
+{
+  "reviewer": {
+    "kind": "independent_agent",
+    "agent": "/root/spec"
+  },
+  "scope": "Bounded visual redline check only, no full C7 proposal review or execution",
+  "source": {
+    "path": "/tmp/oba-c7-primary-20261214/g36-2024-e.pdf",
+    "sha256": "96416a4c9bfa6654b7b13d5369814a165a6d25a3b1d26c24a9ae471143a3f379"
+  },
+  "visualWitnesses": [
+    {
+      "path": "/tmp/oba-c7-primary-20261214/fcu-equations.png",
+      "sha256": "4cad58c22e50f13055f66035d48479c1ba02fa7ae5f5c993ae11b1b240e957d2"
+    },
+    {
+      "path": "/tmp/oba-c7-primary-20261214/fcu-last.png",
+      "sha256": "6f2cdf2a20aa529d3ca78faa8cdca12e436ae862dcd2ba35c5186532ba42ceaa"
+    },
+    {
+      "path": "/tmp/oba-c7-primary-20261214/fcu5-zoom.png",
+      "sha256": "767d015d0bcd1ec7587b8d5fc9efd7c7b50fba6d0e0e6439281532c5e90185ce"
+    }
+  ],
+  "verdict": "CLEAR",
+  "findings": [
+    {
+      "locator": "physical6/printed4, FC4 equation/table",
+      "finalExpression": "RAT_AVG - SAT_AVG >= sqrt(epsilon_RAT^2 + epsilon_SAT^2) - DeltaT_SF",
+      "basis": "Inserted RAT_AVG-SAT_AVG replaces struck RAT; inserted minus replaces struck plus before fan term. Fan term is outside radical. Table limits OS2 if cooling coil with RAT, not cooling-only FCU."
+    },
+    {
+      "locator": "physical7/printed5, FC5 equation/table",
+      "finalExpression": "SAT_AVG - RAT_AVG >= sqrt(epsilon_RAT^2 + epsilon_SAT^2) + DeltaT_SF",
+      "basis": "Inserted underlined >= precedes deleted struck <=; final surviving comparator is >=. Table description is rise across inactive heating coil. Fan term is outside radical. OS2 if heating coil with RAT, not heating-only FCU."
+    },
+    {
+      "locator": "physical7/printed5, former5.22.6.6 per-state list",
+      "basis": "The entire former per-state list, including drop-across-heating wording and heating-only restriction, is struck through. It is not surviving final normative text. Table applicability governs."
+    }
+  ],
+  "limits": [
+    "No final source-contract parameters/classifier or hand arrays reviewed here.",
+    "No numerical native, CDL, Modelica or oracle execution."
+  ],
+  "mutations": "None"
+}

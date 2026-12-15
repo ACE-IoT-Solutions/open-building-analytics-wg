@@ -1,0 +1,70 @@
+{
+  "candidateOnly": true,
+  "status": "qualified observational illustration contract; no data crop or native assessment admitted",
+  "source": {
+    "url": "https://fdddata.lbl.gov/data/Simulated_LBNL_FDD_Data_Sets_FPU/LBNL_FDD_Data_Sets_FPU.pdf",
+    "sha256": "0d6d6b602a6a64abd7c330b792ec2c0d9c4fc7693b3d3ce487c7922dae08c36a",
+    "localReadOnlyWitness": "/tmp/oba-c5-fpu-primary-20261214/fpu-inventory.pdf",
+    "date": "2022-09-01",
+    "contributors": [
+      "Lawrence Berkeley National Laboratory",
+      "Drexel University"
+    ],
+    "datasetDoi": "10.25984/1881324",
+    "licence": "dataset CC-BY-4.0; preserve contributor attribution on future crop",
+    "locators": [
+      "printed3 system topology",
+      "printed8 Table1 points",
+      "printed11–14 scenarios and member list"
+    ]
+  },
+  "qualification": {
+    "method": "HVACSIM+ simulation",
+    "topology": "parallel or series fan-powered terminals associated with upstream AHU",
+    "notGoverningValidation": "Not the pressure-independent single-duct throttling box studied by governing VPACC method. Extra fan/recirculation and path geometry prevent automatic transfer.",
+    "cadenceSeconds": 60,
+    "noNativeVerdict": true
+  },
+  "permittedFutureObservations": [
+    {
+      "sourcePoint": "RM_TEMP with explicit zone suffix",
+      "quantity": "zone temperature",
+      "wireUnit": "°F",
+      "canonicalConversion": "(F-32)*5/9°C"
+    },
+    {
+      "sourcePoint": "RMHTGSPT / RMCLGSPT with same zone suffix",
+      "quantity": "published zone heating/cooling targets",
+      "wireUnit": "°F",
+      "canonicalConversion": "(F-32)*5/9°C"
+    },
+    {
+      "sourcePoint": "VAV_PM_CFM / VAV_PM_CFM_SP",
+      "quantity": "primary airflow and primary active target; not discharge total",
+      "wireUnit": "CFM",
+      "canonicalConversion": "CFM*0.0004719474432m³/s"
+    },
+    {
+      "sourcePoint": "RH_VLV_DM",
+      "quantity": "terminal reheat command, distinct from RH_VLV feedback",
+      "wireUnit": "fraction0..1",
+      "canonicalConversion": "fraction*100%"
+    },
+    {
+      "sourcePoint": "VAV_DAT",
+      "quantity": "terminal discharge temperature",
+      "wireUnit": "°F",
+      "canonicalConversion": "(F-32)*5/9°C"
+    }
+  ],
+  "prohibitions": [
+    "No fabricated UTC from unlabeled local clock; preserve original clock tokens until actual member/timezone evidence reviewed.",
+    "SYS_CTL is system operating/setback/shutdown, not automatically exact terminal occupancy. Published weekday schedule is context, not replacement for an explicit assessment occupancy binding.",
+    "No fan status as occupancy; primary and discharge flows are distinct.",
+    "No invented reheat entering sensor or exact coil-port alias; specifically serving AHU supply is only a commissioned approximation if qualified.",
+    "No statistics fitted from assessment crop; no universal calibration or test/train leakage.",
+    "No source fault label as proof that these three VPACC alarms must fire.",
+    "Do not call simulated traces measured field data or validated governing-box examples."
+  ],
+  "nextDataGate": "Before any actual portal crop, pin exact archive/member SHA/CRC, selected scenario/path, source units/time tokens and byte-exact crop/reproducer. Raw/download and SI observation crop must be paired; published illustration remains no-verdict unless all topology/baseline/occupancy/clock prerequisites separately qualify."
+}

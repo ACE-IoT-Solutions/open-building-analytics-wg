@@ -1,0 +1,180 @@
+{
+  "id": "known-unsupported-state",
+  "kind": "edge",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": "thermalRatio",
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "totalFlow": {
+      "source": "measured",
+      "column": "Vtotal",
+      "unit": "m³/s",
+      "scope": "current own total fan airflow"
+    },
+    "activeMinimumDemand": {
+      "column": "Vmin",
+      "unit": "m³/s",
+      "scope": "current active minimum OA demand"
+    },
+    "outdoorTemperatureReference": {
+      "scope": "local sensor at own AHU",
+      "nominalAllowanceK": 1,
+      "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "H": [
+        0,
+        0,
+        0
+      ],
+      "C": [
+        0,
+        0,
+        0
+      ],
+      "D": [
+        50,
+        50,
+        50
+      ],
+      "MinOA": [
+        20,
+        20,
+        20
+      ],
+      "R": [
+        20,
+        20,
+        20
+      ],
+      "O": [
+        10,
+        10,
+        10
+      ],
+      "M": [
+        14,
+        14,
+        14
+      ],
+      "Vmin": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "Vtotal": [
+        1,
+        1,
+        1
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      null,
+      null,
+      null
+    ],
+    "unsuppressedConfirmed": [
+      null,
+      null,
+      null
+    ],
+    "confirmed": [
+      null,
+      null,
+      null
+    ],
+    "classification": {
+      "states": [
+        2,
+        2,
+        2
+      ]
+    },
+    "summary": {
+      "status": "not_applicable",
+      "reason": "operating_state_not_applicable",
+      "activeSeconds": 0,
+      "coveredSeconds": 0,
+      "faultSeconds": 0
+    }
+  },
+  "authority": "Independent hand known applicability exclusion; all supplied status/commands/endpoints remain finite/valid. This is not missing/unknown context and not a healthy predicate verdict.",
+  "basis": "Condition does not apply to known state2. Constant physical fault inputs cannot bypass the state gate. Eligible held intervals are excluded from active for this condition."
+}

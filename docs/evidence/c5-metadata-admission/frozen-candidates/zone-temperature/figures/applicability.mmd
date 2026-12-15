@@ -1,0 +1,7 @@
+flowchart TD
+  structural["Explicit channel structural qualification"] --> available{"Available?"}
+  available -->|no| omitted["Structural unavailable; no fake baseline"]
+  available -->|yes| config["Validate commissioned calibration before rows"]
+  config --> occupied{"Known occupied after warmup?"}
+  occupied -->|yes| assess["Evaluate current branch readiness"]
+  occupied -->|no| unknown["No channel comparison; preserve reason"]

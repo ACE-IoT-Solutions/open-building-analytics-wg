@@ -1,0 +1,30 @@
+{
+  "scope": "Already occupied-and-warmed row primitive unless warmup is explicitly true. Complete toyconfig and declared temperature columns; missing cells are distinct from structural absence.",
+  "defaults": {
+    "mu": 0,
+    "sigma": 1,
+    "kPlus": 3,
+    "kMinus": 3,
+    "hPlus": 5,
+    "hMinus": 5,
+    "oldS": 4,
+    "oldT": -2
+  },
+  "cases": [
+    {"id": "open-command-reset", "input": {"command": 100, "entering": 20, "leaving": 25}, "expected": {"error": 0, "z": null, "S": 0, "T": 0, "raw": false, "confirmed": false, "diagnostic": "commanded_open_reset"}, "basis": "The worked reset forces both sums to zero rather than gradually draining a normalized zero."},
+    {"id": "small-positive-is-open", "input": {"command": 0.5, "entering": 20, "leaving": 25}, "expected": {"error": 0, "S": 0, "T": 0, "raw": false, "diagnostic": "commanded_open_reset"}, "basis": "Closure is exactly zero, rather than the secondary library’s below-one-percent convention."},
+    {"id": "tiny-positive-is-open", "input": {"command": 1e-06, "entering": null, "leaving": null}, "expected": {"error": 0, "z": null, "S": 0, "T": 0, "raw": false}, "basis": "Any admitted positive command resets; finite temperatures are not forced on this branch."},
+    {"id": "reset-ignores-missing-temperatures", "input": {"command": 50, "entering": null, "leaving": null}, "expected": {"error": 0, "S": 0, "T": 0, "raw": false, "coveredEligible": true}, "basis": "The known reset branch needs no finite temperature cells, while their source bindings remain declared."},
+    {"id": "nonzero-mean-not-normalized-reset", "input": {"command": 50, "entering": null, "leaving": null, "mu": 2, "sigma": 1, "kPlus": 0, "kMinus": 0, "hPlus": 1, "hMinus": 1}, "expected": {"error": 0, "z": null, "S": 0, "T": 0, "raw": false}, "basis": "Incorrectly normalizing zero would produce z=-2 and a lower alarm; the selected reset bypasses that calculation."},
+    {"id": "closed-uses-error", "input": {"command": 0, "entering": 20, "leaving": 25, "oldS": 0, "oldT": 0}, "expected": {"error": 5, "z": 5, "S": 2, "T": 0, "raw": false}, "basis": "The actual temperature difference enters CUSUM only on the closed-command branch."},
+    {"id": "closed-cold-error", "input": {"command": 0, "entering": 25, "leaving": 20, "oldS": 0, "oldT": 0}, "expected": {"error": -5, "z": -5, "S": 0, "T": -2, "raw": false}, "basis": "The negative temperature direction is retained."},
+    {"id": "closed-temperature-hole", "input": {"command": 0, "entering": null, "leaving": 25}, "expected": {"error": null, "S": 0, "T": 0, "raw": null, "reason": "missing_required_input"}, "basis": "A missing entering value is not replaced by zone temperature or an unrelated AHU."},
+    {"id": "missing-command", "input": {"command": null, "entering": 20, "leaving": 25}, "expected": {"error": null, "S": 0, "T": 0, "raw": null, "reason": "missing_required_input"}, "basis": "A missing command cannot be interpreted as either closed or open."},
+    {"id": "negative-command", "input": {"command": -1, "entering": 20, "leaving": 25}, "expected": {"error": null, "S": 0, "T": 0, "raw": null, "reason": "input_ineligible"}, "basis": "The command is outside the numeric percentage domain."},
+    {"id": "over100-command", "input": {"command": 101, "entering": 20, "leaving": 25}, "expected": {"error": null, "S": 0, "T": 0, "raw": null, "reason": "input_ineligible"}, "basis": "An out-of-domain positive value cannot select the legitimate-open reset branch."},
+    {"id": "bool-command", "input": {"command": false, "entering": 20, "leaving": 25}, "expected": {"error": null, "S": 0, "T": 0, "raw": null, "reason": "missing_required_input"}, "basis": "A Boolean is not coerced into numeric zero."},
+    {"id": "text-command", "input": {"command": "0", "entering": 20, "leaving": 25}, "expected": {"error": null, "S": 0, "T": 0, "raw": null, "reason": "missing_required_input"}, "basis": "Numeric text is not coerced into a command."},
+    {"id": "warmup-still-no-evaluation", "input": {"warmup": true, "command": 100, "entering": null, "leaving": null}, "expected": {"error": null, "z": null, "S": 0, "T": 0, "raw": null, "reason": "occupied_warmup"}, "basis": "A known open command does not turn the first occupied hour into covered assessment."},
+    {"id": "open-reset-then-close", "input": {"commands": [0, 0, 100, 0, 0, 0], "errorsWhenClosed": [5, 5, null, 5, 5, 5], "oldS": 0, "oldT": 0}, "expected": {"S": [2, 4, 0, 2, 4, 6], "T": [0, 0, 0, 0, 0, 0], "raw": [false, false, false, false, false, true]}, "basis": "The commanded-open row is known false and covered; it clears the previous sum of 4."}
+  ]
+}

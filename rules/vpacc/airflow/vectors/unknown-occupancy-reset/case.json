@@ -1,0 +1,59 @@
+{
+  "id": "unknown-occupancy-reset",
+  "title": "Unknown occupancy reset",
+  "kind": "missing",
+  "params": {},
+  "pollSeconds": 60,
+  "vpaccBinding": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "channel": "vpacc.airflow",
+    "hardwareId": "toy-pressure-independent-terminal",
+    "structural": {
+      "pressureIndependent": true
+    },
+    "occupancyEncoding": {
+      "kind": "boolean"
+    },
+    "roles": {
+      "flow": {
+        "column": "terminal_air_volume_flow_rate",
+        "unit": "m³/s"
+      },
+      "flowSetpoint": {
+        "column": "terminal_active_air_volume_flow_rate_setpoint",
+        "unit": "m³/s"
+      },
+      "occupied": {
+        "column": "terminal_occupied_operation_status",
+        "unit": "1"
+      }
+    },
+    "calibration": {
+      "hardwareId": "toy-pressure-independent-terminal",
+      "channel": "vpacc.airflow",
+      "errorDefinition": "signed-flow-minus-active-target-v1",
+      "quantity": "volumeFlowRate",
+      "unit": "m³/s",
+      "cadenceSeconds": 60,
+      "mu": 0,
+      "sigma": 1,
+      "kPlus": 3,
+      "kMinus": 3,
+      "hPlus": 5,
+      "hMinus": 5,
+      "provenance": {
+        "kind": "educational-hand-fixture",
+        "trainingInterval": "no real training data",
+        "estimator": "explicit hand choices, never fitted from assessment input"
+      }
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "At 3840 occupancy ceases to be known true; previous nonzero sums clear.3900 known occupied starts a fresh 3600 s clock. Known occupied held duration excludes 3840..3900; covered 3600..3840=240, fault 3720..3840=120.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

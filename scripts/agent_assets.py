@@ -1,6 +1,7 @@
 """Static task discovery and agent assets; no remote evaluation endpoint."""
 
 import html
+import json
 from pathlib import Path
 from urllib.parse import urlparse
 from xml.sax.saxutils import escape
@@ -24,11 +25,12 @@ def build_agent_assets(root: Path, catalog, site):
         if path.is_file():
             assets["spec/" + name] = path.read_bytes()
             documents.append({"name": name, "href": "./" + name})
-    for path in sorted([*(root / "spec/profiles").rglob("*"), *(root / "spec/apar").rglob("*")]):
-        if path.is_file() and path.suffix in {".json", ".md"}:
-            relative = path.relative_to(root / "spec").as_posix()
-            assets["spec/" + relative] = path.read_bytes()
-            documents.append({"name": relative, "href": "./" + relative})
+    for directory in ("profiles", "apar", "vpacc", "unitary"):
+        for path in sorted((root / "spec" / directory).rglob("*")):
+            if path.is_file() and path.suffix in {".json", ".md"}:
+                relative = path.relative_to(root / "spec").as_posix()
+                assets["spec/" + relative] = path.read_bytes()
+                documents.append({"name": relative, "href": "./" + relative})
     contract_directory = root / "docs/evidence/openfdd-profile-proposal"
     for path in sorted(contract_directory.glob("*")):
         if path.is_file() and path.suffix in {".md", ".json", ".sql", ".log"}:
@@ -36,20 +38,26 @@ def build_agent_assets(root: Path, catalog, site):
     for path in sorted((root / "docs/evidence/apar-intake").rglob("*")):
         if path.is_file() and path.suffix in {".md", ".json", ".mmd"}:
             assets[path.relative_to(root).as_posix()] = path.read_bytes()
-    assets["spec/index.json"] = encoded(
-        {
-            "specVersion": catalog["specVersion"],
-            "documents": documents,
-            "schemas": "../schemas/index.json",
-            "sourceProfileContract": "../docs/evidence/openfdd-profile-proposal/profile-proposal.md"
-            if contract_directory.is_dir()
-            else None,
-            "aparPolicyContract": "./apar/README.md"
-            if (root / "spec/apar/README.md").is_file()
-            else None,
-            "pathConvention": "Paths inside copied source documents retain their repository meaning.",
-        }
-    )
+    spec_index = {
+        "specVersion": catalog["specVersion"],
+        "documents": documents,
+        "schemas": "../schemas/index.json",
+        "sourceProfileContract": "../docs/evidence/openfdd-profile-proposal/profile-proposal.md"
+        if contract_directory.is_dir()
+        else None,
+        "aparPolicyContract": "./apar/README.md"
+        if (root / "spec/apar/README.md").is_file()
+        else None,
+        "unitaryPolicyContract": "./unitary/README.md"
+        if (root / "spec/unitary/README.md").is_file()
+        else None,
+        "vpaccPolicyContract": "./vpacc/README.md"
+        if (root / "spec/vpacc/README.md").is_file()
+        else None,
+        "pathConvention": "Paths inside copied source documents retain their repository meaning.",
+    }
+    # The document inventory is generated and may contain many fixture controls.
+    assets["spec/index.json"] = (json.dumps(spec_index, separators=(",", ":")) + "\n").encode()
     for path in sorted((root / "spec").glob("*.schema.json")):
         assets[f"schemas/{path.name}"] = path.read_bytes()
         schema_names.append(path.name)
@@ -114,7 +122,7 @@ def build_agent_assets(root: Path, catalog, site):
             "Vector verification is not source review or guideline compliance.",
             "No building-data upload is needed for metadata discovery.",
             "Qualified equipment bindings and usable observations must be established separately.",
-            "Evaluation semantics are selected by each card pipeline; source-profile definitions do not imply native execution support.",
+            "Evaluation semantics are selected by each card pipeline; source-profile and procedural definitions do not imply native execution support.",
         ],
     }
     assets["capabilities.json"] = encoded(capabilities)
@@ -138,7 +146,7 @@ def build_agent_assets(root: Path, catalog, site):
 
 Catalog version: 1.0.0. Rule semantics version: {catalog["specVersion"]}.
 Resolve a catalog entry's definition and vector-index links relative to rules.json.
-Per-rule definitions preserve rule-card JSON at rules/<id>.json. The pipeline selects canonical stages or an explicit source profile.
+Per-rule definitions preserve rule-card JSON at rules/<id>.json. The pipeline selects canonical stages, an explicit source profile or a separately specified procedural policy.
 Vector-index links resolve relative to their own rule-vectors/<id>.json document.
 Implementation/witness paths in cards are repository-relative; figure paths are relative to the rule-card directory. Resolve these in the source repository, not against the public JSON URL.
 Required-column selection does not establish qualified bindings, units, proof, state, complete windows or a usable assessment.
@@ -154,7 +162,7 @@ The static site has no remote evaluation API; do not send building data to a gue
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent guide · {esc(site["title"])}</title><link rel="stylesheet" href="./agent-guide.css"></head>
 <body><header><a href="./#rules">{esc(site["title"])}</a><h1>Fetch the rule, then inspect its evidence</h1></header>
 <main id="main"><p>This static site exposes original educational screening definitions and evidence. You can inspect them without scraping the interactive pages or uploading building data.</p>
-<h2>Choose a task</h2><ol><li>Fetch <a href="./rules.json">rules.json</a>. Its rules array supplies stable IDs, required column names, fault ideas, source records and links.</li><li>Follow an entry's definition link to rule-card JSON. Its pipeline identifies canonical stages or a separately specified source profile. Resolve its vector-index link against the catalog URL, then resolve input/case/expected links against that vector-index URL.</li><li>Inspect <a href="./conformance.json">conformance.json</a>. Fresh verified cells, not a declared implementation status, determine verifiedLanguages.</li><li>Read <a href="./spec/index.json">the evaluation specification</a>, <a href="./schemas/index.json">the schema index</a>, <a href="./sources.json">source register</a> and <a href="./roles.json">role scopes</a> before interpreting the data.</li></ol>
+<h2>Choose a task</h2><ol><li>Fetch <a href="./rules.json">rules.json</a>. Its rules array supplies stable IDs, required column names, fault ideas, source records and links.</li><li>Follow an entry's definition link to rule-card JSON. Its pipeline identifies canonical stages, a separately specified source profile or an explicit procedural policy. Resolve its vector-index link against the catalog URL, then resolve input/case/expected links against that vector-index URL.</li><li>Inspect <a href="./conformance.json">conformance.json</a>. Fresh verified cells, not a declared implementation status, determine verifiedLanguages.</li><li>Read <a href="./spec/index.json">the evaluation specification</a>, <a href="./schemas/index.json">the schema index</a>, <a href="./sources.json">source register</a> and <a href="./roles.json">role scopes</a> before interpreting the data.</li></ol>
 <h2>Capabilities in this build</h2><p><a href="./capabilities.json">capabilities.json</a> is the machine-readable authority for supported tasks and language evidence.</p><table><caption>Cards with fresh vector evidence by language</caption><thead><tr><th scope="col">Language</th><th scope="col">Evidence</th></tr></thead><tbody>{rows}</tbody></table>
 <h2>A column name is not a qualified point</h2><p>The library's column checklist compares declared required names only. It does not establish qualified equipment bindings, units, fan proof, operating-state evidence, complete windows or an assessment. Canonical role units are SI; source-specific placement and provenance remain part of the binding contract.</p>
 <h2>Keep the boundaries explicit</h2><p>Authored examples run locally in the Rust/WASM browser worker. The CSV playground parses and evaluates locally with explicit SI and equipment bindings. The site has no remote evaluation endpoint. Do not upload building data to a guessed API. Vector verification does not establish guideline compliance or replace commissioned controls.</p>

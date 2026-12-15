@@ -1,0 +1,59 @@
+{
+  "id": "last-row-no-future",
+  "title": "Last row no future",
+  "kind": "boundary",
+  "params": {},
+  "pollSeconds": 60,
+  "vpaccBinding": {
+    "policyId": "oba-vpacc-6964-corrected-60s-v1",
+    "channel": "vpacc.airflow",
+    "hardwareId": "toy-pressure-independent-terminal",
+    "structural": {
+      "pressureIndependent": true
+    },
+    "occupancyEncoding": {
+      "kind": "boolean"
+    },
+    "roles": {
+      "flow": {
+        "column": "terminal_air_volume_flow_rate",
+        "unit": "m³/s"
+      },
+      "flowSetpoint": {
+        "column": "terminal_active_air_volume_flow_rate_setpoint",
+        "unit": "m³/s"
+      },
+      "occupied": {
+        "column": "terminal_occupied_operation_status",
+        "unit": "1"
+      }
+    },
+    "calibration": {
+      "hardwareId": "toy-pressure-independent-terminal",
+      "channel": "vpacc.airflow",
+      "errorDefinition": "signed-flow-minus-active-target-v1",
+      "quantity": "volumeFlowRate",
+      "unit": "m³/s",
+      "cadenceSeconds": 60,
+      "mu": 0,
+      "sigma": 1,
+      "kPlus": 3,
+      "kMinus": 3,
+      "hPlus": 5,
+      "hMinus": 5,
+      "provenance": {
+        "kind": "educational-hand-fixture",
+        "trainingInterval": "no real training data",
+        "estimator": "explicit hand choices, never fitted from assessment input"
+      }
+    }
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "derivation": "The first occupied row starts warmup but supplies zero positive held interval; the warmup row does not invent active duration.",
+    "source": "nistir-6964"
+  },
+  "tolerance": {
+    "absoluteSeconds": 0
+  }
+}

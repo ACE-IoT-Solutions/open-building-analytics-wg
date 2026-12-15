@@ -7,7 +7,9 @@ import UnitValue from "./UnitValue.vue";
 import InteractiveExample from "./InteractiveExample.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import LogicDiagram from "./LogicDiagram.vue";
+import UnitaryFigures from "./UnitaryFigures.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
+import VpaccDefinition from "./VpaccDefinition.vue";
 import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
 import ImplementationCode from "./ImplementationCode.vue";
@@ -17,6 +19,9 @@ import matrix from "../../public/conformance.json";
 import OperatingStates from "./OperatingStates.vue";
 const LbnlIllustration = defineAsyncComponent(
   () => import("./LbnlIllustration.vue"),
+);
+const LbnlFpuIllustration = defineAsyncComponent(
+  () => import("./LbnlFpuIllustration.vue"),
 );
 const illustrationOpened = ref(false);
 function openIllustration(event: Event) {
@@ -83,7 +88,10 @@ function download(value: unknown, filename: string) {
     <p>{{ rule.whyItMatters }}</p>
     <h2>When to assess</h2>
     <p>{{ rule.applicability.limitations }}</p>
-    <p>Run proof: {{ rule.applicability.requiredGates.join(", ") }}</p>
+    <p>
+      {{ "vpacc" in rule.pipeline ? "Eligibility" : "Run proof" }}:
+      {{ rule.applicability.requiredGates.join(", ") }}
+    </p>
     <details v-if="rule.family === 'g36.mzvav'">
       <summary>See this condition in the operating-state system</summary>
       <OperatingStates :rule-id="rule.id" />
@@ -95,12 +103,32 @@ function download(value: unknown, filename: string) {
       :profile="rule.sourceProfile"
       :highlighted="highlighted"
     />
+    <VpaccDefinition v-else-if="'vpacc' in rule.pipeline" :rule="rule" />
+    <section
+      v-else-if="'unitary' in rule.pipeline"
+      aria-label="Unitary equipment context"
+    >
+      <p>{{ rule.figureData.equipment.textAlternative }}</p>
+      <UnitaryFigures :figures="rule.unitaryFigures || []" />
+      <p>
+        This draft uses its own unitary state and reporting policy. All native
+        implementations are unavailable; the multi-zone AHU schematic and
+        operating-state classifier do not apply to this page.
+      </p>
+    </section>
     <AhuSchematic
       v-else
       :roles="rule.figureData.equipment.highlightRoles"
       :text-alternative="rule.figureData.equipment.textAlternative"
       :highlighted="highlighted"
     />
+    <details v-if="'vpacc' in rule.pipeline" @toggle="openIllustration">
+      <summary>
+        Explore a qualified LBNL fan-powered observation crop, without a VPACC
+        verdict
+      </summary>
+      <LbnlFpuIllustration v-if="illustrationOpened" :imperial="imperial" />
+    </details>
     <details
       v-if="
         [
@@ -129,16 +157,27 @@ function download(value: unknown, filename: string) {
     </details>
     <h2>Equation</h2>
     <!-- HTML is produced at build time by KaTeX with trust:false from validated cards. -->
-    <!-- eslint-disable-next-line vue/no-v-html -->
-    <div class="table-scroll" v-html="rule.mathHtml" />
+    <!-- eslint-disable vue/no-v-html -->
+    <div
+      class="table-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Fault equation"
+      v-html="rule.mathHtml"
+    />
+    <!-- eslint-enable vue/no-v-html -->
     <details>
       <summary>Copyable LaTeX</summary>
       <code>{{ rule.math.latex }}</code>
     </details>
     <h2>Logic</h2>
     <template v-if="rule.logic.kind === 'procedural'">
-      <p>
+      <p v-if="rule.sourceProfile">
         This source condition is an explicitly numbered procedure. It has no
+        substitute Boolean or CDL expression.
+      </p>
+      <p v-else>
+        This VPACC condition is an explicitly specified procedure. It has no
         substitute Boolean or CDL expression.
       </p>
       <ol class="source-procedure">
@@ -152,6 +191,12 @@ function download(value: unknown, filename: string) {
       <p v-if="rule.sourceProfile">
         Expression labels refer to the source-wire bindings above. Assessment
         follows the separate source-profile timing and numeric contract.
+      </p>
+      <p v-else-if="'unitary' in rule.pipeline">
+        These are read-only unitary expression labels. Independent measurement
+        banks, current operands, structural branches and alarm-only suppression
+        follow the separately reviewed unitary policy. No browser fault math or
+        native evaluation is available.
       </p>
       <p v-else>
         Read each operator as a combination of its input nodes. Temporal stages
@@ -168,7 +213,12 @@ function download(value: unknown, filename: string) {
       :math-html="rule.eligibilityMathHtml || ''"
       :policy="'apar' in rule.pipeline ? 'apar' : 'canonical'"
     />
-    <div class="table-scroll">
+    <div
+      class="table-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Symbols and quantities"
+    >
       <table>
         <caption>
           Symbols and quantities
@@ -259,6 +309,28 @@ function download(value: unknown, filename: string) {
         }}
       </p>
     </template>
+    <template v-else-if="'vpacc' in rule.pipeline">
+      <p>
+        This separate VPACC policy uses explicit occupied truth, a fixed
+        supplied 60-second grid and a first occupied hour without assessment.
+        Raw equals confirmed; there is no G36 fan proof, test mode or
+        confirmation delay. Missing channel values reset only that channel.
+        Unoccupied, unknown occupancy and gaps reset the occupied clock and all
+        sums.
+      </p>
+      <p>
+        Commissioned mean, positive standard deviation, slack and strict limits
+        are required explicit bindings, not universal card defaults.
+        <a href="#learn/cusum">Inspect the frozen hand CUSUM lesson</a>.
+      </p>
+    </template>
+    <p v-else-if="'unitary' in rule.pipeline">
+      Independent evidence banks and unsuppressed confirmation follow the
+      unitary policy. Alarm suppression preserves raw evidence and the actual
+      streak but gates public coverage. Counter conditions require a complete
+      known hour; missing grid steps exclude the gap and restart history. These
+      are reviewed hand timing controls, with no native evaluator available.
+    </p>
     <p v-else>
       Unknown intervals are unassessed. Confirmation begins after the required
       elapsed duration; it does not add fault time retroactively.
@@ -304,7 +376,11 @@ function download(value: unknown, filename: string) {
               <p>{{ parameter.description }}</p>
             </td>
             <td>
+              <span v-if="parameter.default === null"
+                >Commissioning required</span
+              >
               <UnitValue
+                v-else
                 :value="parameter.default"
                 :unit="parameter.unit"
                 :imperial="imperial"
@@ -379,9 +455,18 @@ function download(value: unknown, filename: string) {
       <p v-if="languageCell">{{ languageCell.reason }}</p>
       <ImplementationCode :rule="rule" :language="language" />
     </section>
-    <h2>Golden vectors</h2>
+    <h2>
+      {{
+        rule.unitaryVectors
+          ? "Hand vectors (native unavailable)"
+          : "Golden vectors"
+      }}
+    </h2>
     <ul>
-      <li v-for="item in rule.vectors" :key="item.case.id">
+      <li
+        v-for="item in rule.unitaryVectors || rule.vectors"
+        :key="item.case.id"
+      >
         {{ item.case.title }} ({{ item.case.kind }})
         <button @click="download(item, `${rule.id}-${item.case.id}.json`)">
           Download vector

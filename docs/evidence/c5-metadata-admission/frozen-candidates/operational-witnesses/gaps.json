@@ -1,0 +1,9 @@
+{
+  "scope": "Every60sRLE observed segments only, inclusive endpoints; no samples in explicitly omitted intervals; toy k3/h5, z5, knownoccupied throughout unless stated",
+  "cases": [
+    {"id": "gap-before-hour", "input": {"segments": [[0, 3540, 60], [3660, 7260, 60]], "occupancy": true, "z": 5}, "expected": {"onsetAt": {"3540": 0, "3660": 3660, "7260": 3660}, "rawAt": {"3540": null, "3660": null, "7200": null, "7260": false}, "SAt": {"3660": 0, "7260": 2}, "active": 7140, "covered": 0, "fault": 0, "status": "not_assessed", "reason": "occupied_warmup"}, "basis": "3540 + 3600 s is eligible held time; the 120 s gap contributes zero, and the second segment first becomes eligible at its endpoint."},
+    {"id": "gap-after-prior-fault", "input": {"segments": [[0, 3780, 60], [3900, 3960, 60]], "occupancy": true, "z": 5}, "expected": {"rawAt": {"3720": true, "3780": true, "3900": null, "3960": null}, "SAt": {"3780": 8, "3900": 0, "3960": 0}, "active": 3840, "covered": 180, "fault": 60, "status": "fault"}, "basis": "The earlier 3720–3780 s fault is retained; no time is charged across 3780–3900 s, followed by 60 s of fresh warmup activity."},
+    {"id": "gap-does-not-synthesize-updates", "input": {"times": [0, 3600], "occupancy": true, "z": 5}, "expected": {"raw": [null, null], "S": [0, 0], "active": 0, "covered": 0, "fault": 0, "onsetAt": {"0": 0, "3600": 3600}}, "basis": "A missing hour is neither 60 CUSUM updates nor completed occupancy warmup."},
+    {"id": "channel-hole-is-not-clock-gap", "input": {"segments": [[0, 3780, 60]], "occupancy": true, "zChanges": [[3660, null], [3720, 5]]}, "expected": {"onsetAt": {"3660": 0, "3720": 0}, "SAt": {"3600": 2, "3660": 0, "3720": 2, "3780": 4}, "active": 3780, "covered": 120, "fault": 0, "status": "pass"}, "basis": "The intervals 3600–3660 s and 3720–3780 s are known false; the intact observation clock remains armed."}
+  ]
+}

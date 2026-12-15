@@ -1,0 +1,68 @@
+{
+  "id": "vpacc.airflow.absent-column-flowSetpoint",
+  "cardId": "vpacc.airflow",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.airflow",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "pressureIndependent": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "flow": {
+          "column": "terminal_air_volume_flow_rate",
+          "unit": "m³/s"
+        },
+        "flowSetpoint": {
+          "column": "terminal_active_air_volume_flow_rate_setpoint",
+          "unit": "m³/s"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.airflow",
+        "errorDefinition": "signed-flow-minus-active-target-v1",
+        "quantity": "volumeFlowRate",
+        "unit": "m³/s",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": {
+          "kind": "educational-hand-fixture",
+          "trainingInterval": "no real training data",
+          "estimator": "explicit hand choices, never fitted from assessment input"
+        }
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_air_volume_flow_rate",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "missing_column"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/airflow/admission/absent-column-flowSetpoint.json",
+    "frozenSha256": "b4e23fbeb637c5a847571b3f2e1a61c10ce95fa01d6c4a0834da3934d59154c8",
+    "correction": null,
+    "derivation": "A missing declared column is shape refusal; null cells are separate unknown-evidence cases. Even the open-reheat reset branch retains declared columns."
+  }
+}

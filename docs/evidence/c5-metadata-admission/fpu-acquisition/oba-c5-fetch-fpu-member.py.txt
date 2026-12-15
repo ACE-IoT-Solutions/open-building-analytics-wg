@@ -1,0 +1,30 @@
+"""Acquire one explicitly bounded public ZIP member; no algorithm assessment."""
+import sys,urllib.request,zipfile,hashlib,json,zlib
+from pathlib import Path
+sys.path.insert(0,'/tmp')
+from oba_c5_fpu_remote import Remote,URL
+# Import-safe alias file is an external acquisition helper, never package runtime.
+start,end=54,32720040
+req=urllib.request.Request(URL,headers={'Range':f'bytes={start}-{end}','User-Agent':'Mozilla/5.0'})
+with urllib.request.urlopen(req,timeout=60)as response:
+ if response.status!=206 or response.headers.get('Content-Range')!=f'bytes {start}-{end}/2192058781':raise ValueError('Exact bounded range required')
+ payload=response.read(end-start+2)
+ if len(payload)!=end-start+1:raise ValueError('Range length mismatch')
+ headers={k:response.headers.get(k)for k in ['ETag','Last-Modified','Content-Range']}
+class Cached(Remote):
+ def read(self,count=-1):
+  count=self.size-self.pos if count<0 else min(count,self.size-self.pos)
+  if start<=self.pos and self.pos+count<=end+1:
+   data=payload[self.pos-start:self.pos-start+count];self.pos+=len(data);return data
+  return super().read(count)
+r=Path('/tmp/oba-c5-fpu-primary-20261214');(r/'members').mkdir(exist_ok=True);member='LBNL_FDD_Data_Sets_PFPU/PFPU_FaultFree.csv';p=r/'members/PFPU_FaultFree.csv';sha=hashlib.sha256();crc=0;n=0
+with zipfile.ZipFile(Cached())as archive:
+ info=archive.getinfo(member)
+ assert info.file_size==292837167 and info.compress_size==32719915 and info.CRC==0xe7e60201
+ with archive.open(info)as source,p.open('wb')as target:
+  while chunk:=source.read(1024*1024):target.write(chunk);sha.update(chunk);crc=zlib.crc32(chunk,crc);n+=len(chunk)
+record={'url':URL,'archiveBytes':2192058781,'archiveWholeSha256':None,'archiveWholeHashClaim':False,'rangeStart':start,'rangeEnd':end,'rangeBytes':len(payload),'rangeSha256':hashlib.sha256(payload).hexdigest(),'httpHeaders':headers,'member':member,'memberBytes':n,'memberSha256':sha.hexdigest(),'memberCrc32':f'{crc:08x}','compressedBytes':info.compress_size,'centralDirectoryInventorySha256':hashlib.sha256((r/'zip-inventory.json').read_bytes()).hexdigest(),'scope':'Selected member acquisition only; not VPACC assessment or timestamp/occupancy qualification.'}
+assert n==info.file_size and crc==info.CRC
+(r/'member-receipt.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record),flush=True)
+with p.open()as stream:
+ print(stream.readline()[:2500]);print(stream.readline()[:1200])

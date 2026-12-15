@@ -6,7 +6,7 @@ const lessons = readdirSync("src/data/lessons").map((file) =>
   JSON.parse(readFileSync(`src/data/lessons/${file}`, "utf8")),
 );
 
-for (const lesson of lessons) {
+for (const lesson of lessons.filter((item) => item.status !== "pre-native")) {
   test(`${lesson.id}: deep link, original reasoning and actual native demo`, async ({
     page,
   }) => {
@@ -38,7 +38,8 @@ for (const lesson of lessons) {
         () =>
           performance
             .getEntriesByType("resource")
-            .filter((item) => /rule-(?:g36|oba)|engine\.worker/.test(item.name)).length,
+            .filter((item) => /rule-(?:g36|oba)|engine\.worker/.test(item.name))
+            .length,
       ),
     ).toBe(0);
     await page.getByRole("button", { name: "Open live example" }).click();

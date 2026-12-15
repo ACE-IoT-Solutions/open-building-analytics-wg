@@ -1,0 +1,69 @@
+{
+  "id": "vpacc.airflow.typed-quantity",
+  "cardId": "vpacc.airflow",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.airflow",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "pressureIndependent": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "flow": {
+          "column": "terminal_air_volume_flow_rate",
+          "unit": "m³/s"
+        },
+        "flowSetpoint": {
+          "column": "terminal_active_air_volume_flow_rate_setpoint",
+          "unit": "m³/s"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.airflow",
+        "errorDefinition": "signed-flow-minus-active-target-v1",
+        "quantity": "wrong-quantity",
+        "unit": "m³/s",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": {
+          "kind": "educational-hand-fixture",
+          "trainingInterval": "no real training data",
+          "estimator": "explicit hand choices, never fitted from assessment input"
+        }
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_air_volume_flow_rate",
+      "terminal_active_air_volume_flow_rate_setpoint",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "invalid_calibration"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/airflow/admission/typed-quantity.json",
+    "frozenSha256": "a7c2a710417c42fd8d8faf95537a1cbeeab9b18b4717ec0d7982d7ca3ee57c6e",
+    "correction": null,
+    "derivation": "Commissioned calibration requires qualified identity/provenance and finite real values, not Boolean or numeric text. No row evaluation."
+  }
+}

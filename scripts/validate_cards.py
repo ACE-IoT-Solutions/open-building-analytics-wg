@@ -15,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.logic_tools import analyse
 from scripts.source_profiles import validate_profile
 from scripts.apar_profiles import validate_apar
+from scripts.vpacc_profiles import fixture_admission, validate_admission_controls
+from scripts.unitary_metadata import validate_shared_clock, validate_unitary
 
 ROOT = Path(__file__).resolve().parents[1]
 MINIMUM_KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate_off", "irregular"}
@@ -22,21 +24,23 @@ MINIMUM_KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate_off", "
 
 def validator(name, root=ROOT):
     schema = json.loads((root / "spec" / name).read_text())
-    logic = json.loads((root / "spec/logic.schema.json").read_text())
-    resource = referencing.Resource.from_contents(logic)
-    registry = referencing.Registry().with_resources(
-        [
-            (logic["$id"], resource),
-            ("logic.schema.json", resource),
-        ]
-    )
-    apar_path = root / "spec/apar-binding.schema.json"
-    if apar_path.exists():
-        apar_schema = json.loads(apar_path.read_text())
-        resource = referencing.Resource.from_contents(apar_schema)
-        registry = registry.with_resources(
-            [(apar_schema["$id"], resource), ("apar-binding.schema.json", resource)]
-        )
+    resources = []
+    for filename in (
+        "logic.schema.json",
+        "apar-logic.schema.json",
+        "apar-binding.schema.json",
+        "vpacc-binding.schema.json",
+    ):
+        path = root / "spec" / filename
+        if not path.exists():
+            continue
+        document = json.loads(path.read_text())
+        resource = referencing.Resource.from_contents(document)
+        resources.extend([(document["$id"], resource), (filename, resource)])
+    registry = referencing.Registry().with_resources(resources)
+    for schema_path in (root / "spec").glob("unitary-*.schema.json"):
+        extra = json.loads(schema_path.read_text())
+        registry = registry.with_resource(extra["$id"], referencing.Resource.from_contents(extra))
     validator_class = jsonschema.validators.validator_for(schema)
     return cast(Any, validator_class)(schema, registry=registry)
 
@@ -44,6 +48,7 @@ def validator(name, root=ROOT):
 def validate(root=ROOT):
     errors, ids = [], set()
     verified_claims = []
+    vpacc_definitions = False
     sources = {s["id"] for s in json.loads((root / "spec/sources.json").read_text())["sources"]}
     role_file = root / "spec/roles/oba-roles.json"
     role_definitions = (
@@ -69,6 +74,7 @@ def validate(root=ROOT):
         schema_errors(card_validator, card, label)
         if len(errors) > before:
             continue
+        vpacc_definitions = vpacc_definitions or "vpacc" in card["pipeline"]
         if card["id"] in ids:
             errors.append(f"{label}: duplicate id {card['id']}")
         ids.add(card["id"])
@@ -80,6 +86,9 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "unitary" in card["pipeline"]:
+            errors.extend(f"{label}: unitary: {error}" for error in validate_unitary(path, root))
+            continue
         errors.extend(f"{label}: profile: {error}" for error in validate_profile(card, root))
         errors.extend(f"{label}: APAR: {error}" for error in validate_apar(card, root))
         for source in card["sources"]:
@@ -113,6 +122,7 @@ def validate(root=ROOT):
         qualified_presentation = (
             "apar" in card["pipeline"]
             or "profile" in card["pipeline"]
+            or "vpacc" in card["pipeline"]
             or "inputEligibility" in card["pipeline"]
             or any("stage" in symbol for symbol in card["math"]["symbols"])
         )
@@ -211,8 +221,17 @@ def validate(root=ROOT):
             case = json.loads(case_path.read_text())
             expected = json.loads((case_path.parent / "expected.json").read_text())
             before = len(errors)
-            schema_errors(case_validator, case, str(case_path.relative_to(root)))
-            schema_errors(expected_validator, expected, str(case_path.relative_to(root)))
+            vpacc = "vpacc" in card["pipeline"]
+            selected_case_validator = (
+                validator("vpacc-vector-case.schema.json", root) if vpacc else case_validator
+            )
+            selected_expected_validator = (
+                validator("vpacc-vector-expected.schema.json", root)
+                if vpacc
+                else expected_validator
+            )
+            schema_errors(selected_case_validator, case, str(case_path.relative_to(root)))
+            schema_errors(selected_expected_validator, expected, str(case_path.relative_to(root)))
             if len(errors) > before:
                 continue
             if case["basis"]["kind"] != "regression":
@@ -224,6 +243,28 @@ def validate(root=ROOT):
             errors.extend(
                 f"{case_path}: APAR binding: {e}" for e in validate_case_binding(card, case)
             )
+            if vpacc:
+                with (case_path.parent / "input.csv").open() as stream:
+                    reader = csv.DictReader(stream)
+                    vpacc_rows = list(reader)
+                    refusal = fixture_admission(
+                        card, case, reader.fieldnames or [], vpacc_rows, root
+                    )
+                if "error" in expected:
+                    if refusal != expected["error"]["code"]:
+                        errors.append(f"{case_path}: VPACC refusal does not match structural input")
+                elif refusal:
+                    errors.append(f"{case_path}: unexpected VPACC admission refusal {refusal}")
+                if case["id"] in case_ids or case["id"] != case_path.parent.name:
+                    errors.append(f"{case_path}: invalid/duplicate VPACC vector identity")
+                case_ids.add(case["id"])
+                if "error" in expected:
+                    continue
+                if expected.get("policyId") != card["pipeline"]["vpacc"]["policyId"]:
+                    errors.append(f"{case_path}: VPACC expected policy identity differs")
+                for values in expected["diagnostics"].values():
+                    if len(values) != len(vpacc_rows):
+                        errors.append(f"{case_path}: VPACC diagnostic length differs from input")
             summary = expected["summary"]
             source_profile = card["pipeline"].get("profile")
             if source_profile:
@@ -247,7 +288,7 @@ def validate(root=ROOT):
                 for raw, confirmed in zip(expected["raw"], expected["confirmed"])
             ):
                 errors.append(f"{case_path}: confirmed true requires raw true")
-            if case["id"] in case_ids:
+            if case["id"] in case_ids and not vpacc:
                 errors.append(f"{label}: duplicate vector id {case['id']}")
             case_ids.add(case["id"])
             if case["id"] != case_path.parent.name:
@@ -271,6 +312,17 @@ def validate(root=ROOT):
             errors.append(f"{label}: missing vector kinds {sorted(missing)}")
         if card["workedExample"] not in case_ids:
             errors.append(f"{label}: workedExample does not resolve")
+    if vpacc_definitions:
+        from scripts.vpacc_projection import validate_projection
+
+        try:
+            _, vpacc_errors = validate_admission_controls(root)
+            errors.extend(vpacc_errors)
+            errors.extend(validate_projection(root))
+        except (OSError, ValueError, KeyError) as error:
+            errors.append(f"VPACC custody witnesses unavailable or invalid: {error}")
+    if (root / "classifiers/unitary").exists():
+        errors.extend(validate_shared_clock(root))
     if verified_claims:
         from conformance.build_matrix import build_matrix, load_reports
 

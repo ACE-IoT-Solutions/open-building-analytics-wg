@@ -13,7 +13,7 @@ lives. Roadmap: [README.md](README.md). Content plan: [02-rule-catalog.md](02-ru
 | `vpacc` | 3 | M5 | NISTIR 6964 section 4 |
 | `aircx` | 17 | M5 | PNNL-27338 |
 | `g36.fcu` | 5 | M5 | Guideline 36-2024 Addendum e |
-| `g36.szvav` | to confirm | M5 | Guideline 36 single-zone VAV AHU fault conditions; Addendum p to 2021 |
+| `g36.szvav` | 14 | M5 | Guideline 36 single-zone VAV AHU fault conditions; Addendum p to 2021 |
 | `oba` | up to 17 legacy, plus additions | M5 | This working group |
 
 Total planned: about 175 cards before de-duplication through the crosswalk (C9).
@@ -162,3 +162,5 @@ definition before it is added.
 | ASHRAE RP-1312, RP-1043 | Paywalled reports; data partly public | Data via LBNL; fault lists only if a public source confirms them |
 | Seem control-loop oscillation methods | Patents exist | Use a generic reversal-count method instead |
 | Mortar analytics apps | Small, Brick-specific | Crosswalk references |
+
+C7 source review confirms single-zone conditions 2–15 (condition 1 is unused). Draft metadata and hand vectors are distinct from native implementation or family acceptance.

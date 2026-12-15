@@ -1,0 +1,15 @@
+{
+  "scope": "Single-featurepatchesoverotherwisevalidexplicitbindings; outcomesassertadmission/structuralavailability,notwholefaultverdicts",
+  "cases": [
+    {"id": "own-active-flow-target", "input": {"channel": "airflow", "pressureIndependent": true, "measuredFlow": "ownFlow", "activeFlowSetpoint": "ownActiveSP"}, "expected": {"available": true}, "basis": "The input is the active tracking target, not design maximum flow."},
+    {"id": "pressure-dependent-omits-flow", "input": {"channel": "airflow", "pressureIndependent": false, "activeFlowSetpointExists": false}, "expected": {"status": "not_applicable", "reason": "structural_unavailable"}, "basis": "An absent target is not fabricated; the zone channel remains independent."},
+    {"id": "missing-bound-column", "input": {"boundColumn": "actualFlow", "columns": ["activeFlowSP", "occupancy"]}, "expected": {"error": "missing_column"}, "basis": "A missing declared column is an input-shape error, not a silently injected value."},
+    {"id": "no-discharge-omits-reheat", "input": {"channel": "reheat-differential", "dischargeSensorInstalled": false}, "expected": {"status": "not_applicable", "reason": "structural_unavailable"}, "basis": "The unavailable discharge sensor is not replaced by zone temperature."},
+    {"id": "no-coil-omits-reheat", "input": {"channel": "reheat-differential", "reheatInstalled": false}, "expected": {"status": "not_applicable", "reason": "structural_unavailable"}, "basis": "Airflow remains independent; zone heating-capability qualification is separate."},
+    {"id": "serving-AHU-approximation", "input": {"enteringReference": "AHU-A-SAT", "servingAHU": "AHU-A", "qualification": "explicitnetworkpathandapproximationprovenance"}, "expected": {"accepted": true, "referenceKind": "qualified-upstream-approximation"}, "basis": "The qualified approximation is the source workaround, not an exact coil-port claim."},
+    {"id": "unqualified-nearest-reference", "input": {"enteringReference": "nearestSAT", "qualification": null}, "expected": {"error": "invalid_configuration"}, "basis": "The upstream temperature reference cannot be inferred from proximity."},
+    {"id": "command-not-feedback", "input": {"reheatRoleKind": "position_feedback", "commandBound": false}, "expected": {"error": "invalid_configuration"}, "basis": "Position feedback cannot substitute for the command test."},
+    {"id": "equipment-label-distinction", "input": {"equipmentId": "01", "equipment_id": ["01", "1"]}, "expected": {"error": "equipment_identity_mismatch"}, "basis": "Raw equipment identifiers remain distinct strings."},
+    {"id": "no-AHU-fan-gate", "input": {"channel": "airflow", "AHUFanBinding": null, "ownInputsQualified": true, "occupancyBindingQualified": true}, "expected": {"accepted": true}, "basis": "The secondary library’s fan gate is not imported as a governing NIST stage."}
+  ]
+}

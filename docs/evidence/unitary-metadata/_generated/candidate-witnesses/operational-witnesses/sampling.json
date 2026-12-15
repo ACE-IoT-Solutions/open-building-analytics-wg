@@ -1,0 +1,16 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "Exact supplied60s grid anchored to first time; no implicit resampling.",
+  "defaults": {},
+  "cases": [
+    {"id":"regular","input":{"times":[0,60,120]},"expected":{"durations":[60,60,0],"resetAt":[0]},"basis":"Two eligible intervals."},
+    {"id":"offset-origin","input":{"times":[7,67,127]},"expected":{"durations":[60,60,0],"resetAt":[7]},"basis":"Relative grid, not wall-minute snapping."},
+    {"id":"missing-step","input":{"times":[0,60,180,240]},"expected":{"durations":[60,0,60,0],"resetAt":[0,180]},"basis":"120s gap has no held evidence; destination starts fresh."},
+    {"id":"off-grid","input":{"times":[0,59,120]},"expected":{"error":"invalid_sampling_grid","row":1},"basis":"Do not snap59 to60."},
+    {"id":"duplicate","input":{"times":[0,60,60]},"expected":{"error":"invalid_timestamp","row":2},"basis":"Not strictly increasing."},
+    {"id":"backward","input":{"times":[60,0]},"expected":{"error":"invalid_timestamp","row":1},"basis":"No sorting to hide input error."},
+    {"id":"single","input":{"times":[0]},"expected":{"durations":[0]},"basis":"No fabricated duration."},
+    {"id":"empty","input":{"times":[]},"expected":{"durations":[],"summaryStatus":"not_assessed","summaryReason":"no_data"},"basis":"No fabricated sample."},
+    {"id":"fractional-origin","input":{"times":[0.5,60.5,120.5]},"expected":{"durations":[60,60,0],"resetAt":[0.5]},"basis":"Relative60s grid does not truncate subsecond origin."}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "vpacc.airflow.pressure-dependent-topology",
+  "cardId": "vpacc.airflow",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.airflow",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "pressureIndependent": false
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "flow": {
+          "column": "terminal_air_volume_flow_rate",
+          "unit": "m³/s"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": null
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_air_volume_flow_rate",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": true,
+    "channelStatus": "not_applicable",
+    "reason": "structural_unavailable"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/airflow/admission/pressure-dependent-topology.json",
+    "frozenSha256": "037e0c0a0a80975aea303a05270acc055065e2b82b8ae478f053fc06c83868f6",
+    "correction": "docs/evidence/c5-metadata-admission/pressure-topology-correction/pressure-dependent-topology.json",
+    "derivation": "The governing operational contract omits the airflow channel for a pressure-dependent terminal. No calibration or active target binding is required for the unavailable channel; other qualified channels remain independent."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "vpacc.reheat-differential.wrong-unit-reheatCommand",
+  "cardId": "vpacc.reheat-differential",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.reheat-differential",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "reheatInstalled": true,
+        "dischargeSensorInstalled": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "upstreamTemperature": {
+          "column": "terminal_reheat_entering_air_temperature_reference",
+          "unit": "°C"
+        },
+        "downstreamTemperature": {
+          "column": "terminal_reheat_leaving_air_temperature_reference",
+          "unit": "°C"
+        },
+        "reheatCommand": {
+          "column": "terminal_reheat_position_command",
+          "unit": "unrelated-quantity"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.reheat-differential",
+        "errorDefinition": "closed-command-downstream-minus-upstream-v1",
+        "quantity": "temperatureDifference",
+        "unit": "K",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": {
+          "kind": "educational-hand-fixture",
+          "trainingInterval": "no real training data",
+          "estimator": "explicit hand choices, never fitted from assessment input"
+        }
+      },
+      "temperaturePair": {
+        "kind": "own-reheat-path",
+        "description": "Explicit educational own reheat air path; no fan between the bound upstream and downstream stations. No exact coil-port claim.",
+        "servingAhuId": null
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "terminal_reheat_entering_air_temperature_reference",
+      "terminal_reheat_leaving_air_temperature_reference",
+      "terminal_reheat_position_command",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "invalid_binding"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/reheat-differential/admission/wrong-unit-reheatCommand.json",
+    "frozenSha256": "b24f4b2d2ce5ce32f3b84962a38a68f0b69089f613dcfda9adb2c1a6df6d3e1b",
+    "correction": null,
+    "derivation": "Explicit conversion may reconcile compatible units; a different physical quantity may not be silently renamed."
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "id": "missing",
+  "kind": "missing",
+  "candidateEncoding": "explicit-columnar-literal-v1-not-a-public-schema",
+  "parametersPatch": {
+    "allMeasurementWindowSeconds": 0,
+    "modeDelaySeconds": 0,
+    "alarmDelaySeconds": 0,
+    "testModeStartedAt": -1,
+    "startupSeconds": 0,
+    "fanRise": 0.5
+  },
+  "binding": {
+    "family": "szvav",
+    "hardwareId": "example-szvav",
+    "heatingInstalled": true,
+    "coolingInstalled": true,
+    "proof": {
+      "column": "operationStatus",
+      "domain": [
+        0,
+        1
+      ],
+      "scope": "explicit own-equipment operating status",
+      "fallback": null
+    },
+    "method": null,
+    "coils": {
+      "heating": {
+        "installed": true,
+        "commandColumn": "H"
+      },
+      "cooling": {
+        "installed": true,
+        "commandColumn": "C"
+      }
+    },
+    "operatorSuppression": {
+      "column": "operatorSuppression",
+      "scope": "this condition only",
+      "domain": [
+        0,
+        1
+      ],
+      "missing": "unknown reportability"
+    },
+    "servedGroups": {
+      "ids": [
+        "example-zone-group"
+      ],
+      "latestModeChangedColumn": "modeChangedAt",
+      "coverage": "all declared served groups; not diagnostic-state changes"
+    },
+    "outdoorTopology": {
+      "kind": "commonOA",
+      "damperColumn": "D",
+      "minimumEndpoint": {
+        "column": "MinOA",
+        "unit": "%"
+      }
+    },
+    "outdoorTemperatureReference": {
+      "scope": "local sensor at own AHU",
+      "nominalAllowanceK": 1,
+      "commissionedFixtureOverride": "explicit parametersPatch.eO overrides where present"
+    }
+  },
+  "input": {
+    "timestamps": [
+      0,
+      60,
+      120
+    ],
+    "columns": {
+      "H": [
+        0,
+        0,
+        0
+      ],
+      "C": [
+        100,
+        100,
+        100
+      ],
+      "D": [
+        100,
+        100,
+        100
+      ],
+      "MinOA": [
+        20,
+        20,
+        20
+      ],
+      "O": [
+        null,
+        null,
+        null
+      ],
+      "SP": [
+        20,
+        20,
+        20
+      ],
+      "operationStatus": [
+        1,
+        1,
+        1
+      ],
+      "modeChangedAt": [
+        -3600,
+        -3600,
+        -3600
+      ],
+      "operatorSuppression": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "raw": [
+      null,
+      null,
+      null
+    ],
+    "unsuppressedConfirmed": [
+      null,
+      null,
+      null
+    ],
+    "confirmed": [
+      null,
+      null,
+      null
+    ],
+    "summary": {
+      "status": "not_assessed",
+      "reason": "missing_required_input",
+      "activeSeconds": 120,
+      "coveredSeconds": 0,
+      "faultSeconds": 0
+    },
+    "classification": {
+      "states": [
+        3,
+        3,
+        3
+      ],
+      "provenance": "hand current-command classification, not predicate output"
+    }
+  },
+  "authority": "independent hand arithmetic/current state/policy; no runtime evaluator",
+  "basis": "Omean + eO < currentHeatingEconomizerSP - fanRise - eS"
+}

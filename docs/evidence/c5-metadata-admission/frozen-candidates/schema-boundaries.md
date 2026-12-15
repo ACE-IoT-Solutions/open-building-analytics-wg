@@ -1,0 +1,9 @@
+# Evidence boundary and later admission requirements
+
+These JSON files deliberately are not live rule-card/vector schemas. Candidate IDs and field spelling can be settled only after independent source/arithmetic/policy review. The initial three-card plan excludes the6994 absolute-flow extra channel and its normal alarm-reset/event-count behavior. Retain governing6964 source, explicit6994 cold-sign attribution and lower diagnostic representation.
+
+The role schema must carry qualified hardware/topology, explicit occupied encoding, structurally available channel selection and commissioned distribution identity. Required numerical calibration is validated before observations only for available channels. No universal mu/sigma/k/h, no floor, no fitted-on-assessment statistics, no hidden seasonal adaptation. Missing cells are channel unknowns; missing required columns are admission failures. Finite arithmetic failure resets that channel and remains unknown.
+
+The future result contract must retain current error/normalized score, both signed accumulators, raw/confirmed equality, reset reason, occupied warmup state, crossings and peaks alongside held summary. Typed failure shape remains unresolved; refusal candidates use semantic reason names, not an adopted error ABI. Exact floats and large-coordinate clock policy require later schema review rather than reuse of an unrelated Source profile codec.
+
+Supplemental empty/refusal cases do not replace the exact seven minimum valid-input kinds. Off-grid refusals are irregular controls, while missing-step gap contracts actually contain a nonzero pre-gap sum. A final zero-duration endpoint may show an alarm without adding fault time. The reused136 operational controls and original source witnesses retain their own manifests/approval scope and are not counted as new condition cases.

@@ -24,6 +24,12 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
               })),
             ]
           : card.roles.required,
-      parameters: card.parameters,
+      parameters: card.parameters.map((parameter) => {
+        if (parameter.default === null)
+          throw new Error(
+            "Native profiles require commissioned numeric defaults.",
+          );
+        return { ...parameter, default: parameter.default };
+      }),
     }));
 }

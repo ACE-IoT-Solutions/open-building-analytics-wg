@@ -1,0 +1,26 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "Current typed command classification; source normal-state boundaries, explicit structural absence and unknown distinction.",
+  "defaults": {"proof": 1, "allCoilsInstalled": true, "commandsAreCurrentPercent": true},
+  "cases": [
+    {"id":"fcu-heating","input":{"family":"fcu","H":1,"C":0},"expected":{"state":1},"basis":"Positive heating/zero cooling."},
+    {"id":"fcu-deadband","input":{"family":"fcu","H":0,"C":0},"expected":{"state":2},"basis":"Both known zero."},
+    {"id":"fcu-cooling","input":{"family":"fcu","H":0,"C":100},"expected":{"state":3},"basis":"Zero heating/positive cooling."},
+    {"id":"fcu-other","input":{"family":"fcu","H":1,"C":1},"expected":{"state":4},"basis":"Both positive is complete known-other, not missing."},
+    {"id":"fcu-small-positive","input":{"family":"fcu","H":1e-06,"C":0},"expected":{"state":1},"basis":"No invented threshold/deadband."},
+    {"id":"fcu-null","input":{"family":"fcu","H":null,"C":0},"expected":{"state":null,"reason":"missing_input"},"basis":"Installed command missing cannot become other."},
+    {"id":"fcu-negative","input":{"family":"fcu","H":-1,"C":0},"expected":{"state":null,"reason":"invalid_input"},"basis":"Strict percent domain."},
+    {"id":"fcu-over100","input":{"family":"fcu","H":0,"C":101},"expected":{"state":null,"reason":"invalid_input"},"basis":"Strict percent domain."},
+    {"id":"fcu-text","input":{"family":"fcu","H":"0","C":0},"expected":{"state":null,"reason":"missing_input"},"basis":"Typed numeric ingress; no text coercion."},
+    {"id":"fcu-bool","input":{"family":"fcu","H":false,"C":0},"expected":{"state":null,"reason":"missing_input"},"basis":"Boolean is not numerical command."},
+    {"id":"fcu-absent-heat","input":{"family":"fcu","heatingInstalled":false,"C":0},"expected":{"state":2,"heatingProvenance":"structurally_absent"},"basis":"Absent coil is inactive metadata, not measured H=0."},
+    {"id":"sz-heat","input":{"family":"sz","H":1,"C":0,"D":20,"minimum":20},"expected":{"state":1},"basis":"Exact endpoint heating."},
+    {"id":"sz-free","input":{"family":"sz","H":0,"C":0,"D":50,"minimum":20},"expected":{"state":2},"basis":"Strict interior."},
+    {"id":"sz-full","input":{"family":"sz","H":0,"C":1,"D":100,"minimum":20},"expected":{"state":3},"basis":"Full OA mechanical."},
+    {"id":"sz-min","input":{"family":"sz","H":0,"C":1,"D":20,"minimum":20},"expected":{"state":4},"basis":"Minimum OA mechanical."},
+    {"id":"sz-other","input":{"family":"sz","H":0,"C":0,"D":20,"minimum":20},"expected":{"state":5},"basis":"Valid evidence but no normal branch."},
+    {"id":"sz-dynamic-minimum","input":{"family":"sz","H":[0,0],"C":[1,1],"D":[20,30],"minimum":[20,30]},"expected":{"states":[4,4]},"basis":"Endpoint is supplied per row, not inferred actuator limit."},
+    {"id":"sz-degenerate","input":{"family":"sz","H":0,"C":1,"D":100,"minimum":100},"expected":{"state":null,"reason":"ambiguous_state"},"basis":"Both mechanical endpoint matches; do not pick first."},
+    {"id":"sz-missing-minimum","input":{"family":"sz","H":0,"C":1,"D":20,"minimum":null},"expected":{"state":null,"reason":"missing_input"},"basis":"Unknown endpoint cannot become other."}
+  ]
+}

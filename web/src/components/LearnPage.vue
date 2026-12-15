@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, ref, watch } from "vue";
 import { lessons } from "../lib/lessons";
 import sources from "../data/generated/sources.json";
 import SourceBasisBadge from "./SourceBasisBadge.vue";
@@ -7,9 +7,15 @@ import AhuSchematic from "./AhuSchematic.vue";
 import OperatingStates from "./OperatingStates.vue";
 import LessonDemo from "./LessonDemo.vue";
 import LessonFigure from "./LessonFigure.vue";
+import CusumHandChart from "./CusumHandChart.vue";
+import type { CusumHandFigure } from "../lib/lessons";
 import GlossaryLink from "./GlossaryLink.vue";
 import { glossaryRuns } from "../lib/glossary";
 const props = defineProps<{ path: string; imperial: boolean }>();
+const LbnlFpuIllustration = defineAsyncComponent(
+  () => import("./LbnlFpuIllustration.vue"),
+);
+const fpuOpened = ref(false);
 const lesson = computed(() =>
   lessons.find((item) => item.id === props.path.split("/")[0]),
 );
@@ -24,6 +30,12 @@ const presentedSections = computed(() => {
 });
 const sourceInfo = (id: string) =>
   sources.sources.find((item) => item.id === id);
+watch(
+  () => lesson.value?.id,
+  () => {
+    fpuOpened.value = false;
+  },
+);
 watch(
   () => props.path,
   async () => {
@@ -40,8 +52,8 @@ watch(
     <p class="eyebrow">Learning path · {{ lessons.length }} lessons</p>
     <h1>Read the evidence behind a finding</h1>
     <p>
-      Each lesson connects a physical question with an inspectable rule and a
-      live native example.
+      Lessons connect a physical question with inspectable evidence. Available
+      native examples and pre-native hand-only lessons are labeled separately.
     </p>
     <ol class="lesson-list">
       <li v-for="item in lessons" :key="item.id">
@@ -65,6 +77,11 @@ watch(
     </p>
     <h1>{{ lesson.title }}</h1>
     <p>{{ lesson.summary }}</p>
+    <p v-if="lesson.status === 'pre-native'" role="note">
+      Pre-native teaching draft: only frozen hand presets are interactive. No
+      VPACC native evaluator, fitted baseline or live diagnostic assessment is
+      available.
+    </p>
     <nav aria-label="Lesson sections">
       <a
         v-for="section in lesson.sections"
@@ -97,9 +114,23 @@ watch(
           :text-alternative="section.figure.alt"
           highlighted=""
         />
+        <CusumHandChart
+          v-else-if="section.figure.kind === 'cusum-hand'"
+          :figure="section.figure as CusumHandFigure"
+        />
         <LessonFigure v-else :figure="section.figure" />
         <p>{{ section.figure.alt }}</p>
       </figure>
+      <details
+        v-if="section.observationFixture === 'lbnl-fpu-fault-free'"
+        @toggle="fpuOpened = ($event.currentTarget as HTMLDetailsElement).open"
+      >
+        <summary>
+          Inspect a source-pinned FPU observation crop, without a VPACC
+          assessment
+        </summary>
+        <LbnlFpuIllustration v-if="fpuOpened" :imperial="imperial" />
+      </details>
       <ul v-if="section.sourceRefs" aria-label="Section evidence">
         <li
           v-for="reference in section.sourceRefs"

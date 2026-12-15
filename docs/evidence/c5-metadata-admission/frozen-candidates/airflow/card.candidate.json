@@ -1,0 +1,48 @@
+{
+  "candidateOnly": true,
+  "notNormativeSchema": true,
+  "candidateId": "vpacc.airflow",
+  "title": "Signed terminal airflow tracking error",
+  "status": "pre-native-contract-candidate",
+  "nativeExecution": "absent",
+  "source": "NISTIR6964 §4, printed58–59 error definitions; signed flow only",
+  "governingSource": "nistir-6964",
+  "policy": "oba-vpacc-6964-corrected-60s-v1",
+  "equation": "x = currentFlow - currentActiveFlowSetpoint",
+  "recurrence": {
+    "normalization": "z=(x-mu)/sigma",
+    "upper": "S=max(0,Sprevious+z-kPlus)",
+    "lowerSigned": "T=min(0,Tprevious+z+kMinus)",
+    "alarm": "S>hPlus OR T<-hMinus",
+    "confirmed": "equals raw; no G36 confirmation delay",
+    "automaticAlarmReset": false
+  },
+  "roles": [
+    "flow",
+    "flowSetpoint",
+    "occupied"
+  ],
+  "absoluteTemperatureUnit": "°C",
+  "errorAndCalibrationUnit": "m³/s",
+  "binding": {
+    "hardwareId": "toy-pressure-independent-terminal",
+    "pressureIndependent": true,
+    "topology": "single-duct throttling box"
+  },
+  "calibration": "calibration.json is educational only; production commissioning metadata required",
+  "reporting": {
+    "coverageFloor": 0,
+    "defaultSource": "oba-original",
+    "active": "known occupied held time including warmup",
+    "covered": "after occupied warmup and known raw",
+    "lastRowHeldSeconds": 0
+  },
+  "limits": [
+    "supplied 60s UTC grid; missing steps are gaps, off-grid refuses",
+    "initial occupied warmup 3600s; no implicit prior history",
+    "finite measurements; missing channel resets its sums but not known occupancy clock",
+    "no assessment-data training; baseline identity/cadence/unit/error definition must match",
+    "asymmetric directional controls are explicit OBA extension",
+    "no live schema, implementation or capability claim"
+  ]
+}

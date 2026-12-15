@@ -1,0 +1,15 @@
+{
+  "provenance": "Independent hand typed/Boolean construction; no evaluator",
+  "scope": "Operation status raw ingress; no command fallback",
+  "defaults": {},
+  "cases": [
+    {"id":"on","input":{"operationStatus":1},"expected":{"proof":true},"basis":"Exact numerical1."},
+    {"id":"off","input":{"operationStatus":0},"expected":{"proof":false},"basis":"Exact numerical0."},
+    {"id":"half","input":{"operationStatus":0.5},"expected":{"proof":null,"reason":"unknown_proof"},"basis":"No implicit threshold."},
+    {"id":"two","input":{"operationStatus":2},"expected":{"proof":null,"reason":"unknown_proof"},"basis":"No truthy normalization."},
+    {"id":"negative","input":{"operationStatus":-1},"expected":{"proof":null,"reason":"unknown_proof"},"basis":"Outside status domain."},
+    {"id":"text","input":{"operationStatus":"1"},"expected":{"proof":null,"reason":"unknown_proof"},"basis":"No text coercion."},
+    {"id":"bool","input":{"operationStatus":true},"expected":{"proof":null,"reason":"unknown_proof"},"basis":"Typed numerical status, not Boolean."},
+    {"id":"missing-no-command-fallback","input":{"operationStatus":null,"fanCommand":100,"H":100},"expected":{"proof":null,"reason":"unknown_proof"},"basis":"Missing status does not inspect commands."}
+  ]
+}

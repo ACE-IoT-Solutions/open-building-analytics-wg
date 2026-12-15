@@ -1,0 +1,73 @@
+{
+  "id": "vpacc.zone-temperature.omitted-calibration-unit",
+  "cardId": "vpacc.zone-temperature",
+  "input": {
+    "binding": {
+      "policyId": "oba-vpacc-6964-corrected-60s-v1",
+      "channel": "vpacc.zone-temperature",
+      "hardwareId": "toy-pressure-independent-terminal",
+      "structural": {
+        "usableHeating": true
+      },
+      "occupancyEncoding": {
+        "kind": "boolean"
+      },
+      "roles": {
+        "zoneTemperature": {
+          "column": "zone_air_temperature",
+          "unit": "°C"
+        },
+        "heatingSetpoint": {
+          "column": "zone_heating_temperature_setpoint",
+          "unit": "°C"
+        },
+        "coolingSetpoint": {
+          "column": "zone_cooling_temperature_setpoint",
+          "unit": "°C"
+        },
+        "occupied": {
+          "column": "terminal_occupied_operation_status",
+          "unit": "1"
+        }
+      },
+      "calibration": {
+        "hardwareId": "toy-pressure-independent-terminal",
+        "channel": "vpacc.zone-temperature",
+        "errorDefinition": "zone-cold-negative-6994-eq5c-v1",
+        "quantity": "temperatureDifference",
+        "cadenceSeconds": 60,
+        "mu": 0,
+        "sigma": 1,
+        "kPlus": 3,
+        "kMinus": 3,
+        "hPlus": 5,
+        "hMinus": 5,
+        "provenance": {
+          "kind": "educational-hand-fixture",
+          "trainingInterval": "no real training data",
+          "estimator": "explicit hand choices, never fitted from assessment input"
+        }
+      }
+    },
+    "fieldnames": [
+      "timestamp_utc",
+      "equipment_id",
+      "zone_air_temperature",
+      "zone_heating_temperature_setpoint",
+      "zone_cooling_temperature_setpoint",
+      "terminal_occupied_operation_status"
+    ],
+    "rows": []
+  },
+  "expected": {
+    "accepted": false,
+    "reason": "invalid_calibration"
+  },
+  "basis": {
+    "kind": "hand-derived",
+    "frozenPath": "docs/evidence/c5-metadata-admission/frozen-candidates/zone-temperature/admission/omitted-calibration-unit.json",
+    "frozenSha256": "e56517c80328c569686f8dba5b0f4103a1f643b02ec324ceb550995014f45431",
+    "correction": null,
+    "derivation": "Each available-channel commissioning field is explicit and required before rows. This is omission, separate from null/default/domain controls."
+  }
+}

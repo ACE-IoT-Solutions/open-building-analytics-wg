@@ -1,0 +1,20 @@
+{
+  "scope": "Independent hand scalar normalization; finite eligible error values; toy configurations, not source defaults",
+  "cases": [
+    {"id": "flow-positive", "input": {"actual": 0.28125, "setpoint": 0.125, "mu": 0, "sigma": 0.03125}, "expected": {"error": 0.15625, "z": 5}, "basis": "The difference and ratio use binary-exact fractions."},
+    {"id": "flow-negative", "input": {"actual": 0.125, "setpoint": 0.28125, "mu": 0, "sigma": 0.03125}, "expected": {"error": -0.15625, "z": -5}, "basis": "This is signed airflow error, neither absolute error nor relative error."},
+    {"id": "zero-flow-setpoint", "input": {"actual": 0.03125, "setpoint": 0, "mu": 0, "sigma": 0.03125}, "expected": {"error": 0.03125, "z": 1}, "basis": "The active setpoint is not the normalization denominator."},
+    {"id": "standing-bias", "input": {"error": 0.125, "mu": 0.125, "sigma": 0.03125}, "expected": {"z": 0}, "basis": "Subtract the commissioned mean before dividing by its scale."},
+    {"id": "negative-baseline", "input": {"error": -0.125, "mu": -0.25, "sigma": 0.03125}, "expected": {"z": 4}, "basis": "(-0.125 - (-0.25)) / 0.03125 = 4."},
+    {"id": "positive-temperature-error", "input": {"zone": 29, "HSP": 18, "CSP": 24, "mu": 0, "sigma": 1}, "expected": {"errorK": 5, "z": 5}, "basis": "29 - 24 = 5 K above the cooling target."},
+    {"id": "cold-corrected-sign", "input": {"zone": 16, "HSP": 18, "CSP": 24, "mu": 0, "sigma": 0.5}, "expected": {"errorK": -2, "z": -4, "basisSource": "nistir-6994-equation5c"}, "basis": "The explicitly credited correction uses 16 - 18 = -2 K."},
+    {"id": "cold-printed-alternative", "input": {"variant": "printed-6964-alternative-only", "zone": 16, "HSP": 18, "CSP": 24, "mu": 0, "sigma": 0.5}, "expected": {"errorK": 2, "z": 4, "initialPolicyVariant": false}, "basis": "The printed alternative uses 18 - 16 = 2 K and is not selected for the initial policy."},
+    {"id": "zone-deadband", "input": {"zone": 21, "HSP": 18, "CSP": 24, "mu": 0.5, "sigma": 0.5}, "expected": {"errorK": 0, "z": -1}, "basis": "Deadband error zero does not imply normalized zero when the trained mean is nonzero."},
+    {"id": "heating-equality", "input": {"zone": 18, "HSP": 18, "CSP": 24, "mu": 0, "sigma": 1}, "expected": {"errorK": 0, "z": 0}, "basis": "An exact target boundary uses the explicit continuous extension."},
+    {"id": "cooling-equality", "input": {"zone": 24, "HSP": 18, "CSP": 24, "mu": 0, "sigma": 1}, "expected": {"errorK": 0, "z": 0}, "basis": "Cooling-target equality does not create an artificial excursion."},
+    {"id": "collapsed-valid-targets", "input": {"zone": 20, "HSP": 20, "CSP": 20, "mu": 0, "sigma": 1}, "expected": {"errorK": 0, "z": 0}, "basis": "Equal ordered targets give zero error at that target."},
+    {"id": "reheat-standing-gain", "input": {"entering": 20, "leaving": 20.5, "command": 0, "mu": 0.5, "sigma": 0.25}, "expected": {"errorK": 0.5, "z": 0}, "basis": "A qualified normal duct/fan gain can be represented by the actual trained baseline."},
+    {"id": "reheat-positive", "input": {"entering": 20, "leaving": 25, "command": 0, "mu": 0, "sigma": 1}, "expected": {"errorK": 5, "z": 5}, "basis": "The reheat error is leaving minus entering temperature."},
+    {"id": "reheat-negative", "input": {"entering": 25, "leaving": 20, "command": 0, "mu": 0, "sigma": 1}, "expected": {"errorK": -5, "z": -5}, "basis": "The lower direction retains distinct instrumentation evidence."}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "provenance": "Independent hand arithmetic/Boolean/temporal construction; no evaluator or generated expectation",
+  "scope": "Structural admission only; not per-rule numerical results.",
+  "defaults": {"unmentionedBindings": "otherwise valid; each record tests only its stated binding patch", "hardware": "one explicitly declared own equipment"},
+  "cases": [
+    {"id":"explicit-proof","input":{"operationStatusColumn":"run","columns":["run"]},"expected":{"accepted":true},"basis":"Qualified proof is explicitly bound."},
+    {"id":"missing-proof-no-fallback","input":{"operationStatusColumn":"run","columns":["fanCommand","H","C"]},"expected":{"error":"missing_column"},"basis":"No command fallback."},
+    {"id":"absent-coil-command-conflict","input":{"heating":{"installed":false,"commandColumn":"H"}},"expected":{"error":"invalid_configuration"},"basis":"Explicit absence cannot also bind a measured command."},
+    {"id":"installed-coil-missing-binding","input":{"heating":{"installed":true}},"expected":{"error":"invalid_configuration"},"basis":"No implicit command name."},
+    {"id":"fcu4-absent-cooling","input":{"condition":"fcu.fc04","coolingInstalled":false},"expected":{"status":"not_applicable","reason":"structural_unavailable"},"basis":"Omit associated test, not unrelated tests."},
+    {"id":"fcu5-absent-RAT","input":{"condition":"fcu.fc05","returnSensorInstalled":false},"expected":{"status":"not_applicable","reason":"structural_unavailable"},"basis":"Do not substitute zone temperature."},
+    {"id":"sz13-target-split","input":{"condition":"sz.fc13","coolingTarget":"coolSP","heatingEconomizerTarget":"heatSP","columns":["coolSP","heatSP"]},"expected":{"accepted":true,"selectedTarget":"coolSP"},"basis":"Distinct target roles."},
+    {"id":"sz13-no-target-fallback","input":{"condition":"sz.fc13","columns":["heatSP"]},"expected":{"error":"missing_column"},"basis":"Heating target cannot supply missing cooling target."},
+    {"id":"coil-station-no-alias","input":{"condition":"sz.fc14","columns":["MAT","SAT"],"stationBinding":null},"expected":{"error":"invalid_configuration"},"basis":"No guessed physical stations."},
+    {"id":"qualified-station","input":{"condition":"sz.fc14","stationBinding":{"entering":"MAT","leaving":"SAT","physicalQualification":"explicit-own-AHU-path","includedFanRise":0.5}},"expected":{"accepted":true},"basis":"Explicit geometry can qualify real aliases."},
+    {"id":"wrong-uniform-equipment","input":{"equipmentId":"AHU-A","equipment_id":["AHU-B","AHU-B"]},"expected":{"error":"equipment_identity_mismatch"},"basis":"Uniform labels do not identify declared hardware."},
+    {"id":"numeric-labels-distinct","input":{"equipmentId":"01","equipment_id":["01","1"]},"expected":{"error":"equipment_identity_mismatch"},"basis":"Preserve raw metadata strings."},
+    {"id":"thermal-no-MAT","input":{"method":"thermalRatio","MATInstalled":false},"expected":{"error":"invalid_configuration"},"basis":"Selected method unavailable, no station fallback."},
+    {"id":"station-no-MAT","input":{"method":"airflowStation","MATInstalled":false,"OAStation":"Voa","totalFlow":"Vtotal"},"expected":{"accepted":true,"distanceBranch":"structurally_unavailable"},"basis":"Partial source OR, not deletion or healthy inference."},
+    {"id":"inactive-alternate-method","input":{"method":"airflowStation","thermalCurrentColumnsAbsent":true,"MATInstalled":true},"expected":{"accepted":true},"basis":"Unselected fraction method is not required; distance uses mean MAT."}
+  ]
+}

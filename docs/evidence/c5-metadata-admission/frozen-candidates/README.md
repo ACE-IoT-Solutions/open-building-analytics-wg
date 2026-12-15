@@ -1,0 +1,11 @@
+# VPACC C5 pre-native teaching and condition candidates
+
+Three evidence-only candidates implement no rule, schema, capability or evaluator. Read the immutable source witnesses and operational corrections first. Governing scope is NISTIR6964 §4; initial cold-zone error explicitly adopts credited6994 Eq5c. Both original PDFs show inclusive target equality. The historical wording error in preserved intake is superseded by source-attribution-addendum, not silently erased.
+
+Each condition has exact S5 kinds: healthy, fault, boundary, missing_data, gate_off, gap and irregular. Gap cases contain a previously nonzero accumulator; irregular cases explicitly refuse off-grid/duplicate/backward clocks under the supplied60s contract. Column absence and missing current cells remain separate. Every required role has a null-cell control and a column-admission control. Educational calibration has independent identity/domain/provenance refusals before rows.
+
+RLE encodings are non-normative manual contracts. `before3600` means each supplied observation with timestamp less than3600. The eligible tail lists every remaining supplied timestamp and output literally. An omitted row is absent, never a synthetic observation. `overrides` replaces only that row's named values; other constants remain. Summary held intervals are60s only, with zero duration across missing steps and after final row. All expectations were authored by hand; JSON serialization/copy/pin/count tools contain no recurrence or numerical predicate evaluator.
+
+The source and reviewed136 operational controls are immutable reused witnesses, separate from new condition vectors. No numerical implementation may begin until independent review of this complete candidate. Future schema must explicitly bind structural availability, current occupancy, commissioned distributions, dimensional SI roles and asymmetric extension identity. No APAR/G36/source-profile pipeline is reused by inference.
+
+Original notes, diagrams and teaching contract are CC-BY-4.0. Source PDFs/raster/artwork are not copied. External dataset inventory is pinned separately and its observations are not a VPACC oracle or training baseline. No learner quiz, results, receiver or analytics is introduced.
