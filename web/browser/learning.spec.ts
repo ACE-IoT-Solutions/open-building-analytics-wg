@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync, readdirSync } from "node:fs";
+import { vpaccExpected } from "./vpacc-native-fixtures";
 
 const lessons = readdirSync("src/data/lessons").map((file) =>
   JSON.parse(readFileSync(`src/data/lessons/${file}`, "utf8")),
@@ -19,7 +20,7 @@ for (const lesson of lessons.filter((item) => item.status !== "pre-native")) {
         (section: { workedExample?: unknown }) => section.workedExample,
       );
       expect(reasoning).toBeDefined();
-      await page.goto(`/#learn/${lesson.id}/${reasoning.id}`);
+      await page.goto(`./#learn/${lesson.id}/${reasoning.id}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         lesson.title,
       );
@@ -61,6 +62,117 @@ for (const lesson of lessons.filter((item) => item.status !== "pre-native")) {
       expect(errors).toEqual([]);
       return;
     }
+    if (lesson.status === "native-commissioned-batch") {
+      expect(lesson.id).toBe("cusum");
+      expect(lesson.nativeRules).toEqual([
+        "vpacc.airflow",
+        "vpacc.zone-temperature",
+        "vpacc.reheat-differential",
+      ]);
+      const reasoning = lesson.sections.find(
+        (section: { workedExample?: unknown }) => section.workedExample,
+      );
+      expect(reasoning).toBeDefined();
+      const lessonUrl = `./#learn/${lesson.id}/${reasoning.id}`;
+      await page.goto(lessonUrl);
+      await expect(page).toHaveURL(
+        new RegExp(`#learn/${lesson.id}/${reasoning.id}$`),
+      );
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        lesson.title,
+      );
+      const explanation = page.getByRole("complementary", {
+        name: "Worked reasoning",
+      });
+      await expect(explanation).toBeVisible();
+      for (const text of [
+        reasoning.workedExample.prompt,
+        ...reasoning.workedExample.reasoning,
+        reasoning.workedExample.answer,
+      ])
+        await expect(explanation).toContainText(text);
+      const examples = page.getByRole("complementary", {
+        name: "Native commissioned VPACC batches",
+      });
+      await expect(examples.getByRole("link")).toHaveCount(3);
+      await expect(
+        page.getByRole("button", { name: "Open live example" }),
+      ).toHaveCount(0);
+      expect(page.workers()).toHaveLength(0);
+      for (const id of lesson.nativeRules)
+        await expect(examples.locator(`a[href="#rules/${id}"]`)).toContainText(
+          id,
+        );
+      for (const id of lesson.nativeRules) {
+        await page.goto(lessonUrl);
+        await examples.locator(`a[href="#rules/${id}"]`).click();
+        const workspace = page.getByRole("region", {
+          name: "Native commissioned VPACC workspace",
+          exact: true,
+        });
+        await expect(workspace).toBeVisible();
+        const load = workspace.getByRole("button", {
+          name: "Load hand preset and evaluate natively",
+          exact: true,
+        });
+        await expect(load).toBeEnabled();
+        await load.click();
+        await expect(
+          page.getByRole("region", {
+            name: "Native signed VPACC observation view",
+            exact: true,
+          }),
+        ).toHaveAttribute("data-view-index", "0");
+        const card = JSON.parse(
+          readFileSync(`src/data/generated/rule-${id}.json`, "utf8"),
+        );
+        const vector = card.vectors.find(
+          (item: { case: { id: string } }) =>
+            item.case.id === card.workedExample,
+        );
+        const rich = vpaccExpected.find(
+          (item) =>
+            item.identity ===
+            `original73/${id.slice("vpacc.".length)}/${card.workedExample}`,
+        );
+        expect(rich).toBeDefined();
+        const pending = page.waitForEvent("download");
+        await workspace
+          .getByRole("button", {
+            name: "Download full rich native VPACC JSON",
+            exact: true,
+          })
+          .click();
+        const actual = JSON.parse(
+          readFileSync((await (await pending).path())!, "utf8"),
+        );
+        expect(Object.keys(actual).sort()).toEqual([
+          "confirmed",
+          "diagnostics",
+          "policyId",
+          "raw",
+          "summary",
+        ]);
+        expect(actual).toEqual(rich.expected);
+        expect(actual.raw).toEqual(vector.expected.raw);
+        expect(actual.confirmed).toEqual(vector.expected.confirmed);
+        expect(actual.summary).toEqual(vector.expected.summary);
+        expect(actual.diagnostics.upperCusum).toEqual(
+          vector.expected.diagnostics.upperCusum,
+        );
+        expect(actual.diagnostics.lowerCusum).toEqual(
+          vector.expected.diagnostics.lowerCusum,
+        );
+        const results = await new AxeBuilder({ page }).analyze();
+        expect(
+          results.violations.filter((item) =>
+            ["serious", "critical"].includes(item.impact ?? ""),
+          ),
+        ).toEqual([]);
+      }
+      expect(errors).toEqual([]);
+      return;
+    }
     const demoSection = lesson.sections.find(
       (section: { demo?: unknown }) => section.demo,
     );
@@ -74,7 +186,7 @@ for (const lesson of lessons.filter((item) => item.status !== "pre-native")) {
       (vector: { case: { id: string } }) =>
         vector.case.id === card.workedExample,
     ).expected.summary;
-    await page.goto(`/#learn/${lesson.id}/${demoSection.id}`);
+    await page.goto(`./#learn/${lesson.id}/${demoSection.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       lesson.title,
     );
@@ -113,7 +225,7 @@ for (const lesson of lessons.filter((item) => item.status !== "pre-native")) {
 test("state map preserves every card membership and distinguishes state-free checks", async ({
   page,
 }) => {
-  await page.goto("/#learn/g36-system/g36-system-map");
+  await page.goto("./#learn/g36-system/g36-system-map");
   const states = page.locator(".state-map > li");
   await expect(states).toHaveCount(5);
   for (const [index, count] of [8, 9, 9, 8, 4].entries()) {
@@ -148,7 +260,7 @@ test("learning index and section navigation work on mobile in both themes", asyn
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const theme of ["light", "dark"]) {
-    await page.goto("/#learn");
+    await page.goto("./#learn");
     await page
       .getByRole("combobox", { name: "Theme", exact: true })
       .selectOption(theme);
@@ -181,7 +293,7 @@ test("learning index and section navigation work on mobile in both themes", asyn
       ),
     ).toBe(true);
   }
-  await page.goto("/#learn/no-such-lesson");
+  await page.goto("./#learn/no-such-lesson");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Lesson not found",
   );
