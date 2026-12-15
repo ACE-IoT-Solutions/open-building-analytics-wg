@@ -88,7 +88,8 @@ test("every source-profile definition has a rendered library page", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   const catalog = await (await page.request.get("/rules.json")).json();
   const definitions = catalog.rules.filter(
-    (rule: { family: string }) => rule.family === "openfdd",
+    // This profile is the frozen FC1–15 source family; screening has its own pages.
+    (rule: { id: string }) => /^openfdd\.fc(?:[1-9]|1[0-5])$/.test(rule.id),
   );
   expect(definitions).toHaveLength(15);
   for (const definition of definitions) {
