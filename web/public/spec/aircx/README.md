@@ -1,9 +1,9 @@
 # Completed-window AIRCx metadata
 
 `oba-aircx-pnnl27338-corrected-v1` defines 17 draft educational screens for airside,
-economizer and hot-water groups. The readable metadata version is 0.4. All six
-native capabilities remain unavailable; readable metadata does not establish
-runtime support. Existing canonical and faithful Open-FDD profiles keep their
+economizer and hot-water groups. The readable metadata version is 0.4. Python and Rust
+provide handwritten native completed-window batch implementations. Other target
+availability remains explicitly declared by each card. Existing canonical and faithful Open-FDD profiles keep their
 own numerical contracts.
 
 ## Authority and reviewed scope
