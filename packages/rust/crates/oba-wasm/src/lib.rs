@@ -3,7 +3,9 @@
 #![forbid(unsafe_code)]
 mod aircx;
 mod apar;
+mod economizer;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
+pub use economizer::{preflight_economizer, run_economizer};
 mod screening;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};
@@ -48,6 +50,7 @@ pub fn run(
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if id.starts_with("aircx.") {
         return Err(error(
             "batch_only: use run_aircx with explicit aircx_binding and exact completed-window JSON",
@@ -174,6 +177,7 @@ pub fn run_source(
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if oba_rules::describe(id).map_err(error)?["pipeline"]
         .get("sourceScreening")
         .is_some()

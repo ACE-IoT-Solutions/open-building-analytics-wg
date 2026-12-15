@@ -74,13 +74,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 completed += 1;
             }
             assert_eq!(completed, 17);
+            let mut economizers = 0;
+            for card in oba_rules::metadata().into_iter().filter(|card| card["pipeline"].get("economizerScreening").is_some()) {
+                let id = card["id"].as_str().unwrap();
+                if oba_rules::require_native(id).is_err() { continue; }
+                let invalid = Inputs { timestamps: vec![f64::NAN], columns: BTreeMap::new() };
+                assert!(oba_rules::evaluate(id, &invalid, &Params::new()).unwrap_err().starts_with("batch_only:"));
+                assert!(oba_rules::RuleState::new(id, &Params::new()).err().unwrap().starts_with("batch_only:"));
+                let error = oba_rules::economizer_screening::evaluate(id, &Value::Null, Some(&Value::Bool(false)), &Value::Null, None).unwrap_err();
+                assert_eq!(error.code, "invalid_parameter");
+                let request = json!({"params":false,"economizerBinding":null,"frame":"bad"});
+                assert_eq!(oba_rules::economizer_screening::preflight_request(id, &request).unwrap_err().code,"invalid_parameter");
+                economizers += 1;
+            }
             println!(
                 "{}",
-                json!({"unavailableBeforeInput":unavailable,"sourceTypedParameterRefusals":2,"floatRoundtrip":true,"completedWindowBatchGuards":completed})
+                json!({"unavailableBeforeInput":unavailable,"sourceTypedParameterRefusals":2,"floatRoundtrip":true,"completedWindowBatchGuards":completed,"economizerBatchAndConfigurationGuards":economizers})
             );
             continue;
         }
         let id = request["ruleId"].as_str().ok_or("ruleId")?;
+        if let Some(configuration) = request.get("economizerRequest") {
+            let output = match oba_rules::economizer_screening::evaluate_request(id, configuration) {
+                Ok(output) => output,
+                Err(error) => json!({"error":error.envelope()}),
+            };
+            println!("{}",json!({"ruleId":id,"caseId":request["caseId"],"output":output}));
+            continue;
+        }
         if let Some(configuration) = request.get("aircxRequest") {
             let output = oba_rules::aircx::evaluate_condition(
                 id,

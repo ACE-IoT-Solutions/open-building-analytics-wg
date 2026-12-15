@@ -15,6 +15,9 @@ pub enum RuleState {
 impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
+        if crate::economizer_screening::owns(id) {
+            crate::economizer_screening::reject_generic(id)?;
+        }
         if crate::describe(id)?["pipeline"].get("aircx").is_some() {
             crate::aircx::preflight(id).map_err(|error| error.to_string())?;
             return Err("batch_only: use aircx::evaluate_condition with explicit aircx_binding and completed-window output".into());

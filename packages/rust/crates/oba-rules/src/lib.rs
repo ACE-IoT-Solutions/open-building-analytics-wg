@@ -8,6 +8,9 @@ pub mod apar;
 pub mod classifier;
 // Preserve the reviewed primitive implementation; production entry points are documented below.
 pub mod core;
+/// Exact explicit-binding economizer batches; no plotting or streaming projection.
+#[allow(missing_docs)]
+pub mod economizer_screening;
 mod independent;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
@@ -115,18 +118,24 @@ pub fn metadata() -> Vec<serde_json::Value> {
 }
 /// Read any catalog card, including explicit unavailable source profiles.
 pub fn describe(id: &str) -> Result<serde_json::Value, String> {
-    metadata_ref()
-        .iter()
-        .find(|card| card["id"] == id)
-        .cloned()
+    catalog_card(id).cloned()
+}
+pub(crate) fn catalog_card(id: &str) -> Result<&'static serde_json::Value, String> {
+    static INDEX: OnceLock<BTreeMap<&'static str, &'static serde_json::Value>> = OnceLock::new();
+    INDEX
+        .get_or_init(|| {
+            metadata_ref()
+                .iter()
+                .map(|card| (card["id"].as_str().expect("card id"), card))
+                .collect()
+        })
+        .get(id)
+        .copied()
         .ok_or_else(|| format!("Unknown rule: {id}"))
 }
 /// Reject unavailable profiles before interpreting their inputs as canonical stages.
 pub fn require_native(id: &str) -> Result<(), String> {
-    let card = metadata_ref()
-        .iter()
-        .find(|card| card["id"] == id)
-        .ok_or_else(|| format!("Unknown rule: {id}"))?;
+    let card = catalog_card(id)?;
     if !matches!(
         card["implementations"]["rust"]["status"].as_str(),
         Some("implemented" | "verified")
@@ -158,6 +167,9 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    if economizer_screening::owns(id) {
+        economizer_screening::reject_generic(id)?;
+    }
     if id.starts_with("aircx.") {
         aircx::preflight(id).map_err(|e| e.to_string())?;
         return Err(

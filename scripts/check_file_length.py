@@ -61,8 +61,9 @@ def main() -> int:
                 "docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json",
                 "docs/evidence/openfdd-economizer-metadata-20261215/editorial-registry-before.json",
                 "spec/profiles/openfdd-economizer-postgres-16b34032-v1/registry.json",
-                # Byte-exact runtime copy of the reviewed generated economizer registry.
+                # Byte-exact runtime copies of the reviewed generated six-rule registry.
                 "packages/python/src/open_building_analytics/economizer_screening/_registry.json",
+                "packages/rust/crates/oba-rules/src/economizer_screening/bindings/registry.json",
                 "web/public/spec/profiles/openfdd-economizer-postgres-16b34032-v1/registry.json",
                 "web/public/rules.json",
                 "web/public/catalog-assets.json",

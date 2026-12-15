@@ -64,13 +64,53 @@ def main() -> None:
         check=False,
     )
     assert refused.returncode != 0 and "not_implemented:" in refused.stderr
+    # Explicit external fixtures contain data only; the installed runtime retains its
+    # compiled catalog, availability guard and native kernels.
+    fixtures = destination / "fixtures"
+    shutil.copytree(ROOT / "spec", fixtures / "spec")
+    expected_cases = 0
+    for card_path in sorted((ROOT / "rules").glob("*/*/card.yaml")):
+        card = json.loads(card_path.read_text())
+        target = fixtures / card_path.relative_to(ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(card_path, target)
+        vectors = card_path.with_name("vectors")
+        if vectors.is_dir():
+            shutil.copytree(vectors, target.with_name("vectors"))
+        if card["implementations"]["rust"]["status"] in {"implemented", "verified"}:
+            expected_cases += len(list(vectors.glob("*/case.json")))
+    completed = subprocess.run(
+        [
+            str(binary),
+            "conformance",
+            "--fixture-root",
+            str(fixtures),
+            "--rules",
+            "*",
+            "--out",
+            str(destination / "all-native-results.json"),
+        ],
+        cwd=destination,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    (destination / "all-native.stdout").write_text(completed.stdout)
+    (destination / "all-native.stderr").write_text(completed.stderr)
+    assert completed.returncode == 0
+    all_cases = json.loads((destination / "all-native-results.json").read_text())["results"]
+    assert len(all_cases) == expected_cases and all(row["pass"] for row in all_cases)
     receipt = {
         "catalogAndDescriptionsExact": len(expected),
         "aparFrozenCasesExact": 1,
         "unavailableBeforeInput": True,
+        "allExternalFixtureNativeCases": len(all_cases),
+        "economizerNativeCases": sum(
+            row["ruleId"].startswith("openfdd.econ-") for row in all_cases
+        ),
         "runtimeCwd": str(destination),
         "binarySha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
-        "scope": "Actual Rust1.85 cargo-installed CLI; explicit local extracted core patch, no registry publication. Developer conformance remains checkout-scoped.",
+        "scope": "Actual Rust1.85 cargo-installed CLI; local extracted core patch, no publication. Explicit external fixtures are data only; no checkout kernels/cards read by installed runtime.",
     }
     (destination / "actual.json").write_text(json.dumps(output))
     (destination / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
