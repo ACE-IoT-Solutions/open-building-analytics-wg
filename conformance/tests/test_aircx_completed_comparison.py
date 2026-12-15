@@ -1,6 +1,7 @@
 """Completed-result conformance must reject values hidden by five-field projection."""
 
 from copy import deepcopy
+from typing import Any
 
 import pytest
 
@@ -59,7 +60,7 @@ def test_literal_decoder_keeps_original_clock_and_scalar_types():
 
 
 def test_literal_rows_preserve_clock_and_do_not_alias():
-    case = {
+    case: dict[str, Any] = {
         "input": {
             "columns": ["equipment_id"],
             "rows": [

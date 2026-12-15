@@ -50,7 +50,7 @@ pub fn run(
     oba_rules::require_native(id).map_err(error)?;
     if id.starts_with("aircx.") {
         return Err(error(
-            "invalid_configuration: use run_aircx with explicit aircx_binding",
+            "batch_only: use run_aircx with explicit aircx_binding and exact completed-window JSON",
         ));
     }
     if oba_rules::describe(id).map_err(error)?["pipeline"]

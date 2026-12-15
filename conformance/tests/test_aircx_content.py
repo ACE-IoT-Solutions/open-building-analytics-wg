@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
 from scripts.aircx_presentation import presentation
 from scripts.aircx_projection import custody_errors
@@ -67,7 +68,7 @@ def test_available_c6_refuses_canonical_projection_before_any_frame_admission():
     for path in paths:
         identifier = json.loads(path.read_text())["id"]
         with pytest.raises(ValueError, match="batch_only: use evaluate_aircx"):
-            run(identifier, object(), {"unknown/parameter": object()})
+            run(identifier, cast(Any, object()), {"unknown/parameter": object()})
 
 
 def test_c6_lesson_branch_preserves_both_old_branches():
