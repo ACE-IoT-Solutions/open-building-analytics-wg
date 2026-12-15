@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { retainWorkerBenchmark } from "./benchmark-receipt";
+import { expectEveryConformanceReason } from "./conformance-page";
 
 import { pythonDiagnostics } from "./python-diagnostics";
 
@@ -472,17 +473,5 @@ test("conformance page exposes build and upstream identities and every language 
   await expect(
     page.getByRole("link", { name: new RegExp(matrix.upstream.commit) }),
   ).toHaveAttribute("href", new RegExp(`/tree/${matrix.upstream.commit}$`));
-  for (const rule of matrix.rules) {
-    const row = page
-      .getByRole("row")
-      .filter({ has: page.getByRole("link", { name: rule.id, exact: true }) });
-    for (const [index, language] of matrix.languages.entries()) {
-      const cell = row.getByRole("cell").nth(index + 1);
-      await expect(cell.locator("summary")).toHaveText(
-        rule.languages[language].status,
-      );
-      await cell.locator("summary").click();
-      await expect(cell).toContainText(rule.languages[language].reason);
-    }
-  }
+  await expectEveryConformanceReason(page, matrix);
 });
