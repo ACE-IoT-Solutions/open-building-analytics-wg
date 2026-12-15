@@ -46,9 +46,12 @@ impl Contract {
             .iter()
             .find(|row| row["cardId"].as_str() == Some(id))
             .ok_or_else(|| AparError::new("unknown_rule", "/ruleId", "Unknown APAR rule"))?;
-        let card = crate::describe(id).map_err(|_| {
-            AparError::new("unknown_rule", "/ruleId", "APAR metadata is unavailable")
-        })?;
+        let card = crate::metadata_ref()
+            .iter()
+            .find(|card| card["id"] == id)
+            .ok_or_else(|| {
+                AparError::new("unknown_rule", "/ruleId", "APAR metadata is unavailable")
+            })?;
         let number = rule["ruleNumber"].as_u64().unwrap() as u8;
         if card["pipeline"]["apar"]["policyId"] != "oba-apar-table-v1"
             || card["pipeline"]["apar"]["ruleNumber"].as_u64() != Some(u64::from(number))

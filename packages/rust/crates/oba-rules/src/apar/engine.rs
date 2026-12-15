@@ -88,6 +88,42 @@ impl State {
     }
 }
 
+// Resolve immutable operand labels once per fresh evaluation, not for every row.
+#[derive(Clone, Copy)]
+enum OperandSource<'a> {
+    Parameter(f64),
+    Count,
+    Current(&'a str),
+    Filtered {
+        role: &'a str,
+        normalized: Option<usize>,
+    },
+}
+fn operand_plan(contract: &Contract) -> Vec<(&str, OperandSource<'_>)> {
+    contract
+        .operands
+        .iter()
+        .map(|(symbol, definition)| {
+            let source = match definition["stage"].as_str().unwrap() {
+                "parameter" => OperandSource::Parameter(
+                    contract.parameters[definition["parameter"].as_str().unwrap()],
+                ),
+                "left-open-known-hour-count" => OperandSource::Count,
+                "current-setting" => OperandSource::Current(definition["role"].as_str().unwrap()),
+                stage => OperandSource::Filtered {
+                    role: definition["role"].as_str().unwrap(),
+                    normalized: (stage == "normalized-EWMA").then_some(match symbol.as_str() {
+                        "h" => 0,
+                        "c" => 1,
+                        _ => 2,
+                    }),
+                },
+            };
+            (symbol.as_str(), source)
+        })
+        .collect()
+}
+
 pub(super) fn evaluate(
     contract: &Contract,
     input: &impl Observation,
@@ -98,13 +134,25 @@ pub(super) fn evaluate(
     let mut confirmed = Vec::with_capacity(times.len());
     let mut active = Vec::with_capacity(times.len());
     let mut reasons = Vec::with_capacity(times.len());
-    let mut output_diagnostics = diagnostics::empty(contract);
+    let mut output_diagnostics = diagnostics::empty(contract, times.len());
     let weight = contract
         .parameters
         .get("smoothingWeight")
         .copied()
         .unwrap_or(1.0);
-    let mut operand_values = Vec::with_capacity(contract.operands.len());
+    let plan = operand_plan(contract);
+    let occupancy_delay = contract.parameters["occupancyDelaySeconds"];
+    let mode_delay = if contract.number == 28 {
+        0.0
+    } else {
+        contract.parameters["modeDelaySeconds"]
+    };
+    let rule_delay = if contract.number == 28 {
+        0.0
+    } else {
+        contract.parameters["ruleDelaySeconds"]
+    };
+    let mut operand_values = Vec::with_capacity(plan.len());
     for (row, now) in times.iter().copied().enumerate() {
         if row > 0 && now - times[row - 1] != 60.0 {
             state.clear_all();
@@ -151,41 +199,33 @@ pub(super) fn evaluate(
         let mut missing = false;
         let mut invalid = false;
         let mut arithmetic = false;
-        for (symbol, definition) in &contract.operands {
-            match definition["stage"].as_str().unwrap() {
-                "parameter" => {
-                    operand_values.push((
-                        symbol.as_str(),
-                        contract.parameters[definition["parameter"].as_str().unwrap()],
-                    ));
-                }
-                "left-open-known-hour-count" => {
+        for &(symbol, source) in &plan {
+            match source {
+                OperandSource::Parameter(value) => operand_values.push((symbol, value)),
+                OperandSource::Count => {
                     if let Some(count) = count {
-                        operand_values.push((symbol.as_str(), count));
+                        operand_values.push((symbol, count));
                     }
                 }
-                "current-setting" => {
-                    if let Some(value) = input.value(definition["role"].as_str().unwrap(), row) {
-                        operand_values.push((symbol.as_str(), value));
+                OperandSource::Current(role) => {
+                    if let Some(value) = input.value(role, row) {
+                        operand_values.push((symbol, value));
                     } else {
                         missing = true;
                     }
                 }
-                stage => {
+                OperandSource::Filtered { role, normalized } => {
                     if context.mode.is_none() || context.occupied != Some(true) {
                         continue;
                     }
-                    let value = if stage == "normalized-EWMA" {
-                        predicate_commands[match symbol.as_str() {
-                            "h" => 0,
-                            "c" => 1,
-                            _ => 2,
-                        }]
-                    } else {
-                        input
-                            .value(definition["role"].as_str().unwrap(), row)
-                            .map_or(Evidence::Missing, Evidence::Known)
-                    };
+                    let value = normalized.map_or_else(
+                        || {
+                            input
+                                .value(role, row)
+                                .map_or(Evidence::Missing, Evidence::Known)
+                        },
+                        |index| predicate_commands[index],
+                    );
                     match value {
                         Evidence::Missing => missing = true,
                         Evidence::Invalid => invalid = true,
@@ -193,7 +233,7 @@ pub(super) fn evaluate(
                     }
                     arithmetic |= state.update_bank(symbol, value, weight);
                     if let Some(value) = state.banks[symbol] {
-                        operand_values.push((symbol.as_str(), value));
+                        operand_values.push((symbol, value));
                     }
                 }
             }
@@ -227,13 +267,11 @@ pub(super) fn evaluate(
             Some("input_ineligible")
         } else if eligible.is_none() {
             Some("missing_required_input")
-        } else if clocks[0].unwrap() < contract.parameters["occupancyDelaySeconds"] {
+        } else if clocks[0].unwrap() < occupancy_delay {
             Some("occupancy_delay")
         } else if contract.number == 28 && count.is_none() {
             Some("transition_window_warmup")
-        } else if contract.number != 28
-            && clocks[1].unwrap() < contract.parameters["modeDelaySeconds"]
-        {
+        } else if contract.number != 28 && clocks[1].unwrap() < mode_delay {
             Some("mode_delay")
         } else {
             None
@@ -264,7 +302,7 @@ pub(super) fn evaluate(
                     let start = state.true_since.get_or_insert(now);
                     let elapsed = now - *start;
                     true_elapsed = Some(elapsed);
-                    Some(elapsed >= contract.parameters["ruleDelaySeconds"])
+                    Some(elapsed >= rule_delay)
                 }
                 Some(false) => {
                     state.true_since = None;
