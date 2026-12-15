@@ -46,16 +46,24 @@ watch(
     const snapshot = props.snapshot;
     if (!snapshot) return;
     try {
-      const read = async (section: Section, start: number) =>
+      const read = (section: Section, start: number) =>
         start === 0
           ? section === "timeline"
             ? snapshot.timeline
             : snapshot.summary
           : props.engine.window(snapshot.token, section, start, 200);
-      const [rows, summaries] = await Promise.all([
-        read("timeline", index.value),
-        read("source_summary", summaryIndex.value),
-      ]);
+      // Page-zero rows already arrived atomically in this native snapshot.
+      // Adopt them in this flush; RPC paging still waits for its fresh reply.
+      let rows: Page, summaries: Page;
+      if (index.value === 0 && summaryIndex.value === 0) {
+        rows = snapshot.timeline;
+        summaries = snapshot.summary;
+      } else {
+        [rows, summaries] = await Promise.all([
+          read("timeline", index.value),
+          read("source_summary", summaryIndex.value),
+        ]);
+      }
       if (current === revision) {
         if (
           slots.value.length !== rows.rows.length ||

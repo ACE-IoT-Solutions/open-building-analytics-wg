@@ -248,7 +248,8 @@ test("six frozen ordinary JSON sentinel controls retain native kinds and exact r
 });
 test("full2000-row evaluation and indexed pages match every native field without narrowing", async ({
   page,
-}) => {
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#rules/openfdd.trim-1");
   const fixture = resetTrimCohort("openfdd.trim-1", 2000);
   const actual = await resetTrimTransport(
@@ -278,9 +279,58 @@ test("full2000-row evaluation and indexed pages match every native field without
   expect(actual.output.timeline).toHaveLength(2000);
   expect(actual.view.rows).toEqual(actual.output.timeline.slice(1500, 1700));
   expect(actual.refusal).toBe("invalid_window");
-  await page
-    .getByLabel("Original raw JSON request", { exact: true })
-    .fill(JSON.stringify(fixture.request));
+  const editor = page.getByLabel("Original raw JSON request", { exact: true });
+  const literal = JSON.stringify(fixture.request);
+  await editor.fill(literal);
+  await expect(editor).toHaveAttribute("wrap", "off");
+  await editor.focus();
+  await editor.evaluate((element: HTMLTextAreaElement) =>
+    element.setSelectionRange(0, 0),
+  );
+  await editor.press("End");
+  await expect
+    .poll(() => editor.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0);
+  expect(await editor.inputValue()).toBe(literal);
+  await page.evaluate(() => {
+    const state = { nativeRequests: 0, invalidated: false, cleared: false };
+    (window as unknown as { resetUiProof: typeof state }).resetUiProof = state;
+    const original = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (
+      message: unknown,
+      options?: Transferable[] | StructuredSerializeOptions,
+    ) {
+      if (
+        message &&
+        typeof message === "object" &&
+        "type" in message &&
+        message.type === "evaluate"
+      )
+        state.nativeRequests++;
+      Reflect.apply(original, this, [message, options]);
+    };
+    const root = document.querySelector("#reset-trim-workspace")!;
+    const observer = new MutationObserver(() => {
+      const view = root.querySelector(
+        '[aria-label="Exact native RESET/TRIM result"]',
+      );
+      if (view && !view.getAttribute("data-token")) {
+        state.invalidated = true;
+        const cells = [
+          ...view.querySelectorAll(
+            '[aria-label="Native RESET/TRIM timeline"] tbody td',
+          ),
+        ];
+        if (cells.length && cells.every((cell) => cell.textContent === ""))
+          state.cleared = true;
+      }
+    });
+    observer.observe(root, {
+      childList: true,
+      attributes: true,
+      subtree: true,
+    });
+  });
   await page
     .getByRole("button", { name: "Evaluate native RESET/TRIM", exact: true })
     .click();
@@ -297,4 +347,81 @@ test("full2000-row evaluation and indexed pages match every native field without
   await expect(view.locator('[data-native-row="1500"]')).toContainText(
     fixture.request.history[1500].timestamp_utc,
   );
+  const prior = await view.getAttribute("data-token");
+  await page.locator("#reset-trim-confirm_min").fill("0.125");
+  await expect(view).not.toHaveAttribute("data-token", prior!);
+  await expect(view).toHaveAttribute("data-view-index", "0");
+  const after = await editor.inputValue(),
+    marker = '"history":';
+  expect(after.slice(after.indexOf(marker) + marker.length, -1)).toBe(
+    JSON.stringify(fixture.request.history),
+  );
+  const fresh = JSON.parse(await download(page));
+  expect(fresh.timeline).toHaveLength(2000);
+  const keys = [
+    "equipment_id",
+    "timestamp_utc",
+    "held_seconds",
+    "gap_after",
+    "proof_active",
+    "raw_fault",
+    "streak_elapsed",
+    "confirmed",
+  ];
+  const cells = await view
+    .locator("[data-native-row]")
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.querySelectorAll("td")].map((cell) => cell.textContent),
+      ),
+    );
+  expect(cells).toEqual(
+    fresh.timeline
+      .slice(0, 200)
+      .map((row: Record<string, unknown>, index: number) => [
+        String(index),
+        ...keys.map((key) => String(row[key])),
+      ]),
+  );
+  const proof = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          resetUiProof: {
+            nativeRequests: number;
+            invalidated: boolean;
+            cleared: boolean;
+          };
+        }
+      ).resetUiProof,
+  );
+  expect(proof).toEqual({
+    nativeRequests: 2,
+    invalidated: true,
+    cleared: true,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const file = info.outputPath("actual2000-mobile-ui.json");
+  writeFileSync(
+    file,
+    JSON.stringify(
+      {
+        ...proof,
+        rows: fresh.timeline.length,
+        verifiedRows: cells.length,
+        verifiedFields: 9,
+        rawHistoryUnchanged: true,
+      },
+      null,
+      2,
+    ),
+  );
+  await info.attach("actual2000-mobile-ui", {
+    path: file,
+    contentType: "application/json",
+  });
 });

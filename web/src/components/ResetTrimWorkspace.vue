@@ -70,6 +70,7 @@ const {
       >Original raw JSON request<textarea
         v-model="request"
         rows="15"
+        wrap="off"
         spellcheck="false"
         @input="changed"
       />
@@ -78,7 +79,8 @@ const {
       The exact request text is sent natively. Calendar strings, equipment
       labels, role JSON kinds and number lexemes remain caller-owned. Extra
       admitted sentinel roles stay unused. SQL NULL is JSON null. Editing
-      invalidates prior results and export.
+      invalidates prior results and export. Long lines scroll horizontally;
+      original line breaks are retained.
     </p>
     <fieldset :disabled="!ready || !request">
       <legend>Explicit poll cadence and source tuner controls</legend>
