@@ -1,0 +1,274 @@
+{
+  "id": "openfdd.trim-1",
+  "family": "openfdd",
+  "title": "OpenFDD SQL screen: Measured duct static is high with low reset requests",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "openfdd-reset-trim-e75c9d7",
+      "locator": "docs/evidence/openfdd-reset-trim-authority-20261215/source-identity-erratum.md; docs/evidence/openfdd-reset-trim-authority-20261215/_generated/source-only-packet-execution/source-pins.json; source/tuning/trim-1.json; source SQL trim1_duct_static.sql",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "docs/evidence/openfdd-reset-trim-authority-20261215/card-proposal.md; custody.json; literal independent hand authority",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "OpenFDD TRIM-1 PostgreSQL template at upstream commit 16b34032255f76fc4ff527c094c1b63f6f7085bd; reviewed OBA source-intake commit e75c9d7be19bb030a7c84059e1121e35b52fe198."
+  ],
+  "variants": [
+    "Separate pandas variant is not equivalent; SQL source profile only."
+  ],
+  "licenceNote": "OpenFDD MIT and PostgreSQL notices preserved byte-for-byte in source authority. Original OBA teaching prose; no licensed ASHRAE text reproduced.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "Pinned SQL proof/fan branches; no canonical operating-state classifier"
+    ],
+    "requiredGates": [
+      "Resolved own or feeding-equipment operating_status provenance; separate binary own supply-fan status/command.",
+      "One own AHU with explicit physical binding; bounded request is one site/tenant/cadence."
+    ],
+    "limitations": "Draft source profile with explicit native Python and Rust retrospective batches. TRIM raw uses measured pressure>duct_hi and non-NULL requests<=request_lo. Known stopped fan inhibits raw; absent both fan fields permits raw. Active ignores fan; static setpoint is unused. Own measured discharge pressure and already-derived nonnegative fractional request count required; source registry optionality does not remove SQL NULL semantics. No request aggregation or missing-box policy inferred."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_static_pressure",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "discharge_air_static_pressure_reset_request_count",
+        "quantityKind": "count",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "discharge_air_static_pressure_setpoint",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirm_min",
+      "label": "Fault confirm delay",
+      "description": "Exact source tuner confirm_min; inclusive bounds; no step snapping. Minutes multiplied once by60 in binary64 by the source renderer.",
+      "unit": "min",
+      "default": 30.0,
+      "min": 0.0,
+      "max": 60.0,
+      "defaultSource": "openfdd-reset-trim-e75c9d7"
+    },
+    {
+      "name": "duct_hi",
+      "label": "Duct static high",
+      "description": "Exact source tuner duct_hi; inclusive bounds; no step snapping. Physical binding and source operation order apply.",
+      "unit": "Pa",
+      "default": 335.934,
+      "min": 124.42,
+      "max": 746.52,
+      "defaultSource": "openfdd-reset-trim-e75c9d7"
+    },
+    {
+      "name": "request_lo",
+      "label": "Request sum low",
+      "description": "Exact source tuner request_lo; inclusive bounds; no step snapping. Physical binding and source operation order apply.",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 10.0,
+      "defaultSource": "openfdd-reset-trim-e75c9d7"
+    },
+    {
+      "name": "require_run_proof",
+      "label": "Require motor status",
+      "description": "Exact source tuner require_run_proof; inclusive bounds; no step snapping. Numeric control; boolean JSON tokens are rejected.",
+      "unit": "1",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "defaultSource": "openfdd-reset-trim-e75c9d7"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Resolve source renderer controls and fixed guards using the frozen ABI; poll_seconds remains an explicit separate request field, never a card tuner.",
+      "TRIM raw uses measured pressure>duct_hi and non-NULL requests<=request_lo. Known stopped fan inhibits raw; absent both fan fields permits raw. Active ignores fan; static setpoint is unused.",
+      "Enable the proof gate at require_run_proof>=0.5 and require current operating_status>0.05. Enabled gate with no non-NULL proof anywhere within equipment skips its summary; disabled gate permits active time. Fan status wins over command per row using >0.05 as on. TRIM active ignores fan entirely.",
+      "Apply source CASE gates per row. Missing measurements yield false raw while covered and active holds may remain nonzero. No startup delay is present.",
+      "Partition by equipment, sort UTC microseconds, and forward hold only positive intervals <=3600 seconds. Final rows hold zero; only >3600 marks gap_after.",
+      "Restart streak on raw transition or prior long gap. Include the current hold in streak_elapsed; confirm when raw is1 and streak_elapsed >= confirm_min*60. Count the full confirmed hold without backfill.",
+      "Use original source final SELECT for nullable exact PostgreSQL NUMERIC summary text. Preserve source operation order, display scales and reached execution errors; trace number projection never feeds calculation."
+    ],
+    "cdlReason": "Retrospective partitioned forward holds, exact nullable PostgreSQL NUMERIC display and source execution errors lack an admitted portable CDL representation."
+  },
+  "math": {
+    "latex": "p>p_h\\;\\land\\;q\\le q_l",
+    "symbols": [
+      {
+        "symbol": "p",
+        "meaning": "discharge air static pressure",
+        "unit": "Pa",
+        "role": "discharge_air_static_pressure"
+      },
+      {
+        "symbol": "q",
+        "meaning": "discharge air static pressure reset request count",
+        "unit": "1",
+        "role": "discharge_air_static_pressure_reset_request_count"
+      },
+      {
+        "symbol": "p_h",
+        "meaning": "duct hi",
+        "unit": "Pa",
+        "parameter": "duct_hi"
+      },
+      {
+        "symbol": "q_l",
+        "meaning": "request lo",
+        "unit": "1",
+        "parameter": "request_lo"
+      }
+    ]
+  },
+  "pipeline": {
+    "resetTrim": {
+      "profileId": "openfdd-reset-trim-pg17.12-fixed-v1",
+      "sourceId": "TRIM-1"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw_fault",
+        "unit": "1"
+      },
+      {
+        "name": "proof_active",
+        "unit": "1"
+      },
+      {
+        "name": "held_seconds",
+        "unit": "s"
+      },
+      {
+        "name": "gap_after",
+        "unit": "1"
+      },
+      {
+        "name": "streak_elapsed",
+        "unit": "s"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "fault_hours",
+        "unit": "h"
+      },
+      {
+        "name": "covered_hours",
+        "unit": "h"
+      },
+      {
+        "name": "active_hours",
+        "unit": "h"
+      },
+      {
+        "name": "fault_pct",
+        "unit": "%"
+      }
+    ]
+  },
+  "summary": "Educational reference screening logic, not commissioned controls. Measured duct static is high with low reset requests.",
+  "whyItMatters": "An advisory can guide binding checks and engineering investigation; it does not establish a component diagnosis or healthy equipment.",
+  "likelyCauses": [
+    "Reset tuning or pressure-control behavior, point-binding errors, or equipment faults require separate investigation."
+  ],
+  "falsePositiveNotes": [
+    "Physical suitability and commissioned applicability require review beyond source conformance.",
+    "Coverage is elapsed input coverage, not sensor completeness. Missing operands may screen false.",
+    "SQL percent slope, per-row fan fallback and no startup delay do not assert pandas parity."
+  ],
+  "figures": [],
+  "workedExample": "T-fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/reset_trim/public.py",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Explicit fixed-profile retrospective JSON batch; full timeline and exact nullable source summary. Generic batch and streaming routes refuse this family."
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/reset_trim/mod.rs",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Explicit fixed-profile retrospective JSON batch; full timeline and exact nullable source summary. Generic batch and streaming routes refuse this family."
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only source admission; no native implementation capability is claimed."
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only source admission; no native implementation capability is claimed."
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata-only source admission; no native implementation capability is claimed."
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": false,
+      "reason": "Exact retrospective source profile has no admitted portable CDL representation.",
+      "notes": "Metadata-only source admission; no native implementation capability is claimed."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Admit independently reviewed native ports and literal conformance routes separately.",
+    "Review commissioned physical bindings and request-count provenance independently."
+  ]
+}
