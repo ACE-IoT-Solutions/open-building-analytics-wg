@@ -21,3 +21,7 @@ pins corrected cards and additional source provenance. These are controlled
 editorial corrections before canonical admission, with no expected-value changes.
 The per-equipment SQL rp GROUP BY scope is explicit in both derived procedures;
 no cross-equipment global fan/proof count is inferred.
+
+The intake README is preserved as `intake-README.md.raw` because its original
+relative links refer to the external intake tree. Its exact original bytes and
+Git object path remain pinned; it is a source witness, not local documentation.
