@@ -42,7 +42,7 @@ Consider an AHU with a failed supply fan motor serving 20 VAV boxes:
    └─ Action: Dispatch technician immediately to AHU-1
 ```
 
-**Benefit: 98% reduction in alarm noise, clear root cause identification**
+**Illustrative display change only:** these synthetic counts do not establish deployment alarm reduction or a verified root cause.
 
 ---
 
@@ -439,9 +439,9 @@ ROOT CAUSE FAULTS (downstream symptoms suppressed):
    Related Equipment: VAV-101, VAV-102, VAV-103
 
    HIGH SEVERITY FAULTS:
-   - AHU Cooling Coil Leaking Valve (Confidence: 92%)
+   - AHU Cooling Coil Leaking Valve (Confidence: not calibrated)
      Detected: 2025-10-15T18:30:00Z
-     Message: Fault detected with high confidence
+     Message: Historical illustrative screening output; confidence not calibrated
 
    ⚠️  SUPPRESSING 3 downstream faults:
    - VAV-101: Leaking Reheat Valve (symptom of AHU overcooling)
@@ -801,7 +801,7 @@ def custom_root_cause_identification(equipment_faults, relationships, custom_rul
 
 The fault rollup and alarm suppression system:
 
-1. **Reduces alarm noise by 80-95%** by identifying root causes
+1. **Illustrates alarm grouping**; measured benefit and root-cause validity remain unverified
 2. **Maintains full diagnostic visibility** through drill-down reports
 3. **Uses semantic relationships** (Brick Schema) to discover equipment topology
 4. **Supports 5 relationship types**: Causal, Symptomatic, Masking, Contributing, Temporal

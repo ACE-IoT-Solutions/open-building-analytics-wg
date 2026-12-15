@@ -1,3 +1,5 @@
+Historical interface draft. The following examples retain legacy units and APIs; they are not a deployment-readiness claim. See the [C8 audit](../evidence/legacy-c8-reconciliation/review.md).
+
  # The Open Building Analytics Working Group
  The OBA-WG is made up of practitioners in the building and energy data operations sector. The group is focused on developing a common set of open standards for building analytics. The goal is to enable the development of an interoperable set of tools and services that can be used by building owners, operators, and service providers to improve the performance of their buildings.
 
@@ -142,7 +144,7 @@ When a parent fault is detected with sufficient confidence, child fault alarms a
 - **MAT Sensor Bias** (masking) suppresses potentially false **OA Damper Stuck** and **Cooling Coil Leak** diagnostics
 - **VAV Starvation** (system-level) suppresses individual **VAV Damper Stuck** alarms across affected zones
 
-This hierarchical approach can reduce alarm noise by 80-95% while maintaining full diagnostic visibility through drill-down interfaces.
+This historical suppression example illustrates a proposed display policy. It establishes neither a measured alarm reduction nor a verified root cause; C10 still requires sourced masking and suppression rules.
 
 ## Signal Requirements
 
@@ -156,20 +158,20 @@ Each fault detection rule specifies:
 
 # Implemented Fault Detection Rules
 
-This repository includes **17 production-ready fault detection rules** covering air-side and water-side HVAC faults:
+This repository includes **17 historical fault-screening implementations awaiting C8 reconciliation** covering air-side and water-side HVAC faults:
 
 ## AHU Fault Detection Rules (8 rules)
 
 | Rule | Criticality | Economic Impact | Module |
 |------|-------------|-----------------|---------|
 | **Fan Motor Failure** | CRITICAL | Complete loss of conditioning | `rules.ahu.fan_motor_failure` |
-| **Fan Belt Slippage** | HIGH | $2,000-$5,000/year | `rules.ahu.fan_belt_slippage` |
-| **OA Damper Stuck Closed** | HIGH | $3,000-$10,000/year | `rules.ahu.oa_damper_stuck_closed` |
-| **OA Damper Stuck Open** | HIGH | $5,000-$15,000/year | `rules.ahu.oa_damper_stuck_open` |
-| **Cooling Coil Leaking Valve** | HIGH | $2,000-$8,000/year | `rules.ahu.leaking_cooling_valve` |
-| **Heating Coil Leaking Valve** | HIGH | $2,000-$8,000/year | `rules.ahu.leaking_heating_valve` |
+| **Fan Belt Slippage** | HIGH | Unquantified fan-performance concern | `rules.ahu.fan_belt_slippage` |
+| **OA Damper Stuck Closed** | HIGH | Unquantified missed-economizing concern | `rules.ahu.oa_damper_stuck_closed` |
+| **OA Damper Stuck Open** | HIGH | Unquantified thermal-performance concern | `rules.ahu.oa_damper_stuck_open` |
+| **Cooling Coil Leaking Valve** | HIGH | Unquantified simultaneous-conditioning concern | `rules.ahu.leaking_cooling_valve` |
+| **Heating Coil Leaking Valve** | HIGH | Unquantified simultaneous-conditioning concern | `rules.ahu.leaking_heating_valve` |
 | **Mixed Air Temp Sensor Bias** | HIGH | Corrupts other diagnostics | `rules.ahu.mat_sensor_bias` |
-| **Clogged Air Filter** | MEDIUM | $500-$1,500/year | `rules.ahu.clogged_filter` |
+| **Clogged Air Filter** | MEDIUM | Unquantified pressure-drop concern | `rules.ahu.clogged_filter` |
 
 ## VAV Fault Detection Rules (5 rules)
 
@@ -177,20 +179,20 @@ This repository includes **17 production-ready fault detection rules** covering 
 |------|-------------|-----------------|---------|
 | **Stuck Damper** | HIGH | Severe comfort impact | `rules.vav.stuck_damper` |
 | **Damper Hunting/Unstable Control** | MEDIUM | Actuator wear, noise | `rules.vav.damper_hunting` |
-| **Leaking Reheat Valve** | HIGH | $500-$2,000/year per zone | `rules.vav.leaking_reheat_valve` |
+| **Leaking Reheat Valve** | HIGH | Unquantified reheat concern | `rules.vav.leaking_reheat_valve` |
 | **Failed Airflow Sensor** | HIGH | Severe comfort impact | `rules.vav.failed_airflow_sensor` |
 | **Zone Temp Sensor Bias** | MEDIUM | Chronic discomfort | `rules.vav.zone_temp_sensor_bias` |
 
 ## Water-Side Fault Detection Rules (4 rules)
 
-Water-side faults are **critical for cross-system alarm suppression**. A single water-side fault can cascade into hundreds of air-side symptoms. For example, a cooling tower fan failure can create 200+ downstream alarms across chillers, AHUs, and VAVs.
+The following counts are a synthetic illustration, not measured deployment evidence. Actual relationships and suppression require the separately scoped C10 review. A thermal symptom does not by itself establish a root cause.
 
 | Rule | Criticality | Economic Impact | Cross-System Impact | Module |
 |------|-------------|-----------------|---------------------|---------|
-| **Cooling Tower Fan Failure** | HIGH | $5,000-$15,000/year | Suppresses 200+ downstream air-side alarms | `rules.waterside.cooling_tower_fan_failure` |
-| **Chiller Condenser Fouling** | HIGH | $5,000-$15,000/year (10-30% efficiency loss) | Marginal cooling capacity issues at peak load | `rules.waterside.chiller_condenser_fouling` |
-| **Pump Cavitation** | HIGH | $10K-$50K impeller damage + $50K+ downtime | Flow instability creates control hunting downstream | `rules.waterside.pump_cavitation` |
-| **Boiler Short Cycling** | HIGH | $50,000-$123,000/year (15-50% efficiency loss) | Hot water temperature instability cascades to AHUs/VAVs | `rules.waterside.boiler_short_cycling` |
+| **Cooling Tower Fan Failure** | HIGH | Unquantified thermal-performance concern | Suppresses 200+ downstream air-side alarms | `rules.waterside.cooling_tower_fan_failure` |
+| **Chiller Condenser Fouling** | HIGH | Unquantified heat-rejection concern | Marginal cooling capacity issues at peak load | `rules.waterside.chiller_condenser_fouling` |
+| **Pump Cavitation** | HIGH | Unquantified equipment-damage concern | Flow instability creates control hunting downstream | `rules.waterside.pump_cavitation` |
+| **Boiler Short Cycling** | HIGH | Unquantified cycling and wear concern | Hot water temperature instability cascades to AHUs/VAVs | `rules.waterside.boiler_short_cycling` |
 
 ### Cross-System Fault Suppression
 
@@ -204,7 +206,7 @@ Cooling Tower Fan Failure (1 fault) →
 = 223 Total Alarms
 
 With Cross-System Suppression: 1 actionable alarm
-Alarm Reduction: 99.6%
+Illustrative alarm counts only; no measured reduction claim
 ```
 
 For detailed documentation on water-side to air-side fault interconnections, see [WATER_AIR_FAULT_INTERCONNECTIONS.md](./WATER_AIR_FAULT_INTERCONNECTIONS.md).
