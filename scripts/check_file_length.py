@@ -66,6 +66,9 @@ def main() -> int:
             or "generated" in relative.parts
             # Public matrix is the generated mirror of conformance/build_matrix.py reports.
             or relative.as_posix() == "web/public/conformance.json"
+            # Generated standalone-crate inventory; sync_rust_package.py checks every
+            # authoritative byte copy. Authored cards and generator remain checked.
+            or relative.as_posix() == "packages/rust/crates/oba-rules/bundle/manifest.json"
             # Native hand assertions are authored in short reviewed Python modules;
             # these JSON triples and their digest index mechanically expand full traces.
             # Keep prose, schemas and author scripts subject to the normal cap.
