@@ -4,7 +4,13 @@
 \alias{oba_run_with_diagnostics}
 \title{Evaluate with actual native operand diagnostics}
 \usage{
-oba_run_with_diagnostics(rule_id, data, params = list(), streaming = FALSE)
+oba_run_with_diagnostics(
+  rule_id,
+  data,
+  params = list(),
+  streaming = FALSE,
+  apar_binding = NULL
+)
 }
 \arguments{
 \item{rule_id}{A value returned by [oba_rules()].}
@@ -15,6 +21,8 @@ Source profiles also admit complete UTC ISO strings or unique binary64 microtick
 \item{params}{Named finite numeric SI parameter overrides.}
 
 \item{streaming}{FALSE. Source retrospective profiles explicitly reject TRUE.}
+
+\item{apar_binding}{Explicit qualified APAR binding; ignored by other families.}
 }
 \value{
 The [oba_run()] data frame with actual diagnostics attributes. For Source

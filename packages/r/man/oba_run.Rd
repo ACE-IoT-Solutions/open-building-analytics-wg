@@ -4,7 +4,7 @@
 \alias{oba_run}
 \title{Evaluate one equipment's UTC observations}
 \usage{
-oba_run(rule_id, data, params = list(), streaming = FALSE)
+oba_run(rule_id, data, params = list(), streaming = FALSE, apar_binding = NULL)
 }
 \arguments{
 \item{rule_id}{A value returned by [oba_rules()].}
@@ -16,6 +16,8 @@ profiles additionally accept complete UTC ISO strings or unique binary64 microti
 \item{params}{Named list of numeric parameter overrides, in card SI units.}
 
 \item{streaming}{FALSE for this batch API. Source profiles reject TRUE with a typed error.}
+
+\item{apar_binding}{Explicit qualified APAR binding; ignored by other families.}
 }
 \value{
 A data frame with timestamp_utc, raw and confirmed logical columns.
@@ -24,6 +26,8 @@ A data frame with timestamp_utc, raw and confirmed logical columns.
   Source profiles retain the original UTC clock column and expose profileId and
   nullable sourceSummary attributes. Use [oba_run_with_diagnostics()] for their
   actual wire operands and typed sourceExecution capture.
+  APAR additionally accepts explicit raw numeric or original UTC-text clocks;
+  it never implicitly converts POSIXct into its numerical clock domain.
 }
 \description{
 Evaluate one equipment's UTC observations

@@ -6,7 +6,7 @@
 oba_rules <- function() {
   c(
     sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline",
-    vapply(.oba_source_registry()$rules, `[[`, "", "cardId")
+    vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules()
   )
 }
 
@@ -69,18 +69,24 @@ oba_describe <- function(rule_id) {
 #'   profiles additionally accept complete UTC ISO strings or unique binary64 microticks.
 #' @param params Named list of numeric parameter overrides, in card SI units.
 #' @param streaming FALSE for this batch API. Source profiles reject TRUE with a typed error.
+#' @param apar_binding Explicit qualified APAR binding; ignored by other families.
 #' @return A data frame with timestamp_utc, raw and confirmed logical columns.
 #'   Unknown values are NA. Attributes summary, diagnostics and timeline contain
 #'   the assessment, original-row operands and expanded control-event timeline.
 #'   Source profiles retain the original UTC clock column and expose profileId and
 #'   nullable sourceSummary attributes. Use [oba_run_with_diagnostics()] for their
 #'   actual wire operands and typed sourceExecution capture.
+#'   APAR additionally accepts explicit raw numeric or original UTC-text clocks;
+#'   it never implicitly converts POSIXct into its numerical clock domain.
 #' @export
 #' @examples
 #' oba_rules()
 #' oba_describe("g36.mzvav.fc01")$id
-oba_run <- function(rule_id, data, params = list(), streaming = FALSE) {
+oba_run <- function(rule_id, data, params = list(), streaming = FALSE, apar_binding = NULL) {
   card <- oba_describe(rule_id)
+  if (!is.null(card$pipeline$apar)) {
+    return(.oba_apar_public(rule_id, data, params, streaming, apar_binding))
+  }
   if (!is.null(card$pipeline$profile)) {
     return(.oba_source_public(card, data, params, streaming, FALSE))
   }

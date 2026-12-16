@@ -36,8 +36,10 @@ if (length(setdiff(claimed, native_rules()))) stop("not_implemented: claimed R c
 if (!length(claimed)) stop("not_implemented: selected catalog cards have no native R capability")
 ids <- native_rules()[native_rules() %in% claimed]
 folders <- stats::setNames(
-  c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline", sprintf("openfdd/fc%d", 1:15)),
-  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline", sprintf("openfdd.fc%d", 1:15))
+  c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline", sprintf("openfdd/fc%d", 1:15),
+    sprintf("apar/r%02d", 1:28)),
+  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline", sprintf("openfdd.fc%d", 1:15),
+    sprintf("apar.r%02d", 1:28))
 )
 load <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)
 logical_series <- function(values) vapply(values, function(x) if (is.null(x)) NA else as.logical(x), NA)
@@ -48,17 +50,30 @@ for (id in ids) {
   cases <- sort(list.files(vector_path, pattern = "^case.json$", recursive = TRUE, full.names = TRUE))
   for (path in cases) {
     folder <- dirname(path)
-    test <- load(path)
+    apar <- !is.null(native_describe(id)$pipeline$apar)
+    apar_load <- function(path) base::get(".oba_apar_read_json", envir = namespace,
+      inherits = FALSE)(path)
+    test <- if (apar) apar_load(path) else load(path)
     identity <- paste(id, test$id, sep = "/")
     if (identity %in% identities) stop("duplicate conformance case identity")
     identities <- c(identities, identity)
-    expected <- load(file.path(folder, "expected.json"))
+    expected <- if (apar) apar_load(file.path(folder, "expected.json")) else
+      load(file.path(folder, "expected.json"))
     source_profile <- !is.null(native_describe(id)$pipeline$profile)
-    reader <- if (source_profile) ".oba_source_csv" else ".oba_csv_frame"
-    data <- base::get(reader, envir = namespace, inherits = FALSE)(file.path(folder, "input.csv"))
+    apar <- !is.null(native_describe(id)$pipeline$apar)
     params <- test$params
     if (source_profile && !is.null(test$pollSeconds)) params$pollSeconds <- test$pollSeconds
-    actual <- native_run(id, data, params)
+    if (apar) {
+      contract <- base::get(".oba_apar_contract", envir = namespace)(id, params)
+      base::get(".oba_apar_binding", envir = namespace)(test$aparBinding, contract)
+      inputs <- base::get(".oba_apar_csv", envir = namespace)(file.path(folder, "input.csv"))
+      actual <- base::get(".oba_apar_transport_evaluate", envir = namespace)(
+        id, inputs, test$aparBinding, params)
+    } else {
+      reader <- if (source_profile) ".oba_source_csv" else ".oba_csv_frame"
+      data <- base::get(reader, envir = namespace, inherits = FALSE)(file.path(folder, "input.csv"))
+      actual <- native_run(id, data, params)
+    }
     differences <- character()
     for (key in c("raw", "confirmed")) {
       if (!identical(actual[[key]], logical_series(expected[[key]]))) differences <- c(differences, key)
@@ -71,7 +86,7 @@ for (id in ids) {
         differences <- c(differences, "sourceSummary")
       }
     }
-    summary <- attr(actual, "summary")
+    summary <- if (apar) actual$summary else attr(actual, "summary")
     tolerance <- if (is.null(test$tolerance$absoluteSeconds)) 0 else test$tolerance$absoluteSeconds
     for (key in names(expected$summary)) {
       a <- summary[[key]]
