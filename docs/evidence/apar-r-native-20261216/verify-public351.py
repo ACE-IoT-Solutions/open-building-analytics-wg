@@ -26,17 +26,26 @@ def compare(actual, expected, path):
         for key in expected:
             compare(actual[key], expected[key], path + "/" + key)
     elif isinstance(expected, list):
-        assert isinstance(actual, list) and len(actual) == len(expected), (path, "array shape")
+        assert isinstance(actual, list) and len(actual) == len(expected), (
+            path,
+            "array shape",
+        )
         for i, (left, right) in enumerate(zip(actual, expected, strict=True)):
             compare(left, right, f"{path}/{i}")
     elif type(expected) in (float, int):
         assert type(actual) in (float, int), (path, "number kind")
         assert struct.pack(">d", float(actual)) == struct.pack(">d", float(expected)), (
-            path, "binary64", actual, expected
+            path,
+            "binary64",
+            actual,
+            expected,
         )
     else:
         assert type(actual) is type(expected) and actual == expected, (
-            path, "literal kind/value", actual, expected
+            path,
+            "literal kind/value",
+            actual,
+            expected,
         )
 
 
@@ -82,18 +91,31 @@ def main():
         assert actual.keys() == python.keys() == rust.keys() == goldens.keys()
         for key in sorted(actual):
             output = actual[key]
-            assert set(output) == {"raw", "confirmed", "summary", "diagnostics", "timeline"}
+            assert set(output) == {
+                "raw",
+                "confirmed",
+                "summary",
+                "diagnostics",
+                "timeline",
+            }
             for field in ("raw", "confirmed", "summary"):
-                compare(output[field], goldens[key][field], f"{key}/independent/{field}")
+                compare(
+                    output[field], goldens[key][field], f"{key}/independent/{field}"
+                )
             compare(output, python[key], f"{key}/python-five-field-regression")
             compare(output, rust[key], f"{key}/rust-five-field-regression")
             stream.write(json.dumps({"identity": key, "status": "pass"}) + "\n")
             stream.flush()
             report["completed"] += 1
-        report.update(status="pass", independentGoldenFields=["raw", "confirmed", "summary"],
-                      fullFiveFieldRegressionAuthorities=["frozen Python", "frozen Rust"])
-        report["inputs"] = {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
-                            for path in (args.actual, args.sidecar, python_path, rust_path)}
+        report.update(
+            status="pass",
+            independentGoldenFields=["raw", "confirmed", "summary"],
+            fullFiveFieldRegressionAuthorities=["frozen Python", "frozen Rust"],
+        )
+        report["inputs"] = {
+            str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in (args.actual, args.sidecar, python_path, rust_path)
+        }
     except Exception as error:
         report.update(status="fail", firstFailure=repr(error))
         raise

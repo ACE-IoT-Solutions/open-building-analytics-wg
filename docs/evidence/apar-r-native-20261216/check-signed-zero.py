@@ -40,7 +40,9 @@ def main() -> None:
         case = expected_by_id[row["id"]]
         assert row["token"] == case["expectedWriterToken"]
         results.append({"id": row["id"], **check_value(row["token"], case)})
-    staged = check_value(controls["stagedDemonstration"]["token"], controls["stagedDemonstration"])
+    staged = check_value(
+        controls["stagedDemonstration"]["token"], controls["stagedDemonstration"]
+    )
     report = {
         "status": "pass",
         "scope": "saved actual R writer tokens",
