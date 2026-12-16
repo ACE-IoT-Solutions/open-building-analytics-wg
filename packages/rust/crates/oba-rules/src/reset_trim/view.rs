@@ -68,3 +68,6 @@ fn validate_window(start: u64, count: usize) -> Result<(), Error> {
 fn serialize<T: Serialize + ?Sized>(value: &T) -> Result<String, Error> {
     serde_json::to_string(value).map_err(|_| admission::fail("worker_error", ""))
 }
+#[cfg(test)]
+#[path = "view_tests.rs"]
+mod tests;
