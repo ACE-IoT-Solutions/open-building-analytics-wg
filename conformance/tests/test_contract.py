@@ -185,6 +185,14 @@ def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_
         "unitary_fcu.py",
     ]:
         shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+    # The real strict JSON loader shares the frozen FCU authority module. Give this
+    # isolated CLI fixture its actual pinned inputs before computing report digests.
+    inventory_name = "conformance/_generated/unitary_fcu_authority.json"
+    inventory = json.loads((ROOT / inventory_name).read_bytes())
+    for relative in [inventory_name, *inventory["pins"]]:
+        target = corpus / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / relative, target)
     if scenario in {"not-expressible", "claimed-without-report"}:
         path = corpus / "rules/oba/first/card.yaml"
         card = json.loads(path.read_text())
