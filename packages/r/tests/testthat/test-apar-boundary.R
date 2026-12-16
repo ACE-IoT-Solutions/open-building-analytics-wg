@@ -148,3 +148,27 @@ test_that("empty objects retain object-kind and sorted missing-key semantics", {
   error("invalid_input", "/columns",
     shape(list(timestamps = list(), columns = parse("[]")), binding, description))
 })
+
+
+test_that("fractional eligibility is independent of predicate and gate readiness", {
+  eligibility <- openbuildinganalytics:::.oba_apar_input_eligibility
+  for (number in c(2L, 18L)) {
+    parameters <- list(minimumTemperatureDifference = 6)
+    expect_identical(eligibility(number, c(R = NA_real_, O = NA_real_), parameters),
+      list(eligible = NA, arithmetic = FALSE))
+    expect_identical(eligibility(number, c(R = 20, O = 0), parameters),
+      list(eligible = TRUE, arithmetic = FALSE))
+    expect_identical(eligibility(number, c(R = 5, O = 0), parameters),
+      list(eligible = FALSE, arithmetic = FALSE))
+    expect_identical(eligibility(number, c(R = 20, O = NA_real_), parameters),
+      list(eligible = NA, arithmetic = FALSE))
+    expect_identical(eligibility(number, c(R = 0, O = 0),
+      list(minimumTemperatureDifference = 0)), list(eligible = FALSE, arithmetic = FALSE))
+    expect_identical(eligibility(number, c(R = .Machine$double.xmax, O = -.Machine$double.xmax),
+      parameters), list(eligible = NA, arithmetic = TRUE))
+  }
+  for (number in setdiff(1:28, c(2L, 18L))) {
+    expect_identical(eligibility(number, numeric(), list()),
+      list(eligible = TRUE, arithmetic = FALSE))
+  }
+})

@@ -5,6 +5,19 @@
     "unrepresentableArithmetic", if (description$number == 28L) "transitionCount"), method = "radix")
 }
 
+.oba_apar_input_eligibility <- function(number, banks, parameters) {
+  if (!number %in% c(2L, 18L)) return(list(eligible = TRUE, arithmetic = FALSE))
+  if (is.na(banks[["R"]]) || is.na(banks[["O"]])) {
+    return(list(eligible = NA, arithmetic = FALSE))
+  }
+  tryCatch({
+    eligible <- abs(.oba_apar_sub(banks[["R"]], banks[["O"]])) >=
+      parameters$minimumTemperatureDifference &&
+      .oba_apar_sub(banks[["O"]], banks[["R"]]) != 0
+    list(eligible = eligible, arithmetic = FALSE)
+  }, oba_apar_arithmetic = function(error) list(eligible = NA, arithmetic = TRUE))
+}
+
 .oba_apar_fold <- function(input, binding, contract) {
   description <- contract$description
   p <- contract$parameters
@@ -26,11 +39,15 @@
     state <- .oba_apar_state_context(state, context, now, description)
     arithmetic <- FALSE
     comparison <- list(raw = NA, eligible = TRUE, arithmetic = FALSE)
+    eligibility <- list(eligible = if (description$number %in% c(2L, 18L)) NA else TRUE,
+      arithmetic = FALSE)
     transitions <- NA_real_
     if (!is.na(context$mode)) {
       updated <- .oba_apar_update_banks(state, current$values, p$smoothingWeight)
       state <- updated$state
       arithmetic <- updated$arithmetic
+      eligibility <- .oba_apar_input_eligibility(description$number, state$banks, p)
+      arithmetic <- arithmetic || eligibility$arithmetic
       processed <- state$banks
       if (description$changeover) processed <- c(processed, co = current$values[["co"]])
       if (now - state$known_since >= 3600) transitions <- as.double(length(state$changes))
@@ -56,7 +73,7 @@
     diagnostics$modeElapsedSeconds[i] <- .oba_apar_elapsed(now, state$mode_since)
     diagnostics$knownContextElapsedSeconds[i] <- .oba_apar_elapsed(now, state$known_since)
     diagnostics$trueElapsedSeconds[i] <- confirmation$elapsed
-    diagnostics$inputEligibility[i] <- as.double(comparison$eligible)
+    diagnostics$inputEligibility[i] <- as.double(eligibility$eligible)
     diagnostics$unrepresentableArithmetic[i] <- as.double(arithmetic)
     if (description$number == 28L) diagnostics$transitionCount[i] <- transitions
     for (symbol in description$symbols) {
