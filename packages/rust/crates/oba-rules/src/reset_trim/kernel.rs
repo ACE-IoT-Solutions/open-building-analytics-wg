@@ -1,10 +1,11 @@
+use super::duration::ExactSeconds;
 use super::{
     admission::Request,
     float, numeric,
     output::{Output, Summary, TimelineRow},
     Error,
 };
-use numeric::{exact_seconds, Decimal};
+use numeric::Decimal;
 #[cfg(test)]
 use serde_json::json;
 use serde_json::Value;
@@ -95,9 +96,9 @@ pub(super) fn evaluate_serializable(request: Request) -> Result<Output, Error> {
                 timestamp_utc: row.timestamp.clone(),
                 raw_fault: u8::from(raw),
                 proof_active: u8::from(proof_active),
-                held_seconds: exact_seconds(held),
+                held_seconds: ExactSeconds(held),
                 gap_after: u8::from(gap),
-                streak_elapsed: exact_seconds(streak),
+                streak_elapsed: ExactSeconds(streak),
                 confirmed: u8::from(confirmed),
             });
             previous = Some(raw);

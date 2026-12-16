@@ -1,16 +1,16 @@
 //! Owned wire fields; declaration order matches the original sorted JSON object keys.
+use super::duration::ExactSeconds;
 use serde::Serialize;
-use serde_json::Value;
 
 #[derive(Clone, Serialize)]
 pub(super) struct TimelineRow {
     pub confirmed: u8,
     pub equipment_id: String,
     pub gap_after: u8,
-    pub held_seconds: Value,
+    pub held_seconds: ExactSeconds,
     pub proof_active: u8,
     pub raw_fault: u8,
-    pub streak_elapsed: Value,
+    pub streak_elapsed: ExactSeconds,
     pub timestamp_utc: String,
 }
 #[derive(Serialize)]
