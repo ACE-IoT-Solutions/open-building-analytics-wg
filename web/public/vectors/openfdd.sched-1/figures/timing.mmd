@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant H as History
+    participant R as Raw screen
+    participant C as Confirmed
+    Note over H,C: No startup holdoff; current forward interval included
+    H->>R: t=0s hold=600s raw=true
+    R->>C: prefix=600s confirmed=false faultHold=0s
+    H->>R: t=600s hold=600s raw=true
+    R->>C: prefix=1200s confirmed=false faultHold=0s
+    H->>R: t=1200s hold=600s raw=true
+    R->>C: prefix=1800s confirmed=true faultHold=600s
+    H->>R: t=1800s hold=0s raw=true
+    R->>C: prefix=1800s confirmed=true faultHold=0s
