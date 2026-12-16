@@ -3,10 +3,11 @@ use super::{
     admission::{self, Request, POLICY, TRANSPORT},
     arithmetic::{Cause, Number as N, Truth as T},
     bank::Bank,
+    flow,
     output::{self, Mean, Output, Result, Segment, State, Summary, Trace},
     predicate::{self, Inputs},
     retention::expire_transitions,
-    schema, state,
+    state,
 };
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 fn binary(value: Option<f64>) -> Option<bool> {
@@ -48,7 +49,7 @@ fn rank(reason: &str) -> usize {
     .position(|v| *v == reason)
     .unwrap_or(100)
 }
-fn number(value: Option<f64>) -> N {
+pub(super) fn number(value: Option<f64>) -> N {
     value.map(N::Known).unwrap_or(N::Unknown(Cause::Missing))
 }
 pub fn evaluate(id: &str, mut r: Request) -> Output {
@@ -56,10 +57,27 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
     let condition = def["pipeline"]["unitary"]["condition"].as_u64().unwrap() as u8;
     let p = &r.parameters;
     let n = r.times.len();
+    let proof_column = r.role_handle("proof");
+    let suppression_column = r.role_handle("suppression");
+    let mode_column = r.role_handle("mode");
+    let state_columns = state::Bindings::new(&r);
+    let flow_columns = flow::Bindings::new(&r);
+    let current_columns: Vec<_> = def["operands"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .filter(|(_, operand)| operand["stage"] == "current")
+        .map(|(name, operand)| {
+            (
+                name,
+                r.role_handle(operand["columnSymbol"].as_str().unwrap()),
+            )
+        })
+        .collect();
     let mut banks: BTreeMap<_, _> = r
         .windows
         .keys()
-        .map(|s| (s.clone(), Bank::default()))
+        .map(|s| (s.clone(), (Bank::default(), r.role_handle(s))))
         .collect();
     let mut means: BTreeMap<String, Vec<Mean>> =
         r.windows.keys().map(|s| (s.clone(), Vec::new())).collect();
@@ -93,15 +111,15 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
             0.
         };
         held.push(duration);
-        let proof = binary(r.role_number("proof", row));
-        let suppression = binary(r.role_number("suppression", row));
-        let mode = r.role_number("mode", row).filter(|v| *v <= now);
-        let (current_state, state_json) = state::derive(&r, row);
+        let proof = binary(r.number_at(proof_column, row));
+        let suppression = binary(r.number_at(suppression_column, row));
+        let mode = r.number_at(mode_column, row).filter(|v| *v <= now);
+        let (current_state, state_json) = state::derive_bound(&r, &state_columns, row);
         let state_output = State::from_native(&state_json);
         states.push(state_output.clone());
         suppression_rows.push(if r.structural { suppression } else { None });
         if gap || proof != Some(true) {
-            for bank in banks.values_mut() {
+            for (bank, _) in banks.values_mut() {
                 bank.reset();
             }
             baseline = None;
@@ -125,8 +143,8 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                 transitions.clear();
             }
         }
-        for (symbol, bank) in &mut banks {
-            if r.role_number(symbol, row).is_none() {
+        for (symbol, (bank, handle)) in &mut banks {
+            if r.number_at(*handle, row).is_none() {
                 bank.reset();
             }
             bank.expire(now, r.windows[symbol]);
@@ -164,8 +182,8 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
             let at = now + offset;
             let end = cuts.get(cut + 1).map(|c| c.0).unwrap_or(duration);
             let seconds = end - offset;
-            for (symbol, bank) in &banks {
-                let current = r.role_number(symbol, row);
+            for (symbol, (bank, handle)) in &banks {
+                let current = r.number_at(*handle, row);
                 let structural_missing =
                     condition == 6 && symbol == "M" && r.binding()["MATInstalled"] == false;
                 let value = if !r.structural || structural_missing {
@@ -207,11 +225,8 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                 }
                 inputs.insert(format!("{symbol}mean"), value);
             }
-            for (name, operand) in def["operands"].as_object().unwrap() {
-                if operand["stage"] == "current" {
-                    let symbol = operand["columnSymbol"].as_str().unwrap();
-                    inputs.insert(name.clone(), number(r.role_number(symbol, row)));
-                }
+            for (name, handle) in &current_columns {
+                inputs.insert((*name).clone(), number(r.number_at(*handle, row)));
             }
             let count = if condition == 4
                 && running
@@ -234,7 +249,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                 );
             }
             if condition == 6 {
-                fraction_inputs(&r, row, &mut inputs);
+                flow::apply(&r, &flow_columns, row, &mut inputs);
             }
             let applicable = current_state.is_some_and(|s| {
                 def["allowedStates"]
@@ -368,8 +383,8 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                     fault_seconds: f,
                 });
                 if running {
-                    for (symbol, bank) in &mut banks {
-                        bank.hold(at, now + end, r.role_number(symbol, row));
+                    for (bank, handle) in banks.values_mut() {
+                        bank.hold(at, now + end, r.number_at(*handle, row));
                     }
                 }
             }
@@ -443,44 +458,5 @@ fn event_rank(event: &str) -> usize {
         "test_end" => 1,
         "test_start" => 2,
         _ => 3,
-    }
-}
-fn fraction_inputs(r: &Request, row: usize, inputs: &mut Inputs) {
-    let b = r.binding();
-    let value = |role| number(r.role_number(role, row));
-    let total = if b["totalFlow"]["source"] == "measured" {
-        value("total")
-    } else {
-        let speed = value("speed");
-        let max = b["totalFlow"]["MaxCoolSpeed"]
-            .get("constant")
-            .map(|v| number(schema::number(v)))
-            .unwrap_or_else(|| value("maxSpeed"));
-        let speed = domain(speed, |v| (0. ..=100.).contains(&v));
-        let max = domain(max, |v| v > 0. && v <= 100.);
-        predicate::linear_total(
-            speed,
-            number(schema::number(
-                &b["totalFlow"]["designCoolingFlow"]["constant"],
-            )),
-            max,
-        )
-    };
-    let minimum = domain(value("minimumDemand"), |v| v >= 0.);
-    inputs.insert(
-        "minimumOutdoorFraction".into(),
-        predicate::flow_fraction(minimum, total),
-    );
-    let selected = if b["method"] == "thermalRatio" {
-        predicate::thermal_fraction(value("M"), value("R"), value("O"))
-    } else {
-        predicate::flow_fraction(domain(value("outdoorFlow"), |v| v >= 0.), total)
-    };
-    inputs.insert("selectedOutdoorFraction".into(), selected);
-}
-fn domain(value: N, predicate: impl FnOnce(f64) -> bool) -> N {
-    match value {
-        N::Known(v) if !predicate(v) => N::Unknown(Cause::Ineligible),
-        other => other,
     }
 }
