@@ -2,9 +2,10 @@
 
 from conformance.profiles import SZVAV, membership, capability, validate_report
 import jsonschema
+from typing import Any
 
 
-def profile_cells(root, card, reports):
+def profile_cells(root, card, reports) -> dict[str, Any]:
     if card.get("id") == "openfdd.oa-1":
         from conformance.minimum_oa import profile_cells as oa_cells
 

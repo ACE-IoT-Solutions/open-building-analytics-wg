@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+from typing import Any
 
 import jsonschema
 import pytest
@@ -16,6 +17,8 @@ from scripts.minimum_oa.constants import PROFILE, QUALIFIED_SHA, RULE
 from scripts.minimum_oa.identity import capability_identity, qualification
 
 ROOT = Path(__file__).resolve().parents[2]
+REPORT_REFUSALS: tuple[type[Exception], ...] = (ValueError, jsonschema.ValidationError)
+INPUT_REFUSALS: tuple[type[Exception], ...] = (*REPORT_REFUSALS, OSError)
 PROPOSALS = ROOT / "docs/evidence/oa1-production-profile-plan-20261216/_generated"
 
 
@@ -34,6 +37,9 @@ def qualified_context(tmp_path):
     paths.update(
         [
             "conformance/minimum_oa.py",
+            "docs/evidence/oa1-canonical-contract-draft-20261216/_generated/initial-seven/healthy/request.json",
+            "docs/evidence/oa1-canonical-contract-draft-20261216/branch-controls/_generated/hand.json",
+            "docs/evidence/oa1-canonical-contract-draft-20261216/null-threshold-controls/_generated/hand.json",
             "rules/openfdd/oa-1/notes.md",
             "rules/openfdd/oa-1/figures/source-flow.json",
             "packages/rust/crates/oba-cli/src/main.rs",
@@ -68,7 +74,7 @@ def qualified_context(tmp_path):
     return context
 
 
-def mechanics_report(context):
+def mechanics_report(context) -> dict[str, Any]:
     manifest, reference = oa.membership(context)
     return dict(
         schemaVersion="oba-profile-report-v1",
@@ -139,7 +145,7 @@ def test_profile_report_rejects_independent_membership_and_kind_negatives(
         report["language"] = "sql"
     else:
         report["results"][0]["differences"] = ["deliberate contradiction"]
-    with pytest.raises((ValueError, jsonschema.ValidationError)):
+    with pytest.raises(REPORT_REFUSALS):
         profiles.validate_report(report, qualified_context)
 
 
@@ -167,7 +173,7 @@ def test_complete_comparison_does_not_coerce_scale_or_json_kind(actual, expected
 
 
 def test_exact_decimal_and_complete_public_error_are_preserved():
-    expected = {
+    expected: dict[str, Any] = {
         "profileId": PROFILE,
         "ruleId": RULE,
         "error": {
@@ -233,7 +239,7 @@ def test_empty_subset_cannot_establish_zero_of_zero(qualified_context):
     manifest = read(qualified_context / oa.MANIFEST)
     manifest["cases"] = []
     (qualified_context / oa.MANIFEST).write_text(json.dumps(manifest))
-    with pytest.raises((ValueError, jsonschema.ValidationError)):
+    with pytest.raises(REPORT_REFUSALS):
         oa.membership(qualified_context)
 
 
@@ -302,5 +308,42 @@ def test_owned_missing_or_stale_input_cannot_acquire_current_membership(qualifie
             path.unlink()
         else:
             path.write_bytes(path.read_bytes() + b" ")
-    with pytest.raises((ValueError, OSError, jsonschema.ValidationError)):
+    with pytest.raises(INPUT_REFUSALS):
         oa.membership(qualified_context)
+
+
+def test_open_v1_profile_id_shape_still_requires_known_semantic_identity(qualified_context):
+    report = mechanics_report(qualified_context)
+    report["evaluationProfile"] = "unregistered-profile-v1"
+    schema = read(qualified_context / "conformance/profile-results.schema.json")
+    jsonschema.validate(report, schema)
+    with pytest.raises(ValueError, match="Unknown evaluation profile"):
+        profiles.validate_report(report, qualified_context)
+
+
+@pytest.mark.parametrize("level", [0, 2, True, 1.5])
+def test_oa_schema_level_branch_refuses_other_levels(qualified_context, level):
+    report = mechanics_report(qualified_context)
+    report["results"][0]["level"] = level
+    with pytest.raises(jsonschema.ValidationError):
+        profiles.validate_report(report, qualified_context)
+
+
+def test_complete_but_nonpassing_mechanics_report_cannot_verify(qualified_context):
+    report = mechanics_report(qualified_context)
+    report["results"][0].update({"pass": False, "differences": ["declared mechanics failure"]})
+    assert profiles.validate_report(report, qualified_context)
+    cells = oa.profile_cells(qualified_context, read(qualified_context / oa.CARD), [report])
+    assert cells[PROFILE]["languages"]["python"]["status"] == "failing"
+    assert cells[PROFILE]["languages"]["python"]["casesPassed"] == 0
+
+
+def test_full_comparison_retains_nested_fields_array_order_and_decimal_text():
+    expected = {"aggregate": {"fault_hours": "0.00", "covered_hours": "1.00"}, "a": [1, 2]}
+    assert not oa.compare(deepcopy(expected), expected)
+    for actual in [
+        {"aggregate": {"fault_hours": "0.00"}, "a": [1, 2]},
+        {"aggregate": expected["aggregate"], "a": [2, 1]},
+        {"aggregate": {"fault_hours": "0", "covered_hours": "1.00"}, "a": [1, 2]},
+    ]:
+        assert oa.compare(actual, expected)

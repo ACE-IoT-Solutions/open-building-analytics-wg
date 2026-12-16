@@ -66,15 +66,16 @@ def manifest_identity(manifest, reference=None):
         raise ValueError("Cross-contract or inconsistent OA manifest")
 
 
-def capability_identity(record, reference, language=None):
-    admitted = qualification(reference) == "qualified" and language in PROFILE_PATHS
+def capability_identity(record, reference, language: str | None = None):
+    path = PROFILE_PATHS.get(language) if language is not None else None
+    admitted = qualification(reference) == "qualified" and path is not None
     expected = {
         "schemaVersion": "oba-profile-capability-v2",
         "profileId": PROFILE,
         "outputContractId": OUTPUT,
         "conformanceLevel": 1,
         "status": "implemented" if admitted else "not_implemented",
-        "path": PROFILE_PATHS[language] if admitted else None,
+        "path": path if admitted else None,
         "authorityId": AUTHORITY,
         "membershipManifest": reference,
     }

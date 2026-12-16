@@ -2,9 +2,9 @@
 
 import hashlib
 import json
-from pathlib import Path
 import platform
 import subprocess
+from typing import Any
 
 from scripts.minimum_oa.constants import (
     AUTHORITY,
@@ -150,6 +150,16 @@ def strict_response(raw):
     return loads(text)
 
 
+def _python_evaluate(raw):
+    from open_building_analytics.minimum_oa import evaluate_exact
+    from open_building_analytics.minimum_oa.errors import MinimumOaError
+
+    try:
+        return evaluate_exact(raw, rule_id=RULE)
+    except MinimumOaError as error:
+        return error.envelope()
+
+
 def run(root, language, *, rust_cli=None):
     """Execute only actual public APIs; test evaluators cannot supply OA profile outcomes."""
     manifest, reference = membership(root)
@@ -157,8 +167,6 @@ def run(root, language, *, rust_cli=None):
     capability(root, card, language, reference)
     if language == "python":
         from open_building_analytics import __version__
-        from open_building_analytics.minimum_oa import evaluate_exact
-        from open_building_analytics.minimum_oa.errors import MinimumOaError
         from open_building_analytics.minimum_oa.public import preflight
 
         preflight(RULE)
@@ -182,10 +190,7 @@ def run(root, language, *, rust_cli=None):
         errors = []
         capture = {"ruleId": RULE, "caseId": row["caseId"]}
         if language == "python":
-            try:
-                actual = evaluate_exact(raw, rule_id=RULE)
-            except MinimumOaError as error:
-                actual = error.envelope()
+            actual = _python_evaluate(raw)
         else:
             command = [
                 str(rust_cli),
@@ -232,7 +237,7 @@ def run(root, language, *, rust_cli=None):
     ), diagnostics
 
 
-def profile_cells(root, card, reports):
+def profile_cells(root, card, reports) -> dict[str, Any]:
     """Aggregate Level 1 evidence never changes global cells or another profile."""
     import jsonschema
     from conformance.profiles import validate_report
