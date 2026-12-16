@@ -1,3 +1,5 @@
+Latest completed validation is recorded in [validation-checkpoint.md](validation-checkpoint.md). Earlier checkpoints below retain their original execution scope.
+
 # Native R APAR28 source checkpoint
 
 This isolated candidate starts at integration a5034808bc1195286dd89c56cf16cca4d10c4a00.
