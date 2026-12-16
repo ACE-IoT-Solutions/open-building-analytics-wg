@@ -33,7 +33,15 @@ function native(id: string, text: string, retained = false, index = 0): string {
   } catch (value) {
     if (typeof value === "string") {
       const parsed = JSON.parse(value);
-      if (parsed.error) throw { ...parsed.error, nativeJson: value };
+      if (parsed.error) {
+        // View/window transport refusals formerly originated in this worker.
+        const transport = [
+          "invalid_window",
+          "stale_snapshot",
+          "worker_error",
+        ].includes(parsed.error.code);
+        throw { ...parsed.error, ...(transport ? {} : { nativeJson: value }) };
+      }
     }
     throw value;
   }
