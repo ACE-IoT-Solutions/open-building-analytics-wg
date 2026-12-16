@@ -8,12 +8,22 @@ export function measureColumns(
   const canvas = document.createElement("canvas"),
     context = canvas.getContext("2d");
   if (!context) return [];
-  const dataStyle = getComputedStyle(table);
-  function measured(text: string, style: CSSStyleDeclaration) {
+  function font(style: CSSStyleDeclaration) {
+    const letterSpacing = style.letterSpacing;
+    return {
+      font: style.font,
+      fontKerning: style.fontKerning as CanvasFontKerning,
+      letterSpacing: letterSpacing === "normal" ? "0px" : letterSpacing,
+    };
+  }
+  const dataStyle = getComputedStyle(table),
+    dataFont = font(dataStyle);
+  function configure(style: ReturnType<typeof font>) {
     context!.font = style.font;
-    context!.fontKerning = style.fontKerning as CanvasFontKerning;
-    context!.letterSpacing =
-      style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+    context!.fontKerning = style.fontKerning;
+    context!.letterSpacing = style.letterSpacing;
+  }
+  function measured(text: string) {
     // Match nowrap HTML whitespace processing, conservatively retaining edge spaces.
     const metrics = context!.measureText(text.replace(/[\t\n\r\f ]+/g, " "));
     const ink = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
@@ -27,13 +37,15 @@ export function measureColumns(
       parseFloat(style.paddingRight) +
       parseFloat(style.borderLeftWidth) +
       parseFloat(style.borderRightWidth);
-    let width = measured(header, style);
+    configure(cell ? font(style) : dataFont);
+    let width = measured(header);
+    configure(dataFont);
     const seen = new Set<string>();
     for (const row of rows) {
       const text = row[index] ?? "";
       if (!seen.has(text)) {
         seen.add(text);
-        width = Math.max(width, measured(text, dataStyle));
+        width = Math.max(width, measured(text));
       }
     }
     return Math.ceil(width + padding + 2);

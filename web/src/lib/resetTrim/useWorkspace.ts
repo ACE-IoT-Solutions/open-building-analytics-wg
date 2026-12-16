@@ -9,8 +9,12 @@ import {
 import type { Rule } from "../content";
 import { ResetTrimEngine } from "./runtime";
 import type { Snapshot } from "./protocol";
-import { member, members, replace } from "./json";
-import { editParameter } from "../economizer/parameters";
+import {
+  sourceSyntax,
+  editOverride,
+  effectiveRequest,
+  type Overrides,
+} from "./overrides";
 export function useResetTrim(rule: Rule) {
   const request = ref(""),
     selected = ref(rule.workedExample),
@@ -19,18 +23,15 @@ export function useResetTrim(rule: Rule) {
     error = ref(""),
     nativeJson = ref("");
   const engine = shallowRef<ResetTrimEngine>(),
-    snapshot = shallowRef<Snapshot>();
+    snapshot = shallowRef<Snapshot>(),
+    overrides = shallowRef<Overrides>({ values: {} });
+  const overrideEntries = computed(() =>
+    Object.entries(overrides.value.values),
+  );
   // Cache input syntax spans only; no assessed values or native results are cached.
   const syntax = computed(() => {
     try {
-      const spans = members(request.value),
-        p = spans.get("parameters"),
-        cadence = spans.get("poll_seconds");
-      return {
-        spans,
-        parameters: p ? request.value.slice(...p) : "",
-        poll: cadence ? request.value.slice(...cadence) : "",
-      };
+      return sourceSyntax(request.value);
     } catch {
       return undefined;
     }
@@ -38,6 +39,13 @@ export function useResetTrim(rule: Rule) {
   let revision = 0,
     active = false,
     pending = false;
+  function effective() {
+    return effectiveRequest(
+      request.value,
+      overrides.value,
+      syntax.value?.spans,
+    );
+  }
   function invalidate(retainInput = false) {
     revision++;
     pending = false;
@@ -56,10 +64,9 @@ export function useResetTrim(rule: Rule) {
     if (!engine.value) return;
     active = true;
     busy.value = true;
-    const current = revision,
-      text = request.value;
+    const current = revision;
     try {
-      const value = await engine.value.evaluate(rule.id, text, 0);
+      const value = await engine.value.evaluate(rule.id, effective(), 0);
       if (current === revision) snapshot.value = value;
     } catch (value) {
       if (current === revision) {
@@ -81,6 +88,7 @@ export function useResetTrim(rule: Rule) {
     void evaluate();
   }
   function changed() {
+    overrides.value = { values: {} };
     invalidate();
   }
   function load() {
@@ -88,12 +96,15 @@ export function useResetTrim(rule: Rule) {
       (v) => v.case.case_id === selected.value,
     );
     if (!vector) return;
+    overrides.value = { values: {} };
     request.value = vector.requestJson;
     submit();
   }
   function value(name: string) {
     try {
-      const params = JSON.parse(syntax.value?.parameters || "");
+      const params = JSON.parse(
+        overrides.value.parameters ?? syntax.value?.parameters ?? "",
+      );
       const v = Object.hasOwn(params, name)
         ? params[name]
         : rule.parameters.find((p) => p.name === name)?.default;
@@ -104,7 +115,7 @@ export function useResetTrim(rule: Rule) {
   }
   function poll() {
     try {
-      const v = JSON.parse(syntax.value?.poll || "");
+      const v = JSON.parse(overrides.value.poll ?? syntax.value?.poll ?? "");
       return typeof v === "number" && Number.isFinite(v) ? v : "";
     } catch {
       return "";
@@ -112,20 +123,10 @@ export function useResetTrim(rule: Rule) {
   }
   function edit(name: string, text: string) {
     try {
-      request.value =
-        name === "poll_seconds"
-          ? replace(
-              request.value,
-              name,
-              member(editParameter('{"poll_seconds":0}', name, text), name),
-              syntax.value?.spans,
-            )
-          : replace(
-              request.value,
-              "parameters",
-              editParameter(syntax.value?.parameters || "", name, text),
-              syntax.value?.spans,
-            );
+      const next = editOverride(syntax.value, overrides.value, name, text);
+      // Validate fragment locations before committing an atomic control edit.
+      effectiveRequest(request.value, next, syntax.value?.spans);
+      overrides.value = next;
       invalidate(true);
       // Preserve the result region geometry during this coalesced evaluation.
       // Its cleared contents stay hidden and inert until a fresh snapshot arrives.
@@ -143,7 +144,7 @@ export function useResetTrim(rule: Rule) {
   async function upload(event: Event) {
     const input = event.target as HTMLInputElement,
       file = input.files?.[0];
-    invalidate();
+    changed();
     const current = revision;
     try {
       if (file) {
@@ -151,7 +152,7 @@ export function useResetTrim(rule: Rule) {
         if (current === revision) request.value = text;
       }
     } catch (value) {
-      error.value = String(value);
+      if (current === revision) error.value = String(value);
     }
     input.value = "";
   }
@@ -162,14 +163,40 @@ export function useResetTrim(rule: Rule) {
     if (current && engine.value)
       text = (await engine.value.export(current.token)).resultJson;
     if (version !== revision || !text) return;
+    save(text, "native");
+  }
+  function save(text: string, kind: string) {
     const url = URL.createObjectURL(
       new Blob([text], { type: "application/json" }),
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${rule.id}-native.json`;
+    a.download = `${rule.id}-${kind}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+  function downloadEffective() {
+    try {
+      save(effective(), "effective-request");
+    } catch (value) {
+      invalidate();
+      error.value = String(value);
+    }
+  }
+  function applyEffective() {
+    try {
+      const text = effective();
+      changed();
+      request.value = text;
+    } catch (value) {
+      invalidate();
+      error.value = String(value);
+    }
+  }
+  function clearOverrides() {
+    overrides.value = { values: {} };
+    invalidate(true);
+    void evaluate();
   }
   async function start() {
     const worker = markRaw(new ResetTrimEngine());
@@ -182,6 +209,7 @@ export function useResetTrim(rule: Rule) {
     }
   }
   function clear() {
+    overrides.value = { values: {} };
     invalidate();
     request.value = "";
     engine.value?.close();
@@ -196,6 +224,7 @@ export function useResetTrim(rule: Rule) {
     request.value = "";
     nativeJson.value = "";
     snapshot.value = undefined;
+    overrides.value = { values: {} };
   });
   return {
     request,
@@ -206,6 +235,7 @@ export function useResetTrim(rule: Rule) {
     nativeJson,
     engine,
     snapshot,
+    overrideEntries,
     load,
     changed,
     submit,
@@ -214,6 +244,9 @@ export function useResetTrim(rule: Rule) {
     edit,
     upload,
     download,
+    downloadEffective,
+    applyEffective,
+    clearOverrides,
     clear,
   };
 }
