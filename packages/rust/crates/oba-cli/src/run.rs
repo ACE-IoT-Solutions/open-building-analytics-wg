@@ -23,7 +23,7 @@ pub fn run(option: impl Fn(&str) -> Option<String>) -> Result<()> {
             .into());
         }
     }
-    let map = oba_rules::json_transport::from_slice(&fs::read(
+    let map = crate::mapping_json::from_slice(&fs::read(
         option("--map").ok_or("run requires --map JSON")?,
     )?)?;
     validate_map(&map)?;

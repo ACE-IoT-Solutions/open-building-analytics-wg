@@ -166,3 +166,20 @@ fn structured_profile_refuses_before_either_file_is_read() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("structured_input_required"));
 }
+
+#[test]
+fn duplicate_mapping_keys_refuse_before_csv_access() {
+    let dir = Fixture::new();
+    for mapping in [
+        r#"{"unitSystem":"IP","unitSystem":"SI","columns":{"timestamp_utc":"t"}}"#,
+        r#"{"unitSystem":"SI","unit\u0053ystem":"SI","columns":{"timestamp_utc":"t"}}"#,
+        r#"{"unitSystem":"SI","columns":{"timestamp_utc":"t","timestamp_utc":"other"}}"#,
+        r#"{"unitSystem":"SI","columns":{"timestamp_utc":"t"},"params":{"x":1e-400,"x":0}}"#,
+        r#"{"unitSystem":"SI","columns":{"timestamp_utc":"t"},"binding":{"nested":[{"x":1,"x":2}]}}"#,
+    ] {
+        fs::write(dir.0.join("mapping.json"), mapping).unwrap();
+        let output = dir.execute("g36.mzvav.fc01");
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("duplicate mapping key"));
+    }
+}

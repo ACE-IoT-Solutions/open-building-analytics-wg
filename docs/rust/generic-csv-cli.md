@@ -24,7 +24,7 @@ The mapping file is an object with these fields:
 the selected rule. The example illustrates the mapping shape; consult the card for its complete
 role set. `timestamp_utc` is required and contains UTC RFC 3339 timestamps. CSV headers must be
 unique and nonempty; rows must match their width. Unmapped source columns are ignored. A source
-column cannot be reused for two canonical roles. Unknown mapping fields are rejected.
+column cannot be reused for two canonical roles. Unknown mapping fields and duplicate decoded keys at any object depth are rejected.
 
 `unitSystem: "SI"` declares that values already use the published canonical role units in
 `spec/roles/oba-roles.json` and the selected profile. This includes °C, Pa, m³/s and percent
@@ -64,3 +64,17 @@ The initial strict Clippy invocation failed on preexisting `clippy::precedence` 
 `oba-rules/src/classifier/config.rs:42`. Equivalent parenthesization and `is_none_or`
 expressions from the integration checkpoint were applied separately; no lint allowances
 were introduced. The successful full Clippy check followed those corrections.
+
+## Independent review corrections
+
+Review found that the shared JSON decoder intentionally keeps the last duplicate
+object value. This mapping interface now rejects duplicate decoded keys at every
+object depth, including escaped aliases and objects nested in arrays, before
+opening the CSV. The CLI-only validator inspects RawValue containers, then passes
+original bytes to the existing kind-preserving decoder; numeric tokens are unchanged.
+The shared decoder policy is unchanged. A schedule-runtime structured-input guard
+also covers the later 116-card integration tree.
+
+Corrected Rust 1.85 CLI tests, strict Clippy, formatting and conformance passed.
+The duplicate-key regression exercises the actual command with a missing CSV;
+its duplicate-key error therefore establishes refusal priority.

@@ -6,6 +6,7 @@ mod apar;
 mod artifact;
 mod economizer;
 mod economizer_conformance;
+mod mapping_json;
 mod provenance;
 mod reset_trim;
 mod reset_trim_conformance;
