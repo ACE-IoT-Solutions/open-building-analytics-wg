@@ -57,6 +57,10 @@ def authority_paths(root):
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"FCU authority checksum mismatch: {name}")
         paths.append(path)
+    if (root / "conformance/unitary_fcu_scoped.py").exists():
+        from conformance.unitary_fcu_scoped import authority_paths as scoped_paths
+
+        paths.extend(scoped_paths(root))
     return paths
 
 
@@ -145,5 +149,9 @@ def native_cases(root, rule_id):
 if __name__ == "__main__":
     import sys
 
-    for case in native_cases(Path(sys.argv[1]).resolve(), sys.argv[2]):
+    root = Path(sys.argv[1]).resolve()
+    sys.path.insert(0, str(root))
+    from conformance.unitary_fcu_scoped import cases as scoped_cases
+
+    for case in [*native_cases(root, sys.argv[2]), *scoped_cases(root, sys.argv[2])]:
         print(json.dumps(case, allow_nan=False))

@@ -70,9 +70,16 @@ def main():
             from conformance.unitary_fcu import native_cases, compare as compare_fcu
             from .unitary_fcu.public import evaluate_request
 
-            for literal in native_cases(root, card["id"]):
+            from conformance.unitary_fcu_scoped import cases as scoped_cases
+            from conformance.unitary_fcu_scoped import differences as scoped_differences
+
+            for literal in [*native_cases(root, card["id"]), *scoped_cases(root, card["id"])]:
                 actual = evaluate_request(card["id"], literal["request"])
-                errors = compare_fcu(actual, literal["expected"])
+                errors = (
+                    scoped_differences(actual, literal)
+                    if "scope" in literal
+                    else compare_fcu(actual, literal["expected"])
+                )
                 diagnostics.append(
                     {"ruleId": card["id"], "caseId": literal["id"], "unitaryFCUExecution": actual}
                 )

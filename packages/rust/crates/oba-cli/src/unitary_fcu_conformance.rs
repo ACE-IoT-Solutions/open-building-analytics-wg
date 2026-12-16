@@ -16,6 +16,34 @@ fn equal(a: &Value, e: &Value) -> bool {
         _ => a == e,
     }
 }
+fn scoped_equal(actual: &Value, case: &Value) -> bool {
+    let expected = &case["expected"];
+    match case["scope"].as_str() {
+        Some("scientific") => {
+            let r = &actual["result"];
+            equal(
+                &json!({"policyId":r["policyId"],"raw":r["raw"],
+                "unsuppressedConfirmed":r["unsuppressedConfirmed"],"confirmed":r["confirmed"],
+                "summary":{"status":r["summary"]["status"],
+                "activeSeconds":r["summary"]["activeSeconds"],
+                "coveredSeconds":r["summary"]["coveredSeconds"],
+                "faultSeconds":r["summary"]["faultSeconds"]}}),
+                expected,
+            )
+        }
+        Some("transport") if expected["kind"] == "admitted" => {
+            actual.get("error").is_none()
+                && actual.get("result").is_some()
+                && actual.get("trace").is_some()
+        }
+        Some("transport") => equal(
+            &json!({"code":actual["error"]["code"],
+            "path":actual["error"]["path"]}),
+            &json!({"code":expected["code"],"path":expected["path"]}),
+        ),
+        _ => equal(actual, expected),
+    }
+}
 pub fn run(root: &Path, id: &str, runtime: &str) -> Result<Vec<Value>, Error> {
     oba_rules::unitary_fcu::ensure_available(id).map_err(|e| e.to_string())?;
     // Python is transport only: immutable independent full hand envelopes.
@@ -37,10 +65,10 @@ pub fn run(root: &Path, id: &str, runtime: &str) -> Result<Vec<Value>, Error> {
             let case: Value = serde_json::from_str(line)?;
             let raw = case["request"].as_str().ok_or("Missing literal request")?;
             let actual = oba_rules::unitary_fcu::evaluate_request(id, raw);
-            let pass = equal(&actual, &case["expected"]);
+            let pass = scoped_equal(&actual, &case);
             Ok(
                 json!({"ruleId":id,"caseId":case["id"],"level":2,"pass":pass,
-            "differences":if pass {vec![]}else{vec!["full native FCU response differs"]},
+            "differences":if pass {vec![]}else{vec!["declared native FCU comparison scope differs"]},
             "implementationVersion":env!("CARGO_PKG_VERSION"),"runtimeVersion":runtime}),
             )
         })

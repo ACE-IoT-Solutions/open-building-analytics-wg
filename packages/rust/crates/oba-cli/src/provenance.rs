@@ -72,6 +72,8 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
         "conformance/vpacc.py",
         "conformance/reset_trim.py",
         "conformance/unitary_fcu.py",
+        "conformance/unitary_fcu_scoped.py",
+        "conformance/_generated/unitary_fcu_scoped_authority.json",
         "conformance/_generated/unitary_fcu_authority.json",
         "conformance/schedule_runtime.py",
         "conformance/schedule_runtime_authority.json",
@@ -136,6 +138,23 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
             != expected.as_str().ok_or("Invalid FCU authority pin")?
         {
             return Err(format!("FCU authority checksum mismatch: {}", path.display()).into());
+        }
+        paths.push(path);
+    }
+    let inventory =
+        fs::read(root.join("conformance/_generated/unitary_fcu_scoped_authority.json"))?;
+    if format!("{:x}", Sha256::digest(&inventory))
+        != "d93cd84d5a21b72d97c71ebbd767ad3cbed9c40e9c3100cbaada39623a459e01"
+    {
+        return Err("Scoped FCU authority inventory checksum mismatch".into());
+    }
+    let pins: std::collections::BTreeMap<String, String> = serde_json::from_slice(&inventory)?;
+    for (name, expected) in pins {
+        let path = root.join(name);
+        if format!("{:x}", Sha256::digest(fs::read(&path)?)) != expected {
+            return Err(
+                format!("Scoped FCU authority checksum mismatch: {}", path.display()).into(),
+            );
         }
         paths.push(path);
     }

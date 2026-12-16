@@ -1,0 +1,60 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+ERROR Object of class `dict` has no attribute `startswith` [missing-attribute]
+  --> conformance/tests/test_unitary_fcu_scoped.py:19:16
+   |
+19 |     assert all(case["id"].startswith(case["scope"] + ":") for case in rows)
+   |                ^^^^^^^^^^^^^^^^^^^^^
+   |
+ERROR `+` is not supported between `dict[str, dict[str, Unknown] | Unknown]` and `Literal[':']` [unsupported-operation]
+  --> conformance/tests/test_unitary_fcu_scoped.py:19:38
+   |
+19 |     assert all(case["id"].startswith(case["scope"] + ":") for case in rows)
+   |                                      ^^^^^^^^^^^^^^^^^^^
+   |
+  Cannot find `__add__` or `__radd__`
+ERROR `+` is not supported between `dict[str, str | Unknown]` and `Literal[':']` [unsupported-operation]
+  --> conformance/tests/test_unitary_fcu_scoped.py:19:38
+   |
+19 |     assert all(case["id"].startswith(case["scope"] + ":") for case in rows)
+   |                                      ^^^^^^^^^^^^^^^^^^^
+   |
+  Cannot find `__add__` or `__radd__`
+ERROR Expected a mapping, got dict[str, dict[str, Unknown] | Unknown] | dict[str, str | Unknown] | str | Unknown [invalid-argument]
+  --> conformance/tests/test_unitary_fcu_scoped.py:24:17
+   |
+24 |     result = {**case["expected"], "summary": {**case["expected"]["summary"], "reason": "variant"}}
+   |                 ^^^^^^^^^^^^^^^^
+   |
+ERROR Cannot index into `str` [index-error]
+  --> conformance/tests/test_unitary_fcu_scoped.py:24:49
+   |
+24 |     result = {**case["expected"], "summary": {**case["expected"]["summary"], "reason": "variant"}}
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+  No matching overload found for function `str.__getitem__`
+  Possible overloads:
+  (key: SupportsIndex | slice[Any, Any, Any], /) -> LiteralString
+  (key: SupportsIndex | slice[Any, Any, Any], /) -> str [closest match]
+ERROR Expected a mapping, got dict[str, Unknown] | str | Unknown [invalid-argument]
+  --> conformance/tests/test_unitary_fcu_scoped.py:24:49
+   |
+24 |     result = {**case["expected"], "summary": {**case["expected"]["summary"], "reason": "variant"}}
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+ERROR `+=` is not supported between `str` and `Literal[1]` [unsupported-operation]
+  --> conformance/tests/test_unitary_fcu_scoped.py:27:5
+   |
+27 |     result["summary"]["coveredSeconds"] += 1
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+  No matching overload found for function `str.__add__`
+  Possible overloads:
+  (value: LiteralString, /) -> LiteralString
+  (value: str, /) -> str [closest match]
+ERROR Argument `dict[str, dict[str, Unknown] | Unknown] | dict[str, str | Unknown] | str | Unknown` is not assignable to parameter `raw_json` with type `str` in function `packages.python.src.open_building_analytics.unitary_fcu.public.evaluate_request` [bad-argument-type]
+  --> packages/python/src/open_building_analytics/conformance.py:77:55
+   |
+77 |                 actual = evaluate_request(card["id"], literal["request"])
+   |                                                       ^^^^^^^^^^^^^^^^^^
+   |
+ INFO 8 errors (11 ignored)
