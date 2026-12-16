@@ -1,0 +1,67 @@
+"""Independent profile cells; no capability gate activation or global verification."""
+
+from conformance.profiles import SZVAV, membership, capability, validate_report
+import jsonschema
+
+
+def profile_cells(root, card, reports):
+    if (
+        card.get("family") != "g36.szvav"
+        or not (root / "spec/evaluation-profiles/registry.json").exists()
+    ):
+        return {}
+    manifest, reference = membership(root, SZVAV)
+    required = {r["caseId"] for r in manifest["cases"] if r["ruleId"] == card["id"]}
+    cells = {}
+    for language in ("python", "rust"):
+        cell = dict(
+            status="not implemented",
+            casesRequired=len(required),
+            casesPassed=0,
+            reason="Missing or unavailable profile capability.",
+            reports=[],
+        )
+        try:
+            capability(card, language, SZVAV, reference, root)
+            cell["status"] = "failing"
+            evidence = [
+                r
+                for r in reports
+                if r.get("evaluationProfile") == SZVAV and r["language"] == language
+            ]
+            if not evidence:
+                raise ValueError("Profile has no result report")
+            for report in evidence:
+                literal = {k: v for k, v in report.items() if not k.startswith("_")}
+                if not validate_report(literal, root):
+                    raise ValueError("Stale profile evidence")
+                subset = [r for r in report["results"] if r["ruleId"] == card["id"]]
+                if any(not r["pass"] or r["differences"] or r["level"] != 2 for r in subset):
+                    raise ValueError("Profile result failed or lacks Level 2")
+            cell.update(
+                status="verified",
+                casesPassed=len(required),
+                reason="Exact native profile subset passes.",
+                reports=[r.get("_path", "profile report") for r in evidence],
+            )
+        except (ValueError, KeyError, jsonschema.ValidationError) as error:
+            cell["reason"] = str(error)
+        cells[language] = cell
+    return {
+        SZVAV: dict(
+            authorityId=manifest["authorityId"], stateScope=manifest["stateScope"], languages=cells
+        )
+    }
+
+
+def policy_obligations(root):
+    manifest, _ = membership(root, SZVAV)
+    return {
+        "oba-g36-fcu-sz-60s-v1": dict(
+            status="open",
+            casesRequired=155,
+            casesPassed=0,
+            reason="Preserved shared operational witnesses have no native execution admission.",
+            preservationInventory=manifest["preservationInventory"],
+        )
+    }

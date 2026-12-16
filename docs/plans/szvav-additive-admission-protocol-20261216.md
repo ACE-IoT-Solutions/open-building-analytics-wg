@@ -13,7 +13,7 @@ controls are not 155 additional condition cases for each SZ card.
 
 Legacy condition metadata uses its own binding/parameter vocabulary. For example
 fc02/fault uses H=100, modeChangedAt, allMeasurementWindowSeconds and
- testModeStartedAt=-1. Native raw admission requires its explicit strict contract.
+testModeStartedAt=-1. Native raw admission requires its explicit strict contract.
 Abstract operational controls can supply branch truth values, a single channel/window,
 or summary intervals. They are incomplete raw requests. The legacy contract also
 permits qualified supplied states; native derived-only v1 does not.
@@ -34,14 +34,14 @@ Python/Rust JSON resource inputs before profile reports become fresh evidence.
 Keep implementations.<language>.status/path with their present global meaning and
 values. Existing clients continue to see not_implemented for global SZ capability.
 Add an optional implementations.<language>.profiles map only after schema review.
-The proposed key is oba-unitary-szvav-json-diagnostics-v1; its record contains:
+The proposed key is oba-unitary-szvav-json-v1; its record contains:
 
 - status: not_implemented, implemented or verified, scoped only to this profile;
 - path: exact language public wrapper path;
 - policyId: oba-g36-fcu-sz-60s-v1;
 - classifierId: oba-g36-sz-common-oa-state-v1;
 - stateScope: derived-only-v1;
-- authorityId: oba-szvav-independent-hand-v2;
+- authorityId: oba-szvav-native-hand-20261216-v2;
 - membershipManifest: immutable native253 inventory path and SHA-256.
 
 An absent profiles map means no profile capability. An unknown profile fails closed.
@@ -91,9 +91,10 @@ the matrix dispatcher understands this contract. Never fabricate successful old 
 ## Explicit profile UI and existing clients
 
 The default catalog and existing clients retain the truthful global not_implemented
-status. A new explicit profile selector may show "Derived raw v2: 253/253" with its
+status. A family-level explicit profile selector may show "Derived raw v2: 253/253" with its
 bounded state scope, independent authority and report links. Show alongside it
 "Legacy condition: open (363)" and "Shared operational policy: open (155)".
+Single-card views must instead show that card's own manifest subset count.
 Do not display the profile success as a generic rule verification badge. Examples and
 run controls must require selecting the admitted derived profile and its raw contract.
 The profile UI must state that supplied states are unsupported and use only the
@@ -124,3 +125,128 @@ Both languages pass 253 exact public requests, all physical package/control vari
 and membership rejection checks. Final-source provenance is generated and validated.
 Only then may the bounded profile be exposed; globals stay unchanged unless separately
 reviewed against all their obligations.
+
+## Root review and concrete backend contract (2026-12-16)
+
+Root approved separate additive profile infrastructure and required exact transport /
+CURRENT authority IDs, disjoint global/profile provenance and evidence namespaces,
+validated preservation inventories, and per-card subset counts. No global capability,
+public availability gate or UI promotion was approved. This batch implements backend
+schemas, runner dispatch and independently addressed profile matrix cells only.
+
+The profile key is the actual transport ID `oba-unitary-szvav-json-v1`. The immutable
+CURRENT authority is `oba-szvav-native-hand-20261216-v2`. Family totals are 253 native
+and 363 legacy; each card's cells count only its own manifest subset. The 155 shared
+controls occur once under matrix.policyObligations, never as a per-card denominator.
+
+Schema versions and paths:
+
+- `spec/profile-capability.schema.json`: `oba-profile-capability-v1` records, optional
+  `implementations.<language>.profiles` map in existing rule-card schema.
+- `conformance/profile-results.schema.json`: `oba-profile-report-v1`, separate from
+  unchanged global `conformance/results.schema.json`.
+- `spec/profile-membership.schema.json`: `oba-profile-membership-v1`.
+- `spec/evaluation-profiles/registry.json`: `oba-profile-registry-v1`, exact profile key
+  mapped to manifest path/SHA-256.
+- `spec/evaluation-profiles/szvav-derived-v1.json`: exact 253 `(ruleId,caseId)` pairs,
+  authority/transport/state scope, and old preservation inventory path/SHA-256.
+
+Concrete proposed Python card excerpt (not applied to actual cards):
+
+```json
+{
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "profiles": {
+        "oba-unitary-szvav-json-v1": {
+          "schemaVersion": "oba-profile-capability-v1",
+          "status": "implemented",
+          "path": "packages/python/src/open_building_analytics/unitary_szvav/public.py",
+          "policyId": "oba-g36-fcu-sz-60s-v1",
+          "classifierId": "oba-g36-sz-common-oa-state-v1",
+          "stateScope": "derived-only-v1",
+          "authorityId": "oba-szvav-native-hand-20261216-v2",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/szvav-derived-v1.json",
+            "sha256": "0324b0ee5ed0e727e6a7ce7113796bb7adcf18c6aebde3f5a05a6a4886ebf8a5"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Concrete profile report shape (results array shows one row for shape only; a valid
+family report requires all 253 exact manifest pairs, no omission or duplicates):
+
+```json
+{
+  "schemaVersion": "oba-profile-report-v1",
+  "evaluationProfile": "oba-unitary-szvav-json-v1",
+  "membershipManifest": {
+    "path": "spec/evaluation-profiles/szvav-derived-v1.json",
+    "sha256": "0324b0ee5ed0e727e6a7ce7113796bb7adcf18c6aebde3f5a05a6a4886ebf8a5"
+  },
+  "language": "python",
+  "corpusDigest": "computed from actual final sources; 64 lowercase hex characters",
+  "results": [
+    {
+      "ruleId": "g36.szvav.fc02",
+      "caseId": "native:fc02-healthy",
+      "level": 2,
+      "pass": true,
+      "differences": [],
+      "implementationVersion": "0.1.0",
+      "runtimeVersion": "3.13"
+    }
+  ]
+}
+```
+
+The implementation validates old file hashes and condition identities whenever profile
+membership is loaded. Source drift rejects admission. Profile digest hashing starts
+with `oba-profile-corpus-v1` plus profile/language and includes global corpus inputs,
+profile schemas/loader/manifest, freeze closure and native JSON runtime resources.
+It cannot equal or substitute a global corpus digest. Both report loaders reject the
+other namespace; direct matrix calls also exclude profile reports from global evidence.
+A profile-only report cannot make a global cell verified. Missing/stale profile records
+cannot establish profile verification; these schemas do not activate the public gate.
+
+Python runner: `python -m conformance.profile_runner --profile
+oba-unitary-szvav-json-v1 --language python --out PROFILE_REPORT.json`. Native Python
+conformance CLI also accepts explicit `--profile`. Rust CLI `profile-conformance
+--profile ... --out ...` delegates authority/report orchestration to the same loader
+and executes its built public raw CLI, never a private evaluator. Actual cards have no
+profile capability records and remain globally NIM, so production invocation refuses
+until independent schema/gate admission. Physical overlays remain separate evidence.
+
+Matrix CLI accepts `--profile-reports FILE...`; normal report arguments remain global.
+Outputs add `rules[].profiles[transport].languages` with per-card counts and a single
+`policyObligations` entry. Existing `rules[].languages` retains global semantics.
+Profile schemas permit future named families/adapters, but this batch registers only
+SZVAV. FCU capability, required-case handling and its 13 legacy full-response conflicts
+are unchanged and remain subject to separate Root review.
+
+
+Backward compatibility is a publication constraint as well as an optional field:
+actual card bytes are unchanged in this batch. An old strict reader may reject a
+future card containing profiles. Therefore future publication must retain the old
+card representation for existing clients and expose new profile declarations only
+through a separately negotiated/versioned catalog representation. Do not silently
+insert these proposed fields into an old-client feed. The current generated reader
+accepts both old cards and the proposed optional profile shape; schema tests cover both.
+
+
+Implementation version comes from Python package `__version__` or compiled Rust CLI
+`profile-metadata` (Cargo package version and build Rust version), not a hardcoded
+report value. Rust public JSON responses use strict duplicate/non-JSON admission,
+then binary64 decoding of both integer and float tokens with finite-value validation.
+Thus JSON numeric kind is distinct from Boolean, and `-0`/`-0.0` retain their sign.
+The exact comparator checks binary64 bits and full object/list structure. Its source
+`conformance/unitary_fcu.py` is explicitly part of profile provenance, alongside runner,
+CLI dispatch, matrix and resource inputs. A declared available profile with missing,
+stale, failing or insufficient-Level-2 evidence is failing; absent/unavailable
+capability stays not implemented. No persistent validation cache is introduced.
