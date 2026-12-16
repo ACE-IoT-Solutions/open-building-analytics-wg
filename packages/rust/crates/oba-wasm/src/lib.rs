@@ -252,3 +252,8 @@ pub fn run_source(
             .map_err(error)?,
     )
 }
+
+mod unitary_szvav;
+pub use unitary_szvav::{
+    evaluate_unitary_szvav_owned, preflight_unitary_szvav, run_unitary_szvav, UnitarySzvavResult,
+};

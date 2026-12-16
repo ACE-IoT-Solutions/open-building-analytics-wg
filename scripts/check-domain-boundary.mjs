@@ -58,7 +58,7 @@ export function inspectSource(source, filename) {
   const worker = filename
     .replaceAll("\\", "/")
     .match(
-      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime|unitaryFCU)\.worker\.ts$/,
+      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime|unitaryFCU|unitarySZVAV)\.worker\.ts$/,
     );
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
@@ -132,6 +132,19 @@ export function inspectSource(source, filename) {
   return errors;
 }
 function selfTest() {
+  assert.equal(
+    inspectSource(
+      'import {run_unitary_szvav} from "../../pkg/oba_wasm"',
+      "workers/unitarySZVAV.worker.ts",
+    ).length,
+    0,
+  );
+  assert.ok(
+    inspectSource(
+      'import {run_unitary_szvav} from "../../pkg/oba_wasm"',
+      "components/SZVAV.ts",
+    ).length,
+  );
   assert.equal(
     inspectSource(
       'import {run_schedule_runtime} from "../../pkg/oba_wasm"',

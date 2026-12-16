@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UnitarySZVAVRunner from "./UnitarySZVAVRunner.vue";
 import type { Rule } from "../lib/content";
 defineProps<{ rule: Rule; selected: boolean }>();
 const emit = defineEmits<{ select: [selected: boolean] }>();
@@ -22,14 +23,14 @@ const emit = defineEmits<{ select: [selected: boolean] }>();
           :name="`szvav-contract-${rule.id}`"
           :checked="selected"
           @change="emit('select', true)"
-        />Derived raw profile v1 — read only</label
+        />Derived raw profile v1</label
       >
     </fieldset>
     <template v-if="selected">
       <p>
         <code>oba-unitary-szvav-json-v1</code> · derived-only-v1 ·
-        <code>oba-szvav-native-hand-20261216-v2</code>. Native profile execution
-        is unavailable in this browser. Global status remains not implemented.
+        <code>oba-szvav-native-hand-20261216-v2</code>. Profile availability is
+        separate from global capability. Global status remains not implemented.
         These are educational screening examples, not commissioned controls.
       </p>
       <p>
@@ -107,6 +108,7 @@ const emit = defineEmits<{ select: [selected: boolean] }>();
           </li>
         </ul>
       </details>
+      <UnitarySZVAVRunner :key="rule.id" :rule="rule" />
     </template>
   </section>
 </template>
