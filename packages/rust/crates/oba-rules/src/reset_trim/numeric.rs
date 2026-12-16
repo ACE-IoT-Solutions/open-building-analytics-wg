@@ -102,7 +102,13 @@ impl Decimal {
         digits
     }
     pub fn le_micros(&self, micros: i128) -> bool {
-        &self.units * ten(6) <= BigInt::from(micros) * ten(self.scale)
+        // Cancel the same strictly positive decimal factor on both sides.
+        // This preserves integer comparison for all signs without rounding.
+        match self.scale.cmp(&6) {
+            std::cmp::Ordering::Less => &self.units * ten(6 - self.scale) <= BigInt::from(micros),
+            std::cmp::Ordering::Equal => self.units <= BigInt::from(micros),
+            std::cmp::Ordering::Greater => self.units <= BigInt::from(micros) * ten(self.scale - 6),
+        }
     }
 }
 pub fn rendered_float(value: f64) -> String {
@@ -113,11 +119,95 @@ pub fn rendered_float(value: f64) -> String {
     }
 }
 pub fn exact_seconds(micros: i128) -> serde_json::Value {
-    serde_json::from_str(&Decimal::micros(micros, 6).text()).unwrap()
+    // Render the same exact six decimal places directly from integer units.
+    // unsigned_abs also represents i128::MIN without signed negation overflow.
+    let magnitude = micros.unsigned_abs();
+    let text = format!(
+        "{}{}.{:06}",
+        if micros < 0 { "-" } else { "" },
+        magnitude / 1_000_000,
+        magnitude % 1_000_000
+    );
+    serde_json::from_str(&text).unwrap()
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cancelled_microsecond_comparison_matches_original_integer_expression() {
+        let units = [
+            "0",
+            "1",
+            "-1",
+            "999999",
+            "-999999",
+            "1000000",
+            "-1000000",
+            "999999999999999999999999999999999999999999999999999999999999999999",
+            "-999999999999999999999999999999999999999999999999999999999999999999",
+        ];
+        let micros = [
+            i128::MIN,
+            i128::MIN + 1,
+            -1_000_001,
+            -1_000_000,
+            -999_999,
+            -1,
+            0,
+            1,
+            999_999,
+            1_000_000,
+            1_000_001,
+            i128::MAX - 1,
+            i128::MAX,
+        ];
+        for unit in units {
+            for scale in [0, 1, 5, 6, 7, 19, 1000] {
+                let decimal = Decimal {
+                    units: unit.parse().unwrap(),
+                    scale,
+                };
+                for value in micros {
+                    let old = &decimal.units * ten(6) <= BigInt::from(value) * ten(scale);
+                    assert_eq!(
+                        decimal.le_micros(value),
+                        old,
+                        "{unit} scale={scale} micros={value}"
+                    );
+                }
+            }
+        }
+    }
+    #[test]
+    fn integer_seconds_rendering_matches_original_decimal_lexemes() {
+        let mut values = vec![
+            i128::MIN,
+            i128::MIN + 1,
+            i128::MAX,
+            i128::MAX - 1,
+            -1_000_001,
+            -1_000_000,
+            -999_999,
+            -1,
+            0,
+            1,
+            999_999,
+            1_000_000,
+            1_000_001,
+        ];
+        let mut state = 0x123456789abcdefu128;
+        for _ in 0..1024 {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+            values.push(state as i128);
+        }
+        for micros in values {
+            let old_text = Decimal::micros(micros, 6).text();
+            let old_value: serde_json::Value = serde_json::from_str(&old_text).unwrap();
+            let actual = exact_seconds(micros);
+            assert_eq!(actual, old_value, "{micros}");
+            assert_eq!(actual.to_string(), old_text, "{micros}");
+        }
+    }
     #[test]
     fn addition_matches_original_scale_alignment() {
         let operands = [

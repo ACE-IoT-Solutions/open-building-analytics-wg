@@ -1,6 +1,8 @@
 //! Dedicated text transport preserves caller JSON number lexemes.
 use oba_rules::reset_trim::{self, Error};
 use wasm_bindgen::prelude::*;
+#[path = "reset_trim_view.rs"]
+mod view;
 fn failure(error: Error) -> JsValue {
     JsValue::from_str(&error.envelope().to_string())
 }
@@ -24,6 +26,7 @@ pub fn run_reset_trim(id: &str, request: JsValue) -> Result<String, JsValue> {
 #[wasm_bindgen]
 pub struct ResetTrimBatch {
     input: reset_trim::RetainedInput,
+    current: Option<reset_trim::EvaluatedBatch>,
 }
 #[wasm_bindgen]
 impl ResetTrimBatch {
@@ -33,10 +36,12 @@ impl ResetTrimBatch {
         reset_trim::ensure_available(id).map_err(failure)?;
         Ok(Self {
             input: Default::default(),
+            current: None,
         })
     }
     /// Evaluate the full current JSON; only an identical last history token can reuse parsing.
     pub fn run(&mut self, id: &str, request: JsValue) -> Result<String, JsValue> {
+        self.current = None;
         if let Err(error) = reset_trim::ensure_available(id) {
             self.input.clear();
             return Err(failure(error));
@@ -65,6 +70,7 @@ impl ResetTrimBatch {
     /// Evaluate explicit owned UTF-8 transport with the same fresh native evaluator.
     /// Availability precedes kind and UTF-8 decoding; caller byte storage is never retained.
     pub fn run_utf8(&mut self, id: &str, request: JsValue) -> Result<String, JsValue> {
+        self.current = None;
         if let Err(error) = reset_trim::ensure_available(id) {
             self.input.clear();
             return Err(failure(error));
