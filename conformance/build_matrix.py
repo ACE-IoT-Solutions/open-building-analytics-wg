@@ -40,6 +40,13 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
     for path in sorted((root / "rules").rglob("card.yaml")):
         card = json.loads(path.read_text())
         required = set()
+        if "scheduleRuntime" in card["pipeline"]:
+            from conformance.schedule_runtime import decode_case
+
+            required.update(
+                decode_case(case_path, card["id"], root=root)["id"]
+                for case_path in path.parent.glob("vectors/*/request.json")
+            )
         for case_path in path.parent.glob("vectors/*/case.json"):
             if "resetTrim" in card["pipeline"]:
                 from conformance.reset_trim import decode_case
@@ -81,7 +88,7 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
                     missing = required - set(records)
                     known = (
                         required
-                        if "resetTrim" in card["pipeline"]
+                        if any(key in card["pipeline"] for key in ("resetTrim", "scheduleRuntime"))
                         else {p.parent.name for p in path.parent.glob("vectors/*/case.json")}
                     )
                     unexpected = set(records) - known
