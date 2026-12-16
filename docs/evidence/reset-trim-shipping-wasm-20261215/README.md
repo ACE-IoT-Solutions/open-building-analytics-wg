@@ -11,3 +11,11 @@ All7 backend112reports remain byte-identical to immutable65402442 authority and 
 The old check-wasm helper assumesCSV and genericAPI for allfamilies: firstCSVabsence and nextAPARbinding refusals are preserved. External functional-only adapters route specialized families through their existing typed fixtures; trailing25-iteration smoke benchmark was omitted to avoid unauthorizedtiming. No latencytiming ran, no source test was edited, all originalperformance budgets/samples/fields stay unchanged.
 
 Frozen actualstaticdist and allproofs: `/tmp/oba-reset-trim-shipping-wasm-proof-20261215`; readonlypreview4284. Fresh independentpeer review and explicitquietGO are required before the first original acceptance on this actualshippingartifact. All earlier failure commits remain ancestors.
+
+## FIRST actual shipping-artifact acceptance: PASS
+
+After independent shippingpeer CLEAR and explicit Root quietGO, the original cohort ran once on actual2edc4960 ff4d shippingdist at4284. All other heavy actors were quiet/completed; Root held CPUtooling. User/system workloads stayed active and untouched. All11518 source/package/dist/report/Cargo hashes remain identical after the run.
+
+All3 original tests pass. RESET worker median4.2ms/p954.4ms and TRIM median4.3ms/p954.7ms meet unchanged<5ms. Full2000-row parameter-to-complete200x9DOM median11.1ms/p9516.3ms meets unchanged<16.7ms. Every20UI and25worker sample perrule remains preserved with original warmups and no sample/outlier removal.100k capacity reaches the exact lastrow, exports every native row and issues zero outbound data requests. No retry, source edit or rebuild occurred. Root was notified and quietlease released immediately.
+
+This PASS applies to actualshippingWASM ff4dd62ccbb48b54dae8db58fd238dd88e8f4d23d7623c4cc10e146671c0c98d (Rust1.99.0), separately from the olderf422 PASS. Frozen11518manifest7aeebf8970053b58ccbf994aaa957dba5163a40c3150a3a09909e01cd560b5e8 and originalspec4e76147ff2127bfbb5ce6a4165ad557736322c0bc51ee414860d90a2076f32ff remain unchanged. `_generated/acceptance-first.tar.gz` preserves originalspec/config/log/everyrawsample/postaffinity/hashreceipts. Earlier failures remain intact.
