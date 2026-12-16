@@ -56,17 +56,17 @@ made to resolve any of these harness failures.
 ## Portable evidence
 
 - `combined-receipt.json`: source, three final variant results and artifact hashes.
-- `installed-large36-receipt.json`: all large cases and native stdout hashes.
+- `_generated/installed-large36-receipt.json`: all large cases and native stdout hashes.
 - `receipts.tar.gz`: 659 entries containing build/consumer logs, package artifacts,
   first-failure receipts, final receipts, helper snapshots, and all 36 compressed
   request/expected/Python API/Python JSONL/Rust core/Rust CLI bodies. No full result
-  was replaced by a summary. `archive-manifest.json` hashes every entry; all 659
+  was replaced by a summary. `_generated/archive-manifest.json` hashes every entry; all 659
   were reread and verified after archival.
 - `custody.tar.gz`: exact physical cards, used extracted-core consumer and installed
   CLI executables, consumer locks/manifests, and immutable large hand recipes,
   expansion source and pin ledgers. Original hand documents retain their original
   draft/review wording; this receipt does not rewrite their status.
-- `source-artifact-custody.json`: exact source-archive, executable, card, authority
+- `_generated/source-artifact-custody.json`: exact source-archive, executable, card, authority
   and archive hashes. Native sources are also contained in the actual sdist/core
   packages. Full git source archives and live isolated installs remain locally
   available at the paths below; reproducible compilation caches are not archived.

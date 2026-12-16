@@ -1,0 +1,5 @@
+# Bounded R mirror source-level review
+
+CLEAR for reviewed path-selection logic on the current Root tree. A source-level model of the actual R implementation is compared to paths captured from the real Python corpus_digest(root,'r') update stream: all14,424files match with no missing/extra paths, identical component order and identical path-NUL/body-NUL digest1d01c977d4b4f60b70d91ee6a37abe0f2da84efa6db1d7dc6fd9387c40d16bb7. The set includes900native-vector files and the pinned FCU/scoped authority closure, alongside schedule and existing R inputs. Script, exact path list and receipt are retained here.
+
+Static review confirms matching fixed inventory checksums, per-file validation, deduplication, package suffix/exclusion rules and component-based sorting. Current schedule context is present in both. Rscript is unavailable on this host; this is NOT independent local R execution. Root's fresh container replay must establish actual R runtime parity, and any future source edit invalidates this current digest. No old1418case report digest was patched or relabelled. No source mutations or broad repeats. HEAVYCLEAR.

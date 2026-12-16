@@ -3,7 +3,10 @@ corpus_digest <- function(root) {
   paths <- files(file.path(root, "spec"))
   cards <- files(file.path(root, "rules"))
   cards <- cards[basename(cards) == "card.yaml"]
-  for (card in cards) paths <- c(paths, card, files(file.path(dirname(card), "vectors")))
+  for (card in cards) {
+    paths <- c(paths, card, files(file.path(dirname(card), "vectors")),
+               files(file.path(dirname(card), "native-vectors")))
+  }
   paths <- c(paths, file.path(root, c("conformance/provenance.py", "conformance/results.schema.json")))
   common_aircx <- file.path(root, "conformance/aircx.py")
   if (file.exists(common_aircx)) paths <- c(paths, common_aircx)
@@ -40,7 +43,8 @@ corpus_digest <- function(root) {
   package <- package[!grepl("/(target|node_modules|__pycache__|[.]venv|build|dist|[.]Rcheck|pkg|data)/", package)]
   source_binding <- file.path(root, "packages/r/inst/openfdd-profile/bindings.json")
   if (file.exists(source_binding)) paths <- c(paths, source_binding)
-  paths <- c(paths, package)
+  source(file.path(root, "packages/r/conformance/unitary-authority.R"), local = TRUE)
+  paths <- c(paths, package, unitary_authority_paths(root))
   paths <- paths[!grepl("/__pycache__/", paths)]
   paths <- unique(paths[file.exists(paths) & !dir.exists(paths)])
   # Match Python pathlib / Rust Path ordering by components: tests/testthat/
