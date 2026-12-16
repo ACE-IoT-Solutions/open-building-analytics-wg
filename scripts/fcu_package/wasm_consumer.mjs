@@ -111,6 +111,7 @@ fs.writeFileSync(
   output,
   JSON.stringify({
     variant,
+    bridgeEdges,
     rows,
     guards,
     payloadGetterCalls: touched,
