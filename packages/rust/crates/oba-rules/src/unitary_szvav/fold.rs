@@ -83,6 +83,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
     let mut any_off = false;
     let mut any_unsupported = false;
     let mut inputs: Inputs = p.iter().map(|(k, v)| (k.clone(), N::Known(*v))).collect();
+    let mut mean_scratch = Vec::new();
     for row in 0..n {
         let now = r.times[row] as f64 / 1_000_000.;
         let gap = row > 0 && r.times[row] - r.times[row - 1] != 60_000_000;
@@ -173,7 +174,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                 } else if !running {
                     N::Unknown(Cause::Missing)
                 } else {
-                    bank.mean(at, r.windows[symbol], current)
+                    bank.mean_with_scratch(at, r.windows[symbol], current, &mut mean_scratch)
                 };
                 let diagnostic = if !r.structural || structural_missing {
                     Some("structural_unavailable")
