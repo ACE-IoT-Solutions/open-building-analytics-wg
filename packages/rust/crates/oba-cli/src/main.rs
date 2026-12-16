@@ -15,6 +15,7 @@ mod screening;
 mod screening_compare;
 mod unitary_fcu;
 mod unitary_fcu_conformance;
+mod unitary_szvav;
 mod vpacc;
 mod vpacc_conformance;
 use oba_rules::{evaluate, Inputs, Params};
@@ -117,6 +118,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if args.get(1).map(String::as_str) == Some("unitary-fcu") {
         let id = option("--rule").ok_or("unitary-fcu requires --rule")?;
         unitary_fcu::run(&id, option("--request").as_deref())?;
+        return Ok(());
+    }
+    if args.get(1).map(String::as_str) == Some("unitary-szvav") {
+        let id = option("--rule").ok_or("unitary-szvav requires --rule")?;
+        unitary_szvav::run(&id, option("--request").as_deref())?;
         return Ok(());
     }
     if args.get(1).map(String::as_str) == Some("schedule-runtime") {

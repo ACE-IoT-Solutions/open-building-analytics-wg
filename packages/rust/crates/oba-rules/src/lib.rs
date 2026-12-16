@@ -32,6 +32,7 @@ pub mod stages;
 mod state;
 /// Availability-gated FCU raw JSON educational screening.
 pub mod unitary_fcu;
+pub mod unitary_szvav;
 /// Explicitly commissioned, stateless VPACC batches with rich signed CUSUM diagnostics.
 pub mod vpacc;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
@@ -179,6 +180,7 @@ impl Rule for Kernel {
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
     unitary_fcu::reject_generic(id)?;
+    unitary_szvav::reject_generic(id)?;
     schedule_runtime::reject_generic(id)?;
     reset_trim::reject_generic(id)?;
     vpacc::reject_generic(id)?;

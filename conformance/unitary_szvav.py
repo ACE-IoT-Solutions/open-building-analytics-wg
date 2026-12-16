@@ -1,0 +1,41 @@
+"""Additive v2 derived-state native authority; legacy/provided-state scope stays separate."""
+
+import hashlib
+import json
+from pathlib import Path
+
+from conformance.unitary_fcu import compare
+
+BASE = Path("docs/unitary-native/_generated/szvav-hand-v2")
+MANIFEST_SHA256 = "33f74dbf623006307056d6614f61f2fbb43e055cc913f1c35cd26090ee294e4b"
+IDS = tuple(f"g36.szvav.fc{i:02}" for i in range(2, 16))
+
+
+def cases(root: Path, rule_id: str | None = None):
+    """Verify all 759 case assets before yielding original complete envelopes."""
+    body = (root / BASE / "manifest.json").read_bytes()
+    if hashlib.sha256(body).hexdigest() != MANIFEST_SHA256:
+        raise ValueError("SZVAV v2 manifest digest differs")
+    records = json.loads(body)["cases"]
+    if len(records) != 253 or len({r["id"] for r in records}) != 253:
+        raise ValueError("SZVAV v2 case inventory differs")
+    if rule_id is not None and rule_id not in IDS:
+        raise ValueError("Unknown SZVAV identity")
+    checked = []
+    for record in records:
+        folder = root / BASE / "cases" / record["id"]
+        assets = {}
+        for name, digest in record["files"].items():
+            data = (folder / (name + ".json")).read_bytes()
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError(f"SZVAV v2 asset differs: {record['id']}/{name}")
+            assets[name] = data
+        answer = json.loads(assets["expected"])
+        if answer["ruleId"] not in IDS:
+            raise ValueError("SZVAV v2 identity differs")
+        checked.append(dict(id=record["id"], ruleId=answer["ruleId"],
+                            request=assets["request"].decode(), expected=answer))
+    yield from (r for r in checked if rule_id is None or r["ruleId"] == rule_id)
+
+
+__all__ = ["cases", "compare", "IDS"]

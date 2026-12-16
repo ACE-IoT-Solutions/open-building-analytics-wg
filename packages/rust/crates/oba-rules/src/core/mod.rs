@@ -47,6 +47,7 @@ impl State {
     /// Validate overrides and compile the card's role and parameter bindings once.
     pub fn new(id: &str, overrides: &Params) -> Result<Self, String> {
         crate::unitary_fcu::reject_generic(id)?;
+        crate::unitary_szvav::reject_generic(id)?;
         crate::reset_trim::reject_generic(id)?;
         crate::schedule_runtime::reject_generic(id)?;
         let card = metadata_ref()

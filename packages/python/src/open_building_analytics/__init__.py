@@ -20,6 +20,8 @@ __all__ = [
     "APARError",
     "UnitaryFCUError",
     "evaluate_unitary_fcu",
+    "evaluate_unitary_szvav",
+    "UnitarySZVAVError",
     "ScheduleRuntimeError",
     "evaluate_schedule_runtime",
     "ResetTrimError",
@@ -36,3 +38,5 @@ __all__ = [
     "list_rules",
     "run",
 ]
+
+from .unitary_szvav import UnitarySZVAVError, evaluate_unitary_szvav
