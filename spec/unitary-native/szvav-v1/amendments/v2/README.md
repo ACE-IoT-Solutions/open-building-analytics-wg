@@ -2,7 +2,7 @@
 
 Root approved these original OBA codec decisions before detector answer projection.
 The first archive and six grammar controls remain byte exact. This additive packet
-adds fifty-two hand admission/structural controls and thirteen stage/shape assertions,
+adds fifty-five hand admission/structural controls and thirteen stage/shape assertions,
 all excluded from native-author bytes. This is codec policy, not new G36 equations.
 
 Complete closed shape/type validation of every provided binding object first,
@@ -23,7 +23,8 @@ code/message apply. Dotted columns are literal keys, never nested object travers
 Validate all parameter kinds/domains/defaults before equality checks. Check eO equals
 declared nominalAllowanceK first, then includedFanRise equals selected pair allowance.
 Mismatch uses parameter error at /parameters/eO or /parameters/includedFanRise.
-Nonstandard allowance requires explicit numeric eO and nonempty provenance. The
+Nonstandard allowance requires nonempty provenance and, only when the selected
+registry declares eO, explicit numeric eO. The
 commissionedFixtureOverride field states caller assumptions, never approval or bypass.
 
 Complete all column shapes/lengths, including sentinels; then entire original clock;
@@ -69,3 +70,10 @@ relax those inherited schema conditions. MATfalse hand controls therefore remove
 the unselected method explicitly before testing later shape/clock/structural priority.
 This corrects source control reachability before any runtime replay; no old source
 or expected values changed.
+
+Three final source-only FC06 controls establish thermalRatio/MAT binding refusal
+before malformed columns, station-without-MAT branch shape with M omitted, and
+missing selected outdoor station binding refusal before column shape. No positive
+fault answers or full native responses are introduced. Previous52 controls stay exact.
+The supplied-state future native interface remains open; legacy evidence is retained
+and this source handoff does not claim overall C7 closure.

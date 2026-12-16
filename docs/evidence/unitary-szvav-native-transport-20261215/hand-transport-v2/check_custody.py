@@ -23,8 +23,8 @@ for path in sorted(HERE.glob("admission-*.json")):
             else:
                 del target[parts[-1]]
         controls.append(control)
-assert len(controls) == 52
-assert len({control["id"] for control in controls}) == 52
+assert len(controls) == 55
+assert len({control["id"] for control in controls}) == 55
 for name in ("custody.json", "custody-v2.json"):
     custody = json.loads((HERE.parent / name).read_text())
     archive_path = ROOT / custody["archive"]
@@ -34,4 +34,4 @@ for name in ("custody.json", "custody-v2.json"):
         assert all("expected.json" not in item.name for item in archive)
     for record in custody.get("controlPins", []):
         assert hashlib.sha256((ROOT / record["path"]).read_bytes()).hexdigest() == record["sha256"]
-print("PASS: fifty-two resolvable unique controls, authored size and immutable archive custody")
+print("PASS: fifty-five resolvable unique controls, authored size and immutable archive custody")
