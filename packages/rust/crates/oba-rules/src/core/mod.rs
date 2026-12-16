@@ -46,6 +46,7 @@ pub struct State {
 impl State {
     /// Validate overrides and compile the card's role and parameter bindings once.
     pub fn new(id: &str, overrides: &Params) -> Result<Self, String> {
+        crate::reset_trim::reject_generic(id)?;
         let card = metadata_ref()
             .iter()
             .find(|card| card["id"] == id)

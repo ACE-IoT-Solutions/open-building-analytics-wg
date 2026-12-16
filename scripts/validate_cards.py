@@ -94,6 +94,12 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "resetTrim" in card["pipeline"]:
+            from scripts.reset_trim_metadata import validate_custody, validate_reset_trim
+
+            errors.extend(f"{label}: RESET/TRIM: {e}" for e in validate_reset_trim(path, root))
+            errors.extend(validate_custody(root))
+            continue
         if "economizerScreening" in card["pipeline"]:
             from scripts.economizer_metadata import validate_economizer
 

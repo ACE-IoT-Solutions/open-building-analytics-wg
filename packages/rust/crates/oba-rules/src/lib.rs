@@ -17,6 +17,8 @@ pub mod json_transport;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
 pub mod openfdd_profile;
+/// Exact raw JSON RESET/TRIM source screening API.
+pub mod reset_trim;
 pub mod rules;
 /// Explicit-binding six-rule AHU screening APIs, separate from the fifteen-rule Source profile.
 pub mod screening_profile;
@@ -171,6 +173,7 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    reset_trim::reject_generic(id)?;
     vpacc::reject_generic(id)?;
     if economizer_screening::owns(id) {
         economizer_screening::reject_generic(id)?;

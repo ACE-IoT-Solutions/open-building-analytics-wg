@@ -70,6 +70,7 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
         "conformance/aircx.py",
         "conformance/economizer.py",
         "conformance/vpacc.py",
+        "conformance/reset_trim.py",
     ] {
         if root.join(name).is_file() {
             paths.push(root.join(name));

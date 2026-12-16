@@ -71,6 +71,8 @@ def run(
             "batch_only: use evaluate_vpacc with explicit vpacc_binding and exact "
             "full-batch diagnostics"
         )
+    if rule_id in {"openfdd.reset-1", "openfdd.trim-1"}:
+        raise ValueError("batch_only: use evaluate_reset_trim with an exact fixed-profile request")
     if "aircx" in card["pipeline"]:
         raise ValueError(
             "batch_only: use evaluate_aircx with explicit aircx_binding and exact "

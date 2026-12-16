@@ -1,0 +1,77 @@
+{
+  "case_id": "T-binding-sentinel",
+  "kind": "healthy",
+  "request": {
+    "profile_id": "openfdd-reset-trim-pg17.12-fixed-v1",
+    "rule_id": "TRIM-1",
+    "poll_seconds": 300,
+    "parameters": {
+      "duct_hi": 300,
+      "request_lo": 0.75,
+      "confirm_min": 0
+    },
+    "history": [
+      {
+        "equipment_id": "T-binding-sentinel",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "values": {
+          "discharge_air_static_pressure": 299,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null,
+          "discharge_air_static_pressure_setpoint": 600
+        }
+      },
+      {
+        "equipment_id": "T-binding-sentinel",
+        "timestamp_utc": "2026-12-15T00:15:00Z",
+        "values": {
+          "discharge_air_static_pressure": 299,
+          "discharge_air_static_pressure_reset_request_count": 0.5,
+          "operating_status": 1,
+          "supply_fan_operating_status": 1,
+          "supply_fan_command": null,
+          "discharge_air_static_pressure_setpoint": 600
+        }
+      }
+    ]
+  },
+  "expected": {
+    "timeline": [
+      {
+        "equipment_id": "T-binding-sentinel",
+        "timestamp_utc": "2026-12-15T00:00:00Z",
+        "held_seconds": 900,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 0,
+        "streak_elapsed": 900,
+        "confirmed": 0
+      },
+      {
+        "equipment_id": "T-binding-sentinel",
+        "timestamp_utc": "2026-12-15T00:15:00Z",
+        "held_seconds": 0,
+        "gap_after": 0,
+        "proof_active": 1,
+        "raw_fault": 0,
+        "streak_elapsed": 900,
+        "confirmed": 0
+      }
+    ],
+    "source_summary": [
+      {
+        "equipment_id": "T-binding-sentinel",
+        "fault_hours": "0.00000000000000000000",
+        "covered_hours": "0.25000000000000000000",
+        "active_hours": "0.25000000000000000000",
+        "fault_pct": "0.00000000000000000000"
+      }
+    ]
+  },
+  "authority": {
+    "literal_record": "T-binding-sentinel",
+    "summary_table_selection": 24
+  }
+}

@@ -12,7 +12,7 @@ small, code { overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid #005b85; outline-offset: 2px; }
 @media print { .table-scroll { overflow: visible; } table { min-width: 0; } }
 </style></head><body>
-<h1>Rule review table</h1><p>110 cards. Source register SHA256 380438021b74d1dfbda88dd6e55b699e4084ea68c3d9caab2421a9b6bf36aa69.</p>
+<h1>Rule review table</h1><p>112 cards. Source register SHA256 c96c436b7098e18f59c03444144c9ac92a6ea2d50fd228cb54d33f8b1c0e4100.</p>
 <p>This table preserves recorded reviewer names and scopes. An agent record is not human signoff. Register retrieval status and scoped card review are separate; this tool neither establishes original prose nor promotes any status.</p>
 <p>Follow <a href="../rule-review.md">the rule-review checklist</a>. Recompute the worked example independently and inspect source, defaults, units and original explanations.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Rule review table"><table><caption>Recorded card, equation, input, default, source and reviewer evidence</caption><thead><tr><th scope="col">Identity and purpose</th><th scope="col">Equation and inputs</th><th scope="col">Parameter units, bounds and default sources</th><th scope="col">Reviewers and source status</th></tr></thead><tbody><tr><th scope="row">aircx.air.high-duct-pressure<br>revision 1 · draft<p>Zone command history suggests high duct pressure</p><p>An unnecessarily high pressure target can increase fan demand. See the cited PNNL section; no field savings or diagnostic-accuracy claim is made.</p><small>rules/aircx/air.high-duct-pressure/card.yaml<br>SHA256 64cf0945085a91acf55264403d358e3482fe7c98925f90655260bb1465af22b0</small></th><td><pre>\overline{d}_{\rm upper}\le\theta_d</pre><pre>{
@@ -19739,7 +19739,272 @@ small, code { overflow-wrap: anywhere; }
     &quot;max&quot;: 86400,
     &quot;defaultSource&quot;: &quot;openfdd-5.1.0&quot;
   }
-]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc9_oa_sat_sp_econ.sql; registry FC9; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.vlv-1<br>revision 2 · draft<p>Open-FDD SQL screen: Closed cooling valve temperature screen</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/vlv-1/card.yaml<br>SHA256 07b09626a04cbc62f2149eaf25995d5c25eaa52d6acf0c0653075a2dd410a49b</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-5.1.0</a>: 16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/fc9_oa_sat_sp_econ.sql; registry FC9; cookbook_catalog.py corresponding function; tuning_catalog.json; render_rule.py<br>Basis: open-source-code; register status: retrieved-not-content-reviewed<br><small>Pin kind: retrieval-snapshot; SHA256: d3724ae6962b8cee484268993cd5052c98841e4faa28fa6071a4c08784a51ffa</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: Versioned SI-to-wire adapter, UTC microsecond admission and source-assessment projection; source-profile contract evidence<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>Pinned Open-FDD code/metadata is MIT-attributed. This original teaching prose and figures use the project CC BY 4.0 terms; no ASHRAE clause/table text is reproduced.</p></td></tr><tr><th scope="row">openfdd.reset-1<br>revision 1 · draft<p>OpenFDD SQL screen: Supply temperature setpoint departs from intake reset curve</p><p>An advisory can guide binding checks and engineering investigation; it does not establish a component diagnosis or healthy equipment.</p><small>rules/openfdd/reset-1/card.yaml<br>SHA256 c6447cc0ce719612db3798845819e03590c1fca4c30795799f402de3f8fbc915</small></th><td><pre>|T_s-(T_r+(m/100)(T_o-T_{or}))|&gt;e</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_temperature_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    },
+    {
+      &quot;name&quot;: &quot;outdoor_air_intake_temperature&quot;,
+      &quot;quantityKind&quot;: &quot;temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;T_s&quot;,
+      &quot;meaning&quot;: &quot;discharge air temperature setpoint&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;role&quot;: &quot;discharge_air_temperature_setpoint&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;T_o&quot;,
+      &quot;meaning&quot;: &quot;outdoor air intake temperature&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;role&quot;: &quot;outdoor_air_intake_temperature&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;T_r&quot;,
+      &quot;meaning&quot;: &quot;reset sat at ref&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;parameter&quot;: &quot;reset_sat_at_ref&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;T_{or}&quot;,
+      &quot;meaning&quot;: &quot;reset oat ref&quot;,
+      &quot;unit&quot;: &quot;\u00b0C&quot;,
+      &quot;parameter&quot;: &quot;reset_oat_ref&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;m&quot;,
+      &quot;meaning&quot;: &quot;reset slope&quot;,
+      &quot;unit&quot;: &quot;%&quot;,
+      &quot;parameter&quot;: &quot;reset_slope&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;e&quot;,
+      &quot;meaning&quot;: &quot;reset err&quot;,
+      &quot;unit&quot;: &quot;K&quot;,
+      &quot;parameter&quot;: &quot;reset_err&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Pinned SQL proof/fan branches; no canonical operating-state classifier&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Resolved own or feeding-equipment operating_status provenance; separate binary own supply-fan status/command.&quot;,
+      &quot;One own AHU with explicit physical binding; bounded request is one site/tenant/cadence.&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source profile with explicit native Python and Rust retrospective batches. RESET status-first fan fallback is per row; no fan evidence anywhere within this equipment skips its summary even with proof disabled. Raw requires current fan on and the strict reset residual; active requires fan presence rather than fan-on. Own intake temperature and current discharge setpoint required; measured SAT/weather are not substitutes.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;resetTrim&quot;: {
+      &quot;profileId&quot;: &quot;openfdd-reset-trim-pg17.12-fixed-v1&quot;,
+      &quot;sourceId&quot;: &quot;RESET-1&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirm_min&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Exact source tuner confirm_min; inclusive bounds; no step snapping. Minutes multiplied once by60 in binary64 by the source renderer.&quot;,
+    &quot;unit&quot;: &quot;min&quot;,
+    &quot;default&quot;: 15.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 60.0,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;require_run_proof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Exact source tuner require_run_proof; inclusive bounds; no step snapping. Numeric control; boolean JSON tokens are rejected.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;reset_err&quot;,
+    &quot;label&quot;: &quot;Reset error&quot;,
+    &quot;description&quot;: &quot;Exact source tuner reset_err; inclusive bounds; no step snapping. Physical binding and source operation order apply.&quot;,
+    &quot;unit&quot;: &quot;K&quot;,
+    &quot;default&quot;: 1.666667,
+    &quot;min&quot;: 0.277778,
+    &quot;max&quot;: 5.555556,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;reset_oat_ref&quot;,
+    &quot;label&quot;: &quot;Reset OAT ref&quot;,
+    &quot;description&quot;: &quot;Exact source tuner reset_oat_ref; inclusive bounds; no step snapping. Physical binding and source operation order apply.&quot;,
+    &quot;unit&quot;: &quot;\u00b0C&quot;,
+    &quot;default&quot;: 18.333333,
+    &quot;min&quot;: 10.0,
+    &quot;max&quot;: 26.666667,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;reset_sat_at_ref&quot;,
+    &quot;label&quot;: &quot;SAT SP at the reset OAT reference&quot;,
+    &quot;description&quot;: &quot;Exact source tuner reset_sat_at_ref; inclusive bounds; no step snapping. Physical binding and source operation order apply.&quot;,
+    &quot;unit&quot;: &quot;\u00b0C&quot;,
+    &quot;default&quot;: 11.111111,
+    &quot;min&quot;: 7.222222,
+    &quot;max&quot;: 18.333333,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;reset_slope&quot;,
+    &quot;label&quot;: &quot;Reset slope&quot;,
+    &quot;description&quot;: &quot;Exact source tuner reset_slope; inclusive bounds; no step snapping. SQL percent divided by100.0 before mixed binary64 arithmetic; pandas ratio differs.&quot;,
+    &quot;unit&quot;: &quot;%&quot;,
+    &quot;default&quot;: 25.0,
+    &quot;min&quot;: 5.0,
+    &quot;max&quot;: 100.0,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-reset-trim-e75c9d7</a>: docs/evidence/openfdd-reset-trim-authority-20261215/source-identity-erratum.md; docs/evidence/openfdd-reset-trim-authority-20261215/_generated/source-only-packet-execution/source-pins.json; source/tuning/reset-1.json; source SQL reset1_sat_oa_reset.sql<br>Basis: open-source-code; register status: content-reviewed-source-profile-only<br><small>Pin kind: source-packet-inventory; SHA256: 5d19a667dd6f2d7c489f473282f735c944ee7497ddf55e9586f9031b034048a8</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: docs/evidence/openfdd-reset-trim-authority-20261215/card-proposal.md; custody.json; literal independent hand authority<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>OpenFDD MIT and PostgreSQL notices preserved byte-for-byte in source authority. Original OBA teaching prose; no licensed ASHRAE text reproduced.</p></td></tr><tr><th scope="row">openfdd.trim-1<br>revision 1 · draft<p>OpenFDD SQL screen: Measured duct static is high with low reset requests</p><p>An advisory can guide binding checks and engineering investigation; it does not establish a component diagnosis or healthy equipment.</p><small>rules/openfdd/trim-1/card.yaml<br>SHA256 8921b158a8403114493f174acb487c627117707034fa3619e1c7be74d1c68fbd</small></th><td><pre>p&gt;p_h\;\land\;q\le q_l</pre><pre>{
+  &quot;required&quot;: [
+    {
+      &quot;name&quot;: &quot;discharge_air_static_pressure&quot;,
+      &quot;quantityKind&quot;: &quot;pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_static_pressure_reset_request_count&quot;,
+      &quot;quantityKind&quot;: &quot;count&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    }
+  ],
+  &quot;optional&quot;: [
+    {
+      &quot;name&quot;: &quot;operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_operating_status&quot;,
+      &quot;quantityKind&quot;: &quot;status&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;supply_fan_command&quot;,
+      &quot;quantityKind&quot;: &quot;dimensionless&quot;,
+      &quot;unit&quot;: &quot;1&quot;
+    },
+    {
+      &quot;name&quot;: &quot;discharge_air_static_pressure_setpoint&quot;,
+      &quot;quantityKind&quot;: &quot;pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;
+    }
+  ]
+}</pre><details><summary>Symbols, applicability and temporal contract</summary><pre>{
+  &quot;symbols&quot;: [
+    {
+      &quot;symbol&quot;: &quot;p&quot;,
+      &quot;meaning&quot;: &quot;discharge air static pressure&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;,
+      &quot;role&quot;: &quot;discharge_air_static_pressure&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;q&quot;,
+      &quot;meaning&quot;: &quot;discharge air static pressure reset request count&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;role&quot;: &quot;discharge_air_static_pressure_reset_request_count&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;p_h&quot;,
+      &quot;meaning&quot;: &quot;duct hi&quot;,
+      &quot;unit&quot;: &quot;Pa&quot;,
+      &quot;parameter&quot;: &quot;duct_hi&quot;
+    },
+    {
+      &quot;symbol&quot;: &quot;q_l&quot;,
+      &quot;meaning&quot;: &quot;request lo&quot;,
+      &quot;unit&quot;: &quot;1&quot;,
+      &quot;parameter&quot;: &quot;request_lo&quot;
+    }
+  ],
+  &quot;applicability&quot;: {
+    &quot;operatingStates&quot;: [
+      &quot;Pinned SQL proof/fan branches; no canonical operating-state classifier&quot;
+    ],
+    &quot;requiredGates&quot;: [
+      &quot;Resolved own or feeding-equipment operating_status provenance; separate binary own supply-fan status/command.&quot;,
+      &quot;One own AHU with explicit physical binding; bounded request is one site/tenant/cadence.&quot;
+    ],
+    &quot;limitations&quot;: &quot;Draft source profile with explicit native Python and Rust retrospective batches. TRIM raw uses measured pressure&gt;duct_hi and non-NULL requests&lt;=request_lo. Known stopped fan inhibits raw; absent both fan fields permits raw. Active ignores fan; static setpoint is unused. Own measured discharge pressure and already-derived nonnegative fractional request count required; source registry optionality does not remove SQL NULL semantics. No request aggregation or missing-box policy inferred.&quot;
+  },
+  &quot;pipeline&quot;: {
+    &quot;resetTrim&quot;: {
+      &quot;profileId&quot;: &quot;openfdd-reset-trim-pg17.12-fixed-v1&quot;,
+      &quot;sourceId&quot;: &quot;TRIM-1&quot;
+    }
+  }
+}</pre></details></td><td><pre>[
+  {
+    &quot;name&quot;: &quot;confirm_min&quot;,
+    &quot;label&quot;: &quot;Fault confirm delay&quot;,
+    &quot;description&quot;: &quot;Exact source tuner confirm_min; inclusive bounds; no step snapping. Minutes multiplied once by60 in binary64 by the source renderer.&quot;,
+    &quot;unit&quot;: &quot;min&quot;,
+    &quot;default&quot;: 30.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 60.0,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;duct_hi&quot;,
+    &quot;label&quot;: &quot;Duct static high&quot;,
+    &quot;description&quot;: &quot;Exact source tuner duct_hi; inclusive bounds; no step snapping. Physical binding and source operation order apply.&quot;,
+    &quot;unit&quot;: &quot;Pa&quot;,
+    &quot;default&quot;: 335.934,
+    &quot;min&quot;: 124.42,
+    &quot;max&quot;: 746.52,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;request_lo&quot;,
+    &quot;label&quot;: &quot;Request sum low&quot;,
+    &quot;description&quot;: &quot;Exact source tuner request_lo; inclusive bounds; no step snapping. Physical binding and source operation order apply.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 10.0,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  },
+  {
+    &quot;name&quot;: &quot;require_run_proof&quot;,
+    &quot;label&quot;: &quot;Require motor status&quot;,
+    &quot;description&quot;: &quot;Exact source tuner require_run_proof; inclusive bounds; no step snapping. Numeric control; boolean JSON tokens are rejected.&quot;,
+    &quot;unit&quot;: &quot;1&quot;,
+    &quot;default&quot;: 1.0,
+    &quot;min&quot;: 0.0,
+    &quot;max&quot;: 1.0,
+    &quot;defaultSource&quot;: &quot;openfdd-reset-trim-e75c9d7&quot;
+  }
+]</pre></td><td><ul><li>No named reviewer recorded; review remains pending.</li></ul><ul><li><a href="https://github.com/bbartling/open-fdd/tree/16b34032255f76fc4ff527c094c1b63f6f7085bd">openfdd-reset-trim-e75c9d7</a>: docs/evidence/openfdd-reset-trim-authority-20261215/source-identity-erratum.md; docs/evidence/openfdd-reset-trim-authority-20261215/_generated/source-only-packet-execution/source-pins.json; source/tuning/trim-1.json; source SQL trim1_duct_static.sql<br>Basis: open-source-code; register status: content-reviewed-source-profile-only<br><small>Pin kind: source-packet-inventory; SHA256: 5d19a667dd6f2d7c489f473282f735c944ee7497ddf55e9586f9031b034048a8</small></li><li><a href="https://github.com/ACE-IoT-Solutions/open-building-analytics-wg">oba-original</a>: docs/evidence/openfdd-reset-trim-authority-20261215/card-proposal.md; custody.json; literal independent hand authority<br>Basis: oba-original; register status: original<br><small>Pin kind: None; SHA256: None</small></li></ul><p>OpenFDD MIT and PostgreSQL notices preserved byte-for-byte in source authority. Original OBA teaching prose; no licensed ASHRAE text reproduced.</p></td></tr><tr><th scope="row">openfdd.vlv-1<br>revision 2 · draft<p>Open-FDD SQL screen: Closed cooling valve temperature screen</p><p>A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.</p><small>rules/openfdd/vlv-1/card.yaml<br>SHA256 07b09626a04cbc62f2149eaf25995d5c25eaa52d6acf0c0653075a2dd410a49b</small></th><td><pre>\text{SQL screening procedure}</pre><pre>{
   &quot;required&quot;: [
     {
       &quot;name&quot;: &quot;cooling_valve_position_command&quot;,

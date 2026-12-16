@@ -1,0 +1,32 @@
+{
+ "basis":"Original source-only hand facts before source/candidate replay; pending independent review; no materialization",
+ "parameters":{"confirm_min":0,"require_run_proof":1,"reset_err":1,"reset_oat_ref":20,"reset_sat_at_ref":12,"reset_slope":100},
+ "timestamps":["2026-12-15T00:00:00Z","2026-12-15T00:15:00Z"],
+ "tuple_columns":["operating_status","supply_fan_operating_status","supply_fan_command","discharge_air_temperature_setpoint","outdoor_air_intake_temperature"],
+ "literal_outcomes":{
+  "error":{"error":{"code":"source_execution_error","path":"/history","sqlstate":"22003"}},
+  "fault":{"source_error":false,"H":[900,0],"G":[0,0],"A":[1,1],"R":[1,1],"C":[1,1],"E":[900,900],"summary_values":["0.25000000000000000000","0.25000000000000000000","0.25000000000000000000","100.0000000000000000"]},
+  "healthy":{"source_error":false,"H":[900,0],"G":[0,0],"A":[1,1],"R":[0,0],"C":[0,0],"E":[900,900],"summary_values":["0.00000000000000000000","0.25000000000000000000","0.25000000000000000000","0.00000000000000000000"]},
+  "gate_off":{"source_error":false,"H":[900,0],"G":[0,0],"A":[0,0],"R":[0,0],"C":[0,0],"E":[900,900],"summary_values":["0.00000000000000000000","0.25000000000000000000","0.00000000000000000000","0.0"]},
+  "skip":{"source_error":false,"H":[900,0],"G":[0,0],"A":[0,0],"R":[0,0],"C":[0,0],"E":[900,900],"summary_values":[null,"0.0","0.0",null]}
+ },
+ "cases":[
+ {"id":"positive-outer-overflow","rows":[[1,1,null,1.7976931348623157e308,-1.7976931348623157e308],[1,1,null,1.7976931348623157e308,-1.7976931348623157e308]],"outcome":"error"},
+ {"id":"negative-outer-overflow","rows":[[1,1,null,-1.7976931348623157e308,1.7976931348623157e308],[1,1,null,-1.7976931348623157e308,1.7976931348623157e308]],"outcome":"error"},
+ {"id":"finite-half-max","rows":[[1,1,null,-8.988465674311579e307,8.988465674311579e307],[1,1,null,-8.988465674311579e307,8.988465674311579e307]],"outcome":"fault"},
+ {"id":"finite-max-from-zero","rows":[[1,1,null,0,1.7976931348623157e308],[1,1,null,0,1.7976931348623157e308]],"outcome":"fault"},
+ {"id":"subnormal-residual","rows":[[1,1,null,5e-324,8],[1,1,null,5e-324,8]],"outcome":"healthy"},
+ {"id":"disabled-gate-reaches-overflow","overrides":{"require_run_proof":0},"rows":[[0,1,null,-1.7976931348623157e308,1.7976931348623157e308],[0,1,null,-1.7976931348623157e308,1.7976931348623157e308]],"outcome":"error"},
+ {"id":"enabled-off-gate-omits","rows":[[0,1,null,-1.7976931348623157e308,1.7976931348623157e308],[0,1,null,-1.7976931348623157e308,1.7976931348623157e308]],"outcome":"gate_off"},
+ {"id":"fan-off-omits","rows":[[1,0,1,-1.7976931348623157e308,1.7976931348623157e308],[1,0,1,-1.7976931348623157e308,1.7976931348623157e308]],"outcome":"healthy"},
+ {"id":"NULL-SAT-omits","rows":[[1,1,null,null,1.7976931348623157e308],[1,1,null,null,1.7976931348623157e308]],"outcome":"healthy"},
+ {"id":"NULL-OAT-omits","rows":[[1,1,null,-1.7976931348623157e308,null],[1,1,null,-1.7976931348623157e308,null]],"outcome":"healthy"},
+ {"id":"global-proof-skip-row-gate-omits","rows":[[null,1,null,-1.7976931348623157e308,1.7976931348623157e308],[null,1,null,-1.7976931348623157e308,1.7976931348623157e308]],"outcome":"skip"},
+ {"id":"global-no-fans-disabled-row-gate-omits","overrides":{"require_run_proof":0},"rows":[[null,null,null,-1.7976931348623157e308,1.7976931348623157e308],[null,null,null,-1.7976931348623157e308,1.7976931348623157e308]],"outcome":"skip"}
+ ],
+ "primitive_only_outside_admitted_RESET":[
+ {"id":"nonzero-product-rounded-zero","operation":"float8_mul","coefficient_exact":"3602879701896397/72057594037927936","delta_exact":"2^-1074","rounded_product":"0","expected_sqlstate":"22003","scope":"requires unattainable RESET delta; reference0 would be out of range"},
+ {"id":"nonzero-product-subnormal","operation":"float8_mul","coefficient_exact":"3602879701896397/72057594037927936","delta_exact":"2^-1070","rounded_product":"2^-1074","expected_error":false,"scope":"same exclusion"},
+ {"id":"zero-product-no-underflow","operation":"float8_mul","coefficient_exact":"3602879701896397/72057594037927936","delta_exact":"0","rounded_product":"0","expected_error":false}
+ ]
+}

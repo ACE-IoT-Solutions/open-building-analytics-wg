@@ -136,13 +136,23 @@ def test_prior_card_role_and_source_content_survives_scoped_vpacc_admission():
 
     baseline = ROOT / "docs/evidence/aircx-current-adoption/_generated"
     old_roles = json.loads((baseline / "base-roles.json").read_text())
-    current = json.loads((ROOT / "spec/roles/oba-roles.json").read_text())
+    from conformance.tests.reset_trim_admission_support import (
+        historical_roles,
+        historical_sources,
+        prove_admission,
+    )
+
+    prove_admission(ROOT)
+    current = historical_roles(json.loads((ROOT / "spec/roles/oba-roles.json").read_text()))
     by_name = {item["name"]: item for item in current["roles"]}
     assert len(old_roles["roles"]) == 56 and len(by_name) == 78
     assert all(by_name[item["name"]] == item for item in old_roles["roles"])
     old_sources = json.loads((baseline / "base-sources.json").read_text())
     by_id = {
-        item["id"]: item for item in json.loads((ROOT / "spec/sources.json").read_text())["sources"]
+        item["id"]: item
+        for item in historical_sources(json.loads((ROOT / "spec/sources.json").read_text()))[
+            "sources"
+        ]
     }
     assert all(by_id[item["id"]] == item for item in old_sources["sources"])
     records = json.loads(

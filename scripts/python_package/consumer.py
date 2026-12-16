@@ -96,6 +96,7 @@ def main():
     assert Path(oba.__file__).resolve().is_relative_to(prefix)
     econ, aircx = helper(root, "economizer"), helper(root, "aircx")
     vpacc = helper(root, "vpacc")
+    reset_trim = helper(root, "reset_trim")
     cards = sorted((root / "rules").rglob("card.yaml"))
     bundled = {json.loads(p.read_text())["id"]: p for p in card_paths()}
     assert oba.list_rules() == sorted(bundled) and len(bundled) == len(cards)
@@ -134,9 +135,15 @@ def main():
         pipeline, count = card["pipeline"], 0
         for path in sorted(card_path.parent.glob("vectors/*/case.json")):
             case = json.loads(path.read_text())
-            expected_path = path.with_name("expected.json")
-            expected_digest.update(expected_path.read_bytes())
-            expected, outputs = json.loads(expected_path.read_text()), []
+            if "resetTrim" in pipeline:
+                literal = reset_trim.decode_case(path, card["id"], root=root)
+                expected_digest.update(path.read_bytes())
+                expected, case_id = literal["expected"], literal["case_id"]
+            else:
+                expected_path = path.with_name("expected.json")
+                expected_digest.update(expected_path.read_bytes())
+                expected, case_id = json.loads(expected_path.read_text()), case["id"]
+            outputs = []
             for loader in ("stdlib", "pandas"):
                 params = dict(case.get("params", {}))
                 source = any(
@@ -149,7 +156,15 @@ def main():
                 )
                 if source and case.get("pollSeconds") is not None:
                     params["pollSeconds"] = case["pollSeconds"]
-                if "vpacc" in pipeline:
+                if "resetTrim" in pipeline:
+                    from open_building_analytics.reset_trim import evaluate_request
+
+                    # Both historical loader labels own the same untouched JSON ABI;
+                    # this family has no pandas/CSV projection or scalar conversion.
+                    literal = reset_trim.decode_case(path, card["id"], root=root)
+                    actual = evaluate_request(literal["request"])
+                    errors = reset_trim.compare(actual, expected)
+                elif "vpacc" in pipeline:
                     request = vpacc.decode_case(path)
                     rows = request["frame"]
                     if loader == "pandas" and "typedInput" not in case:
@@ -229,10 +244,17 @@ def main():
                         if "sourceScreening" in pipeline
                         else compare(actual, expected, 0, strict="apar" in pipeline)
                     )
-                assert not errors, (card["id"], case["id"], loader, errors)
+                assert not errors, (card["id"], case_id, loader, errors)
                 outputs.append(actual)
             encoded = [json.dumps(item, sort_keys=True, allow_nan=False) for item in outputs]
-            assert encoded[0] == encoded[1], (card["id"], case["id"], "full parity")
+            if "resetTrim" in pipeline:
+                assert not reset_trim.compare(outputs[0], outputs[1]), (
+                    card["id"],
+                    case_id,
+                    "full parity",
+                )
+            else:
+                assert encoded[0] == encoded[1], (card["id"], case_id, "full parity")
             parity.update(encoded[0].encode())
             count += 1
         counts[card["id"]] = count

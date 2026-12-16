@@ -42,9 +42,13 @@ def test_old_schema_branches_exact_after_proven_vpacc_admission_guard():
         ).read_text()
     )
     after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+    from conformance.tests.reset_trim_admission_support import (
+        historical_schema as before_reset_trim,
+    )
     from conformance.tests.vpacc_admission_support import historical_schema
 
-    after = historical_schema(after)
+    # Prove the complete RESET/TRIM extension and pinned precursor before projecting it.
+    after = historical_schema(before_reset_trim(after))
     # Project exactly the economizer additions first; no older branch may disappear.
     pipelines = after["properties"]["pipeline"]["oneOf"]
     assert pipelines[-1] == {

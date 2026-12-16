@@ -10,7 +10,8 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
         ) &&
         !("aircx" in card.pipeline) &&
         !("economizerScreening" in card.pipeline) &&
-        !("vpacc" in card.pipeline),
+        !("vpacc" in card.pipeline) &&
+        !("resetTrim" in card.pipeline),
     )
     .map((card) => ({
       id: card.id,

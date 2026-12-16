@@ -107,7 +107,35 @@ def main() -> None:
     assert completed.returncode == 0
     all_cases = json.loads((destination / "all-native-results.json").read_text())["results"]
     assert len(all_cases) == expected_cases and all(row["pass"] for row in all_cases)
+    from conformance.reset_trim import compare as compare_reset_trim
+    from conformance.reset_trim import decode_case, request_json
+
+    reset_trim_cases = 0
+    for card in expected:
+        if "resetTrim" not in card["pipeline"] or card["implementations"]["rust"]["status"] not in {
+            "implemented",
+            "verified",
+        }:
+            continue
+        slug = card["id"].removeprefix("openfdd.")
+        for path in sorted((fixtures / "rules/openfdd" / slug).glob("vectors/*/case.json")):
+            literal = decode_case(path, card["id"], root=fixtures)
+            request_path = destination / "reset-trim-request.json"
+            request_path.write_text(request_json(path, card["id"], root=fixtures))
+            execution = subprocess.run(
+                [str(binary), "reset-trim", "--rule", card["id"], "--request", str(request_path)],
+                cwd=destination,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            observed = json.loads(
+                execution.stdout if execution.returncode == 0 else execution.stderr
+            )
+            assert not compare_reset_trim(observed, literal["expected"]), literal["case_id"]
+            reset_trim_cases += 1
     receipt = {
+        "resetTrimExactLiteralCases": reset_trim_cases,
         "catalogAndDescriptionsExact": len(expected),
         "aparFrozenCasesExact": 1,
         "unavailableBeforeInput": True,

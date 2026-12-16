@@ -7,6 +7,8 @@ mod artifact;
 mod economizer;
 mod economizer_conformance;
 mod provenance;
+mod reset_trim;
+mod reset_trim_conformance;
 mod screening;
 mod screening_compare;
 mod vpacc;
@@ -108,6 +110,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         aircx::run(option);
         return Ok(());
     }
+    if args.get(1).map(String::as_str) == Some("reset-trim") {
+        let id = option("--rule").ok_or("reset-trim requires --rule")?;
+        reset_trim::run(&id, option("--request").as_deref())?;
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("vpacc") {
         vpacc::run(option);
         return Ok(());
@@ -178,7 +185,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) != Some("conformance") {
         return Err(
-            "Usage: oba-cli list | describe --rule ID | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
+            "Usage: oba-cli list | describe --rule ID | reset-trim --rule ID --request JSON | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
         );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;
@@ -187,6 +194,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for card in oba_rules::metadata() {
         let id = card["id"].as_str().unwrap();
         if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
+            continue;
+        }
+        if card["pipeline"].get("resetTrim").is_some() {
+            results.extend(reset_trim_conformance::run(
+                &root,
+                id,
+                env!("OBA_RUST_VERSION"),
+            )?);
             continue;
         }
         if card["pipeline"].get("vpacc").is_some() {
@@ -374,26 +389,4 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[cfg(test)]
-mod source_identity_tests {
-    use super::*;
-
-    #[test]
-    fn csv_identity_tokens_reach_native_source_guard() {
-        for labels in [["AHU-A", "AHU-B"], ["01", "1"]] {
-            let path =
-                std::env::temp_dir().join(format!("oba-source-identity-{}.csv", process::id()));
-            fs::write(&path, format!("timestamp_utc,equipment_id,discharge_air_static_pressure,discharge_air_static_pressure_setpoint,supply_fan_speed_command\n2026-01-01T00:00:00Z,{},200,250,100\n2026-01-01T00:05:00Z,{},200,250,100\n", labels[0], labels[1])).unwrap();
-            let input = read_source(&path).unwrap();
-            fs::remove_file(path).unwrap();
-            assert_eq!(
-                input.columns["equipment_id"],
-                vec![json!(labels[0]), json!(labels[1])]
-            );
-            let failure =
-                oba_rules::source_profile::evaluate_source_input("openfdd.fc1", &input, None)
-                    .unwrap_err();
-            assert_eq!(failure.code, "invalid_input");
-            assert_eq!(failure.path, "/columns/equipment_id");
-        }
-    }
-}
+mod source_identity_tests;

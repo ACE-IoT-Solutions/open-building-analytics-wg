@@ -1,0 +1,140 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "SAT reset not tracking outdoor air",
+  "equipment_kinds": [
+    "ahu"
+  ],
+  "optional_roles": [
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": "reset1",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    },
+    "reset_err": {
+      "control": "slider",
+      "default": 1.666667,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "reset_err",
+      "kind": "temperature_difference",
+      "label": "Reset error",
+      "max": 5.555556,
+      "min": 0.277778,
+      "sql_placeholder": "RESET_ERR",
+      "step": 0.277778,
+      "unit": "K"
+    },
+    "reset_oat_ref": {
+      "control": "slider",
+      "default": 18.333333,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "reset_oat_ref",
+      "kind": "absolute_temperature",
+      "label": "Reset OAT ref",
+      "max": 26.666667,
+      "min": 10.0,
+      "sql_placeholder": "RESET_OAT_REF",
+      "step": 0.555556,
+      "unit": "DEG_C"
+    },
+    "reset_sat_at_ref": {
+      "control": "slider",
+      "default": 11.111111,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "reset_sat_at_ref",
+      "kind": "absolute_temperature",
+      "label": "SAT SP at the reset OAT reference",
+      "max": 18.333333,
+      "min": 7.222222,
+      "sql_placeholder": "RESET_SAT_AT_REF",
+      "step": 0.277778,
+      "unit": "DEG_C"
+    },
+    "reset_slope": {
+      "control": "slider",
+      "default": 25.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "reset_slope",
+      "kind": "percent",
+      "label": "Reset slope",
+      "max": 100.0,
+      "min": 5.0,
+      "sql_placeholder": "RESET_SLOPE",
+      "step": 5.0,
+      "unit": "PERCENT"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "FAN_ON_MIN",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF",
+    "RESET_ERR",
+    "RESET_OAT_REF",
+    "RESET_SAT_AT_REF",
+    "RESET_SLOPE"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "discharge_air_temperature_setpoint",
+    "outdoor_air_intake_temperature"
+  ],
+  "rule_id": "RESET-1",
+  "sql_file": "reset1_sat_oa_reset.sql",
+  "operating_status": "gated",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

@@ -1,0 +1,63 @@
+{
+ "authority":"proposed wrapper ABI plus original renderer source; not SQL execution",
+ "valid_parameters":[
+ {"rule":"RESET-1","parameters":{"reset_err":0.277778,"reset_oat_ref":10,"reset_sat_at_ref":7.222222,"reset_slope":5,"confirm_min":0,"require_run_proof":0}},
+ {"rule":"RESET-1","parameters":{"reset_err":5.555556,"reset_oat_ref":26.666667,"reset_sat_at_ref":18.333333,"reset_slope":100,"confirm_min":60,"require_run_proof":1}},
+ {"rule":"TRIM-1","parameters":{"duct_hi":124.42,"request_lo":0,"confirm_min":0,"require_run_proof":0}},
+ {"rule":"TRIM-1","parameters":{"duct_hi":746.52,"request_lo":10,"confirm_min":60,"require_run_proof":1}},
+ {"rule":"RESET-1","parameters":{"reset_slope":25.125}},
+ {"rule":"RESET-1","parameters":{"reset_slope":25.0000001}},
+ {"rule":"TRIM-1","parameters":{"request_lo":0.75}},
+ {"rule":"RESET-1","parameters":{"confirm_min":0.125}},
+ {"rule":"TRIM-1","parameters":{"require_operational_gate":true,"require_run_proof":1}},
+ {"rule":"RESET-1","parameters":{"require_operational_gate":"discarded","require_run_proof":0}}
+ ],
+ "renderer_literals":[["reset_slope",25.0000001,"25.0000001"],["require_run_proof",0.49999999999999994,"0.49999999999999994"],["require_run_proof",0.5,"0.5"],["confirm_min",0.125,"7.5"]],
+ "rejected_parameters":[
+ ["RESET-1",{"reset_err":0.277777},"parameter_range","/parameters/reset_err"],
+ ["RESET-1",{"reset_err":5.555557},"parameter_range","/parameters/reset_err"],
+ ["RESET-1",{"reset_oat_ref":9},"parameter_range","/parameters/reset_oat_ref"],
+ ["RESET-1",{"reset_oat_ref":27},"parameter_range","/parameters/reset_oat_ref"],
+ ["RESET-1",{"reset_sat_at_ref":7},"parameter_range","/parameters/reset_sat_at_ref"],
+ ["RESET-1",{"reset_sat_at_ref":19},"parameter_range","/parameters/reset_sat_at_ref"],
+ ["RESET-1",{"reset_slope":4},"parameter_range","/parameters/reset_slope"],
+ ["RESET-1",{"reset_slope":101},"parameter_range","/parameters/reset_slope"],
+ ["TRIM-1",{"duct_hi":124},"parameter_range","/parameters/duct_hi"],
+ ["TRIM-1",{"duct_hi":747},"parameter_range","/parameters/duct_hi"],
+ ["TRIM-1",{"request_lo":-1},"parameter_range","/parameters/request_lo"],
+ ["TRIM-1",{"request_lo":11},"parameter_range","/parameters/request_lo"],
+ ["RESET-1",{"confirm_min":-1},"parameter_range","/parameters/confirm_min"],
+ ["TRIM-1",{"confirm_min":61},"parameter_range","/parameters/confirm_min"],
+ ["RESET-1",{"require_run_proof":-1},"parameter_range","/parameters/require_run_proof"],
+ ["TRIM-1",{"require_run_proof":2},"parameter_range","/parameters/require_run_proof"],
+ ["RESET-1",{"require_run_proof":true},"parameter_number","/parameters/require_run_proof"],
+ ["TRIM-1",{"request_lo":"1"},"parameter_number","/parameters/request_lo"],
+ ["RESET-1",{"reset_err":null},"parameter_number","/parameters/reset_err"],
+ ["RESET-1",{"confirm_seconds":900},"unknown_parameter","/parameters/confirm_seconds"],
+ ["TRIM-1",{"fan_on_min":0.05},"unknown_parameter","/parameters/fan_on_min"],
+ ["RESET-1",{"startup_delay_min":0},"retired_parameter","/parameters/startup_delay_min"],
+ ["TRIM-1",{"minimum_active_coverage_pct":0},"retired_parameter","/parameters/minimum_active_coverage_pct"],
+ ["RESET-1",{"unknown":0,"startup_delay_min":0},"retired_parameter","/parameters/startup_delay_min"],
+ ["RESET-1",{"unknown":0,"reset_err":true},"unknown_parameter","/parameters/unknown"],
+ ["RESET-1",{"reset_err":true,"unknown":0},"parameter_number","/parameters/reset_err"]
+ ],
+ "nonfinite_transport_rejections":[
+ {"transport":"host numeric NaN/+inf/-inf parameter","expected":"parameter_number"},
+ {"transport":"host numeric NaN/+inf/-inf poll","expected":"poll"},
+ {"transport":"host numeric NaN/+inf/-inf measurement","expected":"role_number"}
+ ],
+ "clock_role_literals":[
+ {"id":"same-spelling-duplicate","timestamps":["2026-12-15T00:00:00Z","2026-12-15T00:00:00Z"],"equipment":["A","A"],"expected":"duplicate_timestamp"},
+ {"id":"same-instant-duplicate","timestamps":["2026-12-15T00:00:00Z","2026-12-15T00:00:00.000000Z"],"equipment":["A","A"],"expected":"duplicate_timestamp"},
+ {"id":"cross-equipment-same-clock","timestamps":["2026-12-15T00:00:00Z","2026-12-15T00:00:00Z"],"equipment":["A","B"],"expected":"admitted"},
+ {"id":"seven-fraction-digits","timestamp":"2026-12-15T00:00:00.0000001Z","expected":"timestamp"},
+ {"id":"bad-calendar","timestamp":"2026-02-30T00:00:00Z","expected":"timestamp"},
+ {"id":"non-UTC-zone","timestamp":"2026-12-15T00:00:00-05:00","expected":"timestamp"},
+ {"id":"negative-request","role":"discharge_air_static_pressure_reset_request_count","value":-0.5,"expected":"request_count"},
+ {"id":"fractional-request","role":"discharge_air_static_pressure_reset_request_count","value":0.5,"expected":"admitted"},
+ {"id":"null-request","role":"discharge_air_static_pressure_reset_request_count","value":null,"expected":"admitted"},
+ {"id":"fan-speed-substitute","role":"supply_fan_speed_command","value":1,"expected":"unknown_role"},
+ {"id":"binary-fan-bool-wire","role":"supply_fan_command","value":true,"expected":"role_number"},
+ {"id":"irregular-grid","timestamps":["2026-12-15T00:00:00Z","2026-12-15T00:07:30Z","2026-12-15T01:07:31Z"],"equipment":["A","A","A"],"expected":"admitted; source hold/gap semantics apply"}
+ ]
+}

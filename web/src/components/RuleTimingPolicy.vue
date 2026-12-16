@@ -71,6 +71,15 @@ defineProps<{ rule: Rule }>();
       There is no timeline or immediate streaming completion.
     </p>
   </template>
+  <template v-else-if="'resetTrim' in rule.pipeline"
+    ><p>
+      Native equipment partitions sort exact UTC microseconds and preserve
+      original response order. Positive next intervals up to 3600 seconds hold;
+      longer gaps and endpoints hold zero. Confirmation includes the current
+      hold against confirm_min minutes, with no backfill or invented endpoint.
+      Exact nullable source NUMERIC strings remain distinct from trace seconds.
+    </p></template
+  >
   <template v-else-if="'apar' in rule.pipeline">
     <p>
       This APAR table policy starts occupied and mode clocks concurrently and

@@ -16,10 +16,16 @@ pub fn evaluate_source_input(
     params: Option<&Value>,
 ) -> Result<RuleOutput, SourceError> {
     let fail = |message: String| SourceError {
-        code: "not_implemented".into(),
+        code: if message.starts_with("batch_only") {
+            "batch_only"
+        } else {
+            "not_implemented"
+        }
+        .into(),
         path: "/ruleId".into(),
         message,
     };
+    crate::reset_trim::reject_generic(id).map_err(fail)?;
     require_native(id).map_err(fail)?;
     let card = describe(id).map_err(fail)?;
     let mut output = source::evaluate_with_diagnostics(&card, input, params)?;
@@ -59,6 +65,7 @@ pub fn evaluate_source_input(
 }
 /// Typed-f64 compatibility entry point; exact text/microsecond input uses `evaluate_source_input`.
 pub fn evaluate_f64(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    crate::reset_trim::reject_generic(id)?;
     let source = SourceInput {
         timestamps: inputs
             .timestamps

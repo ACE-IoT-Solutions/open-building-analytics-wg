@@ -7,7 +7,9 @@ use std::{
 };
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     for line in io::stdin().lock().lines() {
-        let request: Value = serde_json::from_str(&line?)?;
+        let line = line?;
+        let raw: BTreeMap<String, Box<serde_json::value::RawValue>> = serde_json::from_str(&line)?;
+        let request: Value = serde_json::from_str(&line)?;
         if request["metadata"] == true {
             println!("{}", serde_json::to_string(&oba_rules::metadata())?);
             continue;
@@ -88,16 +90,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 );
                 assert_eq!(failure.sqlstate, None);
             }
-            for card in oba_rules::metadata().into_iter().filter(|card| card["pipeline"].get("economizerScreening").is_some()) {
+            for card in oba_rules::metadata()
+                .into_iter()
+                .filter(|card| card["pipeline"].get("economizerScreening").is_some())
+            {
                 let id = card["id"].as_str().unwrap();
-                if oba_rules::require_native(id).is_err() { continue; }
-                let invalid = Inputs { timestamps: vec![f64::NAN], columns: BTreeMap::new() };
-                assert!(oba_rules::evaluate(id, &invalid, &Params::new()).unwrap_err().starts_with("batch_only:"));
-                assert!(oba_rules::RuleState::new(id, &Params::new()).err().unwrap().starts_with("batch_only:"));
-                let error = oba_rules::economizer_screening::evaluate(id, &Value::Null, Some(&Value::Bool(false)), &Value::Null, None).unwrap_err();
+                if oba_rules::require_native(id).is_err() {
+                    continue;
+                }
+                let invalid = Inputs {
+                    timestamps: vec![f64::NAN],
+                    columns: BTreeMap::new(),
+                };
+                assert!(oba_rules::evaluate(id, &invalid, &Params::new())
+                    .unwrap_err()
+                    .starts_with("batch_only:"));
+                assert!(oba_rules::RuleState::new(id, &Params::new())
+                    .err()
+                    .unwrap()
+                    .starts_with("batch_only:"));
+                let error = oba_rules::economizer_screening::evaluate(
+                    id,
+                    &Value::Null,
+                    Some(&Value::Bool(false)),
+                    &Value::Null,
+                    None,
+                )
+                .unwrap_err();
                 assert_eq!(error.code, "invalid_parameter");
                 let request = json!({"params":false,"economizerBinding":null,"frame":"bad"});
-                assert_eq!(oba_rules::economizer_screening::preflight_request(id, &request).unwrap_err().code,"invalid_parameter");
+                assert_eq!(
+                    oba_rules::economizer_screening::preflight_request(id, &request)
+                        .unwrap_err()
+                        .code,
+                    "invalid_parameter"
+                );
                 economizers += 1;
             }
             println!(
@@ -107,18 +134,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             continue;
         }
         let id = request["ruleId"].as_str().ok_or("ruleId")?;
+        if let Some(configuration) = raw.get("resetTrimRequest") {
+            let output = oba_rules::reset_trim::evaluate_request(id, configuration.get())
+                .unwrap_or_else(|error| error.envelope());
+            println!(
+                "{}",
+                json!({"ruleId":id,"caseId":request["caseId"],"output":output})
+            );
+            continue;
+        }
         if let Some(configuration) = request.get("vpaccRequest") {
             let output = oba_rules::vpacc::evaluate_request(id, &configuration.to_string())
                 .unwrap_or_else(|error| error.envelope());
-            println!("{}", json!({"ruleId":id,"caseId":request["caseId"],"output":output}));
+            println!(
+                "{}",
+                json!({"ruleId":id,"caseId":request["caseId"],"output":output})
+            );
             continue;
         }
         if let Some(configuration) = request.get("economizerRequest") {
-            let output = match oba_rules::economizer_screening::evaluate_request(id, configuration) {
+            let output = match oba_rules::economizer_screening::evaluate_request(id, configuration)
+            {
                 Ok(output) => output,
                 Err(error) => json!({"error":error.envelope()}),
             };
-            println!("{}",json!({"ruleId":id,"caseId":request["caseId"],"output":output}));
+            println!(
+                "{}",
+                json!({"ruleId":id,"caseId":request["caseId"],"output":output})
+            );
             continue;
         }
         if let Some(configuration) = request.get("aircxRequest") {

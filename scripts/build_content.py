@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
 from scripts.unitary_figures import diagram, teaching_figures  # noqa: E402
 from scripts.aircx_presentation import presentation as aircx_presentation  # noqa: E402
+from scripts.reset_trim_presentation import composite, figures as reset_trim_figures  # noqa: E402
 
 
 def encoded(value):
@@ -37,6 +38,10 @@ def build():
         vectors = []
         for case in sorted(path.parent.glob("vectors/*/case.json")):
             case_data = json.loads(case.read_text())
+            if "resetTrim" in card["pipeline"]:
+                public_files[f"{card['id']}/{case.parent.name}/case.json"] = case.read_bytes()
+                vectors.append(composite(case))
+                continue
             for filename in (
                 ("case.json", "expected.json")
                 if "aircx" in card["pipeline"]
@@ -99,6 +104,10 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        if "resetTrim" in card["pipeline"]:
+            payload["resetTrimVectors"] = vectors
+            payload["vectors"] = []
+            payload["resetTrimFigures"] = reset_trim_figures(path.parent / "figures")
         if "aircx" in card["pipeline"]:
             payload["aircxPresentation"], payload["aircxVectors"] = aircx_presentation(ROOT, path)
         if "unitary" in card["pipeline"]:

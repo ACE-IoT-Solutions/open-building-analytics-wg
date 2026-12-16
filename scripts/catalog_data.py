@@ -8,6 +8,7 @@ from typing import Any
 
 from conformance.build_matrix import build_matrix, load_reports
 from scripts.vpacc_fixture import input_filename
+from scripts.reset_trim_presentation import catalog_case
 
 
 def encoded(value: Any) -> bytes:
@@ -91,6 +92,9 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
             raise ValueError(f"{identifier}: required role is not in the role registry")
         cases = []
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
+            if "resetTrim" in card["pipeline"]:
+                cases.append(catalog_case(case_path, identifier))
+                continue
             case = json.loads(case_path.read_text())
             prefix = f"../vectors/{identifier}/{case_path.parent.name}"
             cases.append(
