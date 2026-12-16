@@ -108,6 +108,22 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
                     required_engines = (
                         {"postgres"}
                         if source_profile == "openfdd-postgres-16b34032-v1"
+                        or (
+                            card.get("pipeline", {}).get("sourceScreening", {}).get("id")
+                            == "openfdd-ahu-screening-postgres-16b34032-v1"
+                            and card["id"]
+                            in {
+                                "openfdd." + slug
+                                for slug in (
+                                    "ahu-ducthi",
+                                    "ahu-satdev",
+                                    "ahu-simul",
+                                    "cmd-1",
+                                    "dmp-1",
+                                    "vlv-1",
+                                )
+                            }
+                        )
                         else {"duckdb", "postgres"}
                     )
                     if not required_engines.issubset(engines):

@@ -71,7 +71,7 @@ Before inspecting caller timestamps/columns/parameters/binding or DSN:
 1. Require exact string membership in six canonical IDs, with no aliases/coercion.
 2. Read selected SQL capability; require a string implemented/verified status. Actual
    NIM cards refuse immediately, even with poison payload/DSN objects.
-3. Require exact path packages/sql/source_screening/api.py and immutable id/family,
+3. Require each exact path packages/sql/source_screening/upstream/ plus its immutable original SQL template and immutable id/family,
    specVersion, sourceScreening pipeline, roles, parameters and procedural steps.
    JSON kinds must match, without bool/int coercion; inconsistent claims are invalid_card.
 4. Verify fixed profile resources and source bundle before evaluation.
@@ -172,3 +172,8 @@ under external admission overlay and extracted standalone full-corpus execution 
 PG17.12. No oracle writers, expected changes, source schema/card promotions, unrelated
 SDK recuts or timing runs. Coordinate heavy work around RESET quiet lease.
 Implementation starts only after Root reviews this design.
+
+Root review correction: each SQL implementation.path identifies its exact original
+SQL template, not api.py. The teaching code tab therefore shows native SQL science.
+api.py remains Python transport only. Positive overlays use per-rule template paths;
+real six cards remain NIM/pathnull. No source template or expected output changes.

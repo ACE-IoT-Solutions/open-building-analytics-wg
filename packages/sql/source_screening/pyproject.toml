@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "oba-ahu-screening-sql"
+version = "0.1.0"
+description = "Internal unpublished fixed-six PostgreSQL source-screening target"
+requires-python = ">=3.13"
+dependencies = ["psycopg[binary]>=3.2"]
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "NOTICE", "upstream/LICENSE"]
+[project.scripts]
+oba-ahu-screening-sql = "oba_ahu_screening_sql.__main__:main"
+[tool.setuptools]
+packages = ["oba_ahu_screening_sql", "oba_ahu_screening_sql.codec"]
+package-dir = {"oba_ahu_screening_sql" = "."}
+[tool.setuptools.package-data]
+oba_ahu_screening_sql = ["*.sql", "*.json", "catalog/*.json", "bindings/*.json", "upstream/**/*", "LICENSE", "NOTICE"]

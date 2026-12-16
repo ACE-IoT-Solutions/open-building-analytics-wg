@@ -16,7 +16,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
-from packages.sql.harness import independent, source_profile  # noqa: E402
+from packages.sql.harness import independent, source_profile, source_screening  # noqa: E402
 from packages.sql.harness.classifier_config import csv_number  # noqa: E402
 
 SQL = ROOT / "packages/sql"
@@ -73,6 +73,9 @@ def finite(cell):
 
 
 def load_rows(path: Path, card: dict) -> Any:
+    if source_screening.matches(card):
+        source_screening.validate(card)
+        return source_screening.load(path)
     if source_profile.is_source(card):
         return source_profile.load(path)
     if card["id"] in independent.RULES:
@@ -108,7 +111,13 @@ def evaluate(
     overrides: dict,
     engine="duckdb",
     dsn=None,
+    *,
+    screening_binding=None,
 ) -> dict:
+    if source_screening.matches(card):
+        return source_screening.evaluate(
+            card, rows, overrides, engine, dsn, ROOT, screening_binding
+        )
     if source_profile.is_source(card):
         if card["implementations"]["sql"]["status"] == "not_implemented":
             raise NotImplementedError("not_implemented: Source SQL capability is unavailable")
@@ -255,6 +264,23 @@ def main() -> int:
         parser.error("--out is required for conformance")
         return 2
     args.out.unlink(missing_ok=True)
+    # Fixed-six capability preflight is deliberately before the historical runtime probe.
+    selected = [card for card in catalog_cards() if fnmatch.fnmatchcase(card["id"], args.rules)]
+    screening = [card for card in selected if source_screening.matches(card)]
+    if screening and len(screening) == len(selected):
+        try:
+            for card in screening:
+                source_screening.validate(card, args.engine)
+        except source_screening.ScreeningSQLError as error:
+            print(f"{error.code}: {error}", file=sys.stderr)
+            return 2
+    else:
+        # Mixed selections preserve old15/canonical dispatch, but bad advertised claims
+        # cannot open DSN before their new fixed-six metadata has been checked.
+        for card in screening:
+            cap = card.get("implementations", {}).get("sql", {})
+            if type(cap.get("status")) is str and cap["status"] in {"implemented", "verified"}:
+                source_screening.validate(card)
     if args.engine == "postgres" and not args.dsn:
         parser.error("PostgreSQL requires --dsn or OBA_POSTGRES_DSN")
     runtime_version = f"DuckDB {duckdb.__version__}"
@@ -273,6 +299,10 @@ def main() -> int:
             or card["implementations"]["sql"]["status"] == "not_implemented"
         ):
             continue
+        if source_screening.matches(card) and args.engine == "duckdb":
+            source_screening.validate(card)
+            unsupported_source.append(card["id"])
+            continue
         if source_profile.is_source(card) and args.engine == "duckdb":
             source_profile.validate(card)  # Invalid or unknown claims must not be silently skipped.
             unsupported_source.append(card["id"])
@@ -281,16 +311,33 @@ def main() -> int:
             case = json.loads(case_path.read_text())
             expected = json.loads((case_path.parent / "expected.json").read_text())
             try:
-                if card["id"] not in RULES and not source_profile.is_source(card):
+                if (
+                    card["id"] not in RULES
+                    and not source_profile.is_source(card)
+                    and not source_screening.matches(card)
+                ):
                     raise NotImplementedError(
                         "not_implemented: claimed SQL capability lacks a native kernel"
                     )
                 rows = load_rows(case_path.parent / "input.csv", card)
                 parameters = dict(case.get("params", {}))
-                if source_profile.is_source(card) and case.get("pollSeconds") is not None:
+                if (source_profile.is_source(card) or source_screening.matches(card)) and case.get(
+                    "pollSeconds"
+                ) is not None:
                     parameters["pollSeconds"] = case["pollSeconds"]
-                actual = evaluate(card, rows, parameters, args.engine, args.dsn)
-                errors = compare(actual, expected, case["tolerance"]["absoluteSeconds"])
+                if source_screening.matches(card):
+                    actual = evaluate(
+                        card,
+                        rows,
+                        parameters,
+                        args.engine,
+                        args.dsn,
+                        screening_binding=case.get("screeningBinding"),
+                    )
+                    errors = source_screening.compare(actual, expected)
+                else:
+                    actual = evaluate(card, rows, parameters, args.engine, args.dsn)
+                    errors = compare(actual, expected, case["tolerance"]["absoluteSeconds"])
             except Exception as error:
                 errors = [f"{type(error).__name__}: {error}"]
             results.append(
@@ -300,7 +347,9 @@ def main() -> int:
                     "level": 2,
                     "pass": not errors,
                     "differences": errors,
-                    "implementationVersion": "0.1.0",
+                    "implementationVersion": source_screening.implementation_version()
+                    if source_screening.matches(card)
+                    else "0.1.0",
                     "runtimeVersion": runtime_version,
                 }
             )
