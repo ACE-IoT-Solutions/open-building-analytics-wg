@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  roles: { name: string; unit: string }[];
+  roles: { name: string; unit: string; conditional?: boolean }[];
   modelValue: string;
 }>();
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
@@ -23,6 +23,7 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
         <th>
           <button
             type="button"
+            :data-role="role.name"
             :aria-pressed="modelValue === role.name"
             @click="
               emit(
@@ -32,6 +33,7 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
             "
           >
             {{ role.name }}
+            <span v-if="role.conditional"> (when installed)</span>
           </button>
         </th>
         <td>{{ role.unit }}</td>
