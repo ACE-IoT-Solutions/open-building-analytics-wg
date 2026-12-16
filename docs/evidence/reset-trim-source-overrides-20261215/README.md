@@ -9,3 +9,9 @@ Validation: types/lint/build pass;81 frontend units pass.270 pinned inputcases Ã
 Desktop/mobile/200% geometry, blank/inert pending cells, full Unicode/combining/emoji/ligature and synthetic long decimals pass without clipping. All200x9 visible native fields and2000-row export parity pass. A standalone capacity-functional run passes100k full export and last-row reachability; no worker/UI latency tests ran. Original5ms/16.7ms budgets, warmups, samples and fields remain unchanged.
 
 Frozen source/package/dist manifest and actual staticdist are externally retained at `/tmp/oba-reset-trim-source-overrides-proof-20261215`; preview4280 serves this build. Independent review and separate Root quiet GO are required before one original timing cohort. The committed generatedproof includes all development failures, functional logs, exact equivalence packet/results/scripts, lexical test evidence and freeze.
+
+## First original performance acceptance: FAIL
+
+After independent CLEAR and explicit Root quiet GO, the original cohort ran once on frozen46df6908 assets at4280. R was paused and Root heavy jobs completed; user/system workloads stayed active and untouched. All11509 source/dist/package hashes match after the run. Originalspec SHA2564e76147ff2127bfbb5ce6a4165ad557736322c0bc51ee414860d90a2076f32ff remains unchanged.
+
+Workers pass: RESET median4.6ms/p954.8ms, TRIM median4.5ms/p954.7ms, against unchanged<5ms. UI median13.8ms/p9517.1ms fails unchanged<16.7ms. All20UI and25worker samples perrule remain preserved.100k capacity, last-row reachability, full export and zero outbound requests pass.2passed/1failed. The substantial UI improvement does not constitute acceptance. No retries occurred; Root was notified and the quietlease released immediately. `_generated/acceptance-first.tar.gz` preserves originalsamples/log/spec/config and postaffinity.
