@@ -2,6 +2,7 @@
 
 import math
 import sys
+from collections import deque
 from typing import Any
 from fractions import Fraction
 
@@ -194,9 +195,9 @@ def evaluate(rule, admitted):
                 result[k].append(None)
         result["summary"] = summarize([], True, n, p["coverageFloor"])
         return result, trace
-    histories = {k: [] for k in windows}
+    histories = {k: deque() for k in windows}
     baseline = None
-    transitions = []
+    transitions = deque()
     previous_state = None
     streak = None
     for i, us in enumerate(micros):
@@ -212,14 +213,14 @@ def evaluate(rule, admitted):
         known = state["state"]
         gap = i > 0 and micros[i] - micros[i - 1] != 60000000
         if gap or proof is not True:
-            histories = {k: [] for k in windows}
+            histories = {k: deque() for k in windows}
             baseline = None
-            transitions = []
+            transitions = deque()
             previous_state = None
             streak = None
         if known is None:
             baseline = None
-            transitions = []
+            transitions = deque()
             previous_state = None
         elif proof is True:
             if baseline is None:
@@ -232,7 +233,15 @@ def evaluate(rule, admitted):
             current["M"] = unknown("structural_branch_unavailable")
         for k, v in current.items():
             if v.value is None:
-                histories[k] = []
+                histories[k] = deque()
+        # Only completed intervals with no overlap at this row or any later cut expire.
+        # Keep crossing endpoints and chronological arithmetic order unchanged.
+        for k, history in histories.items():
+            left = t - windows[k]
+            while history and history[0][1] <= left:
+                history.popleft()
+        while transitions and transitions[0] <= t - 3600:
+            transitions.popleft()
         mode = number(cell(b["servedGroups"]["latestModeChangedColumn"])).value
         if mode is not None and Fraction.from_float(mode) > epoch:
             mode = None
