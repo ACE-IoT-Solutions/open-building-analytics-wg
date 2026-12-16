@@ -95,6 +95,12 @@ def copy_custody_inputs(source, target):
     )
     from scripts.unitary_profile_custody import PREIMAGES
 
+    from scripts.firstsix_sql_custody import CARD_PINS, PREIMAGES as SQL_PREIMAGES
+
+    for relative in CARD_PINS:
+        preimage = source / SQL_PREIMAGES / relative
+        if preimage.is_file():
+            paths.add(preimage)
     for condition in range(2, 16):
         relative = f"rules/g36.szvav/fc{condition:02}/card.yaml"
         preimage = source / PREIMAGES / relative

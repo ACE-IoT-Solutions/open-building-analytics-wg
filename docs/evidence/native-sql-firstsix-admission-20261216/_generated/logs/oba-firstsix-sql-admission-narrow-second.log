@@ -1,0 +1,65 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/tmp/oba-firstsix-sql-admission-env-20261216` and will be ignored; use `--active` to target the active environment instead
+..................F..................................................... [ 69%]
+...............................                                          [100%]
+=================================== FAILURES ===================================
+____________ test_projection_rejects_every_unreviewed_field[schema] ____________
+
+tmp_path = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1452/test_projection_rejects_every_12')
+mutation = 'schema'
+
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "roles",
+            "parameters",
+            "logic",
+            "pipeline",
+            "python",
+            "rust",
+            "sql_path",
+            "sql_status",
+            "sql_notes",
+            "revision",
+            "review_state",
+            "preimage",
+            "schema",
+        ],
+    )
+    def test_projection_rejects_every_unreviewed_field(tmp_path, mutation):
+        relative = next(iter(CARD_PINS))
+        for rel in [relative, str(PREIMAGES / relative), "spec/rule-card.schema.json"]:
+            path = tmp_path / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, path)
+        path = tmp_path / relative
+        document = deepcopy(json.loads(path.read_bytes()))
+        if mutation == "roles":
+            document["roles"]["required"].pop()
+        elif mutation == "parameters":
+            document["parameters"][0]["max"] += 1
+        elif mutation == "logic":
+            document["logic"]["steps"].append("Foreign procedure")
+        elif mutation == "pipeline":
+            document["pipeline"]["sourceScreening"]["sourceRuleId"] = "FC1"
+        elif mutation in {"python", "rust"}:
+            document["implementations"][mutation]["status"] = "not_implemented"
+        elif mutation.startswith("sql_"):
+            document["implementations"]["sql"][mutation[4:]] = "foreign"
+        elif mutation == "revision":
+            document["revision"] += 1
+        elif mutation == "review_state":
+            document["status"] = "verified"
+        else:
+            target = tmp_path / (
+                PREIMAGES / relative if mutation == "preimage" else Path("spec/rule-card.schema.json")
+            )
+            target.write_bytes(target.read_bytes() + b" ")
+        path.write_bytes(render(document))
+>       assert not preserves_card(tmp_path, relative, CARD_PINS[relative])
+E       AssertionError: assert not True
+E        +  where True = preserves_card(PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1452/test_projection_rejects_every_12'), 'rules/openfdd/ahu-ducthi/card.yaml', '004f25f594ec4cb161c24f849612847b1206291657e8eff669dbd0645b490a3c')
+
+conformance/tests/test_firstsix_sql_custody.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_firstsix_sql_custody.py::test_projection_rejects_every_unreviewed_field[schema]
+1 failed, 102 passed in 2.06s

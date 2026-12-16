@@ -23,7 +23,9 @@ class Poison:
 
 def admitted(root, slug="ahu-ducthi"):
     card = json.loads((ROOT / "rules/openfdd" / slug / "card.yaml").read_bytes())
-    card["implementations"]["sql"].update(status="implemented", path=binding.implementation_path(card["id"]))
+    card["implementations"]["sql"].update(
+        status="implemented", path=binding.implementation_path(card["id"])
+    )
     path = root / "rules/openfdd" / slug / "card.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(card))
@@ -35,11 +37,23 @@ def no_connect(*_, **__):
 
 
 @pytest.mark.parametrize("rule_id", binding.IDS)
-def test_real_nim_catalog_precedes_every_payload_and_dsn(monkeypatch, rule_id):
+def test_original_physical_nim_card_precedes_every_payload_and_dsn(tmp_path, monkeypatch, rule_id):
+    from scripts.firstsix_sql_custody import PREIMAGES
+
+    relative = Path("rules/openfdd") / rule_id[8:] / "card.yaml"
+    target = tmp_path / relative
+    target.parent.mkdir(parents=True)
+    target.write_bytes((ROOT / PREIMAGES / relative).read_bytes())
     monkeypatch.setattr(psycopg, "connect", no_connect)
     with pytest.raises(binding.ScreeningSQLError, match="unavailable") as failure:
         api.evaluate(
-            rule_id, Poison(), Poison(), Poison(), screening_binding=Poison(), dsn=Poison()
+            rule_id,
+            Poison(),
+            Poison(),
+            Poison(),
+            screening_binding=Poison(),
+            dsn=Poison(),
+            root=tmp_path,
         )
     assert failure.value.code == "not_implemented"
 

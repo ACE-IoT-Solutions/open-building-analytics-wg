@@ -166,7 +166,23 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
                     status="failing" if errors else "verified",
                     reason="; ".join(errors)
                     if errors
-                    else "Every independent vector passes Level 2.",
+                    else (
+                        "Every independent vector passes Level 2 on PostgreSQL; DuckDB is unsupported."
+                        if language == "sql"
+                        and card["id"]
+                        in {
+                            "openfdd." + slug
+                            for slug in (
+                                "ahu-ducthi",
+                                "ahu-satdev",
+                                "ahu-simul",
+                                "cmd-1",
+                                "dmp-1",
+                                "vlv-1",
+                            )
+                        }
+                        else "Every independent vector passes Level 2."
+                    ),
                     casesPassed=min(counts, default=0),
                 )
             elif implementation["status"] != "not_implemented":

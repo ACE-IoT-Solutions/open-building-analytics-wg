@@ -116,7 +116,10 @@ def validate_custody(root: Path) -> list[str]:
     new = json.loads((root / "spec/rule-card.schema.json").read_text())
     from scripts.unitary_profile_custody import before_profiles, preserves_global_card
 
-    new = before_profiles(new)
+    from scripts.firstsix_sql_custody import before_sql
+    from scripts.firstsix_sql_custody import preserves_card as preserves_firstsix_sql_card
+
+    new = before_profiles(before_sql(new))
     new["properties"]["pipeline"]["oneOf"] = new["properties"]["pipeline"]["oneOf"][:-1]
     new["allOf"] = new["allOf"][:-2]
     if new != old:
@@ -132,6 +135,7 @@ def validate_custody(root: Path) -> list[str]:
             preserved
             and (not (root / path).is_file() or digest(root / path) != expected)
             and not preserves_global_card(root, path, expected)
+            and not preserves_firstsix_sql_card(root, path, expected)
         ):
             errors.append(f"Preexisting protected file changed: {path}")
     return errors

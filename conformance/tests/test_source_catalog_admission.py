@@ -86,8 +86,12 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
             == "openfdd-ahu-screening-postgres-16b34032-v1"
         )
         for language, entry in card["implementations"].items():
-            if language in {"python", "rust"}:
+            if language in {"python", "rust", "sql"}:
                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
+                if language == "sql":
+                    from scripts.firstsix_sql_custody import sql_capability
+
+                    assert entry == sql_capability(identifier)
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
     for identifier in AIRCX_IDS | ECONOMIZER_IDS | VPACC_IDS | RESET_TRIM_IDS | SCHEDULE_IDS:

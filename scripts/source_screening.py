@@ -43,6 +43,10 @@ def validate_card(card, root=ROOT):
         "python": "packages/python/src/open_building_analytics/source_screening/public.py",
         "rust": "packages/rust/crates/oba-rules/src/screening_profile.rs",
     }
+    from scripts.firstsix_sql_custody import SQL_PATHS, sql_capability
+
+    if card["id"] in SQL_PATHS:
+        paths["sql"] = SQL_PATHS[card["id"]]
     for target, capability in card["implementations"].items():
         status = capability["status"]
         if status == "not_implemented":
@@ -54,6 +58,8 @@ def validate_card(card, root=ROOT):
             or capability["path"] != paths[target]
         ):
             errors.append(f"Screening {target} lacks the fixed admitted target binding")
+        elif target == "sql" and capability != sql_capability(card["id"]):
+            errors.append("Screening SQL metadata differs from reviewed six-card admission")
 
     return errors
 
