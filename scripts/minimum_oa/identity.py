@@ -1,0 +1,76 @@
+"""Closed profile identities and semantic uniqueness, independent of evaluator code."""
+
+from scripts.minimum_oa.constants import AUTHORITY, OUTPUT, PROFILE, RULE, TRANSPORT
+
+PIPELINE = {
+    "minimumOutdoorAir": {
+        "profileId": PROFILE,
+        "outputContractId": OUTPUT,
+        "requestSchema": "minimum-oa/v1/request.schema.json",
+        "responseSchema": "minimum-oa/v1/response.schema.json",
+        "diagnosticSchema": "minimum-oa/v1/diagnostic.schema.json",
+        "conformanceLevel": 1,
+    }
+}
+OUTPUTS = {
+    "kind": "exact-source-aggregate",
+    "schema": "minimum-oa/v1/response.schema.json",
+    "conformanceLevel": 1,
+    "fields": ["profileId", "equipmentId", "aggregate"],
+}
+
+
+def card_contract(card):
+    if card.get("pipeline") != PIPELINE or card.get("outputs") != OUTPUTS:
+        raise ValueError("OA identity requires exact aggregate pipeline/output contract")
+
+
+def manifest_identity(manifest):
+    expected = {
+        "schemaVersion": "oba-profile-membership-v2",
+        "profileId": PROFILE,
+        "transportId": TRANSPORT,
+        "authorityId": AUTHORITY,
+        "outputContractId": OUTPUT,
+        "conformanceLevel": 1,
+        "availability": "metadata_only",
+        "family": "openfdd",
+    }
+    if not isinstance(manifest, dict) or any(
+        manifest.get(k) != v or type(manifest.get(k)) is not type(v) for k, v in expected.items()
+    ):
+        raise ValueError("Cross-contract or qualified OA manifest")
+
+
+def capability_identity(record, reference):
+    expected = {
+        "schemaVersion": "oba-profile-capability-v2",
+        "profileId": PROFILE,
+        "outputContractId": OUTPUT,
+        "conformanceLevel": 1,
+        "status": "not_implemented",
+        "path": None,
+        "authorityId": AUTHORITY,
+        "membershipManifest": reference,
+    }
+    if (
+        not isinstance(record, dict)
+        or record != expected
+        or any(type(record.get(k)) is not type(v) for k, v in expected.items())
+    ):
+        raise ValueError("OA profile capability is available or cross-bound")
+
+
+def membership_identity(manifest, slugs):
+    cases = manifest.get("cases")
+    if not isinstance(cases, list) or any(
+        type(row) is not dict
+        or type(row.get("ruleId")) is not str
+        or type(row.get("caseId")) is not str
+        for row in cases
+    ):
+        raise ValueError("Invalid membership identity kinds")
+    identities = [(row["ruleId"], row["caseId"]) for row in cases]
+    expected = {(RULE, "oa1:" + slug) for slug in slugs}
+    if len(identities) != 101 or len(set(identities)) != 101 or set(identities) != expected:
+        raise ValueError("Missing/duplicate/foreign OA membership identity")
