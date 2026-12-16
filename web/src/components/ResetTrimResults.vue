@@ -307,7 +307,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
   white-space: nowrap;
 }
 .pending {
-  visibility: hidden;
+  opacity: 0;
 }
 .table-scroll {
   max-width: 100%;
