@@ -15,6 +15,7 @@ from scripts.validate_cards import validate  # noqa: E402 - repository tooling b
 
 def fixture_root(tmp_path):
     shutil.copytree(ROOT / "spec", tmp_path / "spec")
+    shutil.copytree(ROOT / "classifiers/unitary", tmp_path / "classifiers/unitary")
     shutil.copytree(ROOT / "rules/oba", tmp_path / "rules/oba")
     (tmp_path / "conformance/results").mkdir(parents=True)
     for name in ("results.schema.json", "provenance.py"):
