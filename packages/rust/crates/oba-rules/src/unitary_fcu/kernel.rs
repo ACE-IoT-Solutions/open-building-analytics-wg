@@ -431,7 +431,39 @@ pub fn run(id: &str, k: usize, r: Request) -> Value {
             ("not_assessed", Some("no_active_time"))
         }
     };
-    json!({"transportId":T,"policyId":P,"ruleId":id,"equipmentId":v["equipmentId"],"result":{"policyId":P,"raw":raws,"unsuppressedConfirmed":uns,"confirmed":conf,"summary":{"status":status,"reason":reason,"activeSeconds":active,"coveredSeconds":covered,"faultSeconds":fault}},"trace":{"timestampUtc":v["timestampsUtc"],"state":states,"processedMeans":means,"transitionCount":counts,"rawReason":reasons,"operatorSuppression":suppression,"heldSeconds":held,"segments":segments}})
+    use super::wire::object;
+    let summary = json!({"status":status,"reason":reason,"activeSeconds":active,"coveredSeconds":covered,"faultSeconds":fault});
+    let result = object([
+        ("policyId", Value::String(P.into())),
+        ("raw", Value::Array(raws)),
+        ("unsuppressedConfirmed", Value::Array(uns)),
+        ("confirmed", Value::Array(conf)),
+        ("summary", summary),
+    ]);
+    let means = Value::Object(
+        means
+            .into_iter()
+            .map(|(key, values)| (key, Value::Array(values)))
+            .collect(),
+    );
+    let trace = object([
+        ("timestampUtc", v["timestampsUtc"].clone()),
+        ("state", Value::Array(states)),
+        ("processedMeans", means),
+        ("transitionCount", Value::Array(counts)),
+        ("rawReason", Value::Array(reasons)),
+        ("operatorSuppression", Value::Array(suppression)),
+        ("heldSeconds", Value::Array(held)),
+        ("segments", Value::Array(segments)),
+    ]);
+    object([
+        ("transportId", Value::String(T.into())),
+        ("policyId", Value::String(P.into())),
+        ("ruleId", Value::String(id.into())),
+        ("equipmentId", v["equipmentId"].clone()),
+        ("result", result),
+        ("trace", trace),
+    ])
 }
 #[cfg(test)]
 mod tests {

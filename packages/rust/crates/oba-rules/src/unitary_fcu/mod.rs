@@ -3,6 +3,7 @@ mod json;
 mod kernel;
 mod projection;
 mod schema_order;
+mod wire;
 use serde_json::Value;
 fn evaluate_candidate(id: &str, raw: &str) -> Value {
     let k = match id {
