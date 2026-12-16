@@ -201,7 +201,7 @@ def validate(root=ROOT, card_path=None) -> dict[str, Any]:
         raise ValueError("Unknown/misbound OA registry key")
     manifest = checked(root, reference)
     validator("profile-membership.schema.json", root).validate(manifest)
-    manifest_identity(manifest)
+    manifest_identity(manifest, reference)
     if manifest["sourcePreservation"]["sha256"] != PRESERVATION_SHA:
         raise ValueError("Independent preservation authority changed")
     preserved = checked(root, manifest["sourcePreservation"])
@@ -227,7 +227,7 @@ def validate(root=ROOT, card_path=None) -> dict[str, Any]:
             raise ValueError("OA card profile key differs")
         record = global_record["profiles"][PROFILE]
         validator("profile-capability.schema.json", root).validate(record)
-        capability_identity(record, reference)
+        capability_identity(record, reference, language)
     known = expected_sources(root)
     membership_identity(manifest, known)
     kinds, refusals = set(), 0
@@ -283,7 +283,7 @@ def validate(root=ROOT, card_path=None) -> dict[str, Any]:
         "aggregateCases": 89,
         "sourceRefusals": 12,
         "kinds": sorted(kinds),
-        "availability": "metadata_only",
+        "availability": manifest["availability"],
         "evaluatorsExecuted": False,
     }
 

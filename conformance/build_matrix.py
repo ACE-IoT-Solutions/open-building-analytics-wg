@@ -24,8 +24,12 @@ def load_reports(paths, root=ROOT):
         if "evaluationProfile" in report or report.get("schemaVersion") == "oba-profile-report-v1":
             raise ValueError("Profile report cannot enter the global report namespace")
         if any(
-            r.get("ruleId", "").startswith("g36.szvav.")
-            and r.get("caseId", "").startswith("native:")
+            r.get("ruleId") == "openfdd.oa-1"
+            or r.get("caseId", "").startswith("oa1:")
+            or (
+                r.get("ruleId", "").startswith("g36.szvav.")
+                and r.get("caseId", "").startswith("native:")
+            )
             for r in report.get("results", [])
         ):
             raise ValueError("Native profile rows cannot enter global reports")
@@ -47,7 +51,12 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
     reports = [
         r
         for r in reports
-        if "evaluationProfile" not in r and r.get("schemaVersion") != "oba-profile-report-v1"
+        if "evaluationProfile" not in r
+        and r.get("schemaVersion") != "oba-profile-report-v1"
+        and not any(
+            row.get("ruleId") == "openfdd.oa-1" or row.get("caseId", "").startswith("oa1:")
+            for row in r.get("results", [])
+        )
     ]
     digest = corpus_digest(root)
     rows = []
@@ -238,6 +247,25 @@ def markdown(matrix):
     for rule in matrix["rules"]:
         cells = [rule["languages"][lang]["status"] for lang in LANGUAGES]
         lines.append("| " + " | ".join([rule["id"], rule["status"]] + cells) + " |")
+    for rule in matrix["rules"]:
+        for profile_id, profile in rule.get("profiles", {}).items():
+            if profile.get("conformanceLevel") != 1:
+                continue
+            lines += [
+                "",
+                f"## {rule['id']}: aggregate profile Level 1",
+                "",
+                profile_id,
+                "",
+                "Global language cells above remain separate from this aggregate-only evidence.",
+                "",
+                "| Language | Aggregate Level 1 status | Cases |",
+                "|---|---|---|",
+            ]
+            for language, cell in profile["languages"].items():
+                lines.append(
+                    f"| {language} | {cell['status']} | {cell['casesPassed']}/{cell['casesRequired']} |"
+                )
     lines.extend(
         ["", "Missing, stale, incomplete and failed reports cannot establish verification.", ""]
     )

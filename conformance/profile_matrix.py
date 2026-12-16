@@ -5,6 +5,10 @@ import jsonschema
 
 
 def profile_cells(root, card, reports):
+    if card.get("id") == "openfdd.oa-1":
+        from conformance.minimum_oa import profile_cells as oa_cells
+
+        return oa_cells(root, card, reports)
     if (
         card.get("family") != "g36.szvav"
         or not (root / "spec/evaluation-profiles/registry.json").exists()

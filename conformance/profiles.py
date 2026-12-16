@@ -7,6 +7,7 @@ from conformance.unitary_fcu import loads
 
 REGISTRY = "spec/evaluation-profiles/registry.json"
 SZVAV = "oba-unitary-szvav-json-v1"
+MINIMUM_OA = "openfdd-minimum-oa-postgres-16b34032-v1"
 SZVAV_CONDITIONS = {f"g36.szvav.fc{n:02}": n for n in range(2, 16)}
 
 
@@ -47,6 +48,10 @@ def preservation(root, reference):
 
 
 def membership(root, profile_id):
+    if profile_id == MINIMUM_OA:
+        from conformance.minimum_oa import membership as oa_membership
+
+        return oa_membership(root)
     registry = loads((root / REGISTRY).read_bytes())
     jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
     reference = registry["profiles"].get(profile_id)
@@ -79,6 +84,10 @@ def membership(root, profile_id):
 
 def profile_digest(root, language, profile_id):
     """Domain-separated profile provenance; a global digest cannot substitute."""
+    if profile_id == MINIMUM_OA:
+        from conformance.minimum_oa import profile_digest as oa_digest
+
+        return oa_digest(root, language)
     from conformance.provenance import corpus_digest
     from conformance.unitary_szvav import authority_paths
 
@@ -120,6 +129,10 @@ def profile_digest(root, language, profile_id):
 
 
 def capability(card, language, profile_id, reference, root):
+    if profile_id == MINIMUM_OA:
+        from conformance.minimum_oa import capability as oa_capability
+
+        return oa_capability(root, card, language, reference)
     selected = card.get("id")
     if type(selected) is not str or selected not in SZVAV_CONDITIONS:
         raise ValueError("Unknown noncanonical profile card identity")
@@ -175,6 +188,14 @@ def validate_report(report, root):
     required = {(r["ruleId"], r["caseId"]) for r in manifest["cases"]}
     if len(keys) != len(set(keys)) or set(keys) != required:
         raise ValueError("Duplicate, missing, unknown or cross-profile result membership")
+    expected_level = 1 if profile == MINIMUM_OA else 2
+    if any(
+        type(row["level"]) is not int or row["level"] != expected_level for row in report["results"]
+    ):
+        raise ValueError("Profile result has a different conformance level")
+    if profile == MINIMUM_OA:
+        card = loads((root / "rules/openfdd/oa-1/card.yaml").read_bytes())
+        capability(card, report["language"], profile, reference, root)
     if any(r["pass"] and r["differences"] for r in report["results"]):
         raise ValueError("Passing profile result contains differences")
     return report["corpusDigest"] == profile_digest(root, report["language"], profile)
