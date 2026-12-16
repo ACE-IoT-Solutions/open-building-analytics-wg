@@ -149,5 +149,5 @@ def preserves_generated_index(root: Path, relative: str, original_sha: str) -> b
         and original_sha == "326cf123f418067546d69ae80dbff83b4729680db69ec52512b3de1678236b55"
         and (root / relative).is_file()
         and digest(root / relative)
-        == "5b48632a199c576a2aa65a861fbfced1d8bd6b349134fcbfd9cbed9e8f7c6a76"
+        == "2ee7ba5a476b7842c2769c45bd2c37cd1114780ab7cecf11085c98e00b3a3c0a"
     )

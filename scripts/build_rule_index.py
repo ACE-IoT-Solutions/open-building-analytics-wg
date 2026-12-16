@@ -33,6 +33,13 @@ def targets() -> list[dict[str, Any]]:
     return result
 
 
+def vector_count(directory: Path) -> int:
+    """Count canonical CSV cases and structured requests once per vector folder."""
+    return len(
+        {p.parent for name in ("case.json", "request.json") for p in directory.glob("*/" + name)}
+    )
+
+
 def build() -> dict[str, Any]:
     planned = targets()
     families = {row["family"] for row in planned}
@@ -51,7 +58,7 @@ def build() -> dict[str, Any]:
                 "revision": card["revision"],
                 "status": card["status"],
                 "path": path.relative_to(ROOT).as_posix(),
-                "vectorCount": len(list(path.parent.glob("vectors/*/case.json"))),
+                "vectorCount": vector_count(path.parent / "vectors"),
             }
         )
     if len({row["id"] for row in cards}) != len(cards):
