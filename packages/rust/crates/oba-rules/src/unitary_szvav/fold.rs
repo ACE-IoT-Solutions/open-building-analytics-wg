@@ -383,7 +383,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                     fault_seconds: f,
                 });
                 if running {
-                    for (_symbol, (bank, handle)) in &mut banks {
+                    for (bank, handle) in banks.values_mut() {
                         bank.hold(at, now + end, r.number_at(*handle, row));
                     }
                 }
