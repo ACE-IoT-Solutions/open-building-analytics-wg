@@ -1,0 +1,90 @@
+"""Read-only source/vector inventory; no oracle or detector execution."""
+from pathlib import Path
+import hashlib
+import json
+import tarfile
+from collections import Counter
+
+ROOT = Path(__file__).resolve().parents[4]
+OUT = Path(__file__).resolve().parent
+PROFILE = ROOT / "spec/profiles/openfdd-ahu-screening-postgres-16b34032-v1"
+PORTABLE = ROOT / "docs/evidence/source-screening-portable-custody-20261216/_generated"
+SLUGS = ("ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1")
+
+
+def sha(body):
+    return hashlib.sha256(body).hexdigest()
+
+
+def files(folder):
+    return {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in sorted(folder.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.parts}
+
+
+index = json.loads((PORTABLE / "archive-index.json").read_bytes())
+archive_path = PORTABLE / "original-checkpoint.tar.gz"
+assert sha(archive_path.read_bytes()) == index["archiveSha256"]
+with tarfile.open(archive_path) as archive:
+    names = archive.getnames()
+    assert len(names) == len(set(names)) == len(index["files"]) == 1057
+    for record in index["files"]:
+        stream = archive.extractfile(record["path"])
+        assert stream is not None
+        body = stream.read()
+        assert len(body) == record["bytes"] and sha(body) == record["sha256"]
+    stream = archive.extractfile("upstream/original-source-manifest.json")
+    manifest = json.loads(stream.read())
+    assert manifest["commit"] == "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+    assert len(manifest["files"]) == 51
+    for row in manifest["files"]:
+        stream = archive.extractfile("upstream/" + row["path"])
+        assert stream is not None and sha(stream.read()) == row["sha256"]
+
+for row in manifest["files"]:
+    frozen = Path("/tmp/oba-openfdd-ahu-six-source-oracle-20261214") / row["path"]
+    assert sha(frozen.read_bytes()) == row["sha256"]
+
+cards, vectors = {}, []
+for slug in SLUGS:
+    folder = ROOT / "rules/openfdd" / slug
+    card = json.loads((folder / "card.yaml").read_bytes())
+    assert card["implementations"]["sql"]["status"] == "not_implemented"
+    cards[card["id"]] = dict(sourceBinding=card["pipeline"]["sourceScreening"],
+                            sqlCapability=card["implementations"]["sql"],
+                            cardSha256=sha((folder / "card.yaml").read_bytes()))
+    for path in sorted((folder / "vectors").glob("*/case.json")):
+        case = json.loads(path.read_bytes())
+        vectors.append(dict(ruleId=card["id"], caseId=case["id"], kind=case["kind"],
+                            files=files(path.parent)))
+assert len(vectors) == 159
+fixture_index = ROOT / "docs/evidence/source-screening-native-admission/fixture-custody.json"
+fixtures = json.loads(fixture_index.read_bytes())["fixtures"]
+assert len(fixtures) == 183
+for row in fixtures:
+    for name, digest in row["files"].items():
+        assert sha((ROOT / row["path"] / name).read_bytes()) == digest
+admission = ROOT / "docs/evidence/openfdd-ahu-screening-admission"
+controls = files(admission / "parameter-admission-controls")
+controls.update(files(admission / "refusal-controls"))
+for name in ["column-admission-controls.json"]:
+    path = admission / name
+    controls[str(path.relative_to(ROOT))] = sha(path.read_bytes())
+for path in [ROOT / "docs/evidence/source-screening-rust-config-overlay/hand-controls-v2.jsonl",
+             fixture_index, ROOT / "docs/evidence/source-screening-native-admission/_generated/requests.jsonl"]:
+    controls[str(path.relative_to(ROOT))] = sha(path.read_bytes())
+parameter_count = sum(len(json.loads((admission / "parameter-admission-controls" / (slug + ".json")).read_bytes())["controls"]) for slug in SLUGS)
+column_count = len(json.loads((admission / "column-admission-controls.json").read_bytes())["controls"])
+typed_count = len((ROOT / "docs/evidence/source-screening-rust-config-overlay/hand-controls-v2.jsonl").read_text().splitlines())
+assert (parameter_count, column_count, typed_count) == (57, 16, 44)
+result = dict(sourceCommit=manifest["commit"], portableArchiveSha256=index["archiveSha256"],
+              archiveMemberCount=1057, sourceMembers=manifest["files"], cards=cards,
+              publicVectorCount=159, publicVectorsByRule=dict(Counter(r["ruleId"] for r in vectors)),
+              vectors=vectors, privateFixtureCount=183,
+              privateFixtureCategories=dict(Counter(r["category"] for r in fixtures)),
+              privateFixtures=fixtures, profileFiles=files(PROFILE), controlFilePins=controls,
+              typedParameterControls=parameter_count, columnControls=column_count, correctedTypedControls=typed_count,
+              current51SourceBytesMatchPinnedManifest=True,
+              portableGitComparisonSha256=sha((PORTABLE / "source-commit-comparison.json").read_bytes()),
+              scienceExecuted=False, sqlCapabilitiesChanged=False)
+(OUT / "inventory.json").write_text(json.dumps(result, indent=2) + "\n")
+print("Verified archive1057/source51/public159/private183; no detector execution")
