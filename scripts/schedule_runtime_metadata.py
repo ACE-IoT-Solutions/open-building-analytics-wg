@@ -9,6 +9,14 @@ from scripts.schedule_runtime_source_locations import source_path
 PROFILE = "openfdd-schedule-runtime-pg17.12-source-v1"
 EVIDENCE = "docs/evidence/openfdd-schedule-runtime-metadata-20261215"
 KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate_off", "irregular"}
+INVENTORIES = {
+    "source-custody.json": "52ba852f2f5f943edfbeaee8ed1c6b694409590addf5e5eaef8e60a6d6df481b",
+    "protected-preimages.json": "cfaf4e2d12d78e45ecfc7e975fc133fdc79fe716085806f6190f148c0d7adb21",
+}
+BYTECODE = (
+    "docs/evidence/openfdd-schedule-runtime-source-contract-20261215/"
+    "pg17-qualification/__pycache__/observe.cpython-313.pyc"
+)
 
 
 def digest(path):
@@ -34,9 +42,19 @@ def validate_schedule_runtime(path: Path, root: Path) -> list[str]:
     for role in card["roles"]["required"] + card["roles"]["optional"]:
         if any(roles.get(role["name"], {}).get(k) != role[k] for k in ("unit", "quantityKind")):
             errors.append(f"Qualified role mismatch: {role['name']}")
+    native = {
+        "python": "packages/python/src/open_building_analytics/schedule_runtime/public.py",
+        "rust": "packages/rust/crates/oba-rules/src/schedule_runtime/mod.rs",
+    }
     for language, impl in card["implementations"].items():
-        if impl["status"] != "not_implemented" or impl["path"] is not None:
-            errors.append(f"Premature capability: {language}")
+        unavailable = impl["status"] == "not_implemented" and impl["path"] is None
+        implemented = (
+            language in native
+            and impl["status"] == "implemented"
+            and impl["path"] == native[language]
+        )
+        if not (unavailable or implemented):
+            errors.append(f"Unsupported capability or implementation path: {language}")
     corpus = json.loads((base / "_generated" / f"{slug}-corpus.json").read_text())["members"]
     kinds = set()
     for member in corpus:
@@ -69,9 +87,22 @@ def validate_schedule_runtime(path: Path, root: Path) -> list[str]:
 
 
 def validate_custody(root: Path) -> list[str]:
+    """Preserve source authority and prior rule content through this native admission.
+
+    The whole-checkout snapshot records the earlier metadata-only phase. Its code,
+    reports and generated assets are historical evidence, not a future code freeze.
+    """
     evidence = root / EVIDENCE / "_generated"
     errors = []
+    for name, expected in INVENTORIES.items():
+        if digest(evidence / name) != expected:
+            errors.append(f"Historical custody inventory changed: {name}")
+    if errors:
+        return errors
     for path, expected in json.loads((evidence / "source-custody.json").read_text()).items():
+        # This single snapshot entry is generated interpreter bytecode, not source.
+        if path == BYTECODE:
+            continue
         if not source_path(root, path).is_file() or digest(source_path(root, path)) != expected:
             errors.append(f"Source/hand custody changed: {path}")
     for name, key in [("oba-roles.json", "roles"), ("sources.json", "sources")]:
@@ -88,13 +119,12 @@ def validate_custody(root: Path) -> list[str]:
     if new != old:
         errors.append("Existing schema branches changed")
     protected = json.loads((evidence / "protected-preimages.json").read_text())
-    allowed = {
-        "spec/rule-card.schema.json",
-        "spec/roles/oba-roles.json",
-        "spec/sources.json",
-        "scripts/validate_cards.py",
-    }
     for path, expected in protected.items():
-        if path not in allowed and (not (root / path).is_file() or digest(root / path) != expected):
+        preserved = path.startswith(("rules/", "classifiers/", "licenses/")) or path in {
+            "LICENSE",
+            "docs/LICENSING.md",
+            "docs/THIRD_PARTY_NOTICES.md",
+        }
+        if preserved and (not (root / path).is_file() or digest(root / path) != expected):
             errors.append(f"Preexisting protected file changed: {path}")
     return errors

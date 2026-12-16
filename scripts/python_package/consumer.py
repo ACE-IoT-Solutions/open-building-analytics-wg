@@ -97,6 +97,7 @@ def main():
     econ, aircx = helper(root, "economizer"), helper(root, "aircx")
     vpacc = helper(root, "vpacc")
     reset_trim = helper(root, "reset_trim")
+    schedule = helper(root, "schedule_runtime")
     cards = sorted((root / "rules").rglob("card.yaml"))
     bundled = {json.loads(p.read_text())["id"]: p for p in card_paths()}
     assert oba.list_rules() == sorted(bundled) and len(bundled) == len(cards)
@@ -133,9 +134,16 @@ def main():
         if card["implementations"]["python"]["status"] not in {"implemented", "verified"}:
             continue
         pipeline, count = card["pipeline"], 0
-        for path in sorted(card_path.parent.glob("vectors/*/case.json")):
-            case = json.loads(path.read_text())
-            if "resetTrim" in pipeline:
+        pattern = "request.json" if "scheduleRuntime" in pipeline else "case.json"
+        for path in sorted(card_path.parent.glob(f"vectors/*/{pattern}")):
+            # Refused raw JSON must reach the installed API without a parse/redump.
+            case = {} if "scheduleRuntime" in pipeline else json.loads(path.read_text())
+            literal: dict[str, Any] = {}
+            if "scheduleRuntime" in pipeline:
+                literal = schedule.decode_case(path, card["id"], root=root)
+                expected_digest.update(path.with_name("expected.json").read_bytes())
+                expected, case_id = literal["expected"], literal["id"]
+            elif "resetTrim" in pipeline:
                 literal = reset_trim.decode_case(path, card["id"], root=root)
                 expected_digest.update(path.read_bytes())
                 expected, case_id = literal["expected"], literal["case_id"]
@@ -156,7 +164,13 @@ def main():
                 )
                 if source and case.get("pollSeconds") is not None:
                     params["pollSeconds"] = case["pollSeconds"]
-                if "resetTrim" in pipeline:
+                if "scheduleRuntime" in pipeline:
+                    try:
+                        actual = oba.evaluate_schedule_runtime(card["id"], literal["request"])
+                    except oba.ScheduleRuntimeError as error:
+                        actual = error.envelope()
+                    errors = schedule.compare(actual, expected)
+                elif "resetTrim" in pipeline:
                     from open_building_analytics.reset_trim import evaluate_request
 
                     # Both historical loader labels own the same untouched JSON ABI;
@@ -247,8 +261,9 @@ def main():
                 assert not errors, (card["id"], case_id, loader, errors)
                 outputs.append(actual)
             encoded = [json.dumps(item, sort_keys=True, allow_nan=False) for item in outputs]
-            if "resetTrim" in pipeline:
-                assert not reset_trim.compare(outputs[0], outputs[1]), (
+            if "resetTrim" in pipeline or "scheduleRuntime" in pipeline:
+                exact = schedule if "scheduleRuntime" in pipeline else reset_trim
+                assert not exact.compare(outputs[0], outputs[1]), (
                     card["id"],
                     case_id,
                     "full parity",
@@ -257,6 +272,7 @@ def main():
                 assert encoded[0] == encoded[1], (card["id"], case_id, "full parity")
             parity.update(encoded[0].encode())
             count += 1
+        assert count, (card["id"], "native card has no installed-package acceptance cases")
         counts[card["id"]] = count
     imported = {}
     for name, module in tuple(sys.modules.items()):

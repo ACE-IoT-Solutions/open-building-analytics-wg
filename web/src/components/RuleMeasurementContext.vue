@@ -1,0 +1,61 @@
+<script setup lang="ts">
+import type { Rule } from "../lib/content";
+import AhuSchematic from "./AhuSchematic.vue";
+import AircxDefinition from "./AircxDefinition.vue";
+import ScheduleRuntimeDefinition from "./ScheduleRuntimeDefinition.vue";
+import SourceProfileDetails from "./SourceProfileDetails.vue";
+import SourceScreeningDetails from "./SourceScreeningDetails.vue";
+import EconomizerFigures from "./EconomizerFigures.vue";
+import ResetTrimDefinition from "./ResetTrimDefinition.vue";
+import VpaccDefinition from "./VpaccDefinition.vue";
+import UnitaryFigures from "./UnitaryFigures.vue";
+defineProps<{ rule: Rule; highlighted: string }>();
+</script>
+<template>
+  <AircxDefinition v-if="rule.aircxPresentation" :rule="rule" />
+  <ScheduleRuntimeDefinition
+    v-else-if="'scheduleRuntime' in rule.pipeline"
+    :rule="rule"
+  />
+  <SourceProfileDetails
+    v-else-if="rule.sourceProfile"
+    :rule="rule"
+    :profile="rule.sourceProfile"
+    :highlighted="highlighted"
+  />
+  <SourceScreeningDetails
+    v-else-if="'sourceScreening' in rule.pipeline"
+    :rule="rule"
+  />
+  <section
+    v-else-if="'economizerScreening' in rule.pipeline"
+    aria-label="Economizer source context"
+  >
+    <p>
+      These six draft screens use explicit equipment, passive weather and
+      same-preheat-coil qualifications. Python and Rust provide native batch
+      APIs; the implementation table records availability for each target.
+    </p>
+    <EconomizerFigures :figures="rule.economizerFigures || []" />
+  </section>
+  <ResetTrimDefinition v-else-if="'resetTrim' in rule.pipeline" :rule="rule" />
+  <VpaccDefinition v-else-if="'vpacc' in rule.pipeline" :rule="rule" />
+  <section
+    v-else-if="'unitary' in rule.pipeline"
+    aria-label="Unitary equipment context"
+  >
+    <p>{{ rule.figureData.equipment.textAlternative }}</p>
+    <UnitaryFigures :figures="rule.unitaryFigures || []" />
+    <p>
+      This draft uses its own unitary state and reporting policy. All native
+      implementations are unavailable; the multi-zone AHU schematic and
+      operating-state classifier do not apply to this page.
+    </p>
+  </section>
+  <AhuSchematic
+    v-else
+    :roles="rule.figureData.equipment.highlightRoles"
+    :text-alternative="rule.figureData.equipment.textAlternative"
+    :highlighted="highlighted"
+  />
+</template>
