@@ -102,7 +102,13 @@ impl Decimal {
         digits
     }
     pub fn le_micros(&self, micros: i128) -> bool {
-        &self.units * ten(6) <= BigInt::from(micros) * ten(self.scale)
+        // Cancel the same strictly positive decimal factor on both sides.
+        // This preserves integer comparison for all signs without rounding.
+        match self.scale.cmp(&6) {
+            std::cmp::Ordering::Less => &self.units * ten(6 - self.scale) <= BigInt::from(micros),
+            std::cmp::Ordering::Equal => self.units <= BigInt::from(micros),
+            std::cmp::Ordering::Greater => self.units <= BigInt::from(micros) * ten(self.scale - 6),
+        }
     }
 }
 pub fn rendered_float(value: f64) -> String {
@@ -127,6 +133,51 @@ pub fn exact_seconds(micros: i128) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cancelled_microsecond_comparison_matches_original_integer_expression() {
+        let units = [
+            "0",
+            "1",
+            "-1",
+            "999999",
+            "-999999",
+            "1000000",
+            "-1000000",
+            "999999999999999999999999999999999999999999999999999999999999999999",
+            "-999999999999999999999999999999999999999999999999999999999999999999",
+        ];
+        let micros = [
+            i128::MIN,
+            i128::MIN + 1,
+            -1_000_001,
+            -1_000_000,
+            -999_999,
+            -1,
+            0,
+            1,
+            999_999,
+            1_000_000,
+            1_000_001,
+            i128::MAX - 1,
+            i128::MAX,
+        ];
+        for unit in units {
+            for scale in [0, 1, 5, 6, 7, 19, 1000] {
+                let decimal = Decimal {
+                    units: unit.parse().unwrap(),
+                    scale,
+                };
+                for value in micros {
+                    let old = &decimal.units * ten(6) <= BigInt::from(value) * ten(scale);
+                    assert_eq!(
+                        decimal.le_micros(value),
+                        old,
+                        "{unit} scale={scale} micros={value}"
+                    );
+                }
+            }
+        }
+    }
     #[test]
     fn integer_seconds_rendering_matches_original_decimal_lexemes() {
         let mut values = vec![
