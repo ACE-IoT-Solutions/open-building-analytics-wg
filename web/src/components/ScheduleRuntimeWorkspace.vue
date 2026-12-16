@@ -259,6 +259,9 @@ onUnmounted(() => {
     display: block;
     margin-block: 1rem;
   }
+  input[type="file"] {
+    max-width: 100%;
+  }
   textarea {
     display: block;
     width: 100%;
