@@ -25,8 +25,8 @@ The rules remain educational reference screening logic, not commissioned control
 Validation: web lint,89 unit tests, vue-tsc, normal production build (including generated
 type freshness and worker boundary checks), changed-file Prettier, authored length,
 relative links and diff whitespace checks pass. The build retains existing large-chunk
-warnings. No browser accessibility audit, timing acceptance or numerical runtime replay
-was run for this metadata-only patch. Source review confirms semantic article/headings,
+warnings. At the initial source checkpoint, no browser accessibility audit was run.
+No timing acceptance or numerical runtime replay was run. Source review confirms semantic article/headings,
 lists, links and loading/failure status messages remain present.
 
 The fresh worktree initially lacked ignored WASM artifacts. The repository-root snapshot
@@ -36,3 +36,24 @@ then used a read-only copy of `/tmp/oba-reset-main-margin-20261216/web/pkg`, pin
 snapshot's kernel provenance or numerical behavior. No WASM source or worker changed.
 Generated content provenance churn from the build was restored before commit; canonical
 cards, matrix, source register and generated catalog bytes remain unchanged.
+
+
+Focused browser follow-up: the changed `#requirements/economizer` route passes two
+Playwright Chromium tests (dark and light), each covering desktop1280px,390px and
+200% root text sizing at1280px. All five categories, current capability labels,
+source-review limits and exact link href targets render. Axe reports zero violations
+in all six layouts; document width never exceeds viewport width. No page errors or
+workers are created. Screenshots were captured for each layout; the reviewer visually
+inspected dark390px and light200% text screenshots for readable wrapping. Text sizing
+is a200% readability check, not a claim of actual browser-zoom equivalence or general
+assistive-technology certification. External legal links were checked as href targets,
+not fetched or reverified. No rule target evaluation or numerical execution occurred.
+
+The first browser attempt failed during test discovery because Node required a JSON
+import attribute. Its log/report remain preserved. Switching the test fixture to
+readFileSync fixed the harness; the next focused run passed both tests. No product UI
+failure or source change was needed. The run used the already built isolated UI via
+Vite preview on4197, with the same compile-only WASM dependency above. No full browser
+suite or strict performance test ran. Browser evidence and screenshots are in
+[`_generated/browser`](_generated/browser/second-run.log); the maintained focused test is
+[`web/browser/economizer-requirements.spec.ts`](../../../web/browser/economizer-requirements.spec.ts).
