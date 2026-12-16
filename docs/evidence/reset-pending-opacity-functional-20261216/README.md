@@ -23,13 +23,15 @@ unchanged functional/lifecycle tests pass; the all70 scientific bulk and unchang
 
 Original pending test was run unchanged once and failed exactly at its toBeHidden proxy:
 Playwright considers opacity0 CSS-visible. Its source, JSON/log and trace remain preserved.
-The proposed replacement is review-pending and has NOT run. It replaces only that pending
+Root reviewed the exact replacement at fec594f2; its first execution passed without retry.
+It replaces only that pending
 proxy with actual blank PNG decoding plus opacity0/native inert/aria-hidden/no native markers,
 all five focus owners, real pointer/Tab/Find/selection and AX checks. Ready is still visible/
 opaque; original Clear hidden assertion stays and refusal/Clear display:none checks strengthen
 it. The helper never hides content or changes product styles/text/rows, and decodes the
 captured PNG offscreen. Original action/endpoint/performance budgets remain byte-identical.
-Do not claim an unchanged standard pending-test pass or acceptance from this checkpoint.
+Sixteen focused standard tests pass (15 unchanged plus the reviewed pending correction).
+Do not relabel the original assertion as passing or claim performance acceptance.
 
 All first setup/harness failures are retained: wrong environment import name; custody worker
 URL resolved against site root; missing fail-fast allowed an interrupted content pre-step;
@@ -43,5 +45,14 @@ preexisting absent node:fs/node:assert typings, outside the app typecheck's norm
 
 External proof bodies/scripts/logs and raw screenshots are preserved at
 `/tmp/oba-reset-pending-opacity-proof-20261216`. No timing claim or source authority/expected
-result change is included. Root reviews the exact strengthened pending-test diff before its
-first execution and reviews complete semantics before any performance diagnostic.
+result change is included. Root reviewed the exact strengthened pending-test diff before its first execution.
+Independent source/archive review still precedes any performance diagnostic.
+
+Final post-custody confirms source, all package members and actual HTTP assets unchanged
+through the functional checks. One portable archive contains11127 unique regular members,
+all streamed/reread size+hash without extraction,123966108 uncompressed bytes. Archive
+`/tmp/oba-reset-pending-opacity-functional-20261216.tar.gz`,40734474 bytes, SHA256
+`3db3f7e3ae0bdabe9402e0f6079ecf7b1b927d3c2a3d9daa908f47332b8d6417`.
+Internal ledger SHA256 `26b72e8f2ed1797d805c3fe9601763c739b08d106b535f83a86718abd1e09a77`.
+The archive preserves all first failures, full requests/exports/PNGs, actual baseline bodies,
+candidate delta, source/test snapshots, drivers and logs. No timing or push is authorized.
