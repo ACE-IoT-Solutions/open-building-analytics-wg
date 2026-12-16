@@ -1,6 +1,6 @@
 # Independent native draft coverage ledger
 
-247 complete native request/expected/authority triples are hand assertions expanded
+249 complete native request/expected/authority triples are hand assertions expanded
 mechanically from source and primitive arithmetic. All are DRAFT, requiring independent
 source-semantic review before any authority freeze. Schema, clock-copy and duration
 checks supply literal integrity only. No candidate kernel was read or executed.
@@ -16,6 +16,7 @@ checks supply literal integrity only. No candidate kernel was read or executed.
 | Current targets and command AND masking | distinct-cooling-target; false-AND-missing and command99/100 |
 | FC06thermal/station/noMAT three-valued OR | base, station-false/true and no-MAT variants |
 | FC06linear derived total | linear-total versus squared-ratio discriminator |
+| FC06true distance masks missing/domain unknown | true-distance-masks-missing-total and true-distance-masks-zero-total; null rawReason, immediatetrue, fault60 |
 | FC06guard/domain/local overflow | guard-below, negative-demand, total-zero/negative, derived-overflow-M12/M18, finite-overflow |
 | FC06zero/tiny current denominator versus means | zero-denominator, tiny-denominator-overflow, tiny-denominator-zero-numerator |
 | Finite percentages beyond100, no clamp | station-above100-unclamped |
@@ -45,6 +46,6 @@ here is derived-only. Global admission remains unchanged.
 
 Rebuild only from the frozen source packet and explicit author scripts, in this order:
 expand_szvav_hand, counter, features, flow, cut, defaults, reporting, numeric, timing,
-means, summary, structure, alternates, neighbors, events; then validate_szvav_hand and
+means, summary, structure, alternates, neighbors, events, mask_delta; then validate_szvav_hand and
 index_szvav_hand. Each name is a local Python script. Never replace expectations with
 candidate execution or automatically evaluate the registry as an oracle.

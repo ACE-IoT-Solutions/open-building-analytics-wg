@@ -1,6 +1,6 @@
 # Native hand authority draft status
 
-247 literal cases cover the seven named minimum kinds for14rules. They are draft
+249 literal cases cover the seven named minimum kinds for14rules. They are draft
 hand authority pending source-semantic and independent review. Schema checks and
 array/duration reconciliation pass; these checks establish no detector conformance.
 The approved feature cohort is drafted in the coverage ledger; independent source-semantic
@@ -32,3 +32,9 @@ All author scripts remain under500 lines. Ruff and configured-interpreter pyrefl
 pass; an initial pyrefly invocation used the wrong interpreter/import root, corrected with
 explicit Python3.13 and local script search path. Runtime schema stub protocol typing is
 cast only at the concrete jsonschema class constructor; no detector types are suppressed.
+
+Independent247-case semantic peer found no wrong expectation but held feature completion
+for missing FC06true-distance OR masks of missing_required_input/input_ineligible.
+Two additive cases now make these explicit with selected station totalnull/0, guard8>=6
+and distance8>0true. Original247 request/expected/authority bytes remain unchanged.
+Peer delta review, author freeze and native replay remain OPEN.
