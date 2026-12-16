@@ -49,3 +49,9 @@ expand_szvav_hand, counter, features, flow, cut, defaults, reporting, numeric, t
 means, summary, structure, alternates, neighbors, events, mask_delta; then validate_szvav_hand and
 index_szvav_hand. Each name is a local Python script. Never replace expectations with
 candidate execution or automatically evaluate the registry as an oracle.
+
+Authority metadata amendment: final index projects current hand assertion arrays,
+and the validator cross-checks them. The generated amendment custody retains106 old
+authority byte streams and all pre-repair request/expected hashes. This is metadata
+integrity, not additional scientific coverage; all249 numerical expectations remain
+byte-exact through the full rebuild. Independent repair review is OPEN.

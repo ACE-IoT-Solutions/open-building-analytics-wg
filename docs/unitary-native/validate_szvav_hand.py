@@ -39,6 +39,12 @@ def main():
     for case in cases:
         data = json.loads((case / "expected.json").read_text())
         trace = data["trace"]
+        authority = json.loads((case / "authority.json").read_text())
+        assert authority["assertedRaw"] == data["result"]["raw"], (case, "assertedRaw")
+        assert authority["assertedConfirmed"] == data["result"]["confirmed"], (
+            case,
+            "assertedConfirmed",
+        )
         request = json.loads((case / "request.json").read_text())
         assert trace["timestampUtc"] == request["timestampsUtc"], case
         count = len(trace["timestampUtc"])
@@ -52,6 +58,7 @@ def main():
         "cases": len(cases),
         "schemaErrors": errors,
         "shapeAndDurationReconciliation": "pass",
+        "currentAuthorityAssertionConsistency": "pass",
         "scope": "schema and literal invariants only; no predicate/source admission or conformance",
     }
     (BASE / "szvav-hand-validation.json").write_text(json.dumps(receipt, indent=2) + "\n")

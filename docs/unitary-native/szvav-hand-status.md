@@ -43,3 +43,18 @@ The actual repository file-length gate initially failed on expanded JSON traces 
 the generated digest index. An explicit narrow allowlist now covers only these
 mechanical JSON triples and their one draft manifest; authored Python/prose/schemas
 remain capped. The repository gate passes without minifying or rewriting case bytes.
+
+Independent249-case delta review held106 stale inherited assertion arrays (104old,
+2new), despite correct explicit derivations and hand expected literals. This is a
+metadata consistency defect. All106 before-authority byte streams and SHA256s are
+preserved under _generated/authority-metadata-amendment-20261216, with peer findings
+and a before-receipt pinning all498 request/expected files. Old git commits remain.
+
+The shared feature save helper and final index now project CURRENT assertedRaw and
+assertedConfirmed from the already explicit hand expected assertion arrays. This
+format projection does not generate numerical answers or create independent science.
+Source-current derivations remain authoritative; the preserved old metadata records
+ancestor assertions only. The validator rejects disagreement, including a tested
+injected stale array. Full249-case regeneration preserves all498 request/expected
+bytes exactly, and all106 old-authority custody hashes verify. Peer repair review,
+freeze and native comparison remain OPEN.

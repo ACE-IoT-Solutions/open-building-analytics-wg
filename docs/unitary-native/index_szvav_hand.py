@@ -38,6 +38,10 @@ def main():
     for path in sorted((BASE / "szvav-hand-cases").iterdir()):
         authority_path = path / "authority.json"
         authority = json.loads(authority_path.read_text())
+        # Format projection of existing explicit hand assertions, never evaluation.
+        expected = json.loads((path / "expected.json").read_text())
+        authority["assertedRaw"] = expected["result"]["raw"]
+        authority["assertedConfirmed"] = expected["result"]["confirmed"]
         authority.update(
             sourceBaseline="cd360b6b",
             sourcePins="../../szvav-hand-source-pins.json",

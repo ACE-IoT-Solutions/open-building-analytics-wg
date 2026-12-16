@@ -51,6 +51,9 @@ def save_case(name, data, derivation):
     path = OUT / name
     path.mkdir(parents=True, exist_ok=True)
     data["authority"]["derivation"] = derivation
+    # Keep current assertions aligned when inheriting an ancestor envelope.
+    data["authority"]["assertedRaw"] = data["expected"]["result"]["raw"]
+    data["authority"]["assertedConfirmed"] = data["expected"]["result"]["confirmed"]
     for kind, value in data.items():
         (path / f"{kind}.json").write_text(json.dumps(value, indent=2) + "\n")
 
