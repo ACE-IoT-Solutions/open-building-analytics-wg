@@ -1,0 +1,46 @@
+{
+  "authority": "Existing APAR object-kind/required-key and input missing-column contracts; no scientific numerical expectations. Frozen before the empty-key normalization source edit.",
+  "cases": [
+    {
+      "id": "native-empty-optional-object",
+      "input": "list()",
+      "expected": "accept"
+    },
+    {
+      "id": "json-empty-optional-object",
+      "input": "{}",
+      "expected": "accept"
+    },
+    {
+      "id": "json-empty-array-refuses-object",
+      "input": "[]",
+      "code": "invalid_configuration",
+      "path": "/commands"
+    },
+    {
+      "id": "empty-required-object",
+      "input": "{}",
+      "required": [
+        "heatingColumn"
+      ],
+      "code": "invalid_configuration",
+      "path": "/commands/heatingColumn"
+    },
+    {
+      "id": "empty-columns-object",
+      "input": "{}",
+      "requiredColumns": [
+        "z",
+        "a"
+      ],
+      "code": "missing_column",
+      "path": "/columns/a"
+    },
+    {
+      "id": "empty-columns-array",
+      "input": "[]",
+      "code": "invalid_input",
+      "path": "/columns"
+    }
+  ]
+}

@@ -21,9 +21,11 @@
     (!length(x) || (!is.null(names(x)) && !anyNA(names(x)) &&
       !anyDuplicated(names(x))))
   if (!valid) .oba_apar_config_error(path, "expected an object")
-  unknown <- sort(setdiff(names(x), allowed), method = "radix")
+  keys <- names(x)
+  if (is.null(keys)) keys <- character()
+  unknown <- sort(setdiff(keys, allowed), method = "radix")
   if (length(unknown)) .oba_apar_config_error(paste0(path, "/", .oba_pointer(unknown[1])))
-  missing <- sort(setdiff(required, names(x)), method = "radix")
+  missing <- sort(setdiff(required, keys), method = "radix")
   if (length(missing)) .oba_apar_config_error(paste0(path, "/", .oba_pointer(missing[1])))
   invisible(x)
 }
@@ -59,13 +61,15 @@
     (!length(columns) || (!is.null(names(columns)) && !anyNA(names(columns)) &&
       !anyDuplicated(names(columns)) && all(nzchar(names(columns)))))
   if (!valid) .oba_apar_error("invalid_input", "/columns", "expected named columns")
-  for (name in sort(names(columns), method = "radix")) {
+  column_names <- names(columns)
+  if (is.null(column_names)) column_names <- character()
+  for (name in sort(column_names, method = "radix")) {
     if (!.oba_apar_array(columns[[name]]) || length(columns[[name]]) != length(times)) {
       .oba_apar_error("invalid_input", paste0("/columns/", .oba_pointer(name)),
         "column shape differs from timestamps")
     }
   }
-  missing <- sort(setdiff(.oba_apar_required_columns(binding, description), names(columns)),
+  missing <- sort(setdiff(.oba_apar_required_columns(binding, description), column_names),
     method = "radix")
   if (length(missing)) .oba_apar_error("missing_column",
     paste0("/columns/", .oba_pointer(missing[1])), "bound column is missing")

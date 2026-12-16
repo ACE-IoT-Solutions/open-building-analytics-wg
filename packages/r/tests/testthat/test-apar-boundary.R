@@ -122,3 +122,29 @@ test_that("APAR original clock projection refuses invented minute links", {
   expect_error(clock(list(1767225600, "2026-01-01T00:01:00.0000001Z")),
     class = "oba_apar_error")
 })
+
+
+test_that("empty objects retain object-kind and sorted missing-key semantics", {
+  parse <- openbuildinganalytics:::.oba_apar_parse_json
+  validate <- openbuildinganalytics:::.oba_apar_object
+  error <- function(code, path, expression) {
+    result <- tryCatch(force(expression), oba_apar_error = identity)
+    expect_s3_class(result, "oba_apar_error")
+    expect_identical(result$code, code)
+    expect_identical(result$path, path)
+  }
+  expect_invisible(validate(list(), "heatingColumn", character(), "/commands"))
+  expect_invisible(validate(parse("{}"), "heatingColumn", character(), "/commands"))
+  error("invalid_configuration", "/commands",
+    validate(parse("[]"), "heatingColumn", character(), "/commands"))
+  error("invalid_configuration", "/commands/heatingColumn",
+    validate(parse("{}"), "heatingColumn", "heatingColumn", "/commands"))
+  binding <- list(occupancyColumn = "z", mode = list(kind = "supplied", column = "a"),
+    commands = list())
+  description <- list(roles = character(), symbols = character(), changeover = FALSE)
+  shape <- openbuildinganalytics:::.oba_apar_input_shape
+  error("missing_column", "/columns/a",
+    shape(list(timestamps = list(), columns = parse("{}")), binding, description))
+  error("invalid_input", "/columns",
+    shape(list(timestamps = list(), columns = parse("[]")), binding, description))
+})
