@@ -38,6 +38,18 @@ SUFFIXES = {
 }
 
 
+def generated_szvav_public_literal(relative: Path) -> bool:
+    """Exact generator destinations, not a general native-vector/source exemption."""
+    parts = relative.parts
+    if len(parts) not in {6, 7} or parts[:3] != ("web", "public", "vectors"):
+        return False
+    if parts[3] not in {f"g36.szvav.fc{i:02}" for i in range(2, 16)} or parts[4] != "native":
+        return False
+    return (len(parts) == 6 and parts[5] == "index.json") or (
+        len(parts) == 7 and parts[6] in {"request.json", "expected.json", "authority.json"}
+    )
+
+
 def main() -> int:
     failures = []
     for path in ROOT.rglob("*"):
@@ -69,6 +81,10 @@ def main() -> int:
                 and "native-vectors" in relative.parts
                 and path.name in {"request.json", "expected.json", "authority.json"}
             )
+            # scripts/unitary_szvav_presentation.py publishes the same pinned literal
+            # triples (native_cases verifies identity) and machine-written hash indexes.
+            # Exact fourteen IDs/paths only; generators, prose and schemas stay checked.
+            or generated_szvav_public_literal(relative)
             # Byte-exact runtime resource copies of the pinned generated definitions.
             or relative.as_posix()
             in {
