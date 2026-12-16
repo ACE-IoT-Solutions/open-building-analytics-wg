@@ -116,6 +116,8 @@ def main() -> int:
             }
             # Exact-commit 38-member source/renderer bundle; OBA wrappers remain checked.
             or relative.parts[:4] == ("packages", "sql", "openfdd_profile", "upstream")
+            # Exact51-member MIT source/compiler snapshot; validated by its fixed manifest.
+            or relative.parts[:4] == ("packages", "sql", "source_screening", "upstream")
             or relative.parts[:3] == ("spec", "roles", "upstream")
             or relative.parts[:2] == ("spec", "ontologies")
             or relative.parts[:2] == ("web", "pkg")

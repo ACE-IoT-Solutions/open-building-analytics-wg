@@ -34,7 +34,7 @@ def read(path):
 
 
 @pytest.mark.parametrize("path", CARDS, ids=lambda p: p.parent.name)
-def test_card_has_only_two_admitted_fixed_profile_targets(path):
+def test_card_has_only_reviewed_fixed_profile_targets(path):
     card = read(path)
     assert not list(validator("rule-card.schema.json", ROOT).iter_errors(card))
     assert not validate_card(card, ROOT)
@@ -42,9 +42,9 @@ def test_card_has_only_two_admitted_fixed_profile_targets(path):
     assert all(
         c["status"] == "not_implemented" and c["path"] is None
         for target, c in card["implementations"].items()
-        if target not in {"python", "rust"}
+        if target not in {"python", "rust", "sql"}
     )
-    for target in ("python", "rust"):
+    for target in ("python", "rust", "sql"):
         assert card["implementations"][target]["status"] in {"implemented", "verified"}
     cases = [read(p) for p in path.parent.glob("vectors/*/case.json")]
     assert {"healthy", "fault", "boundary", "missing", "gate_off", "gap", "irregular"} <= {

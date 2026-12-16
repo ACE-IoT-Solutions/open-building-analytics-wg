@@ -1,0 +1,586 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/tmp/oba-firstsix-sql-admission-env-20261216` and will be ignored; use `--active` to target the active environment instead
+...............FFFFFFF........................................           [100%]
+=================================== FAILURES ===================================
+__________ test_matrix_cli_exit_status_and_written_artifact[fresh-0] ___________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an0')
+scenario = 'fresh', expected_code = 0
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in [
+            "build_matrix.py",
+            "provenance.py",
+            "profiles.py",
+            "profile_matrix.py",
+            "unitary_fcu.py",
+        ]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+>       data = report(corpus)
+               ^^^^^^^^^^^^^^
+
+conformance/tests/test_contract.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_contract.py:59: in report
+    "corpusDigest": corpus_digest(root, "python"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/provenance.py:54: in corpus_digest
+    paths.extend(shared["authority_paths"](root))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an0/conformance/unitary_fcu.py:53: in authority_paths
+    inventory = _inventory(root)
+                ^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an0/conformance/unitary_fcu.py:38: in _inventory
+    body = (root / INVENTORY).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an0/conformance/_generated/unitary_fcu_authority.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an0/conformance/_generated/unitary_fcu_authority.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_____ test_matrix_cli_exit_status_and_written_artifact[not-expressible-0] ______
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an1')
+scenario = 'not-expressible', expected_code = 0
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in [
+            "build_matrix.py",
+            "provenance.py",
+            "profiles.py",
+            "profile_matrix.py",
+            "unitary_fcu.py",
+        ]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+>       data = report(corpus)
+               ^^^^^^^^^^^^^^
+
+conformance/tests/test_contract.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_contract.py:59: in report
+    "corpusDigest": corpus_digest(root, "python"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/provenance.py:54: in corpus_digest
+    paths.extend(shared["authority_paths"](root))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an1/conformance/unitary_fcu.py:53: in authority_paths
+    inventory = _inventory(root)
+                ^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an1/conformance/unitary_fcu.py:38: in _inventory
+    body = (root / INVENTORY).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an1/conformance/_generated/unitary_fcu_authority.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an1/conformance/_generated/unitary_fcu_authority.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+________ test_matrix_cli_exit_status_and_written_artifact[no-reports-1] ________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an2')
+scenario = 'no-reports', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in [
+            "build_matrix.py",
+            "provenance.py",
+            "profiles.py",
+            "profile_matrix.py",
+            "unitary_fcu.py",
+        ]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+>       data = report(corpus)
+               ^^^^^^^^^^^^^^
+
+conformance/tests/test_contract.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_contract.py:59: in report
+    "corpusDigest": corpus_digest(root, "python"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/provenance.py:54: in corpus_digest
+    paths.extend(shared["authority_paths"](root))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an2/conformance/unitary_fcu.py:53: in authority_paths
+    inventory = _inventory(root)
+                ^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an2/conformance/unitary_fcu.py:38: in _inventory
+    body = (root / INVENTORY).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an2/conformance/_generated/unitary_fcu_authority.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an2/conformance/_generated/unitary_fcu_authority.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_______ test_matrix_cli_exit_status_and_written_artifact[missing-case-1] _______
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an3')
+scenario = 'missing-case', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in [
+            "build_matrix.py",
+            "provenance.py",
+            "profiles.py",
+            "profile_matrix.py",
+            "unitary_fcu.py",
+        ]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+>       data = report(corpus)
+               ^^^^^^^^^^^^^^
+
+conformance/tests/test_contract.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_contract.py:59: in report
+    "corpusDigest": corpus_digest(root, "python"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/provenance.py:54: in corpus_digest
+    paths.extend(shared["authority_paths"](root))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an3/conformance/unitary_fcu.py:53: in authority_paths
+    inventory = _inventory(root)
+                ^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an3/conformance/unitary_fcu.py:38: in _inventory
+    body = (root / INVENTORY).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an3/conformance/_generated/unitary_fcu_authority.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an3/conformance/_generated/unitary_fcu_authority.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+__________ test_matrix_cli_exit_status_and_written_artifact[stale-1] ___________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an4')
+scenario = 'stale', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in [
+            "build_matrix.py",
+            "provenance.py",
+            "profiles.py",
+            "profile_matrix.py",
+            "unitary_fcu.py",
+        ]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+>       data = report(corpus)
+               ^^^^^^^^^^^^^^
+
+conformance/tests/test_contract.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_contract.py:59: in report
+    "corpusDigest": corpus_digest(root, "python"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/provenance.py:54: in corpus_digest
+    paths.extend(shared["authority_paths"](root))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an4/conformance/unitary_fcu.py:53: in authority_paths
+    inventory = _inventory(root)
+                ^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an4/conformance/unitary_fcu.py:38: in _inventory
+    body = (root / INVENTORY).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an4/conformance/_generated/unitary_fcu_authority.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an4/conformance/_generated/unitary_fcu_authority.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+__________ test_matrix_cli_exit_status_and_written_artifact[failed-1] __________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an5')
+scenario = 'failed', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in [
+            "build_matrix.py",
+            "provenance.py",
+            "profiles.py",
+            "profile_matrix.py",
+            "unitary_fcu.py",
+        ]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+>       data = report(corpus)
+               ^^^^^^^^^^^^^^
+
+conformance/tests/test_contract.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_contract.py:59: in report
+    "corpusDigest": corpus_digest(root, "python"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/provenance.py:54: in corpus_digest
+    paths.extend(shared["authority_paths"](root))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an5/conformance/unitary_fcu.py:53: in authority_paths
+    inventory = _inventory(root)
+                ^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an5/conformance/unitary_fcu.py:38: in _inventory
+    body = (root / INVENTORY).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an5/conformance/_generated/unitary_fcu_authority.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an5/conformance/_generated/unitary_fcu_authority.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+__ test_matrix_cli_exit_status_and_written_artifact[claimed-without-report-1] __
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an6')
+scenario = 'claimed-without-report', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in [
+            "build_matrix.py",
+            "provenance.py",
+            "profiles.py",
+            "profile_matrix.py",
+            "unitary_fcu.py",
+        ]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+>       data = report(corpus)
+               ^^^^^^^^^^^^^^
+
+conformance/tests/test_contract.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_contract.py:59: in report
+    "corpusDigest": corpus_digest(root, "python"),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/provenance.py:54: in corpus_digest
+    paths.extend(shared["authority_paths"](root))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an6/conformance/unitary_fcu.py:53: in authority_paths
+    inventory = _inventory(root)
+                ^^^^^^^^^^^^^^^^
+../../var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an6/conformance/unitary_fcu.py:38: in _inventory
+    body = (root / INVENTORY).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an6/conformance/_generated/unitary_fcu_authority.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1458/test_matrix_cli_exit_status_an6/conformance/_generated/unitary_fcu_authority.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[fresh-0]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[not-expressible-0]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[no-reports-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[missing-case-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[stale-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[failed-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[claimed-without-report-1]
+7 failed, 55 passed in 5.98s

@@ -150,7 +150,9 @@ def historical_schema(document):
     }
     from scripts.unitary_profile_custody import before_profiles
 
-    result = before_schedule(before_profiles(document), "schema")
+    from scripts.firstsix_sql_custody import before_sql
+
+    result = before_schedule(before_profiles(before_sql(document)), "schema")
     assert result["properties"]["pipeline"]["oneOf"].pop() == pipeline
     assert result["allOf"][-2:] == [branch, reverse]
     del result["allOf"][-2:]
@@ -161,15 +163,19 @@ def historical_schema(document):
 
 
 def preceding_card_bytes(root, path):
-    """Peel only the exact fourteen reviewed unitary capability additions."""
-    from scripts.unitary_profile_custody import PREIMAGES, preserves_global_card
+    """Peel only independently pinned SQL6 and unitary14 capability metadata."""
+    from scripts.firstsix_sql_custody import CARD_PINS, PREIMAGES as SQL_PREIMAGES, preserves_card
+    from scripts.unitary_profile_custody import PREIMAGES as SZ_PREIMAGES, preserves_global_card
     from scripts.schedule_runtime_metadata import EVIDENCE
 
     relative = path.relative_to(root).as_posix()
+    if relative in CARD_PINS:
+        assert preserves_card(root, relative, CARD_PINS[relative]), relative
+        return (root / SQL_PREIMAGES / relative).read_bytes()
     if relative in {f"rules/g36.szvav/fc{n:02}/card.yaml" for n in range(2, 16)}:
         pins = read(root / EVIDENCE / "_generated/protected-preimages.json")
         assert preserves_global_card(root, relative, pins[relative]), relative
-        return (root / PREIMAGES / relative).read_bytes()
+        return (root / SZ_PREIMAGES / relative).read_bytes()
     return path.read_bytes()
 
 

@@ -1,0 +1,645 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/tmp/oba-firstsix-sql-admission-env-20261216` and will be ignored; use `--active` to target the active environment instead
+...................F.................................................... [  5%]
+........................................................................ [ 11%]
+.......................s................................................ [ 17%]
+...FFFFFFF.................................F............................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+...............................................................F........ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+___ test_prior_card_role_and_source_content_survives_scoped_vpacc_admission ____
+
+    def test_prior_card_role_and_source_content_survives_scoped_vpacc_admission():
+        import hashlib
+    
+        baseline = ROOT / "docs/evidence/aircx-current-adoption/_generated"
+        old_roles = json.loads((baseline / "base-roles.json").read_text())
+        from conformance.tests.reset_trim_admission_support import (
+            historical_roles,
+            historical_sources,
+            prove_admission,
+        )
+    
+        prove_admission(ROOT)
+        current = historical_roles(json.loads((ROOT / "spec/roles/oba-roles.json").read_text()))
+        by_name = {item["name"]: item for item in current["roles"]}
+        assert len(old_roles["roles"]) == 56 and len(by_name) == 78
+        assert all(by_name[item["name"]] == item for item in old_roles["roles"])
+        old_sources = json.loads((baseline / "base-sources.json").read_text())
+        by_id = {
+            item["id"]: item
+            for item in historical_sources(json.loads((ROOT / "spec/sources.json").read_text()))[
+                "sources"
+            ]
+        }
+        assert all(by_id[item["id"]] == item for item in old_sources["sources"])
+        records = json.loads(
+            (ROOT / "docs/evidence/aircx-final-admission/prior87-current-base.json").read_text()
+        )["files"]
+        cards = [item for item in records if item["path"].endswith("/card.yaml")]
+        assert len(cards) == 87
+        for item in cards:
+            from conformance.tests.vpacc_admission_support import historical_bytes
+    
+>           assert (
+                hashlib.sha256(historical_bytes(ROOT, ROOT / item["path"])).hexdigest()
+                == item["sha256"]
+            )
+E           AssertionError: assert '435bfc3188cb...f8b57027d48f8' == '218912216ce0...c20977b542f9c'
+E             
+E             - 218912216ce09ec5d0699877fa0346c6cb8e1e549b48d7c5a27c20977b542f9c
+E             + 435bfc3188cb7b2eea2bc87e62947bc85c4bd66cca11998ced3f8b57027d48f8
+
+conformance/tests/test_aircx_content.py:166: AssertionError
+__________ test_matrix_cli_exit_status_and_written_artifact[fresh-0] ___________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an0')
+scenario = 'fresh', expected_code = 0
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in ["build_matrix.py", "provenance.py"]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+        data = report(corpus)
+        if scenario == "missing-case":
+            data["results"].pop(0)
+        elif scenario == "stale":
+            data["corpusDigest"] = "0" * 64
+        elif scenario == "failed":
+            data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+        arguments = []
+        if scenario != "no-reports":
+            path = corpus / "report.json"
+            path.write_text(json.dumps(data))
+            arguments.append(str(path))
+        out = corpus / "matrix.json"
+        markdown_path = corpus / "matrix.md"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(corpus / "conformance/build_matrix.py"),
+                *arguments,
+                "--out",
+                str(out),
+                "--markdown",
+                str(markdown_path),
+            ],
+            cwd=corpus,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+>       assert result.returncode == expected_code, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an0/conformance/build_matrix.py", line 286, in <module>
+E             raise SystemExit(main())
+E                              ~~~~^^
+E           File "/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an0/conformance/build_matrix.py", line 255, in main
+E             from conformance.profiles import load_profile_reports
+E         ModuleNotFoundError: No module named 'conformance.profiles'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/oba-firstsix-sql-admission-env-20261216/bin/python', '/private/var/folders/pw/ms0yjfhd5ns...rom conformance.profiles import load_profile_reports\nModuleNotFoundError: No module named \'conformance.profiles\'\n').returncode
+
+conformance/tests/test_contract.py:225: AssertionError
+_____ test_matrix_cli_exit_status_and_written_artifact[not-expressible-0] ______
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an1')
+scenario = 'not-expressible', expected_code = 0
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in ["build_matrix.py", "provenance.py"]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+        data = report(corpus)
+        if scenario == "missing-case":
+            data["results"].pop(0)
+        elif scenario == "stale":
+            data["corpusDigest"] = "0" * 64
+        elif scenario == "failed":
+            data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+        arguments = []
+        if scenario != "no-reports":
+            path = corpus / "report.json"
+            path.write_text(json.dumps(data))
+            arguments.append(str(path))
+        out = corpus / "matrix.json"
+        markdown_path = corpus / "matrix.md"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(corpus / "conformance/build_matrix.py"),
+                *arguments,
+                "--out",
+                str(out),
+                "--markdown",
+                str(markdown_path),
+            ],
+            cwd=corpus,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+>       assert result.returncode == expected_code, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an1/conformance/build_matrix.py", line 286, in <module>
+E             raise SystemExit(main())
+E                              ~~~~^^
+E           File "/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an1/conformance/build_matrix.py", line 255, in main
+E             from conformance.profiles import load_profile_reports
+E         ModuleNotFoundError: No module named 'conformance.profiles'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/oba-firstsix-sql-admission-env-20261216/bin/python', '/private/var/folders/pw/ms0yjfhd5ns...rom conformance.profiles import load_profile_reports\nModuleNotFoundError: No module named \'conformance.profiles\'\n').returncode
+
+conformance/tests/test_contract.py:225: AssertionError
+________ test_matrix_cli_exit_status_and_written_artifact[no-reports-1] ________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an2')
+scenario = 'no-reports', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in ["build_matrix.py", "provenance.py"]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+        data = report(corpus)
+        if scenario == "missing-case":
+            data["results"].pop(0)
+        elif scenario == "stale":
+            data["corpusDigest"] = "0" * 64
+        elif scenario == "failed":
+            data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+        arguments = []
+        if scenario != "no-reports":
+            path = corpus / "report.json"
+            path.write_text(json.dumps(data))
+            arguments.append(str(path))
+        out = corpus / "matrix.json"
+        markdown_path = corpus / "matrix.md"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(corpus / "conformance/build_matrix.py"),
+                *arguments,
+                "--out",
+                str(out),
+                "--markdown",
+                str(markdown_path),
+            ],
+            cwd=corpus,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == expected_code, result.stdout + result.stderr
+>       assert out.is_file() and markdown_path.is_file()
+E       AssertionError: assert (False)
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an2/matrix.json').is_file
+
+conformance/tests/test_contract.py:226: AssertionError
+_______ test_matrix_cli_exit_status_and_written_artifact[missing-case-1] _______
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an3')
+scenario = 'missing-case', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in ["build_matrix.py", "provenance.py"]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+        data = report(corpus)
+        if scenario == "missing-case":
+            data["results"].pop(0)
+        elif scenario == "stale":
+            data["corpusDigest"] = "0" * 64
+        elif scenario == "failed":
+            data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+        arguments = []
+        if scenario != "no-reports":
+            path = corpus / "report.json"
+            path.write_text(json.dumps(data))
+            arguments.append(str(path))
+        out = corpus / "matrix.json"
+        markdown_path = corpus / "matrix.md"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(corpus / "conformance/build_matrix.py"),
+                *arguments,
+                "--out",
+                str(out),
+                "--markdown",
+                str(markdown_path),
+            ],
+            cwd=corpus,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == expected_code, result.stdout + result.stderr
+>       assert out.is_file() and markdown_path.is_file()
+E       AssertionError: assert (False)
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an3/matrix.json').is_file
+
+conformance/tests/test_contract.py:226: AssertionError
+__________ test_matrix_cli_exit_status_and_written_artifact[stale-1] ___________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an4')
+scenario = 'stale', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in ["build_matrix.py", "provenance.py"]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+        data = report(corpus)
+        if scenario == "missing-case":
+            data["results"].pop(0)
+        elif scenario == "stale":
+            data["corpusDigest"] = "0" * 64
+        elif scenario == "failed":
+            data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+        arguments = []
+        if scenario != "no-reports":
+            path = corpus / "report.json"
+            path.write_text(json.dumps(data))
+            arguments.append(str(path))
+        out = corpus / "matrix.json"
+        markdown_path = corpus / "matrix.md"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(corpus / "conformance/build_matrix.py"),
+                *arguments,
+                "--out",
+                str(out),
+                "--markdown",
+                str(markdown_path),
+            ],
+            cwd=corpus,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == expected_code, result.stdout + result.stderr
+>       assert out.is_file() and markdown_path.is_file()
+E       AssertionError: assert (False)
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an4/matrix.json').is_file
+
+conformance/tests/test_contract.py:226: AssertionError
+__________ test_matrix_cli_exit_status_and_written_artifact[failed-1] __________
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an5')
+scenario = 'failed', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in ["build_matrix.py", "provenance.py"]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+        data = report(corpus)
+        if scenario == "missing-case":
+            data["results"].pop(0)
+        elif scenario == "stale":
+            data["corpusDigest"] = "0" * 64
+        elif scenario == "failed":
+            data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+        arguments = []
+        if scenario != "no-reports":
+            path = corpus / "report.json"
+            path.write_text(json.dumps(data))
+            arguments.append(str(path))
+        out = corpus / "matrix.json"
+        markdown_path = corpus / "matrix.md"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(corpus / "conformance/build_matrix.py"),
+                *arguments,
+                "--out",
+                str(out),
+                "--markdown",
+                str(markdown_path),
+            ],
+            cwd=corpus,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == expected_code, result.stdout + result.stderr
+>       assert out.is_file() and markdown_path.is_file()
+E       AssertionError: assert (False)
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an5/matrix.json').is_file
+
+conformance/tests/test_contract.py:226: AssertionError
+__ test_matrix_cli_exit_status_and_written_artifact[claimed-without-report-1] __
+
+corpus = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an6')
+scenario = 'claimed-without-report', expected_code = 1
+
+    @pytest.mark.parametrize(
+        "scenario, expected_code",
+        [
+            ("fresh", 0),
+            ("not-expressible", 0),
+            ("no-reports", 1),
+            ("missing-case", 1),
+            ("stale", 1),
+            ("failed", 1),
+            ("claimed-without-report", 1),
+        ],
+    )
+    def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_code):
+        """Invoke the actual CLI in its own fixture root, rather than testing an exit helper."""
+        import shutil
+        import subprocess
+    
+        for name in ["build_matrix.py", "provenance.py"]:
+            shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
+        if scenario in {"not-expressible", "claimed-without-report"}:
+            path = corpus / "rules/oba/first/card.yaml"
+            card = json.loads(path.read_text())
+            if scenario == "not-expressible":
+                card["implementations"]["cdl"].update(
+                    expressible=False, reason="Procedural test fixture is outside the CDL subset."
+                )
+            else:
+                (corpus / "packages/rust").mkdir()
+                (corpus / "packages/rust/kernel.rs").write_text("pub fn predicate() -> bool { true }\n")
+                card["implementations"]["rust"].update(
+                    path="packages/rust/kernel.rs", status="implemented"
+                )
+            path.write_text(json.dumps(card))
+        data = report(corpus)
+        if scenario == "missing-case":
+            data["results"].pop(0)
+        elif scenario == "stale":
+            data["corpusDigest"] = "0" * 64
+        elif scenario == "failed":
+            data["results"][0].update({"pass": False, "differences": ["deliberate comparison failure"]})
+        arguments = []
+        if scenario != "no-reports":
+            path = corpus / "report.json"
+            path.write_text(json.dumps(data))
+            arguments.append(str(path))
+        out = corpus / "matrix.json"
+        markdown_path = corpus / "matrix.md"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(corpus / "conformance/build_matrix.py"),
+                *arguments,
+                "--out",
+                str(out),
+                "--markdown",
+                str(markdown_path),
+            ],
+            cwd=corpus,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == expected_code, result.stdout + result.stderr
+>       assert out.is_file() and markdown_path.is_file()
+E       AssertionError: assert (False)
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1457/test_matrix_cli_exit_status_an6/matrix.json').is_file
+
+conformance/tests/test_contract.py:226: AssertionError
+_ test_prior_104_science_survives_explicit_vpacc_representation_and_admission __
+
+    def test_prior_104_science_survives_explicit_vpacc_representation_and_admission():
+        baseline = json.loads((ROOT / EVIDENCE / "prior104-science.json").read_text())
+        assert len(baseline["cards"]) == 104
+        assert baseline["vectorFiles"] == sum(row["vectorFiles"] for row in baseline["cards"]) == 8541
+        assert sum(row["vectors"] for row in baseline["cards"]) == 2924
+        for row in baseline["cards"]:
+            card = ROOT / row["card"]
+            paths = [card, *sorted((card.parent / "vectors").rglob("*"))]
+            digest = hashlib.sha256()
+            from conformance.tests.vpacc_admission_support import historical_bytes, prior_science_paths
+    
+            for path in prior_science_paths(ROOT, paths):
+                if path.is_file():
+                    digest.update(
+                        path.relative_to(ROOT).as_posix().encode()
+                        + b"\0"
+                        + historical_bytes(ROOT, path)
+                        + b"\0"
+                    )
+>           assert digest.hexdigest() == row["sha256"]
+E           AssertionError: assert '48a7857a87f9...40862a434ba03' == 'be5c1ab9be8b...45cf21a4ca190'
+E             
+E             - be5c1ab9be8ba73e476d576d1d515da9f07a4403b9aa19281ca45cf21a4ca190
+E             + 48a7857a87f96c678e335805e5fb8a1d591bff827122980f4a140862a434ba03
+
+conformance/tests/test_economizer_metadata.py:95: AssertionError
+__________________ test_rust_package_authoritative_inventory ___________________
+
+    def test_rust_package_authoritative_inventory() -> None:
+        root = Path(__file__).resolve().parents[2]
+>       assert synchronize(root, check=True) == []
+E       AssertionError: assert ['bundle/mani...rd.yaml', ...] == []
+E         
+E         Left contains 7 more items, first extra item: 'bundle/manifest.json'
+E         Use -v to get more diff
+
+conformance/tests/test_rust_package.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_aircx_content.py::test_prior_card_role_and_source_content_survives_scoped_vpacc_admission
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[fresh-0]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[not-expressible-0]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[no-reports-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[missing-case-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[stale-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[failed-1]
+FAILED conformance/tests/test_contract.py::test_matrix_cli_exit_status_and_written_artifact[claimed-without-report-1]
+FAILED conformance/tests/test_economizer_metadata.py::test_prior_104_science_survives_explicit_vpacc_representation_and_admission
+FAILED conformance/tests/test_rust_package.py::test_rust_package_authoritative_inventory
+10 failed, 1234 passed, 1 skipped in 320.69s (0:05:20)

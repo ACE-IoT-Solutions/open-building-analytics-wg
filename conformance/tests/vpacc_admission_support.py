@@ -1,6 +1,5 @@
 """Strict historical projections for the explicitly reviewed VPACC admission overlay."""
 
-from copy import deepcopy
 import json
 
 PATHS = {
@@ -64,7 +63,9 @@ def prior_science_paths(root, paths):
 
 def historical_schema(document):
     """Prove the full new scope before projecting its one additional VPACC clause."""
-    result = deepcopy(document)
+    from scripts.firstsix_sql_custody import before_sql
+
+    result = before_sql(document)
     found = 0
 
     def walk(value):

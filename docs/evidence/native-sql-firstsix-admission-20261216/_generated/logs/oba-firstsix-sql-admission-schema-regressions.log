@@ -1,0 +1,38 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `/tmp/oba-firstsix-sql-admission-env-20261216` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [ 28%]
+........................................................................ [ 57%]
+...................................................F.................... [ 86%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+__ test_metadata_catalogs_include_all_definitions_with_explicit_capabilities ___
+
+    def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+        from conformance.tests.reset_trim_admission_support import prove_admission
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_source_catalog_admission.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-native-sql-firstsix-admission-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+        assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+        digest = hashlib.sha256()
+        old = [path for path in cards if read(path)["id"] not in IDS]
+        assert len(old) == 110
+        for path in old:
+            digest.update(
+                path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0"
+            )
+>       assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:177: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_source_catalog_admission.py::test_metadata_catalogs_include_all_definitions_with_explicit_capabilities
+1 failed, 249 passed in 159.22s (0:02:39)

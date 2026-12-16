@@ -1,0 +1,26 @@
+from pathlib import Path
+import json,subprocess,sys
+from packages.sql.source_screening import api,binding
+from scripts.firstsix_sql_custody import PREIMAGES
+R=Path.cwd();O=Path('/tmp/oba-firstsix-sql-admission-physical-guards-20261216');O.mkdir(exist_ok=False)
+class Poison:
+ def __iter__(self):raise AssertionError('payload read')
+ def __bool__(self):raise AssertionError('DSN read')
+for variant in ['nim','bad']:
+ for rid in binding.IDS:
+  rel=Path('rules/openfdd')/rid[8:]/'card.yaml';p=O/variant/rel;p.parent.mkdir(parents=True,exist_ok=True)
+  if variant=='nim':p.write_bytes((R/PREIMAGES/rel).read_bytes())
+  else:
+   c=json.loads((R/rel).read_bytes());c['pipeline']['sourceScreening']['sourceRuleId']='FC1';p.write_text(json.dumps(c))
+records=[]
+for variant,expected,engine in [('positive','unsupported_engine','duckdb'),('nim','not_implemented','postgres'),('bad','invalid_card','postgres')]:
+ root=R if variant=='positive' else O/variant
+ for rid in binding.IDS:
+  try:api.evaluate(rid,Poison(),Poison(),Poison(),screening_binding=Poison(),dsn=Poison(),root=root,engine=engine)
+  except binding.ScreeningSQLError as e:assert e.code==expected;code=e.code
+  else:raise AssertionError('expected refusal')
+  cmd=[sys.executable,'-m','packages.sql.source_screening','--rule',rid,'--root',str(root),'--engine',engine,'--dsn','forbidden://must-not-connect','--request',str(O/'must-not-open.json')]
+  p=subprocess.run(cmd,capture_output=True,text=True,cwd=R);assert p.returncode==1 and json.loads(p.stderr)['error']['code']==expected,p.stderr
+  records.append({'variant':variant,'ruleId':rid,'apiError':code,'cliError':expected,'payloadAndDsnPoison':True,'cliMissingFileNotRead':True})
+(O/'receipt.json').write_text(json.dumps({'scope':'Physical card roots; actual native API/CLI; no PostgreSQL connection expected','records':records,'apiControls':18,'cliControls':18,'duckdbUnsupported':6,'duckdbPassingEvidence':0},indent=2)+'\n')
+print('PASS18 API+18 CLI physical positiveDuckunsupported/NIM/bad-card controls')
