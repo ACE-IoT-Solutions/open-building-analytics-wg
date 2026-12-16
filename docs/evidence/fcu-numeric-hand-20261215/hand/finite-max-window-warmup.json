@@ -1,0 +1,184 @@
+{
+  "id": "finite-max-window-warmup",
+  "ruleId": "g36.fcu.fc02",
+  "kind": "numeric_feature",
+  "clockSeconds": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    300,
+    360
+  ],
+  "requestHeader": {
+    "transportId": "oba-unitary-fcu-json-v1",
+    "policyId": "oba-g36-fcu-sz-60s-v1",
+    "equipmentId": "FCU-N",
+    "unitaryBinding": {
+      "family": "fcu",
+      "hardwareId": "FCU-N",
+      "heatingInstalled": true,
+      "coolingInstalled": false,
+      "proof": {
+        "column": "operationStatus",
+        "domain": [
+          0,
+          1
+        ],
+        "scope": "own FCU",
+        "fallback": null
+      },
+      "coils": {
+        "heating": {
+          "installed": true,
+          "commandColumn": "H"
+        },
+        "cooling": {
+          "installed": false
+        }
+      },
+      "operatorSuppression": {
+        "column": "operatorSuppression",
+        "scope": "selected condition",
+        "domain": [
+          0,
+          1
+        ],
+        "missing": "unknown reportability"
+      },
+      "servedGroups": {
+        "ids": [
+          "group-N"
+        ],
+        "latestModeChangedColumn": "modeChangedAt",
+        "coverage": "all served groups"
+      }
+    },
+    "parameters": {
+      "alarmDelaySeconds": 0,
+      "modeDelaySeconds": 0,
+      "coverageFloor": 0,
+      "testModeStartedAt": -1,
+      "eS": 1
+    },
+    "measurementWindowsSeconds": {
+      "S": 1.7976931348623157e+308
+    }
+  },
+  "inputRuns": [
+    {
+      "from": 0,
+      "until": 7,
+      "value": {
+        "S": 4,
+        "SP": 0,
+        "H": 100,
+        "operationStatus": 1,
+        "operatorSuppression": 0,
+        "modeChangedAt": -1
+      }
+    }
+  ],
+  "originalRuns": [
+    {
+      "from": 0,
+      "until": 6,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "processedMeans": {
+          "S": {
+            "value": null,
+            "ready": false,
+            "reason": "measurement_warmup"
+          }
+        },
+        "transitionCount": null,
+        "raw": null,
+        "unsuppressedConfirmed": null,
+        "confirmed": null,
+        "rawReason": "measurement_warmup",
+        "operatorSuppression": false,
+        "heldSeconds": 60
+      }
+    },
+    {
+      "from": 6,
+      "until": 7,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "processedMeans": {
+          "S": {
+            "value": null,
+            "ready": false,
+            "reason": "measurement_warmup"
+          }
+        },
+        "transitionCount": null,
+        "raw": null,
+        "unsuppressedConfirmed": null,
+        "confirmed": null,
+        "rawReason": "measurement_warmup",
+        "operatorSuppression": false,
+        "heldSeconds": 0
+      }
+    }
+  ],
+  "segmentRuns": [
+    {
+      "rowsFrom": 0,
+      "rowsUntil": 6,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "raw": null,
+        "unsuppressedConfirmed": null,
+        "confirmed": null,
+        "operatorSuppression": false,
+        "reason": "measurement_warmup",
+        "activeSeconds": 60,
+        "coveredSeconds": 0,
+        "faultSeconds": 0,
+        "startOffsetSeconds": 0,
+        "endOffsetSeconds": 60,
+        "event": "observation"
+      }
+    }
+  ],
+  "literalSummary": {
+    "status": "not_assessed",
+    "reason": "measurement_warmup",
+    "activeSeconds": 360,
+    "coveredSeconds": 0,
+    "faultSeconds": 0
+  },
+  "literalColumnTokens": {
+    "S": [
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4"
+    ]
+  },
+  "literalWindowTokens": {
+    "S": "1.7976931348623157e308"
+  },
+  "handDerivation": [
+    "Native measurementWindowsSeconds.S admits finite nonnegative binary64 up toMAX; no invented smaller cap or new parameter. MAX is explicit configuration, not a history number overflow.",
+    "Total available history<=360s is strictly less than the actual requestedMAX window; every bank stays nonready/null/measurement_warmup, including finalrow. Current4 remainsvalid, but no required fullwindow exists.",
+    "No huge timestamp subtraction, window-sized allocation or synthetic deadline is semantically required. No controlcuts are configured. This is a valid not_assessed success, not a refusal or claimed healthy result.",
+    "Allsix60s segmentsactive=360; rawunknown yields covered/fault0. Knownproof/context/reportability, unresolved measurement_warmup wins. Final0s cannot change summary."
+  ],
+  "expansion": "Unchanged reviewed mechanical RLE copier; literal token overlays only. No detector/scientific stage evaluated."
+}

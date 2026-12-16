@@ -1,0 +1,46 @@
+"""Five declared numeric hand facts, no detector/stage implementation."""
+from pathlib import Path
+import json,copy
+R=Path.cwd();E=R/'docs/evidence/fcu-numeric-hand-20261215';MAX=1.7976931348623157e308;Q=5e-324
+binding={'family':'fcu','hardwareId':'FCU-N','heatingInstalled':True,'coolingInstalled':False,'proof':{'column':'operationStatus','domain':[0,1],'scope':'own FCU','fallback':None},'coils':{'heating':{'installed':True,'commandColumn':'H'},'cooling':{'installed':False}},'operatorSuppression':{'column':'operatorSuppression','scope':'selected condition','domain':[0,1],'missing':'unknown reportability'},'servedGroups':{'ids':['group-N'],'latestModeChangedColumn':'modeChangedAt','coverage':'all served groups'}}
+header={'transportId':'oba-unitary-fcu-json-v1','policyId':'oba-g36-fcu-sz-60s-v1','equipmentId':'FCU-N','unitaryBinding':binding,'parameters':{'alarmDelaySeconds':0,'modeDelaySeconds':0,'coverageFloor':0,'testModeStartedAt':-1,'eS':1},'measurementWindowsSeconds':{'S':300}}
+def run(a,b,v):return {'from':a,'until':b,'value':v}
+def row(value,ready,reason,raw,held):return {'state':{'state':1,'reason':None},'processedMeans':{'S':{'value':value,'ready':ready,'reason':reason}},'transitionCount':None,'raw':raw,'unsuppressedConfirmed':raw,'confirmed':raw,'rawReason':None if ready else 'measurement_warmup','operatorSuppression':False,'heldSeconds':held}
+# Both segment templates are literal authored facts; no flags/contributions are computed.
+warmseg={'state':{'state':1,'reason':None},'raw':None,'unsuppressedConfirmed':None,'confirmed':None,'operatorSuppression':False,'reason':'measurement_warmup','activeSeconds':60,'coveredSeconds':0,'faultSeconds':0,'startOffsetSeconds':0,'endOffsetSeconds':60,'event':'observation'}
+knownseg={'state':{'state':1,'reason':None},'raw':False,'unsuppressedConfirmed':False,'confirmed':False,'operatorSuppression':False,'reason':None,'activeSeconds':60,'coveredSeconds':60,'faultSeconds':0,'startOffsetSeconds':0,'endOffsetSeconds':60,'event':'observation'}
+def seg(a,b,v):return {'rowsFrom':a,'rowsUntil':b,'value':v}
+def inputrow(s):return {'S':s,'SP':0,'H':100,'operationStatus':1,'operatorSuppression':0,'modeChangedAt':-1}
+cases=[]
+def add(name,clock,window,inputs,originals,segments,summary,tokens,steps,windowtoken=None):
+ h=copy.deepcopy(header);h['measurementWindowsSeconds']['S']=window
+ cases.append({'id':name,'ruleId':'g36.fcu.fc02','kind':'numeric_feature','clockSeconds':clock,'requestHeader':h,'inputRuns':inputs,'originalRuns':originals,'segmentRuns':segments,'literalSummary':summary,'literalColumnTokens':{'S':tokens},'literalWindowTokens':{} if windowtoken is None else {'S':windowtoken},'handDerivation':steps,'expansion':'Unchanged reviewed mechanical RLE copier; literal token overlays only. No detector/scientific stage evaluated.'})
+PASS360={'status':'pass','reason':None,'activeSeconds':360,'coveredSeconds':60,'faultSeconds':0}
+add('constant-max-300',list(range(0,361,60)),300,[run(0,7,inputrow(MAX))],[run(0,5,row(None,False,'measurement_warmup',None,60)),run(5,6,row(MAX,True,None,False,60)),run(6,7,row(MAX,True,None,False,0))],[seg(0,5,warmseg),seg(5,6,knownseg)],PASS360,['1.7976931348623157e308']*7,[
+ 'MAX is binary64 0x1.fffffffffffffp+1023. Source literal1.7976931348623157e308 rounds to MAX; finite, not infinity.',
+ 'At300 and360 the full300s window contains five60s intervals. scale=MAX > (MAX/2)/300, selecting existing max-scale fallback. Current MAX is separately known.',
+ 'Each value/scale is exact1. Each60/300 is roundedbinary64 0x1.999999999999ap-3. Chronological sums:0x1.999999999999ap-3,0x1.999999999999ap-2,0x1.3333333333334p-1,0x1.999999999999ap-1,0x1.0000000000000p+0. The final sum is exact1; clamp1 and MAX*1 returnMAX.',
+ 'Earlier original windows lack300s actual coverage and stay warmup. Ordered SP0-eS1=-1; MAX<-1 is false, H100>=99 true. No synthetic window deadline.',
+ 'Six60s active segments=360. Firstfive warmup=300uncovered; final60 covered. Fault0. Declared coverageFloor0, quotient60/360=1/6 is positivebinary64, so pass. Final360 contributes0.'])
+add('opposite-max-dyadic-240',list(range(0,301,60)),240,[run(0,2,inputrow(MAX)),run(2,4,inputrow(-MAX)),run(4,6,inputrow(MAX))],[run(0,4,row(None,False,'measurement_warmup',None,60)),run(4,5,row(0.0,True,None,False,60)),run(5,6,row(0.0,True,None,False,0))],[seg(0,4,warmseg),seg(4,5,knownseg)],{'status':'pass','reason':None,'activeSeconds':300,'coveredSeconds':60,'faultSeconds':0},['1.7976931348623157e308','1.7976931348623157e308','-1.7976931348623157e308','-1.7976931348623157e308','1.7976931348623157e308','1.7976931348623157e308'],[
+ 'Explicit finite nonnegative window240 is admitted by existing independent-bank schema. At240/300 scaleMAX selects max-scale fallback, never MAX*60.',
+ 'Four equal overlaps60/240=0.25 exactly. At240 chronological normalized terms +.25,+.25,-.25,-.25 give sums .25,.5,.25,+0. At300 terms +.25,-.25,-.25,+.25 give .25,+0,-.25,+0. Every operation/result is exact under round-to-nearest; equal opposite cancellation yields positivezero.',
+ 'Clamp preserves+0, positiveMAX*+0 gives+0. Known currentMAX is not substituted for the processedmean. +0<-1 false; raw/confirmation/public false at full windows.',
+ 'Four warmup60s, then60covered; active300,covered60,fault0.60/300=1/5 is positivebinary64 > declaredfloor0. Final300 zero hold.'])
+add('constant-minsubnormal-300',list(range(0,361,60)),300,[run(0,7,inputrow(Q))],[run(0,5,row(None,False,'measurement_warmup',None,60)),run(5,6,row(Q,True,None,False,60)),run(6,7,row(Q,True,None,False,0))],[seg(0,5,warmseg),seg(5,6,knownseg)],PASS360,['5e-324']*7,[
+ 'Literal5e-324 rounds to q=2^-1074, the minimum positivebinary64 subnormal; hexadecimal0x0.0000000000001p-1022.',
+ 'scale=q <= (MAX/2)/300 selects normal integral branch. Every q*60=60q exactly. Chronological area sums60q,120q,180q,240q,300q are exact small subnormal multiples; divide300 gives exactlyq. Do not replace this order with q*(60/300), which would round each termzero.',
+ 'At300/360 fullwindowcoverage and currentq are known. q<-1 false. Firstfive observationswarmup; active360,covered60,fault0;60/360 positive > explicitfloor0 =>pass. Finalrow0s.'])
+add('signed-zero-and-lexical-underflow',[0,60,120,180],0,[run(0,4,inputrow(-0.0))],[run(0,3,row(-0.0,True,None,False,60)),run(3,4,row(-0.0,True,None,False,0))],[seg(0,3,knownseg)],{'status':'pass','reason':None,'activeSeconds':180,'coveredSeconds':180,'faultSeconds':0},['-0','-0.0','-1e-400','-0.0'],[
+ 'The four ORIGINAL JSON tokens are -0, -0.0, -1e-400, -0.0. Lexical token/kind must survive until numeric projection; integer spelling-0 is not positivezero.',
+ 'Both zero spellings project to binary64 signbit1, exponent/mantissa0. Exact negative1e-400 magnitude is below halfq, so nearestbinary64 underflow is NEGATIVEzero. Sourcev1 explicitly permits signed underflow; no parser-domain refusal or string conversion.',
+ 'W0 bypasses averaging and copies known CURRENT measurement, retaining negativezero at every originalrow. Predicate -0<-1 is false; normalalarm0 confirmation/publicfalse. No readinesswarmup.',
+ 'Three60s reportable intervals: active/covered180,fault0, ratio1>=explicitfloor0. Final180 zero hold. All expected mean signbits must be1, even where ordinary JSON parsing of integer-0 would erase sign.'])
+add('finite-max-window-warmup',list(range(0,361,60)),MAX,[run(0,7,inputrow(4))],[run(0,6,row(None,False,'measurement_warmup',None,60)),run(6,7,row(None,False,'measurement_warmup',None,0))],[seg(0,6,warmseg)],{'status':'not_assessed','reason':'measurement_warmup','activeSeconds':360,'coveredSeconds':0,'faultSeconds':0},['4']*7,[
+ 'Native measurementWindowsSeconds.S admits finite nonnegative binary64 up toMAX; no invented smaller cap or new parameter. MAX is explicit configuration, not a history number overflow.',
+ 'Total available history<=360s is strictly less than the actual requestedMAX window; every bank stays nonready/null/measurement_warmup, including finalrow. Current4 remainsvalid, but no required fullwindow exists.',
+ 'No huge timestamp subtraction, window-sized allocation or synthetic deadline is semantically required. No controlcuts are configured. This is a valid not_assessed success, not a refusal or claimed healthy result.',
+ 'Allsix60s segmentsactive=360; rawunknown yields covered/fault0. Knownproof/context/reportability, unresolved measurement_warmup wins. Final0s cannot change summary.'],'1.7976931348623157e308')
+for c in cases:
+ (E/'hand'/(c['id']+'.json')).write_text(json.dumps(c,indent=2)+'\n')
+print('Five independent literal numeric hand records authored; no detector/candidate invoked.')
