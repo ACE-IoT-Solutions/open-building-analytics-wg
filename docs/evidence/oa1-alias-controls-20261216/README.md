@@ -14,3 +14,8 @@ there are no duplicate keys. Expected success values are independently stated
 source control values, not evaluated scientific answers. Errors state the source
 class and identifying message substring. This source adapter is distinct from
 any future strict canonical parameter namespace. No PG rerun or candidate.
+
+First distinct API probe: all23 controls pass. Complete first results and 9
+successful rendered SQL bodies are retained in `_generated/first-api`; errors
+include full original messages. The hand packet is unchanged. No PG detector
+rerun occurred; original86 receipt and six consumer flags remain untouched.

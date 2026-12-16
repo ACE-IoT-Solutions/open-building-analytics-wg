@@ -154,19 +154,22 @@ make it a separately named input adapter and preserve the ORIGINAL precedence:
 name wins, and the discarded old value is not separately validated. A new invalid
 value still fails; an old invalid value can be ignored when valid new is present.
 Unknown/retired keys and numeric kind/range failures retain source priority.
-Canonical and source-tuner objects must not be silently mixed. These alias and
-precedence cases still need hand-freeze and distinct original-source probes
-before native compatibility is claimed; the current 86-case source packet does
-not cover them. The separate six-control API probe only observes its six already
-predeclared ValueError types, not this additional alias scope.
+Canonical and source-tuner objects must not be silently mixed. The original 86-case source packet does not cover these combinations. A distinct
+[pre-frozen 23-control API probe](../evidence/oa1-alias-controls-20261216/README.md)
+now verifies the stated ignored-old/new-wins and ordered validation behavior.
+The six-control API probe remains separate. No native adapter exists or is
+qualified by these source-only observations.
 
 ## Exact aggregate output and admission separation
 
 Initial exact evaluation should be a batch Level 1 aggregate API. Its normative
 source aggregate is precisely equipment_id, fault_hours, covered_hours,
 active_hours and fault_pct. Preserve PostgreSQL NUMERIC decimal values as exact
-decimal text/null using the reviewed numeric codec, with independent source
-string/value attribution. Preserve equipment identity; no-data is no source
+decimal text/null only after proving the codec against OA operation/type/scale
+routes, with independent source string/value attribution. The
+[separate numeric review and eight primitive controls](../evidence/oa1-numeric-operations-20261216/README.md)
+identify these routes; they do not establish complete decimal-byte portability.
+The first 74 detector outputs used rational tolerances, not decimal byte equality. Preserve equipment identity; no-data is no source
 group (an explicit outer aggregate:null), while a skipped group has NULL fault,
 zero covered/active and NULL pct. Never collapse these to one zero result.
 

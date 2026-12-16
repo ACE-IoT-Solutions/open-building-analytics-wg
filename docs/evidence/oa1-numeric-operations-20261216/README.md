@@ -42,3 +42,8 @@ The original74 detector outputs were checked at rational tolerances, not exact
 decimal-byte parity. These eight primitive controls are bounded type/scale
 witnesses only. Full OA operation coverage, conditional scale branches,
 float8-overflow/refusal priority and portable raw output remain unproved.
+
+The first eight primitive SELECT controls passed complete type, scale and text
+comparison on PostgreSQL17.12. Raw first stdout/stderr and receipt are retained.
+Frozen expressions/expectations were unchanged. This is additional primitive
+evidence, not full OA decimal portability or an original-detector rerun.
