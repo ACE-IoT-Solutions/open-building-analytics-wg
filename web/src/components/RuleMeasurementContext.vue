@@ -13,7 +13,11 @@ import FanCoilDefinition from "./FanCoilDefinition.vue";
 defineProps<{ rule: Rule; highlighted: string }>();
 </script>
 <template>
-  <AircxDefinition v-if="rule.aircxPresentation" :rule="rule" />
+  <AircxDefinition
+    v-if="rule.aircxPresentation"
+    :rule="rule"
+    :highlighted="highlighted"
+  />
   <ScheduleRuntimeDefinition
     v-else-if="'scheduleRuntime' in rule.pipeline"
     :rule="rule"
