@@ -9,6 +9,7 @@ import EconomizerFigures from "./EconomizerFigures.vue";
 import ResetTrimDefinition from "./ResetTrimDefinition.vue";
 import VpaccDefinition from "./VpaccDefinition.vue";
 import UnitaryFigures from "./UnitaryFigures.vue";
+import FanCoilDefinition from "./FanCoilDefinition.vue";
 defineProps<{ rule: Rule; highlighted: string }>();
 </script>
 <template>
@@ -41,6 +42,13 @@ defineProps<{ rule: Rule; highlighted: string }>();
   <ResetTrimDefinition v-else-if="'resetTrim' in rule.pipeline" :rule="rule" />
   <VpaccDefinition
     v-else-if="'vpacc' in rule.pipeline"
+    :rule="rule"
+    :highlighted="highlighted"
+  />
+  <FanCoilDefinition
+    v-else-if="
+      'unitary' in rule.pipeline && rule.pipeline.unitary.family === 'fcu'
+    "
     :rule="rule"
     :highlighted="highlighted"
   />
