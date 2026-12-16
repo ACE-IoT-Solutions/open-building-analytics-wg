@@ -10,6 +10,7 @@ async function main() {
     directory,
     "/tmp/oba-fcu-owned-wire-wasm-20261216",
     "/tmp/oba-fcu-wasm-unicode-20261215",
+    ...process.argv.slice(4),
   ];
   const apis = await Promise.all(
     roots.map(async (root) => {
@@ -109,8 +110,11 @@ async function main() {
   }
   fs.writeFileSync(
     output,
-    JSON.stringify({ receipts, canonicalPriorByteComparisons: 544 }, null, 2) +
-      "\n",
+    JSON.stringify(
+      { receipts, canonicalPriorByteComparisons: 272 * (roots.length - 1) },
+      null,
+      2,
+    ) + "\n",
   );
 }
 main().catch((error) => {
