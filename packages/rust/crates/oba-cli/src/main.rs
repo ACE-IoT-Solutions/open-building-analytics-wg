@@ -9,6 +9,7 @@ mod economizer_conformance;
 mod provenance;
 mod reset_trim;
 mod reset_trim_conformance;
+mod run;
 mod screening;
 mod screening_compare;
 mod vpacc;
@@ -19,7 +20,11 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, env, fs, path::Path, process};
 
 fn read_inputs(path: &Path) -> Result<Inputs, Box<dyn std::error::Error>> {
-    let mut reader = csv::Reader::from_path(path)?;
+    parse_inputs(&fs::read(path)?)
+}
+
+fn parse_inputs(bytes: &[u8]) -> Result<Inputs, Box<dyn std::error::Error>> {
+    let mut reader = csv::Reader::from_reader(bytes);
     let headers = reader.headers()?.clone();
     if headers.get(0) != Some("timestamp_utc") {
         return Err("First column must be timestamp_utc".into());
@@ -56,8 +61,14 @@ fn read_inputs(path: &Path) -> Result<Inputs, Box<dyn std::error::Error>> {
 fn read_source(
     path: &Path,
 ) -> Result<oba_rules::source_profile::SourceInput, Box<dyn std::error::Error>> {
+    parse_source(&fs::read(path)?)
+}
+
+fn parse_source(
+    bytes: &[u8],
+) -> Result<oba_rules::source_profile::SourceInput, Box<dyn std::error::Error>> {
     use oba_rules::source_profile::{SourceInput, SourceTimestamp};
-    let mut reader = csv::Reader::from_path(path)?;
+    let mut reader = csv::Reader::from_reader(bytes);
     let headers = reader.headers()?.clone();
     let unique: std::collections::BTreeSet<_> = headers.iter().collect();
     if unique.len() != headers.len() || !unique.contains("timestamp_utc") {
@@ -106,6 +117,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .and_then(|i| args.get(i + 1))
             .cloned()
     };
+    if args.get(1).map(String::as_str) == Some("run") {
+        run::run(option)?;
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("aircx") {
         aircx::run(option);
         return Ok(());
@@ -185,7 +200,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) != Some("conformance") {
         return Err(
-            "Usage: oba-cli list | describe --rule ID | reset-trim --rule ID --request JSON | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
+            "Usage: oba-cli run --rule ID --input CSV --map JSON | list | describe --rule ID | reset-trim --rule ID --request JSON | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
         );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;

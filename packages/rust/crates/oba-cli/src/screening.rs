@@ -7,7 +7,11 @@ use std::{
 };
 
 pub fn read(path: &Path) -> Result<ScreeningInput, Box<dyn std::error::Error>> {
-    let mut reader = csv::Reader::from_path(path)?;
+    parse(&std::fs::read(path)?)
+}
+
+pub fn parse(bytes: &[u8]) -> Result<ScreeningInput, Box<dyn std::error::Error>> {
+    let mut reader = csv::Reader::from_reader(bytes);
     let headers = reader.headers()?.clone();
     if headers.iter().collect::<BTreeSet<_>>().len() != headers.len()
         || headers.iter().any(str::is_empty)
