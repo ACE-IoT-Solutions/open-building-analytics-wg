@@ -56,8 +56,12 @@ def evaluate_unitary_fcu(canonical_id: str, raw_json: str) -> dict:
         condition=IDS.index(selected) + 1,
         classifierId="oba-g36-fcu-state-v1",
     )
+    unitary = card.get("pipeline", {}).get("unitary")
     if (
-        card.get("id") != selected
+        not isinstance(unitary, dict)
+        or type(unitary.get("condition")) is not int
+        or unitary.get("condition") != expected["condition"]
+        or card.get("id") != selected
         or card.get("family") != "g36.fcu"
         or card.get("pipeline", {}).get("unitary") != expected
         or capability.get("path") != IMPLEMENTATION

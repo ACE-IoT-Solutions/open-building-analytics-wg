@@ -1,0 +1,5 @@
+# Exact metadata ordinal boundary correction
+
+The peer's first `config-scalar.log` is preserved byte for byte. Python dictionary equality admitted condition `true` and `1.0` as equal to ordinal integer 1. The public boundary now requires an exact Python integer and the selected condition ordinal after availability, before importing the private kernel or runtime schema and before accessing payload. Actual NIM still wins first. Scientific modules and runtime JSON did not change.
+
+New Poison controls cover Boolean, floating-point and mismatched integer metadata; a correct integer still reaches ordinary transport admission. All 30 owned boundary/stage tests pass. Ruff and Pyrefly pass. The newly built wheel was reinstalled, public-boundary bytes compared against source, and all frozen scientific executable AST and JSON identity reverified. Physical five-card Python status/path-only staging on that actual new wheel again matches all 42 full public API envelopes and all 42 JSONL envelopes. Earlier evidence and expected bytes remain untouched. No broad suite rerun was performed for this boundary-only correction.

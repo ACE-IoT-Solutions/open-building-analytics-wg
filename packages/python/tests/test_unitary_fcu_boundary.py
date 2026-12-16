@@ -51,6 +51,29 @@ def test_staging_binding_and_generic_refusal(rule):
             run(rule, Poison())
 
 
+@pytest.mark.parametrize("condition", [True, 1.0, 2])
+def test_ordinal_kind_refuses_before_payload_and_kernel(condition):
+    card = staged(IDS[0])
+    card["pipeline"]["unitary"]["condition"] = condition
+    with (
+        patch("open_building_analytics.unitary_fcu.public.describe", return_value=card),
+        patch(
+            "open_building_analytics.unitary_fcu.private.evaluate_request",
+            side_effect=AssertionError,
+        ),
+    ):
+        answer = evaluate_request(IDS[0], Poison())
+    assert answer["error"]["code"] == "invalid_configuration"
+    assert answer["error"]["path"] == "/card"
+
+
+def test_exact_integer_ordinal_admits_to_transport():
+    card = staged(IDS[0])
+    assert type(card["pipeline"]["unitary"]["condition"]) is int
+    with patch("open_building_analytics.unitary_fcu.public.describe", return_value=card):
+        assert evaluate_request(IDS[0], "{}")["error"]["path"] == "/transportId"
+
+
 def test_clean_process_nim_never_imports_kernel():
     script = """
 import sys
