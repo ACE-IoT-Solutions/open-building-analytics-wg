@@ -1,0 +1,9 @@
+# RESET/TRIM fresh per-pass font primitives
+
+Only measureColumns changes from7b5f92c9: snapshot the current computed font, kerning and letter-spacing primitives once per table/header/presentation pass. Configure the Canvas header font once before its header and data font once before each column data loop. Every distinct actual text retains the same whitespace processing, advance/ink bounds, padding, rounding and per-pass deduplication. No cross-pass cache, native/scientific changes, retained invalidated values or CSS changes. Dynamic styles are freshly sampled each pass.
+
+Types/lint/build and81 units pass.72 paired old/new comparisons across3viewports ×3font families ×2letter spacings ×2native/synthetic contents ×2tables produce byte-identical width arrays and identical sequences of every measureText argument and active Canvas font/kerning/spacing. Includes200%text, mobile390px, Unicode/combining/emoji/wide ligatures anddecimal text with500 fractional digits.
+
+All15 actual-worker browser tests pass, including original/effective source, native results, stale exports, held replies, delayed files/errors, example/manual/Clear races and all70literal replies. Threeviewport pendinggeometry and blank/inert privacy checks pass. All200x9 native fields plus2000export parity and synthetic fulltext bounds pass. Standalone100k capacity/last-row/export passes. No worker or UI latency acceptance ran. Allprior firstfailures remain preserved in the ancestor evidence commits.
+
+Frozen source/package/dist11509-file manifest and actualstaticdist remain at `/tmp/oba-reset-trim-font-hoist-proof-20261215`; preview4282 serves this exactbuild. Generatedproof retains oldhelper, exact paired scripts/results, functional logs and freeze. Fresh independent review and separate quietGO precede one unchanged original acceptancecohort.
