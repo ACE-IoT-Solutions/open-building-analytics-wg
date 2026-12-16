@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
@@ -33,6 +34,9 @@ class CustomBuildHook(BuildHookInterface):
         if not cards:
             raise RuntimeError("cannot build a rule package without canonical cards")
         includes = build_data.setdefault("force_include", {})
+        # One source pathname cannot be force-included at two destinations.
+        # Retain hook-owned byte copies only for collisions, through artifact completion.
+        self._oa_resource_stage = TemporaryDirectory(prefix="oba-oa1-package-")
         for card in cards:
             relative = card.relative_to(rules)
             destination = (
@@ -77,4 +81,12 @@ class CustomBuildHook(BuildHookInterface):
                 if self.target_name == "sdist"
                 else f"open_building_analytics/minimum_oa/bundle/{name}"
             )
-            includes[str(source)] = destination
+            include_source = source
+            if str(source) in includes and includes[str(source)] != destination:
+                include_source = Path(self._oa_resource_stage.name) / relative
+                include_source.parent.mkdir(parents=True, exist_ok=True)
+                include_source.write_bytes(body)
+            includes[str(include_source)] = destination
+
+    def finalize(self, version: str, build_data: dict, artifact_path: str) -> None:
+        self._oa_resource_stage.cleanup()

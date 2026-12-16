@@ -1,14 +1,10 @@
 //! Dedicated aggregate-only OA-1 API; availability is separate from global six-rule scope.
 mod error;
-#[path = "../oa1_candidate/evaluate.rs"]
 mod evaluate;
 mod gate;
 mod input;
-#[path = "../oa1_candidate/json.rs"]
 mod json;
-#[path = "../oa1_candidate/parameters.rs"]
 mod parameters;
-#[path = "../oa1_candidate/summary.rs"]
 mod summary;
 pub use error::MinimumOaError;
 use MinimumOaError as Error;
@@ -51,4 +47,30 @@ pub fn evaluate_raw(
     )?)?;
     let aggregate = evaluate::run(&input, &selected)?;
     Ok(serde_json::json!({"profileId":PROFILE,"equipmentId":input.equipment,"aggregate":aggregate}))
+}
+
+#[cfg(test)]
+mod unavailable_tests {
+    #[test]
+    fn physical_nim_precedes_unknown_selector() {
+        let error = super::preflight("poison-unknown-selector").unwrap_err();
+        assert_eq!(error.code, "profile_unavailable");
+        assert_eq!(
+            error.envelope(),
+            serde_json::json!({
+                "profileId":super::PROFILE,"ruleId":super::RULE,
+                "error":{"code":"profile_unavailable","path":"",
+                    "message":"OA-1 profile is unavailable.","sourceSqlState":null}
+            })
+        );
+    }
+    #[test]
+    fn physical_nim_precedes_invalid_utf8_and_json_payload() {
+        // Predeclared poison: reaching the strict decoder would instead yield strict_json.
+        let poison = b"\xff{not-json";
+        for selector in [super::RULE, "poison-unknown-selector"] {
+            let error = super::evaluate_raw(selector, poison).unwrap_err();
+            assert_eq!(error.code, "profile_unavailable");
+        }
+    }
 }

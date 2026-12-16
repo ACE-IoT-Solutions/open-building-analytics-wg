@@ -9,6 +9,7 @@ import pytest
 def hook_module():
     path = Path(__file__).resolve().parents[1] / "hatch_build.py"
     spec = importlib.util.spec_from_file_location("oa_resource_hook", path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

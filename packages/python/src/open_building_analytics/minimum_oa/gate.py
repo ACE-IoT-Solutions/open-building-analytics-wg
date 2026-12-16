@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .errors import PROFILE, RULE, unavailable
+from .errors import PROFILE, unavailable
 
 SOURCE = Path(__file__).parent / "source/_generated"
 # Filled from the reviewed metadata snapshot, not caller input or a runtime fixture flag.
@@ -113,7 +113,9 @@ def ensure_available() -> None:
         card = _strict(physical)
         target = card.get("implementations", {}).get("python", {})
         profiles = target.get("profiles") if type(target) is dict else None
-        record = profiles.get(PROFILE) if type(profiles) is dict else None
+        if type(profiles) is not dict:
+            raise ValueError("Missing exact named profile map")
+        record = profiles.get(PROFILE)
         if (
             type(record) is not dict
             or type(record.get("status")) is not str
