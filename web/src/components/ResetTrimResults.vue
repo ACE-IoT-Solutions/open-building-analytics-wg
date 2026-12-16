@@ -52,8 +52,13 @@ watch(
   () => [props.snapshot?.token, index.value, summaryIndex.value, props.busy],
   async () => {
     const current = ++revision;
-    timeline.value = undefined;
-    summary.value = undefined;
+    // During an edit keep only the already hidden, inert presentation cells.
+    // The old snapshot/token is gone; the worker has released the old output.
+    // A fresh full native result replaces these cells before becoming accessible.
+    if (props.snapshot || !props.busy) {
+      timeline.value = undefined;
+      summary.value = undefined;
+    }
     error.value = "";
     const snapshot = props.snapshot;
     if (!snapshot) {
@@ -137,7 +142,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
     :aria-hidden="!snapshot"
     aria-label="Exact native RESET/TRIM result"
     :data-token="timeline ? snapshot?.token : undefined"
-    :data-view-index="timeline?.start"
+    :data-view-index="snapshot ? timeline?.start : undefined"
   >
     <h4>Actual native retrospective result</h4>
     <p>
@@ -209,7 +214,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
           <tr
             v-for="(original, offset) in slots"
             :key="original"
-            :data-native-row="timeline ? original : undefined"
+            :data-native-row="snapshot && timeline ? original : undefined"
           >
             <td>{{ timeline ? original : "" }}</td>
             <td v-for="key in timelineKeys" :key="key">
@@ -261,7 +266,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
           <tr
             v-for="(original, offset) in summarySlots"
             :key="original"
-            :data-summary-row="summary ? original : undefined"
+            :data-summary-row="snapshot && summary ? original : undefined"
           >
             <td v-for="key in summaryKeys" :key="key">
               <code>{{ cell(summary?.rows[offset], key) }}</code>

@@ -35,6 +35,12 @@ impl Decimal {
         }
     }
     pub fn add(&mut self, rhs: &Self) {
+        // Equal decimal scales already share the same exact integer unit.
+        // Avoid constructing powers of ten and multiplying both operands by one.
+        if self.scale == rhs.scale {
+            self.units += &rhs.units;
+            return;
+        }
         let scale = self.scale.max(rhs.scale);
         self.units = &self.units * ten(scale - self.scale) + &rhs.units * ten(scale - rhs.scale);
         self.scale = scale;
@@ -112,6 +118,36 @@ pub fn exact_seconds(micros: i128) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn addition_matches_original_scale_alignment() {
+        let operands = [
+            "0",
+            "0.0",
+            "-0.000000",
+            "1",
+            "-1",
+            "1.000001",
+            "-1.000001",
+            "999999999999999999999999999999999999999999999999.000001",
+            "-999999999999999999999999999999999999999999999999.000001",
+            "1e-1000",
+            "-1e-1000",
+            "1e1000",
+            "-1e1000",
+        ];
+        for left in operands {
+            for right in operands {
+                let mut actual = Decimal::parse(left);
+                let rhs = Decimal::parse(right);
+                let scale = actual.scale.max(rhs.scale);
+                let expected =
+                    &actual.units * ten(scale - actual.scale) + &rhs.units * ten(scale - rhs.scale);
+                actual.add(&rhs);
+                assert_eq!(actual.units, expected, "{left} + {right}");
+                assert_eq!(actual.scale, scale, "{left} + {right}");
+            }
+        }
+    }
     #[test]
     fn source_display_arithmetic() {
         assert_eq!(
