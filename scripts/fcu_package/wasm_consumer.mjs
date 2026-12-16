@@ -63,6 +63,49 @@ if (variant === "positive") {
     assert.throws(() => api.run(id, poison, poison, poison), /batch_only/);
   }
 }
+const bridgeEdges = [];
+const healthy = cases.find(
+  (c) =>
+    c.id.startsWith("native:") &&
+    c.ruleId === "g36.fcu.fc02" &&
+    c.request.includes("own FCU"),
+);
+assert.ok(healthy);
+for (const [name, fragment, invalid] of [
+  ["literal-high", String.fromCharCode(0xd800), true],
+  ["literal-low", String.fromCharCode(0xdc00), true],
+  ["escaped-high", "\\ud800", true],
+  ["escaped-low", "\\udfff", true],
+  ["paired-emoji", String.fromCodePoint(0x1f600), false],
+  ["valid-multibyte", "é温度", false],
+]) {
+  const raw = healthy.request.replace("own FCU", fragment);
+  const actual = JSON.parse(api.run_unitary_fcu("g36.fcu.fc02", raw));
+  const expected =
+    variant === "actual-nim"
+      ? "not_implemented"
+      : invalid
+        ? "request_shape"
+        : undefined;
+  if (expected) {
+    assert.equal(actual.error.code, expected);
+    assert.equal(
+      actual.error.path,
+      expected === "not_implemented" ? "/ruleId" : "",
+    );
+  } else {
+    assert.equal(actual.error, undefined);
+    assert.equal(actual.ruleId, "g36.fcu.fc02");
+  }
+  bridgeEdges.push({ name, code: actual.error?.code ?? "success" });
+}
+if (variant === "negative-card") {
+  const actual = JSON.parse(
+    api.run_unitary_fcu("g36.fcu.fc01", String.fromCharCode(0xd800)),
+  );
+  assert.equal(actual.error.code, "invalid_configuration");
+  assert.equal(actual.error.path, "/card");
+}
 assert.equal(touched, 0);
 fs.writeFileSync(
   output,
