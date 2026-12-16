@@ -12,3 +12,9 @@ was not rebuilt during this integration; prior adoption evidence remains scoped
 to its original execution. No fresh cross-language conformance is claimed.
 
 These rules provide educational reference screening logic, not commissioned controls.
+
+A subsequent lossless relocation places the frozen definitions resource under
+`unitary_fcu/_generated/`. The original custody receipt above remains historical.
+The relocation receipt proves identical bytes and an admission AST differing only
+by that resource path. The rebuilt wheel contains the exact resource at its new path.
+The repository length check and 30 owned tests now pass.

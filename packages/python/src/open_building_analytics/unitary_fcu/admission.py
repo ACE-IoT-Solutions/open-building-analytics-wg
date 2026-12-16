@@ -7,7 +7,10 @@ from pathlib import Path
 import re
 
 BASE = Path(__file__).parent
-RULES = {r["cardId"]: r for r in json.loads((BASE / "definitions.json").read_text())["rules"]}
+RULES = {
+    r["cardId"]: r
+    for r in json.loads((BASE / "_generated" / "definitions.json").read_text())["rules"]
+}
 POLICY = "oba-g36-fcu-sz-60s-v1"
 TRANSPORT = "oba-unitary-fcu-json-v1"
 ERRORS = {e["id"]: e for e in json.loads((BASE / "errors.json").read_text())["orderedErrors"]}
