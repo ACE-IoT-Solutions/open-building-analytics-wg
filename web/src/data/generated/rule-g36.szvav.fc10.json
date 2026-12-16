@@ -533,6 +533,355 @@
   "code": {},
   "notes": "# Mixed and outdoor temperatures differ at full outdoor air\n\nThis is an original teaching page for a draft metadata card, not a commissioned control.\nIts source equation and applicable states are independently read; native execution\nis absent. Use this metadata only with the named C7 operational policy.\n\n## Physical question\n\nBind the mixed and outdoor air sensors at this AHU. The classifier proves the full-OA mechanical state; the detector does not infer it from temperature similarity.\n\nRSS 3 K/4 K gives an exact 5 K threshold. Both signed equality cases are healthy; a larger magnitude on either side faults. There is no fan term.\n\n## Inputs and interpretation\n\nOmit when MAT is structurally absent. Structurally unavailable equipment is different from a missing\ncurrent cell. Absolute temperatures are °C and allowances/differences K. Current\ncommands, targets and mode evidence must not be replaced by averaged values.\nDefault means are 300 s over supplied 60 s observations with independent banks. The\nsmall arithmetic vectors explicitly set windows/delays to 0 to isolate comparisons;\nthey do not prove the default warmup/timing behavior. Frozen operational controls\nseparately discriminate banks, delays, proof, suppression and moving-hour history.\n\n## Reading the examples\n\nThe normal/fault/threshold records are literal hand choices, not outputs from a\nfault engine. The threshold record preserves the equation's strict or inclusive\nrelation. Off proof stops assessment without proving the physical equation false.\nA missing required current input is unknown, never healthy. The irregular record\ncontains a missing 60 s step: no interpolation or evidence is created across that gap.\n\n## Reporting and limits\n\nOperator suppression keeps eligible running time active and preserves actual raw\nand unsuppressed-confirmed diagnostics, while public alarm coverage/fault is gated.\nUnknown context and unknown reportability cannot become known-other or suppressed.\nA screening alarm points to investigation, not a guaranteed root cause. No complete\nlicensed-guideline compliance or ASHRAE endorsement is asserted. The three authored\nfigures show only data roles, processing and applicability; they reproduce no source\nartwork. Metadata is readable; native admission remains pending.\n\n\n## Available implementations\n\nAll six runtime capabilities are unavailable. These literal hand examples are review evidence, not live demonstrations or native execution results.\n",
   "notesSourcePath": "rules/g36.szvav/fc10/notes.md",
+  "unitarySZVAVNative": {
+    "legacyConditionCount": 24,
+    "profileId": "oba-unitary-szvav-json-v1",
+    "authorityId": "oba-szvav-native-hand-20261216-v2",
+    "stateScope": "derived-only-v1",
+    "examples": [
+      {
+        "id": "native:fc10-allowed-state-3",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      18,\n      18\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-allowed-state-3/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-allowed-state-3/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-allowed-state-3/authority.json",
+        "sha256": {
+          "request": "ad66353f8de8484cf5a4af6a225b44086cdbbefc80826b3014cbb340d8b5a599",
+          "expected": "e7b5e8c8577e614dc34501592032d23c8d5dd64d9fadd0547bd67e0c8896f66e",
+          "authority": "65701df86f6859d03f2784b8fef531edad3d133a60269fdc310803e61ba437e4"
+        }
+      },
+      {
+        "id": "native:fc10-boundary",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      17,\n      17\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-boundary/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-boundary/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-boundary/authority.json",
+        "sha256": {
+          "request": "da21e73cbcef2f2285dec817fc7ee7667bb3401d85a48515ec91f8b57542680e",
+          "expected": "532c517254be25e0aed988c999b790ebd867f28db38f62104ef3fe8075daf8d3",
+          "authority": "aa2f6d15bc21654428790df6f880dfb5b1538b26af53ffc3dd297f8a34607874"
+        }
+      },
+      {
+        "id": "native:fc10-coverage-floor-0.5",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\",\n    \"1970-01-01T00:02:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      1.7976931348623157e+308,\n      0,\n      0\n    ],\n    \"O\": [\n      1.7976931348623157e+308,\n      0,\n      0\n    ],\n    \"H\": [\n      0,\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0,\n    \"coverageFloor\": 0.5\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 60,\n    \"O\": 60\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-coverage-floor-0.5/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-coverage-floor-0.5/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-coverage-floor-0.5/authority.json",
+        "sha256": {
+          "request": "3242cfb4a28f013c8b2bce9ead1c21bd185d3e3dc59f2ced896c80035fcd4534",
+          "expected": "ab20c73f561cab76f40ceaae99c5d73af419087c935022b15d518a6b13de30e2",
+          "authority": "e20f1424fe3a2fa7e22d124549f6f89b812427f81583cef81c4d7a757bb1c21d"
+        }
+      },
+      {
+        "id": "native:fc10-coverage-floor-0.75",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\",\n    \"1970-01-01T00:02:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      1.7976931348623157e+308,\n      0,\n      0\n    ],\n    \"O\": [\n      1.7976931348623157e+308,\n      0,\n      0\n    ],\n    \"H\": [\n      0,\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0,\n    \"coverageFloor\": 0.75\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 60,\n    \"O\": 60\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-coverage-floor-0.75/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-coverage-floor-0.75/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-coverage-floor-0.75/authority.json",
+        "sha256": {
+          "request": "65c1e919f9f4500fdd86eac7f1c08631f09ab9a6c3841839fae40fdd5d3cdc28",
+          "expected": "92675b21aa1e58f9c6d5487c71e299cec79623af6d7baa32080580bd3f8494f2",
+          "authority": "3a7c449dbebe92a0b631556d4adbb5724e944f0e011e6f40d58d2dac240ffb29"
+        }
+      },
+      {
+        "id": "native:fc10-defaults",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 1,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\",\n    \"1970-01-01T00:02:00Z\",\n    \"1970-01-01T00:03:00Z\",\n    \"1970-01-01T00:04:00Z\",\n    \"1970-01-01T00:05:00Z\",\n    \"1970-01-01T00:06:00Z\",\n    \"1970-01-01T00:07:00Z\",\n    \"1970-01-01T00:08:00Z\",\n    \"1970-01-01T00:09:00Z\",\n    \"1970-01-01T00:10:00Z\",\n    \"1970-01-01T00:11:00Z\",\n    \"1970-01-01T00:12:00Z\",\n    \"1970-01-01T00:13:00Z\",\n    \"1970-01-01T00:14:00Z\",\n    \"1970-01-01T00:15:00Z\",\n    \"1970-01-01T00:16:00Z\",\n    \"1970-01-01T00:17:00Z\",\n    \"1970-01-01T00:18:00Z\",\n    \"1970-01-01T00:19:00Z\",\n    \"1970-01-01T00:20:00Z\",\n    \"1970-01-01T00:21:00Z\",\n    \"1970-01-01T00:22:00Z\",\n    \"1970-01-01T00:23:00Z\",\n    \"1970-01-01T00:24:00Z\",\n    \"1970-01-01T00:25:00Z\",\n    \"1970-01-01T00:26:00Z\",\n    \"1970-01-01T00:27:00Z\",\n    \"1970-01-01T00:28:00Z\",\n    \"1970-01-01T00:29:00Z\",\n    \"1970-01-01T00:30:00Z\",\n    \"1970-01-01T00:31:00Z\",\n    \"1970-01-01T00:32:00Z\",\n    \"1970-01-01T00:33:00Z\",\n    \"1970-01-01T00:34:00Z\",\n    \"1970-01-01T00:35:00Z\",\n    \"1970-01-01T00:36:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12\n    ],\n    \"O\": [\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {},\n  \"measurementWindowsSeconds\": {}\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-defaults/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-defaults/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-defaults/authority.json",
+        "sha256": {
+          "request": "c281b77352ddebc8b647a34a98bc2bdd7f04ae3cb681dacc638d50a81e7a43b2",
+          "expected": "5d8b3b64742d462dd25e24291e5f1536448ed1ac7a01c3222f06b3e370eef94c",
+          "authority": "874ea015242d5d2a5a6cdd69b10e613ee054163f8c2c4fbadbc5dbbe378c4d95"
+        }
+      },
+      {
+        "id": "native:fc10-fault",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      18,\n      18\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-fault/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-fault/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-fault/authority.json",
+        "sha256": {
+          "request": "ad66353f8de8484cf5a4af6a225b44086cdbbefc80826b3014cbb340d8b5a599",
+          "expected": "e7b5e8c8577e614dc34501592032d23c8d5dd64d9fadd0547bd67e0c8896f66e",
+          "authority": "74c1d910b643ebba2f5d185b0692b92eab95784830ebf0cb686a369162d09951"
+        }
+      },
+      {
+        "id": "native:fc10-finite-overflow",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      1.7976931348623157e+308,\n      1.7976931348623157e+308\n    ],\n    \"O\": [\n      -1.7976931348623157e+308,\n      -1.7976931348623157e+308\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-finite-overflow/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-finite-overflow/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-finite-overflow/authority.json",
+        "sha256": {
+          "request": "8d71818c016d537aaabd50a793cec19eb550138e27fb07dc9d1c2f497823dce1",
+          "expected": "8ec0a8def4e81d683698198946be97cb048c2bbf54cb6d6759bd0bfc6e57ffb5",
+          "authority": "feffd45bd798409e415548c4e9d72bd54a295b1eee1f82f6b48b72034b963ac8"
+        }
+      },
+      {
+        "id": "native:fc10-gap",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\",\n    \"1970-01-01T00:03:00Z\",\n    \"1970-01-01T00:04:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      18,\n      18,\n      18,\n      18\n    ],\n    \"O\": [\n      12,\n      12,\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0,\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100,\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100,\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20,\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1,\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0,\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600,\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 120,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-gap/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-gap/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-gap/authority.json",
+        "sha256": {
+          "request": "d83ff86a5c92cf4549eb609f8ac89bdd0f14320f165f1a549d0ba53338555a6f",
+          "expected": "03bc2564e810ba74c4ddba5a0657b7140ef912953e7579dfc036810b27054906",
+          "authority": "a88399ffc8b15bf29afe822398bd5294e8085860e84cce1790c9bb41f4c8ebc6"
+        }
+      },
+      {
+        "id": "native:fc10-gate_off",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      18,\n      18\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      0,\n      0\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-gate_off/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-gate_off/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-gate_off/authority.json",
+        "sha256": {
+          "request": "3487f600b40a0b6d4342a49561c3b99ab5efe2ebd43c51031f85fae64dd8cb10",
+          "expected": "e77bd659d521d3ccfb275b6254edb7f6b33a4573443831c81318f0f49340624e",
+          "authority": "486e9cbdd5afc17ead0470616f6d03f8c0e45885acb5ebc1275257d21e5d2e9a"
+        }
+      },
+      {
+        "id": "native:fc10-healthy",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      12,\n      12\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-healthy/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-healthy/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-healthy/authority.json",
+        "sha256": {
+          "request": "f6a3790cfca40f6bd66080e918a758368b42b63dc0a1f92aed01084b848b12d2",
+          "expected": "aaf186fd79b2e3a7b0bf08d93e145727c6eeffabf1c5613d382d91f382401db1",
+          "authority": "0bd90da068d88a032cd5a28f7ad4029317680872ad631b002d7711bec7851e47"
+        }
+      },
+      {
+        "id": "native:fc10-irregular",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:02:00Z\",\n    \"1970-01-01T00:03:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      18,\n      18,\n      18\n    ],\n    \"O\": [\n      12,\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-irregular/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-irregular/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-irregular/authority.json",
+        "sha256": {
+          "request": "0fff24ff845f0ff2c7ecfc4de1f2dd186782896614e2211a91a2138063452da3",
+          "expected": "85247e81dba6355152eb07b030a9ebed8d46ea925499be949fa1ee1c50336b71",
+          "authority": "c4413b23e01995cd13d2f6a083625572b735ae48fbff1f9af6d64f255823ee2f"
+        }
+      },
+      {
+        "id": "native:fc10-missing",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      null,\n      null\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-missing/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-missing/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-missing/authority.json",
+        "sha256": {
+          "request": "808bd9853ec21faa0df8338f9ec8cd1c9c50f97b6143d5cccd34d032e3596a03",
+          "expected": "90c8bfd4612b308e1a0453976a0232157813c3d097fa57ca7653c470980a0e96",
+          "authority": "d2dad9ff86b1aec4a192cec1f852cd2a190f263c5cb9467e25431a697ad91660"
+        }
+      },
+      {
+        "id": "native:fc10-missing-role-M",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      null,\n      null\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-missing-role-M/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-missing-role-M/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-missing-role-M/authority.json",
+        "sha256": {
+          "request": "808bd9853ec21faa0df8338f9ec8cd1c9c50f97b6143d5cccd34d032e3596a03",
+          "expected": "90c8bfd4612b308e1a0453976a0232157813c3d097fa57ca7653c470980a0e96",
+          "authority": "9c03c2bfa35ff2e872376c851219678b91f0fcba087e1160a92cb8a4d8953015"
+        }
+      },
+      {
+        "id": "native:fc10-missing-role-O",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      18,\n      18\n    ],\n    \"O\": [\n      null,\n      null\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-missing-role-O/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-missing-role-O/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-missing-role-O/authority.json",
+        "sha256": {
+          "request": "b94f2d21689497f8b198c6088bb8f46ba432f7a57ee7ad9bf457f39360841859",
+          "expected": "dd37cd14331db8d43618947a8f800825976dc563359c47e72e838440b9e96e89",
+          "authority": "bd1b8bfe5742d168457a3bf7cd7768417ccb442d273aa20c8135a7586a13aaa8"
+        }
+      },
+      {
+        "id": "native:fc10-negative-absolute-arm",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      6,\n      6\n    ],\n    \"O\": [\n      12,\n      12\n    ],\n    \"H\": [\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-negative-absolute-arm/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-negative-absolute-arm/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-negative-absolute-arm/authority.json",
+        "sha256": {
+          "request": "4cff0531e20a54bcc495e8d41c690f58380b61306bc6f00136d254e7ae39139c",
+          "expected": "449a0e9d0d82b5f46e74f30c146a1f4caabb41feccff1b6cf51c0eff5796875f",
+          "authority": "e99cfec36531992566dc752243239959eede4903796fa3486f130adcf1f8207b"
+        }
+      },
+      {
+        "id": "native:fc10-normalized-large-bank-scale-zero",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": true,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\",\n    \"1970-01-01T00:02:00Z\"\n  ],\n  \"columns\": {\n    \"M\": [\n      1.7976931348623157e+308,\n      0,\n      0\n    ],\n    \"O\": [\n      1.7976931348623157e+308,\n      0,\n      0\n    ],\n    \"H\": [\n      0,\n      0,\n      0\n    ],\n    \"C\": [\n      100,\n      100,\n      100\n    ],\n    \"D\": [\n      100,\n      100,\n      100\n    ],\n    \"E\": [\n      20,\n      20,\n      20\n    ],\n    \"proof\": [\n      1,\n      1,\n      1\n    ],\n    \"suppress\": [\n      0,\n      0,\n      0\n    ],\n    \"mode\": [\n      -3600,\n      -3600,\n      -3600\n    ]\n  },\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 60,\n    \"O\": 60\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-normalized-large-bank-scale-zero/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-normalized-large-bank-scale-zero/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-normalized-large-bank-scale-zero/authority.json",
+        "sha256": {
+          "request": "4e2bf448b077ba4c4c6970248dbc7c78d826d7dbacfd465e4fed32b361cc2c80",
+          "expected": "ab20c73f561cab76f40ceaae99c5d73af419087c935022b15d518a6b13de30e2",
+          "authority": "6cc3cd78b9cc00da3007a2408e216fb676e7f9725ab5d7056728402958c264c9"
+        }
+      },
+      {
+        "id": "native:fc10-structural-MAT",
+        "requestJson": "{\n  \"transportId\": \"oba-unitary-szvav-json-v1\",\n  \"policyId\": \"oba-g36-fcu-sz-60s-v1\",\n  \"equipmentId\": \"hand-sz\",\n  \"unitaryBinding\": {\n    \"family\": \"szvav\",\n    \"hardwareId\": \"hand-sz\",\n    \"heatingInstalled\": true,\n    \"coolingInstalled\": true,\n    \"MATInstalled\": false,\n    \"proof\": {\n      \"column\": \"proof\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"scope\": \"own equipment\",\n      \"fallback\": null\n    },\n    \"coils\": {\n      \"heating\": {\n        \"installed\": true,\n        \"commandColumn\": \"H\"\n      },\n      \"cooling\": {\n        \"installed\": true,\n        \"commandColumn\": \"C\"\n      }\n    },\n    \"operatorSuppression\": {\n      \"column\": \"suppress\",\n      \"scope\": \"condition\",\n      \"domain\": [\n        0,\n        1\n      ],\n      \"missing\": \"unknown\"\n    },\n    \"servedGroups\": {\n      \"ids\": [\n        \"zone\"\n      ],\n      \"latestModeChangedColumn\": \"mode\",\n      \"coverage\": \"all served groups\"\n    },\n    \"outdoorTopology\": {\n      \"kind\": \"commonOA\",\n      \"damperColumn\": \"D\",\n      \"minimumEndpoint\": {\n        \"column\": \"E\",\n        \"unit\": \"%\"\n      }\n    },\n    \"outdoorTemperatureReference\": {\n      \"scope\": \"local qualified reference\",\n      \"nominalAllowanceK\": 4,\n      \"commissionedFixtureOverride\": \"hand fixture declaration\"\n    }\n  },\n  \"timestampsUtc\": [\n    \"1970-01-01T00:00:00Z\",\n    \"1970-01-01T00:01:00Z\"\n  ],\n  \"columns\": {},\n  \"parameters\": {\n    \"eM\": 3,\n    \"eO\": 4,\n    \"alarmDelaySeconds\": 0,\n    \"modeDelaySeconds\": 0\n  },\n  \"measurementWindowsSeconds\": {\n    \"M\": 0,\n    \"O\": 0\n  }\n}\n",
+        "url": "./vectors/g36.szvav.fc10/native/fc10-structural-MAT/request.json",
+        "expectedUrl": "./vectors/g36.szvav.fc10/native/fc10-structural-MAT/expected.json",
+        "authorityUrl": "./vectors/g36.szvav.fc10/native/fc10-structural-MAT/authority.json",
+        "sha256": {
+          "request": "5f931f22b471e0cb810fcbb2c385fbc81211c141f4157b1890519bd71c7514a1",
+          "expected": "4a1a4579a514bc7da7982f3f1e51c277d7f6da640da46a43f36ec9f7e9999f25",
+          "authority": "e4139905d671c2c1fb6d116c1b8681dd0d5149e4e8b9a471343dcf92af4502ea"
+        }
+      }
+    ],
+    "contracts": [
+      {
+        "path": "docs/evidence/szvav-additive-admission-audit-20261216/_generated/inventory.json",
+        "url": "./vectors/_szvav-contracts/docs/evidence/szvav-additive-admission-audit-20261216/_generated/inventory.json",
+        "sha256": "e52848e78275933bb5b1e1356ba20797407cd93ac2dae2a554ea64768d574751"
+      },
+      {
+        "path": "docs/evidence/szvav-native-hand-authority-20261216/CURRENT.json",
+        "url": "./vectors/_szvav-contracts/docs/evidence/szvav-native-hand-authority-20261216/CURRENT.json",
+        "sha256": "8d4d200b9c09fdf31f468b7522cf081fad59fc8e8b6a6458a7c3295f9fa3a3a7"
+      },
+      {
+        "path": "docs/evidence/szvav-native-hand-authority-20261216/v2/_generated/freeze.json",
+        "url": "./vectors/_szvav-contracts/docs/evidence/szvav-native-hand-authority-20261216/v2/_generated/freeze.json",
+        "sha256": "c978e27f6d04e0213add2da2ab3a32d2ea812e536b924528e441380a4c227b99"
+      },
+      {
+        "path": "docs/unitary-native/_generated/szvav-hand-v2/manifest.json",
+        "url": "./vectors/_szvav-contracts/docs/unitary-native/_generated/szvav-hand-v2/manifest.json",
+        "sha256": "33f74dbf623006307056d6614f61f2fbb43e055cc913f1c35cd26090ee294e4b"
+      },
+      {
+        "path": "docs/unitary-native/_generated/szvav-hand-v2/source-pins.json",
+        "url": "./vectors/_szvav-contracts/docs/unitary-native/_generated/szvav-hand-v2/source-pins.json",
+        "sha256": "6ad2741e0ee3bb20054e79a7af056902cbb36e95fdbe8150cd4d340257eaf78d"
+      },
+      {
+        "path": "docs/unitary-native/szvav-transport.md",
+        "url": "./vectors/_szvav-contracts/docs/unitary-native/szvav-transport.md",
+        "sha256": "2c7ea4ff4cabcbdf8c2e0a8edd9c554ec7310a5f8b9786f889d17435bba1c40e"
+      },
+      {
+        "path": "docs/unitary-native/transport.md",
+        "url": "./vectors/_szvav-contracts/docs/unitary-native/transport.md",
+        "sha256": "4b16694f29ed2469b299bf8628d1b076a26fe697a7de4e05eccafafbc55bc273"
+      },
+      {
+        "path": "spec/unitary-binding.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-binding.schema.json",
+        "sha256": "df58615860914525aab4daf2becade2a740525ccff43b23d644e46cefd0747e3"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/README.md",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/README.md",
+        "sha256": "34bdb2705f4c2726af8bb0751e084df8a9fe61aabaf18d5f4e873a9d8e9d5109"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/_generated/szvav-definitions.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/_generated/szvav-definitions.json",
+        "sha256": "4b2d1d6c85be1651ee762e936e77b4b3a1c9bb79f8356a699fcaf85c0430d78f"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/amendments/v2/README.md",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/amendments/v2/README.md",
+        "sha256": "41ed369a7183b6d4e7cebd3f9020c898048d4cc24b65c79e02bd4942abd2b877"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/amendments/v2/error-policy.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/amendments/v2/error-policy.json",
+        "sha256": "7aa8986b2d710e5ae453252c94902a05b0a4e640b51945e3f631bda68f3a301b"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/amendments/v2/source-only-manifest.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/amendments/v2/source-only-manifest.json",
+        "sha256": "6f8ef0ac6f575a8d0d3a3b624b5cda525c4b379830232b2f49906c375894989a"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/amendments/v3/README.md",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/amendments/v3/README.md",
+        "sha256": "0bdfc04255d731791921099dd48a25655bd5a7c863ad2b0b45062e842bb88654"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/amendments/v3/reason-policy.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/amendments/v3/reason-policy.json",
+        "sha256": "9d500e992fd275da8a3d1c8d2511e9563ad3bcb4aca30ac431e689910754b170"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/amendments/v3/source-only-manifest.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/amendments/v3/source-only-manifest.json",
+        "sha256": "1bd6dafd6b97249128b1bb5e44cbebf56c03cb2943a6b830d082ca508283ffe5"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/amendments/v3/vocabulary.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/amendments/v3/vocabulary.schema.json",
+        "sha256": "555040aaa66453071dfa56596ac6a044c12013fcca5c8baaf4a567b8d0d648fd"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/base-response.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/base-response.schema.json",
+        "sha256": "1734cd7fbb09e484fce1f01be21fafc2b5e2bcdbd7143b114a628a6499942ced"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/base-segment.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/base-segment.schema.json",
+        "sha256": "2f0f649ef469b6b5620687b52c1ff58c5c588ecee6a869eac4670590de90d86f"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/base-trace.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/base-trace.schema.json",
+        "sha256": "13cc7cc3c7155b698e70c499583b36c056f085c7e0697b0d454a4be2568b4607"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/error-policy.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/error-policy.json",
+        "sha256": "e57ca75f161ae3f70e6f88fdb9e4adeb50f25f51cce75ea49f7881c9bdb5eb45"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/request.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/request.schema.json",
+        "sha256": "4d8019319f007ce3a932e5b7cf6c67c32a1db28a02cf680087d1b2d45a01cb52"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/response.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/response.schema.json",
+        "sha256": "3a5b8c52e9e231e0acbd03eb95b710b1c7f94aee5a3cf8712640bed5b1449606"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/segment.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/segment.schema.json",
+        "sha256": "59907e46f5e98369ca97546bd2e497d1379827235ac22c240c9a73e45f51372c"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/source-only-manifest.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/source-only-manifest.json",
+        "sha256": "cc4d010aa24be8690a29d786cabe11f74a696483119c80ec320e9a1097f319a0"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/trace.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/trace.schema.json",
+        "sha256": "edc57cbf1daf69f7e7d806a8540ab0926cad2933e76b8c3d630600d9a4021d90"
+      },
+      {
+        "path": "spec/unitary-native/szvav-v1/vocabulary.schema.json",
+        "url": "./vectors/_szvav-contracts/spec/unitary-native/szvav-v1/vocabulary.schema.json",
+        "sha256": "4c04c17a95fbf25652847bf0e243b40fb3ed8a781d4076d0607991ab3e7c9867"
+      }
+    ]
+  },
   "unitaryFigures": [
     {
       "id": "physical",

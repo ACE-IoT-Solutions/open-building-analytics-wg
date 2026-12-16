@@ -12,6 +12,7 @@ PUBLIC_VECTORS = ROOT / "web/public/vectors"
 sys.path.insert(0, str(ROOT))
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
 from scripts.unitary_fcu_presentation import presentation as fcu_presentation  # noqa: E402
+from scripts.unitary_szvav_presentation import presentation as szvav_presentation  # noqa: E402
 from scripts.unitary_figures import diagram, teaching_figures  # noqa: E402
 from scripts.aircx_presentation import presentation as aircx_presentation  # noqa: E402
 from scripts.schedule_runtime_presentation import presentation as schedule_presentation  # noqa: E402
@@ -118,6 +119,8 @@ def build():
             payload["aircxPresentation"], payload["aircxVectors"] = aircx_presentation(ROOT, path)
         if card["family"] == "g36.fcu":
             payload["unitaryFCUNative"] = fcu_presentation(ROOT, path, public_files)
+        if card["family"] == "g36.szvav":
+            payload["unitarySZVAVNative"] = szvav_presentation(ROOT, path, public_files)
         if "unitary" in card["pipeline"]:
             payload["unitaryFigures"] = teaching_figures(path.parent / "figures")
             payload["unitaryVectors"] = vectors
