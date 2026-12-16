@@ -143,6 +143,11 @@ def main():
                 "payloadGetterCalls": data["payloadGetterCalls"],
             }
         )
+    run(
+        "bridge-edge-supplement",
+        ["node", str(ROOT / "scripts/fcu_package/wasm_bridge_edges.mjs"), str(out)],
+        out,
+    )
     audit(ROOT / "Cargo.lock", lock_paths, out / "lock-audit")
     (out / "receipt.json").write_text(
         json.dumps(
