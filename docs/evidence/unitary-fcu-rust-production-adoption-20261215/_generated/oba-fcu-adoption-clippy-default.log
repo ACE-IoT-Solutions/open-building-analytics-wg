@@ -1,0 +1,23 @@
+   Compiling oba-cli v0.1.0 (/private/tmp/oba-fcu-rust-adoption-20261215/packages/rust/crates/oba-cli)
+   Compiling oba-rules v0.1.0 (/private/tmp/oba-fcu-rust-adoption-20261215/packages/rust/crates/oba-rules)
+warning: operator precedence can trip the unwary
+   --> packages/rust/crates/oba-rules/src/openfdd_profile/numeric.rs:301:9
+    |
+301 |         ((e + 1023) as u64) << 52 | (sig - (1u64 << 52))
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider parenthesizing your expression: `(((e + 1023) as u64) << 52) | (sig - (1u64 << 52))`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#precedence
+    = note: `#[warn(clippy::precedence)]` on by default
+
+warning: this boolean expression can be simplified
+  --> packages/rust/crates/oba-rules/src/classifier/config.rs:42:8
+   |
+42 |     if !value.as_str().is_some_and(|name| !name.is_empty()) {
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `value.as_str().is_none_or(|name| name.is_empty())`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+   = note: `#[warn(clippy::nonminimal_bool)]` on by default
+
+warning: `oba-rules` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p oba-rules` to apply 2 suggestions)
+warning: `oba-rules` (lib test) generated 2 warnings (2 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.42s

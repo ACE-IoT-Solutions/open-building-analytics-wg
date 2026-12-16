@@ -230,7 +230,7 @@ pub fn schema(v: &Value, s: &Value, p: &str, tokens: &NumericTokens) -> Result<(
     }
     if let Some(o) = v.as_object() {
         if let Some(props) = s["properties"].as_object() {
-            for (k, ss) in props {
+            for (k, ss) in super::schema_order::properties(s) {
                 if let Some(x) = o.get(k) {
                     schema(x, ss, &format!("{p}/{}", ptr(k)), tokens)?
                 } else if s["required"]

@@ -15,6 +15,7 @@ pub enum RuleState {
 impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
+        crate::unitary_fcu::reject_generic(id)?;
         crate::reset_trim::reject_generic(id)?;
         crate::schedule_runtime::reject_generic(id)?;
         crate::vpacc::reject_generic(id)?;
