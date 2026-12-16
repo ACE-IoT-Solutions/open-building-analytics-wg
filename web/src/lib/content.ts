@@ -2,6 +2,13 @@ import type { Rule as GeneratedRule } from "./generated/cards";
 export type { RuleIndex } from "./generated/cards";
 
 export type Rule = GeneratedRule & {
+  unitaryFCUNative?: {
+    id: string;
+    requestJson: string;
+    url: string;
+    expectedUrl: string;
+    authorityUrl: string;
+  }[];
   scheduleRuntimePresentation?: {
     figures: {
       id: string;

@@ -58,7 +58,7 @@ export function inspectSource(source, filename) {
   const worker = filename
     .replaceAll("\\", "/")
     .match(
-      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime)\.worker\.ts$/,
+      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime|unitaryFCU)\.worker\.ts$/,
     );
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));

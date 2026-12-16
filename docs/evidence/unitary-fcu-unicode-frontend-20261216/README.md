@@ -1,0 +1,11 @@
+# Refreshed strict-Unicode FCU portal and native examples
+
+Both portals are rebuilt with recursively copied new strict-Unicode WASM packages, including inline JavaScript snippets. Positive WASM is 5fc27484137119f62c30b08c51d0b9dd3c34edc0398bcd9535336bd70f0063da; actual unavailable WASM is 6717fdfd486a65a4c0029e3911d54fb34076fea25b2b1385e27e95e9e8127583. Independent backend bridge qualification is archived. Global capabilities remain unavailable.
+
+Production assets now mount all 47 original native requests, independent full expectations and authority records, validated against pinned source membership. Request and complete response schemas include every relative schema dependency. The scientific contract, diagnostic compatibility declaration and operational resolution are downloadable. These are separate from old condition vectors and thirteen retained legacy comparison conflicts. Selecting an example loads its exact literal; the placeholder clears it. Selection stays disabled while unavailable. No fault logic or bindings are inferred.
+
+After correcting the accessible picker name, the strict-Unicode artifact passes ten actual-unavailable tests and sixty positive-fixture tests: public examples/schema references, complete 47 native responses and field/export views, Unicode/lifecycle guards, accessibility and a targeted new-WASM 100k full hand-response/export/last-record check. Previously verified 500+500 traversal is unchanged and not repeated.
+
+The final placeholder-only correction receives targeted checks of all five positive pickers and ten unavailable checks; unchanged kernel/field coverage retains the preceding sixty-test scope. Four final pickers pass initially. FCU1 encounters an incomplete preview-copy startup before workspace mounting, then passes after copying finishes; both logs remain. Initial accessible-name failures and the interrupted old campaign also remain preserved. Both final production builds and Python lint/types pass. No latency or global admission is claimed.
+
+Readonly current previews use task ports 4304 (unavailable) and 4305 (positive physical fixture), under `/tmp/oba-fcu-frontend-unicode-proof-20261216/{nim-final-dist,positive-final-dist}`. The archive preserves exact first logs, failures, independent bridge receipt and final asset manifests.

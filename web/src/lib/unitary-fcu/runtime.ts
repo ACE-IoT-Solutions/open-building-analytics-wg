@@ -81,6 +81,6 @@ export class UnitaryFCUEngine {
   }
   close() {
     this.worker.terminate();
-    this.fail(new Error("Schedule/runtime worker closed"));
+    this.fail(new Error("FCU worker closed"));
   }
 }

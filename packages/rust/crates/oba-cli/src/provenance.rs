@@ -17,13 +17,15 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
     {
         if entry.file_name() == "card.yaml" {
             paths.push(entry.path().to_path_buf());
-            paths.extend(
-                walkdir::WalkDir::new(entry.path().parent().unwrap().join("vectors"))
-                    .into_iter()
-                    .filter_map(Result::ok)
-                    .filter(|e| e.file_type().is_file())
-                    .map(|e| e.path().to_path_buf()),
-            );
+            for folder in ["vectors", "native-vectors"] {
+                paths.extend(
+                    walkdir::WalkDir::new(entry.path().parent().unwrap().join(folder))
+                        .into_iter()
+                        .filter_map(Result::ok)
+                        .filter(|e| e.file_type().is_file())
+                        .map(|e| e.path().to_path_buf()),
+                );
+            }
         }
     }
     let suffixes = [

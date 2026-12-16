@@ -36,10 +36,16 @@ function display(value: unknown): string {
     </label>
     <div
       class="table-scroll"
+      role="region"
       tabindex="0"
       :aria-label="title + ' table, scroll horizontally for every field'"
     >
       <table>
+        <caption>
+          {{
+            title
+          }}
+        </caption>
         <thead>
           <tr>
             <th scope="col">Native index</th>

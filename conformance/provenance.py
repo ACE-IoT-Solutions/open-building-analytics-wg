@@ -14,6 +14,7 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
     for card in (root / "rules").rglob("card.yaml"):
         paths.append(card)
         paths.extend((card.parent / "vectors").rglob("*"))
+        paths.extend((card.parent / "native-vectors").rglob("*"))
     suffixes = {".py", ".sql", ".rs", ".R", ".r", ".axon", ".fan", ".xeto", ".mo", ".cxf", ".toml"}
     if language == "cdl":
         suffixes.update({".jsonld", ".json", ".lock"})

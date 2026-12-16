@@ -1,21 +1,35 @@
+mod owner;
+pub use owner::{evaluate_owned_result, view_error, FcuResultOwner};
 mod admit;
+mod bank;
 mod json;
 mod kernel;
+mod output;
 mod projection;
 mod schema_order;
 use serde_json::Value;
-fn evaluate_candidate(id: &str, raw: &str) -> Value {
+fn evaluate_typed_candidate(id: &str, raw: &str) -> Result<output::Output, Value> {
     let k = match id {
         "g36.fcu.fc01" => 1,
         "g36.fcu.fc02" => 2,
         "g36.fcu.fc03" => 3,
         "g36.fcu.fc04" => 4,
         "g36.fcu.fc05" => 5,
-        _ => return admit::err(None, "unknown_rule", "/ruleId", "Unknown FCU rule."),
+        _ => {
+            return Err(admit::err(
+                None,
+                "unknown_rule",
+                "/ruleId",
+                "Unknown FCU rule.",
+            ))
+        }
     };
-    match admit::admit(id, k, raw) {
-        Ok(r) => kernel::run(id, k, r),
-        Err(e) => e,
+    admit::admit(id, k, raw).map(|r| kernel::run(id, k, r))
+}
+fn evaluate_candidate(id: &str, raw: &str) -> Value {
+    match evaluate_typed_candidate(id, raw) {
+        Ok(output) => serde_json::to_value(output).expect("native complete output"),
+        Err(error) => error,
     }
 }
 

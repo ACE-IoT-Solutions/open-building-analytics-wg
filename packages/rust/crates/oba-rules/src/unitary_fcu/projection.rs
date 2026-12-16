@@ -1,16 +1,29 @@
-use super::admit::{Request, P, T};
-use serde_json::{json, Value};
+use super::admit::{Request, P};
 use std::collections::BTreeMap;
-pub fn omitted(id: &str, r: &Request) -> Value {
+pub fn omitted(id: &str, r: &Request) -> super::output::Output {
+    use super::output::{Mean, Output, Result, State, Summary, Trace};
     let n = r.times.len();
-    let nulls = vec![Value::Null; n];
-    let sr = vec![json!({"state":null,"reason":"structural_unavailable"}); n];
-    let means: BTreeMap<_, _> =
+    let nulls = vec![None; n];
+    let sr = vec![
+        State {
+            state: None,
+            reason: Some("structural_unavailable")
+        };
+        n
+    ];
+    let means =
         r.w.keys()
             .map(|s| {
                 (
                     s.clone(),
-                    vec![json!({"value":null,"ready":false,"reason":"structural_unavailable"}); n],
+                    vec![
+                        Mean {
+                            value: None,
+                            ready: false,
+                            reason: Some("structural_unavailable")
+                        };
+                        n
+                    ],
                 )
             })
             .collect();
@@ -23,7 +36,33 @@ pub fn omitted(id: &str, r: &Request) -> Value {
             }
         })
         .collect();
-    json!({"transportId":T,"policyId":P,"ruleId":id,"equipmentId":r.v["equipmentId"],"result":{"policyId":P,"raw":nulls,"unsuppressedConfirmed":nulls,"confirmed":nulls,"summary":{"status":"not_applicable","reason":"structural_unavailable","activeSeconds":0.,"coveredSeconds":0.,"faultSeconds":0.}},"trace":{"timestampUtc":r.v["timestampsUtc"],"state":sr,"processedMeans":means,"transitionCount":nulls,"rawReason":vec!["structural_unavailable";n],"operatorSuppression":nulls,"heldSeconds":held,"segments":[]}})
+    Output::metadata(
+        id,
+        &r.v,
+        Result {
+            policy_id: P,
+            raw: nulls.clone(),
+            unsuppressed_confirmed: nulls.clone(),
+            confirmed: nulls.clone(),
+            summary: Summary {
+                status: "not_applicable",
+                reason: Some("structural_unavailable"),
+                active_seconds: 0.,
+                covered_seconds: 0.,
+                fault_seconds: 0.,
+            },
+        },
+        Trace {
+            timestamp_utc: super::output::timestamps(&r.v),
+            state: sr,
+            processed_means: means,
+            transition_count: vec![None; n],
+            raw_reason: vec![Some("structural_unavailable"); n],
+            operator_suppression: nulls,
+            held_seconds: held,
+            segments: vec![],
+        },
+    )
 }
 pub fn predicate(
     k: usize,

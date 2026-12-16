@@ -1,47 +1,8 @@
-use super::admit::{Request, P, T};
-use serde_json::{json, Value};
+use super::admit::{Request, P};
+use super::bank::Bank;
+use super::output::{Mean, Output, Result, Segment, State, Summary, Trace};
+use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-#[derive(Default)]
-struct Bank {
-    history: Vec<(f64, f64, f64)>,
-}
-impl Bank {
-    fn mean(&self, t: f64, w: f64, current: Option<f64>) -> Option<f64> {
-        let c = current?;
-        if w == 0. {
-            return Some(c);
-        }
-        let left = t - w;
-        let mut parts = vec![];
-        let mut covered = 0.;
-        for &(a, b, v) in &self.history {
-            let dt = b.min(t) - a.max(left);
-            if dt > 0. {
-                parts.push((dt, v));
-                covered += dt
-            }
-        }
-        if covered < w {
-            return None;
-        }
-        let scale = parts.iter().fold(0.0_f64, |m, (_, v)| m.max(v.abs()));
-        if scale == 0. {
-            return Some(0.);
-        }
-        let mut sum = 0.;
-        if scale <= (f64::MAX / 2.) / w {
-            for (dt, v) in parts {
-                sum += v * dt
-            }
-            Some(sum / w)
-        } else {
-            for (dt, v) in parts {
-                sum += (v / scale) * (dt / w)
-            }
-            Some(sum.clamp(-1., 1.) * scale)
-        }
-    }
-}
 fn number(v: &Value) -> Option<f64> {
     v.as_f64().filter(|v| v.is_finite())
 }
@@ -55,7 +16,7 @@ fn bit(v: &Value) -> Option<bool> {
 fn command(v: &Value) -> Option<f64> {
     number(v).filter(|x| *x >= 0. && *x <= 100.)
 }
-pub fn run(id: &str, k: usize, r: Request) -> Value {
+pub fn run(id: &str, k: usize, r: Request) -> Output {
     if !r.available {
         return super::projection::omitted(id, &r);
     }
@@ -72,7 +33,7 @@ pub fn run(id: &str, k: usize, r: Request) -> Value {
         .unwrap();
     let mut banks: BTreeMap<String, Bank> =
         r.w.keys().map(|s| (s.clone(), Bank::default())).collect();
-    let mut means: BTreeMap<String, Vec<Value>> = r.w.keys().map(|s| (s.clone(), vec![])).collect();
+    let mut means: BTreeMap<String, Vec<Mean>> = r.w.keys().map(|s| (s.clone(), vec![])).collect();
     let (
         mut raws,
         mut uns,
@@ -158,7 +119,7 @@ pub fn run(id: &str, k: usize, r: Request) -> Value {
             _ => None,
         };
         let sr = bad_command;
-        let stateobj = json!({"state":state,"reason":sr});
+        let stateobj = State { state, reason: sr };
         if proof == Some(true) {
             if let Some(s) = state {
                 if baseline.is_none() {
@@ -209,10 +170,11 @@ pub fn run(id: &str, k: usize, r: Request) -> Value {
             } else {
                 None
             };
-            means
-                .get_mut(sym)
-                .unwrap()
-                .push(json!({"value":value,"ready":value.is_some(),"reason":reason}));
+            means.get_mut(sym).unwrap().push(Mean {
+                value,
+                ready: value.is_some(),
+                reason,
+            });
             mv.insert(sym.clone(), value);
             if proof == Some(true) && dt > 0. {
                 if let Some(x) = current {
@@ -324,14 +286,14 @@ pub fn run(id: &str, k: usize, r: Request) -> Value {
             };
             let public = if sup == Some(false) { u } else { None };
             if e == 0 {
-                raws.push(json!(raw));
-                uns.push(json!(u));
-                conf.push(json!(public));
-                states.push(stateobj.clone());
-                reasons.push(json!(reason));
-                suppression.push(json!(sup));
-                held.push(json!(dt));
-                counts.push(json!(count));
+                raws.push(raw);
+                uns.push(u);
+                conf.push(public);
+                states.push(stateobj);
+                reasons.push(reason);
+                suppression.push(sup);
+                held.push(dt);
+                counts.push(count);
             }
             if dt > 0. {
                 let end = events.get(e + 1).map(|x| x.0).unwrap_or(60.);
@@ -387,7 +349,21 @@ pub fn run(id: &str, k: usize, r: Request) -> Value {
                         reportable_seen = true
                     }
                 }
-                segments.push(json!({"sourceRow":i,"startOffsetSeconds":off,"endOffsetSeconds":end,"event":event,"state":stateobj,"raw":raw,"unsuppressedConfirmed":u,"confirmed":public,"operatorSuppression":sup,"reason":unresolved,"activeSeconds":a,"coveredSeconds":c,"faultSeconds":f}));
+                segments.push(Segment {
+                    source_row: i,
+                    start_offset_seconds: off,
+                    end_offset_seconds: end,
+                    event,
+                    state: stateobj,
+                    raw,
+                    unsuppressed_confirmed: u,
+                    confirmed: public,
+                    operator_suppression: sup,
+                    reason: unresolved,
+                    active_seconds: a,
+                    covered_seconds: c,
+                    fault_seconds: f,
+                });
             }
         }
     }
@@ -431,7 +407,33 @@ pub fn run(id: &str, k: usize, r: Request) -> Value {
             ("not_assessed", Some("no_active_time"))
         }
     };
-    json!({"transportId":T,"policyId":P,"ruleId":id,"equipmentId":v["equipmentId"],"result":{"policyId":P,"raw":raws,"unsuppressedConfirmed":uns,"confirmed":conf,"summary":{"status":status,"reason":reason,"activeSeconds":active,"coveredSeconds":covered,"faultSeconds":fault}},"trace":{"timestampUtc":v["timestampsUtc"],"state":states,"processedMeans":means,"transitionCount":counts,"rawReason":reasons,"operatorSuppression":suppression,"heldSeconds":held,"segments":segments}})
+    Output::metadata(
+        id,
+        v,
+        Result {
+            policy_id: P,
+            raw: raws,
+            unsuppressed_confirmed: uns,
+            confirmed: conf,
+            summary: Summary {
+                status,
+                reason,
+                active_seconds: active,
+                covered_seconds: covered,
+                fault_seconds: fault,
+            },
+        },
+        Trace {
+            timestamp_utc: super::output::timestamps(v),
+            state: states,
+            processed_means: means,
+            transition_count: counts,
+            raw_reason: reasons,
+            operator_suppression: suppression,
+            held_seconds: held,
+            segments,
+        },
+    )
 }
 #[cfg(test)]
 mod tests {

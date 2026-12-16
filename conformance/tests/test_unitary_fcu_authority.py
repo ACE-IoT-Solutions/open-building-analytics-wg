@@ -124,3 +124,18 @@ def test_additive_membership_tamper(tmp_path: Path, mutation):
         path.write_text(json.dumps(data))
     with pytest.raises(ValueError):
         list(native_cases(tmp_path, "g36.fcu.fc01"))
+
+
+@pytest.mark.parametrize("name", ["request.json", "expected.json", "authority.json"])
+def test_native_literal_copies_are_explicit_corpus_inputs(tmp_path: Path, name):
+    from conformance.provenance import corpus_digest
+
+    folder = tmp_path / "rules/g36.fcu/fc01"
+    folder.mkdir(parents=True)
+    (folder / "card.yaml").write_text("{}")
+    literal = folder / "native-vectors/hand" / name
+    literal.parent.mkdir(parents=True)
+    literal.write_text("{}")
+    before = corpus_digest(tmp_path)
+    literal.write_text("{ } ")
+    assert corpus_digest(tmp_path) != before
