@@ -1,0 +1,34 @@
+Saved failure frames only; no evaluator invocation
+FRAME: .GlobalEnv  KEY: name 
+"ingress"
+FRAME: apar_control_transition(root)  KEY: case 
+structure(list(id = "seven-transitions-left-edge-expires", times = structure(list(
+    start = 0, step = 60, count = 62), oba_json_kind = "object"), 
+    occupied = structure(list(structure(list(value = 1, count = 62), oba_json_kind = "object")), oba_json_kind = "array"), 
+    mode = structure(list(1, 2, 1, 2, 1, 2, 1, 2, structure(list(
+        value = 2, count = 54), oba_json_kind = "object")), oba_json_kind = "array"), 
+    expectedCount = structure(list(0, 1, 2, 3, 4, 5, 6, structure(list(
+        value = 7, count = 54), oba_json_kind = "object"), 6), oba_json_kind = "array"), 
+    expectedRaw = structure(list(structure(list(value = NULL, 
+        count = 60), oba_json_kind = "object"), TRUE, FALSE), oba_json_kind = "array"), 
+    expectedConfirmed = structure(list(structure(list(value = NULL, 
+        count = 60), oba_json_kind = "object"), TRUE, FALSE), oba_json_kind = "array"), 
+    summary = structure(list(activeSeconds = 3660, coveredSeconds = 60, 
+        faultSeconds = 60, status = "fault", reason = NULL), oba_json_kind = "object"), 
+    basis = "Seven changes at60..420; all remain at3600. At3660 the60s event lies on the excluded left edge. Rule28 ignores mode/persistence delays but cannot assess before a known hour."), oba_json_kind = "object")
+FRAME: apar_control_lookup(".oba_apar_evaluate")("apar.r28", list(timestamps = tim  KEY: params 
+structure(list(occupancyDelaySeconds = 0, modeDelaySeconds = 3600, 
+    ruleDelaySeconds = 3600, maximumTransitionsPerHour = 6), oba_json_kind = "object")
+FRAME: .oba_apar_contract(rule_id, params)  KEY: params 
+structure(list(occupancyDelaySeconds = 0, modeDelaySeconds = 3600, 
+    ruleDelaySeconds = 3600, maximumTransitionsPerHour = 6), oba_json_kind = "object")
+FRAME: .oba_apar_object(params, names(definitions), character(), "/parameters")  KEY: path 
+"/parameters"
+FRAME: .oba_apar_config_error(paste0(path, "/", .oba_pointer(unknown[1])))  KEY: path 
+"/parameters/modeDelaySeconds"
+FRAME: .oba_apar_error("invalid_configuration", path, message)  KEY: path 
+"/parameters/modeDelaySeconds"
+FRAME: tryCatchOne(expr, names, parentenv, handlers[[1]])  KEY: name 
+"error"
+FRAME: doTryCatch(return(expr), name, parentenv, handler)  KEY: name 
+"error"
