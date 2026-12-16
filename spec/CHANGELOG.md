@@ -1,5 +1,16 @@
 # Specification changes
 
+## 0.5.0 — additive unavailable minimum-outdoor-air aggregate metadata
+
+Adds an exact OA-1 Level 1 source-aggregate profile with separately versioned
+capability/membership-v2 and request/result/diagnostic schemas. Original v1 profile
+branches and all canonical 0.2/Source 0.3/metadata 0.4 card bytes remain readable and
+unchanged. OA-1 has explicit physical bindings, two separate parameter adapters
+and depth 96 strict JSON; no classifier or sample series is inferred. Its card and
+registry are metadata-only, with every global/profile language capability unavailable.
+Private test candidates and independent source witnesses do not admit public
+evaluation. No existing native selector, fixed-six or SZ policy scope is widened.
+
 ## 0.4.0 — additive VPACC procedural metadata
 
 Adds three unavailable draft terminal CUSUM definitions with a separate occupied/reset policy,

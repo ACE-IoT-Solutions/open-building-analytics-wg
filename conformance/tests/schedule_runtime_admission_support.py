@@ -52,7 +52,18 @@ def before_schedule(document, kind):
 
 
 def preceding_cards(root, cards):
-    """Preserve the old 112-card proof; admit only four individually pinned cards."""
+    """Peel validated OA metadata, then only the four pinned schedule additions."""
+    from scripts.minimum_oa.validate import validate
+
+    oa = root / "rules/openfdd/oa-1/card.yaml"
+    if oa in cards:
+        assert (
+            hashlib.sha256(oa.read_bytes()).hexdigest()
+            == "c5f02312c3d556d4ae851ad4c5d4063572c24f483887996df4852d05f172d35e"
+        )
+        result = validate(root)
+        assert result["cases"] == 101 and result["availability"] == "metadata_only"
+        cards = [path for path in cards if path != oa]
     additions = [path for path in cards if json.loads(path.read_bytes())["id"] in IDS]
     if not additions:
         return cards

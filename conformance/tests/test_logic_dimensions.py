@@ -107,6 +107,21 @@ def test_every_existing_analysis_matches_entire_stored_figure(path):
                     line.strip() for line in source.splitlines()[1:] if line.strip()
                 ]
         return
+    if "minimumOutdoorAir" in card["pipeline"]:
+        from scripts.minimum_oa.validate import validate
+
+        assert validate(ROOT)["evaluatorsExecuted"] is False
+        assert card["logic"]["kind"] == "procedural"
+        assert actual["expressible"] is False and actual["graph"] is None
+        figure = path.parent / "figures/source-flow.json"
+        import hashlib
+
+        # Original source-flow teaching diagram, not a generated predicate AST.
+        assert (
+            hashlib.sha256(figure.read_bytes()).hexdigest()
+            == "183df352ce4a6951c72f157f5055f769e6434df5e694a8ef0e509e5f0a1c6157"
+        )
+        return
     figures = [f for f in card["figures"] if f["kind"] == "logic"]
     assert figures
     for figure in figures:

@@ -1,0 +1,53 @@
+..........................................F..F.......................... [ 56%]
+.......................................................                  [100%]
+=================================== FAILURES ===================================
+_________ test_complete_original_decimal_oracle[proof-all-null-skips] __________
+
+case = {'boundRows': 7, 'equipmentId': 'OA-HAND', 'groupSplit': False, 'id': 'proof-all-null-skips', ...}
+
+    @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+    def test_complete_original_decimal_oracle(case):
+        folder = DRAFT / "all-bound" / case["id"]
+        request = (folder / "request.json").read_bytes()
+        expected = json.loads((folder / "expected.json").read_bytes())
+        result = evaluate_raw(RULE, request, admission=ADMITTED)
+        if directory := os.environ.get("OBA_OA1_PROOF"):
+            path = Path(directory) / "actual" / (case["id"] + ".json")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(result, indent=2) + "\n")
+>       assert result == expected
+E       AssertionError: assert {'aggregate':...-16b34032-v1'} == {'aggregate':...-16b34032-v1'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'aggregate': {'active_hours': '0.0', 'covered_hours': '0.0', 'equipment_id': 'OA-HAND', 'fault_hours': None, ...}} != {'aggregate': {'active_hours': '0.0', 'covered_hours': '0.0', 'equipment_id': 'OA-HAND', 'fault_hours': '\\N', ...}}
+E         Use -v to get more diff
+
+packages/python/tests/test_oa1_private_candidate.py:42: AssertionError
+_ test_complete_original_decimal_oracle[fan-all-null-skips-even-proof-disabled] _
+
+case = {'boundRows': 7, 'equipmentId': 'OA-HAND', 'groupSplit': False, 'id': 'fan-all-null-skips-even-proof-disabled', ...}
+
+    @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+    def test_complete_original_decimal_oracle(case):
+        folder = DRAFT / "all-bound" / case["id"]
+        request = (folder / "request.json").read_bytes()
+        expected = json.loads((folder / "expected.json").read_bytes())
+        result = evaluate_raw(RULE, request, admission=ADMITTED)
+        if directory := os.environ.get("OBA_OA1_PROOF"):
+            path = Path(directory) / "actual" / (case["id"] + ".json")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(result, indent=2) + "\n")
+>       assert result == expected
+E       AssertionError: assert {'aggregate':...-16b34032-v1'} == {'aggregate':...-16b34032-v1'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'aggregate': {'active_hours': '0.0', 'covered_hours': '0.0', 'equipment_id': 'OA-HAND', 'fault_hours': None, ...}} != {'aggregate': {'active_hours': '0.0', 'covered_hours': '0.0', 'equipment_id': 'OA-HAND', 'fault_hours': '\\N', ...}}
+E         Use -v to get more diff
+
+packages/python/tests/test_oa1_private_candidate.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED packages/python/tests/test_oa1_private_candidate.py::test_complete_original_decimal_oracle[proof-all-null-skips]
+FAILED packages/python/tests/test_oa1_private_candidate.py::test_complete_original_decimal_oracle[fan-all-null-skips-even-proof-disabled]
+2 failed, 125 passed in 1.01s

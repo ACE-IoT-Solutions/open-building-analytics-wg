@@ -66,7 +66,7 @@ def test_combined_catalog_keeps_vpacc_and_apar_capabilities_explicit():
             else:
                 assert item["status"] == "not_implemented" and item["path"] is None
     compatibility = json.loads((ROOT / "spec/compatibility.json").read_text())
-    assert compatibility["current"] == "0.4.0"
+    assert compatibility["current"] == "0.5.0"
     assert compatibility["sourceProfileVersions"]["openfdd-postgres-16b34032-v1"] == "0.3.0"
     assert compatibility["vpaccPolicyVersions"]["oba-vpacc-6964-corrected-60s-v1"] == "0.4.0"
 

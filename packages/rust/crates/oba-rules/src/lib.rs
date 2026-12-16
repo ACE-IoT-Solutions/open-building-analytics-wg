@@ -14,6 +14,11 @@ pub mod economizer_screening;
 mod independent;
 /// Kind-preserving ordinary JSON transport for lexical request APIs.
 pub mod json_transport;
+/// Dedicated exact-decimal OA-1 aggregate API, gated by its own physical profile.
+pub mod minimum_oa;
+// Private OA-1 candidate is compiled only for crate unit tests, never shipped APIs.
+#[cfg(test)]
+mod oa1_candidate;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
 pub mod openfdd_profile;

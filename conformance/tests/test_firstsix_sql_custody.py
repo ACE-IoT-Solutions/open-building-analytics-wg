@@ -117,7 +117,7 @@ def test_schema_peel_never_erases_unreviewed_mutation(mutation):
     from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
 
     document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
-    branch = document["allOf"][0]["else"]["allOf"][4]["then"]
+    branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
     if mutation == "sql_path":
         branch["properties"]["implementations"]["properties"]["sql"]["oneOf"][1]["properties"][
             "path"

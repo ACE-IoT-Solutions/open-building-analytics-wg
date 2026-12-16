@@ -10,6 +10,14 @@ const require = createRequire(resolve(root, "web/package.json"));
 const { compile } = require("json-schema-to-typescript");
 const prettier = require("prettier");
 const schemas = [
+  ["minimum-oa/v1/request.schema.json", "MinimumOaRequest"],
+  ["minimum-oa/v1/binding.schema.json", "MinimumOaBinding"],
+  ["minimum-oa/v1/columns.schema.json", "MinimumOaColumns"],
+  ["minimum-oa/v1/parameterization.schema.json", "MinimumOaParameterization"],
+  ["minimum-oa/v1/response.schema.json", "MinimumOaResponse"],
+  ["minimum-oa/v1/diagnostic.schema.json", "MinimumOaDiagnostic"],
+  ["minimum-oa/v1/case.schema.json", "MinimumOaCase"],
+
   ["aircx-vector-case.schema.json", "AircxVectorCase"],
   ["aircx-vector-expected.schema.json", "AircxVectorExpected"],
   ["aircx-completed-output.schema.json", "AircxCompletedOutput"],
@@ -47,7 +55,7 @@ for (const [path, name] of schemas) {
   );
   // The source title is presentation metadata. A stable export name is part of the TS contract.
   const compiled = await compile({ ...schema, title: name }, name, {
-    cwd: resolve(root, "spec"),
+    cwd: path.startsWith("minimum-oa/") ? dirname(resolve(root, "spec", path)) : resolve(root, "spec"),
     bannerComment: "",
     unreachableDefinitions: true,
     additionalProperties: false,
@@ -56,7 +64,7 @@ for (const [path, name] of schemas) {
   // Scope C6's schema-local declarations without TS namespaces or global Record/Tick aliases.
   // Preserve root export names; old schema output is unchanged.
   let scoped = compiled;
-  if (path.startsWith("aircx-") || name === "ResetTrimNativeResult") {
+  if (path.startsWith("aircx-") || path.startsWith("minimum-oa/") || name === "ResetTrimNativeResult") {
     const declarations = [
       ...compiled.matchAll(
         /export (?:type|interface) ([A-Za-z_][A-Za-z_0-9]*)/g,

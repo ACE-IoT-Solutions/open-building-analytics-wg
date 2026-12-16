@@ -1,0 +1,173 @@
+{
+  "id": "openfdd.oa-1",
+  "family": "openfdd",
+  "specVersion": "0.5.0",
+  "roles": {
+    "required": [
+      {
+        "name": "mixed_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "return_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "outdoor_air_intake_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      }
+    ],
+    "optional": [
+      {
+        "name": "outdoor_air_intake_minimum",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "pollSeconds",
+      "label": "Declared source cadence",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 1.7976931348623157e+308,
+      "description": "Explicit cadence for startup ROWS; finite >=1, not inferred from timestamps.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Confirmation delay",
+      "unit": "s",
+      "default": 900,
+      "min": 0,
+      "max": 3600,
+      "description": "Canonical seconds /60 then source minutes *60 with binary64 rounding; source-tuner confirm_min is a distinct adapter.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "minimumOutdoorAirPercent",
+      "label": "Fallback minimum",
+      "unit": "%",
+      "default": 15,
+      "min": 5,
+      "max": 40,
+      "description": "Used without margin when bound minimum is unbound, NULL or outside 0..100; source percent, not a fraction.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "minimumMarginPercentPoints",
+      "label": "Bound-minimum margin",
+      "unit": "percentage points",
+      "default": 5,
+      "min": 0,
+      "max": 20,
+      "description": "Positive bound minimum minus margin, floored at 0; bound 0 instead gives NULL threshold.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "outdoorReturnGuardK",
+      "label": "Outdoor/return separation",
+      "unit": "K",
+      "default": 1.222222,
+      "min": 0.277778,
+      "max": 3.333333,
+      "description": "Ratio is considered only when abs(return-outdoor) is strictly above guard.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "Require resolved proof",
+      "unit": "1",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "description": "Numeric control enabled at>=0.5; proof is explicitly resolved. Boolean parameter objects refuse.",
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Bind one equipment and explicit source columns; strict unique UTC microseconds and finite numeric/null cells.",
+      "Construct source threshold: fallback for NULL/outside 0..100, bound 0 to NULL, positive bound minimum minus margin floored at 0.",
+      "Apply global proof/fan presence and per-row proof, status-prioritized fan, fixed startup ROWS, missing-temperature and separation CASE gates.",
+      "Compute 100*(MAT-RAT)/(OAT-RAT) unclamped, compare strictly below threshold. NULL/zero threshold is not an earlier arithmetic gate; source errors remain refusals.",
+      "Integrate completed forward holds<=3600s; last hold 0; long gaps break confirmation, not startup ROWS. Confirmation includes the current hold retrospectively.",
+      "Return original equipment_id and exact decimal/null fault_hours, covered_hours, active_hours, fault_pct; no group gives aggregate:null."
+    ],
+    "cdlReason": "No reviewed executable procedural aggregate CDL contract; no kernel generated."
+  },
+  "math": {
+    "latex": "f=100\\frac{T_{ma}-T_{ra}}{T_{oa}-T_{ra}},\\quad f<\\theta(t)",
+    "symbols": [
+      {
+        "symbol": "f",
+        "meaning": "Unclamped source fraction estimate after prior gates.",
+        "unit": "%"
+      },
+      {
+        "symbol": "T_{ma}",
+        "meaning": "Own mixed stream, not SAT.",
+        "unit": "°C",
+        "role": "mixed_air_temperature"
+      },
+      {
+        "symbol": "T_{ra}",
+        "meaning": "Return stream feeding the same box.",
+        "unit": "°C",
+        "role": "return_air_temperature"
+      },
+      {
+        "symbol": "T_{oa}",
+        "meaning": "Own intake stream, not web weather.",
+        "unit": "°C",
+        "role": "outdoor_air_intake_temperature"
+      },
+      {
+        "symbol": "\\theta(t)",
+        "meaning": "Conditional source threshold, possiblyNULL; see notes.",
+        "unit": "%"
+      }
+    ]
+  },
+  "pipeline": {
+    "minimumOutdoorAir": {
+      "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+      "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+      "requestSchema": "minimum-oa/v1/request.schema.json",
+      "responseSchema": "minimum-oa/v1/response.schema.json",
+      "diagnosticSchema": "minimum-oa/v1/diagnostic.schema.json",
+      "conformanceLevel": 1
+    }
+  },
+  "outputs": {
+    "kind": "exact-source-aggregate",
+    "schema": "minimum-oa/v1/response.schema.json",
+    "conformanceLevel": 1,
+    "fields": [
+      "profileId",
+      "equipmentId",
+      "aggregate"
+    ]
+  }
+}

@@ -94,6 +94,11 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "minimumOutdoorAir" in card["pipeline"]:
+            from scripts.minimum_oa.validate import validate_card as validate_minimum_oa
+
+            errors.extend(f"{label}: OA aggregate: {e}" for e in validate_minimum_oa(path, root))
+            continue
         if "scheduleRuntime" in card["pipeline"]:
             from scripts.schedule_runtime_metadata import (
                 validate_custody,

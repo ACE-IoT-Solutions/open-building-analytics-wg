@@ -1,0 +1,39 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/private/tmp/oba-oa1-contract-draft-20261216/scripts/minimum_oa/validate.py", line 186, in <module>
+    print(json.dumps(validate(), indent=2))
+                     ~~~~~~~~^^
+  File "/private/tmp/oba-oa1-contract-draft-20261216/scripts/minimum_oa/validate.py", line 99, in validate
+    validator("rule-card.schema.json", root).validate(card)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/oba-szvav-browser-native-env-20261216/lib/python3.13/site-packages/jsonschema/validators.py", line 450, in validate
+    raise error
+jsonschema.exceptions.ValidationError: 'series' is a required property
+
+Failed validating 'required' in schema['allOf'][0]['else']['properties']['outputs']:
+    {'type': 'object',
+     'properties': {'series': {'type': 'array',
+                               'items': {'type': 'object',
+                                         'properties': {'name': {'type': 'string',
+                                                                 'minLength': 1},
+                                                        'unit': {'type': 'string',
+                                                                 'minLength': 1}},
+                                         'required': ['name', 'unit'],
+                                         'additionalProperties': False}},
+                    'summary': {'type': 'array',
+                                'items': {'type': 'object',
+                                          'properties': {'name': {'type': 'string',
+                                                                  'minLength': 1},
+                                                         'unit': {'type': 'string',
+                                                                  'minLength': 1}},
+                                          'required': ['name', 'unit'],
+                                          'additionalProperties': False}}},
+     'required': ['series', 'summary'],
+     'additionalProperties': False}
+
+On instance['outputs']:
+    {'kind': 'exact-source-aggregate',
+     'schema': 'minimum-oa/v1/response.schema.json',
+     'conformanceLevel': 1,
+     'fields': ['profileId', 'equipmentId', 'aggregate']}

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbuildinganalytics.org/spec/minimum-oa/v1/diagnostic.schema.json",
+  "type": "object",
+  "properties": {
+    "profileId": {
+      "const": "openfdd-minimum-oa-postgres-16b34032-v1"
+    },
+    "ruleId": {
+      "const": "openfdd.oa-1"
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "profile_unavailable",
+            "rule_identity",
+            "request_shape",
+            "strict_json",
+            "binding",
+            "clock",
+            "clock_order",
+            "columns",
+            "column_length",
+            "numeric_cell",
+            "parameters",
+            "source_parameters",
+            "source_execution_error"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceSqlState": {
+          "enum": [
+            null,
+            "22003"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message",
+        "sourceSqlState"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "profileId",
+    "ruleId",
+    "error"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "source_execution_error"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "properties": {
+              "path": {
+                "const": ""
+              },
+              "message": {
+                "const": "Source float8 arithmetic is not representable."
+              },
+              "sourceSqlState": {
+                "const": "22003"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "error": {
+            "properties": {
+              "sourceSqlState": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

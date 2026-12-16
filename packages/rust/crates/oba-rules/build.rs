@@ -17,6 +17,8 @@ fn main() {
     );
     let mut cards = Vec::new();
     let mut paths = std::collections::BTreeSet::new();
+    let mut oa_files = std::collections::BTreeMap::new();
+    let (mut oa_card, mut oa_registry) = (None, None);
     for item in inventory["files"].as_array().expect("bundle files") {
         let relative = item["path"].as_str().expect("bundle path");
         assert!(
@@ -35,6 +37,26 @@ fn main() {
             item["sha256"].as_str().unwrap(),
             "bundled metadata checksum mismatch: {relative}"
         );
+        let source = item["source"].as_str().expect("bundle source");
+        assert_eq!(
+            relative,
+            format!("bundle/{source}"),
+            "bundle source/path mismatch"
+        );
+        oa_files.insert(
+            source.to_owned(),
+            item["sha256"].as_str().unwrap().to_owned(),
+        );
+        match source {
+            "rules/openfdd/oa-1/card.yaml" => {
+                oa_card = Some(String::from_utf8(bytes.clone()).expect("UTF-8 OA card"));
+            }
+            "spec/evaluation-profiles/registry.json" => {
+                oa_registry =
+                    Some(String::from_utf8(bytes.clone()).expect("UTF-8 profile registry"));
+            }
+            _ => (),
+        }
         if relative.ends_with("/card.yaml") {
             cards.push(
                 serde_json::from_slice::<serde_json::Value>(&bytes)
@@ -42,6 +64,39 @@ fn main() {
             );
         }
     }
+    // Native source snapshots are part of the crate source, not caller-controlled admission.
+    let oa_source = root.join("src/minimum_oa/source/_generated");
+    let contract_bytes = fs::read(oa_source.join("contract.json")).unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&contract_bytes)),
+        "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
+        "OA native contract snapshot drift"
+    );
+    let contract: serde_json::Value = serde_json::from_slice(&contract_bytes).unwrap();
+    for (name, key) in [
+        ("definition.json", "definitionSha256"),
+        ("authority-index.json", "authorityIndexSha256"),
+    ] {
+        let path = oa_source.join(name);
+        println!("cargo:rerun-if-changed={}", path.display());
+        assert_eq!(
+            format!("{:x}", Sha256::digest(fs::read(path).unwrap())),
+            contract[key].as_str().unwrap(),
+            "OA native snapshot drift"
+        );
+    }
+    println!(
+        "cargo:rerun-if-changed={}",
+        oa_source.join("contract.json").display()
+    );
+    fs::write(
+        PathBuf::from(env::var("OUT_DIR").unwrap()).join("minimum-oa-resources.json"),
+        serde_json::to_vec(
+            &serde_json::json!({"card":oa_card,"registry":oa_registry,"files":oa_files}),
+        )
+        .unwrap(),
+    )
+    .unwrap();
     assert!(!cards.is_empty(), "empty bundled catalog");
     cards.sort_by_key(|card| card["id"].as_str().expect("card id").to_owned());
     for pair in cards.windows(2) {
