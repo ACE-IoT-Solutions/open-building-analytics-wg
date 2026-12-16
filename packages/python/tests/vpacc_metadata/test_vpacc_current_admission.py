@@ -57,12 +57,16 @@ def test_combined_catalog_keeps_vpacc_and_apar_capabilities_explicit():
     apar = [card for card in cards if "apar" in card["pipeline"]]
     vpacc = [card for card in cards if "vpacc" in card["pipeline"]]
     assert len(apar) == 28 and len(vpacc) == 3
+    apar_ids = {f"apar.r{number:02}" for number in range(1, 29)}
+    assert {card["id"] for card in apar} == apar_ids
     for card in [*vpacc, *apar]:
         assert card["status"] == "draft"
         for language, item in card["implementations"].items():
-            if language in {"python", "rust"}:
+            if language in {"python", "rust"} or (language == "r" and card["id"] in apar_ids):
                 assert item["status"] == "implemented"
                 assert (ROOT / item["path"]).is_file()
+                if language == "r":
+                    assert item["path"] == "packages/r/R/apar-api.R"
             else:
                 assert item["status"] == "not_implemented" and item["path"] is None
     compatibility = json.loads((ROOT / "spec/compatibility.json").read_text())

@@ -163,7 +163,8 @@ def historical_schema(document):
 
 
 def preceding_card_bytes(root, path):
-    """Peel only independently pinned SQL6 and unitary14 capability metadata."""
+    """Peel only independently pinned SQL6, unitary14 and R28 capability metadata."""
+    from scripts.apar_r_custody import historical_bytes as before_r
     from scripts.firstsix_sql_custody import CARD_PINS, PREIMAGES as SQL_PREIMAGES, preserves_card
     from scripts.unitary_profile_custody import PREIMAGES as SZ_PREIMAGES, preserves_global_card
     from scripts.schedule_runtime_metadata import EVIDENCE
@@ -176,7 +177,7 @@ def preceding_card_bytes(root, path):
         pins = read(root / EVIDENCE / "_generated/protected-preimages.json")
         assert preserves_global_card(root, relative, pins[relative]), relative
         return (root / SZ_PREIMAGES / relative).read_bytes()
-    return path.read_bytes()
+    return before_r(root, path)
 
 
 def prove_admission(root):

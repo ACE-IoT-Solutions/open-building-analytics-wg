@@ -78,6 +78,7 @@ def copy_custody_inputs(source, target):
     """Give isolated schema mutations the complete source-preservation context."""
     from scripts.schedule_runtime_metadata import BYTECODE, EVIDENCE, INVENTORIES
     from scripts.schedule_runtime_source_locations import OVERLAY, source_path
+    from scripts.apar_r_custody import custody_paths
 
     evidence = source / EVIDENCE / "_generated"
     for name, expected in INVENTORIES.items():
@@ -95,6 +96,7 @@ def copy_custody_inputs(source, target):
         }:
             paths.add(source / name)
     paths.add(source / OVERLAY)
+    paths.update(custody_paths(source))
     paths.update(
         evidence / name
         for name in (

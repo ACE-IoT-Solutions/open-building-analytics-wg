@@ -108,9 +108,11 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["specVersion"] == "0.4.0" and card["status"] == "draft"
         for language, entry in card["implementations"].items():
-            if language in {"python", "rust"}:
+            if language in {"python", "rust", "r"}:
                 assert entry["status"] == "implemented"
                 assert (ROOT / entry["path"]).is_file()
+                if language == "r":
+                    assert entry["path"] == "packages/r/R/apar-api.R"
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
     assert {card["id"] for card in sql.catalog_cards()} == identifiers
