@@ -6,12 +6,18 @@ the request's JSON column objects. Source104d passes isolated native/WASM/browse
 qualification; it is not a repeated run of the unchanged a90 artifact. No gain or
 acceptance is inferred from the source change or saved sample counts.
 
-Do not time isolated961b. Root must first merge the reviewed source/evidence, build
-ONE final integrated WASM and production distribution, refresh applicable actual
-Rust reports/matrix and establish final functional qualification. Record actual
-shipping build source separately from any later evidence-only HEAD. Final source,
-WASM/pkg/dist, tools, HTTP endpoint and immutable freeze identities remain pending.
-A final broader integration comparison measures viability, not pure causal effect.
+Final integrated shipping build source is
+`3138eafb35fab732c962a0de718c593e8d8c831b`, WASM
+`961b17e37d67cd2ec22381d446011fb50a452846c9b395597319610734aedc51`
+(3,626,839 bytes), and HTTP4354. Actual complete pkg/dist live under
+`/tmp/oba-szvav-admitted-columns-final-qualification-20261216`; Root independently
+reviewed native303/freshRust3405+253/all9current/matrix/build and49 first browser
+checks. Full package bytes equal isolated961b, but this is the newly built final
+integration plus W4 and its actual browser qualification. The final evidence-only
+HEAD is recorded separately in the reviewed command manifest, without rebuilding.
+Qualification archive7f91783d retains the shipping3138 identity. Immutable freeze
+and timing remain pending. A final integration comparison measures viability,
+not pure causal effect.
 
 After independent final qualification and a fresh exclusive Root quiet GO, use the
 UNCHANGED typed630 wrapper/config, original helpers and exact frozen hand pack, SHA256
