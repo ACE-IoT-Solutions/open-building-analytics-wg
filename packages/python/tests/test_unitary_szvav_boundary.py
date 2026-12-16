@@ -42,3 +42,22 @@ def test_condition_exact_type(monkeypatch, value):
         return card
     monkeypatch.setattr(public, "describe", bad)
     assert public.evaluate_request(IDS[0], object())["error"]["code"] == "invalid_configuration"
+
+
+@pytest.mark.parametrize("status", [True, 1, [], {}, None])
+def test_unavailable_metadata_types_precede_payload(monkeypatch, status):
+    describe = admitted(public.describe)
+    def bad(rule_id):
+        card = describe(rule_id)
+        card["implementations"]["python"]["status"] = status
+        return card
+    monkeypatch.setattr(public, "describe", bad)
+    assert public.evaluate_request(IDS[0], object())["error"]["code"] == "not_implemented"
+
+
+def test_generic_api_refuses_before_data_access(monkeypatch):
+    from open_building_analytics import engine
+    monkeypatch.setattr(engine, "describe", admitted(public.describe))
+    for rule_id in IDS:
+        with pytest.raises(ValueError, match="batch_only: use evaluate_unitary_szvav"):
+            engine.run(rule_id, object())
