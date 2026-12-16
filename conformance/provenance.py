@@ -47,6 +47,9 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
     ).exists():
         shared = runpy.run_path(str(root / "conformance/schedule_runtime.py"))
         paths.extend(shared["authority_paths"](root))
+    if (root / "conformance/unitary_fcu.py").exists():
+        shared = runpy.run_path(str(root / "conformance/unitary_fcu.py"))
+        paths.extend(shared["authority_paths"](root))
     # Full rich hand expectations are independent inputs, separate from S/T-only legacy files.
     for name in ("vpacc-rich-hand-contracts", "vpacc-rich-supplement"):
         directory = root / "docs/evidence" / name / "_generated"
@@ -112,6 +115,12 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language)
         if schedule_runtime is not None:
             paths.extend(schedule_runtime.rglob("*.json"))
+        fcu_runtime = {
+            "python": package / "src/open_building_analytics/unitary_fcu",
+            "rust": package / "crates/oba-rules/src/unitary_fcu",
+        }.get(language)
+        if fcu_runtime is not None:
+            paths.extend(fcu_runtime.rglob("*.json"))
         if language == "rust":
             # Exact runtime metadata/registry/notices shipped in the standalone crate.
             paths.extend((package / "crates/oba-rules/bundle").rglob("*"))

@@ -25,6 +25,7 @@ pub fn evaluate_source_input(
         path: "/ruleId".into(),
         message,
     };
+    crate::unitary_fcu::reject_generic(id).map_err(fail)?;
     crate::reset_trim::reject_generic(id).map_err(fail)?;
     require_native(id).map_err(fail)?;
     let card = describe(id).map_err(fail)?;
@@ -65,6 +66,7 @@ pub fn evaluate_source_input(
 }
 /// Typed-f64 compatibility entry point; exact text/microsecond input uses `evaluate_source_input`.
 pub fn evaluate_f64(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    crate::unitary_fcu::reject_generic(id)?;
     crate::reset_trim::reject_generic(id)?;
     let source = SourceInput {
         timestamps: inputs

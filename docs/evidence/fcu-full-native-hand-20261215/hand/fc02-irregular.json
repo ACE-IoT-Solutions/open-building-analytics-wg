@@ -1,0 +1,25 @@
+{
+  "id": "fc02-irregular",
+  "ruleId": "g36.fcu.fc02",
+  "kind": "irregular",
+  "clockSeconds": [0.25,60.25],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":true,"coolingInstalled":false,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":true,"commandColumn":"H"},"cooling":{"installed":false}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"}},"parameters":{"alarmDelaySeconds":30,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":15.25,"eS":1,"testModeDurationSeconds":30},"measurementWindowsSeconds":{"S":0}},
+  "inputRuns": [
+    {"from":0,"until":2,"value":{"S":18,"SP":20,"H":100,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":1,"value":{"state":{"state":1,"reason":null},"processedMeans":{"S":{"value":18,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":false,"confirmed":false,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":1,"until":2,"value":{"state":{"state":1,"reason":null},"processedMeans":{"S":{"value":18,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":1,"value":{"state":{"state":1,"reason":null},"raw":true,"unsuppressedConfirmed":false,"confirmed":false,"operatorSuppression":false,"reason":null,"activeSeconds":15,"coveredSeconds":15,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":15,"event":"observation"}},
+    {"rowsFrom":0,"rowsUntil":1,"value":{"state":{"state":1,"reason":null},"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"operatorSuppression":false,"reason":null,"activeSeconds":30,"coveredSeconds":30,"faultSeconds":30,"startOffsetSeconds":15,"endOffsetSeconds":45,"event":"test_start"}},
+    {"rowsFrom":0,"rowsUntil":1,"value":{"state":{"state":1,"reason":null},"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"operatorSuppression":false,"reason":null,"activeSeconds":15,"coveredSeconds":15,"faultSeconds":15,"startOffsetSeconds":45,"endOffsetSeconds":60,"event":"test_end"}}
+  ],
+  "literalSummary": {"status":"fault","reason":null,"activeSeconds":60,"coveredSeconds":60,"faultSeconds":45},
+  "handDerivation": [
+    "Smean<SP-eS; 20<19 false,18<19 true,19<19 false; H100>=99 true.",
+    "In-domain original60s grid anchored at0.25. Actual nonuniform cut offsets15/45, not offgrid input. Normalalarm30: original streak starts0.25, test at15.25 confirms, expiry45.25 restores30 already elapsed45. Fault30+15=45; active/covered15+30+15=60."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}

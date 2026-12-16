@@ -212,6 +212,10 @@ def copy_context(source, destination):
     """Copy every shared authority dependency into an isolated source context."""
     import shutil
 
+    if (source / "conformance/unitary_fcu.py").exists():
+        from conformance.unitary_fcu import copy_context as copy_fcu_context
+
+        copy_fcu_context(source, destination)
     for path in authority_paths(source):
         target = destination / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)

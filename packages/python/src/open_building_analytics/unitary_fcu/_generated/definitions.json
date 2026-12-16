@@ -1,0 +1,1305 @@
+{
+  "source": "spec/unitary/registry.json",
+  "sourceSha256": "45d01af6ff94fcaf9a96e9c2a495a5627b72b7b8f4e43e0c10ddcf47b3dfc995",
+  "rules": [
+    {
+      "cardId": "g36.fcu.fc01",
+      "pipeline": {
+        "unitary": {
+          "policyId": "oba-g36-fcu-sz-60s-v1",
+          "family": "fcu",
+          "condition": 1,
+          "classifierId": "oba-g36-fcu-state-v1"
+        }
+      },
+      "allowedStates": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "operands": {
+        "maxTransitions": {
+          "unit": "1",
+          "stage": "parameter",
+          "parameter": "maxTransitions",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        },
+        "transitions": {
+          "unit": "1",
+          "stage": "complete-left-open-hour",
+          "meaning": "Number of actual known diagnostic-state changes; first entry excluded."
+        }
+      },
+      "logic": {
+        "kind": "expression",
+        "expression": {
+          "op": "gt",
+          "args": [
+            {
+              "unitaryOperand": "transitions"
+            },
+            {
+              "unitaryOperand": "maxTransitions"
+            }
+          ]
+        }
+      },
+      "math": {
+        "latex": "\\left(N_{\\mathrm{changes}} > N_{\\max}\\right)",
+        "symbols": [
+          {
+            "symbol": "N_{\\max}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "1",
+            "unitaryOperand": "maxTransitions"
+          },
+          {
+            "symbol": "N_{\\mathrm{changes}}",
+            "meaning": "Number of actual known diagnostic-state changes; first entry excluded.",
+            "unit": "1",
+            "unitaryOperand": "transitions"
+          }
+        ]
+      },
+      "roles": {
+        "required": [
+          {
+            "name": "zone_group_mode_last_changed_at",
+            "quantityKind": "time",
+            "unit": "s"
+          },
+          {
+            "name": "unitary_equipment_operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          },
+          {
+            "name": "unitary_alarm_suppression_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "name": "fan_coil_cooling_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          },
+          {
+            "name": "fan_coil_heating_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "alarmDelaySeconds",
+          "label": "Alarm delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "coverageFloor",
+          "label": "Coverage floor",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "1",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "maxTransitions",
+          "label": "Max transitions",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "1",
+          "default": 7,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "modeDelaySeconds",
+          "label": "Mode delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "startupSeconds",
+          "label": "Startup seconds",
+          "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+          "unit": "s",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "testModeDurationSeconds",
+          "label": "Test mode duration seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 7200,
+          "min": 1,
+          "max": 7200,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "testModeStartedAt",
+          "label": "Test mode started at",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": -1,
+          "min": -1.7976931348623157e+308,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "transitionWindowSeconds",
+          "label": "Transition window seconds",
+          "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+          "unit": "s",
+          "default": 3600,
+          "min": 3600,
+          "max": 3600,
+          "defaultSource": "g36-2024-e"
+        }
+      ],
+      "source": "g36-2024-e",
+      "sourceLocator": "g36-2024-e printed4-5 final table",
+      "structuralRequirements": []
+    },
+    {
+      "cardId": "g36.fcu.fc02",
+      "pipeline": {
+        "unitary": {
+          "policyId": "oba-g36-fcu-sz-60s-v1",
+          "family": "fcu",
+          "condition": 2,
+          "classifierId": "oba-g36-fcu-state-v1"
+        }
+      },
+      "allowedStates": [
+        1
+      ],
+      "operands": {
+        "H": {
+          "unit": "%",
+          "stage": "current",
+          "role": "fan_coil_heating_valve_position_command",
+          "columnSymbol": "H",
+          "meaning": "Qualified own-equipment current operand"
+        },
+        "SP": {
+          "unit": "°C",
+          "stage": "current",
+          "role": "fan_coil_discharge_air_temperature_setpoint",
+          "columnSymbol": "SP",
+          "meaning": "Qualified own-equipment current operand"
+        },
+        "Smean": {
+          "unit": "°C",
+          "stage": "held-mean",
+          "role": "fan_coil_discharge_air_temperature",
+          "columnSymbol": "S",
+          "meaning": "Qualified own-equipment independent held mean plus current availability"
+        },
+        "eS": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "eS",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        },
+        "fullCommand": {
+          "unit": "%",
+          "stage": "fixed",
+          "value": 99,
+          "meaning": "Published immutable full-command threshold, 99 percent; no feedback fallback."
+        }
+      },
+      "logic": {
+        "kind": "expression",
+        "expression": {
+          "op": "and",
+          "args": [
+            {
+              "op": "lt",
+              "args": [
+                {
+                  "unitaryOperand": "Smean"
+                },
+                {
+                  "op": "sub",
+                  "args": [
+                    {
+                      "unitaryOperand": "SP"
+                    },
+                    {
+                      "unitaryOperand": "eS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "gte",
+              "args": [
+                {
+                  "unitaryOperand": "H"
+                },
+                {
+                  "unitaryOperand": "fullCommand"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "math": {
+        "latex": "\\left(\\left(\\overline{S} < \\left(T_{\\mathrm{sp,supply}} - e_{\\mathrm{S}}\\right)\\right) \\land \\left(H_{\\mathrm{current}} \\ge u_{\\mathrm{full}}\\right)\\right)",
+        "symbols": [
+          {
+            "symbol": "H_{\\mathrm{current}}",
+            "meaning": "Qualified own-equipment current operand",
+            "unit": "%",
+            "unitaryOperand": "H"
+          },
+          {
+            "symbol": "T_{\\mathrm{sp,supply}}",
+            "meaning": "Qualified own-equipment current operand",
+            "unit": "°C",
+            "unitaryOperand": "SP"
+          },
+          {
+            "symbol": "\\overline{S}",
+            "meaning": "Qualified own-equipment independent held mean plus current availability",
+            "unit": "°C",
+            "unitaryOperand": "Smean"
+          },
+          {
+            "symbol": "e_{\\mathrm{S}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "eS"
+          },
+          {
+            "symbol": "u_{\\mathrm{full}}",
+            "meaning": "Published immutable full-command threshold, 99 percent; no feedback fallback.",
+            "unit": "%",
+            "unitaryOperand": "fullCommand"
+          }
+        ]
+      },
+      "roles": {
+        "required": [
+          {
+            "name": "fan_coil_discharge_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "fan_coil_discharge_air_temperature_setpoint",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "zone_group_mode_last_changed_at",
+            "quantityKind": "time",
+            "unit": "s"
+          },
+          {
+            "name": "unitary_equipment_operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          },
+          {
+            "name": "unitary_alarm_suppression_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "name": "fan_coil_cooling_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          },
+          {
+            "name": "fan_coil_heating_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "alarmDelaySeconds",
+          "label": "Alarm delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "allMeasurementWindowSeconds",
+          "label": "All measurement window seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 300,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "coverageFloor",
+          "label": "Coverage floor",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "1",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "eS",
+          "label": "E s",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 1,
+          "min": 0,
+          "max": 20,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "modeDelaySeconds",
+          "label": "Mode delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "startupSeconds",
+          "label": "Startup seconds",
+          "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+          "unit": "s",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "testModeDurationSeconds",
+          "label": "Test mode duration seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 7200,
+          "min": 1,
+          "max": 7200,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "testModeStartedAt",
+          "label": "Test mode started at",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": -1,
+          "min": -1.7976931348623157e+308,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "oba-original"
+        }
+      ],
+      "source": "g36-2024-e",
+      "sourceLocator": "g36-2024-e printed4-5 final table",
+      "structuralRequirements": [
+        "heatingInstalled"
+      ]
+    },
+    {
+      "cardId": "g36.fcu.fc03",
+      "pipeline": {
+        "unitary": {
+          "policyId": "oba-g36-fcu-sz-60s-v1",
+          "family": "fcu",
+          "condition": 3,
+          "classifierId": "oba-g36-fcu-state-v1"
+        }
+      },
+      "allowedStates": [
+        3
+      ],
+      "operands": {
+        "C": {
+          "unit": "%",
+          "stage": "current",
+          "role": "fan_coil_cooling_valve_position_command",
+          "columnSymbol": "C",
+          "meaning": "Qualified own-equipment current operand"
+        },
+        "SP": {
+          "unit": "°C",
+          "stage": "current",
+          "role": "fan_coil_discharge_air_temperature_setpoint",
+          "columnSymbol": "SP",
+          "meaning": "Qualified own-equipment current operand"
+        },
+        "Smean": {
+          "unit": "°C",
+          "stage": "held-mean",
+          "role": "fan_coil_discharge_air_temperature",
+          "columnSymbol": "S",
+          "meaning": "Qualified own-equipment independent held mean plus current availability"
+        },
+        "eS": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "eS",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        },
+        "fullCommand": {
+          "unit": "%",
+          "stage": "fixed",
+          "value": 99,
+          "meaning": "Published immutable full-command threshold, 99 percent; no feedback fallback."
+        }
+      },
+      "logic": {
+        "kind": "expression",
+        "expression": {
+          "op": "and",
+          "args": [
+            {
+              "op": "gt",
+              "args": [
+                {
+                  "unitaryOperand": "Smean"
+                },
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "unitaryOperand": "SP"
+                    },
+                    {
+                      "unitaryOperand": "eS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "gte",
+              "args": [
+                {
+                  "unitaryOperand": "C"
+                },
+                {
+                  "unitaryOperand": "fullCommand"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "math": {
+        "latex": "\\left(\\left(\\overline{S} > \\left(T_{\\mathrm{sp,supply}} + e_{\\mathrm{S}}\\right)\\right) \\land \\left(C_{\\mathrm{current}} \\ge u_{\\mathrm{full}}\\right)\\right)",
+        "symbols": [
+          {
+            "symbol": "C_{\\mathrm{current}}",
+            "meaning": "Qualified own-equipment current operand",
+            "unit": "%",
+            "unitaryOperand": "C"
+          },
+          {
+            "symbol": "T_{\\mathrm{sp,supply}}",
+            "meaning": "Qualified own-equipment current operand",
+            "unit": "°C",
+            "unitaryOperand": "SP"
+          },
+          {
+            "symbol": "\\overline{S}",
+            "meaning": "Qualified own-equipment independent held mean plus current availability",
+            "unit": "°C",
+            "unitaryOperand": "Smean"
+          },
+          {
+            "symbol": "e_{\\mathrm{S}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "eS"
+          },
+          {
+            "symbol": "u_{\\mathrm{full}}",
+            "meaning": "Published immutable full-command threshold, 99 percent; no feedback fallback.",
+            "unit": "%",
+            "unitaryOperand": "fullCommand"
+          }
+        ]
+      },
+      "roles": {
+        "required": [
+          {
+            "name": "fan_coil_discharge_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "fan_coil_discharge_air_temperature_setpoint",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "zone_group_mode_last_changed_at",
+            "quantityKind": "time",
+            "unit": "s"
+          },
+          {
+            "name": "unitary_equipment_operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          },
+          {
+            "name": "unitary_alarm_suppression_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "name": "fan_coil_cooling_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          },
+          {
+            "name": "fan_coil_heating_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "alarmDelaySeconds",
+          "label": "Alarm delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "allMeasurementWindowSeconds",
+          "label": "All measurement window seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 300,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "coverageFloor",
+          "label": "Coverage floor",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "1",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "eS",
+          "label": "E s",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 1,
+          "min": 0,
+          "max": 20,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "modeDelaySeconds",
+          "label": "Mode delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "startupSeconds",
+          "label": "Startup seconds",
+          "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+          "unit": "s",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "testModeDurationSeconds",
+          "label": "Test mode duration seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 7200,
+          "min": 1,
+          "max": 7200,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "testModeStartedAt",
+          "label": "Test mode started at",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": -1,
+          "min": -1.7976931348623157e+308,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "oba-original"
+        }
+      ],
+      "source": "g36-2024-e",
+      "sourceLocator": "g36-2024-e printed4-5 final table",
+      "structuralRequirements": [
+        "coolingInstalled"
+      ]
+    },
+    {
+      "cardId": "g36.fcu.fc04",
+      "pipeline": {
+        "unitary": {
+          "policyId": "oba-g36-fcu-sz-60s-v1",
+          "family": "fcu",
+          "condition": 4,
+          "classifierId": "oba-g36-fcu-state-v1"
+        }
+      },
+      "allowedStates": [
+        2
+      ],
+      "operands": {
+        "Rmean": {
+          "unit": "°C",
+          "stage": "held-mean",
+          "role": "fan_coil_return_air_temperature",
+          "columnSymbol": "R",
+          "meaning": "Qualified own-equipment independent held mean plus current availability"
+        },
+        "Smean": {
+          "unit": "°C",
+          "stage": "held-mean",
+          "role": "fan_coil_discharge_air_temperature",
+          "columnSymbol": "S",
+          "meaning": "Qualified own-equipment independent held mean plus current availability"
+        },
+        "eR": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "eR",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        },
+        "eS": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "eS",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        },
+        "includedFanRise": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "includedFanRise",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        }
+      },
+      "logic": {
+        "kind": "expression",
+        "expression": {
+          "op": "gte",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "unitaryOperand": "Rmean"
+                },
+                {
+                  "unitaryOperand": "Smean"
+                }
+              ]
+            },
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "op": "sqrt",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "mul",
+                          "args": [
+                            {
+                              "unitaryOperand": "eR"
+                            },
+                            {
+                              "unitaryOperand": "eR"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "mul",
+                          "args": [
+                            {
+                              "unitaryOperand": "eS"
+                            },
+                            {
+                              "unitaryOperand": "eS"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "unitaryOperand": "includedFanRise"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "math": {
+        "latex": "\\left(\\left(\\overline{R} - \\overline{S}\\right) \\ge \\left(\\sqrt{\\left(\\left(e_{\\mathrm{R}} \\cdot e_{\\mathrm{R}}\\right) + \\left(e_{\\mathrm{S}} \\cdot e_{\\mathrm{S}}\\right)\\right)} - \\Delta T_{\\mathrm{fan,included}}\\right)\\right)",
+        "symbols": [
+          {
+            "symbol": "\\overline{R}",
+            "meaning": "Qualified own-equipment independent held mean plus current availability",
+            "unit": "°C",
+            "unitaryOperand": "Rmean"
+          },
+          {
+            "symbol": "\\overline{S}",
+            "meaning": "Qualified own-equipment independent held mean plus current availability",
+            "unit": "°C",
+            "unitaryOperand": "Smean"
+          },
+          {
+            "symbol": "e_{\\mathrm{R}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "eR"
+          },
+          {
+            "symbol": "e_{\\mathrm{S}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "eS"
+          },
+          {
+            "symbol": "\\Delta T_{\\mathrm{fan,included}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "includedFanRise"
+          }
+        ]
+      },
+      "roles": {
+        "required": [
+          {
+            "name": "fan_coil_return_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "fan_coil_discharge_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "zone_group_mode_last_changed_at",
+            "quantityKind": "time",
+            "unit": "s"
+          },
+          {
+            "name": "unitary_equipment_operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          },
+          {
+            "name": "unitary_alarm_suppression_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "name": "fan_coil_cooling_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          },
+          {
+            "name": "fan_coil_heating_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "alarmDelaySeconds",
+          "label": "Alarm delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "allMeasurementWindowSeconds",
+          "label": "All measurement window seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 300,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "coverageFloor",
+          "label": "Coverage floor",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "1",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "eR",
+          "label": "E r",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 1,
+          "min": 0,
+          "max": 20,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "eS",
+          "label": "E s",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 1,
+          "min": 0,
+          "max": 20,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "includedFanRise",
+          "label": "Included fan rise",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 0.5,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "modeDelaySeconds",
+          "label": "Mode delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "startupSeconds",
+          "label": "Startup seconds",
+          "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+          "unit": "s",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "testModeDurationSeconds",
+          "label": "Test mode duration seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 7200,
+          "min": 1,
+          "max": 7200,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "testModeStartedAt",
+          "label": "Test mode started at",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": -1,
+          "min": -1.7976931348623157e+308,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "oba-original"
+        }
+      ],
+      "source": "g36-2024-e",
+      "sourceLocator": "g36-2024-e printed4-5 final table",
+      "structuralRequirements": [
+        "coolingInstalled",
+        "returnSensorInstalled"
+      ]
+    },
+    {
+      "cardId": "g36.fcu.fc05",
+      "pipeline": {
+        "unitary": {
+          "policyId": "oba-g36-fcu-sz-60s-v1",
+          "family": "fcu",
+          "condition": 5,
+          "classifierId": "oba-g36-fcu-state-v1"
+        }
+      },
+      "allowedStates": [
+        2
+      ],
+      "operands": {
+        "Rmean": {
+          "unit": "°C",
+          "stage": "held-mean",
+          "role": "fan_coil_return_air_temperature",
+          "columnSymbol": "R",
+          "meaning": "Qualified own-equipment independent held mean plus current availability"
+        },
+        "Smean": {
+          "unit": "°C",
+          "stage": "held-mean",
+          "role": "fan_coil_discharge_air_temperature",
+          "columnSymbol": "S",
+          "meaning": "Qualified own-equipment independent held mean plus current availability"
+        },
+        "eR": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "eR",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        },
+        "eS": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "eS",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        },
+        "includedFanRise": {
+          "unit": "K",
+          "stage": "parameter",
+          "parameter": "includedFanRise",
+          "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required."
+        }
+      },
+      "logic": {
+        "kind": "expression",
+        "expression": {
+          "op": "gte",
+          "args": [
+            {
+              "op": "sub",
+              "args": [
+                {
+                  "unitaryOperand": "Smean"
+                },
+                {
+                  "unitaryOperand": "Rmean"
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "sqrt",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "mul",
+                          "args": [
+                            {
+                              "unitaryOperand": "eR"
+                            },
+                            {
+                              "unitaryOperand": "eR"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "mul",
+                          "args": [
+                            {
+                              "unitaryOperand": "eS"
+                            },
+                            {
+                              "unitaryOperand": "eS"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "unitaryOperand": "includedFanRise"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "math": {
+        "latex": "\\left(\\left(\\overline{S} - \\overline{R}\\right) \\ge \\left(\\sqrt{\\left(\\left(e_{\\mathrm{R}} \\cdot e_{\\mathrm{R}}\\right) + \\left(e_{\\mathrm{S}} \\cdot e_{\\mathrm{S}}\\right)\\right)} + \\Delta T_{\\mathrm{fan,included}}\\right)\\right)",
+        "symbols": [
+          {
+            "symbol": "\\overline{R}",
+            "meaning": "Qualified own-equipment independent held mean plus current availability",
+            "unit": "°C",
+            "unitaryOperand": "Rmean"
+          },
+          {
+            "symbol": "\\overline{S}",
+            "meaning": "Qualified own-equipment independent held mean plus current availability",
+            "unit": "°C",
+            "unitaryOperand": "Smean"
+          },
+          {
+            "symbol": "e_{\\mathrm{R}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "eR"
+          },
+          {
+            "symbol": "e_{\\mathrm{S}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "eS"
+          },
+          {
+            "symbol": "\\Delta T_{\\mathrm{fan,included}}",
+            "meaning": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+            "unit": "K",
+            "unitaryOperand": "includedFanRise"
+          }
+        ]
+      },
+      "roles": {
+        "required": [
+          {
+            "name": "fan_coil_return_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "fan_coil_discharge_air_temperature",
+            "quantityKind": "temperature",
+            "unit": "°C"
+          },
+          {
+            "name": "zone_group_mode_last_changed_at",
+            "quantityKind": "time",
+            "unit": "s"
+          },
+          {
+            "name": "unitary_equipment_operating_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          },
+          {
+            "name": "unitary_alarm_suppression_status",
+            "quantityKind": "dimensionless",
+            "unit": "1",
+            "allowedValues": [
+              0,
+              1
+            ]
+          }
+        ],
+        "optional": [
+          {
+            "name": "fan_coil_cooling_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          },
+          {
+            "name": "fan_coil_heating_valve_position_command",
+            "quantityKind": "dimensionless",
+            "unit": "%"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "alarmDelaySeconds",
+          "label": "Alarm delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "allMeasurementWindowSeconds",
+          "label": "All measurement window seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 300,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "coverageFloor",
+          "label": "Coverage floor",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "1",
+          "default": 0,
+          "min": 0,
+          "max": 1,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "eR",
+          "label": "E r",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 1,
+          "min": 0,
+          "max": 20,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "eS",
+          "label": "E s",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 1,
+          "min": 0,
+          "max": 20,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "includedFanRise",
+          "label": "Included fan rise",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "K",
+          "default": 0.5,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "modeDelaySeconds",
+          "label": "Mode delay seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 1800,
+          "min": 0,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "startupSeconds",
+          "label": "Startup seconds",
+          "description": "Fixed literal in the reviewed unitary policy; this metadata field does not authorize a different policy.",
+          "unit": "s",
+          "default": 0,
+          "min": 0,
+          "max": 0,
+          "defaultSource": "oba-original"
+        },
+        {
+          "name": "testModeDurationSeconds",
+          "label": "Test mode duration seconds",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": 7200,
+          "min": 1,
+          "max": 7200,
+          "defaultSource": "g36-2024-e"
+        },
+        {
+          "name": "testModeStartedAt",
+          "label": "Test mode started at",
+          "description": "Named control in the separately reviewed unitary policy. Physical binding and source attribution remain required.",
+          "unit": "s",
+          "default": -1,
+          "min": -1.7976931348623157e+308,
+          "max": 1.7976931348623157e+308,
+          "defaultSource": "oba-original"
+        }
+      ],
+      "source": "g36-2024-e",
+      "sourceLocator": "g36-2024-e printed4-5 final table",
+      "structuralRequirements": [
+        "heatingInstalled",
+        "returnSensorInstalled"
+      ]
+    }
+  ]
+}

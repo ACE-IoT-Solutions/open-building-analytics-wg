@@ -1,0 +1,118 @@
+{
+  "authority": "Original source-only FC06 method/MAT/station admission and structural shape; no fault arithmetic. Previous52 controls unchanged.",
+  "controls": [
+    {
+      "id": "fc06-thermal-MAT-before-column-shape",
+      "selectedRuleId": "g36.szvav.fc06",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/MATInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/columns/M",
+          "value": {}
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/MATInstalled"
+      }
+    },
+    {
+      "id": "fc06-station-no-MAT-branch-shape",
+      "selectedRuleId": "g36.szvav.fc06",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/method",
+          "value": "airflowStation"
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/MATInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorFlowStation",
+          "value": {
+            "column": "flow.outdoor",
+            "unit": "m\u00b3/s",
+            "scope": "caller-qualified own outdoor airflow station"
+          }
+        },
+        {
+          "op": "set",
+          "path": "/columns/flow.outdoor",
+          "value": []
+        },
+        {
+          "op": "remove",
+          "path": "/columns/M"
+        }
+      ],
+      "assertion": {
+        "kind": "contract_shape_only",
+        "fact": "Selected station binding remains structurally available with no MAT column; distance branch retains structural_branch_unavailable provenance. No entire-condition omission, OR truth or positive native response is projected.",
+        "detectorTruth": "not projected"
+      }
+    },
+    {
+      "id": "fc06-station-missing-station-before-columns",
+      "selectedRuleId": "g36.szvav.fc06",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/method",
+          "value": "airflowStation"
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/MATInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorFlowStation",
+          "value": {
+            "column": "flow.outdoor",
+            "unit": "m\u00b3/s",
+            "scope": "caller-qualified own outdoor airflow station"
+          }
+        },
+        {
+          "op": "set",
+          "path": "/columns/flow.outdoor",
+          "value": []
+        },
+        {
+          "op": "remove",
+          "path": "/columns/M"
+        },
+        {
+          "op": "remove",
+          "path": "/unitaryBinding/outdoorFlowStation"
+        },
+        {
+          "op": "set",
+          "path": "/columns/flow.outdoor",
+          "value": {}
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/outdoorFlowStation"
+      }
+    }
+  ]
+}

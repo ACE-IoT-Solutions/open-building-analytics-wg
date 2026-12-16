@@ -1,0 +1,226 @@
+{
+  "id": "constant-minsubnormal-300",
+  "ruleId": "g36.fcu.fc02",
+  "kind": "numeric_feature",
+  "clockSeconds": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    300,
+    360
+  ],
+  "requestHeader": {
+    "transportId": "oba-unitary-fcu-json-v1",
+    "policyId": "oba-g36-fcu-sz-60s-v1",
+    "equipmentId": "FCU-N",
+    "unitaryBinding": {
+      "family": "fcu",
+      "hardwareId": "FCU-N",
+      "heatingInstalled": true,
+      "coolingInstalled": false,
+      "proof": {
+        "column": "operationStatus",
+        "domain": [
+          0,
+          1
+        ],
+        "scope": "own FCU",
+        "fallback": null
+      },
+      "coils": {
+        "heating": {
+          "installed": true,
+          "commandColumn": "H"
+        },
+        "cooling": {
+          "installed": false
+        }
+      },
+      "operatorSuppression": {
+        "column": "operatorSuppression",
+        "scope": "selected condition",
+        "domain": [
+          0,
+          1
+        ],
+        "missing": "unknown reportability"
+      },
+      "servedGroups": {
+        "ids": [
+          "group-N"
+        ],
+        "latestModeChangedColumn": "modeChangedAt",
+        "coverage": "all served groups"
+      }
+    },
+    "parameters": {
+      "alarmDelaySeconds": 0,
+      "modeDelaySeconds": 0,
+      "coverageFloor": 0,
+      "testModeStartedAt": -1,
+      "eS": 1
+    },
+    "measurementWindowsSeconds": {
+      "S": 300
+    }
+  },
+  "inputRuns": [
+    {
+      "from": 0,
+      "until": 7,
+      "value": {
+        "S": 5e-324,
+        "SP": 0,
+        "H": 100,
+        "operationStatus": 1,
+        "operatorSuppression": 0,
+        "modeChangedAt": -1
+      }
+    }
+  ],
+  "originalRuns": [
+    {
+      "from": 0,
+      "until": 5,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "processedMeans": {
+          "S": {
+            "value": null,
+            "ready": false,
+            "reason": "measurement_warmup"
+          }
+        },
+        "transitionCount": null,
+        "raw": null,
+        "unsuppressedConfirmed": null,
+        "confirmed": null,
+        "rawReason": "measurement_warmup",
+        "operatorSuppression": false,
+        "heldSeconds": 60
+      }
+    },
+    {
+      "from": 5,
+      "until": 6,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "processedMeans": {
+          "S": {
+            "value": 5e-324,
+            "ready": true,
+            "reason": null
+          }
+        },
+        "transitionCount": null,
+        "raw": false,
+        "unsuppressedConfirmed": false,
+        "confirmed": false,
+        "rawReason": null,
+        "operatorSuppression": false,
+        "heldSeconds": 60
+      }
+    },
+    {
+      "from": 6,
+      "until": 7,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "processedMeans": {
+          "S": {
+            "value": 5e-324,
+            "ready": true,
+            "reason": null
+          }
+        },
+        "transitionCount": null,
+        "raw": false,
+        "unsuppressedConfirmed": false,
+        "confirmed": false,
+        "rawReason": null,
+        "operatorSuppression": false,
+        "heldSeconds": 0
+      }
+    }
+  ],
+  "segmentRuns": [
+    {
+      "rowsFrom": 0,
+      "rowsUntil": 5,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "raw": null,
+        "unsuppressedConfirmed": null,
+        "confirmed": null,
+        "operatorSuppression": false,
+        "reason": "measurement_warmup",
+        "activeSeconds": 60,
+        "coveredSeconds": 0,
+        "faultSeconds": 0,
+        "startOffsetSeconds": 0,
+        "endOffsetSeconds": 60,
+        "event": "observation"
+      }
+    },
+    {
+      "rowsFrom": 5,
+      "rowsUntil": 6,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "raw": false,
+        "unsuppressedConfirmed": false,
+        "confirmed": false,
+        "operatorSuppression": false,
+        "reason": null,
+        "activeSeconds": 60,
+        "coveredSeconds": 60,
+        "faultSeconds": 0,
+        "startOffsetSeconds": 0,
+        "endOffsetSeconds": 60,
+        "event": "observation"
+      }
+    }
+  ],
+  "literalSummary": {
+    "status": "pass",
+    "reason": null,
+    "activeSeconds": 360,
+    "coveredSeconds": 60,
+    "faultSeconds": 0
+  },
+  "literalColumnTokens": {
+    "S": [
+      "5e-324",
+      "5e-324",
+      "5e-324",
+      "5e-324",
+      "5e-324",
+      "5e-324",
+      "5e-324"
+    ]
+  },
+  "literalWindowTokens": {},
+  "handDerivation": [
+    "Literal5e-324 rounds to q=2^-1074, the minimum positivebinary64 subnormal; hexadecimal0x0.0000000000001p-1022.",
+    "scale=q <= (MAX/2)/300 selects normal integral branch. Every q*60=60q exactly. Chronological area sums60q,120q,180q,240q,300q are exact small subnormal multiples; divide300 gives exactlyq. Do not replace this order with q*(60/300), which would round each termzero.",
+    "At300/360 fullwindowcoverage and currentq are known. q<-1 false. Firstfive observationswarmup; active360,covered60,fault0;60/360 positive > explicitfloor0 =>pass. Finalrow0s."
+  ],
+  "expansion": "Unchanged reviewed mechanical RLE copier; literal token overlays only. No detector/scientific stage evaluated."
+}

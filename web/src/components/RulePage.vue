@@ -9,6 +9,7 @@ import InteractiveExample from "./InteractiveExample.vue";
 import LogicDiagram from "./LogicDiagram.vue";
 import EconomizerWorkspace from "./EconomizerWorkspace.vue";
 import ScheduleRuntimeWorkspace from "./ScheduleRuntimeWorkspace.vue";
+import UnitaryFCUWorkspace from "./UnitaryFCUWorkspace.vue";
 import AircxInteractive from "./AircxInteractive.vue";
 import AircxExamples from "./AircxExamples.vue";
 import VpaccWorkspace from "./VpaccWorkspace.vue";
@@ -293,12 +294,18 @@ watch(
       :key="rule.id"
       :rule="rule"
     />
+    <UnitaryFCUWorkspace
+      v-if="rule.family === 'g36.fcu'"
+      :key="rule.id"
+      :rule="rule"
+    />
     <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="
         !('economizerScreening' in rule.pipeline) &&
         !('resetTrim' in rule.pipeline) &&
         !('scheduleRuntime' in rule.pipeline) &&
+        rule.family !== 'g36.fcu' &&
         !('vpacc' in rule.pipeline) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
@@ -312,6 +319,7 @@ watch(
         !('economizerScreening' in rule.pipeline) &&
         !('resetTrim' in rule.pipeline) &&
         !('scheduleRuntime' in rule.pipeline) &&
+        rule.family !== 'g36.fcu' &&
         !(
           'vpacc' in rule.pipeline &&
           rule.implementations.rust.status !== 'not_implemented' &&

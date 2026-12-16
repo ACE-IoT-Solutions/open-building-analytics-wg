@@ -1,0 +1,23 @@
+{
+  "id": "fc04-fault",
+  "ruleId": "g36.fcu.fc04",
+  "kind": "fault",
+  "clockSeconds": [0,60,120],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":false,"coolingInstalled":true,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":false},"cooling":{"installed":true,"commandColumn":"C"}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"},"returnSensorInstalled":true,"temperatureGeometry":{"qualifiedOwnFCU":true,"coilPath":"cooling","returnSensor":"FCU-A/return-station","supplySensor":"FCU-A/discharge-station","pairIncludesFan":true,"nominalPhysicalFanRiseK":0.5,"includedFanRiseK":0.5}},"parameters":{"alarmDelaySeconds":0,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":-1,"eR":3,"eS":4,"includedFanRise":0.5},"measurementWindowsSeconds":{"R":0,"S":0}},
+  "inputRuns": [
+    {"from":0,"until":3,"value":{"R":25,"S":20,"C":0,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":2,"value":{"state":{"state":2,"reason":null},"processedMeans":{"R":{"value":25,"ready":true,"reason":null},"S":{"value":20,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":2,"until":3,"value":{"state":{"state":2,"reason":null},"processedMeans":{"R":{"value":25,"ready":true,"reason":null},"S":{"value":20,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":2,"value":{"state":{"state":2,"reason":null},"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"operatorSuppression":false,"reason":null,"activeSeconds":60,"coveredSeconds":60,"faultSeconds":60,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}}
+  ],
+  "literalSummary": {"status":"fault","reason":null,"activeSeconds":120,"coveredSeconds":120,"faultSeconds":120},
+  "handDerivation": [
+    "3*3=9;4*4=16;9+16=25;sqrt25=5;5-0.5=4.5. R-S is4/5/4.5; inclusive>= isfalse/true/true. State neutral.",
+    "W0 copies current finite measurement. Mode/alarm0, known-unsuppressed. Two literal60s contributions; final row0s. coverage120/120=1>=explicit0."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}

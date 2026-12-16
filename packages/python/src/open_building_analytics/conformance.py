@@ -66,6 +66,25 @@ def main():
             continue
         if card["implementations"]["python"]["status"] == "not_implemented":
             continue
+        if card["id"] in {f"g36.fcu.fc{i:02d}" for i in range(1, 6)}:
+            from conformance.unitary_fcu import native_cases, compare as compare_fcu
+            from .unitary_fcu.public import evaluate_request
+
+            from conformance.unitary_fcu_scoped import cases as scoped_cases
+            from conformance.unitary_fcu_scoped import differences as scoped_differences
+
+            for literal in [*native_cases(root, card["id"]), *scoped_cases(root, card["id"])]:
+                actual = evaluate_request(card["id"], literal["request"])
+                errors = (
+                    scoped_differences(actual, literal)
+                    if "scope" in literal
+                    else compare_fcu(actual, literal["expected"])
+                )
+                diagnostics.append(
+                    {"ruleId": card["id"], "caseId": literal["id"], "unitaryFCUExecution": actual}
+                )
+                results.append(result_record(card["id"], literal["id"], errors))
+            continue
         if "scheduleRuntime" in card["pipeline"]:
             from conformance.schedule_runtime import compare as compare_schedule
             from conformance.schedule_runtime import decode_case as decode_schedule

@@ -1,0 +1,344 @@
+{
+  "authority": "Original source-only hand transport/structural controls; assume capability available except preflight cases. Set/remove patches apply sequentially.",
+  "controls": [
+    {
+      "id": "binding-shape-coils",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/coils",
+          "value": []
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/coils"
+      }
+    },
+    {
+      "id": "binding-shape-servedGroups",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/servedGroups",
+          "value": []
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/servedGroups"
+      }
+    },
+    {
+      "id": "binding-shape-operatorSuppression",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/operatorSuppression",
+          "value": []
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/operatorSuppression"
+      }
+    },
+    {
+      "id": "boolean-parameter",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/eO",
+          "value": true
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "parameters",
+        "code": "invalid_configuration",
+        "path": "/parameters/eO"
+      }
+    },
+    {
+      "id": "string-window",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/measurementWindowsSeconds/R",
+          "value": "0"
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "windows",
+        "code": "invalid_configuration",
+        "path": "/measurementWindowsSeconds/R"
+      }
+    },
+    {
+      "id": "legacy-window",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/allMeasurementWindowSeconds",
+          "value": 0
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "parameters",
+        "code": "invalid_configuration",
+        "path": "/parameters/allMeasurementWindowSeconds"
+      }
+    },
+    {
+      "id": "shape-before-structural",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/unitaryBinding/method"
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/MATInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/columns/M",
+          "value": {}
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "columns",
+        "code": "request_shape",
+        "path": "/columns/M"
+      }
+    },
+    {
+      "id": "clock-before-structural",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/unitaryBinding/method"
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/MATInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/timestampsUtc",
+          "value": [
+            "2026-02-30T00:00:00Z"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "/columns",
+          "value": {
+            "proof.own": [
+              0
+            ],
+            "command.H": [
+              0
+            ],
+            "command.C": [
+              0
+            ],
+            "suppress.condition": [
+              0
+            ],
+            "mode.latest": [
+              0
+            ],
+            "command.OA": [
+              0
+            ],
+            "endpoint.OA": [
+              0
+            ],
+            "S": [
+              0
+            ],
+            "M": [
+              0
+            ],
+            "R": [
+              0
+            ],
+            "O": [
+              0
+            ],
+            "SP": [
+              0
+            ],
+            "CSP": [
+              0
+            ],
+            "station.enter": [
+              0
+            ],
+            "station.leave": [
+              0
+            ],
+            "flow.total": [
+              0
+            ],
+            "flow.minimum": [
+              0
+            ]
+          }
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "clock",
+        "code": "invalid_timestamp",
+        "path": "/timestampsUtc/0"
+      }
+    },
+    {
+      "id": "length-before-clock-structural",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/unitaryBinding/method"
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/MATInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/timestampsUtc",
+          "value": [
+            "bad"
+          ]
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "columns",
+        "code": "request_shape",
+        "path": "/columns/CSP"
+      }
+    },
+    {
+      "id": "equipment-before-structural",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/unitaryBinding/method"
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/MATInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/timestampsUtc",
+          "value": [
+            "2026-12-15T00:00:00Z"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "/columns",
+          "value": {
+            "proof.own": [
+              0
+            ],
+            "command.H": [
+              0
+            ],
+            "command.C": [
+              0
+            ],
+            "suppress.condition": [
+              0
+            ],
+            "mode.latest": [
+              0
+            ],
+            "command.OA": [
+              0
+            ],
+            "endpoint.OA": [
+              0
+            ],
+            "S": [
+              0
+            ],
+            "M": [
+              0
+            ],
+            "R": [
+              0
+            ],
+            "O": [
+              0
+            ],
+            "SP": [
+              0
+            ],
+            "CSP": [
+              0
+            ],
+            "station.enter": [
+              0
+            ],
+            "station.leave": [
+              0
+            ],
+            "flow.total": [
+              0
+            ],
+            "flow.minimum": [
+              0
+            ],
+            "equipment_id": [
+              "unit.1"
+            ]
+          }
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "equipment.history",
+        "code": "invalid_configuration",
+        "path": "/columns/equipment_id/0"
+      }
+    }
+  ]
+}

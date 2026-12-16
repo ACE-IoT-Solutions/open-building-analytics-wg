@@ -1,0 +1,17 @@
+import json,hashlib,tarfile
+from pathlib import Path
+from jsonschema import Draft202012Validator
+from referencing import Registry,Resource
+R=Path.cwd();D=R/'spec/unitary-native/fcu-v1';V=D/'amendments/v3';E=R/'docs/evidence/unitary-fcu-native-transport-v3-20261215';base='https://open-building-analytics.org/'
+paths=list(D.rglob('*.schema.json'))+[R/'spec/unitary-binding.schema.json'];registry=Registry().with_resources((base+p.relative_to(R).as_posix(),Resource.from_contents(json.loads(p.read_text()))) for p in paths)
+for p in paths:Draft202012Validator.check_schema(json.loads(p.read_text()))
+controls=json.loads((E/'vocabulary-controls.json').read_text())['controls']
+for c in controls:
+ schema={'$ref':base+(V/'vocabulary.schema.json').relative_to(R).as_posix()+'#/$defs/'+c['definition']};check=Draft202012Validator(schema,registry=registry);assert check.is_valid(c['value'])==c['validShape'],c['id']
+m=json.loads((V/'source-only-manifest.json').read_text())
+for e in m['files']+m['authorityWitnesses']:assert hashlib.sha256((R/e['path']).read_bytes()).hexdigest()==e['sha256']
+for e in m['files']:assert not any(x in e['path'] for x in ['/vectors/','vocabulary-controls','transport-controls','scripts/','operational-witnesses/'])
+with tarfile.open(E/'_generated/source-only-v3.tar.gz') as tar:
+ names=[x.name for x in tar.getmembers()];assert len(set(names))==len(names)==22
+ for member in tar.getmembers():assert member.isfile() and tar.extractfile(member).read()==(R/member.name).read_bytes()
+print(json.dumps({'schemasValid':len(paths),'abstractShapeControlsPass':len(controls),'packetMembersByteExact':22,'priorPacketMembersUnchanged':16,'detectorsExecuted':0,'nativeConformanceClaimed':False}))

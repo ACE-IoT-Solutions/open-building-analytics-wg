@@ -1,0 +1,32 @@
+{
+  "id": "fc02-feature-moving-cut",
+  "ruleId": "g36.fcu.fc02",
+  "kind": "feature",
+  "clockSeconds": [-60,0,60,120],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":true,"coolingInstalled":false,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":true,"commandColumn":"H"},"cooling":{"installed":false}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"}},"parameters":{"alarmDelaySeconds":0,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":30,"eS":1,"testModeDurationSeconds":60},"measurementWindowsSeconds":{"S":120}},
+  "inputRuns": [
+    {"from":0,"until":1,"value":{"H":100,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-10000,"SP":8,"S":0}},
+    {"from":1,"until":2,"value":{"H":100,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-10000,"SP":8,"S":8}},
+    {"from":2,"until":3,"value":{"H":100,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-10000,"SP":8,"S":16}},
+    {"from":3,"until":4,"value":{"H":100,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-10000,"SP":8,"S":32}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":2,"value":{"state":{"state":1,"reason":null},"processedMeans":{"S":{"value":null,"ready":false,"reason":"measurement_warmup"}},"transitionCount":null,"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"rawReason":"measurement_warmup","heldSeconds":60,"operatorSuppression":false}},
+    {"from":2,"until":3,"value":{"state":{"state":1,"reason":null},"processedMeans":{"S":{"value":4,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":3,"until":4,"value":{"state":{"state":1,"reason":null},"processedMeans":{"S":{"value":12,"ready":true,"reason":null}},"transitionCount":null,"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":1,"value":{"state":{"state":1,"reason":null},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"measurement_warmup","activeSeconds":60,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}},
+    {"rowsFrom":1,"rowsUntil":2,"value":{"state":{"state":1,"reason":null},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"measurement_warmup","activeSeconds":30,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":30,"event":"observation"}},
+    {"rowsFrom":1,"rowsUntil":2,"value":{"state":{"state":1,"reason":null},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"measurement_warmup","activeSeconds":30,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":30,"endOffsetSeconds":60,"event":"test_start"}},
+    {"rowsFrom":2,"rowsUntil":3,"value":{"state":{"state":1,"reason":null},"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"operatorSuppression":false,"reason":null,"activeSeconds":30,"coveredSeconds":30,"faultSeconds":30,"startOffsetSeconds":0,"endOffsetSeconds":30,"event":"observation"}},
+    {"rowsFrom":2,"rowsUntil":3,"value":{"state":{"state":1,"reason":null},"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"operatorSuppression":false,"reason":null,"activeSeconds":30,"coveredSeconds":30,"faultSeconds":0,"startOffsetSeconds":30,"endOffsetSeconds":60,"event":"test_end"}}
+  ],
+  "literalSummary": {"status":"fault","reason":null,"activeSeconds":180,"coveredSeconds":60,"faultSeconds":30},
+  "handDerivation": [
+    "At60: (0*60+8*60)/120=4. At90: (0*30+8*60+16*30)/120=8. At120: (8*60+16*60)/120=12. Chronological integer products/sums exact; division results exact.",
+    "SP8-eS1=7. Mean4<7 true at60; mean8<7 false atactual90 test-end; mean12<7 false at120. Current requirement valid. At30 still incomplete history, no test readiness override.",
+    "Three original forward60s active=180. Only60->120 covered60; only60->90 fault30. Teststart/end cuts30/90, no synthetic window event."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}

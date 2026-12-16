@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "transportId": {
+          "const": "oba-unitary-fcu-json-v1"
+        },
+        "policyId": {
+          "const": "oba-g36-fcu-sz-60s-v1"
+        },
+        "ruleId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "equipmentId": {
+          "type": "string"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "raw": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "unsuppressedConfirmed": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "confirmed": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fault",
+                    "not_assessed",
+                    "not_applicable"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "activeSeconds": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.7976931348623157e+308
+                },
+                "coveredSeconds": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.7976931348623157e+308
+                },
+                "faultSeconds": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.7976931348623157e+308
+                }
+              },
+              "required": [
+                "status",
+                "reason",
+                "activeSeconds",
+                "coveredSeconds",
+                "faultSeconds"
+              ],
+              "additionalProperties": false
+            },
+            "policyId": {
+              "const": "oba-g36-fcu-sz-60s-v1"
+            }
+          },
+          "required": [
+            "policyId",
+            "raw",
+            "unsuppressedConfirmed",
+            "confirmed",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "trace": {
+          "$ref": "trace.schema.json"
+        }
+      },
+      "required": [
+        "transportId",
+        "policyId",
+        "ruleId",
+        "equipmentId",
+        "result",
+        "trace"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "transportId": {
+          "const": "oba-unitary-fcu-json-v1"
+        },
+        "policyId": {
+          "const": "oba-g36-fcu-sz-60s-v1"
+        },
+        "ruleId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "unknown_rule",
+                "not_implemented",
+                "request_shape",
+                "invalid_configuration",
+                "invalid_timestamp"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "path",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "transportId",
+        "policyId",
+        "ruleId",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

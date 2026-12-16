@@ -1,0 +1,176 @@
+{
+  "id": "signed-zero-and-lexical-underflow",
+  "ruleId": "g36.fcu.fc02",
+  "kind": "numeric_feature",
+  "clockSeconds": [
+    0,
+    60,
+    120,
+    180
+  ],
+  "requestHeader": {
+    "transportId": "oba-unitary-fcu-json-v1",
+    "policyId": "oba-g36-fcu-sz-60s-v1",
+    "equipmentId": "FCU-N",
+    "unitaryBinding": {
+      "family": "fcu",
+      "hardwareId": "FCU-N",
+      "heatingInstalled": true,
+      "coolingInstalled": false,
+      "proof": {
+        "column": "operationStatus",
+        "domain": [
+          0,
+          1
+        ],
+        "scope": "own FCU",
+        "fallback": null
+      },
+      "coils": {
+        "heating": {
+          "installed": true,
+          "commandColumn": "H"
+        },
+        "cooling": {
+          "installed": false
+        }
+      },
+      "operatorSuppression": {
+        "column": "operatorSuppression",
+        "scope": "selected condition",
+        "domain": [
+          0,
+          1
+        ],
+        "missing": "unknown reportability"
+      },
+      "servedGroups": {
+        "ids": [
+          "group-N"
+        ],
+        "latestModeChangedColumn": "modeChangedAt",
+        "coverage": "all served groups"
+      }
+    },
+    "parameters": {
+      "alarmDelaySeconds": 0,
+      "modeDelaySeconds": 0,
+      "coverageFloor": 0,
+      "testModeStartedAt": -1,
+      "eS": 1
+    },
+    "measurementWindowsSeconds": {
+      "S": 0
+    }
+  },
+  "inputRuns": [
+    {
+      "from": 0,
+      "until": 4,
+      "value": {
+        "S": -0.0,
+        "SP": 0,
+        "H": 100,
+        "operationStatus": 1,
+        "operatorSuppression": 0,
+        "modeChangedAt": -1
+      }
+    }
+  ],
+  "originalRuns": [
+    {
+      "from": 0,
+      "until": 3,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "processedMeans": {
+          "S": {
+            "value": -0.0,
+            "ready": true,
+            "reason": null
+          }
+        },
+        "transitionCount": null,
+        "raw": false,
+        "unsuppressedConfirmed": false,
+        "confirmed": false,
+        "rawReason": null,
+        "operatorSuppression": false,
+        "heldSeconds": 60
+      }
+    },
+    {
+      "from": 3,
+      "until": 4,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "processedMeans": {
+          "S": {
+            "value": -0.0,
+            "ready": true,
+            "reason": null
+          }
+        },
+        "transitionCount": null,
+        "raw": false,
+        "unsuppressedConfirmed": false,
+        "confirmed": false,
+        "rawReason": null,
+        "operatorSuppression": false,
+        "heldSeconds": 0
+      }
+    }
+  ],
+  "segmentRuns": [
+    {
+      "rowsFrom": 0,
+      "rowsUntil": 3,
+      "value": {
+        "state": {
+          "state": 1,
+          "reason": null
+        },
+        "raw": false,
+        "unsuppressedConfirmed": false,
+        "confirmed": false,
+        "operatorSuppression": false,
+        "reason": null,
+        "activeSeconds": 60,
+        "coveredSeconds": 60,
+        "faultSeconds": 0,
+        "startOffsetSeconds": 0,
+        "endOffsetSeconds": 60,
+        "event": "observation"
+      }
+    }
+  ],
+  "literalSummary": {
+    "status": "pass",
+    "reason": null,
+    "activeSeconds": 180,
+    "coveredSeconds": 180,
+    "faultSeconds": 0
+  },
+  "literalColumnTokens": {
+    "S": [
+      "-0",
+      "-0.0",
+      "-1e-400",
+      "-0.0"
+    ]
+  },
+  "literalWindowTokens": {},
+  "handDerivation": [
+    "The four ORIGINAL JSON tokens are -0, -0.0, -1e-400, -0.0. Lexical token/kind must survive until numeric projection; integer spelling-0 is not positivezero.",
+    "Both zero spellings project to binary64 signbit1, exponent/mantissa0. Exact negative1e-400 magnitude is below halfq, so nearestbinary64 underflow is NEGATIVEzero. Sourcev1 explicitly permits signed underflow; no parser-domain refusal or string conversion.",
+    "W0 bypasses averaging and copies known CURRENT measurement, retaining negativezero at every originalrow. Predicate -0<-1 is false; normalalarm0 confirmation/publicfalse. No readinesswarmup.",
+    "Three60s reportable intervals: active/covered180,fault0, ratio1>=explicitfloor0. Final180 zero hold. All expected mean signbits must be1, even where ordinary JSON parsing of integer-0 would erase sign."
+  ],
+  "expansion": "Unchanged reviewed mechanical RLE copier; literal token overlays only. No detector/scientific stage evaluated."
+}

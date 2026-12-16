@@ -13,6 +13,8 @@ mod schedule_runtime;
 mod schedule_runtime_conformance;
 mod screening;
 mod screening_compare;
+mod unitary_fcu;
+mod unitary_fcu_conformance;
 mod vpacc;
 mod vpacc_conformance;
 use oba_rules::{evaluate, Inputs, Params};
@@ -112,6 +114,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         aircx::run(option);
         return Ok(());
     }
+    if args.get(1).map(String::as_str) == Some("unitary-fcu") {
+        let id = option("--rule").ok_or("unitary-fcu requires --rule")?;
+        unitary_fcu::run(&id, option("--request").as_deref())?;
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("schedule-runtime") {
         let id = option("--rule").ok_or("schedule-runtime requires --rule")?;
         schedule_runtime::run(&id, option("--request").as_deref())?;
@@ -201,6 +208,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for card in oba_rules::metadata() {
         let id = card["id"].as_str().unwrap();
         if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
+            continue;
+        }
+        if matches!(
+            id,
+            "g36.fcu.fc01" | "g36.fcu.fc02" | "g36.fcu.fc03" | "g36.fcu.fc04" | "g36.fcu.fc05"
+        ) {
+            results.extend(unitary_fcu_conformance::run(
+                &root,
+                id,
+                env!("OBA_RUST_VERSION"),
+            )?);
             continue;
         }
         if card["pipeline"].get("scheduleRuntime").is_some() {

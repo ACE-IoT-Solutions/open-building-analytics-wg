@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sourceRow": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event": {
+      "enum": [
+        "observation",
+        "test_start",
+        "test_end",
+        "mode_expiry"
+      ]
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "raw": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "unsuppressedConfirmed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "confirmed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "operatorSuppression": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "activeSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1.7976931348623157e+308
+    },
+    "coveredSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1.7976931348623157e+308
+    },
+    "faultSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1.7976931348623157e+308
+    },
+    "startOffsetSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "endOffsetSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    }
+  },
+  "required": [
+    "sourceRow",
+    "startOffsetSeconds",
+    "endOffsetSeconds",
+    "event",
+    "state",
+    "raw",
+    "unsuppressedConfirmed",
+    "confirmed",
+    "operatorSuppression",
+    "reason",
+    "activeSeconds",
+    "coveredSeconds",
+    "faultSeconds"
+  ],
+  "additionalProperties": false
+}

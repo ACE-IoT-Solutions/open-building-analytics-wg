@@ -1,0 +1,254 @@
+{
+  "authority": "Original source-only hand transport/structural controls; assume capability available except preflight cases. Set/remove patches apply sequentially.",
+  "controls": [
+    {
+      "id": "absent-coil-15",
+      "selectedRuleId": "g36.szvav.fc15",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/eHE",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/parameters/eHL",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/heatingInstalled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/coils/heating",
+          "value": {
+            "installed": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/referenceStations/path",
+          "value": "own heating coil"
+        }
+      ],
+      "assertion": {
+        "kind": "contract_shape_only",
+        "fact": "Own selected coil absence makes this condition structurally unavailable; unrelated rules remain independent.",
+        "detectorTruth": "not projected"
+      }
+    },
+    {
+      "id": "missing-outdoorTemperatureReference",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/unitaryBinding/outdoorTemperatureReference"
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/outdoorTemperatureReference"
+      }
+    },
+    {
+      "id": "missing-referenceStations",
+      "selectedRuleId": "g36.szvav.fc14",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/eCE",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/parameters/eCL",
+          "value": 1
+        },
+        {
+          "op": "remove",
+          "path": "/unitaryBinding/referenceStations"
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/referenceStations"
+      }
+    },
+    {
+      "id": "station-distinct",
+      "selectedRuleId": "g36.szvav.fc14",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/eCE",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/parameters/eCL",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/referenceStations/leavingColumn",
+          "value": "station.enter"
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "binding",
+        "code": "invalid_configuration",
+        "path": "/unitaryBinding/referenceStations/leavingColumn"
+      }
+    },
+    {
+      "id": "fan-equality",
+      "selectedRuleId": "g36.szvav.fc14",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/eCE",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/parameters/eCL",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/parameters/includedFanRise",
+          "value": 1
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "parameters",
+        "code": "invalid_configuration",
+        "path": "/parameters/includedFanRise"
+      }
+    },
+    {
+      "id": "outdoor-equality",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/eO",
+          "value": 3
+        }
+      ],
+      "assertion": {
+        "kind": "refusal",
+        "stage": "parameters",
+        "code": "invalid_configuration",
+        "path": "/parameters/eO"
+      }
+    },
+    {
+      "id": "outdoor-local",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorTemperatureReference/nominalAllowanceK",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorTemperatureReference/scope",
+          "value": "caller-declared local reference"
+        },
+        {
+          "op": "set",
+          "path": "/parameters/eO",
+          "value": 1
+        }
+      ],
+      "assertion": {
+        "kind": "contract_shape_only",
+        "fact": "Explicit eO equals declared allowance. Nonstandard value is caller assumption, not commissioning approval; no detector truth asserted.",
+        "detectorTruth": "not projected"
+      }
+    },
+    {
+      "id": "outdoor-shared",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorTemperatureReference/nominalAllowanceK",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorTemperatureReference/scope",
+          "value": "caller-declared shared reference"
+        },
+        {
+          "op": "set",
+          "path": "/parameters/eO",
+          "value": 3
+        }
+      ],
+      "assertion": {
+        "kind": "contract_shape_only",
+        "fact": "Explicit eO equals declared allowance. Nonstandard value is caller assumption, not commissioning approval; no detector truth asserted.",
+        "detectorTruth": "not projected"
+      }
+    },
+    {
+      "id": "outdoor-custom",
+      "selectedRuleId": "g36.szvav.fc02",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorTemperatureReference/nominalAllowanceK",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "/unitaryBinding/outdoorTemperatureReference/scope",
+          "value": "caller-declared custom reference"
+        },
+        {
+          "op": "set",
+          "path": "/parameters/eO",
+          "value": 2
+        }
+      ],
+      "assertion": {
+        "kind": "contract_shape_only",
+        "fact": "Explicit eO equals declared allowance. Nonstandard value is caller assumption, not commissioning approval; no detector truth asserted.",
+        "detectorTruth": "not projected"
+      }
+    },
+    {
+      "id": "literal-dotted-bindings",
+      "selectedRuleId": "g36.szvav.fc04",
+      "base": "base-request.json",
+      "patch": [],
+      "assertion": {
+        "kind": "contract_shape_only",
+        "fact": "Dotted binding names address literal columns, never nested JSON traversal.",
+        "detectorTruth": "not projected"
+      }
+    }
+  ]
+}

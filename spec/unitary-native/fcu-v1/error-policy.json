@@ -1,0 +1,106 @@
+{
+  "transportId": "oba-unitary-fcu-json-v1",
+  "orderedErrors": [
+    {
+      "id": "preflight.unknown",
+      "code": "unknown_rule",
+      "pathTemplate": "/ruleId",
+      "message": "Unknown FCU rule."
+    },
+    {
+      "id": "preflight.unavailable",
+      "code": "not_implemented",
+      "pathTemplate": "/ruleId",
+      "message": "Native FCU implementation is unavailable."
+    },
+    {
+      "id": "preflight.binding",
+      "code": "invalid_configuration",
+      "pathTemplate": "/card",
+      "message": "Native card binding is inconsistent."
+    },
+    {
+      "id": "json",
+      "code": "request_shape",
+      "pathTemplate": "",
+      "message": "Request must be strict JSON."
+    },
+    {
+      "id": "root",
+      "code": "request_shape",
+      "pathTemplate": "",
+      "message": "Request must be an object."
+    },
+    {
+      "id": "root.fields",
+      "code": "request_shape",
+      "pathTemplate": "/{field}",
+      "message": "Request field is missing or unknown."
+    },
+    {
+      "id": "transport",
+      "code": "invalid_configuration",
+      "pathTemplate": "/transportId",
+      "message": "Unsupported native transport."
+    },
+    {
+      "id": "policy",
+      "code": "invalid_configuration",
+      "pathTemplate": "/policyId",
+      "message": "Unsupported unitary policy."
+    },
+    {
+      "id": "equipment",
+      "code": "invalid_configuration",
+      "pathTemplate": "/equipmentId",
+      "message": "Equipment identity is inconsistent."
+    },
+    {
+      "id": "binding",
+      "code": "invalid_configuration",
+      "pathTemplate": "/unitaryBinding{suffix}",
+      "message": "FCU binding is invalid."
+    },
+    {
+      "id": "parameters",
+      "code": "invalid_configuration",
+      "pathTemplate": "/parameters/{name}",
+      "message": "FCU parameter is invalid."
+    },
+    {
+      "id": "windows",
+      "code": "invalid_configuration",
+      "pathTemplate": "/measurementWindowsSeconds/{symbol}",
+      "message": "Measurement window is invalid."
+    },
+    {
+      "id": "columns",
+      "code": "request_shape",
+      "pathTemplate": "/columns/{column}{suffix}",
+      "message": "Column array or scalar shape is invalid."
+    },
+    {
+      "id": "clock",
+      "code": "invalid_timestamp",
+      "pathTemplate": "/timestampsUtc/{row}",
+      "message": "Timestamp must follow the supplied UTC 60-second grid."
+    },
+    {
+      "id": "required.column",
+      "code": "invalid_configuration",
+      "pathTemplate": "/columns/{column}",
+      "message": "Required bound column is missing."
+    }
+  ],
+  "rootFieldOrder": [
+    "transportId",
+    "policyId",
+    "equipmentId",
+    "unitaryBinding",
+    "timestampsUtc",
+    "columns",
+    "parameters",
+    "measurementWindowsSeconds"
+  ],
+  "tieBreak": "Within an admission group use schema property order, then Unicode code-point key order, then ascending array row. Root missing fields precede unknown fields. JSON grammar/duplicate/lone-surrogate failure has one root json envelope. See normative prose for all ties."
+}

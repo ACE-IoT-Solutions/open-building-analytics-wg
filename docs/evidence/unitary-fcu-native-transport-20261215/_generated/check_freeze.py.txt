@@ -1,0 +1,25 @@
+import hashlib,json,tarfile
+from pathlib import Path
+from jsonschema import Draft202012Validator
+from referencing import Registry,Resource
+R=Path.cwd();D=R/'spec/unitary-native/fcu-v1';base='https://open-building-analytics.org/'
+paths=list(D.glob('*.schema.json'))+[R/'spec/unitary-binding.schema.json']
+registry=Registry().with_resources((base+p.relative_to(R).as_posix(),Resource.from_contents(json.loads(p.read_text()))) for p in paths)
+for p in paths:Draft202012Validator.check_schema(json.loads(p.read_text()))
+request=Draft202012Validator(json.loads((D/'request.schema.json').read_text()),registry=registry)
+controls=json.loads((R/'docs/evidence/unitary-fcu-native-transport-20261215/transport-controls.json').read_text())['controls']
+admitted=0;badshape=0
+for control in controls:
+ if control['expectation']['kind']=='admitted':
+  request.validate(json.loads(control['requestJson']));admitted+=1
+ if control['id'] in {'array-root','unknown-field','missing-before-extra','wrong-transport','wrong-policy','negative-window','unknown-window','container-cell'}:
+  assert list(request.iter_errors(json.loads(control['requestJson'])));badshape+=1
+manifest=json.loads((D/'source-only-manifest.json').read_text())
+for entry in manifest['files']+manifest['authorityWitnesses']:
+ assert hashlib.sha256((R/entry['path']).read_bytes()).hexdigest()==entry['sha256']
+for entry in manifest['files']:
+ assert not any(x in entry['path'] for x in ['/vectors/','projector','transport-controls','operational-witnesses/'])
+selected=json.loads((D/'_generated/fcu-definitions.json').read_text())
+original=json.loads((R/'spec/unitary/registry.json').read_text())
+assert selected['rules']==[v for v in original['rules'] if v['pipeline']['unitary']['family']=='fcu']
+print(json.dumps({'schemasValid':len(paths),'schemaAdmittedTransportControls':admitted,'schemaRejectedShapeControls':badshape,'totalHandControls':len(controls),'sourceOnlyMembers':len(manifest['files'])+1,'sourceAndWitnessPinsExact':len(manifest['files'])+len(manifest['authorityWitnesses']),'detectorsExecuted':0,'nativeConformanceClaimed':False}))
