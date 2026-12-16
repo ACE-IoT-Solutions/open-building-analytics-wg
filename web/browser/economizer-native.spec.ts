@@ -373,7 +373,7 @@ test("history, parameter, role, identity and weather edits invalidate native sna
   await expect(download).toBeEnabled();
 });
 
-test("all 104 prior rule pages retain their teaching headings and no economizer workspace", async ({
+test("all other rule pages retain their teaching headings and no economizer workspace", async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -382,7 +382,19 @@ test("all 104 prior rule pages retain their teaching headings and no economizer 
     (name) =>
       name.startsWith("rule-") && !name.startsWith("rule-openfdd.econ-"),
   );
-  expect(files).toHaveLength(104);
+  const expected = JSON.parse(
+    readFileSync("src/data/generated/rules.json", "utf8"),
+  )
+    .map((rule: { id: string }) => rule.id)
+    .filter((id: string) => !id.startsWith("openfdd.econ-"));
+  expect(
+    files
+      .map(
+        (file) =>
+          JSON.parse(readFileSync(`src/data/generated/${file}`, "utf8")).id,
+      )
+      .sort(),
+  ).toEqual(expected.sort());
   for (const file of files) {
     const card = JSON.parse(readFileSync(`src/data/generated/${file}`, "utf8"));
     await page.goto(`./#rules/${card.id}`);
