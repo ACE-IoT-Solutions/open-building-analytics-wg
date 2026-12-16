@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 
 from conformance.provenance import corpus_digest  # noqa: E402 - repository tooling bootstrap
+from conformance.schedule_runtime import copy_context  # noqa: E402 - repository bootstrap
 from scripts.validate_cards import validate  # noqa: E402 - repository tooling bootstrap
 
 
@@ -18,6 +19,7 @@ def fixture_root(tmp_path):
     (tmp_path / "conformance/results").mkdir(parents=True)
     for name in ("results.schema.json", "provenance.py"):
         shutil.copyfile(ROOT / "conformance" / name, tmp_path / "conformance" / name)
+    copy_context(ROOT, tmp_path)
     path = tmp_path / "rules/oba/sensor-flatline/card.yaml"
     card = json.loads(path.read_text())
     card["status"] = "verified"
