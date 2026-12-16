@@ -16,6 +16,7 @@ impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
         crate::reset_trim::reject_generic(id)?;
+        crate::schedule_runtime::reject_generic(id)?;
         crate::vpacc::reject_generic(id)?;
         if crate::economizer_screening::owns(id) {
             crate::economizer_screening::reject_generic(id)?;

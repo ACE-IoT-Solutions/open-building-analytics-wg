@@ -1,0 +1,162 @@
+{
+  "candidateCommit": "c932148f87e5a95238b150687380549461c01eea",
+  "baseCommit": "e120d6ea18700b3201b5fb723abe572182944805",
+  "metadataSourceCommit": "d326de56f4d6251dd5ff164ba8fdec7ebf43080b",
+  "productionCapabilityPromoted": false,
+  "rustc": "1.85.0 (4d91de4e4 2025-02-17)",
+  "workspaceTests": {
+    "pass": 230,
+    "fail": 0
+  },
+  "sourceQualifiedScopedPositiveReplay": {
+    "pass": 525,
+    "fail": 0,
+    "fullTracesAndSummaries": 395,
+    "adapterRefusals": 130
+  },
+  "nativeExistingCatalogConformance": {
+    "pass": 2880,
+    "fail": 0,
+    "catalogCards": 112
+  },
+  "physicalNimOverlayCards": 116,
+  "checks": [
+    {
+      "label": "fmt-review",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "workspace-review",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "clippy-review",
+      "command": [
+        "cargo",
+        "clippy",
+        "--offline",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings",
+        "-A",
+        "clippy::precedence",
+        "-A",
+        "clippy::nonminimal_bool"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "wasm-review",
+      "command": [
+        "cargo",
+        "check",
+        "--offline",
+        "-p",
+        "oba-wasm",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "package-review",
+      "command": [
+        "cargo",
+        "package",
+        "--offline",
+        "-p",
+        "oba-rules",
+        "--allow-dirty"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "ruff-review",
+      "command": [
+        "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/ruff",
+        "check",
+        "docs/evidence/schedule-runtime-rust-adoption"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "ruff-format-review",
+      "command": [
+        "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/ruff",
+        "format",
+        "--check",
+        "docs/evidence/schedule-runtime-rust-adoption"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "types-review",
+      "command": [
+        "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/pyrefly",
+        "check",
+        "docs/evidence/schedule-runtime-rust-adoption"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "length-review",
+      "command": [
+        "python3",
+        "scripts/check_file_length.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "bundle-review",
+      "command": [
+        "python3",
+        "scripts/sync_rust_package.py",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "conformance-first",
+      "command": [
+        "cargo",
+        "run",
+        "--offline",
+        "-p",
+        "oba-cli",
+        "--",
+        "conformance",
+        "--rules",
+        "*",
+        "--out",
+        "/tmp/oba-schedule-rust-adoption-proof-20261215/conformance.json"
+      ],
+      "exit": 0
+    }
+  ],
+  "package": {
+    "path": "/tmp/oba-schedule-rust-adoption-target-20261215/package/oba-rules-0.1.0.crate",
+    "sha256": "17159d6413feb0f84963f33351f4bff26c7ef147993126985a44c266c521997e",
+    "rustc": "1.85.0"
+  },
+  "archiveSha256": "9f0b0407cdd96a9e3e219ab6f0c297089791de62f75cc43b8d009d9bc5bd9ea9",
+  "firstFailuresPreserved": true,
+  "strictClippy": "two inherited classes only; command allowances precedence/nonminimal_bool; no source suppressions",
+  "sourceChanges": "namespace/include paths only; scalar data/licenses byte-identical; decoder/test extraction only",
+  "publicErrorBoundary": "source_execution uses generic message and empty path in typed Result as well as envelope",
+  "policyWitnessLocation": "docs/evidence/schedule-runtime-rust-adoption/source-policies; unchanged bytes"
+}

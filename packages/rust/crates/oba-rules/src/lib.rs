@@ -20,6 +20,9 @@ pub mod openfdd_profile;
 /// Exact raw JSON RESET/TRIM source screening API.
 pub mod reset_trim;
 pub mod rules;
+/// Availability-gated exact schedule/runtime source batches.
+#[allow(missing_docs)]
+pub mod schedule_runtime;
 /// Explicit-binding six-rule AHU screening APIs, separate from the fifteen-rule Source profile.
 pub mod screening_profile;
 pub mod source_profile;
@@ -173,6 +176,7 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    schedule_runtime::reject_generic(id)?;
     reset_trim::reject_generic(id)?;
     vpacc::reject_generic(id)?;
     if economizer_screening::owns(id) {

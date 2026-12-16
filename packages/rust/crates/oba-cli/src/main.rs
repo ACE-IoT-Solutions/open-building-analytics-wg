@@ -9,6 +9,7 @@ mod economizer_conformance;
 mod provenance;
 mod reset_trim;
 mod reset_trim_conformance;
+mod schedule_runtime;
 mod screening;
 mod screening_compare;
 mod vpacc;
@@ -110,6 +111,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         aircx::run(option);
         return Ok(());
     }
+    if args.get(1).map(String::as_str) == Some("schedule-runtime") {
+        let id = option("--rule").ok_or("schedule-runtime requires --rule")?;
+        schedule_runtime::run(&id, option("--request").as_deref())?;
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("reset-trim") {
         let id = option("--rule").ok_or("reset-trim requires --rule")?;
         reset_trim::run(&id, option("--request").as_deref())?;
@@ -185,7 +191,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) != Some("conformance") {
         return Err(
-            "Usage: oba-cli list | describe --rule ID | reset-trim --rule ID --request JSON | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
+            "Usage: oba-cli list | describe --rule ID | schedule-runtime --rule ID [--request JSONL] | reset-trim --rule ID --request JSON | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
         );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;

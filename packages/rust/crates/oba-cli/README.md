@@ -24,3 +24,9 @@ APAR APIs directly. See the core package documentation for those boundaries.
 This CLI is MIT licensed; see `LICENSE`. The core dependency includes its own
 MIT/CC BY 4.0 attribution and retained third-party notices. Registry publication
 and name availability are separate release steps, not performed by a package build.
+
+`oba-cli schedule-runtime --rule openfdd.sched-1 [--request requests.jsonl]` reads
+one strict source request per line (stdin when no path is supplied). Availability
+is checked before opening a path or reading stdin. Draft schedule/runtime cards
+remain unavailable until separately reviewed native admission. These are educational
+reference screening rules, not commissioned controls.
