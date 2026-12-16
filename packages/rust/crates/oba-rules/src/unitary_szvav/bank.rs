@@ -1,17 +1,31 @@
 //! Independent forward-held bank with pinned bounded-integral/max-scale arithmetic.
 use super::arithmetic::{Cause, Number};
+use std::collections::VecDeque;
 #[derive(Default)]
 pub struct Bank {
-    intervals: Vec<(f64, f64, f64)>,
+    intervals: VecDeque<(f64, f64, f64)>,
 }
 impl Bank {
     pub fn reset(&mut self) {
         self.intervals.clear();
     }
+    /// Retire only intervals with no overlap at this row or any later control cut.
+    pub fn expire(&mut self, now: f64, window: f64) {
+        let left = now - window;
+        if left.is_finite() {
+            while self
+                .intervals
+                .front()
+                .is_some_and(|(_, end, _)| *end <= left)
+            {
+                self.intervals.pop_front();
+            }
+        }
+    }
     pub fn hold(&mut self, start: f64, end: f64, value: Option<f64>) {
         if let Some(value) = value {
             if end > start {
-                self.intervals.push((start, end, value));
+                self.intervals.push_back((start, end, value));
             }
         } else {
             self.reset();
@@ -75,6 +89,23 @@ impl Bank {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn expiry_keeps_crossing_tuple_and_preserves_nonfinite_cutoffs() {
+        let mut bank = Bank::default();
+        bank.hold(0., 60., Some(-0.));
+        bank.hold(60., 120., Some(2.));
+        bank.hold(120., 180., Some(4.));
+        bank.expire(180., 90.);
+        assert_eq!(bank.intervals.len(), 2);
+        assert_eq!(bank.intervals.front(), Some(&(60., 120., 2.)));
+        bank.expire(f64::INFINITY, 90.);
+        bank.expire(180., f64::NEG_INFINITY);
+        bank.expire(180., f64::NAN);
+        assert_eq!(bank.intervals.len(), 2);
+        bank.expire(180., 60.);
+        assert_eq!(bank.intervals.front(), Some(&(120., 180., 4.)));
+        assert_eq!(bank.mean(180., 60., Some(4.)), Number::Known(4.));
+    }
     #[test]
     fn missing_current_does_not_reuse_history() {
         let mut bank = Bank::default();

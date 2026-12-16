@@ -4,10 +4,11 @@ use super::{
     arithmetic::{Cause, Number as N, Truth as T},
     bank::Bank,
     predicate::{self, Inputs},
+    retention::expire_transitions,
     schema, state,
 };
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 fn binary(value: Option<f64>) -> Option<bool> {
     match value {
         Some(0.) => Some(false),
@@ -76,7 +77,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
     let mut segments = Vec::new();
     let mut baseline = None;
     let mut previous_state = None;
-    let mut transitions = Vec::<f64>::new();
+    let mut transitions = VecDeque::<f64>::new();
     let mut streak = None;
     let mut active = 0.;
     let mut covered = 0.;
@@ -115,7 +116,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
                     baseline = Some(now);
                 }
                 if previous_state.is_some_and(|s| s != state) {
-                    transitions.push(now);
+                    transitions.push_back(now);
                 }
                 previous_state = Some(state);
             } else {
@@ -128,7 +129,9 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
             if r.role_number(symbol, row).is_none() {
                 bank.reset();
             }
+            bank.expire(now, r.windows[symbol]);
         }
+        expire_transitions(&mut transitions, now);
         let mut cuts = vec![(0., "observation")];
         if duration > 0. && r.structural {
             let start = p["testModeStartedAt"];

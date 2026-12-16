@@ -6,6 +6,13 @@ mod bank;
 mod clock;
 mod fold;
 mod predicate;
+mod retention;
+#[cfg(test)]
+mod retention_reference_bank;
+#[cfg(test)]
+mod retention_reference_fold;
+#[cfg(test)]
+mod retention_tests;
 mod schema;
 mod state;
 mod strict;
