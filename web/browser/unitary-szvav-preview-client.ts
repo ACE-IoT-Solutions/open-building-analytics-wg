@@ -69,3 +69,10 @@ export async function unitarySZVAVTransport<T, A>(
     { transport, url, callback: callback.toString(), argument },
   );
 }
+
+/** Expose only an already observed shipping asset URL to the raw protocol test. */
+export async function observedSZVAVWorkerUrl(page: Page): Promise<string> {
+  const url = observed.get(page);
+  assert.ok(url);
+  return url;
+}
