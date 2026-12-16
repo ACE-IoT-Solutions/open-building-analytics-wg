@@ -236,3 +236,9 @@ def test_public_only_equipment_NUL_and_unicode_controls():
                     == expected["aggregate"]["equipment_id"]
                     == request["binding"]["equipmentId"]
                 )
+
+
+def test_reserved_oa_capability_key_cannot_attach_to_other_card(metadata):
+    other = load("rules/openfdd/ahu-ducthi/card.yaml")
+    other["implementations"]["python"].setdefault("profiles", {})[PROFILE] = deepcopy(metadata[0]["implementations"]["python"]["profiles"][PROFILE])
+    assert not validator("rule-card.schema.json", ROOT).is_valid(other)
