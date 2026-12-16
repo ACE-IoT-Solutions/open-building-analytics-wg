@@ -82,12 +82,14 @@ def _snapshot(name, digest):
 
 
 def _roots():
-    package = Path(__file__).parents[1]
-    bundled = Path(__file__).parent / "bundle"
+    module = Path(__file__).resolve().parent
+    package = module.parent
+    bundled = module / "bundle"
     if (bundled / "spec/evaluation-profiles/registry.json").is_file():
         return bundled, package / "data/openfdd/oa-1/card.yaml"
-    for parent in Path(__file__).resolve().parents:
-        if (parent / "spec/VERSION").is_file():
+    for parent in module.parents:
+        development = parent / "packages/python/src/open_building_analytics/minimum_oa"
+        if module == development and (parent / "spec/VERSION").is_file():
             return parent, parent / "rules/openfdd/oa-1/card.yaml"
     raise ValueError("Missing shipped metadata closure")
 
