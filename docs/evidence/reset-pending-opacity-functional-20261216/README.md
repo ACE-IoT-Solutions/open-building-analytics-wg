@@ -56,3 +56,23 @@ all streamed/reread size+hash without extraction,123966108 uncompressed bytes. A
 Internal ledger SHA256 `26b72e8f2ed1797d805c3fe9601763c739b08d106b535f83a86718abd1e09a77`.
 The archive preserves all first failures, full requests/exports/PNGs, actual baseline bodies,
 candidate delta, source/test snapshots, drivers and logs. No timing or push is authorized.
+
+The [original archive](_generated/functional-proof.tar.gz), [original member ledger](_generated/portable-members.json)
+and [author portable receipt](_generated/portable-receipt.json) are copied byte-for-byte into
+this evidence batch, with no rewrapping. [Copy custody](_generated/copy-receipt.json) records
+the 3 GiB free-space guard and exact hashes. All first failures remain inside the original archive.
+
+Independent review is preserved separately: [archive member check](_generated/root-review/archive-receipt.json),
+[source/actual HTTP check](_generated/root-review/source-http-receipt.json), and
+[saved paired values/paint/exports](_generated/root-review/pairs-receipt.json), with the exact
+[checker](_generated/root-review/check-pairs.py) and [first log](_generated/root-review/check-pairs-first.log).
+That reviewer streamed 11,127 members, fetched 8 actual resources, and checked 24 paired full
+CSS/text/geometry snapshots plus 12 PNG pairs and 12 complete native exports. These are independent
+saved-artifact/source checks with zero browser/kernel replays; functional executions above
+are author evidence. Neither review nor archive copying establishes a performance result.
+
+Draft-PR context: remote main was 45adc3784aad03696ebda9d31d1a3f0779a95120 at preparation.
+Frozen0066 contains four baseline commits beyond it (20 files), including exact-duration
+serialization, runner context and preserved prior evidence. The whole PR diff against main
+therefore includes that inherited baseline; only the new production delta against 0066 is
+the single scoped SCSS declaration. This evidence-only batch adds no product change.
