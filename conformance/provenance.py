@@ -1,6 +1,7 @@
 """Bind result evidence to the exact specification, cards and golden-vector corpus."""
 
 import hashlib
+import json
 from pathlib import Path
 
 
@@ -143,6 +144,20 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
             "rust": ["Cargo.toml", "Cargo.lock"],
         }.get(language, [])
         paths.extend(root / name for name in manifests if (root / name).exists())
+    if language == "sql":
+        # Fixed-six original source/compiler and copied codec metadata are runtime inputs,
+        # including upstream data/ JSON that ordinary package scanning deliberately skips.
+        screening = root / "packages/sql/source_screening"
+        manifest = screening / "resources.json"
+        if manifest.exists():
+            paths.extend([manifest, screening / "codec-ledger.json"])
+            paths.extend(screening / name for name in json.loads(manifest.read_bytes()))
+            for folder in ["upstream", "codec", "bindings", "catalog"]:
+                paths.extend(
+                    p
+                    for p in (screening / folder).rglob("*")
+                    if p.is_file() and "__pycache__" not in p.parts
+                )
     digest = hashlib.sha256()
     for path in sorted({p for p in paths if p.is_file()}):
         if "__pycache__" in path.parts:
