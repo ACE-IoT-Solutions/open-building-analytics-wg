@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+from typing import Any, TypedDict, cast
 
 import jsonschema
 import pytest
@@ -17,8 +18,7 @@ from conformance.unitary_szvav import authority_paths
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@pytest.fixture
-def context(tmp_path):
+def build_context(tmp_path: Path) -> Path:
     def copy(path):
         relative = path.relative_to(ROOT)
         target = tmp_path / relative
@@ -45,6 +45,12 @@ def context(tmp_path):
     for path in (ROOT / "rules/g36.szvav").rglob("*"):
         if path.is_file() and (path.name == "card.yaml" or "native-vectors" in path.parts):
             copy(path)
+    # Missing-capability fixtures stay explicit as production profiles are admitted.
+    for path in (tmp_path / "rules/g36.szvav").glob("*/card.yaml"):
+        value = json.loads(path.read_bytes())
+        for implementation in value["implementations"].values():
+            implementation.pop("profiles", None)
+        path.write_text(json.dumps(value))
     for name in [
         "profiles.py",
         "profile_runner.py",
@@ -65,26 +71,58 @@ def context(tmp_path):
     return tmp_path
 
 
-def report(root):
+@pytest.fixture
+def context(tmp_path):
+    return build_context(tmp_path)
+
+
+ProfileResult = TypedDict(
+    "ProfileResult",
+    {
+        "ruleId": str,
+        "caseId": str,
+        "level": int,
+        "pass": bool,
+        "differences": list[str],
+        "implementationVersion": str,
+        "runtimeVersion": str,
+    },
+)
+
+
+class ProfileReport(TypedDict):
+    schemaVersion: str
+    evaluationProfile: str
+    membershipManifest: dict[str, str]
+    language: str
+    corpusDigest: str
+    results: list[ProfileResult]
+
+
+PROFILE_ERRORS: tuple[type[Exception], ...] = (ValueError, jsonschema.ValidationError)
+
+
+def report(root) -> ProfileReport:
     manifest, reference = p.membership(root, p.SZVAV)
-    return dict(
-        schemaVersion="oba-profile-report-v1",
-        evaluationProfile=p.SZVAV,
-        membershipManifest=reference,
-        language="python",
-        corpusDigest=p.profile_digest(root, "python", p.SZVAV),
-        results=[
-            dict(
-                **row,
-                level=2,
-                **{"pass": True},
-                differences=[],
-                implementationVersion="test",
-                runtimeVersion="test",
-            )
+    return {
+        "schemaVersion": "oba-profile-report-v1",
+        "evaluationProfile": p.SZVAV,
+        "membershipManifest": reference,
+        "language": "python",
+        "corpusDigest": p.profile_digest(root, "python", p.SZVAV),
+        "results": [
+            {
+                "ruleId": row["ruleId"],
+                "caseId": row["caseId"],
+                "level": 2,
+                "pass": True,
+                "differences": [],
+                "implementationVersion": "test",
+                "runtimeVersion": "test",
+            }
             for row in manifest["cases"]
         ],
-    )
+    }
 
 
 def card(root, slug="fc02", admitted=False):
@@ -140,7 +178,7 @@ def test_manifest_semantic_membership_rejections(context, mutation):
             m["cases"][0]["ruleId"] = "g36.fcu.fc01"
 
     repin_manifest(context, edit)
-    with pytest.raises((ValueError, jsonschema.ValidationError)):
+    with pytest.raises(PROFILE_ERRORS):
         p.membership(context, p.SZVAV)
 
 
@@ -217,13 +255,13 @@ def test_namespaces_are_disjoint(context, tmp_path):
     path.write_text(json.dumps(value))
     with pytest.raises(ValueError, match="global report namespace"):
         load_reports([path], context)
-    del value["evaluationProfile"]
+    del cast(Any, value)["evaluationProfile"]
     path.write_text(json.dumps(value))
-    with pytest.raises((ValueError, jsonschema.ValidationError)):
+    with pytest.raises(PROFILE_ERRORS):
         p.load_profile_reports([path], context)
 
 
-def test_profile_only_evidence_never_verifies_globals_or_activates_gate(context):
+def test_profile_only_evidence_never_verifies_or_activates_global_contract(context, monkeypatch):
     from conformance.build_matrix import build_matrix
 
     for path in (context / "rules/g36.szvav").glob("*/card.yaml"):
@@ -235,9 +273,26 @@ def test_profile_only_evidence_never_verifies_globals_or_activates_gate(context)
         assert row["profiles"][p.SZVAV]["languages"]["python"]["status"] == "verified"
     assert matrix["policyObligations"]["oba-g36-fcu-sz-60s-v1"]["casesRequired"] == 155
     assert matrix["policyObligations"]["oba-g36-fcu-sz-60s-v1"]["status"] == "open"
-    from open_building_analytics.unitary_szvav.public import evaluate_request
+    from open_building_analytics import engine
 
-    assert evaluate_request("g36.szvav.fc02", object())["error"]["code"] == "not_implemented"
+    monkeypatch.setattr(
+        engine, "describe", lambda rule_id: card(context, rule_id.rsplit(".", 1)[1])
+    )
+    with pytest.raises(NotImplementedError, match="not_implemented"):
+        engine.run("g36.szvav.fc02", cast(Any, object()))
+
+
+def test_profile_report_does_not_activate_missing_profile_gate(context, monkeypatch):
+    from open_building_analytics.unitary_szvav import public
+
+    assert p.validate_report(report(context), context)
+    monkeypatch.setattr(
+        public, "describe", lambda rule_id: card(context, rule_id.rsplit(".", 1)[1])
+    )
+    assert (
+        public.evaluate_request("g36.szvav.fc02", cast(Any, object()))["error"]["code"]
+        == "not_implemented"
+    )
 
 
 def test_runner_refuses_missing_profile_before_calling_evaluator(context):
@@ -277,7 +332,10 @@ def test_stale_profile_record_cannot_change_public_gate(context, monkeypatch):
         != "verified"
     )
     monkeypatch.setattr(public, "describe", lambda _: proposed)
-    assert public.evaluate_request(proposed["id"], object())["error"]["code"] == "not_implemented"
+    assert (
+        public.evaluate_request(proposed["id"], cast(Any, object()))["error"]["code"]
+        == "not_implemented"
+    )
 
 
 def test_runner_full_membership_uses_literal_requests_and_complete_comparison(context):
@@ -380,3 +438,19 @@ def test_zero_own_subset_cannot_verify_even_with_a_valid_capability(context, mon
     assert cell["status"] != "verified"
     assert cell["casesRequired"] == cell["casesPassed"] == 0
     assert "no own profile membership subset" in cell["reason"]
+
+
+@pytest.mark.parametrize("scope", ["global", "profile"])
+def test_historical_schema_guard_rejects_other_capability_changes(scope):
+    from conformance.tests.reset_trim_admission_support import historical_schema
+
+    document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+    properties = document["properties"]["implementations"]["properties"]["python"]["properties"]
+    if scope == "global":
+        properties["status"]["enum"].append("unreviewed")
+    else:
+        properties["profiles"]["additionalProperties"]["properties"]["status"]["enum"].append(
+            "unreviewed"
+        )
+    with pytest.raises(AssertionError):
+        historical_schema(document)

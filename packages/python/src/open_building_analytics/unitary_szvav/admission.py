@@ -10,10 +10,7 @@ from typing import Any, NoReturn, cast
 from .numeric import number
 
 SPEC = Path(__file__).parent / "source"
-RULES = {
-    r["cardId"]: r
-    for r in json.loads((SPEC / "szvav-definitions.json").read_text())["rules"]
-}
+RULES = {r["cardId"]: r for r in json.loads((SPEC / "szvav-definitions.json").read_text())["rules"]}
 ERRORS = {e["id"]: e for e in json.loads((SPEC / "error-policy.json").read_text())["orderedErrors"]}
 FIELDS = json.loads((SPEC / "error-policy.json").read_text())["rootFieldOrder"]
 BINDING = json.loads((SPEC / "unitary-binding.schema.json").read_text())

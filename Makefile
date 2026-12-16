@@ -76,7 +76,9 @@ conformance:
 	uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
 	uv run python scripts/check_sql_portability.py
 	cargo run -p oba-cli -- conformance --out conformance/results/rust.json
-	uv run python conformance/build_matrix.py
+	uv run python -m open_building_analytics.conformance --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-python.json
+	uv run cargo run -p oba-cli -- profile-conformance --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-rust.json
+	uv run python conformance/build_matrix.py --profile-reports conformance/profile-results/szvav-python.json conformance/profile-results/szvav-rust.json
 
 wasm:
 	bash scripts/build-wasm.sh

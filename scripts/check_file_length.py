@@ -70,7 +70,8 @@ def main() -> int:
                 and path.name in {"request.json", "expected.json", "authority.json"}
             )
             # Byte-exact runtime resource copies of the pinned generated definitions.
-            or relative.as_posix() in {
+            or relative.as_posix()
+            in {
                 "packages/python/src/open_building_analytics/unitary_szvav/source/szvav-definitions.json",
                 "packages/rust/crates/oba-rules/src/unitary_szvav/source/szvav-definitions.json",
             }
@@ -80,6 +81,8 @@ def main() -> int:
                 # Generated file/sha256/byte inventory for the frozen FCU receipt archive;
                 # preserving the full inventory does not exempt authored prose or source.
                 "docs/evidence/unitary-fcu-opaque-owner-20261216/archive-manifest.json",
+                "docs/evidence/unitary-fcu-production-sdk-20261216/archive-manifest.json",
+                "docs/evidence/unitary-fcu-typed-output-20261216/archive-manifest.json",
                 # Generated economizer custody/registry and preserved editorial preimage.
                 "docs/evidence/openfdd-economizer-metadata-20261215/input-custody.json",
                 "docs/evidence/openfdd-economizer-metadata-20261215/editorial-registry-before.json",

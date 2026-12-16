@@ -39,7 +39,7 @@ fn keys(value: &Value, path: &str, allowed: &[&str], errors: &mut Vec<String>) {
     }
 }
 fn column(value: &Value, path: &str, errors: &mut Vec<String>) {
-    if !value.as_str().is_some_and(|name| !name.is_empty()) {
+    if value.as_str().is_none_or(|name| name.is_empty()) {
         errors.push(path.into());
     }
 }

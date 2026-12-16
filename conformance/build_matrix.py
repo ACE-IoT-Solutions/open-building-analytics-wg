@@ -88,6 +88,8 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
                 "casesRequired": len(required),
                 "reports": [],
             }
+            if implementation.get("profiles"):
+                cell["reason"] = "Global contract has no native conformance evidence."
             if language == "cdl" and not implementation["expressible"]:
                 cell.update(status="not expressible", reason=implementation["reason"])
                 cells[language] = cell
@@ -236,6 +238,13 @@ def main() -> int:
         for language, cell in rule["languages"].items()
         if cell["status"] == "failing"
     ]
+    failures.extend(
+        f"{rule['id']}/{profile}/{language}: {cell['reason']}"
+        for rule in matrix["rules"]
+        for profile, scope in rule.get("profiles", {}).items()
+        for language, cell in scope["languages"].items()
+        if cell["status"] == "failing"
+    )
     for failure in failures:
         print(failure)
     return 1 if failures else 0

@@ -1,0 +1,67 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.191
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.230
+   Compiling ryu v1.0.20
+   Compiling itoa v1.0.19
+   Compiling serde_json v1.0.145
+   Compiling memchr v2.8.4
+   Compiling thiserror v2.0.21
+   Compiling cfg-if v1.0.5
+   Compiling termcolor v1.4.1
+   Compiling serde v1.0.230
+   Compiling generic-array v0.14.7
+   Compiling jiff-tzdb v0.1.4
+   Compiling num-traits v0.2.19
+   Compiling tz-rs v0.7.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling num-integer v0.1.46
+   Compiling chrono v0.4.46
+   Compiling num-bigint v0.4.6
+   Compiling cpufeatures v0.2.17
+   Compiling sha2 v0.10.9
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.230
+   Compiling oba-rules v0.1.0 (/private/tmp/oba-szvav-native-profile-admission-20261216/packages/rust/crates/oba-rules)
+   Compiling ts-rs-macros v11.1.0
+   Compiling ts-rs v11.1.0
+error[E0308]: mismatched types
+  --> packages/rust/crates/oba-rules/src/unitary_szvav/public.rs:37:9
+   |
+37 |         card["implementations"]["rust"]["profiles"][TRANSPORT_ID]["status"].as_str()
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<_, String>`, found `Option<&str>`
+   |
+   = note: expected enum `std::result::Result<_, std::string::String>`
+              found enum `std::option::Option<&str>`
+help: try wrapping the expression in `Ok`
+   |
+37 |         Ok(card["implementations"]["rust"]["profiles"][TRANSPORT_ID]["status"].as_str())
+   |         +++                                                                            +
+
+error[E0308]: mismatched types
+  --> packages/rust/crates/oba-rules/src/unitary_szvav/public.rs:39:26
+   |
+39 |     if !matches!(status, Some("implemented" | "verified")) {
+   |                  ------  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<_, String>`, found `Option<_>`
+   |                  |
+   |                  this expression has type `std::result::Result<_, std::string::String>`
+   |
+   = note: expected enum `std::result::Result<_, std::string::String>`
+              found enum `std::option::Option<_>`
+help: try wrapping the pattern in `Ok`
+   |
+39 |     if !matches!(status, Ok(Some("implemented" | "verified"))) {
+   |                          +++                                +
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `oba-rules` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `oba-rules` (lib test) due to 2 previous errors

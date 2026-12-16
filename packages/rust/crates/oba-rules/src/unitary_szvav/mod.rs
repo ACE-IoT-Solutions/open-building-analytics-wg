@@ -1,4 +1,4 @@
-//! Private educational screening candidate, without public capability admission.
+//! Derived-state educational screening with explicit, independently scoped capability.
 mod arithmetic;
 
 mod admission;

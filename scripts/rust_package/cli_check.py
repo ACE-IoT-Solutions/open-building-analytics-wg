@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def jsonl_line(raw: str) -> str:
     """Replace formatting line breaks only; retain numeric tokens and token boundaries."""
     quoted = escaped = False
-    result = []
+    result: list[str] = []
     for character in raw:
         if quoted:
             if character in "\r\n":

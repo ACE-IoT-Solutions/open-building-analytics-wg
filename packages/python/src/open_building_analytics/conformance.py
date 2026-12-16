@@ -59,7 +59,9 @@ def main():
     sys.path.insert(0, str(root))
     if args.profile:
         if args.rules != "*":
-            raise ValueError("Profile reports require the complete registered manifest; omit --rules")
+            raise ValueError(
+                "Profile reports require the complete registered manifest; omit --rules"
+            )
         from conformance.profile_runner import run as run_profile
 
         report, diagnostics = run_profile(root, args.profile, "python")

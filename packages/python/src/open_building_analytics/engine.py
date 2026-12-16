@@ -67,7 +67,9 @@ def run(
     if not isinstance(status, str) or status not in {"implemented", "verified"}:
         raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
     if rule_id.startswith("g36.fcu.") or "unitary" in card["pipeline"]:
-        api = "evaluate_unitary_szvav" if rule_id.startswith("g36.szvav.") else "evaluate_unitary_fcu"
+        api = (
+            "evaluate_unitary_szvav" if rule_id.startswith("g36.szvav.") else "evaluate_unitary_fcu"
+        )
         raise ValueError(f"batch_only: use {api} with raw JSON")
     if (
         rule_id

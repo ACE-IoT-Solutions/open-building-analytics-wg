@@ -114,6 +114,9 @@ def validate_custody(root: Path) -> list[str]:
             errors.append(f"Old normative rows changed: {name}")
     old = json.loads((evidence / "preimage-rule-card.schema.json").read_text())
     new = json.loads((root / "spec/rule-card.schema.json").read_text())
+    from scripts.unitary_profile_custody import before_profiles, preserves_global_card
+
+    new = before_profiles(new)
     new["properties"]["pipeline"]["oneOf"] = new["properties"]["pipeline"]["oneOf"][:-1]
     new["allOf"] = new["allOf"][:-2]
     if new != old:
@@ -125,6 +128,10 @@ def validate_custody(root: Path) -> list[str]:
             "docs/LICENSING.md",
             "docs/THIRD_PARTY_NOTICES.md",
         }
-        if preserved and (not (root / path).is_file() or digest(root / path) != expected):
+        if (
+            preserved
+            and (not (root / path).is_file() or digest(root / path) != expected)
+            and not preserves_global_card(root, path, expected)
+        ):
             errors.append(f"Preexisting protected file changed: {path}")
     return errors

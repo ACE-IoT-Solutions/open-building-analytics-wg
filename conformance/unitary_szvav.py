@@ -48,7 +48,7 @@ def cases(root: Path, rule_id: str | None = None):
     checked = []
     for record in records:
         folder = root / BASE / "cases" / record["id"]
-        assets = {}
+        assets: dict[str, bytes] = {}
         for name, digest in record["files"].items():
             data = (folder / (name + ".json")).read_bytes()
             if hashlib.sha256(data).hexdigest() != digest:
@@ -57,8 +57,14 @@ def cases(root: Path, rule_id: str | None = None):
         answer = json.loads(assets["expected"])
         if answer["ruleId"] not in IDS:
             raise ValueError("SZVAV v2 identity differs")
-        checked.append(dict(id=record["id"], ruleId=answer["ruleId"],
-                            request=assets["request"].decode(), expected=answer))
+        checked.append(
+            dict(
+                id=record["id"],
+                ruleId=answer["ruleId"],
+                request=assets["request"].decode(),
+                expected=answer,
+            )
+        )
     yield from (r for r in checked if rule_id is None or r["ruleId"] == rule_id)
 
 

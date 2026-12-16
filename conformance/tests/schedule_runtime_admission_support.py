@@ -93,6 +93,13 @@ def copy_custody_inputs(source, target):
             "preimage-rule-card.schema.json",
         )
     )
+    from scripts.unitary_profile_custody import PREIMAGES
+
+    for condition in range(2, 16):
+        relative = f"rules/g36.szvav/fc{condition:02}/card.yaml"
+        preimage = source / PREIMAGES / relative
+        if preimage.is_file():
+            paths.add(preimage)
     for path in paths:
         destination = target / path.relative_to(source)
         if destination.is_file() and destination.read_bytes() == path.read_bytes():

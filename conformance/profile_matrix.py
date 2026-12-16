@@ -21,6 +21,16 @@ def profile_cells(root, card, reports):
             reason="Missing or unavailable profile capability.",
             reports=[],
         )
+        implementation = card.get("implementations", {}).get(language, {})
+        record = implementation.get("profiles", {}).get(SZVAV)
+        if (
+            isinstance(record, dict)
+            and type(record.get("status")) is str
+            and record["status"] in {"implemented", "verified"}
+        ):
+            # A declared available profile is failing until its binding and
+            # complete own evidence validate, including a nonempty subset.
+            cell["status"] = "failing"
         try:
             capability(card, language, SZVAV, reference, root)
             if not required:

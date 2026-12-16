@@ -1,0 +1,55 @@
+   Compiling itoa v1.0.19
+    Checking memchr v2.8.4
+   Compiling ryu v1.0.20
+    Checking core-foundation-sys v0.8.7
+   Compiling generic-array v0.14.7
+   Compiling libc v0.2.191
+    Checking serde_core v1.0.230
+    Checking num-traits v0.2.19
+    Checking thiserror v2.0.21
+    Checking jiff-tzdb v0.1.4
+    Checking tz-rs v0.7.0
+    Checking ts-rs v11.1.0
+    Checking typenum v1.20.1
+    Checking same-file v1.0.6
+    Checking iana-time-zone v0.1.65
+    Checking cfg-if v1.0.5
+   Compiling oba-cli v0.1.0 (/private/tmp/oba-szvav-native-profile-admission-20261216/packages/rust/crates/oba-cli)
+    Checking walkdir v2.5.1
+    Checking glob v0.3.4
+    Checking csv-core v0.1.13
+   Compiling serde_json v1.0.145
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+    Checking num-integer v0.1.46
+    Checking chrono v0.4.46
+   Compiling digest v0.10.7
+   Compiling cpufeatures v0.2.17
+    Checking num-bigint v0.4.6
+   Compiling sha2 v0.10.9
+   Compiling oba-rules v0.1.0 (/private/tmp/oba-szvav-native-profile-admission-20261216/packages/rust/crates/oba-rules)
+    Checking serde v1.0.230
+    Checking csv v1.4.0
+error: operator precedence can trip the unwary
+   --> packages/rust/crates/oba-rules/src/openfdd_profile/numeric.rs:301:9
+    |
+301 |         ((e + 1023) as u64) << 52 | (sig - (1u64 << 52))
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider parenthesizing your expression: `(((e + 1023) as u64) << 52) | (sig - (1u64 << 52))`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#precedence
+    = note: `-D clippy::precedence` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::precedence)]`
+
+error: this boolean expression can be simplified
+  --> packages/rust/crates/oba-rules/src/classifier/config.rs:42:8
+   |
+42 |     if !value.as_str().is_some_and(|name| !name.is_empty()) {
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `value.as_str().is_none_or(|name| name.is_empty())`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+   = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: could not compile `oba-rules` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `oba-rules` (lib test) due to 2 previous errors

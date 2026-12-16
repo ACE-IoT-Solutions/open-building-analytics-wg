@@ -1,0 +1,89 @@
+.F........F....FF..........................                              [100%]
+=================================== FAILURES ===================================
+___________________ test_exact_membership_and_per_card_scope ___________________
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1441/test_exact_membership_and_per_0')
+
+    def test_exact_membership_and_per_card_scope(context):
+        manifest, _ = p.membership(context, p.SZVAV)
+        assert len(manifest["cases"]) == 253
+        cell = profile_cells(context, card(context), [])[p.SZVAV]["languages"]["python"]
+        assert cell["casesRequired"] == sum(r["ruleId"] == "g36.szvav.fc02" for r in manifest["cases"])
+        assert cell["casesRequired"] < 253
+>       assert cell["status"] == "not implemented"
+E       AssertionError: assert 'failing' == 'not implemented'
+E         
+E         - not implemented
+E         + failing
+
+conformance/tests/test_evaluation_profiles.py:127: AssertionError
+___________ test_stale_missing_and_unavailable_profile_cannot_verify ___________
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1441/test_stale_missing_and_unavail0')
+
+    def test_stale_missing_and_unavailable_profile_cannot_verify(context):
+        value = report(context)
+        original = card(context)
+>       assert (
+            profile_cells(context, original, [value])[p.SZVAV]["languages"]["python"]["status"]
+            != "verified"
+        )
+E       AssertionError: assert 'verified' != 'verified'
+
+conformance/tests/test_evaluation_profiles.py:165: AssertionError
+_____ test_profile_only_evidence_never_verifies_globals_or_activates_gate ______
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1441/test_profile_only_evidence_nev0')
+
+    def test_profile_only_evidence_never_verifies_globals_or_activates_gate(context):
+        from conformance.build_matrix import build_matrix
+    
+        for path in (context / "rules/g36.szvav").glob("*/card.yaml"):
+            path.write_text(json.dumps(card(context, path.parent.name, admitted=True)))
+        value = report(context)
+        matrix = build_matrix([value], context, profile_reports=[value])
+        for row in matrix["rules"]:
+            assert row["languages"]["python"]["status"] == "not implemented"
+            assert row["profiles"][p.SZVAV]["languages"]["python"]["status"] == "verified"
+        assert matrix["policyObligations"]["oba-g36-fcu-sz-60s-v1"]["casesRequired"] == 155
+        assert matrix["policyObligations"]["oba-g36-fcu-sz-60s-v1"]["status"] == "open"
+        from open_building_analytics.unitary_szvav.public import evaluate_request
+    
+>       assert evaluate_request("g36.szvav.fc02", object())["error"]["code"] == "not_implemented"
+E       AssertionError: assert 'request_shape' == 'not_implemented'
+E         
+E         - not_implemented
+E         + request_shape
+
+conformance/tests/test_evaluation_profiles.py:240: AssertionError
+_________ test_runner_refuses_missing_profile_before_calling_evaluator _________
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1441/test_runner_refuses_missing_pr0')
+
+    def test_runner_refuses_missing_profile_before_calling_evaluator(context):
+        def poison(*_):
+            raise AssertionError("Public evaluator must remain untouched")
+    
+        with pytest.raises(ValueError, match="Missing profile capability"):
+>           run(context, p.SZVAV, "python", evaluator=poison)
+
+conformance/tests/test_evaluation_profiles.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/profile_runner.py:52: in run
+    actual = evaluator(rule_id, case["request"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_ = ('g36.szvav.fc02', '{\n  "transportId": "oba-unitary-szvav-json-v1",\n  "policyId": "oba-g36-fcu-sz-60s-v1",\n  "equip...0,\n    "modeDelaySeconds": 0\n  },\n  "measurementWindowsSeconds": {\n    "M": 0,\n    "R": 0,\n    "O": 0\n  }\n}\n')
+
+    def poison(*_):
+>       raise AssertionError("Public evaluator must remain untouched")
+E       AssertionError: Public evaluator must remain untouched
+
+conformance/tests/test_evaluation_profiles.py:245: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_evaluation_profiles.py::test_exact_membership_and_per_card_scope
+FAILED conformance/tests/test_evaluation_profiles.py::test_stale_missing_and_unavailable_profile_cannot_verify
+FAILED conformance/tests/test_evaluation_profiles.py::test_profile_only_evidence_never_verifies_globals_or_activates_gate
+FAILED conformance/tests/test_evaluation_profiles.py::test_runner_refuses_missing_profile_before_calling_evaluator
+4 failed, 39 passed in 67.45s (0:01:07)

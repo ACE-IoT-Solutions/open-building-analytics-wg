@@ -8,6 +8,18 @@ TRANSPORT = "oba-unitary-szvav-json-v1"
 POLICY = "oba-g36-fcu-sz-60s-v1"
 IMPLEMENTATION = "packages/python/src/open_building_analytics/unitary_szvav/public.py"
 IDS = tuple(f"g36.szvav.fc{i:02}" for i in range(2, 16))
+PROFILE_BINDING = dict(
+    schemaVersion="oba-profile-capability-v1",
+    path=IMPLEMENTATION,
+    policyId=POLICY,
+    classifierId="oba-g36-sz-common-oa-state-v1",
+    stateScope="derived-only-v1",
+    authorityId="oba-szvav-native-hand-20261216-v2",
+    membershipManifest=dict(
+        path="spec/evaluation-profiles/szvav-derived-v1.json",
+        sha256="0324b0ee5ed0e727e6a7ce7113796bb7adcf18c6aebde3f5a05a6a4886ebf8a5",
+    ),
+)
 
 
 class UnitarySZVAVError(ValueError):
@@ -35,7 +47,7 @@ def refuse(selected, code, path, message) -> NoReturn:
 
 
 def ensure_available(canonical_id: str) -> str:
-    """Resolve catalog capability before touching payload, kernel or runtime schemas."""
+    """Resolve this explicit profile before touching payload, kernel or runtime schemas."""
     selected = canonical_id if type(canonical_id) is str and canonical_id in IDS else None
     if selected is None:
         refuse(None, "unknown_rule", "/ruleId", "Unknown SZVAV rule.")
@@ -45,7 +57,9 @@ def ensure_available(canonical_id: str) -> str:
     except KeyError:
         card = {}
     implementations = card.get("implementations")
-    capability = implementations.get("python") if type(implementations) is dict else None
+    language = implementations.get("python") if type(implementations) is dict else None
+    profiles = language.get("profiles") if type(language) is dict else None
+    capability = profiles.get(TRANSPORT) if type(profiles) is dict else None
     if (
         not isinstance(capability, dict)
         or type(capability.get("status")) is not str
@@ -74,7 +88,7 @@ def ensure_available(canonical_id: str) -> str:
         or card.get("id") != selected
         or card.get("family") != "g36.szvav"
         or card.get("pipeline", {}).get("unitary") != expected
-        or capability.get("path") != IMPLEMENTATION
+        or capability != dict(PROFILE_BINDING, status=capability["status"])
     ):
         refuse(selected, "invalid_configuration", "/card", "Native card binding is inconsistent.")
     return selected

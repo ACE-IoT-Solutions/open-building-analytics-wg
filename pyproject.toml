@@ -24,7 +24,11 @@ dev = [
 
 [tool.ruff]
 # 38 exact-commit upstream members are preserved, checked against their pinned bundle.
-extend-exclude = ["packages/sql/openfdd_profile/upstream"]
+extend-exclude = [
+    "packages/sql/openfdd_profile/upstream",
+    # Frozen historical projection script; its exact bytes are custody evidence.
+    "conformance/_generated/unitary-fcu-scoped-v1/prepare_additive.py",
+]
 line-length = 100
 
 [tool.ruff.lint]

@@ -148,7 +148,9 @@ def historical_schema(document):
         "if": {"properties": {"id": {"enum": ["openfdd.reset-1", "openfdd.trim-1"]}}},
         "then": {"properties": {"pipeline": pipeline}},
     }
-    result = before_schedule(document, "schema")
+    from scripts.unitary_profile_custody import before_profiles
+
+    result = before_schedule(before_profiles(document), "schema")
     assert result["properties"]["pipeline"]["oneOf"].pop() == pipeline
     assert result["allOf"][-2:] == [branch, reverse]
     del result["allOf"][-2:]
