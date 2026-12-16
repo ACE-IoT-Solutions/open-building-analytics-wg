@@ -12,6 +12,8 @@ pub mod core;
 #[allow(missing_docs)]
 pub mod economizer_screening;
 mod independent;
+/// Dedicated exact-decimal OA-1 aggregate API, gated by its own physical profile.
+pub mod minimum_oa;
 /// Kind-preserving ordinary JSON transport for lexical request APIs.
 pub mod json_transport;
 // Private OA-1 candidate is compiled only for crate unit tests, never shipped APIs.
