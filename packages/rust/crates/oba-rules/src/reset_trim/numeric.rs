@@ -113,11 +113,50 @@ pub fn rendered_float(value: f64) -> String {
     }
 }
 pub fn exact_seconds(micros: i128) -> serde_json::Value {
-    serde_json::from_str(&Decimal::micros(micros, 6).text()).unwrap()
+    // Render the same exact six decimal places directly from integer units.
+    // unsigned_abs also represents i128::MIN without signed negation overflow.
+    let magnitude = micros.unsigned_abs();
+    let text = format!(
+        "{}{}.{:06}",
+        if micros < 0 { "-" } else { "" },
+        magnitude / 1_000_000,
+        magnitude % 1_000_000
+    );
+    serde_json::from_str(&text).unwrap()
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn integer_seconds_rendering_matches_original_decimal_lexemes() {
+        let mut values = vec![
+            i128::MIN,
+            i128::MIN + 1,
+            i128::MAX,
+            i128::MAX - 1,
+            -1_000_001,
+            -1_000_000,
+            -999_999,
+            -1,
+            0,
+            1,
+            999_999,
+            1_000_000,
+            1_000_001,
+        ];
+        let mut state = 0x123456789abcdefu128;
+        for _ in 0..1024 {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+            values.push(state as i128);
+        }
+        for micros in values {
+            let old_text = Decimal::micros(micros, 6).text();
+            let old_value: serde_json::Value = serde_json::from_str(&old_text).unwrap();
+            let actual = exact_seconds(micros);
+            assert_eq!(actual, old_value, "{micros}");
+            assert_eq!(actual.to_string(), old_text, "{micros}");
+        }
+    }
     #[test]
     fn addition_matches_original_scale_alignment() {
         let operands = [
