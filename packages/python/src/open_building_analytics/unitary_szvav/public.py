@@ -46,11 +46,18 @@ def ensure_available(canonical_id: str) -> str:
         card = {}
     implementations = card.get("implementations")
     capability = implementations.get("python") if type(implementations) is dict else None
-    if not isinstance(capability, dict) or capability.get("status") not in {
-        "implemented",
-        "verified",
-    }:
-        refuse(selected, "not_implemented", "/ruleId", "Native SZVAV implementation is unavailable.")
+    if (
+        not isinstance(capability, dict)
+        or type(capability.get("status")) is not str
+        or capability.get("status")
+        not in {
+            "implemented",
+            "verified",
+        }
+    ):
+        refuse(
+            selected, "not_implemented", "/ruleId", "Native SZVAV implementation is unavailable."
+        )
     assert isinstance(capability, dict)
     expected = dict(
         policyId=POLICY,
