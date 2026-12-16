@@ -7,6 +7,7 @@ from .apar import classify_context as classify_apar_context
 from .apar import normalize_commands as normalize_apar_commands
 from .aircx import evaluate_condition as evaluate_aircx
 from .cards import describe, list_rules
+from .schedule_runtime import ScheduleRuntimeError, evaluate_schedule_runtime
 from .reset_trim import ResetTrimError, evaluate_reset_trim
 from .core.operating_state import classify_operating_state
 from .engine import run
@@ -16,6 +17,8 @@ from .vpacc import VPACCError, evaluate_vpacc
 
 __all__ = [
     "APARError",
+    "ScheduleRuntimeError",
+    "evaluate_schedule_runtime",
     "ResetTrimError",
     "evaluate_reset_trim",
     "classify_apar_context",

@@ -1,0 +1,153 @@
+{
+  "registryParameters": {
+    "comfort_high": {
+      "default": 23.888889,
+      "frontend_control": "slider",
+      "kind": "absolute_temperature",
+      "label": "Zone comfort high",
+      "max": 32.222222,
+      "min": 12.777778,
+      "sql_placeholder": "ZONE_T_HI",
+      "step": 0.277778,
+      "unit": "DEG_C"
+    },
+    "comfort_low": {
+      "default": 20.5555556,
+      "frontend_control": "slider",
+      "kind": "absolute_temperature",
+      "label": "Zone comfort low",
+      "max": 26.666667,
+      "min": 10.0,
+      "sql_placeholder": "ZONE_T_LO",
+      "step": 0.277778,
+      "unit": "DEG_C"
+    },
+    "confirm_seconds": {
+      "default": 1800.0,
+      "frontend_control": "slider",
+      "kind": "duration_seconds",
+      "label": "Confirm time",
+      "max": 3600.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 300.0,
+      "unit": "SEC"
+    }
+  },
+  "registryEquipmentKinds": [
+    "ahu",
+    "zone_other"
+  ],
+  "declaredRoles": [
+    "occupancy_status",
+    "supply_fan_operating_status",
+    "zone_air_temperature"
+  ],
+  "actualSqlRoles": [
+    "occupancy_status",
+    "supply_fan_operating_status",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "sourceRoleUnits": {
+    "occupancy_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "tuning": {
+    "aliases": [
+      "excess_runtime"
+    ],
+    "confirm_seconds": 1800,
+    "controls_without_sql_effect": [],
+    "delete_python_candidate": false,
+    "description": "Excess / wasted unoccupied fan runtime when the zone is already in the comfort band (optimal-start / schedule misconfig signal). Without zone_air_temperature, falls back to unoccupied + fan_on (pandas sched1 base).",
+    "equipment_kinds": [
+      "ahu",
+      "zone_other"
+    ],
+    "optional_roles": [
+      "zone_air_temperature"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "sched1",
+    "parameters": {
+      "comfort_high": {
+        "control": "slider",
+        "default": 23.888889,
+        "effect": "branch_sensitive",
+        "effect_in_sql": true,
+        "frontend_control": "slider",
+        "key": "comfort_high",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort high",
+        "max": 32.222222,
+        "min": 12.777778,
+        "sql_placeholder": "ZONE_T_HI",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "comfort_low": {
+        "control": "slider",
+        "default": 20.5555556,
+        "effect": "branch_sensitive",
+        "effect_in_sql": true,
+        "frontend_control": "slider",
+        "key": "comfort_low",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort low",
+        "max": 26.666667,
+        "min": 10.0,
+        "sql_placeholder": "ZONE_T_LO",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "confirm_min": {
+        "control": "slider",
+        "default": 30.0,
+        "effect": "branch_sensitive",
+        "effect_in_sql": true,
+        "key": "confirm_min",
+        "kind": "duration_minutes",
+        "label": "Fault confirm delay",
+        "max": 60.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 5.0,
+        "unit": "MIN"
+      }
+    },
+    "parity_status": "sql_screening",
+    "placeholders": [
+      "CONFIRM_ROWS",
+      "FAN_ON_MIN",
+      "POLL_SECONDS",
+      "ZONE_T_HI",
+      "ZONE_T_LO"
+    ],
+    "port_status": "adapted_not_postgresql_execution_qualified",
+    "priority": "P0",
+    "required_roles": [
+      "occupancy_status",
+      "supply_fan_operating_status"
+    ],
+    "rule_id": "SCHED-1",
+    "sql_file": "sched1_unoccupied_runtime.sql",
+    "operating_status": "exempt",
+    "run_proof_note": "runtime outside the schedule: the proof is the signal"
+  }
+}

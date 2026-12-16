@@ -66,6 +66,17 @@ def run(
     status = capability.get("status") if isinstance(capability, dict) else None
     if not isinstance(status, str) or status not in {"implemented", "verified"}:
         raise NotImplementedError(f"not_implemented: no native Python kernel for {rule_id}")
+    if (
+        rule_id
+        in {
+            "openfdd.sched-1",
+            "openfdd.sched-247",
+            "openfdd.sched-motor-offhrs",
+            "openfdd.short-cycle",
+        }
+        or "scheduleRuntime" in card["pipeline"]
+    ):
+        raise ValueError("batch_only: use evaluate_schedule_runtime with an exact profile request")
     if "vpacc" in card["pipeline"]:
         raise ValueError(
             "batch_only: use evaluate_vpacc with explicit vpacc_binding and exact "

@@ -1,0 +1,94 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+ERROR `None` is not subscriptable [unsupported-operation]
+  --> packages/python/src/open_building_analytics/schedule_runtime/evaluator.py:38:23
+   |
+38 |             "ruleId": request["ruleId"],
+   |                       ^^^^^^^^^^^^^^^^^
+   |
+ERROR `None` is not subscriptable [unsupported-operation]
+  --> packages/python/src/open_building_analytics/schedule_runtime/ingress.py:76:12
+   |
+76 |     frac = m[2] or ""
+   |            ^^^^
+   |
+ERROR `None` is not subscriptable [unsupported-operation]
+  --> packages/python/src/open_building_analytics/schedule_runtime/ingress.py:80:39
+   |
+80 |         v = dt.datetime.fromisoformat(m[1]).replace(microsecond=int((frac + "000000")[:6]))
+   |                                       ^^^^
+   |
+ERROR `v` may be uninitialized [unbound-name]
+  --> packages/python/src/open_building_analytics/schedule_runtime/ingress.py:83:13
+   |
+83 |     delta = v - dt.datetime(1970, 1, 1)
+   |             ^
+   |
+ERROR Object of class `NoneType` has no attribute `append` [missing-attribute]
+   --> packages/python/src/open_building_analytics/schedule_runtime/ingress.py:133:17
+    |
+133 |                 parsed[role].append(None)
+    |                 ^^^^^^^^^^^^^^^^^^^
+    |
+ERROR Object of class `NoneType` has no attribute `append` [missing-attribute]
+   --> packages/python/src/open_building_analytics/schedule_runtime/ingress.py:135:17
+    |
+135 |                 parsed[role].append(v)
+    |                 ^^^^^^^^^^^^^^^^^^^
+    |
+ERROR Object of class `NoneType` has no attribute `append` [missing-attribute]
+   --> packages/python/src/open_building_analytics/schedule_runtime/ingress.py:141:17
+    |
+141 |                 parsed[role].append(str(v) if role == "occupancy_status" else float(v))
+    |                 ^^^^^^^^^^^^^^^^^^^
+    |
+ERROR `-` is not supported between `None` and `int` [unsupported-operation]
+  --> packages/python/src/open_building_analytics/schedule_runtime/pg_scalars.py:36:14
+   |
+36 |     offset = ctypes.cast(end, ctypes.c_void_p).value - ctypes.addressof(buf)
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+  Argument `None` is not assignable to parameter `value` with type `int` in function `int.__rsub__`
+ERROR No matching overload found for function `typing.MutableMapping.update` [no-matching-overload]
+   --> packages/python/src/open_building_analytics/schedule_runtime/schedules.py:151:19
+    |
+151 |     summary.update(totals(counted, conf))
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  Possible overloads:
+  (m: SupportsKeysAndGetItem[str, float | str], /) -> None [closest match]
+  (m: SupportsKeysAndGetItem[str, float | str], /, **kwargs: float | str) -> None
+  (m: Iterable[tuple[str, float | str]], /) -> None
+  (m: Iterable[tuple[str, float | str]], /, **kwargs: float | str) -> None
+  (**kwargs: float | str) -> None
+ERROR No matching overload found for function `typing.MutableMapping.update` [no-matching-overload]
+   --> packages/python/src/open_building_analytics/schedule_runtime/schedules.py:153:23
+    |
+153 |         summary.update(fault_hours=None, fault_pct=None)
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  Possible overloads:
+  (m: SupportsKeysAndGetItem[str, float | str], /) -> None
+  (m: SupportsKeysAndGetItem[str, float | str], /, **kwargs: float | str) -> None
+  (m: Iterable[tuple[str, float | str]], /) -> None
+  (m: Iterable[tuple[str, float | str]], /, **kwargs: float | str) -> None
+  (**kwargs: float | str) -> None [closest match]
+ERROR No matching overload found for function `typing.MutableMapping.update` [no-matching-overload]
+   --> packages/python/src/open_building_analytics/schedule_runtime/short_cycle.py:112:23
+    |
+112 |         summary.update(fault_hours=None, fault_pct=None, assessment="insufficient_trend")
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  Possible overloads:
+  (m: SupportsKeysAndGetItem[str, float | None], /) -> None
+  (m: SupportsKeysAndGetItem[str, float | None], /, **kwargs: float | None) -> None
+  (m: Iterable[tuple[str, float | None]], /) -> None
+  (m: Iterable[tuple[str, float | None]], /, **kwargs: float | None) -> None
+  (**kwargs: float | None) -> None [closest match]
+ERROR Cannot set item in `dict[str, float | None]` [unsupported-operation]
+   --> packages/python/src/open_building_analytics/schedule_runtime/short_cycle.py:114:33
+    |
+114 |         summary["assessment"] = "coarse_floor" if floor else "assessed"
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  Argument `Literal['assessed', 'coarse_floor']` is not assignable to parameter `value` with type `float | None` in function `dict.__setitem__`
+ INFO 12 errors (11 ignored)

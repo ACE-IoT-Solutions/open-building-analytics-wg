@@ -1,0 +1,31 @@
+{
+  "status": "pending original PostgreSQL17.12 execution; no observed exception invented",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "probes": [
+    {
+      "id": "unaltered-select-missing-fixed-history-column",
+      "ruleId": "SCHED-1",
+      "historyColumnsLiteral": ["equipment_id", "timestamp_utc", "occupancy_status"],
+      "historyRowsLiteral": [["probe-A", "2026-01-01T00:00:00Z", "0"]],
+      "purpose": "Distinguish raw source missing-column refusal from proposed adapter typed-NULL materialization.",
+      "expected": "pending source exception identity and text; never a healthy summary"
+    },
+    {
+      "id": "raw-float8-transport-out-of-range",
+      "ruleId": "SHORT-CYCLE",
+      "rawNumericRoleLiteral": "1e309",
+      "role": "boiler_operating_status",
+      "purpose": "Record actual PostgreSQL float8 transport refusal separately from pre-SELECT adapter value error.",
+      "expected": "pending source transport exception identity and text; adapter fixture independently refuses value"
+    },
+    {
+      "id": "raw-float8-transport-invalid-text",
+      "ruleId": "SHORT-CYCLE",
+      "rawNumericRoleLiteral": "not-a-number",
+      "role": "boiler_operating_status",
+      "purpose": "Record actual PostgreSQL typed numeric transport failure; no occupancy try_double helper applies.",
+      "expected": "pending source transport exception identity and text; no invented SQLSTATE"
+    }
+  ],
+  "executionBoundary": "Read-only pinned SELECT in owned TEMP transaction after independent review; Root arranges the actual source comparison. No source or candidate executed by this packet."
+}
