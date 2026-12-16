@@ -1,0 +1,56 @@
+#!/usr/bin/env Rscript
+# Installed public API transport only; never computes a predicate or expected result.
+args <- commandArgs(TRUE)
+option <- function(name, default = NULL) {
+  index <- match(name, args)
+  if (is.na(index)) {
+    return(default)
+  }
+  if (index == length(args)) stop(paste("missing value", name))
+  args[index + 1]
+}
+root <- normalizePath(option("--root", "."), mustWork = TRUE)
+out <- option("--out")
+rule <- option("--rule")
+input <- option("--input")
+if (is.null(out) || is.null(rule) || is.null(input)) stop("--rule --input --out required")
+if (file.exists(out)) unlink(out)
+namespace <- asNamespace("openbuildinganalytics")
+lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
+lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+card <- lookup("oba_describe")(rule)
+source_profile <- !is.null(card$pipeline$profile)
+apar <- !is.null(card$pipeline$apar)
+capture <- "--diagnostics" %in% args
+streaming <- "--streaming" %in% args
+params_path <- option("--params")
+params <- if (is.null(params_path)) list() else if (apar) lookup(".oba_apar_read_json")(params_path) else
+  jsonlite::fromJSON(params_path, simplifyVector = FALSE)
+if (apar) {
+  lookup(".oba_apar_admission")(rule, streaming)
+  binding_path <- option("--apar-binding")
+  binding <- if (is.null(binding_path)) NULL else lookup(".oba_apar_read_json")(binding_path)
+  contract <- lookup(".oba_apar_contract")(rule, params)
+  lookup(".oba_apar_binding")(binding, contract)
+  inputs <- lookup(".oba_apar_csv")(input)
+  actual <- lookup(".oba_apar_transport_evaluate")(rule, inputs, binding, params, streaming)
+  lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+  lookup(".oba_apar_write_json")(actual, out)
+  quit(status = 0L)
+}
+native <- lookup(if (capture) "oba_run_with_diagnostics" else "oba_run")
+if (source_profile && streaming) native(rule, NULL, params, streaming = TRUE)
+reader <- lookup(if (source_profile) ".oba_source_csv" else ".oba_csv_frame")
+frame <- reader(input)
+actual <- native(rule, frame, params, streaming = streaming)
+result <- if (source_profile) {
+  lookup(".oba_source_public_fields")(actual, capture)
+} else {
+  list(
+    raw = as.list(actual$raw), confirmed = as.list(actual$confirmed),
+    summary = attr(actual, "summary"), diagnostics = attr(actual, "diagnostics"),
+    timeline = attr(actual, "timeline")
+  )
+}
+lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+jsonlite::write_json(result, out, auto_unbox = TRUE, null = "null", na = "null", digits = I(17))

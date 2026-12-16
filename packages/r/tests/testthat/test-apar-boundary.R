@@ -1,0 +1,48 @@
+test_that("APAR typed cells and binary64 clock boundary do not coerce kinds", {
+  number <- openbuildinganalytics:::.oba_apar_number
+  expect_identical(number(TRUE), NA_real_)
+  expect_identical(number("1"), NA_real_)
+  expect_identical(number(list(1)), NA_real_)
+  expect_identical(number(1), 1.0)
+  expect_identical(number(Inf), NA_real_)
+  expect_identical(number(as.POSIXct(0, origin = "1970-01-01", tz = "UTC")), NA_real_)
+})
+
+test_that("APAR writer retains arrays, logical kinds, null and negative zero", {
+  json <- openbuildinganalytics:::.oba_apar_json
+  expect_identical(json(list(raw = list(TRUE, NA, FALSE), scalar = -0.0,
+    empty = list(), reason = NULL)), '{"raw":[true,null,false],"scalar":-0,"empty":[],"reason":null}')
+  expect_error(json(Inf), "unrepresentable")
+  expect_error(json(NaN), "unrepresentable")
+})
+
+test_that("APAR raw JSON reader distinguishes empty containers and preserves -0", {
+  parse <- openbuildinganalytics:::.oba_apar_parse_json
+  object <- parse("{}")
+  array <- parse("[]")
+  expect_identical(attr(object, "oba_json_kind"), "object")
+  expect_identical(attr(array, "oba_json_kind"), "array")
+  validate <- openbuildinganalytics:::.oba_apar_object
+  expect_invisible(validate(object, character(), character(), "/parameters"))
+  expect_error(validate(array, character(), character(), "/parameters"), class = "oba_apar_error")
+  expect_identical(writeBin(parse("-0"), raw(), size = 8L, endian = "big"),
+    as.raw(c(128, rep(0, 7))))
+  expect_identical(parse("true"), TRUE)
+  expect_identical(parse('"1"'), "1")
+  expect_null(parse("null"))
+  expect_error(parse('{"x":1,"x":2}'), class = "oba_apar_error")
+  expect_error(parse("{}[]"), class = "oba_apar_error")
+})
+
+test_that("APAR original clock projection refuses invented minute links", {
+  clock <- openbuildinganalytics:::.oba_apar_clock_transport
+  expect_error(clock(c("2026-01-01T00:00:00Z", "2026-01-01T00:01:00.0000001Z")),
+    class = "oba_apar_error")
+  expect_identical(clock(c("2026-01-01T00:00:00.000001Z", "2026-01-01T00:01:00.000001Z")),
+    c(1767225600.000001, 1767225660.000001))
+  expect_identical(clock(c("1969-12-31T23:59:59.75Z", "1970-01-01T00:00:59.75Z")), c(-.25, 59.75))
+  expect_error(clock(as.POSIXct(c(0, 60), origin = "1970-01-01", tz = "UTC")),
+    class = "oba_apar_error")
+  expect_error(clock(list(1767225600, "2026-01-01T00:01:00.0000001Z")),
+    class = "oba_apar_error")
+})

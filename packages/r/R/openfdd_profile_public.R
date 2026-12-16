@@ -50,12 +50,17 @@
 #'   Source profiles also admit complete UTC ISO strings or unique binary64 microticks.
 #' @param params Named finite numeric SI parameter overrides.
 #' @param streaming FALSE. Source retrospective profiles explicitly reject TRUE.
+#' @param apar_binding Explicit qualified APAR binding; ignored by other families.
 #' @return The [oba_run()] data frame with actual diagnostics attributes. For Source
 #'   profiles, sourceExecution contains admitted wire inputs, typed literals, exact
 #'   clock microticks, suppression and held totals captured by the same evaluation.
 #' @export
-oba_run_with_diagnostics <- function(rule_id, data, params = list(), streaming = FALSE) {
+oba_run_with_diagnostics <- function(rule_id, data, params = list(), streaming = FALSE,
+                                     apar_binding = NULL) {
   card <- oba_describe(rule_id)
+  if (!is.null(card$pipeline$apar)) {
+    return(.oba_apar_public(rule_id, data, params, streaming, apar_binding))
+  }
   if (!is.null(card$pipeline$profile)) {
     return(.oba_source_public(card, data, params, streaming, TRUE))
   }
