@@ -1,0 +1,9 @@
+# Complete no-wrap JSON editor functional proof
+
+Paired diagnostic evidence was committed before the original JSON editor gained native no-wrap behavior. Complete source text remains editable and internally scrollable; white-space pre and overflow-wrap normal avoid soft-wrap layout without changing a single source character or native request. The local upload input is clamped to its container after the separately preserved first mobile overflow failures.
+
+The new clamped production candidate passes its first twelve tests: eight editor cases across all four profiles at 390 and 1280 pixels, one additional 100,000-row motor editor case at 390 pixels, both atomic lifecycle tests and all 525 original source outcomes. Every editor case checks keyboard access to both ends, actual caret and scroll movement, unchanged full value, viewport clamp, all 1,000 visible native cells, exact original request download and the complete native trace/summary export. Caller Unicode, JSON whitespace and exponent notation are retained. The additional mobile 100k case passes without repeating the previously verified 500-page table traversal.
+
+The production build passes. Build began with the responsive clamp uncommitted, subsequently committed exactly as 02798007; wrapping source is dfcf66b9. The archive preserves logs, browser outcomes and the immutable candidate distribution manifest. A setup invocation from the root without a package.json is retained separately; it did not execute a build. The actual candidate is served read-only on task-owned port 4300 from `/tmp/oba-schedule-nowrap-clamped-browser-proof-20261215/dist`. Older task preview servers have been stopped; their frozen distributions remain preserved.
+
+No latency measurement occurred after this source change. Independent review and an explicit quiet window remain required before a new acceptance campaign. Previous latency and mobile failures remain unchanged.
