@@ -1,0 +1,23 @@
+{
+  "id": "fc03-fault",
+  "ruleId": "g36.fcu.fc03",
+  "kind": "fault",
+  "clockSeconds": [0,60,120],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":false,"coolingInstalled":true,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":false},"cooling":{"installed":true,"commandColumn":"C"}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"}},"parameters":{"alarmDelaySeconds":0,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":-1,"eS":1},"measurementWindowsSeconds":{"S":0}},
+  "inputRuns": [
+    {"from":0,"until":3,"value":{"S":22,"SP":20,"C":100,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":2,"value":{"state":{"state":3,"reason":null},"processedMeans":{"S":{"value":22,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":2,"until":3,"value":{"state":{"state":3,"reason":null},"processedMeans":{"S":{"value":22,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":2,"value":{"state":{"state":3,"reason":null},"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"operatorSuppression":false,"reason":null,"activeSeconds":60,"coveredSeconds":60,"faultSeconds":60,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}}
+  ],
+  "literalSummary": {"status":"fault","reason":null,"activeSeconds":120,"coveredSeconds":120,"faultSeconds":120},
+  "handDerivation": [
+    "Smean>SP+eS;20>21 false,22>21 true,21>21 false; C100>=99 true.",
+    "W0 copies current finite measurement. Mode/alarm0, known-unsuppressed. Two literal60s contributions; final row0s. coverage120/120=1>=explicit0."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}

@@ -1,0 +1,25 @@
+"""Custody/schema/accounting checks, not a detector oracle."""
+from pathlib import Path
+import json,hashlib,sys
+from jsonschema import Draft202012Validator
+from referencing import Registry,Resource
+R=Path.cwd();E=R/'docs/evidence/fcu-full-native-hand-20261215';D=R/'spec/unitary-native/fcu-v1';base='https://open-building-analytics.org/'
+paths=list(D.rglob('*.schema.json'))+[R/'spec/unitary-binding.schema.json'];registry=Registry().with_resources((base+p.relative_to(R).as_posix(),Resource.from_contents(json.loads(p.read_text()))) for p in paths)
+request=Draft202012Validator(json.loads((D/'request.schema.json').read_text()),registry=registry)
+response=Draft202012Validator({'$ref':base+'spec/unitary-native/fcu-v1/amendments/v3/response.schema.json'},registry=registry)
+counts={};fields=set()
+for folder in sorted((E/'_generated/full-responses').iterdir()):
+ record=json.loads((E/'hand'/(folder.name+'.json')).read_text());req=json.loads((folder/'request.json').read_text());out=json.loads((folder/'expected.json').read_text());request.validate(req);response.validate(out)
+ n=len(req['timestampsUtc']);assert all(len(a)==n for a in req['columns'].values());result=out['result'];trace=out['trace']
+ for k in ('raw','unsuppressedConfirmed','confirmed'):assert len(result[k])==n
+ for k in ('state','transitionCount','rawReason','operatorSuppression','heldSeconds'):assert len(trace[k])==n
+ assert all(len(v)==n for v in trace['processedMeans'].values())
+ # Independent bookkeeping of already-handwritten contributions, never defining them.
+ for k in ('activeSeconds','coveredSeconds','faultSeconds'):assert sum(s[k] for s in trace['segments'])==result['summary'][k],(folder.name,k)
+ for s in trace['segments']:assert 0<=s['startOffsetSeconds']<s['endOffsetSeconds']<=60 and s['sourceRow']<n-1
+ assert trace['heldSeconds'][-1]==0
+ if record['kind']!='feature':counts.setdefault(record['ruleId'],set()).add(record['kind'])
+ fields.update(trace)
+assert len(list((E/'hand').glob('*.json')))==42
+assert len(counts)==5 and all(v=={'healthy','fault','boundary','missing','gap','gate_off','irregular'} for v in counts.values())
+print(json.dumps({'fullHandSuccessEnvelopes':42,'minimumKindEnvelopes':35,'featureEnvelopes':7,'rulesWithAllSevenKinds':len(counts),'schemaAndLengthChecks':'pass','literalSegmentAccounting':'pass','detectorExecutions':0,'independentArithmeticReview':'pending'}))

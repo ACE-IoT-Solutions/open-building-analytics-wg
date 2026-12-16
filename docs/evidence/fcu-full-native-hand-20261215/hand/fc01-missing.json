@@ -1,0 +1,31 @@
+{
+  "id": "fc01-missing",
+  "ruleId": "g36.fcu.fc01",
+  "kind": "missing",
+  "clockSeconds": [0,60,120,180,240,300,360,420,480,540,600,660,720,780,840,900,960,1020,1080,1140,1200,1260,1320,1380,1440,1500,1560,1620,1680,1740,1800,1860,1920,1980,2040,2100,2160,2220,2280,2340,2400,2460,2520,2580,2640,2700,2760,2820,2880,2940,3000,3060,3120,3180,3240,3300,3360,3420,3480,3540,3600,3660,3720,3780],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":true,"coolingInstalled":true,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":true,"commandColumn":"H"},"cooling":{"installed":true,"commandColumn":"C"}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"}},"parameters":{"alarmDelaySeconds":0,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":-1},"measurementWindowsSeconds":{}},
+  "inputRuns": [
+    {"from":0,"until":1,"value":{"H":100,"C":0,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}},
+    {"from":1,"until":2,"value":{"H":null,"C":0,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}},
+    {"from":2,"until":64,"value":{"H":100,"C":0,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":1,"value":{"state":{"state":1,"reason":null},"processedMeans":{},"transitionCount":null,"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"rawReason":"transition_history_warmup","heldSeconds":60,"operatorSuppression":false}},
+    {"from":1,"until":2,"value":{"state":{"state":null,"reason":"missing_command"},"processedMeans":{},"transitionCount":null,"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"rawReason":"unknown_context","heldSeconds":60,"operatorSuppression":false}},
+    {"from":2,"until":62,"value":{"state":{"state":1,"reason":null},"processedMeans":{},"transitionCount":null,"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"rawReason":"transition_history_warmup","heldSeconds":60,"operatorSuppression":false}},
+    {"from":62,"until":63,"value":{"state":{"state":1,"reason":null},"processedMeans":{},"transitionCount":0,"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":63,"until":64,"value":{"state":{"state":1,"reason":null},"processedMeans":{},"transitionCount":0,"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":1,"value":{"state":{"state":1,"reason":null},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"transition_history_warmup","activeSeconds":60,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}},
+    {"rowsFrom":1,"rowsUntil":2,"value":{"state":{"state":null,"reason":"missing_command"},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"unknown_context","activeSeconds":60,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}},
+    {"rowsFrom":2,"rowsUntil":62,"value":{"state":{"state":1,"reason":null},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"transition_history_warmup","activeSeconds":60,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}},
+    {"rowsFrom":62,"rowsUntil":63,"value":{"state":{"state":1,"reason":null},"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"operatorSuppression":false,"reason":null,"activeSeconds":60,"coveredSeconds":60,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}}
+  ],
+  "literalSummary": {"status":"pass","reason":null,"activeSeconds":3780,"coveredSeconds":60,"faultSeconds":0},
+  "handDerivation": [
+    "Hnull at60 makes unknown context, resets known-hour history; proof1 still active. First known again120 is new baseline, no invented transition. Full hour reached3720; count0.",
+    "All63 forward60s intervals active=3780; only3720->3780 covered60. Explicit coverageFloor0;60/3780=1/63>0. Positive covered precedes old unresolved context, so pass/null reason."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}

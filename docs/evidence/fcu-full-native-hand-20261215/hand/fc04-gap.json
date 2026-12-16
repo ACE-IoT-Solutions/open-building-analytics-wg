@@ -1,0 +1,26 @@
+{
+  "id": "fc04-gap",
+  "ruleId": "g36.fcu.fc04",
+  "kind": "gap",
+  "clockSeconds": [0,60,180,240],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":false,"coolingInstalled":true,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":false},"cooling":{"installed":true,"commandColumn":"C"}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"},"returnSensorInstalled":true,"temperatureGeometry":{"qualifiedOwnFCU":true,"coilPath":"cooling","returnSensor":"FCU-A/return-station","supplySensor":"FCU-A/discharge-station","pairIncludesFan":true,"nominalPhysicalFanRiseK":0.5,"includedFanRiseK":0.5}},"parameters":{"alarmDelaySeconds":0,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":-1,"eR":3,"eS":4,"includedFanRise":0.5},"measurementWindowsSeconds":{"R":0,"S":0}},
+  "inputRuns": [
+    {"from":0,"until":4,"value":{"R":25,"S":20,"C":0,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":1,"value":{"state":{"state":2,"reason":null},"processedMeans":{"R":{"value":25,"ready":true,"reason":null},"S":{"value":20,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":1,"until":2,"value":{"state":{"state":2,"reason":null},"processedMeans":{"R":{"value":25,"ready":true,"reason":null},"S":{"value":20,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}},
+    {"from":2,"until":3,"value":{"state":{"state":2,"reason":null},"processedMeans":{"R":{"value":25,"ready":true,"reason":null},"S":{"value":20,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":3,"until":4,"value":{"state":{"state":2,"reason":null},"processedMeans":{"R":{"value":25,"ready":true,"reason":null},"S":{"value":20,"ready":true,"reason":null}},"transitionCount":null,"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":1,"value":{"state":{"state":2,"reason":null},"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"operatorSuppression":false,"reason":null,"activeSeconds":60,"coveredSeconds":60,"faultSeconds":60,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}},
+    {"rowsFrom":2,"rowsUntil":3,"value":{"state":{"state":2,"reason":null},"raw":true,"unsuppressedConfirmed":true,"confirmed":true,"operatorSuppression":false,"reason":null,"activeSeconds":60,"coveredSeconds":60,"faultSeconds":60,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}}
+  ],
+  "literalSummary": {"status":"fault","reason":null,"activeSeconds":120,"coveredSeconds":120,"faultSeconds":120},
+  "handDerivation": [
+    "3*3=9;4*4=16;9+16=25;sqrt25=5;5-0.5=4.5. R-S is4/5/4.5; inclusive>= isfalse/true/true. State neutral.",
+    "60->180 is120s excluded gap. W0 is ready immediately at destination with known current. Only rows0 and2 hold60s; pregap instantaneous truth retained; final0s."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}

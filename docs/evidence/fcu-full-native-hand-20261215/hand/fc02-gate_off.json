@@ -1,0 +1,22 @@
+{
+  "id": "fc02-gate_off",
+  "ruleId": "g36.fcu.fc02",
+  "kind": "gate_off",
+  "clockSeconds": [0,60,120],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":true,"coolingInstalled":false,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":true,"commandColumn":"H"},"cooling":{"installed":false}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"}},"parameters":{"alarmDelaySeconds":0,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":-1,"eS":1},"measurementWindowsSeconds":{"S":0}},
+  "inputRuns": [
+    {"from":0,"until":3,"value":{"S":18,"SP":20,"H":100,"operationStatus":0,"operatorSuppression":0,"modeChangedAt":-1}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":2,"value":{"state":{"state":1,"reason":null},"processedMeans":{"S":{"value":null,"ready":false,"reason":"proof_off"}},"transitionCount":null,"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"rawReason":"equipment_off","heldSeconds":60,"operatorSuppression":false}},
+    {"from":2,"until":3,"value":{"state":{"state":1,"reason":null},"processedMeans":{"S":{"value":null,"ready":false,"reason":"proof_off"}},"transitionCount":null,"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"rawReason":"equipment_off","heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":2,"value":{"state":{"state":1,"reason":null},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"equipment_off","activeSeconds":0,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}}
+  ],
+  "literalSummary": {"status":"not_applicable","reason":"equipment_off","activeSeconds":0,"coveredSeconds":0,"faultSeconds":0},
+  "handDerivation": [
+    "Known proof0 resets banks/confirmation; independently current command-derived state stays known. No active/covered/fault duration. Both60s segments are known off; final0s."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "fc01-healthy",
+  "ruleId": "g36.fcu.fc01",
+  "kind": "healthy",
+  "clockSeconds": [0,60,120,180,240,300,360,420,480,540,600,660,720,780,840,900,960,1020,1080,1140,1200,1260,1320,1380,1440,1500,1560,1620,1680,1740,1800,1860,1920,1980,2040,2100,2160,2220,2280,2340,2400,2460,2520,2580,2640,2700,2760,2820,2880,2940,3000,3060,3120,3180,3240,3300,3360,3420,3480,3540,3600,3660],
+  "requestHeader": {"transportId":"oba-unitary-fcu-json-v1","policyId":"oba-g36-fcu-sz-60s-v1","equipmentId":"FCU-A","unitaryBinding":{"family":"fcu","hardwareId":"FCU-A","heatingInstalled":true,"coolingInstalled":true,"proof":{"column":"operationStatus","domain":[0,1],"scope":"own FCU","fallback":null},"coils":{"heating":{"installed":true,"commandColumn":"H"},"cooling":{"installed":true,"commandColumn":"C"}},"operatorSuppression":{"column":"operatorSuppression","scope":"selected FCU condition","domain":[0,1],"missing":"unknown reportability"},"servedGroups":{"ids":["group-A"],"latestModeChangedColumn":"modeChangedAt","coverage":"all served groups"}},"parameters":{"alarmDelaySeconds":0,"modeDelaySeconds":0,"coverageFloor":0,"testModeStartedAt":-1},"measurementWindowsSeconds":{}},
+  "inputRuns": [
+    {"from":0,"until":62,"value":{"H":100,"C":0,"operationStatus":1,"operatorSuppression":0,"modeChangedAt":-1}}
+  ],
+  "originalRuns": [
+    {"from":0,"until":60,"value":{"state":{"state":1,"reason":null},"processedMeans":{},"transitionCount":null,"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"rawReason":"transition_history_warmup","heldSeconds":60,"operatorSuppression":false}},
+    {"from":60,"until":61,"value":{"state":{"state":1,"reason":null},"processedMeans":{},"transitionCount":0,"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"rawReason":null,"heldSeconds":60,"operatorSuppression":false}},
+    {"from":61,"until":62,"value":{"state":{"state":1,"reason":null},"processedMeans":{},"transitionCount":0,"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"rawReason":null,"heldSeconds":0,"operatorSuppression":false}}
+  ],
+  "segmentRuns": [
+    {"rowsFrom":0,"rowsUntil":60,"value":{"state":{"state":1,"reason":null},"raw":null,"unsuppressedConfirmed":null,"confirmed":null,"operatorSuppression":false,"reason":"transition_history_warmup","activeSeconds":60,"coveredSeconds":0,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}},
+    {"rowsFrom":60,"rowsUntil":61,"value":{"state":{"state":1,"reason":null},"raw":false,"unsuppressedConfirmed":false,"confirmed":false,"operatorSuppression":false,"reason":null,"activeSeconds":60,"coveredSeconds":60,"faultSeconds":0,"startOffsetSeconds":0,"endOffsetSeconds":60,"event":"observation"}}
+  ],
+  "literalSummary": {"status":"pass","reason":null,"activeSeconds":3660,"coveredSeconds":60,"faultSeconds":0},
+  "handDerivation": [
+    "Full known-running hour before row60. No readiness bypass. State transitions are authored60s changes, state4 is known other. Initial state is not a change.",
+    "Healthy has0 changes; boundary7 at3600 and6 at3660; fault/irregular8 at3600 and7 at3660. Open left endpoint at3660 excludes60 exactly. Strict count>7.",
+    "First3600s active/uncovered; mature60s covered. Explicit source-exposed coverageFloor0;60/3660=1/61>0 (binary64 quotient remains positive); covered pass is legitimate. Positive fault, when present, wins independently.",
+    "Irregular variant has real test cuts at3615.25/3645.25: true streak at3600.25, normalalarm30, test confirms at15s, expiry restores normal after45s; fault30+15=45. No transition added by either cut."
+  ],
+  "expansion": "Run copies and timestamp formatting only; expected facts independent of input runs. No evaluation, counting, integration or summary calculation."
+}
