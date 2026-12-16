@@ -3,12 +3,37 @@
 import hashlib
 import json
 from pathlib import Path
+from typing import TypedDict
 from urllib.parse import unquote, urlsplit
 
 from conformance.unitary_szvav import IDS, native_cases
 
 PROFILE = "oba-unitary-szvav-json-v1"
 AUTHORITY = "oba-szvav-native-hand-20261216-v2"
+
+
+class Example(TypedDict):
+    id: str
+    requestJson: str
+    url: str
+    expectedUrl: str
+    authorityUrl: str
+    sha256: dict[str, str]
+
+
+class Contract(TypedDict):
+    path: str
+    url: str
+    sha256: str
+
+
+class Presentation(TypedDict):
+    legacyConditionCount: int
+    profileId: str
+    authorityId: str
+    stateScope: str
+    examples: list[Example]
+    contracts: list[Contract]
 
 
 def schema_closure(root: Path):
@@ -41,13 +66,13 @@ def schema_closure(root: Path):
     return sorted(found)
 
 
-def presentation(root: Path, card: Path, public: dict):
+def presentation(root: Path, card: Path, public: dict[str, bytes]) -> Presentation:
     root, card = root.resolve(), card.resolve()
     rule_id = json.loads(card.read_bytes())["id"]
     if rule_id not in IDS:
         raise ValueError("Unknown canonical SZVAV identity")
     cases = list(native_cases(root, rule_id))  # Validates CURRENT and every frozen asset.
-    examples = []
+    examples: list[Example] = []
     for case in cases:
         case_id = case["id"].removeprefix("native:")
         folder = card.parent / "native-vectors" / case_id
@@ -82,7 +107,7 @@ def presentation(root: Path, card: Path, public: dict):
             "docs/evidence/szvav-additive-admission-audit-20261216/_generated/inventory.json",
         )
     ]
-    contracts = []
+    contracts: list[Contract] = []
     for path in sorted(set(sources)):
         relative = path.relative_to(root.resolve()).as_posix()
         body = path.read_bytes()
@@ -94,7 +119,7 @@ def presentation(root: Path, card: Path, public: dict):
                 sha256=hashlib.sha256(body).hexdigest(),
             )
         )
-    result = dict(
+    result = Presentation(
         legacyConditionCount=len(list(card.parent.glob("vectors/*/case.json"))),
         profileId=PROFILE,
         authorityId=AUTHORITY,

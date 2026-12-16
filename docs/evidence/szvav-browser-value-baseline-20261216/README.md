@@ -91,7 +91,7 @@ positive/NIM sites and recursive packages/snippets, native variants and physical
 cards, all first/final logs, 253 original requests/hand envelopes/installed native
 bytes, fresh complete 36-case WASM bodies, source/HTTP/lock receipts and helper
 snapshots. Every archive member was reread and verified against
-`archive-manifest.json`. `rpc-supplement.tar.gz` preserves the final two new-scope
+`_generated/archive-manifest.json`. `rpc-supplement.tar.gz` preserves the final two new-scope
 checks and updated test helper; its six entries are separately verified.
 `archive-receipt.json` records both archives and hashes. `checks.json` is only a
 scope index; it does not replace complete actual bodies.

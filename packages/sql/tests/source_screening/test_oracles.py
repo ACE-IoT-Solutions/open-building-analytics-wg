@@ -34,7 +34,9 @@ def admitted(tmp_path_factory):
     target = tmp_path_factory.mktemp("six-sql-cards")
     for slug in binding.SLUGS:
         card = json.loads((ROOT / "rules/openfdd" / slug / "card.yaml").read_bytes())
-        card["implementations"]["sql"].update(status="implemented", path=binding.implementation_path(card["id"]))
+        card["implementations"]["sql"].update(
+            status="implemented", path=binding.implementation_path(card["id"])
+        )
         path = target / "rules/openfdd" / slug / "card.yaml"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(card))
@@ -75,11 +77,11 @@ def test_codec_cannot_perform_detector_science_and_connection_is_closed(admitted
     assert not compare(actual, json.loads((folder / "expected.json").read_bytes()))
     assert proof["originalCTEsPreservedExceptPassthrough"] is True
     assert proof["transactionRolledBack"] is True
+    assert DSN is not None
     with psycopg.connect(DSN) as database:
-        assert (
-            database.execute(
-                "SELECT count(*) FROM pg_stat_activity WHERE pid=%s", [proof["backendPid"]]
-            ).fetchone()[0]
-            == 0
-        )
+        row = database.execute(
+            "SELECT count(*) FROM pg_stat_activity WHERE pid=%s", [proof["backendPid"]]
+        ).fetchone()
+        assert row is not None
+        assert row[0] == 0
         database.rollback()

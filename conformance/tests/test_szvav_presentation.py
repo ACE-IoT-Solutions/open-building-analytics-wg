@@ -27,12 +27,12 @@ def test_all_current_literals_and_recursive_schemas_are_byte_exact():
             assert example["id"] not in identities
             identities.add(example["id"])
             original = ROOT / BASE / "cases" / example["id"].removeprefix("native:")
-            for field, name in [
-                ("url", "request"),
-                ("expectedUrl", "expected"),
-                ("authorityUrl", "authority"),
+            for url, name in [
+                (example["url"], "request"),
+                (example["expectedUrl"], "expected"),
+                (example["authorityUrl"], "authority"),
             ]:
-                key = example[field].removeprefix("./vectors/")
+                key = url.removeprefix("./vectors/")
                 body = (original / (name + ".json")).read_bytes()
                 assert assets[key] == body
                 assert example["sha256"][name] == hashlib.sha256(body).hexdigest()

@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -15,7 +16,7 @@ ADMISSION = ROOT / "docs/evidence/openfdd-ahu-screening-admission"
 
 
 def records():
-    result = []
+    result: list[tuple[str, str | None, Any]] = []
     for path in sorted((ADMISSION / "parameter-admission-controls").glob("*.json")):
         if path.name != "index.json":
             result.extend(

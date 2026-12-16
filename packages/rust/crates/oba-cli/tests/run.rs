@@ -183,3 +183,20 @@ fn duplicate_mapping_keys_refuse_before_csv_access() {
         assert!(String::from_utf8_lossy(&output.stderr).contains("duplicate mapping key"));
     }
 }
+
+#[test]
+fn admitted_schedule_profiles_refuse_generic_csv_before_file_access() {
+    let dir = Fixture::new();
+    for id in [
+        "openfdd.sched-1",
+        "openfdd.sched-247",
+        "openfdd.sched-motor-offhrs",
+        "openfdd.short-cycle",
+    ] {
+        let output = dir.execute(id);
+        assert!(!output.status.success());
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(error.contains("structured_input_required"), "{id}: {error}");
+        assert!(error.contains("schedule-runtime"), "{id}: {error}");
+    }
+}
