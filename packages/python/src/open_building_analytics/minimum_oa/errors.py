@@ -28,3 +28,12 @@ class MinimumOaError(ValueError):
 
 def unavailable() -> MinimumOaError:
     return MinimumOaError("profile_unavailable", "", "OA-1 profile is unavailable.")
+
+
+def source_failure(code: str) -> MinimumOaError:
+    """Normalize only the independently proved source float8 failure paths."""
+    if code not in ("float_overflow", "float_underflow"):
+        raise RuntimeError(f"Unsupported OA-1 source codec invariant: {code}")
+    return MinimumOaError(
+        "source_execution_error", "", "Source float8 arithmetic is not representable.", "22003"
+    )

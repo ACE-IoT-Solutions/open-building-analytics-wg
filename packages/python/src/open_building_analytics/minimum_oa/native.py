@@ -5,10 +5,8 @@ from .._oa1_candidate.engine import _fan, _raw
 from .._oa1_candidate.parameters import parameters
 from .._oa1_candidate.summary import aggregate
 from ..openfdd_profile._codec import CodecError, confirmation_reached, forward_intervals
-from .errors import MinimumOaError, PROFILE
+from .errors import MinimumOaError, PROFILE, source_failure
 from .input import prepare
-
-SOURCE_MESSAGE = "Source float8 arithmetic is not representable."
 
 
 def evaluate(raw):
@@ -45,7 +43,5 @@ def evaluate(raw):
         )
         raise MinimumOaError(error.code, error.path, message) from error
     except CodecError as error:
-        if error.code == "division_by_zero":
-            raise RuntimeError("Unreachable OA-1 source zero-division invariant") from error
-        raise MinimumOaError("source_execution_error", "", SOURCE_MESSAGE, "22003") from error
+        raise source_failure(error.code) from error
     return {"profileId": PROFILE, "equipmentId": bound["equipmentId"], "aggregate": result}

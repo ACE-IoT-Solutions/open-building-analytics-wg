@@ -24,9 +24,9 @@ impl MinimumOaError {
         }
     }
     pub(super) fn source(error: crate::openfdd_profile::error::Error) -> Self {
-        if error.code == "division_by_zero" {
-            // Source11 and strict clocks exclude this; never claim a proven 22003.
-            panic!("Unreachable OA-1 source zero-division invariant");
+        if !matches!(error.code.as_str(), "float_overflow" | "float_underflow") {
+            // Never fabricate a PostgreSQL refusal for an unproved primitive failure.
+            panic!("Unsupported OA-1 source codec invariant: {}", error.code);
         }
         let mut result = Self::new(
             "source_execution_error",
@@ -49,4 +49,31 @@ impl fmt::Display for MinimumOaError {
 impl std::error::Error for MinimumOaError {}
 pub(super) fn unavailable() -> MinimumOaError {
     MinimumOaError::new("profile_unavailable", "", "OA-1 profile is unavailable.")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MinimumOaError;
+    use crate::openfdd_profile::error::Error;
+    #[test]
+    fn only_proven_float_failures_map_to_source_numeric_state() {
+        for code in ["float_overflow", "float_underflow"] {
+            let value = MinimumOaError::source(Error::new(code, "independent mapping control"));
+            assert_eq!(value.code, "source_execution_error");
+            assert_eq!(value.path, "");
+            assert_eq!(
+                value.message,
+                "Source float8 arithmetic is not representable."
+            );
+            assert_eq!(value.source_sql_state, Some("22003"));
+        }
+    }
+    #[test]
+    #[should_panic(expected = "Unsupported OA-1 source codec invariant: numeric_profile_limit")]
+    fn unproved_codec_failure_is_an_internal_invariant() {
+        MinimumOaError::source(Error::new(
+            "numeric_profile_limit",
+            "independent unsupported control",
+        ));
+    }
 }
