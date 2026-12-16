@@ -33,6 +33,22 @@ def prepare(destination: Path) -> dict[tuple[str, str], dict]:
         if card["implementations"]["rust"]["status"] not in ("implemented", "verified"):
             continue
         for folder in sorted((path.parent / "vectors").iterdir()):
+            if "scheduleRuntime" in card["pipeline"]:
+                from conformance.schedule_runtime import decode_case
+
+                literal = decode_case(folder / "request.json", card["id"], root=ROOT)
+                key = (card["id"], literal["id"])
+                assert key not in expected
+                expected[key] = literal["expected"]
+                header = json.dumps({"ruleId": card["id"], "caseId": literal["id"]})
+                # Encode the request as a string to preserve even deliberately invalid JSON.
+                requests.append(
+                    header[:-1]
+                    + ',"scheduleRuntimeRequest":'
+                    + json.dumps(literal["request"])
+                    + "}"
+                )
+                continue
             case = json.loads((folder / "case.json").read_text())
             if "resetTrim" in card["pipeline"]:
                 from conformance.reset_trim import decode_case, request_json

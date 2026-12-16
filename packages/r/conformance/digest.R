@@ -13,6 +13,21 @@ corpus_digest <- function(root) {
   if (file.exists(common_reset_trim)) paths <- c(paths, common_reset_trim)
   common_vpacc <- file.path(root, "conformance/vpacc.py")
   if (file.exists(common_vpacc)) paths <- c(paths, common_vpacc)
+  inventory <- file.path(root, "conformance/schedule_runtime_authority.json")
+  if (!file.exists(inventory)) stop("Missing shared schedule authority context")
+  pins <- jsonlite::fromJSON(inventory, simplifyVector = FALSE)
+  if (digest::digest(file = inventory, algo = "sha256") != "8b7ac80b6180bd2283f142be5d03fb661dbf3ad1fa49b326064b0e23b2f628be") {
+    stop("Schedule authority inventory checksum mismatch")
+  }
+  for (name in names(pins)) {
+    path <- file.path(root, name)
+    if (!file.exists(path) || digest::digest(file = path, algo = "sha256") != pins[[name]]) {
+      stop(paste("Schedule authority checksum mismatch:", name))
+    }
+  }
+  paths <- c(paths, inventory, file.path(root, names(pins)),
+             file.path(root, "conformance/schedule_runtime.py"))
+  if (!file.exists(tail(paths, 1))) stop("Missing shared schedule authority helper")
   for (name in c("vpacc-rich-hand-contracts", "vpacc-rich-supplement")) {
     directory <- file.path(root, "docs/evidence", name, "_generated")
     if (dir.exists(directory)) {
@@ -27,7 +42,7 @@ corpus_digest <- function(root) {
   if (file.exists(source_binding)) paths <- c(paths, source_binding)
   paths <- c(paths, package)
   paths <- paths[!grepl("/__pycache__/", paths)]
-  paths <- paths[file.exists(paths) & !dir.exists(paths)]
+  paths <- unique(paths[file.exists(paths) & !dir.exists(paths)])
   # Match Python pathlib / Rust Path ordering by components: tests/testthat/
   # sorts before tests/testthat.R, despite the flat string dot/slash order.
   parts <- strsplit(paths, "/", fixed = TRUE)

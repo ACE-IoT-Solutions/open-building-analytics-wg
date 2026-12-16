@@ -28,6 +28,9 @@ def mirror(tmp_path):
     (selected / "conformance").mkdir()
     for name in ["provenance.py", "results.schema.json"]:
         shutil.copy2(ROOT / "conformance" / name, selected / "conformance" / name)
+    from conformance.schedule_runtime import copy_context
+
+    copy_context(ROOT, selected)
     directory = selected / "rules/fixture"
     directory.mkdir(parents=True)
     original = ROOT / "rules/g36.mzvav/fc01"

@@ -134,6 +134,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             continue;
         }
         let id = request["ruleId"].as_str().ok_or("ruleId")?;
+        if let Some(configuration) = request.get("scheduleRuntimeRequest") {
+            let raw = configuration.as_str().ok_or("literal schedule request")?;
+            let output = oba_rules::schedule_runtime::evaluate_request(id, raw)
+                .unwrap_or_else(|error| {
+                    let echo = oba_rules::json_transport::from_str(raw).ok();
+                    let source = echo.as_ref().and_then(|v| v.get("ruleId")).and_then(Value::as_str);
+                    error.envelope(source)
+                });
+            println!("{}", json!({"ruleId":id,"caseId":request["caseId"],"output":output}));
+            continue;
+        }
         if let Some(configuration) = raw.get("resetTrimRequest") {
             let output = oba_rules::reset_trim::evaluate_request(id, configuration.get())
                 .unwrap_or_else(|error| error.envelope());

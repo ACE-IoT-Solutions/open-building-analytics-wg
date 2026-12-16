@@ -71,6 +71,8 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
         "conformance/economizer.py",
         "conformance/vpacc.py",
         "conformance/reset_trim.py",
+        "conformance/schedule_runtime.py",
+        "conformance/schedule_runtime_authority.json",
     ] {
         if root.join(name).is_file() {
             paths.push(root.join(name));
@@ -79,6 +81,7 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
     for folder in [
         "packages/rust/crates/oba-rules/src/source_screening/bindings",
         "packages/rust/crates/oba-rules/src/economizer_screening",
+        "packages/rust/crates/oba-rules/src/schedule_runtime",
         "docs/evidence/vpacc-rich-hand-contracts/_generated",
         "docs/evidence/vpacc-rich-supplement/_generated",
     ] {
@@ -100,6 +103,20 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
             .filter(|entry| entry.file_type().is_file())
             .map(|entry| entry.path().to_path_buf()),
     );
+    let inventory = fs::read(root.join("conformance/schedule_runtime_authority.json"))?;
+    if format!("{:x}", Sha256::digest(&inventory))
+        != "8b7ac80b6180bd2283f142be5d03fb661dbf3ad1fa49b326064b0e23b2f628be"
+    {
+        return Err("Schedule authority inventory checksum mismatch".into());
+    }
+    let pins: std::collections::BTreeMap<String, String> = serde_json::from_slice(&inventory)?;
+    for (name, expected) in pins {
+        let path = root.join(name);
+        if format!("{:x}", Sha256::digest(fs::read(&path)?)) != expected {
+            return Err(format!("Schedule authority checksum mismatch: {}", path.display()).into());
+        }
+        paths.push(path);
+    }
     paths.sort();
     paths.dedup();
     let mut digest = Sha256::new();

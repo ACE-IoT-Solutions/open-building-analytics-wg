@@ -29,6 +29,9 @@ def selected(tmp_path):
         out = target / "conformance" / name
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / "conformance" / name, out)
+    from conformance.schedule_runtime import copy_context
+
+    copy_context(ROOT, target)
     for path in (ROOT / "rules").rglob("card.yaml"):
         out = target / path.relative_to(ROOT)
         out.parent.mkdir(parents=True, exist_ok=True)

@@ -75,6 +75,9 @@ def main() -> None:
             target = fixtures / path.relative_to(ROOT)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
+    from conformance.schedule_runtime import copy_context
+
+    copy_context(ROOT, fixtures)
     expected_cases = 0
     for card_path in sorted((ROOT / "rules").glob("*/*/card.yaml")):
         card = json.loads(card_path.read_text())
@@ -85,7 +88,8 @@ def main() -> None:
         if vectors.is_dir():
             shutil.copytree(vectors, target.with_name("vectors"))
         if card["implementations"]["rust"]["status"] in {"implemented", "verified"}:
-            expected_cases += len(list(vectors.glob("*/case.json")))
+            filename = "request.json" if "scheduleRuntime" in card["pipeline"] else "case.json"
+            expected_cases += len(list(vectors.glob("*/" + filename)))
     completed = subprocess.run(
         [
             str(binary),

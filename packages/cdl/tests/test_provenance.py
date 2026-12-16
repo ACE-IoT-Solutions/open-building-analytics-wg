@@ -23,6 +23,9 @@ class Provenance(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "conformance").mkdir()
         shutil.copy2(ROOT / "conformance/provenance.py", self.root / "conformance/provenance.py")
+        from conformance.schedule_runtime import copy_context
+
+        copy_context(ROOT, self.root)
         self.package = self.root / "packages/cdl"
         self.package.mkdir(parents=True)
 

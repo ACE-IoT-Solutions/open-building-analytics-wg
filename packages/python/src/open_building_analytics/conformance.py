@@ -66,6 +66,24 @@ def main():
             continue
         if card["implementations"]["python"]["status"] == "not_implemented":
             continue
+        if "scheduleRuntime" in card["pipeline"]:
+            from conformance.schedule_runtime import compare as compare_schedule
+            from conformance.schedule_runtime import decode_case as decode_schedule
+            from .schedule_runtime import evaluate_request
+
+            for request_path in sorted(path.parent.glob("vectors/*/request.json")):
+                literal = decode_schedule(request_path, card["id"], root=root)
+                actual = evaluate_request(card["id"], literal["request"])
+                errors = compare_schedule(actual, literal["expected"])
+                diagnostics.append(
+                    {
+                        "ruleId": card["id"],
+                        "caseId": literal["id"],
+                        "scheduleRuntimeExecution": actual,
+                    }
+                )
+                results.append(result_record(card["id"], literal["id"], errors))
+            continue
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
             case = json.loads(case_path.read_text())
             errors = []

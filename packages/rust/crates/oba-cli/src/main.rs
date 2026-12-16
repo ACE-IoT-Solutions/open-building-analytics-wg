@@ -10,6 +10,7 @@ mod provenance;
 mod reset_trim;
 mod reset_trim_conformance;
 mod schedule_runtime;
+mod schedule_runtime_conformance;
 mod screening;
 mod screening_compare;
 mod vpacc;
@@ -200,6 +201,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for card in oba_rules::metadata() {
         let id = card["id"].as_str().unwrap();
         if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
+            continue;
+        }
+        if card["pipeline"].get("scheduleRuntime").is_some() {
+            results.extend(schedule_runtime_conformance::run(
+                &root,
+                id,
+                env!("OBA_RUST_VERSION"),
+            )?);
             continue;
         }
         if card["pipeline"].get("resetTrim").is_some() {

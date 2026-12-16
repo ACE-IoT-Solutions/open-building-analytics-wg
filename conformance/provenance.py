@@ -40,6 +40,13 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         ]
         if (root / name).exists()
     )
+    import runpy
+
+    if (root / "spec/profiles/openfdd-schedule-runtime-pg17.12-source-v1").exists() or (
+        root / "conformance/schedule_runtime.py"
+    ).exists():
+        shared = runpy.run_path(str(root / "conformance/schedule_runtime.py"))
+        paths.extend(shared["authority_paths"](root))
     # Full rich hand expectations are independent inputs, separate from S/T-only legacy files.
     for name in ("vpacc-rich-hand-contracts", "vpacc-rich-supplement"):
         directory = root / "docs/evidence" / name / "_generated"
@@ -99,6 +106,12 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language)
         if economizer_runtime is not None:
             paths.extend(economizer_runtime.rglob("*.json"))
+        schedule_runtime = {
+            "python": package / "src/open_building_analytics/schedule_runtime",
+            "rust": package / "crates/oba-rules/src/schedule_runtime",
+        }.get(language)
+        if schedule_runtime is not None:
+            paths.extend(schedule_runtime.rglob("*.json"))
         if language == "rust":
             # Exact runtime metadata/registry/notices shipped in the standalone crate.
             paths.extend((package / "crates/oba-rules/bundle").rglob("*"))
@@ -121,7 +134,7 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language, [])
         paths.extend(root / name for name in manifests if (root / name).exists())
     digest = hashlib.sha256()
-    for path in sorted(p for p in paths if p.is_file()):
+    for path in sorted({p for p in paths if p.is_file()}):
         if "__pycache__" in path.parts:
             continue
         digest.update(path.relative_to(root).as_posix().encode())

@@ -34,6 +34,7 @@ for name in ['vpacc-rich-hand-contracts','vpacc-rich-supplement']:
     source=root/'docs/evidence'/name/'_generated'
     if source.is_dir():
         shutil.copytree(source,context/'docs/evidence'/name/'_generated')
+runpy.run_path(str(root/'conformance/schedule_runtime.py'))['copy_context'](root,context)
 digest=runpy.run_path(str(root/'conformance/provenance.py'))['corpus_digest']
 if digest(root,'r') != digest(context,'r'):
     raise RuntimeError('Isolated R context omits or changes conformance inputs')
