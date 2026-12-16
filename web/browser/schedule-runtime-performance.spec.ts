@@ -40,6 +40,11 @@ for (const slug of scheduleIds) {
               ...fixture.request.equipment,
               id: "fresh-worker-" + i,
             },
+            timestampsUtc: fixture.request.timestampsUtc.map((timestamp) =>
+              new Date(Date.parse(timestamp) + (i + 1) * 300000)
+                .toISOString()
+                .replace("Z", "000Z"),
+            ),
           });
           const began = performance.now();
           const snapshot = await engine.evaluate(fixture.ruleId, requestJson);
@@ -74,9 +79,15 @@ for (const slug of scheduleIds) {
       const measured: number[] = [];
       for (let i = 0; i < 20; i++) {
         const equipmentId = "fresh-ui-" + i;
+        const timestampsUtc = fixture.request.timestampsUtc.map((timestamp) =>
+          new Date(Date.parse(timestamp) + (i + 1) * 300000)
+            .toISOString()
+            .replace("Z", "000Z"),
+        );
         const requestJson = JSON.stringify({
           ...fixture.request,
           equipment: { ...fixture.request.equipment, id: equipmentId },
+          timestampsUtc,
         });
         measured.push(
           await new Promise<number>((resolve, reject) =>
@@ -100,10 +111,10 @@ for (const slug of scheduleIds) {
                   (th) => th.textContent!.trim(),
                 );
                 if (rows.length !== 200 || fields.length !== 5) return;
-                const expected = fixture.expected.trace as Record<
-                  string,
-                  unknown[]
-                >;
+                const expected = {
+                  ...fixture.expected.trace,
+                  timestampUtc: timestampsUtc,
+                } as Record<string, unknown[]>;
                 if (fields.some((field) => !(field in expected))) return;
                 for (let row = 0; row < 200; row++) {
                   const cells = [...rows[row].querySelectorAll("td")];

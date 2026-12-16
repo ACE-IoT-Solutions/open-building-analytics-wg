@@ -12,7 +12,7 @@ export const scheduleIds = [
 ];
 export function scheduleCohort(slug: string, count: number, revision = 0) {
   const timestampUtc = Array.from({ length: count }, (_, i) =>
-    new Date(Date.UTC(2026, 0, 1) + i * 300000)
+    new Date(Date.UTC(2026, 0, 1) + (i + revision) * 300000)
       .toISOString()
       .replace("Z", "000Z"),
   );
