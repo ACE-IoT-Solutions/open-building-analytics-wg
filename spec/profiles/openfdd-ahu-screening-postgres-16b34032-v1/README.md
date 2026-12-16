@@ -41,6 +41,10 @@ positive, otherwise pass. Neither source result nor common adapter establishes
 physical health. Full source contracts and per-field oracle attribution are
 retained in the original 155fc32 checkpoint.
 
+The [portable original evidence archive](../../../docs/evidence/source-screening-portable-custody-20261216/README.md)
+preserves the checkpoint's original logical paths, receipts and upstream source
+bytes. The checkpoint label abbreviates its SHA-256; it is not a Git commit.
+
 This separate screening profile does not widen canonical, Source15 or APAR
 policies. Its original metadata review and later native implementation reviews
 are distinct evidence. Consult each card and its bound report for the current
