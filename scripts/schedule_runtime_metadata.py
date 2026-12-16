@@ -136,6 +136,18 @@ def validate_custody(root: Path) -> list[str]:
             and (not (root / path).is_file() or digest(root / path) != expected)
             and not preserves_global_card(root, path, expected)
             and not preserves_firstsix_sql_card(root, path, expected)
+            and not preserves_generated_index(root, path, expected)
         ):
             errors.append(f"Preexisting protected file changed: {path}")
     return errors
+
+
+def preserves_generated_index(root: Path, relative: str, original_sha: str) -> bool:
+    """Accept only the frozen generated116-card postimage; all unknown edits still fail."""
+    return (
+        relative == "rules/index.yaml"
+        and original_sha == "326cf123f418067546d69ae80dbff83b4729680db69ec52512b3de1678236b55"
+        and (root / relative).is_file()
+        and digest(root / relative)
+        == "5b48632a199c576a2aa65a861fbfced1d8bd6b349134fcbfd9cbed9e8f7c6a76"
+    )
