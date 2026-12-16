@@ -34,6 +34,8 @@ def qualified_context(tmp_path):
     paths.update(
         [
             "conformance/minimum_oa.py",
+            "rules/openfdd/oa-1/notes.md",
+            "rules/openfdd/oa-1/figures/source-flow.json",
             "packages/rust/crates/oba-cli/src/main.rs",
             "packages/rust/crates/oba-cli/src/minimum_oa.rs",
             "scripts/minimum_oa/constants.py",
