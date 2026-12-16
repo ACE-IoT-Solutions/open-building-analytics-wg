@@ -64,8 +64,14 @@
     }
     normalized_names <- c(h = "normalizedHeatingCommand", c = "normalizedCoolingCommand",
       d = "normalizedMixingCommand")
-    for (symbol in intersect(names(context$normalized), names(normalized_names))) {
-      diagnostics[[normalized_names[[symbol]]]][i] <- context$normalized[[symbol]]
+    if (!is.na(context$occupied) && context$occupied == 1 && !is.na(context$mode)) {
+      merged_normalized <- current$normalized
+      for (symbol in intersect(names(context$normalized), names(merged_normalized))) {
+        merged_normalized[[symbol]] <- context$normalized[[symbol]]
+      }
+      for (symbol in intersect(names(merged_normalized), names(normalized_names))) {
+        diagnostics[[normalized_names[[symbol]]]][i] <- merged_normalized[[symbol]]
+      }
     }
   }
   list(raw = raw, confirmed = confirmed, diagnostics = diagnostics,
