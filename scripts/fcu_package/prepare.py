@@ -29,8 +29,9 @@ def prepare(out):
         original = json.loads(path.read_bytes())
         card = json.loads(path.read_bytes())
         for language, implementation in PATHS.items():
-            assert card["implementations"][language] == {"status": "not_implemented", "path": None}
-            card["implementations"][language] = {"status": "implemented", "path": implementation}
+            capability = card["implementations"][language]
+            assert capability["status"] == "not_implemented" and capability["path"] is None
+            capability.update(status="implemented", path=implementation)
         restored = json.loads(json.dumps(card))
         for language in PATHS:
             restored["implementations"][language] = original["implementations"][language]
