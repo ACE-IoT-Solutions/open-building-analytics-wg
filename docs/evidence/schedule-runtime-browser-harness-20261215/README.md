@@ -1,0 +1,13 @@
+# Schedule/runtime browser harness readiness
+
+The harness is authored and discovered, not executed against a browser artifact. No latency or capacity pass is claimed. Run against an independently frozen production preview with `SCHEDULE_RUNTIME_BASE_URL` and `npx playwright test --config=playwright.schedule-runtime.config.ts` from `web/`, after the integration owner grants a quiet measurement window.
+
+The actual worker asset is observed from the application's own worker creation. The test client uses the source transport with that observed asset. All 525 authority requests retain their raw JSON; the existing pinned source-only decoder supplies original PostgreSQL or hand-refusal outcomes. Successful response comparisons cover every field and numeric signed zero. Refusal coverage compares typed kind/path because the public transport does not expose the full error envelope; full raw-envelope coverage belongs to the separate extracted-WASM proof.
+
+Each of four synthetic constant-OFF cohorts contains 2,000 or 100,000 genuine original rows, five trace fields and a final zero hold. The hand argument is documented in the cohort helper: 300-second intervals sum to an exact integer before division by 3,600; proven OFF gives no starts, short events or faults. SCHED-247 has over 24 hours of complete proof and therefore assessed all-OFF time. Independent arithmetic review of these new hand cohorts remains required before execution.
+
+Worker measurements retain five warmups and 25 samples, with p95 sample index 23 and budget below 5 ms. UI measurements retain all 20 samples, p95 index 18 and budget below 16.7 ms. UI measurement begins before the complete-source input event and includes explicit Evaluate and all 200 rows × five fields. Each source edit changes equipment identity, and completion verifies that identity and every displayed cell against hand values. There are no clock overrides, caches, trimmed histories or discarded samples.
+
+Capacity tests use the actual file input, exact request and full response downloads, all 500 visible pages, all five fields, the last original row and Clear. Network observation begins after normal static worker/WASM boot and covers caller-data ingestion and evaluation. Lifecycle coverage also verifies stale snapshot export refusal after worker Clear.
+
+ESLint and normal application typecheck passed; Playwright discovery found all nine tests. A standalone browser TypeScript invocation lacks the repository's Node type declarations and reports only missing Node modules/Buffer declarations; the first output is retained. No dependency was added to conceal that limitation. Browser correctness, native performance, capacity, mobile/zoom/accessibility, and independent cohort arithmetic review are pending.
