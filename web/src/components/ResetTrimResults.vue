@@ -301,11 +301,13 @@ td {
   text-align: left;
   white-space: nowrap;
 }
-.count:empty::before,
-td:empty::before,
-code:empty::before {
-  // Preserve the populated line box while invalidated DOM text remains empty.
+.count::before,
+td::before,
+code::before {
+  // Keep the line box without changing selector matches when values clear.
   content: "\00a0";
+  display: inline-block;
+  width: 0;
 }
 label {
   display: grid;
