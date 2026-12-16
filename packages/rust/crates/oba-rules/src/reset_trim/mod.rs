@@ -7,9 +7,12 @@ mod ingress;
 mod kernel;
 mod numeric;
 mod output;
+mod view;
 /// Stable semantic or source-execution refusal, preserving the reviewed error ABI.
 pub use admission::Error;
 use serde_json::{json, Value};
+/// Complete current-result ownership and bounded wire views.
+pub use view::{EvaluatedBatch, OutputSection};
 /// Fixed source profile identity; this does not advertise catalog capability.
 pub const PROFILE_ID: &str = admission::PROFILE;
 impl std::fmt::Display for Error {
@@ -88,6 +91,14 @@ impl RetainedInput {
         text: &str,
     ) -> Result<impl serde::Serialize, Error> {
         let result = self.evaluate_owned(id, text);
+        if result.is_err() {
+            self.clear();
+        }
+        result
+    }
+    /// Evaluate every native row freshly and return its immutable complete owner.
+    pub fn evaluate_complete(&mut self, id: &str, text: &str) -> Result<EvaluatedBatch, Error> {
+        let result = self.evaluate_owned(id, text).map(EvaluatedBatch);
         if result.is_err() {
             self.clear();
         }
