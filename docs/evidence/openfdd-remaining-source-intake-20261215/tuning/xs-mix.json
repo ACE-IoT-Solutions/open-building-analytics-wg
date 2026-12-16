@@ -1,0 +1,87 @@
+{
+  "confirm_seconds": 900,
+  "controls_without_sql_effect": [],
+  "delete_python_candidate": false,
+  "description": "Mixed-air temperature outside the outdoor / return mixing envelope (sensor or mapping)",
+  "equipment_kinds": [
+    "ahu"
+  ],
+  "optional_roles": [
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct",
+    "assessment"
+  ],
+  "pandas_function": "xs_mix",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "mix_band": {
+      "control": "slider",
+      "default": 1.111111,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "mix_band",
+      "kind": "temperature_difference",
+      "label": "Mixing envelope band",
+      "max": 5.555556,
+      "min": 0.277778,
+      "sql_placeholder": "MIX_BAND",
+      "step": 0.138889,
+      "unit": "DEG_C"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_SECONDS",
+    "FAN_ON_MIN",
+    "MAX_GAP_HOURS",
+    "MIX_BAND",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P1",
+  "required_roles": [
+    "mixed_air_temperature",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature"
+  ],
+  "rule_id": "XS-MIX",
+  "sql_file": "xs_mix.sql",
+  "operating_status": "gated"
+}

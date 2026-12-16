@@ -1,0 +1,268 @@
+{
+  "sourceRuleId": "XS-MIX",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/xs_mix.sql",
+    "start": 1,
+    "end": 135,
+    "sha256": "1984b70eae66c1129c48c936e26e132656c42920af1b3360d22885ac478e9299"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5814,
+    "end": 5858
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Mixed-air temperature outside the outdoor / return mixing envelope (sensor or mapping)",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "xs_mix",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "mix_band": {
+        "default": 1.111111,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Mixing envelope band",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "MIX_BAND",
+        "step": 0.138889,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "mixed_air_temperature",
+      "outdoor_air_intake_temperature",
+      "return_air_temperature"
+    ],
+    "rule_id": "XS-MIX",
+    "sql_file": "xs_mix.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=T_{ma}<\\min(T_{oa},T_{ra})-b\\ \\lor\\ T_{ma}>\\max(T_{oa},T_{ra})+b",
+    "where": [
+      [
+        "T_{ma}, T_{oa}, T_{ra}",
+        "mixed, outdoor and return air temperature, degC"
+      ],
+      [
+        "b",
+        "envelope band",
+        "mix_band"
+      ]
+    ],
+    "why": "Mixed air is a blend of outdoor and return air, so it must lie between the two. A mixed-air reading outside that envelope means a sensor or mapping fault."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2625,
+      "end": 2631
+    },
+    "computeExpression": "__import__('open_fdd.rules.cross_sensor', fromlist=['xs_mix']).xs_mix",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cross_sensor.py",
+        "name": "xs_mix",
+        "start": 54,
+        "end": 62
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "XS-MIX"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      11,
+      21,
+      22,
+      24,
+      25,
+      33,
+      34,
+      47,
+      48,
+      49,
+      50,
+      51,
+      53,
+      55,
+      66,
+      73,
+      91,
+      119,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131
+    ],
+    "missingAndAssessment": [
+      7,
+      8,
+      11,
+      21,
+      22,
+      24,
+      25,
+      33,
+      34,
+      36,
+      45,
+      49,
+      66,
+      118,
+      124,
+      125,
+      126,
+      127,
+      129,
+      131,
+      132,
+      133
+    ],
+    "timingAndCoverage": [
+      8,
+      54,
+      60,
+      61,
+      68,
+      71,
+      73,
+      80,
+      91,
+      92,
+      94,
+      100,
+      101,
+      107,
+      108,
+      109,
+      110,
+      116,
+      119,
+      125,
+      126,
+      128,
+      130,
+      131
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "mixed_air_temperature",
+    "operating_status",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "mixed_air_temperature",
+    "operating_status",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "mixed_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "outdoor_air_intake_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "return_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "mixed_air_temperature",
+      "operating_status",
+      "outdoor_air_intake_temperature",
+      "return_air_temperature",
+      "supply_fan_command",
+      "supply_fan_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

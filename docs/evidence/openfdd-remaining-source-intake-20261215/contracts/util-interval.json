@@ -1,0 +1,139 @@
+{
+  "sourceRuleId": "UTIL-INTERVAL",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/util_interval_fault.sql",
+    "start": 1,
+    "end": 57,
+    "sha256": "7fe9b17ad4b648a9a0a81ccaec697b376e9ea91bd2d29556eb19b407f073a2da"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5601,
+    "end": 5634
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "BAS 15m vs utility interval (MAE threshold)",
+    "equipment_kinds": [
+      "meter",
+      "ahu",
+      "heatpump"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "electric_energy",
+      "electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "util_interval_mae": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "interval_energy",
+        "label": "Interval MAE threshold",
+        "max": 100.0,
+        "min": 0.5,
+        "sql_placeholder": "UTIL_INTERVAL_MAE",
+        "step": 0.5,
+        "unit": "KiloW-HR"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "UTIL-INTERVAL",
+    "run_proof_note": "utility meter data, no running equipment",
+    "sql_file": "util_interval_fault.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c=\\frac{1}{n}\\sum_{i=1}^{n}\\big\\lvert E_{bas,i}-E_{util,i}\\big\\rvert>\\mathrm{MAE}_{max}",
+    "kind": "metric",
+    "note": "A single window-level check: a fault reports 720 h (one month) of fault time. SQL only (no pandas twin).",
+    "where": [
+      [
+        "E_{bas,i}, E_{util,i}",
+        "BAS and utility energy for interval i, kWh (BAS power is integrated when no energy point exists)"
+      ],
+      [
+        "\\mathrm{MAE}_{max}",
+        "mean absolute error limit",
+        "util_interval_mae"
+      ]
+    ],
+    "why": "The building automation system's energy for each interval should match the utility meter. A mean absolute difference above the limit means a mapping, scaling or timing error on the BAS meter."
+  },
+  "pandasSource": null,
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "UTIL-INTERVAL"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      14,
+      22,
+      34,
+      51,
+      52
+    ],
+    "missingAndAssessment": [
+      14,
+      34,
+      55,
+      56
+    ],
+    "timingAndCoverage": [
+      11,
+      22,
+      55
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "electric_energy",
+    "electric_power"
+  ],
+  "sqlReferencedRoles": [
+    "electric_energy",
+    "electric_power"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "electric_energy": {
+      "scale": "KiloW-HR",
+      "type": "double"
+    },
+    "electric_power": {
+      "scale": "KiloW",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "electric_energy",
+      "electric_power"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "sql-only analytics/utility; not a pandas diagnostic twin",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

@@ -1,0 +1,120 @@
+{
+  "aliases": [
+    "SV-SLEW"
+  ],
+  "confirm_seconds": 600,
+  "delete_python_candidate": false,
+  "description": "Context-aware sensor rate of change",
+  "equipment_kinds": [
+    "ahu",
+    "vav",
+    "chiller",
+    "boiler",
+    "weather",
+    "zone_other",
+    "heatpump"
+  ],
+  "optional_roles": [
+    "outdoor_air_intake_temperature",
+    "mixed_air_temperature",
+    "zone_air_temperature",
+    "return_air_temperature",
+    "discharge_air_temperature",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "series_id",
+    "sensor_role",
+    "fault_hours",
+    "covered_hours"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 10.0,
+      "effect": "unsupported",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "sensor_span": {
+      "control": "slider",
+      "default": 100.0,
+      "effect": "unsupported",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "sensor_span",
+      "kind": "dimensionless",
+      "label": "Sensor span",
+      "max": 500.0,
+      "min": 1.0,
+      "sql_placeholder": "SENSOR_SPAN",
+      "step": 1.0,
+      "unit": "unit"
+    },
+    "steady_fault_per_hour": {
+      "control": "slider",
+      "default": 3.333333,
+      "effect": "unsupported",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "steady_fault_per_hour",
+      "kind": "temperature_rate",
+      "label": "Steady-state slew limit",
+      "max": 33.333333,
+      "min": 0.555556,
+      "sql_placeholder": "STEADY_FAULT_PER_HOUR",
+      "step": 0.277778,
+      "unit": "K-PER-HR"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "step": 1.0,
+      "unit": "boolean",
+      "sql_placeholder": "REQUIRE_RUN_PROOF"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "MAX_GAP_HOURS",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF",
+    "SENSOR_SPAN",
+    "STEADY_FAULT_PER_HOUR"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [],
+  "rule_id": "SV-RATE",
+  "sql_file": "sv_rate.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "MAX_GAP_HOURS": 1.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "max_gap_hours",
+      "persistence_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

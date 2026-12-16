@@ -1,0 +1,282 @@
+{
+  "sourceRuleId": "CHW-2",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/chw2_dp_low.sql",
+    "start": 1,
+    "end": 119,
+    "sha256": "f93d6439b21e0cd8be70329c8177b530fe1a55807f01ca5819cef2102a85352a"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4237,
+    "end": 4308
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "DP below SP at max pump speed",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": []
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "dp_margin": {
+        "default": 15168.465,
+        "frontend_control": "slider",
+        "kind": "hydronic_pressure",
+        "label": "DP margin",
+        "max": 41368.542,
+        "min": 3447.379,
+        "sql_placeholder": "DP_MARGIN",
+        "step": 689.476,
+        "unit": "PA"
+      },
+      "pump_hi": {
+        "default": 0.87,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Pump high-speed threshold",
+        "max": 1.0,
+        "min": 0.5,
+        "sql_placeholder": "PUMP_HI",
+        "step": 0.01,
+        "unit": "frac"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "chilled_water_pressure_delta",
+      "chilled_water_pressure_delta_setpoint",
+      "chilled_water_pump_command"
+    ],
+    "rule_id": "CHW-2",
+    "sql_file": "chw2_dp_low.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=u_{pump}(t)\\ge 0.5\\ \\land\\ \\Delta P(t)<\\Delta P_{sp}(t)-m",
+    "where": [
+      [
+        "\\Delta P, \\Delta P_{sp}",
+        "chilled-water differential pressure and its setpoint, Pa"
+      ],
+      [
+        "u_{pump}",
+        "chilled-water pump command, 0-1; 0.5 is the fixed 'pump at maximum' limit of the SQL"
+      ],
+      [
+        "m",
+        "pressure margin",
+        "dp_margin"
+      ]
+    ],
+    "why": "When the chilled-water pumps run at maximum speed the differential pressure should reach its setpoint. A shortfall means the plant cannot deliver the flow the building asks for: undersized pump, strainer fouling or a failed pump."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2825,
+      "end": 2830
+    },
+    "computeExpression": "chw2",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "chw2",
+        "start": 1897,
+        "end": 1904
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "CHW-2"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      40,
+      41,
+      42,
+      43,
+      45,
+      47,
+      57,
+      64,
+      82,
+      109,
+      114,
+      115,
+      116,
+      117
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      41,
+      42,
+      57,
+      114,
+      115,
+      116,
+      117
+    ],
+    "timingAndCoverage": [
+      6,
+      46,
+      51,
+      52,
+      59,
+      62,
+      64,
+      71,
+      82,
+      83,
+      85,
+      91,
+      92,
+      98,
+      99,
+      100,
+      101,
+      107,
+      109,
+      114,
+      115,
+      116,
+      117
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "chilled_water_pressure_delta",
+    "chilled_water_pressure_delta_setpoint",
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pressure_delta",
+    "chilled_water_pressure_delta_setpoint",
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pressure_delta": {
+      "scale": "PA",
+      "type": "double"
+    },
+    "chilled_water_pressure_delta_setpoint": {
+      "scale": "PA",
+      "type": "double"
+    },
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pressure_delta",
+      "chilled_water_pressure_delta_setpoint",
+      "chilled_water_pump_command",
+      "chilled_water_volume_flow_rate",
+      "chiller_operating_status",
+      "operating_status",
+      "pump_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

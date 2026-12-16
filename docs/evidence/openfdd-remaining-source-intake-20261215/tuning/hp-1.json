@@ -1,0 +1,113 @@
+{
+  "confirm_seconds": 600,
+  "delete_python_candidate": false,
+  "description": "Discharge cold when heating",
+  "equipment_kinds": [
+    "heatpump"
+  ],
+  "optional_roles": [
+    "compressor_operating_status",
+    "supply_fan_operating_status",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 10.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "min_sat": {
+      "control": "slider",
+      "default": 29.444444,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "min_sat",
+      "kind": "absolute_temperature",
+      "label": "Min discharge SAT",
+      "max": 43.333333,
+      "min": 21.111111,
+      "sql_placeholder": "MIN_SAT",
+      "step": 0.555556,
+      "unit": "DEG_C"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    },
+    "zone_cold": {
+      "control": "slider",
+      "default": 20.555556,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "zone_cold",
+      "kind": "absolute_temperature",
+      "label": "Zone cold threshold",
+      "max": 22.222222,
+      "min": 15.555556,
+      "sql_placeholder": "ZONE_COLD",
+      "step": 0.277778,
+      "unit": "DEG_C"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "FAN_ON_MIN",
+    "MIN_SAT",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF",
+    "STARTUP_DELAY_ROWS_PRECEDING",
+    "ZONE_COLD"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "discharge_air_temperature",
+    "zone_air_temperature",
+    "supply_fan_command"
+  ],
+  "rule_id": "HP-1",
+  "sql_file": "hp1_discharge_cold.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "STARTUP_DELAY_MIN": 10.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

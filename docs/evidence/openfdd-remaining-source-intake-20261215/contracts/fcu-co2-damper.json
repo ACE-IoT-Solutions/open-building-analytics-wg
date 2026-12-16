@@ -1,0 +1,251 @@
+{
+  "sourceRuleId": "FCU-CO2-DAMPER",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/fcu_co2_damper.sql",
+    "start": 1,
+    "end": 72,
+    "sha256": "160df843e05bfce64186f7484ea45b02b2a3229fb8f1c22515b1a159f024f5fc"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5374,
+    "end": 5424
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "High valid CO2 with low outdoor-air damper command",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "discharge_air_temperature",
+      "zone_air_temperature",
+      "heating_valve_position_command",
+      "cooling_valve_position_command",
+      "damper_position",
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_co2_damper",
+    "parameters": {
+      "co2_high_ppm": {
+        "default": 1000,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "High CO2",
+        "max": 2000,
+        "min": 600,
+        "sql_placeholder": "CO2_HIGH_PPM",
+        "step": 50,
+        "unit": "PPM"
+      },
+      "damper_low": {
+        "default": 10.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Low damper command",
+        "max": 50.0,
+        "min": 0,
+        "sql_placeholder": "DAMPER_LOW",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "zone_air_co2",
+      "damper_position_command"
+    ],
+    "rule_id": "FCU-CO2-DAMPER",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_co2_damper.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=F\\ \\land\\ 300\\le \\mathrm{CO_2}(t)\\ \\land\\ \\mathrm{CO_2}(t)>C_{hi}\\ \\land\\ d_{cmd}(t)<d_{low}",
+    "where": [
+      [
+        "\\mathrm{CO_2}",
+        "zone carbon dioxide, ppm (readings below 300 ppm are invalid and ignored)"
+      ],
+      [
+        "d_{cmd}",
+        "outdoor-air damper command, %"
+      ],
+      [
+        "F",
+        "fan on"
+      ],
+      [
+        "C_{hi}",
+        "high CO2 limit",
+        "co2_high_ppm"
+      ],
+      [
+        "d_{low}",
+        "low damper command",
+        "damper_low"
+      ]
+    ],
+    "why": "High carbon dioxide means the zone needs more fresh air. If the outdoor-air damper stays nearly closed then, the zone is under-ventilated."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2679,
+      "end": 2685
+    },
+    "computeExpression": "fcu_co2_damper",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "fcu_co2_damper",
+        "start": 1849,
+        "end": 1852
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FCU-CO2-DAMPER"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      11,
+      12,
+      18,
+      27,
+      34,
+      52,
+      68,
+      70
+    ],
+    "missingAndAssessment": [
+      11,
+      12,
+      18,
+      27,
+      70
+    ],
+    "timingAndCoverage": [
+      21,
+      22,
+      29,
+      32,
+      34,
+      41,
+      52,
+      53,
+      55,
+      58,
+      61,
+      62,
+      63,
+      64,
+      68,
+      69,
+      70
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_co2",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_co2",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_air_co2": {
+      "scale": "PPM",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "cooling_valve_position_command",
+      "damper_position",
+      "damper_position_command",
+      "discharge_air_temperature",
+      "heating_valve_position_command",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "zone_air_co2",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

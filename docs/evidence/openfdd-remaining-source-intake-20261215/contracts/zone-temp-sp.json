@@ -1,0 +1,244 @@
+{
+  "sourceRuleId": "ZONE-TEMP-SP",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/zone_temp_sp.sql",
+    "start": 1,
+    "end": 120,
+    "sha256": "600fe48374ad52fb00367940c3695d280d0cbc2238204ab6ae1496416c51d998"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 212,
+    "end": 269
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Zone temperature beyond its cooling or heating setpoint by 2.8 K while occupied (ASHRAE 55); a single setpoint judges both sides when it is the only one bound. VAV-1 scores a fixed band instead. An implausible sensor reading (a planted 80 degC) faults here too, and SV-RANGE flags the root cause. No occupancy source is NOT_ASSESSED_NO_OCCUPANCY",
+    "equipment_kinds": [
+      "vav",
+      "zone_other",
+      "heatpump",
+      "baseboard"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "zone_cooling_air_temperature_setpoint",
+      "zone_heating_air_temperature_setpoint",
+      "zone_air_temperature_setpoint",
+      "occupancy_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "zone_temp_sp",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "require_occupied": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require occupied",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_OCCUPIED",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "temp_tol": {
+        "default": 2.777778,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Setpoint tolerance",
+        "max": 5.555556,
+        "min": 0.555556,
+        "sql_placeholder": "TEMP_TOL",
+        "step": 0.277778,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "zone_air_temperature"
+    ],
+    "rule_id": "ZONE-TEMP-SP",
+    "run_proof_note": "zone comfort while occupied; independent of the air handler running",
+    "sql_file": "zone_temp_sp.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=O(t)\\ \\land\\ \\big(T_z(t)>T_{clg}(t)+\\delta\\ \\lor\\ T_z(t)<T_{htg}(t)-\\delta\\big)",
+    "note": "A sample with no zone temperature is unknown, never a fault. With `require_occupied` set to 0 the occupancy test is skipped.",
+    "where": [
+      [
+        "T_z",
+        "zone air temperature, degC"
+      ],
+      [
+        "O",
+        "occupied: true unless the occupancy point says unoccupied (an unoccupied label such as unoccupied, off, night or setback, or a numeric value of 0.05 or less); an unknown occupancy sample counts as occupied; with no occupancy point bound the equipment is not assessed"
+      ],
+      [
+        "T_{clg}, T_{htg}",
+        "zone cooling and heating air temperature setpoints, degC; a side with no setpoint of its own uses the single zone air temperature setpoint, and a side with neither is not judged"
+      ],
+      [
+        "\\delta",
+        "tolerance beyond the setpoint, K",
+        "temp_tol"
+      ]
+    ],
+    "why": "A zone that sits well away from its own setpoint while occupied is not being conditioned: the plant, the box or the sensor has a problem. VAV-1 scores a fixed comfort band; this rule scores the miss against the zone's cooling and heating setpoints, so a setback-aware or reset setpoint is respected. ASHRAE 55 sets the comfort range."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2732,
+      "end": 2741
+    },
+    "computeExpression": "zone_temp_sp",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "zone_temp_sp",
+        "start": 1514,
+        "end": 1525
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "ZONE-TEMP-SP"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      9,
+      17,
+      21,
+      22,
+      32,
+      35,
+      47,
+      57,
+      64,
+      82,
+      110,
+      115,
+      116,
+      117,
+      118
+    ],
+    "missingAndAssessment": [
+      8,
+      9,
+      17,
+      21,
+      33,
+      36,
+      41,
+      57,
+      118
+    ],
+    "timingAndCoverage": [
+      3,
+      10,
+      51,
+      52,
+      59,
+      62,
+      64,
+      71,
+      82,
+      83,
+      85,
+      91,
+      92,
+      98,
+      99,
+      100,
+      101,
+      107,
+      110,
+      115,
+      116,
+      117,
+      118
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "occupancy_status",
+    "zone_air_temperature",
+    "zone_air_temperature_setpoint",
+    "zone_cooling_air_temperature_setpoint",
+    "zone_heating_air_temperature_setpoint"
+  ],
+  "sqlReferencedRoles": [
+    "occupancy_status",
+    "zone_air_temperature",
+    "zone_air_temperature_setpoint",
+    "zone_cooling_air_temperature_setpoint",
+    "zone_heating_air_temperature_setpoint"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "occupancy_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "zone_air_temperature_setpoint": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "zone_cooling_air_temperature_setpoint": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "zone_heating_air_temperature_setpoint": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "occupancy_status",
+      "zone_air_temperature",
+      "zone_air_temperature_setpoint",
+      "zone_cooling_air_temperature_setpoint",
+      "zone_heating_air_temperature_setpoint"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

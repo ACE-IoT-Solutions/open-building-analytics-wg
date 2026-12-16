@@ -1,0 +1,111 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "Relative humidity outside 30 to 60 %RH while occupied (a common band, tunable; ASHRAE 170 spaces differ). Zones use zone RH, air handlers return-air RH while the supply fan runs (an air handler with no fan point is not assessed). No occupancy source is NOT_ASSESSED_NO_OCCUPANCY",
+  "equipment_kinds": [
+    "vav",
+    "zone_other",
+    "heatpump",
+    "baseboard",
+    "ahu"
+  ],
+  "optional_roles": [
+    "zone_air_relative_humidity",
+    "return_air_relative_humidity",
+    "occupancy_status",
+    "supply_fan_operating_status",
+    "supply_fan_command"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct"
+  ],
+  "pandas_function": "zone_rh",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "require_occupied": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_occupied",
+      "kind": "boolean",
+      "label": "Require occupied",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_OCCUPIED",
+      "step": 1.0,
+      "unit": "boolean"
+    },
+    "rh_hi": {
+      "control": "slider",
+      "default": 60,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "rh_hi",
+      "kind": "dimensionless",
+      "label": "Humidity high",
+      "max": 90,
+      "min": 50,
+      "sql_placeholder": "RH_HI",
+      "step": 1,
+      "unit": "PERCENT_RH"
+    },
+    "rh_lo": {
+      "control": "slider",
+      "default": 30,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "rh_lo",
+      "kind": "dimensionless",
+      "label": "Humidity low",
+      "max": 45,
+      "min": 10,
+      "sql_placeholder": "RH_LO",
+      "step": 1,
+      "unit": "PERCENT_RH"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "POLL_SECONDS",
+    "REQUIRE_OCCUPIED",
+    "RH_HI",
+    "RH_LO"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P1",
+  "required_roles": [],
+  "rule_id": "ZONE-RH",
+  "sql_file": "zone_rh.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "a zone is judged on its own humidity sensor; an air handler is judged on return-air humidity only while its supply fan is proven running (status above 0.05, else command above 0.5)",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "require_operational_gate",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

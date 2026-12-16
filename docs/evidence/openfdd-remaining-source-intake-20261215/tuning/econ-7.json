@@ -1,0 +1,166 @@
+{
+  "confirm_seconds": 600,
+  "delete_python_candidate": false,
+  "description": "Economizer OK but not economizing",
+  "equipment_kinds": [
+    "ahu"
+  ],
+  "optional_roles": [
+    "weather_service_air_temperature",
+    "weather_service_air_dew_point_temperature",
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status",
+    "compressor_operating_status",
+    "chiller_operating_status",
+    "chiller_electric_current",
+    "chiller_electric_power"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "clg_open_min": {
+      "control": "slider",
+      "default": 5.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "clg_open_min",
+      "kind": "percent",
+      "label": "Cooling valve open minimum",
+      "max": 50.0,
+      "min": 0.0,
+      "sql_placeholder": "CLG_OPEN_MIN",
+      "step": 1.0,
+      "unit": "PERCENT"
+    },
+    "confirm_min": {
+      "control": "slider",
+      "default": 10.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "econ7_damper_min": {
+      "control": "slider",
+      "default": 50.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "econ7_damper_min",
+      "kind": "percent",
+      "label": "Economizing damper threshold",
+      "max": 90.0,
+      "min": 20.0,
+      "sql_placeholder": "ECON7_DAMPER_MIN",
+      "step": 2.0,
+      "unit": "PERCENT"
+    },
+    "econ7_db_max": {
+      "control": "slider",
+      "default": 22.222222,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "econ7_db_max",
+      "kind": "absolute_temperature",
+      "label": "Econ-OK dry-bulb max",
+      "max": 26.666667,
+      "min": 18.333333,
+      "sql_placeholder": "ECON7_DB_MAX",
+      "step": 0.555556,
+      "unit": "DEG_C"
+    },
+    "econ7_db_min": {
+      "control": "slider",
+      "default": 1.666667,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "econ7_db_min",
+      "kind": "absolute_temperature",
+      "label": "Econ-OK dry-bulb floor (freeze guard)",
+      "max": 10.0,
+      "min": -6.666667,
+      "sql_placeholder": "ECON7_DB_MIN",
+      "step": 0.555556,
+      "unit": "DEG_C"
+    },
+    "econ7_dp_max": {
+      "control": "slider",
+      "default": 15.555556,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "econ7_dp_max",
+      "kind": "absolute_temperature",
+      "label": "Econ-OK dew point max",
+      "max": 20.0,
+      "min": 7.222222,
+      "sql_placeholder": "ECON7_DP_MAX",
+      "step": 0.555556,
+      "unit": "DEG_C"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CLG_OPEN_MIN",
+    "CONFIRM_ROWS",
+    "ECON7_DAMPER_MIN",
+    "ECON7_DB_MAX",
+    "ECON7_DB_MIN",
+    "ECON7_DP_MAX",
+    "FAN_ON_MIN",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF",
+    "STARTUP_DELAY_ROWS_PRECEDING"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "outdoor_air_intake_damper_position_command",
+    "cooling_valve_position_command"
+  ],
+  "rule_id": "ECON-7",
+  "sql_file": "econ7_ok_not_economizing.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "STARTUP_DELAY_MIN": 10.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

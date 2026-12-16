@@ -1,0 +1,106 @@
+{
+  "confirm_seconds": 900,
+  "controls_without_sql_effect": [],
+  "delete_python_candidate": false,
+  "description": "VAV leave vs parent AHU SAT (fedBy)",
+  "equipment_kinds": [
+    "vav"
+  ],
+  "optional_roles": [
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "delta": {
+      "control": "slider",
+      "default": 4.444444444,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "delta",
+      "kind": "temperature_difference",
+      "label": "Leave Δ vs AHU SAT",
+      "max": 13.888888889,
+      "min": 1.111111111,
+      "sql_placeholder": "DELTA",
+      "step": 0.277777778,
+      "unit": "K"
+    },
+    "flow_on_min": {
+      "control": "slider",
+      "default": 11.798675,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "flow_on_min",
+      "kind": "volumetric_flow",
+      "label": "Airflow-on min",
+      "max": 94.3894,
+      "min": 0.0,
+      "sql_placeholder": "FLOW_ON_MIN",
+      "step": 2.359735,
+      "unit": "L-PER-SEC"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "step": 1.0,
+      "unit": "boolean",
+      "sql_placeholder": "REQUIRE_RUN_PROOF"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "DELTA",
+    "FAN_ON_MIN",
+    "FLOW_ON_MIN",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF",
+    "STARTUP_DELAY_ROWS_PRECEDING"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "terminal_unit_discharge_air_temperature",
+    "air_handling_unit_discharge_air_temperature",
+    "discharge_air_volume_flow_rate"
+  ],
+  "rule_id": "VAV-AHU-LEAVE",
+  "sql_file": "vav_ahu_leave.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "STARTUP_DELAY_MIN": 10.0
+  }
+}

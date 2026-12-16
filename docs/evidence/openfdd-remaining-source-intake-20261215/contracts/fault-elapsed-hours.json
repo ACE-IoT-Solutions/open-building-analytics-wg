@@ -1,0 +1,150 @@
+{
+  "sourceRuleId": "FAULT-ELAPSED-HOURS",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/fault_elapsed_hours.sql",
+    "start": 1,
+    "end": 42,
+    "sha256": "40aed391b37b4ea7eadb4d50b1b12ed9249da8ff02d8bf5d041ea3564299224e"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 388,
+    "end": 426
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Comfort fault sample count → hours",
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_samples",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "zone_t_hi": {
+        "default": 24.444444,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort high",
+        "max": 29.444444,
+        "min": 22.222222,
+        "sql_placeholder": "ZONE_T_HI",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "zone_t_lo": {
+        "default": 20.0,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort low",
+        "max": 22.222222,
+        "min": 15.555556,
+        "sql_placeholder": "ZONE_T_LO",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "zone_air_temperature"
+    ],
+    "rule_id": "FAULT-ELAPSED-HOURS",
+    "run_proof_note": "aggregates fault flags of other rules",
+    "sql_file": "fault_elapsed_hours.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "H=\\frac{1}{3600}\\sum_i \\Delta t_i\\cdot\\mathbb{1}\\big[T_{z,i}<T_{lo}\\ \\lor\\ T_{z,i}>T_{hi}\\big],\\qquad \\mathrm{fault\\_pct}=100\\,\\frac{H}{H_{covered}}",
+    "kind": "metric",
+    "where": [
+      [
+        "T_{z,i}",
+        "zone air temperature, degC"
+      ],
+      [
+        "\\Delta t_i",
+        "time to the next sample, s (zero after a gap over 1 h)"
+      ],
+      [
+        "T_{lo}",
+        "comfort low",
+        "zone_t_lo"
+      ],
+      [
+        "T_{hi}",
+        "comfort high",
+        "zone_t_hi"
+      ]
+    ],
+    "why": "A summary: hours the zone temperature was outside the comfort band, and their share of the covered time. It looks at the zone temperature only, not at other rules."
+  },
+  "pandasSource": null,
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FAULT-ELAPSED-HOURS"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      16,
+      23,
+      31,
+      33,
+      38
+    ],
+    "missingAndAssessment": [
+      16,
+      23,
+      40
+    ],
+    "timingAndCoverage": [
+      6,
+      12,
+      23,
+      26,
+      33,
+      36,
+      38,
+      40
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_samples",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "sql-only analytics/utility; not a pandas diagnostic twin",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

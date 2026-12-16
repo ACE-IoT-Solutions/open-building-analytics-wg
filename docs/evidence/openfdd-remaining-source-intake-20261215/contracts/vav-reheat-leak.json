@@ -1,0 +1,295 @@
+{
+  "sourceRuleId": "VAV-REHEAT-LEAK",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/vav_reheat_leak.sql",
+    "start": 1,
+    "end": 116,
+    "sha256": "5d48ebffaf9b0f53b4b66c3435f905fa4f37ff1f5a781f950a84292fed159bdb"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 3820,
+    "end": 3896
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Reheat valve leaking (shut valve, air still warms)",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "eps_rise": {
+        "default": 1.666666667,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Leak temp rise",
+        "max": 8.333333333,
+        "min": 0.277777778,
+        "sql_placeholder": "EPS_RISE",
+        "step": 0.277777778,
+        "unit": "K"
+      },
+      "flow_on_min": {
+        "default": 11.798675,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow-on min",
+        "max": 94.3894,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_ON_MIN",
+        "step": 2.359735,
+        "unit": "L-PER-SEC"
+      },
+      "htg_inactive_max": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Reheat valve inactive max",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "HTG_INACTIVE_MAX",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "terminal_unit_heating_valve_position_command",
+      "terminal_unit_discharge_air_temperature",
+      "terminal_unit_inlet_air_temperature",
+      "discharge_air_volume_flow_rate"
+    ],
+    "rule_id": "VAV-REHEAT-LEAK",
+    "sql_file": "vav_reheat_leak.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\dot V(t)>q_{on}\\ \\land\\ h(t)\\le h_{max}\\ \\land\\ T_{dis}(t)-T_{in}(t)>\\varepsilon",
+    "note": "An unbound or missing valve command, temperature or airflow is not assessed.",
+    "where": [
+      [
+        "T_{dis}, T_{in}",
+        "box discharge and inlet air temperature, degC"
+      ],
+      [
+        "h",
+        "reheat valve command, %"
+      ],
+      [
+        "\\dot V",
+        "box airflow, L/s"
+      ],
+      [
+        "q_{on}",
+        "air-flowing limit (the airflow point must be bound)",
+        "flow_on_min"
+      ],
+      [
+        "h_{max}",
+        "highest command that still counts as shut",
+        "htg_inactive_max"
+      ],
+      [
+        "\\varepsilon",
+        "temperature rise that counts as a leak",
+        "eps_rise"
+      ]
+    ],
+    "why": "With the reheat valve commanded shut and air flowing, the box discharge should be at the duct inlet temperature. Discharge warmer than the inlet by more than the tolerance means the reheat valve is leaking hot water. The same leaking-valve test as FC15 (air handler heating coil) and FCU-VALVE-PASS-HTG (fan coil)."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2784,
+      "end": 2792
+    },
+    "computeExpression": "vav_reheat_leak",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "vav_reheat_leak",
+        "start": 1627,
+        "end": 1641
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "VAV-REHEAT-LEAK"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      12,
+      24,
+      25,
+      35,
+      36,
+      37,
+      38,
+      42,
+      44,
+      54,
+      61,
+      79,
+      106,
+      111,
+      112,
+      113,
+      114
+    ],
+    "missingAndAssessment": [
+      6,
+      10,
+      12,
+      24,
+      25,
+      37,
+      54,
+      111,
+      112,
+      113,
+      114
+    ],
+    "timingAndCoverage": [
+      6,
+      10,
+      43,
+      48,
+      49,
+      56,
+      59,
+      61,
+      68,
+      79,
+      80,
+      82,
+      88,
+      89,
+      95,
+      96,
+      97,
+      98,
+      104,
+      106,
+      111,
+      112,
+      113,
+      114
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "discharge_air_volume_flow_rate",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_discharge_air_temperature",
+    "terminal_unit_heating_valve_position_command",
+    "terminal_unit_inlet_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "discharge_air_volume_flow_rate",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_discharge_air_temperature",
+    "terminal_unit_heating_valve_position_command",
+    "terminal_unit_inlet_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "discharge_air_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "terminal_unit_discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "terminal_unit_heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "terminal_unit_inlet_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "discharge_air_volume_flow_rate",
+      "operating_status",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "terminal_unit_discharge_air_temperature",
+      "terminal_unit_heating_valve_position_command",
+      "terminal_unit_inlet_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

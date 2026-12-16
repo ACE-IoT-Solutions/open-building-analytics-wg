@@ -1,0 +1,257 @@
+{
+  "sourceRuleId": "MECH-OAT-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/mech_oat_1.sql",
+    "start": 1,
+    "end": 141,
+    "sha256": "c769c6d2361343478f0141897b35ef6c2f4238dfaf2e03a70c6d4a4243a8882a"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 3194,
+    "end": 3240
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Mechanical cooling below 15.6 °C web OAT",
+    "equipment_kinds": [
+      "ahu",
+      "chiller",
+      "heatpump"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "compressor_operating_status",
+      "chiller_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "mech_oat_max": {
+        "default": 15.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Mech-cool OAT ceiling",
+        "max": 18.333333,
+        "min": 7.222222,
+        "sql_placeholder": "MECH_OAT_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "weather_service_air_temperature"
+    ],
+    "rule_id": "MECH-OAT-1",
+    "run_proof_note": "needs cold-weather samples even when proof drops; carries its own mechanical-cooling proof",
+    "sql_file": "mech_oat_1.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=T_{wx}(t)<T_{max}\\ \\land\\ M(t)",
+    "where": [
+      [
+        "T_{wx}",
+        "web outdoor dry-bulb (equipment weather column, else the site weather table within 25 min), degC"
+      ],
+      [
+        "M",
+        "mechanical cooling proven. One proof is chosen per equipment: the first of compressor status (above 0.05), chiller status (above 0.05), chiller current (above 5 A) and chiller power (above 1 kW) that is ever on in the window, else the first one bound"
+      ],
+      [
+        "T_{max}",
+        "outdoor limit",
+        "mech_oat_max"
+      ]
+    ],
+    "why": "Below about 15.6 degC outdoors, free cooling should do the work. Proven compressor or chiller cooling at those temperatures is outside the intended operating band."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2527,
+      "end": 2548
+    },
+    "computeExpression": "__import__('open_fdd.rules.economizer_weather', fromlist=['mech_oat1_compute']).mech_oat1_compute",
+    "functions": [
+      {
+        "path": "open_fdd/rules/economizer_weather.py",
+        "name": "mech_oat1_compute",
+        "start": 132,
+        "end": 144
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "MECH-OAT-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      14,
+      21,
+      32,
+      39,
+      40,
+      41,
+      42,
+      43,
+      51,
+      52,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      70,
+      81,
+      88,
+      106,
+      132,
+      137,
+      139
+    ],
+    "missingAndAssessment": [
+      14,
+      40,
+      41,
+      42,
+      43,
+      63,
+      81,
+      139
+    ],
+    "timingAndCoverage": [
+      21,
+      75,
+      76,
+      83,
+      86,
+      88,
+      95,
+      106,
+      107,
+      109,
+      115,
+      116,
+      122,
+      123,
+      124,
+      125,
+      131,
+      132,
+      137,
+      138,
+      139
+    ],
+    "weatherAndRelatedEquipment": [
+      7,
+      8,
+      9,
+      12,
+      13,
+      14,
+      16,
+      18,
+      19,
+      20,
+      21,
+      23,
+      25,
+      26,
+      28,
+      30,
+      31,
+      32,
+      38,
+      39,
+      45,
+      46,
+      63,
+      64
+    ]
+  },
+  "declaredRoles": [
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "weather_service_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "weather_service_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chiller_electric_current": {
+      "scale": "A",
+      "type": "double"
+    },
+    "chiller_electric_power": {
+      "scale": "KiloW",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "weather_service_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chiller_electric_current",
+      "chiller_electric_power",
+      "chiller_operating_status",
+      "compressor_operating_status",
+      "weather_service_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

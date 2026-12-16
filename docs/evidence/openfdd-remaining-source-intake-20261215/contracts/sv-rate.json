@@ -1,0 +1,289 @@
+{
+  "sourceRuleId": "SV-RATE",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/sv_rate.sql",
+    "start": 1,
+    "end": 178,
+    "sha256": "a326fdbe497354371efec4b731cadb7fd92cadf86ff71834b4b6fa504783e69d"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 2004,
+    "end": 2077
+  },
+  "registry": {
+    "aliases": [
+      "SV-SLEW"
+    ],
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Context-aware sensor rate of change",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "chiller",
+      "boiler",
+      "weather",
+      "zone_other",
+      "heatpump"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "outdoor_air_intake_temperature",
+      "mixed_air_temperature",
+      "zone_air_temperature",
+      "return_air_temperature",
+      "discharge_air_temperature",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "series_id",
+      "sensor_role",
+      "fault_hours",
+      "covered_hours"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "sensor_span": {
+        "default": 100.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Sensor span",
+        "max": 500.0,
+        "min": 1.0,
+        "sql_placeholder": "SENSOR_SPAN",
+        "step": 1.0,
+        "unit": "unit"
+      },
+      "steady_fault_per_hour": {
+        "default": 3.333333,
+        "frontend_control": "slider",
+        "kind": "temperature_rate",
+        "label": "Steady-state slew limit",
+        "max": 33.333333,
+        "min": 0.555556,
+        "sql_placeholder": "STEADY_FAULT_PER_HOUR",
+        "step": 0.277778,
+        "unit": "K-PER-HR"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SV-RATE",
+    "sql_file": "sv_rate.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c_s(t)=\\frac{\\lvert x_s(t)-x_s(t^-)\\rvert}{t-t^-}>r\\,\\frac{S}{100}\\ \\ \\text{at}\\ t\\ \\text{and at}\\ t^-",
+    "note": "The rate must be exceeded on two consecutive intervals.",
+    "where": [
+      [
+        "x_s",
+        "reading of sensor s; 5 air-temperature roles are checked (outdoor, mixed, return, discharge and zone air), degC"
+      ],
+      [
+        "t-t^-",
+        "time between samples, h (a gap over 1 h is not tested)"
+      ],
+      [
+        "r",
+        "rate limit",
+        "steady_fault_per_hour"
+      ],
+      [
+        "S",
+        "sensor span scale",
+        "sensor_span"
+      ]
+    ],
+    "why": "A sensor that keeps changing faster than the process can follow is suspect even when no single jump is large."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2245,
+      "end": 2266
+    },
+    "computeExpression": "_sv_rate_compute",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "_sv_rate_compute",
+        "start": 71,
+        "end": 74
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "SV-RATE"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      7,
+      13,
+      26,
+      32,
+      36,
+      48,
+      54,
+      55,
+      60,
+      63,
+      68,
+      69,
+      74,
+      78,
+      81,
+      89,
+      101,
+      108,
+      119,
+      120,
+      121,
+      133,
+      134,
+      135,
+      141,
+      146,
+      154,
+      162,
+      164,
+      168,
+      174,
+      175
+    ],
+    "missingAndAssessment": [
+      5,
+      7,
+      36,
+      43,
+      60,
+      61,
+      74,
+      77,
+      81,
+      89,
+      101,
+      108,
+      119,
+      120,
+      134,
+      174,
+      175
+    ],
+    "timingAndCoverage": [
+      5,
+      30,
+      31,
+      32,
+      49,
+      60,
+      72,
+      76,
+      94,
+      95,
+      96,
+      102,
+      104,
+      119,
+      128,
+      135,
+      136,
+      139,
+      141,
+      144,
+      145,
+      148,
+      149,
+      150,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      162,
+      163,
+      164,
+      168,
+      169,
+      174,
+      175
+    ],
+    "weatherAndRelatedEquipment": [
+      58,
+      76,
+      87
+    ]
+  },
+  "declaredRoles": [
+    "discharge_air_temperature",
+    "mixed_air_temperature",
+    "operating_status",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "discharge_air_temperature",
+      "mixed_air_temperature",
+      "operating_status",
+      "outdoor_air_intake_temperature",
+      "return_air_temperature",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "series_id",
+      "sensor_role",
+      "fault_hours",
+      "covered_hours"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

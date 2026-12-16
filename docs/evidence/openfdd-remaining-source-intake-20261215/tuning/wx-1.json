@@ -1,0 +1,62 @@
+{
+  "confirm_seconds": 300,
+  "controls_without_sql_effect": [],
+  "delete_python_candidate": false,
+  "description": "OA temperature spike",
+  "equipment_kinds": [
+    "weather"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 5.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "spike_limit": {
+      "control": "slider",
+      "default": 8.888889,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "spike_limit",
+      "kind": "temperature_difference",
+      "label": "Spike limit",
+      "max": 22.222222,
+      "min": 2.222222,
+      "sql_placeholder": "SPIKE_LIMIT",
+      "step": 0.555556,
+      "unit": "K"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "POLL_SECONDS",
+    "SPIKE_LIMIT"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "outdoor_air_intake_temperature"
+  ],
+  "rule_id": "WX-1",
+  "sql_file": "wx1_oa_spike.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "weather-source sanity; no running equipment is judged"
+}

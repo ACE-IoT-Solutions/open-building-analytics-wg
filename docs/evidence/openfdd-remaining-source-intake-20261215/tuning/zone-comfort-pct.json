@@ -1,0 +1,66 @@
+{
+  "confirm_seconds": 0,
+  "delete_python_candidate": false,
+  "description": "Percent of samples in comfort band",
+  "output_columns": [
+    "equipment_id",
+    "comfort_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "zone_t_hi": {
+      "control": "slider",
+      "default": 24.444444444,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "zone_t_hi",
+      "kind": "absolute_temperature",
+      "label": "Zone comfort high",
+      "max": 29.444444444,
+      "min": 22.222222222,
+      "sql_placeholder": "ZONE_T_HI",
+      "step": 0.277777778,
+      "unit": "DEG_C"
+    },
+    "zone_t_lo": {
+      "control": "slider",
+      "default": 20.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "zone_t_lo",
+      "kind": "absolute_temperature",
+      "label": "Zone comfort low",
+      "max": 22.222222222,
+      "min": 15.555555556,
+      "sql_placeholder": "ZONE_T_LO",
+      "step": 0.277777778,
+      "unit": "DEG_C"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "ZONE_T_HI",
+    "ZONE_T_LO"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "zone_air_temperature"
+  ],
+  "rule_id": "ZONE-COMFORT-PCT",
+  "sql_file": "zone_comfort_pct.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "zone comfort statistic, not an equipment fault",
+  "internal_constants": {
+    "CONFIRM_SECONDS": 0.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "confirm_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing and a confirm delay that had no effect in this SQL are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

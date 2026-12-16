@@ -1,0 +1,352 @@
+"""Evidence authoring arithmetic, not a native rule evaluator. No upstream imports or queries.
+Inputs and row judgments/event annotations below are authored separately. Fraction only sums
+explicitly supplied judgments/events under the already-reviewed source timing equations.
+"""
+import copy, datetime, hashlib, json, pathlib
+from fractions import Fraction as F
+P=pathlib.Path('/tmp/oba-openfdd-next-source-contract-20261215/docs/evidence/openfdd-schedule-runtime-source-contract-20261215')
+E=P/'expanded-freeze'; E.mkdir(exist_ok=True)
+PRO='openfdd-schedule-runtime-pg17.12-source-v1'
+records=[]
+def dec(f):
+    f=F(f); return int(f) if f.denominator==1 else float(f)
+def rat(f): return str(F(f))
+def clock(s):
+    micros=F(s)*1000000; assert micros.denominator==1
+    dt=datetime.datetime(2026,1,1,tzinfo=datetime.timezone.utc)+datetime.timedelta(microseconds=int(micros))
+    return dt.isoformat(timespec='microseconds').replace('+00:00','Z')
+def req(r,t,c,p=None):
+    return {'profile':PRO,'ruleId':r,'equipment':{'id':'fixture-equipment-A','kind':'ahu','siteId':'fixture-site-A','bindingWitness':'authored-source-fixture; no physical binding approval'},'timestampsUtc':[clock(x) for x in t],'columns':copy.deepcopy(c),'params':p or {},'pollSeconds':300}
+def save(r,name,request,answer,coverage,notes):
+    slug=r.lower(); d=E/'requests'/slug; a=E/'answers'/slug; d.mkdir(parents=True,exist_ok=True);a.mkdir(parents=True,exist_ok=True)
+    ip=d/(name+'.json'); ap=a/(name+'.json')
+    ip.write_text(json.dumps(request,indent=2,allow_nan=False)+'\n')
+    ap.write_text(json.dumps({'caseId':slug+'/'+name,'basis':'independent hand-declared row/event judgments plus exact Fraction arithmetic; pre-source execution','status':'hand freeze; independent peer review pending','expectation':answer,'coverage':coverage,'derivation':notes},indent=2)+'\n')
+    records.append({'id':slug+'/'+name,'input':str(ip.relative_to(E)),'answer':str(ap.relative_to(E)),'coverage':coverage,'outcome':answer['kind']})
+def sched(r,name,t,cols,raw,params=None,counted=None,on=None,assessment=None,window=None,coverage=None,note=''):
+    t=list(map(F,t)); n=len(t); assert len(raw)==n
+    held=[b-a if 0<b-a<=3600 else F(0) for a,b in zip(t,t[1:])]+[F(0)]
+    counted=held[:] if counted is None else [h if b else F(0) for h,b in zip(held,counted)]
+    seconds=(params or {}).get('confirm_seconds',3600 if r=='SCHED-247' else 1800)
+    # These prefixes summarize declared raw bits only; role/proof interpretation is hand-declared per call.
+    prefix=[]; z=F(0)
+    for i,b in enumerate(raw):
+        if i==0 or b!=raw[i-1] or t[i]-t[i-1]>3600:z=F(0)
+        z+=counted[i] if r=='SCHED-247' else held[i]
+        prefix.append(z)
+    conf=[bool(b and z>=seconds) for b,z in zip(raw,prefix)]
+    total=sum(counted,F(0)); fault=sum((h for h,b in zip(counted,conf) if b),F(0))
+    sm={'fault_hours':rat(fault/3600),'covered_hours':rat(total/3600),'fault_pct':rat(100*fault/total) if total else None}
+    if r=='SCHED-247':
+        assert on is not None and assessment is not None
+        on_s=sum((h for h,b in zip(counted,on) if b),F(0)); w=t[-1]-t[0]
+        sm.update(window_hours=rat(w/3600),proven_on_hours=rat(on_s/3600),proven_off_hours=rat((total-on_s)/3600),unknown_hours=rat((w-total)/3600),assessment=assessment)
+        if assessment!='assessed':sm['fault_hours']=sm['fault_pct']=None
+    trace={'raw':list(map(bool,raw)),'confirmed':conf,'heldSeconds':[rat(x) for x in held],'countedSeconds':[rat(x) for x in counted]}
+    save(r,name,req(r,t,cols,params),{'kind':'success','summaryExactRationals':sm,'traceExactRationals':trace},coverage or [name],{'sourceArithmetic':'Forward holds are in (0,3600]; last0. Prefix includes current held seconds; entire current interval credited on confirm>=threshold. Source roles/raw/assessment independently declared below.','rowJudgment':note,'rawDeclared':list(map(bool,raw)),'prefixSeconds':[rat(x) for x in prefix],'faultSeconds':rat(fault),'coveredSeconds':rat(total)})
+def s1(name,z=22,fan=1,occ=0,params=None,t=None,raw=None,columns=None,note='',coverage=None):
+    t=t or [0,600,1200,1800];n=len(t)
+    c={'occupancy_status':[occ]*n,'supply_fan_operating_status':[fan]*n,'zone_air_temperature':[z]*n} if columns is None else columns
+    sched('SCHED-1',name,t,c,[True]*n if raw is None else raw,params,coverage=coverage,note=note)
+def motor(name,proof='supply_fan_operating_status',v=1,occ=0,sat=50,params=None,t=None,raw=None,counted=None,columns=None,note='',coverage=None):
+    t=t or [0,600,1200,1800];n=len(t)
+    c={'occupancy_status':[occ]*n,'zone_satisfied_fraction':[sat]*n,proof:[v]*n} if columns is None else columns
+    sched('SCHED-MOTOR-OFFHRS',name,t,c,[True]*n if raw is None else raw,params,counted=counted,coverage=coverage,note=note)
+def always(name,t=None,columns=None,on=None,known=None,assessment='assessed',qualify=True,params=None,note='',coverage=None):
+    t=t or list(range(0,86401,3600));n=len(t)
+    on=[True]*n if on is None else on;known=[True]*n if known is None else known
+    c={'supply_fan_operating_status':[1]*n} if columns is None else columns
+    raw=[bool(assessment=='assessed' and qualify and a and k) for a,k in zip(on,known)]
+    sched('SCHED-247',name,t,c,raw,params,counted=known,on=on,assessment=assessment,coverage=coverage,note=note)
+def sc(name,t,columns,starts=(),shorts=(),coarse=(),valid=None,proof='boiler_operating_status',assessment=None,params=None,note='',coverage=None):
+    # Event timestamps, coarse flags and chosen role are hand annotations; no cycle/proof evaluator exists here.
+    t=list(map(F,t));n=len(t);valid=[True]*n if valid is None else valid
+    starts=list(map(F,starts));shorts=list(map(F,shorts));coarse=list(map(F,coarse)); params=params or {}
+    lim=F('3599.999');ns=[sum(0<=x-e<=lim for e in starts) for x in t];nq=[sum(0<=x-e<=lim for e in shorts) for x in t]
+    ch=[any(0<=x-e<=lim for e in coarse) for x in t]
+    raw=[bool(k and (a>params.get('max_starts_per_hour',6) or b>=params.get('min_short_cycles',3))) for a,b,k in zip(ns,nq,valid)]
+    h=[b-a if 0<b-a<=3600 else F(0) for a,b in zip(t,t[1:])]+[F(0)]
+    counted=[x if k and (not c or r) else F(0) for x,k,c,r in zip(h,valid,ch,raw)]
+    total=sum(counted,F(0));fault=sum((x for x,b in zip(counted,raw) if b),F(0))
+    why=assessment or ('insufficient_trend' if total==0 else 'coarse_floor' if any(c and r and x>0 for c,r,x in zip(ch,raw,counted)) else 'assessed')
+    sm={'fault_hours':rat(fault/3600) if total and why!='no_run_status' else None,'covered_hours':rat(total/3600),'fault_pct':rat(100*fault/total) if total and why!='no_run_status' else None,'assessment':why}
+    save('SHORT-CYCLE',name,req('SHORT-CYCLE',t,columns,params),{'kind':'success','summaryExactRationals':sm,'traceExactRationals':{'raw':raw,'confirmed':raw,'heldSeconds':[rat(x) for x in h],'countedSeconds':[rat(x) for x in counted]}},coverage or [name],{'chosenProofDeclared':proof,'startEventsDeclaredSeconds':[rat(x) for x in starts],'shortEventsDeclaredSeconds':[rat(x) for x in shorts],'coarseEventsDeclaredSeconds':[rat(x) for x in coarse],'validJudgmentDeclared':valid,'startsInSqlRange':ns,'shortsInSqlRange':nq,'coarseInSqlRange':ch,'faultSeconds':rat(fault),'coveredSeconds':rat(total),'handCycleDerivation':note})
+# SCHED-1 direct predicate judgments, inclusive endpoints, literal precision.
+for side,bound in [('low',F('20.5555556')),('high',F('23.888889'))]:
+    for label,d in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        inside=(side=='low' and d>=0) or (side=='high' and d<=0)
+        s1(f'temperature-{side}-{label}',z=dec(bound+d),raw=[inside]*4,note=f'Inclusive band: {side} {label}; raw={inside}.')
+for value in ['20.5555556','20.5555558','20.555556']:
+    s1('low-default-digits-'+value.replace('.','p'),z=float(value),note='Each value is >=SQL low20.5555556; midpoint20.5555558 is below pandas fallback20.555556. No default-digit unification.')
+for value in ['0.049999','0.05','0.050001']:
+    s1('fan-'+value.replace('.','p'),fan=float(value),raw=[F(value)>F('.05')]*4,note='Fan on is strictly>.05.')
+    s1('occupancy-'+value.replace('.','p'),occ=float(value),raw=[F(value)<=F('.05')]*4,note='Numeric occupancy unoccupied is <=.05.')
+for value in ['unoccupied','unocc','off','false','night','standby','setback','no']:
+    s1('occupancy-label-'+value,occ='  '+value.upper()+'  ',note='Source trims/lowercases recognized label; unoccupied true.')
+for label,value,truth in [('numeric-text',' 0.05 ',True),('unknown-label','maintenance',False),('occupied-text','1',False),('negative-text','-2',True),('bad-numeric','not-a-number',False),('null',None,False),('overflow-text','1e99999',False),('nan-text','NaN',False),('infinity-text','Infinity',False),('negative-infinity-text','-Infinity',True)]:
+    s1('occupancy-'+label,occ=value,raw=[truth]*4,note='try_double catches invalid/out-of-range and returnsNULL; PostgreSQL NaN compares greater than finite values, +Infinity>.05 and -Infinity<=.05; string is non-null.')
+for role in ['occupancy_status','supply_fan_operating_status','zone_air_temperature']:
+    for shape in ['absent','all-null','one-null']:
+        c={'occupancy_status':[0]*4,'supply_fan_operating_status':[1]*4,'zone_air_temperature':[22]*4}
+        raw=[True]*4
+        if shape=='absent':del c[role]
+        elif shape=='all-null':c[role]=[None]*4
+        else:c[role][1]=None
+        if role!='zone_air_temperature':raw=[False]*4 if shape!='one-null' else [True,False,True,True]
+        s1(role+'-'+shape,columns=c,raw=raw,note='Zone NULL is fallback; occupancy/fan NULL makes rawfalse but all valid elapsed time remains covered.')
+for confirm in [0,600,1800,3600]:
+    for suffix,last in [('below',F(confirm)-F('0.000001')),('equal',F(confirm)),('above',F(confirm)+F('0.000001'))]:
+        if last<=0:continue
+        # For confirm3600 above, split once so no individual gap exceeds3600.
+        times=[0,last] if last<=3600 else [0,1800,last]
+        s1(f'confirm-{confirm}-{suffix}',params={'confirm_seconds':confirm},t=times,note='Rawalltrue; current-inclusive hold prefix compared to exact confirmation. Above3600 uses two eligible holds.')
+s1('inverted-band',params={'comfort_low':25,'comfort_high':20},raw=[False]*4,note='Both tuners individually in range; source band empty, no reordering.')
+s1('inverted-band-null-fallback',z=None,params={'comfort_low':25,'comfort_high':20},note='NULL zone bypasses inverted band as source fallback.')
+for key,values in [('comfort_low',[10,26.666667]),('comfort_high',[12.777778,32.222222])]:
+    for v in values:
+        inside=(v<=22) if key=='comfort_low' else (v>=22)
+        s1(f'{key}-override-{v}',params={key:v},raw=[inside]*4,note='One tuner override at inclusive allowed endpoint; other default unchanged.')
+# MOTOR proof priority and percent/fraction boundaries.
+mp=['supply_fan_operating_status','pump_operating_status','chilled_water_pump_operating_status','chiller_operating_status','compressor_operating_status','supply_fan_command','chilled_water_pump_command','condenser_water_pump_command','cooling_tower_fan_command']
+for i,role in enumerate(mp):
+    motor('proof-'+role,proof=role,note='Only named own proof is supplied andON.')
+    if i+1<len(mp):
+        c={'occupancy_status':[0]*4,'zone_satisfied_fraction':[50]*4,role:[0]*4,mp[i+1]:[1]*4}
+        motor('priority-off-'+role,columns=c,raw=[False]*4,note='First non-null OFF wins over lower-priority ON.')
+        c[role]=[None]*4
+        motor('priority-null-'+role,columns=c,note='Null higher proof falls through to lower ON.')
+for role in ['occupancy_status','zone_satisfied_fraction','supply_fan_operating_status']:
+    for shape in ['absent','all-null','one-null']:
+        c={'occupancy_status':[0]*4,'zone_satisfied_fraction':[50]*4,'supply_fan_operating_status':[1]*4}
+        if shape=='absent':del c[role]
+        elif shape=='all-null':c[role]=[None]*4
+        else:c[role][1]=None
+        bits=[False]*4 if shape!='one-null' else [True,False,True,True]
+        motor(role+'-'+shape,columns=c,raw=bits,counted=bits,note='Any unknown occupancy/satisfied/proof makes row unassessed; excluded counted interval; false breaks confirmation.')
+for value in ['49.999999','50','50.000001','49.999999998','49.999999999','50.000000000','0.5']:
+    truth=F(value)>=F('49.999999999')
+    motor('satisfied-'+value.replace('.','p'),sat=float(value),raw=[truth]*4,note='Compare input float8 to float8 coercion of exact numeric49.999999999; decimal49.999999998 below, equality literal has identical binary64, 50 above. Supplied.5 remains.5 percent.')
+for f in ['0.1','0.3','1']:
+    for label,d in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        v=100*F(f)+d
+        motor('fraction-'+f.replace('.','p')+'-'+label,sat=dec(v),params={'zone_sat_fraction':float(f)},raw=[d>=0]*4,note='Explicit fraction tuner times100; 1e-6 offset dominates1e-9 percent guard.')
+for role in mp:
+    threshold=F('.05') if role.endswith('status') or role=='supply_fan_command' else F('.5')
+    for label,d in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        motor('threshold-'+role+'-'+label,proof=role,v=dec(threshold+d),raw=[d>0]*4,note='Own proof comparison strictlygreater; fan command .05, plantcommands .5.')
+motor('unknown-occupancy',occ='maintenance',raw=[False]*4,note='Non-null unknown label is occupied and assessed.')
+for confirm in [0,600,1800,3600]:
+    motor('confirm-'+str(confirm),params={'confirm_seconds':confirm},t=[0,600,1200,1800,2400,3000,3600],note='All assessedtrue; confirmation inclusive forward prefix.')
+# SCHED247 priority, thresholds, completeness, share, time precision.
+ap=['supply_fan_operating_status','pump_operating_status','chilled_water_pump_operating_status','chiller_operating_status','compressor_operating_status','chiller_electric_current','cooling_tower_fan_command','supply_fan_command','chilled_water_pump_command']
+day=list(range(0,86401,3600));n=len(day)
+for i,role in enumerate(ap):
+    always('proof-'+role,columns={role:[1]*n},note='Only supplied proofON; current1A>.05, not SC5A.')
+    if i+1<len(ap):
+        always('priority-off-'+role,columns={role:[0]*n,ap[i+1]:[1]*n},on=[False]*n,qualify=False,note='Higher OFF wins,24h known OFF, runtime share0.')
+        always('priority-null-'+role,columns={role:[None]*n,ap[i+1]:[1]*n},note='Higher NULL falls through to lowerON.')
+for role,thr in [('chiller_electric_current',F('.05')),('cooling_tower_fan_command',F('.5')),('chilled_water_pump_command',F('.5')),('supply_fan_command',F('.05'))]:
+    for label,d in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        truth=d>0
+        always('threshold-'+role+'-'+label,columns={role:[dec(thr+d)]*n},on=[truth]*n,qualify=truth,note='Known role comparison strictlygreater; inclusive completeness24h independently met.')
+for label,end in [('below',F('77759.999999')),('equal',F(77760)),('above',F('77760.000001'))]:
+    t=list(range(0,75601,3600))+[end]
+    ok=end>=77760
+    always('min-proof-'+label,t=t,assessment='assessed' if ok else 'insufficient_proof',note='Observed proof equals window; compare against .9*86400=77760s exactly; last interval<=3600.')
+for span in [86400,108000]:
+    required=F(span)*F('.9')
+    for label,d in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        end=required+d
+        t=sorted(set(list(range(0,span+1,3600))+[end]));known=[F(x)<end for x in t]; ok=d>=0
+        always(f'completeness-{span}-'+label,t=t,columns={'supply_fan_operating_status':[1 if k else None for k in known]},known=known,assessment='assessed' if ok else 'insufficient_proof',note=f'Known holds0..{end}s; later proofNULL; required.9*max({span},86400)={required}s. Unknown tail contributes no proof.')
+for pct in [80,95,100]:
+    for label,d in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        # At100 an above share is physically impossible; freeze tuner upper-bound failure separately.
+        target=F(pct)+d
+        if target>100:continue
+        end=F(86400)*target/100
+        t=sorted(set(list(map(F,day))+[end]));on=[x<end for x in t]
+        always(f'share-{pct}-'+label,t=t,columns={'supply_fan_operating_status':[1 if b else 0 for b in on]},on=on,qualify=target>=pct,params={'always_on_pct':pct},note=f'Explicit ON duration86400*{target}/100={end}s; full24h known. Qualifier >= tuner{pct}.')
+for confirm in [0,3600]:
+    always('confirm-'+str(confirm),params={'confirm_seconds':confirm},note='All ON, hourly holds exactly3600; first interval already confirms for both0 and3600.')
+for shape in ['absent','all-null','one-null']:
+    known=[False]*n if shape!='one-null' else [i!=12 for i in range(n)]
+    c={} if shape=='absent' else {'supply_fan_operating_status':[1 if k else None for k in known]}
+    always('proof-'+shape,columns=c,known=known,assessment='assessed' if shape=='one-null' else 'no_proof',note='One-null loses1h but23h>=21.6h, resets confirmed true streak and reduces proven denominator. Absent/allNULL has no proof.')
+# SHORT-CYCLE proof and manual event annotations; no procedural implementation is imported.
+ct=[0,300,600,900,1200,1500,1800];bv=[0,1,0,1,0,1,0];ev=[300,900,1500]
+proofs=['boiler_operating_status','compressor_operating_status','chiller_operating_status','chiller_electric_current','chiller_electric_power']
+for role in proofs:
+    vals=bv if role.endswith('status') else [x*(6 if role.endswith('current') else 2) for x in bv]
+    sc('proof-'+role,ct,{role:vals},ev,ev,proof=role,note='Three observed300s cycles; current6A>5, power2kW>1. No other role bound.')
+for i,role in enumerate(proofs[:-1]):
+    other=proofs[i+1]; onvals=bv if other.endswith('status') else [x*(6 if other.endswith('current') else 2) for x in bv]
+    sc('window-priority-off-'+role,ct,{role:[0]*7,other:onvals},ev,ev,proof=other,note='Higher bound role never ON; next role everON is chosen for whole equipment window, unlike per-row SCHED proof.')
+sc('window-first-bound-all-off',ct,{'boiler_operating_status':[0]*7,'compressor_operating_status':[0]*7},note='No candidate everON; first bound boilerOFF chosen.',proof='boiler_operating_status')
+sc('window-later-higher-on',ct,{'boiler_operating_status':[0]*6+[1],'compressor_operating_status':bv},starts=[1800],proof='boiler_operating_status',note='Last boilerON makes boiler the whole-window choice; earlier compressor cycles ignored. Start1800 is seen but no stop/hold. No short.')
+for role,thr in [('chiller_electric_current',F(5)),('chiller_electric_power',F(1))]:
+    for label,d in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        v=thr+d; truth=d>0
+        sc('threshold-'+role+'-'+label,[0,100,200],{role:[0,dec(v),0]},starts=[100] if truth else [],shorts=[100] if truth else [],proof=role,params={'min_short_cycles':1},note='Analog conversion strictly>. threshold; ON100s cycle is observed and short. Power unitkW: input.999999/1/1.000001 corresponds999.999/1000/1000.001W through explicit adapter.')
+for text in ['-0.1','0','0.049999','0.05','0.050001','0.949999','0.95','0.950001','1','1.1']:
+    v=F(text);nonoff=v>F('.05');cls='off' if not nonoff else 'full' if v>=F('.95') else 'partial'
+    sc('duty-'+text.replace('.','p').replace('-','minus'),[0,100,200],{'boiler_operating_status':[0,float(text),0]},starts=[100] if nonoff else [],shorts=[100] if nonoff else [],params={'min_short_cycles':1},note=f'Class={cls}; clamped duty={min(1,max(0,v))}. Single non-off has observed rise/nextOFF stop; weighted on-time={min(1,max(0,v))*100}s<600. OFF has no cycle.')
+for npar in [1,2,3,4]:
+    t=list(range(0,(npar+2)*100,100)); vals=[0]+[.5]*npar+[0]
+    events={1:([100],[100]),2:([100],[200]),3:([100,300],[200,300]),4:([100,300],[200,400])}[npar]
+    sc('partial-chain-run-start-'+str(npar),t,{'boiler_operating_status':vals},*events,params={'min_short_cycles':1},note='Partial chain begins run: odd zero-based partial closes. Consecutive pairs have100s on-time; final unpaired partial50s closes at observed nextOFF. Every annotated cycle has observed start+stop and is short.')
+    t=list(range(0,(npar+3)*100,100));vals=[0,1]+[.5]*npar+[0]
+    events={1:([100],[200]),2:([100,300],[200,300]),3:([100,300],[200,400]),4:([100,300,500],[200,400,500])}[npar]
+    sc('partial-chain-after-full-'+str(npar),t,{'boiler_operating_status':vals},*events,params={'min_short_cycles':1},note='Chain follows full sample: even partial index closes. First cycle full100s+partial50s=150s; each following pair100s, trailing singleton50s. Seen starts reopen after closing partial, allshort.')
+for label,on in [('below',F('599.999999')),('equal',F(600)),('above',F('600.000001'))]:
+    end=F(100)+2*on;t=[0,100,700,end]
+    sc('weighted-on-time-'+label,t,{'boiler_operating_status':[0,.5,.5,0]},starts=[100],shorts=[700] if on<600 else [],params={'min_short_cycles':1},note=f'Two partial samples form one cycle. Weighted on=.5*600+.5*({end}-700)={on}s, compare strictly<600. Stop event at700, nextOFF supplies completion.')
+for count in [2,3,4,5,6,7]:
+    t=list(range(0,(2*count+1)*100,100));values=[i%2 for i in range(len(t))];events=list(range(100,2*count*100,200))
+    sc('default-count-'+str(count),t,{'boiler_operating_status':values},events,events,note=f'{count} observed100s short cycles. Defaults starts>6 OR shorts>=3; annotations retain both counts even when one branch alreadyfaults.')
+    if count in [5,6,7]:
+        sc('isolated-start-count-'+str(count),t,{'boiler_operating_status':values},events,events,params={'min_short_cycles':10},note=f'{count} starts at100,300,...; shorts<{10}, isolate strictly>6 start branch; equality6 is healthy.')
+for key,vs in [('max_starts_per_hour',[2,20,2.5]),('min_short_cycles',[1,10,2.5]),('min_on_seconds',[60,1800,100.5])]:
+    for v in vs:
+        shorts=ev if key!='min_on_seconds' or 300<F(str(v)) else []
+        sc('parameter-'+key+'-'+str(v),ct,{'boiler_operating_status':bv},ev,shorts,params={key:v},note=f'Three300s cycles. Override only{key}={v}; other defaults retained. Short count annotated using300<min_on. Fractional tuner allowed without slider-step quantization.')
+sc('truncated-initial-cycle',[0,300,600],{'boiler_operating_status':[1,1,0]},note='Initial fullON has no observed start; nextOFF sees stop but cannot create short/start event.')
+sc('truncated-final-cycle',[0,300,600],{'boiler_operating_status':[0,1,1]},starts=[300],note='Observed start300 but no stop at window end; incomplete cycle notshort.')
+sc('last-nonoff-stop-timestamp',[0,100,200,300],{'boiler_operating_status':[0,1,0,0]},starts=[100],shorts=[100],params={'min_short_cycles':1},note='Cycle completes because next valid sample200OFF; short event belongs100, not200. Thus100..200 already faults.')
+sc('null-proof-neighbor-bridge',[0,300,600,900,1200],{'boiler_operating_status':[0,1,None,1,0]},starts=[300],shorts=[900],valid=[True,True,False,True,True],params={'min_on_seconds':1000,'min_short_cycles':1},note='Valid-proof neighbors300->900 bridgeNULL600: on600+300=900<1000, short timestamp900. Final history holds300s each; missing chosen-proof row600 contributes0, total900s; fault900..1200=300s.')
+for age in ['3599.998999','3599.999','3599.999001','3599.999999','3600']:
+    probe=F(100)+F(age);t=[0,100,200,800,1400,2000,2600,3200,probe,probe+100]
+    sc('sql-range-age-'+age.replace('.','p'),t,{'boiler_operating_status':[0,1]+[0]*8},starts=[100],shorts=[100],params={'min_short_cycles':1},note=f'Single observed100s short event100. Probe age={age}: SQL includes iff<=3599.999, pandas left-open3600 includes every listedage except3600. All consecutive intervals<=900, no coarse masking.')
+for text in ['899.999999','900','900.000001','3600','3600.000001']:
+    d=F(text);t=[0,d,d+100]
+    sc('interval-'+text.replace('.','p'),t,{'boiler_operating_status':[0,0,0]},coarse=[0] if 900<d<=3600 else [],note=f'No cycles. First delta={d}; >900 and<=3600 marks coarse at0, largegap>3600 holds0 and is notcoarse. Coarse carries only ages<=3599.999; atdelta3600 it has expired and next100s are covered.')
+sc('coarse-floor-fault',[0,100,200,F('1100.000001'),F('1200.000001')],{'boiler_operating_status':[0,1,0,0,0]},starts=[100],shorts=[100],coarse=[200],params={'min_short_cycles':1},note='Observed100s short at100 faults all laterrows in hour. At200 nextinterval900.000001>900 is coarse, but floor alreadyfaults so interval stayscounted; assessmentcoarse_floor.')
+sc('no-proof',[0,600,1200],{},valid=[False]*3,proof=None,assessment='no_run_status',note='No bound candidate; source no_run_status takes precedence over insufficient_trend.')
+sc('insufficient-proof-single-row',[0],{'boiler_operating_status':[0]},note='Known proof exists but finalinterval0 and no coverage; insufficient_trend.')
+# General cross-rule controls: time endpoints, empty/bound NULL, clocks and isolation.
+for r in ['SCHED-1','SCHED-MOTOR-OFFHRS','SCHED-247','SHORT-CYCLE']:
+    if r=='SCHED-1':
+        s1('final-only-raw',t=[0,600,1200,1800],columns={'occupancy_status':[1,1,1,0],'supply_fan_operating_status':[1]*4},raw=[False,False,False,True],params={'confirm_seconds':0},note='Only last rowrawtrue; confirm0 gives lasttrue but zero forwardduration, fault0.')
+        s1('single-row',t=[0],note='Rawtrue, held0, confirmation1800 unmet, coverage0/pctNULL.')
+        s1('all-missing',columns={},raw=[False]*4,note='Absent roles materializeNULL; SCHED1 covers validholds despite rawfalse.')
+    elif r=='SCHED-MOTOR-OFFHRS':
+        motor('final-only-raw',columns={'occupancy_status':[1,1,1,0],'zone_satisfied_fraction':[50]*4,'supply_fan_operating_status':[1]*4},raw=[False,False,False,True],params={'confirm_seconds':0},note='Last rawtrue haszero forwardduration.')
+        motor('single-row',t=[0],note='Assessedtrue butheld0 givescoverage0/pctNULL.')
+        motor('all-missing',columns={},raw=[False]*4,counted=[False]*4,note='All threeinputsunknown, no countedtime.')
+    elif r=='SCHED-247':
+        always('final-only-on',columns={'supply_fan_operating_status':[0]*24+[1]},on=[False]*24+[True],qualify=False,note='Only final proofON has0duration; ONtime0 means share0 so whole-window qualifierfalse. Final-only rawfault impossible under legal>=80% runtimequalifier and positivecoverage; preserve this negativecontrol.')
+        always('single-row',t=[0],assessment='no_proof',note='Known sample but no interval; knownseconds0 hence no_proof.')
+        always('all-missing',columns={},known=[False]*25,assessment='no_proof',note='Absent allproof roles; no provenON/OFF, observed24h unknown.')
+    else:
+        sc('final-only-raw',[0,300,600],{'boiler_operating_status':[0,.5,.5]},starts=[300],shorts=[600],params={'min_short_cycles':1},note='Last closingpartial completes observedcycle with150s on-time; shortevent600rawtrue but lastheld0. fault0, covered600s.')
+        sc('single-row',[0],{'boiler_operating_status':[1]},note='InitialON unobservedstart/no stop, no coverage insufficient_trend.')
+        sc('all-missing',[0,600,1200,1800],{},valid=[False]*4,proof=None,assessment='no_run_status',note='No candidate bound.')
+    for suffix,d in [('exact',F(3600)),('above',F('3600.000001'))]:
+        t=[0,d,d+600]
+        if r=='SCHED-1':s1('gap-'+suffix,t=t,note='Exact3600 eligible; above is unknown gap and resets prefix.')
+        elif r=='SCHED-MOTOR-OFFHRS':motor('gap-'+suffix,t=t,note='Exact3600 eligible; above is excluded gap.')
+        elif r=='SCHED-247':always('gap-'+suffix,t=t,assessment='insufficient_proof',note='Observed shortwindow known<=4200s cannot meet77760s completeness; source confirms no verdict.')
+        else:sc('gap-'+suffix,t,{'boiler_operating_status':[0,1,0]},starts=[d] if d<=3600 else [],shorts=[],coarse=[0] if d==3600 else [],note='Gapbreak only when>3600; rise after off seen only at exact3600; onduration600 equalsminimum, NOTshort.' if d==3600 else 'Largegapbreak means ON begins unobserved start; no short.',params={})
+# Further parameter threshold triplets, preserving exact microseconds.
+for confirm in [600,1800,3600]:
+    for suffix,delta in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        end=F(confirm)+delta;t=[0,end] if end<=3600 else [0,1800,end]
+        motor(f'confirm-triplet-{confirm}-'+suffix,t=t,params={'confirm_seconds':confirm},note='Hand raw alltrue; inclusive forward prefix exactly at or1us beside confirmation. Above3600 split so no gap introduced.')
+for suffix,first in [('below',F('3599.999999')),('equal',F(3600)),('above',F('3600.000001'))]:
+    t=[F(0),first];x=first+3600
+    while x<86400:t.append(x);x+=3600
+    t.append(F(86400))
+    always('confirm-first-interval-'+suffix,t=t,note='All ON and sufficientlyproven. Firstinterval below3600 does notconfirm; exact confirms; above3600 is sourcegap and contributes0, resets nextstreak. Subsequent3600s holds confirm immediately.')
+for minimum in [60,1800,F('100.5')]:
+    for label,delta in [('below',F('-0.000001')),('equal',F(0)),('above',F('0.000001'))]:
+        on=F(minimum)+delta
+        t=[F(0),F(100)]+([F(700),F(1300)] if minimum==1800 else [])+[F(100)+on]
+        vals=[0]+[1]*(len(t)-2)+[0];last_nonoff=t[-2]
+        sc('min-on-override-'+str(dec(minimum))+'-'+label,t,{'boiler_operating_status':vals},starts=[100],shorts=[last_nonoff] if delta<0 else [],params={'min_on_seconds':dec(minimum),'min_short_cycles':1},note=f'FullON starts100; observed nextOFF at100+{on}; positive holds sum exactly{on}. Split longon into<=900s holds. Strict<{minimum} detects onlybelow.')
+for threshold in [1,10]:
+    for count in [threshold-1,threshold,threshold+1]:
+        t=list(range(0,(2*count+1)*100,100)) if count else [0,100]
+        v=[i%2 for i in range(len(t))] if count else [0,0];evs=list(range(100,2*count*100,200))
+        sc(f'short-count-override-{threshold}-{count}',t,{'boiler_operating_status':v},evs,evs,params={'min_short_cycles':threshold,'max_starts_per_hour':20},note=f'{count} observed100s shorts; compare>={threshold}. Starts<20 isolates shortcount branch.')
+for threshold in [2,20]:
+    for count in [threshold-1,threshold,threshold+1]:
+        t=list(range(0,(2*count+1)*10,10));v=[i%2 for i in range(len(t))];evs=list(range(10,2*count*10,20))
+        sc(f'start-count-override-{threshold}-{count}',t,{'boiler_operating_status':v},evs,evs,params={'max_starts_per_hour':threshold,'min_short_cycles':10},note=f'{count} observed10s shorts/starts. Start branch strictly>{threshold}; for count>=10 the shortbranch alsofaults and is explicitly disclosed, never presented as isolatedoutput.')
+# Literal materializations of the independently reviewed first28 controls; original files remain untouched.
+for oldfile in json.loads((P/'hand-freeze.json').read_text())['caseFiles']:
+    for old in json.loads((P/oldfile).read_text())['cases']:
+        r=old['ruleId'];request=req(r,old['secondsAfterUtcAnchor'],old['columns'],old['params'])
+        answer={'kind':'success','summaryExactRationals':old['summaryExactRationals']}
+        save(r,'original28-'+old['kind'],request,answer,['original28-preserved-literal-materialization',old['kind']],{'authority':'Exact independently peer-reviewed historical handcase; no rewrite of its input values, rational expected summary or arithmetic. Trace was not part of that original summary freeze.','originalFile':oldfile,'originalCaseId':old['id'],'handArithmetic':old['handArithmetic']})
+
+# Shadowed / unused controls: every actual extra proof column added under higher own ON.
+for role in mp[1:]:
+    motor('unused-lower-proof-'+role,columns={'occupancy_status':[0]*4,'zone_satisfied_fraction':[50]*4,'supply_fan_operating_status':[1]*4,role:[0]*4},note='First ownfanON shadows this suppliedlowerproofOFF; same baseline output.')
+for role in ap[1:]:
+    always('unused-lower-proof-'+role,columns={'supply_fan_operating_status':[1]*25,role:[0]*25},note='FirstfanON shadows lowerOFF; same baseline.')
+for role in proofs[1:]:
+    sc('unused-lower-proof-'+role,ct,{'boiler_operating_status':bv,role:[0]*7},ev,ev,note='Boiler everON wins windowwide; suppliedlowerproof unused.')
+# Baseline-equivalent accepted clocks; same instants across equipment/site in separate closed requests.
+for r in ['SCHED-1','SCHED-MOTOR-OFFHRS','SCHED-247','SHORT-CYCLE']:
+    # Use last appropriate generated success record for thisrule, preserving its independently authored arithmetic.
+    base=next(x for x in records if x['id'].startswith(r.lower()+'/proof-')) if r!='SCHED-1' else next(x for x in records if x['id']=='sched-1/temperature-low-equal')
+    q=json.loads((E/base['input']).read_text());a=json.loads((E/base['answer']).read_text())
+    for label,suffix in [('extra-zero-tail','000'),('extra-many-zero-tails','000000000000')]:
+        z=copy.deepcopy(q);z['timestampsUtc']=[s[:-1]+suffix+'Z' for s in z['timestampsUtc']]
+        save(r,'clock-'+label,z,copy.deepcopy(a['expectation']),['extra-zero-fractional-tail-accepted'],{'handIdentity':'All extra decimal digits arezero; each instant exactlyequals prior microsecond instant. Source timing/row judgments unchanged.','baseline':base['id']})
+    for eq,site in [('fixture-equipment-B','fixture-site-A'),('fixture-equipment-A','fixture-site-B'),('fixture-equipment-B','fixture-site-B')]:
+        z=copy.deepcopy(q);z['equipment']['id']=eq;z['equipment']['siteId']=site
+        save(r,'isolation-'+eq+'-'+site,z,copy.deepcopy(a['expectation']),['separate-equipment-site-isolation','same-timestamps-across-equipment-valid'],{'handIdentity':'Independent closed request keeps exact time/columns; ID/site labels cannot alter scientific result. No concatenated partition or sharedstate.','baseline':base['id']})
+# Typed adapter refusal fixtures. Errors are protocol judgments; not PostgreSQL errors.
+def err(r,name,q,kind,path,message,raw_replace=None):
+    save(r,'refusal-'+name,q,{'kind':'adapter_error','error':{'kind':kind,'path':path,'message':message}},['adapter-refusal',name],{'authority':'Proposed source-profile protocol contract.md and ingress-addendum.md, not an upstreamrule error. No source execution.'})
+    if raw_replace:
+        rec=records[-1];f=E/rec['input']; f.write_text(f.read_text().replace(*raw_replace))
+for r in ['SCHED-1','SCHED-MOTOR-OFFHRS','SCHED-247','SHORT-CYCLE']:
+    role='boiler_operating_status' if r=='SHORT-CYCLE' else 'supply_fan_operating_status'
+    q=req(r,[0,600,1200],{role:[1]*3})
+    def change(name,fn,kind,path,msg):
+        z=copy.deepcopy(q);fn(z);err(r,name,z,kind,path,msg)
+    change('unknown-top-key',lambda z:z.update(surprise=1),'request_shape','/surprise','Unknown request member.')
+    change('unknown-profile',lambda z:z.update(profile='unreviewed-profile'),'request_shape','/profile','Unknown source profile.')
+    change('unknown-rule',lambda z:z.update(ruleId='UNKNOWN-RULE'),'request_shape','/ruleId','Unknown rule identifier.')
+    change('wrong-equipment-kind',lambda z:z['equipment'].update(kind='weather'),'binding','/equipment/kind','Equipment kind is outside this rule registry scope.')
+    change('missing-binding',lambda z:z['equipment'].pop('bindingWitness'),'binding','/equipment/bindingWitness','A nonempty binding witness is required.')
+    change('empty-history',lambda z:z.update(timestampsUtc=[],columns={role:[]}),'timestamp','/timestampsUtc','At least one UTC timestamp is required.')
+    change('unequal-column-length',lambda z:z['columns'].update({role:[1]}),'column_shape','/columns/'+role,'Column length must equal timestamp count.')
+    for unknown in ['unknown_role','chiller_electric_current' if r=='SCHED-MOTOR-OFFHRS' else 'feeding_equipment_operating_status']:
+        change('unknown-column-'+unknown,lambda z,u=unknown:z['columns'].update({u:[1]*3}),'column_shape','/columns/'+unknown,'Unknown column for this rule profile.')
+    change('bool-numeric',lambda z:z['columns'][role].__setitem__(0,True),'value','/columns/'+role+'/0','Numeric role cells must be finite float8 numbers or null.')
+    change('numeric-string',lambda z:z['columns'][role].__setitem__(0,'NaN'),'value','/columns/'+role+'/0','Numeric role cells must be finite float8 numbers or null.')
+    z=copy.deepcopy(q);z['columns'][role][0]='__FLOAT8_OVERFLOW__'
+    err(r,'out-of-float8',z,'value','/columns/'+role+'/0','Numeric role cells must be finite float8 numbers or null.',('"__FLOAT8_OVERFLOW__"','1e309'))
+    for label,ts in [('malformed','not-a-date'),('offset','2026-01-01T00:00:00+00:00'),('leap-second','2026-01-01T00:00:60Z'),('nonzero-submicrosecond','2026-01-01T00:00:00.0000001Z'),('impossible-date','2026-02-30T00:00:00Z')]:
+        change('clock-'+label,lambda z,v=ts:z['timestampsUtc'].__setitem__(0,v),'timestamp','/timestampsUtc/0','Timestamp must be a valid UTC Z instant exactly representable in microseconds.')
+    change('within-equipment-duplicate',lambda z:z['timestampsUtc'].__setitem__(1,z['timestampsUtc'][0]),'timestamp','/timestampsUtc/1','Timestamps must strictly increase within one equipment request.')
+    change('reversed-times',lambda z:z['timestampsUtc'].__setitem__(1,'2025-12-31T23:59:59Z'),'timestamp','/timestampsUtc/1','Timestamps must strictly increase within one equipment request.')
+    change('unknown-parameter',lambda z:z['params'].update(invented_global_gate=1),'parameter','/params/invented_global_gate','Unknown parameter for this rule profile.')
+    meta=json.loads((P/'parameters'/f'{r.lower()}.json').read_text())['registryParameters']
+    for key,m in meta.items():
+        for label,v in [('below',m['min']-.000001),('above',m['max']+.000001),('bool',True)]:
+            change('parameter-'+key+'-'+label,lambda z,k=key,x=v:z['params'].update({k:x}),'parameter','/params/'+key,'Parameter must be a finite number within its inclusive registry range.')
+    change('invalid-poll',lambda z:z.update(pollSeconds=0),'value','/pollSeconds','pollSeconds must be a finite number at least 1.')
+    change('bool-poll',lambda z:z.update(pollSeconds=True),'value','/pollSeconds','pollSeconds must be a finite number at least 1.')
+    # First-error ordering: timestamp precedes columns, columns precede parameters.
+    z=copy.deepcopy(q);z['timestampsUtc'][0]='bad';z['columns'][role]=[True];z['params']={'bogus':1}
+    err(r,'phase-order-timestamp-first',z,'timestamp','/timestampsUtc/0','Timestamp must be a valid UTC Z instant exactly representable in microseconds.')
+    z=copy.deepcopy(q);z['columns'][role]=[True];z['params']={'bogus':1}
+    err(r,'phase-order-column-first',z,'column_shape','/columns/'+role,'Column length must equal timestamp count.')
+    # Strict JSON nonfinite tokens are lexical failures, unlike the valid JSON number1e309.
+    z=copy.deepcopy(q);z['columns'][role][0]='__BARE_NAN__'
+    err(r,'bare-nan-json',z,'request_shape','','Request must be strict JSON.',('"__BARE_NAN__"','NaN'))
+# Missingness allNULL variants, plus explicit source arithmetic refusal authority probes.
+for shape in ['absent','all-null']:
+    sc('chosen-proof-'+shape,[0,300,600],{} if shape=='absent' else {'boiler_operating_status':[None]*3},valid=[False]*3,proof=None,assessment='no_run_status',note='Absent columns materializeNULL; present allNULL has identical proof absence but distinct input provenance.')
+(E/'index').mkdir(exist_ok=True)
+for r in ['SCHED-1','SCHED-MOTOR-OFFHRS','SCHED-247','SHORT-CYCLE']:
+    rr=[x for x in records if x['id'].startswith(r.lower()+'/')]
+    # One member per line keeps a human-scannable JSON array below500 lines.
+    lines=['{','  "ruleId": '+json.dumps(r)+',','  "members": [']
+    lines+=['    '+json.dumps(x,separators=(',',':'))+(',' if i<len(rr)-1 else '') for i,x in enumerate(rr)]
+    lines+=['  ]','}'];(E/'index'/f'{r.lower()}.json').write_text('\n'.join(lines)+'\n')
+print(json.dumps({'total':len(records),'success':sum(x['outcome']=='success' for x in records),'adapterErrors':sum(x['outcome']=='adapter_error' for x in records),'byRule':{r:sum(x['id'].startswith(r.lower()+'/') for x in records) for r in ['SCHED-1','SCHED-MOTOR-OFFHRS','SCHED-247','SHORT-CYCLE']}},indent=2))

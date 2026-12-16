@@ -1,0 +1,223 @@
+{
+  "sourceRuleId": "SCHED-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/sched1_unoccupied_runtime.sql",
+    "start": 1,
+    "end": 101,
+    "sha256": "8586b509b199bb49928d4cb68973b99cb481ac6d435c8119fd07c55881199633"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4952,
+    "end": 5008
+  },
+  "registry": {
+    "aliases": [
+      "excess_runtime"
+    ],
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "Excess / wasted unoccupied fan runtime when the zone is already in the comfort band (optimal-start / schedule misconfig signal). Without zone_air_temperature, falls back to unoccupied + fan_on (pandas sched1 base).",
+    "equipment_kinds": [
+      "ahu",
+      "zone_other"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "zone_air_temperature"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "sched1",
+    "parameters": {
+      "comfort_high": {
+        "default": 23.888889,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort high",
+        "max": 32.222222,
+        "min": 12.777778,
+        "sql_placeholder": "ZONE_T_HI",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "comfort_low": {
+        "default": 20.5555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort low",
+        "max": 26.666667,
+        "min": 10.0,
+        "sql_placeholder": "ZONE_T_LO",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "occupancy_status",
+      "supply_fan_operating_status"
+    ],
+    "rule_id": "SCHED-1",
+    "run_proof_note": "runtime outside the schedule: the proof is the signal",
+    "sql_file": "sched1_unoccupied_runtime.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=U(t)\\ \\land\\ s(t)>0.05\\ \\land\\ \\big(T_z\\ \\text{unknown}\\ \\lor\\ T_{lo}\\le T_z(t)\\le T_{hi}\\big)",
+    "where": [
+      [
+        "U",
+        "unoccupied: occupancy label (unoccupied, off, night, setback, ...) or numeric value at most 0.05"
+      ],
+      [
+        "s",
+        "supply fan status, 0/1"
+      ],
+      [
+        "T_z",
+        "zone air temperature, degC"
+      ],
+      [
+        "T_{lo}",
+        "comfort low",
+        "comfort_low"
+      ],
+      [
+        "T_{hi}",
+        "comfort high",
+        "comfort_high"
+      ]
+    ],
+    "why": "A fan running while the building is unoccupied and the zone is already comfortable is wasted runtime: the schedule or optimal start is set too early. Without a zone temperature the rule flags any unoccupied fan runtime."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2926,
+      "end": 2943
+    },
+    "computeExpression": "sched1",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "sched1",
+        "start": 2119,
+        "end": 2143
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "SCHED-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      5,
+      7,
+      15,
+      16,
+      31,
+      41,
+      48,
+      66,
+      92,
+      97,
+      99
+    ],
+    "missingAndAssessment": [
+      7,
+      15,
+      21,
+      26,
+      41,
+      99
+    ],
+    "timingAndCoverage": [
+      35,
+      36,
+      43,
+      46,
+      48,
+      55,
+      66,
+      67,
+      69,
+      75,
+      76,
+      82,
+      83,
+      84,
+      85,
+      91,
+      92,
+      97,
+      98,
+      99
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "occupancy_status",
+    "supply_fan_operating_status",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "occupancy_status",
+    "supply_fan_operating_status",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "occupancy_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "occupancy_status",
+      "supply_fan_operating_status",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

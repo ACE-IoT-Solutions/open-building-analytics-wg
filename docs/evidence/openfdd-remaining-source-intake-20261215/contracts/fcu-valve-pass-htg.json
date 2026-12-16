@@ -1,0 +1,235 @@
+{
+  "sourceRuleId": "FCU-VALVE-PASS-HTG",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/fcu_valve_pass_htg.sql",
+    "start": 1,
+    "end": 72,
+    "sha256": "7ba0392374826cdb739a71dc8e01ee3e0d477077cb9b084c82a3f5685949a476"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5241,
+    "end": 5281
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Heating valve passing with both commands shut",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "damper_position_command",
+      "damper_position",
+      "zone_air_co2",
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_valve_pass_htg",
+    "parameters": {
+      "pass_delta": {
+        "default": 3.0,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Passing temperature rise",
+        "max": 11.111111111,
+        "min": 0.555555556,
+        "sql_placeholder": "PASS_DELTA",
+        "step": 0.277777778,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "discharge_air_temperature",
+      "zone_air_temperature",
+      "heating_valve_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "FCU-VALVE-PASS-HTG",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_valve_pass_htg.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=F\\ \\land\\ h\\le 5\\ \\land\\ k\\le 5\\ \\land\\ T_{sa}-T_z>\\Delta",
+    "where": [
+      [
+        "T_{sa}, T_z",
+        "discharge and zone air temperature, degC"
+      ],
+      [
+        "h, k",
+        "heating and cooling valve commands, % (shut means at most 5 %)"
+      ],
+      [
+        "F",
+        "fan on"
+      ],
+      [
+        "\\Delta",
+        "pass-through temperature difference",
+        "pass_delta"
+      ]
+    ],
+    "why": "With both valves commanded shut the discharge air should be at about the zone temperature. Discharge much warmer than the zone means the heating valve is passing hot water."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2660,
+      "end": 2665
+    },
+    "computeExpression": "fcu_valve_pass_htg",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "fcu_valve_pass_htg",
+        "start": 1819,
+        "end": 1828
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FCU-VALVE-PASS-HTG"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      11,
+      12,
+      18,
+      27,
+      34,
+      52,
+      68,
+      70
+    ],
+    "missingAndAssessment": [
+      11,
+      12,
+      18,
+      27,
+      70
+    ],
+    "timingAndCoverage": [
+      21,
+      22,
+      29,
+      32,
+      34,
+      41,
+      52,
+      53,
+      55,
+      58,
+      61,
+      62,
+      63,
+      64,
+      68,
+      69,
+      70
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_co2",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_co2",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_air_co2": {
+      "scale": "PPM",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "cooling_valve_position_command",
+      "damper_position",
+      "damper_position_command",
+      "discharge_air_temperature",
+      "heating_valve_position_command",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "zone_air_co2",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

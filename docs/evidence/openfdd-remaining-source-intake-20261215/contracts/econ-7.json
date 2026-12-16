@@ -1,0 +1,444 @@
+{
+  "sourceRuleId": "ECON-7",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/econ7_ok_not_economizing.sql",
+    "start": 1,
+    "end": 221,
+    "sha256": "fb78825e1ba6aff613ceaf2df563a1848f34a9862dd832552d669b7f097843b2"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 3093,
+    "end": 3193
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Economizer OK but not economizing",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "weather_service_air_temperature",
+      "weather_service_air_dew_point_temperature",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status",
+      "compressor_operating_status",
+      "chiller_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "clg_open_min": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Cooling valve open minimum",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "CLG_OPEN_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "econ7_damper_min": {
+        "default": 50.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Economizing damper threshold",
+        "max": 90.0,
+        "min": 20.0,
+        "sql_placeholder": "ECON7_DAMPER_MIN",
+        "step": 2.0,
+        "unit": "PERCENT"
+      },
+      "econ7_db_max": {
+        "default": 22.222222,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Econ-OK dry-bulb max",
+        "max": 26.666667,
+        "min": 18.333333,
+        "sql_placeholder": "ECON7_DB_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "econ7_db_min": {
+        "default": 1.666667,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Econ-OK dry-bulb floor (freeze guard)",
+        "max": 10.0,
+        "min": -6.666667,
+        "sql_placeholder": "ECON7_DB_MIN",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "econ7_dp_max": {
+        "default": 15.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Econ-OK dew point max",
+        "max": 20.0,
+        "min": 7.222222,
+        "sql_placeholder": "ECON7_DP_MAX",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "ECON-7",
+    "sql_file": "econ7_ok_not_economizing.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=T_{lo}\\le T_{wx}<T_{hi}\\ \\land\\ T_{dp}<T_{dp,max}\\ \\land\\ D(t)\\ \\land\\ d_{oa}<d_{econ},\\qquad D=k>k_{min}\\ \\lor\\ M(t)",
+    "where": [
+      [
+        "T_{wx}, T_{dp}",
+        "web dry-bulb and dew point (equipment weather column, else the site weather table within 25 min), degC"
+      ],
+      [
+        "d_{oa}",
+        "outdoor-air damper command, %"
+      ],
+      [
+        "k",
+        "cooling valve command, %"
+      ],
+      [
+        "M",
+        "mechanical cooling proven. One proof is chosen per equipment: the first of compressor status (above 0.05), chiller status (above 0.05), chiller current (above 5 A) and chiller power (above 1 kW) that is ever on in the window, else the first one bound"
+      ],
+      [
+        "T_{lo}",
+        "freeze-guard floor",
+        "econ7_db_min"
+      ],
+      [
+        "T_{hi}",
+        "dry-bulb maximum",
+        "econ7_db_max"
+      ],
+      [
+        "T_{dp,max}",
+        "dew point maximum",
+        "econ7_dp_max"
+      ],
+      [
+        "d_{econ}",
+        "economizing damper threshold",
+        "econ7_damper_min"
+      ],
+      [
+        "k_{min}",
+        "cooling valve open minimum",
+        "clg_open_min"
+      ]
+    ],
+    "why": "When outdoor air is cool and dry enough for free cooling and the unit calls for cooling, the economizer damper should be open. A damper that stays low wastes free cooling and leaves the load on the chiller or DX (direct-expansion) coil."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2498,
+      "end": 2526
+    },
+    "computeExpression": "__import__('open_fdd.rules.economizer_weather', fromlist=['econ7_compute']).econ7_compute",
+    "functions": [
+      {
+        "path": "open_fdd/rules/economizer_weather.py",
+        "name": "econ7_compute",
+        "start": 90,
+        "end": 129
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "ECON-7"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      10,
+      23,
+      30,
+      41,
+      48,
+      55,
+      66,
+      74,
+      76,
+      80,
+      81,
+      82,
+      83,
+      87,
+      88,
+      100,
+      101,
+      111,
+      112,
+      113,
+      114,
+      115,
+      127,
+      132,
+      140,
+      141,
+      142,
+      143,
+      144,
+      147,
+      149,
+      159,
+      166,
+      184,
+      211,
+      216,
+      217,
+      218,
+      219
+    ],
+    "missingAndAssessment": [
+      7,
+      11,
+      23,
+      48,
+      80,
+      81,
+      82,
+      83,
+      87,
+      88,
+      89,
+      111,
+      143,
+      149,
+      159,
+      216,
+      217,
+      218,
+      219
+    ],
+    "timingAndCoverage": [
+      7,
+      17,
+      30,
+      55,
+      123,
+      128,
+      130,
+      148,
+      153,
+      154,
+      161,
+      164,
+      166,
+      173,
+      184,
+      185,
+      187,
+      193,
+      194,
+      200,
+      201,
+      202,
+      203,
+      209,
+      211,
+      216,
+      217,
+      218,
+      219
+    ],
+    "weatherAndRelatedEquipment": [
+      4,
+      15,
+      16,
+      17,
+      18,
+      21,
+      22,
+      23,
+      25,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      37,
+      39,
+      40,
+      41,
+      43,
+      46,
+      47,
+      48,
+      50,
+      52,
+      53,
+      54,
+      55,
+      57,
+      59,
+      60,
+      62,
+      64,
+      65,
+      66,
+      73,
+      74,
+      75,
+      76,
+      92,
+      93,
+      94,
+      95,
+      143,
+      144
+    ]
+  },
+  "declaredRoles": [
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "cooling_valve_position_command",
+    "operating_status",
+    "outdoor_air_intake_damper_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "weather_service_air_dew_point_temperature",
+    "weather_service_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "cooling_valve_position_command",
+    "operating_status",
+    "outdoor_air_intake_damper_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "weather_service_air_dew_point_temperature",
+    "weather_service_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chiller_electric_current": {
+      "scale": "A",
+      "type": "double"
+    },
+    "chiller_electric_power": {
+      "scale": "KiloW",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "outdoor_air_intake_damper_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "weather_service_air_dew_point_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "weather_service_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chiller_electric_current",
+      "chiller_electric_power",
+      "chiller_operating_status",
+      "compressor_operating_status",
+      "cooling_valve_position_command",
+      "operating_status",
+      "outdoor_air_intake_damper_position_command",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "weather_service_air_dew_point_temperature",
+      "weather_service_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

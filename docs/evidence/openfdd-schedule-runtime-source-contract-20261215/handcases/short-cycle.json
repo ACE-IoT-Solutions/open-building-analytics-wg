@@ -1,0 +1,207 @@
+{
+  "ruleId": "SHORT-CYCLE",
+  "cases": [
+    {
+      "id": "short-cycle-healthy",
+      "ruleId": "SHORT-CYCLE",
+      "kind": "healthy",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "boiler_operating_status": [
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/2",
+        "fault_pct": "0",
+        "assessment": "assessed"
+      },
+      "handArithmetic": "One observed cycle starts600, stops at1800. On-time600+600=1200>=600; short count0, starts1<=6. Every interval<=900; covered1800s."
+    },
+    {
+      "id": "short-cycle-fault",
+      "ruleId": "SHORT-CYCLE",
+      "kind": "fault",
+      "secondsAfterUtcAnchor": [
+        0,
+        300,
+        600,
+        900,
+        1200,
+        1500,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "boiler_operating_status": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "1/12",
+        "covered_hours": "1/2",
+        "fault_pct": "50/3",
+        "assessment": "assessed"
+      },
+      "handArithmetic": "Three observed 300s cycles start/end at rows300,900,1500 (stop seen next OFF). At1500 short count3>=3. Only1500..1800 holds fault300s; covered1800s; pct100*300/1800=50/3."
+    },
+    {
+      "id": "short-cycle-boundary",
+      "ruleId": "SHORT-CYCLE",
+      "kind": "boundary",
+      "secondsAfterUtcAnchor": [
+        0,
+        300,
+        900
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "boiler_operating_status": [
+          0,
+          1,
+          0
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/4",
+        "fault_pct": "0",
+        "assessment": "assessed"
+      },
+      "handArithmetic": "Observed start300, stop900; on-time600 equals minimum and is not short. Starts1<=6. Coverage300+600=900s=1/4h."
+    },
+    {
+      "id": "short-cycle-missing",
+      "ruleId": "SHORT-CYCLE",
+      "kind": "missing",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "boiler_operating_status": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": null,
+        "covered_hours": "0",
+        "fault_pct": null,
+        "assessment": "no_run_status"
+      },
+      "handArithmetic": "No candidate has a non-null proof; no_run_status takes priority over insufficient_trend."
+    },
+    {
+      "id": "short-cycle-gap",
+      "ruleId": "SHORT-CYCLE",
+      "kind": "gap",
+      "secondsAfterUtcAnchor": [
+        0,
+        300,
+        4201,
+        4501,
+        4801
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "boiler_operating_status": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/4",
+        "fault_pct": "0",
+        "assessment": "assessed"
+      },
+      "handArithmetic": "Holds300,0,300,300,0;3901s gap breaks first unfinished cycle. Only4501 has a completed300s short; count1<3. Coverage900s."
+    },
+    {
+      "id": "short-cycle-gate_off",
+      "ruleId": "SHORT-CYCLE",
+      "kind": "gate_off",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "boiler_operating_status": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/2",
+        "fault_pct": "0",
+        "assessment": "assessed"
+      },
+      "handArithmetic": "All OFF is a known selected proof. No starts, no cycles; all1800s covered."
+    },
+    {
+      "id": "short-cycle-irregular",
+      "ruleId": "SHORT-CYCLE",
+      "kind": "irregular",
+      "secondsAfterUtcAnchor": [
+        0,
+        100,
+        700,
+        900
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "boiler_operating_status": [
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/4",
+        "fault_pct": "0",
+        "assessment": "assessed"
+      },
+      "handArithmetic": "Observed cycle starts100; on-time600+200=800>=600. Intervals100,600,200 are fine. Coverage900s; no fault."
+    }
+  ]
+}

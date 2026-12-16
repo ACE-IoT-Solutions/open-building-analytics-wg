@@ -1,0 +1,251 @@
+{
+  "sourceRuleId": "FCU-HTG-COIL",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/fcu_htg_coil.sql",
+    "start": 1,
+    "end": 72,
+    "sha256": "573317c27f9ea66bf292809045ea7c09725e01e4ce0a048ec191b00ebf671be5"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5149,
+    "end": 5199
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Fan-on heating coil under-delivery",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "cooling_valve_position_command",
+      "damper_position_command",
+      "damper_position",
+      "zone_air_co2",
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_htg_coil",
+    "parameters": {
+      "coil_delta": {
+        "default": 3.0,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum heating rise",
+        "max": 11.111111111,
+        "min": 0.555555556,
+        "sql_placeholder": "COIL_DELTA",
+        "step": 0.277777778,
+        "unit": "K"
+      },
+      "valve_open": {
+        "default": 80.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Valve open threshold",
+        "max": 100,
+        "min": 50.0,
+        "sql_placeholder": "VALVE_OPEN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "discharge_air_temperature",
+      "zone_air_temperature",
+      "heating_valve_position_command"
+    ],
+    "rule_id": "FCU-HTG-COIL",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_htg_coil.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=F\\ \\land\\ h\\ge v_{open}\\ \\land\\ T_{sa}-T_z<\\Delta T_{min}",
+    "where": [
+      [
+        "T_{sa}, T_z",
+        "discharge and zone air temperature, degC"
+      ],
+      [
+        "h",
+        "heating valve command, %"
+      ],
+      [
+        "F",
+        "fan on"
+      ],
+      [
+        "v_{open}",
+        "valve open threshold",
+        "valve_open"
+      ],
+      [
+        "\\Delta T_{min}",
+        "minimum rise",
+        "coil_delta"
+      ]
+    ],
+    "why": "With the heating valve (almost) fully open the discharge air should be warmer than the zone by a clear margin. A small rise means the coil, valve or hot water supply is not delivering."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2597,
+      "end": 2603
+    },
+    "computeExpression": "fcu_htg_coil",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "fcu_htg_coil",
+        "start": 1689,
+        "end": 1697
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FCU-HTG-COIL"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      11,
+      12,
+      18,
+      27,
+      34,
+      52,
+      68,
+      70
+    ],
+    "missingAndAssessment": [
+      11,
+      12,
+      18,
+      27,
+      70
+    ],
+    "timingAndCoverage": [
+      21,
+      22,
+      29,
+      32,
+      34,
+      41,
+      52,
+      53,
+      55,
+      58,
+      61,
+      62,
+      63,
+      64,
+      68,
+      69,
+      70
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_co2",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_co2",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_air_co2": {
+      "scale": "PPM",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "cooling_valve_position_command",
+      "damper_position",
+      "damper_position_command",
+      "discharge_air_temperature",
+      "heating_valve_position_command",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "zone_air_co2",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

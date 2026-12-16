@@ -1,0 +1,290 @@
+{
+  "sourceRuleId": "CHW-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/chw1_low_dt.sql",
+    "start": 1,
+    "end": 144,
+    "sha256": "a64fbe7e94ff129fbb7a5f9b8a0e8eab37c76af0f9b100e9e41a5b23b5ad1c79"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4176,
+    "end": 4236
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Low chilled-water ΔT",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "chilled_water_pump_command",
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_current",
+      "chiller_electric_power",
+      "chilled_water_volume_flow_rate",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "chw1",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "min_dt": {
+        "default": 2.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum delta-T",
+        "max": 6.666667,
+        "min": 0.555556,
+        "sql_placeholder": "MIN_DT",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_chilled_water_temperature",
+      "return_chilled_water_temperature"
+    ],
+    "rule_id": "CHW-1",
+    "sql_file": "chw1_low_dt.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=T_{chwr}(t)-T_{chws}(t)<\\Delta T_{min}",
+    "where": [
+      [
+        "T_{chws}, T_{chwr}",
+        "chilled-water supply and return temperature, degC"
+      ],
+      [
+        "\\Delta T_{min}",
+        "minimum delta-T",
+        "min_dt"
+      ]
+    ],
+    "why": "The chilled-water return should be several kelvin warmer than the supply. A small temperature difference (low delta-T) forces more pumping and lowers chiller efficiency; it points to bypassing, three-way valves or over-pumped coils."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2822,
+      "end": 2824
+    },
+    "computeExpression": "chw1",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "chw1",
+        "start": 1887,
+        "end": 1894
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "CHW-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      11,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      41,
+      50,
+      55,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      70,
+      72,
+      82,
+      89,
+      107,
+      134,
+      139,
+      140,
+      141,
+      142
+    ],
+    "missingAndAssessment": [
+      9,
+      11,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      64,
+      65,
+      82,
+      139,
+      140,
+      141,
+      142
+    ],
+    "timingAndCoverage": [
+      9,
+      46,
+      51,
+      53,
+      71,
+      76,
+      77,
+      84,
+      87,
+      89,
+      96,
+      107,
+      108,
+      110,
+      116,
+      117,
+      123,
+      124,
+      125,
+      126,
+      132,
+      134,
+      139,
+      140,
+      141,
+      142
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "return_chilled_water_temperature",
+    "supply_chilled_water_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "return_chilled_water_temperature",
+    "supply_chilled_water_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "chiller_electric_current": {
+      "scale": "A",
+      "type": "double"
+    },
+    "chiller_electric_power": {
+      "scale": "KiloW",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "return_chilled_water_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "supply_chilled_water_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chilled_water_volume_flow_rate",
+      "chiller_electric_current",
+      "chiller_electric_power",
+      "chiller_operating_status",
+      "operating_status",
+      "pump_operating_status",
+      "return_chilled_water_temperature",
+      "supply_chilled_water_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

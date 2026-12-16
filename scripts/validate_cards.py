@@ -94,6 +94,17 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "scheduleRuntime" in card["pipeline"]:
+            from scripts.schedule_runtime_metadata import (
+                validate_custody,
+                validate_schedule_runtime,
+            )
+
+            errors.extend(
+                f"{label}: schedule/runtime: {e}" for e in validate_schedule_runtime(path, root)
+            )
+            errors.extend(validate_custody(root))
+            continue
         if "resetTrim" in card["pipeline"]:
             from scripts.reset_trim_metadata import validate_custody, validate_reset_trim
 

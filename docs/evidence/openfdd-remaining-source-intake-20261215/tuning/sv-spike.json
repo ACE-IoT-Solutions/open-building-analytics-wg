@@ -1,0 +1,166 @@
+{
+  "confirm_seconds": 300,
+  "controls_without_sql_effect": [
+    "spike_scale"
+  ],
+  "delete_python_candidate": false,
+  "description": "Sensor rate-of-change spike",
+  "equipment_kinds": [
+    "ahu",
+    "vav",
+    "chiller",
+    "boiler",
+    "weather",
+    "zone_other",
+    "heatpump"
+  ],
+  "optional_roles": [
+    "outdoor_air_intake_temperature",
+    "mixed_air_temperature",
+    "zone_air_temperature",
+    "return_air_temperature",
+    "discharge_air_temperature",
+    "supply_chilled_water_temperature",
+    "return_chilled_water_temperature",
+    "supply_hot_water_temperature",
+    "return_hot_water_temperature",
+    "outdoor_air_intake_relative_humidity",
+    "discharge_air_static_pressure",
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "pump_operating_status",
+    "chilled_water_pump_command",
+    "chiller_operating_status",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "series_id",
+    "sensor_role",
+    "fault_hours",
+    "covered_hours"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 5.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    },
+    "spike_scale": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "no_op",
+      "effect_in_sql": false,
+      "frontend_control": "slider",
+      "key": "spike_scale",
+      "kind": "dimensionless",
+      "label": "Spike limit scale (global)",
+      "max": 3.0,
+      "min": 0.25,
+      "sql_placeholder": "SPIKE_SCALE",
+      "step": 0.25,
+      "unit": "x"
+    },
+    "spike_scale_humidity": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "spike_scale_humidity",
+      "kind": "dimensionless",
+      "label": "Spike scale humidity",
+      "max": 4.0,
+      "min": 0.25,
+      "sql_placeholder": "SPIKE_SCALE_HUMIDITY",
+      "step": 0.25,
+      "unit": "x"
+    },
+    "spike_scale_pressure": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "spike_scale_pressure",
+      "kind": "dimensionless",
+      "label": "Spike scale pressure",
+      "max": 4.0,
+      "min": 0.25,
+      "sql_placeholder": "SPIKE_SCALE_PRESSURE",
+      "step": 0.25,
+      "unit": "x"
+    },
+    "spike_scale_temperature": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "spike_scale_temperature",
+      "kind": "dimensionless",
+      "label": "Spike scale temperature",
+      "max": 4.0,
+      "min": 0.25,
+      "sql_placeholder": "SPIKE_SCALE_TEMPERATURE",
+      "step": 0.25,
+      "unit": "x"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "MAX_SILENCE_HOURS",
+    "MAX_SILENCE_SECONDS",
+    "MINIMUM_ACTIVE_COVERAGE_PCT",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF",
+    "SPIKE_SCALE_HUMIDITY",
+    "SPIKE_SCALE_PRESSURE",
+    "SPIKE_SCALE_TEMPERATURE"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [],
+  "rule_id": "SV-SPIKE",
+  "sql_file": "sv_spike.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "MAX_SILENCE_HOURS": 0.5,
+    "MINIMUM_ACTIVE_COVERAGE_PCT": 5.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min",
+      "max_silence_hours"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

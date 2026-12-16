@@ -1,0 +1,292 @@
+{
+  "sourceRuleId": "SHORT-CYCLE",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/short_cycle.sql",
+    "start": 1,
+    "end": 218,
+    "sha256": "bc5b28d88adb96d2a3501136cd6da5018aaa9ec5e9f04d8d1467951ee689cd34"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5768,
+    "end": 5813
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Too many starts per hour, or short on-times",
+    "equipment_kinds": [
+      "boiler",
+      "chiller",
+      "heatpump",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "boiler_operating_status",
+      "compressor_operating_status",
+      "chiller_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_power"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "short_cycle",
+    "parameters": {
+      "max_starts_per_hour": {
+        "default": 6.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Max starts per hour",
+        "max": 20.0,
+        "min": 2.0,
+        "sql_placeholder": "MAX_STARTS_PER_HOUR",
+        "step": 1.0,
+        "unit": "NUM"
+      },
+      "min_on_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Minimum on-time",
+        "max": 1800.0,
+        "min": 60.0,
+        "sql_placeholder": "MIN_ON_SECONDS",
+        "step": 60.0,
+        "unit": "SEC"
+      },
+      "min_short_cycles": {
+        "default": 3.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Short cycles per hour",
+        "max": 10.0,
+        "min": 1.0,
+        "sql_placeholder": "MIN_SHORT_CYCLES",
+        "step": 1.0,
+        "unit": "NUM"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "SHORT-CYCLE",
+    "run_proof_note": "the run status is the signal: starts and on-times are counted from it",
+    "sql_file": "short_cycle.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=N_{start}(t)>N_{max}\\ \\lor\\ N_{short}(t)\\ge N_{min}",
+    "note": "A trailing hour that contains a sample interval longer than 15 min cannot resolve cycles: it is not counted as covered unless it already faults. Equipment with none of the proof points is reported not assessed.",
+    "where": [
+      [
+        "v",
+        "run proof, chosen per equipment: the first of boiler, compressor and chiller status, chiller current above 5 A and chiller power above 1 kW that is ever above 0.05 in the window, else the first one bound; at most 0.05 is off, at least 0.95 is on"
+      ],
+      [
+        "N_{start}",
+        "starts in the trailing hour (t - 1 h, t]"
+      ],
+      [
+        "N_{short}",
+        "completed on-periods in the trailing hour whose on-time is below the minimum"
+      ],
+      [
+        "N_{max}",
+        "allowed starts per hour",
+        "max_starts_per_hour"
+      ],
+      [
+        "N_{min}",
+        "short cycles that trigger the fault",
+        "min_short_cycles"
+      ],
+      [
+        "t_{on}",
+        "minimum on-time that separates a short cycle",
+        "min_on_seconds"
+      ]
+    ],
+    "why": "Equipment that starts too often, or runs only briefly each time, wears out and wastes energy. The rule counts starts from the run proof over the trailing hour."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2915,
+      "end": 2923
+    },
+    "computeExpression": "short_cycle",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "short_cycle",
+        "start": 1875,
+        "end": 1879
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "SHORT-CYCLE"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      15,
+      20,
+      31,
+      32,
+      38,
+      39,
+      40,
+      41,
+      49,
+      59,
+      60,
+      61,
+      63,
+      68,
+      74,
+      75,
+      76,
+      77,
+      84,
+      85,
+      86,
+      88,
+      101,
+      109,
+      110,
+      119,
+      120,
+      128,
+      137,
+      149,
+      171,
+      187,
+      188,
+      189,
+      192,
+      193,
+      200,
+      201,
+      202,
+      204,
+      205,
+      206,
+      213,
+      215
+    ],
+    "missingAndAssessment": [
+      7,
+      8,
+      21,
+      31,
+      32,
+      49,
+      68,
+      74,
+      75,
+      76,
+      77,
+      149,
+      187,
+      189,
+      200,
+      202,
+      208
+    ],
+    "timingAndCoverage": [
+      8,
+      19,
+      61,
+      63,
+      65,
+      66,
+      73,
+      74,
+      75,
+      76,
+      77,
+      93,
+      120,
+      129,
+      175,
+      179,
+      189,
+      191,
+      192,
+      201,
+      213,
+      214,
+      215
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "boiler_operating_status",
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "compressor_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "boiler_operating_status",
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chiller_operating_status",
+    "compressor_operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "boiler_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chiller_electric_current": {
+      "scale": "A",
+      "type": "double"
+    },
+    "chiller_electric_power": {
+      "scale": "KiloW",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "boiler_operating_status",
+      "chiller_electric_current",
+      "chiller_electric_power",
+      "chiller_operating_status",
+      "compressor_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

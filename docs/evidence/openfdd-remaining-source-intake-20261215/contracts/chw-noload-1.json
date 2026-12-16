@@ -1,0 +1,235 @@
+{
+  "sourceRuleId": "CHW-NOLOAD-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/chw_noload_1.sql",
+    "start": 1,
+    "end": 128,
+    "sha256": "1195109727b76338f3f6fe4018f9a4676b0de00724ab52699b9994b5b33ea139"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4133,
+    "end": 4175
+  },
+  "registry": {
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "Chiller running with no building load",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "load_sat_hi"
+      ]
+    },
+    "operating_status": "exempt",
+    "optional_roles": [
+      "chiller_operating_status",
+      "chiller_command",
+      "chilled_water_pump_operating_status",
+      "chilled_water_pump_command",
+      "zone_load_satisfied_status",
+      "air_handling_unit_load_satisfied_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "status"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "CHW-NOLOAD-1",
+    "run_proof_note": "no-load detection with its own mechanical-cooling proof and a 30 min confirmation that must see off samples",
+    "sql_file": "chw_noload_1.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=R(t)\\ \\land\\ S(t)>0.5",
+    "note": "Without either load-satisfaction point the rule reports not assessed.",
+    "where": [
+      [
+        "R",
+        "plant running: chiller status, chiller command, chilled-water pump status or chilled-water pump command above 0.05 (any one; unbound points count as off; with none of them bound the sample does not count)"
+      ],
+      [
+        "S",
+        "load satisfied: `zone_load_satisfied_status` when bound, else `air_handling_unit_load_satisfied_status`, 0/1"
+      ]
+    ],
+    "why": "A chiller that is running while the building is already satisfied wastes energy. The rule needs a proof that the chiller plant runs and a signal that the zones or the air handlers have no remaining load."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2565,
+      "end": 2588
+    },
+    "computeExpression": "__import__('open_fdd.rules.economizer_weather', fromlist=['chw_noload1_compute']).chw_noload1_compute",
+    "functions": [
+      {
+        "path": "open_fdd/rules/economizer_weather.py",
+        "name": "chw_noload1_compute",
+        "start": 186,
+        "end": 213
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "CHW-NOLOAD-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      4,
+      6,
+      18,
+      32,
+      34,
+      35,
+      36,
+      37,
+      48,
+      49,
+      50,
+      52,
+      62,
+      69,
+      87,
+      114,
+      119,
+      121,
+      123,
+      124
+    ],
+    "missingAndAssessment": [
+      4,
+      18,
+      19,
+      32,
+      33,
+      49,
+      62,
+      121
+    ],
+    "timingAndCoverage": [
+      56,
+      57,
+      64,
+      67,
+      69,
+      76,
+      87,
+      88,
+      90,
+      96,
+      97,
+      103,
+      104,
+      105,
+      106,
+      112,
+      114,
+      119,
+      120,
+      121,
+      124
+    ],
+    "weatherAndRelatedEquipment": [
+      15,
+      16,
+      18,
+      19,
+      22
+    ]
+  },
+  "declaredRoles": [
+    "air_handling_unit_load_satisfied_status",
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_command",
+    "chiller_operating_status",
+    "zone_load_satisfied_status"
+  ],
+  "sqlReferencedRoles": [
+    "air_handling_unit_load_satisfied_status",
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_command",
+    "chiller_operating_status",
+    "zone_load_satisfied_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "air_handling_unit_load_satisfied_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chiller_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_load_satisfied_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "air_handling_unit_load_satisfied_status",
+      "chilled_water_pump_command",
+      "chilled_water_pump_operating_status",
+      "chiller_command",
+      "chiller_operating_status",
+      "zone_load_satisfied_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "status"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

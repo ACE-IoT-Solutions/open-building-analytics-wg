@@ -1,0 +1,154 @@
+{
+  "sourceRuleId": "FCU-DEADBAND",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/fcu_deadband.sql",
+    "start": 1,
+    "end": 42,
+    "sha256": "41c0b89fff05286e32c67ae59c8018e20dd46659539d571dbe5a0db8d6bb7181"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5425,
+    "end": 5457
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Heating/cooling pass-through setpoint deadband below 1 C",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_deadband",
+    "parameters": {
+      "deadband": {
+        "default": 1,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum deadband",
+        "max": 5,
+        "min": 0,
+        "sql_placeholder": "DEADBAND",
+        "step": 0.1,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "zone_cooling_air_temperature_setpoint",
+      "zone_heating_air_temperature_setpoint"
+    ],
+    "rule_id": "FCU-DEADBAND",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_deadband.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=T_{clg,sp}(t)-T_{htg,sp}(t)<\\Delta_{db}",
+    "note": "No confirmation delay: the rule adds up the time the condition is true.",
+    "where": [
+      [
+        "T_{clg,sp}, T_{htg,sp}",
+        "zone cooling and heating air temperature setpoints, degC"
+      ],
+      [
+        "\\Delta_{db}",
+        "minimum deadband",
+        "deadband"
+      ]
+    ],
+    "why": "The cooling and heating setpoints need a gap between them. If the gap collapses the unit heats and cools against itself. The rule counts all time with a collapsed gap."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2686,
+      "end": 2691
+    },
+    "computeExpression": "fcu_deadband",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "fcu_deadband",
+        "start": 1855,
+        "end": 1859
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FCU-DEADBAND"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      22,
+      31,
+      37
+    ],
+    "missingAndAssessment": [
+      22,
+      31,
+      37,
+      40
+    ],
+    "timingAndCoverage": [
+      11,
+      22,
+      25,
+      33,
+      35,
+      39,
+      40
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "zone_cooling_air_temperature_setpoint",
+    "zone_heating_air_temperature_setpoint"
+  ],
+  "sqlReferencedRoles": [
+    "zone_cooling_air_temperature_setpoint",
+    "zone_heating_air_temperature_setpoint"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "zone_cooling_air_temperature_setpoint": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "zone_heating_air_temperature_setpoint": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "zone_cooling_air_temperature_setpoint",
+      "zone_heating_air_temperature_setpoint"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

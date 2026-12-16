@@ -1,0 +1,292 @@
+{
+  "sourceRuleId": "VAV-REHEAT",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/vav_reheat.sql",
+    "start": 1,
+    "end": 115,
+    "sha256": "356d28e6abdbdd6d28195b9d134c03081812fca52d110cb3a2efd26919803290"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 3743,
+    "end": 3819
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Reheat valve stuck / no temp rise",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "flow_on_min": {
+        "default": 11.798675,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow-on min",
+        "max": 94.3894,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_ON_MIN",
+        "step": 2.359735,
+        "unit": "L-PER-SEC"
+      },
+      "min_rise": {
+        "default": 1.666666667,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Min temp rise",
+        "max": 8.333333333,
+        "min": 0.277777778,
+        "sql_placeholder": "MIN_RISE",
+        "step": 0.277777778,
+        "unit": "K"
+      },
+      "reheat_cmd": {
+        "default": 30.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Reheat open frac",
+        "max": 100.0,
+        "min": 10.0,
+        "sql_placeholder": "REHEAT_CMD",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "terminal_unit_heating_valve_position_command",
+      "terminal_unit_discharge_air_temperature",
+      "terminal_unit_inlet_air_temperature",
+      "discharge_air_volume_flow_rate"
+    ],
+    "rule_id": "VAV-REHEAT",
+    "sql_file": "vav_reheat.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\dot V(t)>q_{on}\\ \\land\\ h(t)>h_{cmd}\\ \\land\\ T_{dis}(t)-T_{in}(t)<\\Delta T_{min}",
+    "where": [
+      [
+        "T_{dis}, T_{in}",
+        "box discharge and inlet air temperature, degC"
+      ],
+      [
+        "h",
+        "reheat valve command, %"
+      ],
+      [
+        "\\dot V",
+        "box airflow, L/s"
+      ],
+      [
+        "q_{on}",
+        "air-flowing limit (the airflow point must be bound)",
+        "flow_on_min"
+      ],
+      [
+        "h_{cmd}",
+        "reheat command that should heat",
+        "reheat_cmd"
+      ],
+      [
+        "\\Delta T_{min}",
+        "minimum temperature rise",
+        "min_rise"
+      ]
+    ],
+    "why": "With the reheat valve open and air flowing, the box discharge should be warmer than the air arriving from the duct. No temperature rise means a stuck or failed reheat valve or coil."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2775,
+      "end": 2783
+    },
+    "computeExpression": "vav_reheat_stuck",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "vav_reheat_stuck",
+        "start": 1606,
+        "end": 1624
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "VAV-REHEAT"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      22,
+      23,
+      34,
+      35,
+      36,
+      37,
+      41,
+      43,
+      53,
+      60,
+      78,
+      105,
+      110,
+      111,
+      112,
+      113
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      22,
+      23,
+      36,
+      53,
+      110,
+      111,
+      112,
+      113
+    ],
+    "timingAndCoverage": [
+      6,
+      42,
+      47,
+      48,
+      55,
+      58,
+      60,
+      67,
+      78,
+      79,
+      81,
+      87,
+      88,
+      94,
+      95,
+      96,
+      97,
+      103,
+      105,
+      110,
+      111,
+      112,
+      113
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "discharge_air_volume_flow_rate",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_discharge_air_temperature",
+    "terminal_unit_heating_valve_position_command",
+    "terminal_unit_inlet_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "discharge_air_volume_flow_rate",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_discharge_air_temperature",
+    "terminal_unit_heating_valve_position_command",
+    "terminal_unit_inlet_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "discharge_air_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "terminal_unit_discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "terminal_unit_heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "terminal_unit_inlet_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "discharge_air_volume_flow_rate",
+      "operating_status",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "terminal_unit_discharge_air_temperature",
+      "terminal_unit_heating_valve_position_command",
+      "terminal_unit_inlet_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

@@ -1,0 +1,91 @@
+{
+  "confirm_seconds": 900,
+  "controls_without_sql_effect": [],
+  "delete_python_candidate": false,
+  "description": "Fan-on heating coil under-delivery",
+  "equipment_kinds": [
+    "zone_other",
+    "general",
+    "ahu"
+  ],
+  "optional_roles": [
+    "cooling_valve_position_command",
+    "damper_position_command",
+    "damper_position",
+    "zone_air_co2",
+    "supply_fan_operating_status",
+    "supply_fan_command"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct"
+  ],
+  "pandas_function": "fcu_htg_coil",
+  "parameters": {
+    "coil_delta": {
+      "control": "slider",
+      "default": 3.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "coil_delta",
+      "kind": "temperature_difference",
+      "label": "Minimum heating rise",
+      "max": 11.111111111,
+      "min": 0.555555556,
+      "sql_placeholder": "COIL_DELTA",
+      "step": 0.277777778,
+      "unit": "K"
+    },
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 120.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 1.0,
+      "unit": "MIN"
+    },
+    "valve_open": {
+      "control": "slider",
+      "default": 80.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "valve_open",
+      "kind": "percent",
+      "label": "Valve open threshold",
+      "max": 100,
+      "min": 50.0,
+      "sql_placeholder": "VALVE_OPEN",
+      "step": 5.0,
+      "unit": "PERCENT"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "COIL_DELTA",
+    "CONFIRM_ROWS",
+    "FAN_ON_MIN",
+    "POLL_SECONDS",
+    "VALVE_OPEN"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P1",
+  "required_roles": [
+    "discharge_air_temperature",
+    "zone_air_temperature",
+    "heating_valve_position_command"
+  ],
+  "rule_id": "FCU-HTG-COIL",
+  "sql_file": "fcu_htg_coil.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)"
+}

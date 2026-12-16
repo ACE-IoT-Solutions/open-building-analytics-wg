@@ -1,0 +1,108 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "Zone comfort band during occupied hours when occupancy is set; unoccupied setback is VAV-2",
+  "equipment_kinds": [
+    "vav",
+    "zone_other",
+    "heatpump",
+    "baseboard"
+  ],
+  "optional_roles": [
+    "occupancy_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct"
+  ],
+  "pandas_function": "vav1",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "require_occupied": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_occupied",
+      "kind": "boolean",
+      "label": "Require occupied",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_OCCUPIED",
+      "step": 1.0,
+      "unit": "boolean"
+    },
+    "zone_t_hi": {
+      "control": "slider",
+      "default": 23.888888889,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "zone_t_hi",
+      "kind": "absolute_temperature",
+      "label": "Zone high",
+      "max": 29.444444444,
+      "min": 22.222222222,
+      "sql_placeholder": "ZONE_T_HI",
+      "step": 0.277777778,
+      "unit": "DEG_C"
+    },
+    "zone_t_lo": {
+      "control": "slider",
+      "default": 20.5555556,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "zone_t_lo",
+      "kind": "absolute_temperature",
+      "label": "Zone low",
+      "max": 22.222222222,
+      "min": 12.777777778,
+      "sql_placeholder": "ZONE_T_LO",
+      "step": 0.277777778,
+      "unit": "DEG_C"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "POLL_SECONDS",
+    "REQUIRE_OCCUPIED",
+    "ZONE_T_HI",
+    "ZONE_T_LO"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "zone_air_temperature"
+  ],
+  "rule_id": "VAV-1",
+  "sql_file": "vav1_comfort_fault.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "zone comfort band while occupied; independent of the air handler running",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "require_operational_gate",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

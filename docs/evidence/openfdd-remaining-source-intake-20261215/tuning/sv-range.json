@@ -1,0 +1,150 @@
+{
+  "confirm_seconds": 300,
+  "delete_python_candidate": false,
+  "description": "Sensor out of hard range",
+  "equipment_kinds": [
+    "ahu",
+    "vav",
+    "chiller",
+    "boiler",
+    "weather",
+    "zone_other",
+    "heatpump",
+    "meter"
+  ],
+  "optional_roles": [
+    "outdoor_air_intake_temperature",
+    "mixed_air_temperature",
+    "zone_air_temperature",
+    "return_air_temperature",
+    "discharge_air_temperature",
+    "supply_chilled_water_temperature",
+    "return_chilled_water_temperature",
+    "supply_hot_water_temperature",
+    "return_hot_water_temperature",
+    "outdoor_air_intake_relative_humidity",
+    "discharge_air_static_pressure",
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "pump_operating_status",
+    "chilled_water_pump_command",
+    "chiller_operating_status",
+    "electric_energy",
+    "electric_power",
+    "electric_energy",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "series_id",
+    "sensor_role",
+    "fault_hours",
+    "covered_hours"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 5.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "range_scale_humidity": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "range_scale_humidity",
+      "kind": "dimensionless",
+      "label": "Humidity range scale",
+      "max": 2.0,
+      "min": 0.5,
+      "sql_placeholder": "RANGE_SCALE_HUMIDITY",
+      "step": 0.1,
+      "unit": "x"
+    },
+    "range_scale_pressure": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "range_scale_pressure",
+      "kind": "dimensionless",
+      "label": "Pressure / duct-static range scale",
+      "max": 2.0,
+      "min": 0.5,
+      "sql_placeholder": "RANGE_SCALE_PRESSURE",
+      "step": 0.1,
+      "unit": "x"
+    },
+    "range_scale_temperature": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "range_scale_temperature",
+      "kind": "dimensionless",
+      "label": "Temp range scale",
+      "max": 2.0,
+      "min": 0.5,
+      "sql_placeholder": "RANGE_SCALE_TEMPERATURE",
+      "step": 0.1,
+      "unit": "x"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "MAX_SILENCE_HOURS",
+    "MAX_SILENCE_SECONDS",
+    "POLL_SECONDS",
+    "RANGE_SCALE_HUMIDITY",
+    "RANGE_SCALE_PRESSURE",
+    "RANGE_SCALE_TEMPERATURE",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [],
+  "rule_id": "SV-RANGE",
+  "sql_file": "sv_range.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "MAX_SILENCE_HOURS": 0.5
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min",
+      "max_silence_hours"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

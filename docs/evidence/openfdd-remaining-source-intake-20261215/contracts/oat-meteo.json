@@ -1,0 +1,223 @@
+{
+  "sourceRuleId": "OAT-METEO",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/oat_meteo_fault.sql",
+    "start": 1,
+    "end": 131,
+    "sha256": "78180370a795f231d4c9ef11d3dc226e84e14659baad5f65180ecd6b300fb209"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 427,
+    "end": 468
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Equipment OAT vs weather-staged wx OAT",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "weather_service_air_temperature"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "oat_vs_meteo",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "oat_err": {
+        "default": 2.777778,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "OAT vs meteo tolerance",
+        "max": 11.111111,
+        "min": 1.111111,
+        "sql_placeholder": "OAT_ERR",
+        "step": 0.277778,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "OAT-METEO",
+    "run_proof_note": "compares two outside-air sources; no running equipment is judged",
+    "sql_file": "oat_meteo_fault.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\big\\lvert T_{oa}(t)-T_{wx}(\\tau(t))\\big\\rvert>\\varepsilon",
+    "where": [
+      [
+        "T_{oa}",
+        "building outdoor-air sensor, degC"
+      ],
+      [
+        "T_{wx}(\\tau)",
+        "latest web dry-bulb temperature at or before t, within the weather cadence (20 min) plus a 5 min margin"
+      ],
+      [
+        "\\varepsilon",
+        "allowed difference",
+        "oat_err"
+      ]
+    ],
+    "why": "The building's outdoor-air sensor should read about the same as the weather service. A large difference means a sensor in the sun or a draft, a wrong mapping or a stale weather feed."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2434,
+      "end": 2440
+    },
+    "computeExpression": "oat_vs_meteo",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "oat_vs_meteo",
+        "start": 2028,
+        "end": 2062
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "OAT-METEO"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      13,
+      19,
+      30,
+      38,
+      40,
+      41,
+      42,
+      55,
+      56,
+      57,
+      64,
+      65,
+      72,
+      90,
+      91,
+      119,
+      126,
+      128
+    ],
+    "missingAndAssessment": [
+      13,
+      40,
+      42,
+      55,
+      65,
+      129
+    ],
+    "timingAndCoverage": [
+      3,
+      19,
+      67,
+      70,
+      72,
+      79,
+      91,
+      92,
+      93,
+      95,
+      101,
+      102,
+      108,
+      109,
+      110,
+      111,
+      117,
+      119,
+      121,
+      126,
+      127,
+      128,
+      129
+    ],
+    "weatherAndRelatedEquipment": [
+      5,
+      6,
+      10,
+      11,
+      12,
+      13,
+      16,
+      17,
+      19,
+      21,
+      23,
+      24,
+      26,
+      28,
+      29,
+      30,
+      37,
+      38,
+      41,
+      42,
+      46
+    ]
+  },
+  "declaredRoles": [
+    "outdoor_air_intake_temperature",
+    "weather_service_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "outdoor_air_intake_temperature",
+    "weather_service_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "outdoor_air_intake_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "weather_service_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "outdoor_air_intake_temperature",
+      "weather_service_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

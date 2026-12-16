@@ -1,0 +1,120 @@
+{
+  "confirm_seconds": 0,
+  "controls_without_sql_effect": [],
+  "delete_python_candidate": false,
+  "description": "Sensor value piled up at a round transmitter full scale (clipped)",
+  "equipment_kinds": [
+    "ahu",
+    "vav",
+    "zone_other"
+  ],
+  "optional_roles": [
+    "zone_air_co2",
+    "discharge_air_static_pressure",
+    "discharge_air_volume_flow_rate",
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct",
+    "assessment"
+  ],
+  "pandas_function": "xs_clip",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 0.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "clip_share": {
+      "control": "slider",
+      "default": 5.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "clip_share",
+      "kind": "percent",
+      "label": "Share of samples at the limit",
+      "max": 50.0,
+      "min": 1.0,
+      "sql_placeholder": "CLIP_SHARE",
+      "step": 1.0,
+      "unit": "PERCENT"
+    },
+    "co2_round": {
+      "control": "slider",
+      "default": 100.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "co2_round",
+      "kind": "dimensionless",
+      "label": "CO2 full-scale step",
+      "max": 1000.0,
+      "min": 50.0,
+      "sql_placeholder": "CO2_ROUND",
+      "step": 50.0,
+      "unit": "PPM"
+    },
+    "static_round": {
+      "control": "slider",
+      "default": 25.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "static_round",
+      "kind": "air_pressure",
+      "label": "Duct static full-scale step",
+      "max": 250.0,
+      "min": 5.0,
+      "sql_placeholder": "STATIC_ROUND",
+      "step": 5.0,
+      "unit": "PA"
+    },
+    "flow_round": {
+      "control": "slider",
+      "default": 50.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "flow_round",
+      "kind": "volumetric_flow",
+      "label": "Airflow full-scale step",
+      "max": 500.0,
+      "min": 5.0,
+      "sql_placeholder": "FLOW_ROUND",
+      "step": 5.0,
+      "unit": "L-PER-SEC"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CLIP_SHARE",
+    "CO2_ROUND",
+    "CONFIRM_SECONDS",
+    "FAN_ON_MIN",
+    "FLOW_ROUND",
+    "MAX_GAP_HOURS",
+    "STATIC_ROUND"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P1",
+  "required_roles": [],
+  "rule_id": "XS-CLIP",
+  "sql_file": "xs_clip.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "CO2 is judged on every sample; fan-dependent roles count only their own fan-on samples"
+}

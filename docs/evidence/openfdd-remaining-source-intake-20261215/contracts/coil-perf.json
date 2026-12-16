@@ -1,0 +1,415 @@
+{
+  "sourceRuleId": "COIL-PERF",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/coil_perf.sql",
+    "start": 1,
+    "end": 168,
+    "sha256": "4bd1156e72e70454668f30a5b37bdf9e14f313298723c975c6ba3a38b5fcd826"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5635,
+    "end": 5721
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Coil valve open but the air temperature changes less than min_dt",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "heating_valve_position_command",
+      "terminal_unit_heating_valve_position_command",
+      "cooling_valve_position_command",
+      "heating_coil_inlet_air_temperature",
+      "heating_coil_outlet_air_temperature",
+      "cooling_coil_inlet_air_temperature",
+      "cooling_coil_outlet_air_temperature",
+      "mixed_air_temperature",
+      "discharge_air_temperature",
+      "terminal_unit_inlet_air_temperature",
+      "terminal_unit_discharge_air_temperature",
+      "zone_air_temperature",
+      "discharge_air_volume_flow_rate",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "coil_perf",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "min_dt": {
+        "default": 3.0,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum coil temperature change",
+        "max": 11.111111,
+        "min": 0.555556,
+        "sql_placeholder": "MIN_DT",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "valve_open": {
+        "default": 80.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Valve open threshold",
+        "max": 100.0,
+        "min": 50.0,
+        "sql_placeholder": "VALVE_OPEN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "valve_shut": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Opposite valve shut",
+        "max": 20.0,
+        "min": 0.0,
+        "sql_placeholder": "VALVE_SHUT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "COIL-PERF",
+    "sql_file": "coil_perf.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=F(t)\\ \\land\\ \\dot V(t)>q_{on}\\ \\land\\ \\big(H(t)\\ \\lor\\ C(t)\\big),\\quad\nH=\\big(h\\ge v_{open}\\land k\\le v_{shut}\\land \\Delta T^{+}<\\Delta T_{min}\\big),\\quad\nC=\\big(k\\ge v_{open}\\land h\\le v_{shut}\\land \\Delta T^{-}<\\Delta T_{min}\\big)",
+    "piecewise": true,
+    "where": [
+      [
+        "h, k",
+        "heating (or terminal reheat) and cooling valve commands, %"
+      ],
+      [
+        "v_{open}",
+        "valve open threshold",
+        "valve_open"
+      ],
+      [
+        "v_{shut}",
+        "opposite valve shut threshold",
+        "valve_shut"
+      ],
+      [
+        "\\Delta T^{+},\\Delta T^{-}",
+        "air temperature rise / drop across the coil, K: coil outlet minus inlet, else supply minus mixed, else terminal discharge minus inlet, else supply minus zone"
+      ],
+      [
+        "\\Delta T_{min}",
+        "minimum coil temperature change",
+        "min_dt"
+      ],
+      [
+        "\\dot V, q_{on}",
+        "supply airflow and its fixed on-limit (11.8 L/s, not a tuning parameter); the airflow test is skipped when no flow point is bound"
+      ]
+    ],
+    "why": "A coil valve that is almost fully open should change the air temperature across the coil. If the heating air rises (or the cooling air falls) by less than the minimum, the coil, valve actuator or water supply is not delivering."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2604,
+      "end": 2614
+    },
+    "computeExpression": "coil_perf",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "coil_perf",
+        "start": 1700,
+        "end": 1746
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "COIL-PERF"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      15,
+      23,
+      39,
+      40,
+      44,
+      45,
+      46,
+      47,
+      51,
+      52,
+      53,
+      54,
+      62,
+      63,
+      64,
+      74,
+      75,
+      76,
+      77,
+      79,
+      84,
+      86,
+      96,
+      103,
+      121,
+      148,
+      153,
+      154,
+      155,
+      156,
+      157,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166
+    ],
+    "missingAndAssessment": [
+      16,
+      17,
+      20,
+      24,
+      39,
+      40,
+      41,
+      44,
+      45,
+      46,
+      47,
+      48,
+      51,
+      52,
+      53,
+      54,
+      55,
+      65,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      86,
+      96,
+      153,
+      154,
+      156,
+      159,
+      162,
+      163,
+      165,
+      166
+    ],
+    "timingAndCoverage": [
+      17,
+      20,
+      85,
+      90,
+      91,
+      98,
+      101,
+      103,
+      110,
+      121,
+      122,
+      124,
+      130,
+      131,
+      137,
+      138,
+      139,
+      140,
+      146,
+      148,
+      155,
+      158,
+      161,
+      164,
+      165
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "cooling_coil_inlet_air_temperature",
+    "cooling_coil_outlet_air_temperature",
+    "cooling_valve_position_command",
+    "discharge_air_temperature",
+    "discharge_air_volume_flow_rate",
+    "heating_coil_inlet_air_temperature",
+    "heating_coil_outlet_air_temperature",
+    "heating_valve_position_command",
+    "mixed_air_temperature",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_discharge_air_temperature",
+    "terminal_unit_heating_valve_position_command",
+    "terminal_unit_inlet_air_temperature",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "cooling_coil_inlet_air_temperature",
+    "cooling_coil_outlet_air_temperature",
+    "cooling_valve_position_command",
+    "discharge_air_temperature",
+    "discharge_air_volume_flow_rate",
+    "heating_coil_inlet_air_temperature",
+    "heating_coil_outlet_air_temperature",
+    "heating_valve_position_command",
+    "mixed_air_temperature",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_discharge_air_temperature",
+    "terminal_unit_heating_valve_position_command",
+    "terminal_unit_inlet_air_temperature",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "cooling_coil_inlet_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "cooling_coil_outlet_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "discharge_air_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "heating_coil_inlet_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "heating_coil_outlet_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "mixed_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "terminal_unit_discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "terminal_unit_heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "terminal_unit_inlet_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "cooling_coil_inlet_air_temperature",
+      "cooling_coil_outlet_air_temperature",
+      "cooling_valve_position_command",
+      "discharge_air_temperature",
+      "discharge_air_volume_flow_rate",
+      "heating_coil_inlet_air_temperature",
+      "heating_coil_outlet_air_temperature",
+      "heating_valve_position_command",
+      "mixed_air_temperature",
+      "operating_status",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "terminal_unit_discharge_air_temperature",
+      "terminal_unit_heating_valve_position_command",
+      "terminal_unit_inlet_air_temperature",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

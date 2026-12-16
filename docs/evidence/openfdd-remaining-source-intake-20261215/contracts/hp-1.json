@@ -1,0 +1,281 @@
+{
+  "sourceRuleId": "HP-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/hp1_discharge_cold.sql",
+    "start": 1,
+    "end": 136,
+    "sha256": "a75fa6e0dfd8a09bb5b2839c0ebc7b2091338c22bcc67b7bbb7ce14858c7a145"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4646,
+    "end": 4711
+  },
+  "registry": {
+    "confirm_seconds": 600,
+    "delete_python_candidate": false,
+    "description": "Discharge cold when heating",
+    "equipment_kinds": [
+      "heatpump"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "compressor_operating_status",
+      "supply_fan_operating_status",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "min_sat": {
+        "default": 29.444444,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Min discharge SAT",
+        "max": 43.333333,
+        "min": 21.111111,
+        "sql_placeholder": "MIN_SAT",
+        "step": 0.555556,
+        "unit": "DEG_C"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "zone_cold": {
+        "default": 20.555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone cold threshold",
+        "max": 22.222222,
+        "min": 15.555556,
+        "sql_placeholder": "ZONE_COLD",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "discharge_air_temperature",
+      "zone_air_temperature",
+      "supply_fan_command"
+    ],
+    "rule_id": "HP-1",
+    "sql_file": "hp1_discharge_cold.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=F(t)\\ \\land\\ T_z(t)<T_{cold}\\ \\land\\ T_{sa}(t)<T_{min}",
+    "where": [
+      [
+        "T_z, T_{sa}",
+        "zone and discharge air temperature, degC"
+      ],
+      [
+        "F",
+        "fan on"
+      ],
+      [
+        "T_{cold}",
+        "zone cold limit",
+        "zone_cold"
+      ],
+      [
+        "T_{min}",
+        "minimum discharge temperature",
+        "min_sat"
+      ]
+    ],
+    "why": "In heating mode the heat pump should blow warm air. Cold discharge while the zone is cold and the fan runs means a failed compressor, refrigerant problem or reversing valve fault."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2842,
+      "end": 2847
+    },
+    "computeExpression": "hp1",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "hp1",
+        "start": 1928,
+        "end": 1935
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "HP-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      3,
+      9,
+      20,
+      22,
+      23,
+      29,
+      30,
+      31,
+      33,
+      43,
+      48,
+      56,
+      57,
+      58,
+      59,
+      60,
+      62,
+      64,
+      74,
+      81,
+      99,
+      126,
+      131,
+      132,
+      133,
+      134
+    ],
+    "missingAndAssessment": [
+      6,
+      10,
+      22,
+      23,
+      24,
+      29,
+      30,
+      31,
+      59,
+      64,
+      74,
+      131,
+      132,
+      133,
+      134
+    ],
+    "timingAndCoverage": [
+      6,
+      39,
+      44,
+      46,
+      63,
+      68,
+      69,
+      76,
+      79,
+      81,
+      88,
+      99,
+      100,
+      102,
+      108,
+      109,
+      115,
+      116,
+      117,
+      118,
+      124,
+      126,
+      131,
+      132,
+      133,
+      134
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "compressor_operating_status",
+    "discharge_air_temperature",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "compressor_operating_status",
+    "discharge_air_temperature",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "compressor_operating_status",
+      "discharge_air_temperature",
+      "operating_status",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

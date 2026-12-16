@@ -1,0 +1,81 @@
+{
+  "confirm_seconds": 0,
+  "controls_without_sql_effect": [],
+  "delete_python_candidate": false,
+  "description": "Stale data (no fresh samples for longer than the stale threshold)",
+  "equipment_kinds": [
+    "ahu",
+    "vav",
+    "chiller",
+    "boiler",
+    "weather",
+    "zone_other",
+    "heatpump"
+  ],
+  "optional_roles": [
+    "outdoor_air_intake_temperature",
+    "mixed_air_temperature",
+    "zone_air_temperature",
+    "return_air_temperature",
+    "discharge_air_temperature",
+    "supply_chilled_water_temperature",
+    "return_chilled_water_temperature",
+    "supply_hot_water_temperature",
+    "return_hot_water_temperature",
+    "outdoor_air_intake_relative_humidity",
+    "return_air_relative_humidity",
+    "zone_air_relative_humidity",
+    "mixed_air_relative_humidity",
+    "discharge_air_relative_humidity"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "series_id",
+    "sensor_role",
+    "fault_hours",
+    "covered_hours"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "stale_after_hours": {
+      "control": "slider",
+      "default": 0.5,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "stale_after_hours",
+      "kind": "dimensionless",
+      "label": "Stale after",
+      "max": 12.0,
+      "min": 0.25,
+      "sql_placeholder": "STALE_AFTER_HOURS",
+      "step": 0.25,
+      "unit": "HR"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "STALE_AFTER_HOURS",
+    "STALE_AFTER_SECONDS"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [],
+  "rule_id": "SV-STALE",
+  "sql_file": "sv_stale.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "missing-data monitoring: a gap is a fault whether or not the motor runs (#1673)",
+  "legacy_parameters": {
+    "aliases": {
+      "max_silence_hours": "stale_after_hours"
+    },
+    "retired": [
+      "stale_hours",
+      "stale_tol",
+      "confirm_min",
+      "require_run_proof",
+      "require_operational_gate"
+    ],
+    "note": "#1673: SV-STALE is missing data only. A saved max_silence_hours becomes stale_after_hours (an explicit stale_after_hours in the same scope wins). The value-span stale_hours / stale_tol, the confirm delay and the motor-status gate are retired and ignored when read; new saves reject them."
+  }
+}

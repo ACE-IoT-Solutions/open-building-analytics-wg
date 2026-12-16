@@ -1,0 +1,112 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "Excess tower fan energy vs wet-bulb limit",
+  "equipment_kinds": [
+    "chiller",
+    "cooling_tower"
+  ],
+  "optional_roles": [
+    "pump_operating_status",
+    "chiller_operating_status",
+    "chilled_water_volume_flow_rate",
+    "chilled_water_pump_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "cw_approach": {
+      "control": "slider",
+      "default": 3.888889,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "cw_approach",
+      "kind": "temperature_difference",
+      "label": "Design approach",
+      "max": 8.333333,
+      "min": 1.666667,
+      "sql_placeholder": "CW_APPROACH",
+      "step": 0.277778,
+      "unit": "K"
+    },
+    "excess_beyond_approach": {
+      "control": "slider",
+      "default": 2.777778,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "excess_beyond_approach",
+      "kind": "temperature_difference",
+      "label": "Excess beyond approach",
+      "max": 11.111111,
+      "min": 1.111111,
+      "sql_placeholder": "EXCESS_BEYOND_APPROACH",
+      "step": 0.277778,
+      "unit": "K"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "CW_APPROACH",
+    "EXCESS_BEYOND_APPROACH",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "supply_condenser_water_temperature",
+    "weather_service_air_wet_bulb_temperature",
+    "cooling_tower_fan_command"
+  ],
+  "rule_id": "CW-FAN-1",
+  "sql_file": "cw_fan_1.sql",
+  "operating_status": "gated",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min",
+      "tower_fan_hi"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it. Boolean start/stop thresholds are retired; a saved value is ignored (#1812)."
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "sourceRuleId": "CHW-3",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/chw3_supply_band.sql",
+    "start": 1,
+    "end": 136,
+    "sha256": "432c90e45edd379c8901f696a4fd3c0a9dd49805e274c8a8932821578548588e"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4309,
+    "end": 4366
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Plant supply temp outside deadband",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "sp_band": {
+        "default": 1.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "SP band",
+        "max": 3.333333,
+        "min": 0.277778,
+        "sql_placeholder": "SP_BAND",
+        "step": 0.055556,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_chilled_water_temperature",
+      "supply_chilled_water_temperature_setpoint",
+      "chilled_water_pump_command"
+    ],
+    "rule_id": "CHW-3",
+    "sql_file": "chw3_supply_band.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\lvert T_{chws}(t)-T_{chws,sp}(t)\\rvert>b",
+    "where": [
+      [
+        "T_{chws}, T_{chws,sp}",
+        "chilled-water supply temperature and setpoint, degC"
+      ],
+      [
+        "b",
+        "setpoint band",
+        "sp_band"
+      ]
+    ],
+    "why": "The chilled-water supply temperature should stay within a band around its setpoint. Drifting outside it means the chillers are not holding the plant setpoint, or the sensor is wrong."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2831,
+      "end": 2833
+    },
+    "computeExpression": "chw3",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "chw3",
+        "start": 1907,
+        "end": 1913
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "CHW-3"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      41,
+      46,
+      54,
+      55,
+      56,
+      58,
+      59,
+      60,
+      62,
+      64,
+      74,
+      81,
+      99,
+      126,
+      131,
+      132,
+      133,
+      134
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      55,
+      59,
+      74,
+      131,
+      132,
+      133,
+      134
+    ],
+    "timingAndCoverage": [
+      6,
+      36,
+      42,
+      44,
+      63,
+      68,
+      69,
+      76,
+      79,
+      81,
+      88,
+      99,
+      100,
+      102,
+      108,
+      109,
+      115,
+      116,
+      117,
+      118,
+      124,
+      126,
+      131,
+      132,
+      133,
+      134
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "supply_chilled_water_temperature",
+    "supply_chilled_water_temperature_setpoint"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "supply_chilled_water_temperature",
+    "supply_chilled_water_temperature_setpoint"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_chilled_water_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "supply_chilled_water_temperature_setpoint": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chilled_water_volume_flow_rate",
+      "chiller_operating_status",
+      "operating_status",
+      "pump_operating_status",
+      "supply_chilled_water_temperature",
+      "supply_chilled_water_temperature_setpoint"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

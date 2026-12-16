@@ -1,0 +1,79 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "Equipment OAT vs weather-staged wx OAT",
+  "equipment_kinds": [
+    "ahu"
+  ],
+  "optional_roles": [
+    "weather_service_air_temperature"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct"
+  ],
+  "pandas_function": "oat_vs_meteo",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "oat_err": {
+      "control": "slider",
+      "default": 2.777778,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "oat_err",
+      "kind": "temperature_difference",
+      "label": "OAT vs meteo tolerance",
+      "max": 11.111111,
+      "min": 1.111111,
+      "sql_placeholder": "OAT_ERR",
+      "step": 0.277778,
+      "unit": "K"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "OAT_ERR",
+    "POLL_SECONDS",
+    "WEB_ASOF_BOUND_SECONDS",
+    "WEB_CADENCE_SECONDS",
+    "WEB_ASOF_MARGIN_SECONDS"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "outdoor_air_intake_temperature"
+  ],
+  "rule_id": "OAT-METEO",
+  "sql_file": "oat_meteo_fault.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "compares two outside-air sources; no running equipment is judged",
+  "internal_constants": {
+    "WEB_ASOF_MARGIN_SECONDS": 300.0,
+    "WEB_CADENCE_SECONDS": 1200.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "web_asof_margin_seconds",
+      "web_cadence_seconds"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

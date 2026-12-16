@@ -1,0 +1,286 @@
+{
+  "sourceRuleId": "VAV-3",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/vav3_excessive_reheat.sql",
+    "start": 1,
+    "end": 114,
+    "sha256": "c075dc37c64a0b602226d8f2d5edec46185833830dc7d89d668770f596cad082"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 3472,
+    "end": 3547
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Excessive reheat during warm weather",
+    "equipment_kinds": [
+      "vav"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "flow_on_min": {
+        "default": 11.798675,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Airflow-on min",
+        "max": 94.3894,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_ON_MIN",
+        "step": 2.359735,
+        "unit": "L-PER-SEC"
+      },
+      "reheat_oat": {
+        "default": 25.555555556,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Warm OAT",
+        "max": 32.222222222,
+        "min": 18.333333333,
+        "sql_placeholder": "REHEAT_OAT",
+        "step": 0.555555556,
+        "unit": "DEG_C"
+      },
+      "reheat_pct": {
+        "default": 52.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Reheat frac",
+        "max": 100.0,
+        "min": 10.0,
+        "sql_placeholder": "REHEAT_PCT",
+        "step": 2.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature",
+      "terminal_unit_heating_valve_position_command",
+      "discharge_air_volume_flow_rate"
+    ],
+    "rule_id": "VAV-3",
+    "sql_file": "vav3_excessive_reheat.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\dot V(t)>q_{on}\\ \\land\\ T_{oa}(t)>T_{hot}\\ \\land\\ h(t)>h_{max}",
+    "where": [
+      [
+        "\\dot V",
+        "box airflow, L/s"
+      ],
+      [
+        "T_{oa}",
+        "outdoor air temperature, degC"
+      ],
+      [
+        "h",
+        "reheat valve command, %"
+      ],
+      [
+        "q_{on}",
+        "air-flowing limit (the airflow point must be bound)",
+        "flow_on_min"
+      ],
+      [
+        "T_{hot}",
+        "warm-weather outdoor limit",
+        "reheat_oat"
+      ],
+      [
+        "h_{max}",
+        "reheat valve limit",
+        "reheat_pct"
+      ]
+    ],
+    "why": "Reheating the supply air on a hot day is wasted energy: it points to an overcooled supply, a bad zone setpoint or a leaking reheat valve."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2749,
+      "end": 2755
+    },
+    "computeExpression": "vav3",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "vav3",
+        "start": 1535,
+        "end": 1540
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "VAV-3"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      22,
+      23,
+      34,
+      35,
+      36,
+      37,
+      40,
+      42,
+      52,
+      59,
+      77,
+      104,
+      109,
+      110,
+      111,
+      112
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      22,
+      23,
+      36,
+      52,
+      109,
+      110,
+      111,
+      112
+    ],
+    "timingAndCoverage": [
+      6,
+      41,
+      46,
+      47,
+      54,
+      57,
+      59,
+      66,
+      77,
+      78,
+      80,
+      86,
+      87,
+      93,
+      94,
+      95,
+      96,
+      102,
+      104,
+      109,
+      110,
+      111,
+      112
+    ],
+    "weatherAndRelatedEquipment": [
+      3
+    ]
+  },
+  "declaredRoles": [
+    "discharge_air_volume_flow_rate",
+    "operating_status",
+    "outdoor_air_intake_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_heating_valve_position_command"
+  ],
+  "sqlReferencedRoles": [
+    "discharge_air_volume_flow_rate",
+    "operating_status",
+    "outdoor_air_intake_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "terminal_unit_heating_valve_position_command"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "discharge_air_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "outdoor_air_intake_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "terminal_unit_heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "discharge_air_volume_flow_rate",
+      "operating_status",
+      "outdoor_air_intake_temperature",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "terminal_unit_heating_valve_position_command"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

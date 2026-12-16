@@ -1,0 +1,283 @@
+{
+  "sourceRuleId": "SCHED-247",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/sched247_always_on.sql",
+    "start": 1,
+    "end": 140,
+    "sha256": "9ccec85c818ea458075dd6c61722d6867ec1ffdca4fb140bcd486438b8befb16"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5009,
+    "end": 5062
+  },
+  "registry": {
+    "confirm_seconds": 3600,
+    "delete_python_candidate": false,
+    "description": "Always-on fan or pump runtime",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other",
+      "chiller",
+      "boiler",
+      "heatpump"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "pump_operating_status",
+      "chiller_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "window_hours",
+      "proven_on_hours",
+      "proven_off_hours",
+      "unknown_hours",
+      "assessment"
+    ],
+    "pandas_function": "_sched247",
+    "parameters": {
+      "always_on_pct": {
+        "default": 95.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Always-on percent",
+        "max": 100.0,
+        "min": 80.0,
+        "sql_placeholder": "ALWAYS_ON_PCT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 3600.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SCHED-247",
+    "run_proof_note": "always-on detection: the proof is the signal and off samples must be seen",
+    "sql_file": "sched247_always_on.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\mathbb{1}\\big[x(t)=1\\big]\\cdot\\mathbb{1}\\Big[100\\,\\frac{T_{on}}{T_{on}+T_{off}}\\ge p\\Big]",
+    "note": "Assessed only when the known on and off time covers at least 90 % of the larger of the window and 24 h; otherwise the rule reports not assessed.",
+    "where": [
+      [
+        "x",
+        "running bit: the first bound of supply fan, pump, chilled-water pump, chiller and compressor status and chiller current (above 0.05), else tower fan command (above 0.5), supply fan command (above 0.05) and chilled-water pump command (above 0.5)"
+      ],
+      [
+        "T_{on}, T_{off}",
+        "on and off time over the window, s (each sample holds until the next, at most 1 h)"
+      ],
+      [
+        "p",
+        "always-on share",
+        "always_on_pct"
+      ]
+    ],
+    "why": "Fans and pumps that run nearly all of the time, without any off period, usually have lost their schedule. The rule looks at the whole window, not at single samples."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2944,
+      "end": 2975
+    },
+    "computeExpression": "_sched247",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "_sched247",
+        "start": 163,
+        "end": 220
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "SCHED-247"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      7,
+      15,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      48,
+      51,
+      58,
+      59,
+      67,
+      68,
+      81,
+      85,
+      93,
+      120,
+      125,
+      127,
+      132,
+      137
+    ],
+    "missingAndAssessment": [
+      6,
+      14,
+      15,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      48,
+      71,
+      81,
+      125,
+      127,
+      128,
+      134
+    ],
+    "timingAndCoverage": [
+      9,
+      17,
+      40,
+      48,
+      50,
+      51,
+      58,
+      59,
+      78,
+      93,
+      94,
+      96,
+      102,
+      103,
+      109,
+      110,
+      111,
+      112,
+      119,
+      120,
+      126,
+      137
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "chiller_operating_status",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_electric_current",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "cooling_tower_fan_command",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "undeclaredSqlRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_electric_current",
+    "compressor_operating_status",
+    "cooling_tower_fan_command"
+  ],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chiller_electric_current": {
+      "scale": "A",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "cooling_tower_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chiller_operating_status",
+      "pump_operating_status",
+      "supply_fan_command",
+      "supply_fan_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "window_hours",
+      "proven_on_hours",
+      "proven_off_hours",
+      "unknown_hours",
+      "assessment"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

@@ -1,0 +1,147 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "Min airflow / fixed high flow",
+  "equipment_kinds": [
+    "vav"
+  ],
+  "optional_roles": [
+    "discharge_air_volume_flow_rate_minimum",
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "fixed_flow_hours": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "fixed_flow_hours",
+      "kind": "dimensionless",
+      "label": "Fixed-flow rolling window",
+      "max": 6.0,
+      "min": 0.25,
+      "sql_placeholder": "FIXED_FLOW_HOURS",
+      "step": 0.25,
+      "unit": "HR"
+    },
+    "fixed_flow_max_std": {
+      "control": "slider",
+      "default": 7.079205,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "fixed_flow_max_std",
+      "kind": "volumetric_flow",
+      "label": "Fixed-flow max std",
+      "max": 37.75576,
+      "min": 0.471947,
+      "sql_placeholder": "FIXED_FLOW_MAX_STD",
+      "step": 0.471947,
+      "unit": "L-PER-SEC"
+    },
+    "fixed_flow_min_mean": {
+      "control": "slider",
+      "default": 94.3894,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "fixed_flow_min_mean",
+      "kind": "volumetric_flow",
+      "label": "Fixed-flow min mean",
+      "max": 943.894,
+      "min": 23.59735,
+      "sql_placeholder": "FIXED_FLOW_MIN_MEAN",
+      "step": 4.71947,
+      "unit": "L-PER-SEC"
+    },
+    "flow_on_min": {
+      "control": "slider",
+      "default": 11.798675,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "flow_on_min",
+      "kind": "volumetric_flow",
+      "label": "Airflow-on min",
+      "max": 94.3894,
+      "min": 0.0,
+      "sql_placeholder": "FLOW_ON_MIN",
+      "step": 2.359735,
+      "unit": "L-PER-SEC"
+    },
+    "high_min_flow_sp": {
+      "control": "slider",
+      "default": 117.98675,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "high_min_flow_sp",
+      "kind": "volumetric_flow",
+      "label": "High min-flow SP",
+      "max": 943.894,
+      "min": 23.59735,
+      "sql_placeholder": "HIGH_MIN_FLOW_SP",
+      "step": 4.71947,
+      "unit": "L-PER-SEC"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "FAN_ON_MIN",
+    "FIXED_FLOW_MAX_STD",
+    "FIXED_FLOW_MIN_MEAN",
+    "FIXED_FLOW_MIN_PERIODS",
+    "FIXED_FLOW_ROWS_PRECEDING",
+    "FLOW_ON_MIN",
+    "HIGH_MIN_FLOW_SP",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "discharge_air_volume_flow_rate"
+  ],
+  "rule_id": "VAV-7",
+  "sql_file": "vav7_min_airflow.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "CONFIRM_SECONDS": 900.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "confirm_min",
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing and the confirm delay (the window duration is the timer) are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

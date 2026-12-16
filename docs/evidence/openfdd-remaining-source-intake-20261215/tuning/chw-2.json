@@ -1,0 +1,106 @@
+{
+  "confirm_seconds": 300,
+  "delete_python_candidate": false,
+  "description": "DP below SP at max pump speed",
+  "equipment_kinds": [
+    "chiller"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 5.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "dp_margin": {
+      "control": "slider",
+      "default": 15168.465,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "dp_margin",
+      "kind": "hydronic_pressure",
+      "label": "DP margin",
+      "max": 41368.542,
+      "min": 3447.379,
+      "sql_placeholder": "DP_MARGIN",
+      "step": 689.476,
+      "unit": "PA"
+    },
+    "pump_hi": {
+      "control": "slider",
+      "default": 0.87,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "pump_hi",
+      "kind": "fraction",
+      "label": "Pump high-speed threshold",
+      "max": 1.0,
+      "min": 0.5,
+      "sql_placeholder": "PUMP_HI",
+      "step": 0.01,
+      "unit": "unit"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "DP_MARGIN",
+    "POLL_SECONDS",
+    "PUMP_HI",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "chilled_water_pressure_delta",
+    "chilled_water_pressure_delta_setpoint",
+    "chilled_water_pump_command"
+  ],
+  "rule_id": "CHW-2",
+  "sql_file": "chw2_dp_low.sql",
+  "operating_status": "gated",
+  "optional_roles": [
+    "operating_status"
+  ],
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it. Boolean start/stop thresholds are retired; a saved value is ignored (#1812)."
+  }
+}

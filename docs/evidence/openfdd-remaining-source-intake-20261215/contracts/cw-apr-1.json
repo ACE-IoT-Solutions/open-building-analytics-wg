@@ -1,0 +1,283 @@
+{
+  "sourceRuleId": "CW-APR-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/cw_apr_1.sql",
+    "start": 1,
+    "end": 119,
+    "sha256": "f4dc10d03b04b06031d74a33301b0023d016ced189d6eb7f303def450666b4b1"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4506,
+    "end": 4570
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "High CW approach at full tower fan",
+    "equipment_kinds": [
+      "chiller",
+      "cooling_tower",
+      "chwPlant"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": [
+        "tower_fan_hi"
+      ]
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "chilled_water_pump_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "approach_max": {
+        "default": 4.444444,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Max approach at full fan",
+        "max": 8.333333,
+        "min": 2.777778,
+        "sql_placeholder": "APPROACH_MAX",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_condenser_water_temperature",
+      "weather_service_air_wet_bulb_temperature",
+      "cooling_tower_fan_command"
+    ],
+    "rule_id": "CW-APR-1",
+    "sql_file": "cw_apr_1.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=u_{fan}(t)\\ge 0.5\\ \\land\\ T_{cws}(t)-T_{wb}(t)>a_{max}",
+    "where": [
+      [
+        "T_{cws}, T_{wb}",
+        "condenser-water supply and web wet-bulb temperature, degC"
+      ],
+      [
+        "u_{fan}",
+        "tower fan command, 0-1 (full speed)"
+      ],
+      [
+        "a_{max}",
+        "maximum approach at full fan",
+        "approach_max"
+      ]
+    ],
+    "why": "With the tower fans at full speed the leaving water should be close to the wet-bulb temperature. A large gap (the approach) means the tower is degraded, or the wet-bulb or condenser-water sensor is wrong."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2860,
+      "end": 2876
+    },
+    "computeExpression": "cw_apr",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "cw_apr",
+        "start": 1991,
+        "end": 2006
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "CW-APR-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      24,
+      25,
+      26,
+      27,
+      30,
+      39,
+      40,
+      41,
+      42,
+      45,
+      47,
+      57,
+      64,
+      82,
+      109,
+      114,
+      115,
+      116,
+      117
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      24,
+      25,
+      26,
+      27,
+      29,
+      41,
+      57,
+      114,
+      115,
+      116,
+      117
+    ],
+    "timingAndCoverage": [
+      6,
+      46,
+      51,
+      52,
+      59,
+      62,
+      64,
+      71,
+      82,
+      83,
+      85,
+      91,
+      92,
+      98,
+      99,
+      100,
+      101,
+      107,
+      109,
+      114,
+      115,
+      116,
+      117
+    ],
+    "weatherAndRelatedEquipment": [
+      17,
+      41,
+      43
+    ]
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "cooling_tower_fan_command",
+    "operating_status",
+    "pump_operating_status",
+    "supply_condenser_water_temperature",
+    "weather_service_air_wet_bulb_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "cooling_tower_fan_command",
+    "operating_status",
+    "pump_operating_status",
+    "supply_condenser_water_temperature",
+    "weather_service_air_wet_bulb_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "cooling_tower_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_condenser_water_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "weather_service_air_wet_bulb_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chilled_water_volume_flow_rate",
+      "chiller_operating_status",
+      "cooling_tower_fan_command",
+      "operating_status",
+      "pump_operating_status",
+      "supply_condenser_water_temperature",
+      "weather_service_air_wet_bulb_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

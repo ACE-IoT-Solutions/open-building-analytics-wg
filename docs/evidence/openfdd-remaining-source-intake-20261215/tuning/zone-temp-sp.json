@@ -1,0 +1,95 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "Zone temperature beyond its cooling or heating setpoint by 2.8 K while occupied (ASHRAE 55); a single setpoint judges both sides when it is the only one bound. VAV-1 scores a fixed band instead. An implausible sensor reading (a planted 80 degC) faults here too, and SV-RANGE flags the root cause. No occupancy source is NOT_ASSESSED_NO_OCCUPANCY",
+  "equipment_kinds": [
+    "vav",
+    "zone_other",
+    "heatpump",
+    "baseboard"
+  ],
+  "optional_roles": [
+    "zone_cooling_air_temperature_setpoint",
+    "zone_heating_air_temperature_setpoint",
+    "zone_air_temperature_setpoint",
+    "occupancy_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct"
+  ],
+  "pandas_function": "zone_temp_sp",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "require_occupied": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_occupied",
+      "kind": "boolean",
+      "label": "Require occupied",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_OCCUPIED",
+      "step": 1.0,
+      "unit": "boolean"
+    },
+    "temp_tol": {
+      "control": "slider",
+      "default": 2.777778,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "temp_tol",
+      "kind": "temperature_difference",
+      "label": "Setpoint tolerance",
+      "max": 5.555556,
+      "min": 0.555556,
+      "sql_placeholder": "TEMP_TOL",
+      "step": 0.277778,
+      "unit": "K"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "POLL_SECONDS",
+    "REQUIRE_OCCUPIED",
+    "TEMP_TOL"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P1",
+  "required_roles": [
+    "zone_air_temperature"
+  ],
+  "rule_id": "ZONE-TEMP-SP",
+  "sql_file": "zone_temp_sp.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "zone comfort while occupied; independent of the air handler running",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "require_operational_gate",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

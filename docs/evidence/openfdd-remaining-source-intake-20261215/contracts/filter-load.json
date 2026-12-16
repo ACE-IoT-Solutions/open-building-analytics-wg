@@ -1,0 +1,364 @@
+{
+  "sourceRuleId": "FILTER-LOAD",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/filter_load.sql",
+    "start": 1,
+    "end": 255,
+    "sha256": "60b57b79742bbc50f812f8309aba06fc5f6bfeed0af4118c3f4b19483c104c85"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5501,
+    "end": 5566
+  },
+  "registry": {
+    "confirm_seconds": 1200,
+    "delete_python_candidate": false,
+    "description": "Filter pressure drop or fan effort too high",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "filter_air_pressure_delta",
+      "supply_fan_electric_power",
+      "discharge_air_volume_flow_rate",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct",
+      "assessment",
+      "filter_path"
+    ],
+    "pandas_function": "filter_load",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 1200.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "sec"
+      },
+      "dp_dirty": {
+        "default": 248.84,
+        "frontend_control": "slider",
+        "kind": "air_pressure",
+        "label": "Dirty filter pressure drop",
+        "max": 995.36,
+        "min": 49.768,
+        "sql_placeholder": "DP_DIRTY",
+        "step": 12.442,
+        "unit": "Pa"
+      },
+      "effort_ratio": {
+        "default": 1.3,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Fan effort ratio",
+        "max": 3.0,
+        "min": 1.05,
+        "sql_placeholder": "EFFORT_RATIO",
+        "step": 0.05,
+        "unit": "x"
+      },
+      "flow_frac": {
+        "default": 0.5,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Minimum airflow fraction",
+        "max": 0.9,
+        "min": 0.0,
+        "sql_placeholder": "FLOW_FRAC",
+        "step": 0.05,
+        "unit": "frac"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "bool"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P2",
+    "required_roles": [],
+    "rule_id": "FILTER-LOAD",
+    "sql_file": "filter_load.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\begin{cases}0\\le\\Delta P_f\\le 2500\\ \\land\\ \\Delta P_f>\\Delta P_{dirty}\\ \\land\\ \\big(\\dot V\\ge q\\,\\dot V_{ref}\\ \\text{or no airflow point}\\big) & \\text{filter pressure drop bound}\\\\ \\dot V\\ge q\\,\\dot V_{ref}\\ \\land\\ e(t)>r\\,e_{base}(b) & \\text{otherwise: fan effort } e=P_{fan}/\\dot V\\end{cases}",
+    "note": "The path is chosen per equipment: the pressure-drop path whenever a filter pressure drop is ever reported, else the fan-effort path when both fan power and airflow are bound; with neither the rule reports not assessed. On the effort path a bin is judged only with at least 1 h of samples, and the judged bins need 4 h in total, otherwise the rule reports not assessed.",
+    "piecewise": true,
+    "where": [
+      [
+        "\\Delta P_f",
+        "filter pressure drop, Pa (readings outside 0 to 2500 Pa are never a filter fault)"
+      ],
+      [
+        "\\dot V, \\dot V_{ref}",
+        "supply airflow and its reference, the 90th percentile of the fan-on airflow, L/s"
+      ],
+      [
+        "\\Delta P_{dirty}",
+        "dirty-filter pressure drop",
+        "dp_dirty"
+      ],
+      [
+        "q",
+        "airflow fraction below which the sample is ignored",
+        "flow_frac"
+      ],
+      [
+        "P_{fan}",
+        "supply fan electric power, kW"
+      ],
+      [
+        "b",
+        "airflow bin: the sample's airflow in steps of 0.1 times the reference (1.2 and above is one bin)"
+      ],
+      [
+        "e, e_{base}(b)",
+        "fan effort, kW per L/s, and the 10th percentile effort of bin b"
+      ],
+      [
+        "r",
+        "effort ratio",
+        "effort_ratio"
+      ]
+    ],
+    "why": "A dirty filter raises the pressure drop across it and makes the fan work harder for the same airflow. Either path flags a filter that needs changing."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2615,
+      "end": 2624
+    },
+    "computeExpression": "filter_load",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "filter_load",
+        "start": 1756,
+        "end": 1803
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FILTER-LOAD"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      6,
+      13,
+      23,
+      36,
+      37,
+      51,
+      56,
+      61,
+      62,
+      72,
+      78,
+      85,
+      88,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      114,
+      120,
+      125,
+      128,
+      136,
+      145,
+      146,
+      157,
+      158,
+      159,
+      160,
+      161,
+      164,
+      165,
+      168,
+      170,
+      182,
+      189,
+      207,
+      234,
+      239,
+      240,
+      241,
+      242,
+      243,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253
+    ],
+    "missingAndAssessment": [
+      15,
+      16,
+      21,
+      23,
+      36,
+      37,
+      72,
+      87,
+      105,
+      114,
+      128,
+      147,
+      160,
+      161,
+      162,
+      164,
+      165,
+      182,
+      239,
+      240,
+      242,
+      243,
+      245,
+      246,
+      248,
+      249,
+      251,
+      252
+    ],
+    "timingAndCoverage": [
+      16,
+      21,
+      41,
+      47,
+      52,
+      54,
+      125,
+      169,
+      176,
+      177,
+      184,
+      187,
+      189,
+      196,
+      207,
+      208,
+      210,
+      216,
+      217,
+      223,
+      224,
+      225,
+      226,
+      232,
+      234,
+      241,
+      244,
+      247,
+      250,
+      251
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "discharge_air_volume_flow_rate",
+    "filter_air_pressure_delta",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_electric_power",
+    "supply_fan_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "discharge_air_volume_flow_rate",
+    "filter_air_pressure_delta",
+    "operating_status",
+    "supply_fan_command",
+    "supply_fan_electric_power",
+    "supply_fan_operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "discharge_air_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "filter_air_pressure_delta": {
+      "scale": "PA",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_electric_power": {
+      "scale": "KiloW",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "discharge_air_volume_flow_rate",
+      "filter_air_pressure_delta",
+      "operating_status",
+      "supply_fan_command",
+      "supply_fan_electric_power",
+      "supply_fan_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct",
+      "assessment",
+      "filter_path"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

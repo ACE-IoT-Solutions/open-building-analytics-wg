@@ -1,0 +1,108 @@
+{
+  "sourceRuleId": "FAN-RUNTIME-HOURS",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/fan_runtime_hours.sql",
+    "start": 1,
+    "end": 35,
+    "sha256": "a7a4f35025a93be3861966cdb3394ce0e94aabbe9f220a8f1a11a931112ae712"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5,
+    "end": 21
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Fan running hours where supply_fan_command is above 0.05 (on)",
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fan_runtime_hours",
+      "total_hours"
+    ],
+    "pandas_function": null,
+    "parameters": {},
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_fan_command"
+    ],
+    "rule_id": "FAN-RUNTIME-HOURS",
+    "run_proof_note": "measures the equipment runtime itself",
+    "sql_file": "fan_runtime_hours.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "H_{fan}=\\frac{1}{3600}\\sum_i \\Delta t_i\\cdot\\mathbb{1}\\big[u_i>0.05\\big]",
+    "kind": "metric",
+    "where": [
+      [
+        "u_i",
+        "supply fan command at sample i, 0-1"
+      ],
+      [
+        "\\Delta t_i",
+        "time to the next sample, s (zero after a gap over 1 h)"
+      ]
+    ],
+    "why": "A summary, not a fault: how many hours the supply fan was commanded on. Each sample holds the time until the next one; a gap longer than one hour counts as unknown."
+  },
+  "pandasSource": null,
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FAN-RUNTIME-HOURS"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      24,
+      32,
+      33
+    ],
+    "missingAndAssessment": [
+      24,
+      33
+    ],
+    "timingAndCoverage": [
+      5,
+      14,
+      24,
+      27,
+      32,
+      33
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "supply_fan_command"
+  ],
+  "sqlReferencedRoles": [
+    "supply_fan_command"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "supply_fan_command"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fan_runtime_hours",
+      "total_hours"
+    ],
+    "kind": "sql-only analytics/utility; not a pandas diagnostic twin",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

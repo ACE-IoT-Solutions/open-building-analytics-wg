@@ -1,0 +1,119 @@
+{
+  "sourceRuleId": "AVG-ZONE-TEMP",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/avg_zone_temp.sql",
+    "start": 1,
+    "end": 11,
+    "sha256": "4e078d9ee2c187891c5141a1b8198f2827c02b95d5c9de4f7856c7b2fa8e5a4d"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 314,
+    "end": 347
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Average zone temperature per equipment",
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "The comfort band keys had no effect (the rule is a plain statistic); a saved value is ignored (#1914).",
+      "retired": [
+        "zone_t_lo",
+        "zone_t_hi"
+      ]
+    },
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "avg_zone_temp",
+      "min_zone_temp",
+      "max_zone_temp"
+    ],
+    "output_units": {
+      "avg_zone_temp": {
+        "kind": "absolute_temperature",
+        "unit": "degC"
+      },
+      "max_zone_temp": {
+        "kind": "absolute_temperature",
+        "unit": "degC"
+      },
+      "min_zone_temp": {
+        "kind": "absolute_temperature",
+        "unit": "degC"
+      }
+    },
+    "pandas_function": null,
+    "parameters": {},
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "zone_air_temperature"
+    ],
+    "rule_id": "AVG-ZONE-TEMP",
+    "run_proof_note": "zone statistic, not an equipment fault",
+    "sql_file": "avg_zone_temp.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "\\bar T_z=\\frac{1}{n}\\sum_{i=1}^{n}T_{z,i},\\qquad T_{z,\\min}=\\min_i T_{z,i},\\qquad T_{z,\\max}=\\max_i T_{z,i}",
+    "kind": "metric",
+    "note": "A plain statistic with no threshold: `zone_t_lo` and `zone_t_hi` were retired for this rule, and a saved value is ignored.",
+    "where": [
+      [
+        "T_{z,i}",
+        "zone air temperature samples that are not null, degC"
+      ]
+    ],
+    "why": "A summary, not a fault: the average, minimum and maximum zone temperature per equipment over the window."
+  },
+  "pandasSource": null,
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "AVG-ZONE-TEMP"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      10
+    ],
+    "missingAndAssessment": [
+      10
+    ],
+    "timingAndCoverage": [],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "avg_zone_temp",
+      "min_zone_temp",
+      "max_zone_temp"
+    ],
+    "kind": "sql-only analytics/utility; not a pandas diagnostic twin",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

@@ -1,0 +1,308 @@
+{
+  "sourceRuleId": "SV-FLATLINE",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/sv_flatline.sql",
+    "start": 1,
+    "end": 200,
+    "sha256": "b36c2b881dc1ab341337e724479ea3e8e173cb9394a4812004343a82bf4aa524"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 1770,
+    "end": 1846
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Sensor flatline (stuck)",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "chiller",
+      "boiler",
+      "weather",
+      "zone_other",
+      "heatpump"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "outdoor_air_intake_temperature",
+      "mixed_air_temperature",
+      "zone_air_temperature",
+      "return_air_temperature",
+      "discharge_air_temperature",
+      "supply_chilled_water_temperature",
+      "return_chilled_water_temperature",
+      "supply_hot_water_temperature",
+      "return_hot_water_temperature",
+      "outdoor_air_intake_relative_humidity",
+      "return_air_relative_humidity",
+      "zone_air_relative_humidity",
+      "mixed_air_relative_humidity",
+      "discharge_air_relative_humidity",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "pump_operating_status",
+      "chilled_water_pump_command",
+      "chiller_operating_status",
+      "discharge_air_volume_flow_rate",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "series_id",
+      "sensor_role",
+      "fault_hours",
+      "covered_hours"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "flatline_hours": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Flatline window",
+        "max": 12.0,
+        "min": 0.25,
+        "sql_placeholder": "FLATLINE_HOURS",
+        "step": 0.25,
+        "unit": "HR"
+      },
+      "flatline_tol": {
+        "default": 0.055556,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Flatline tolerance",
+        "max": 0.555556,
+        "min": 0.011111,
+        "sql_placeholder": "FLATLINE_TOL",
+        "step": 0.011111,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SV-FLATLINE",
+    "sql_file": "sv_flatline.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c_s(t)=\\max_{\\tau\\in[t-H,\\,t]}x_s(\\tau)-\\min_{\\tau\\in[t-H,\\,t]}x_s(\\tau)\\le\\theta_s",
+    "where": [
+      [
+        "x_s",
+        "reading of sensor s; 14 roles are checked (air and water temperatures and relative humidities)"
+      ],
+      [
+        "H",
+        "flatline window",
+        "flatline_hours"
+      ],
+      [
+        "\\theta_s",
+        "flatline tolerance: this parameter for temperatures, a fixed 0.1 % for relative humidity",
+        "flatline_tol"
+      ]
+    ],
+    "why": "A sensor whose value does not change at all for an hour is frozen: a failed transmitter, a stale gateway or a point stuck at the last value."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2209,
+      "end": 2221
+    },
+    "computeExpression": "_sweep_flatline",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "_sweep_flatline",
+        "start": 817,
+        "end": 851
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "SV-FLATLINE"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      5,
+      11,
+      30,
+      36,
+      40,
+      52,
+      58,
+      59,
+      64,
+      67,
+      72,
+      73,
+      78,
+      82,
+      85,
+      93,
+      105,
+      110,
+      128,
+      133,
+      142,
+      144,
+      149,
+      150,
+      152,
+      158,
+      163,
+      171,
+      179,
+      186,
+      190,
+      196,
+      197
+    ],
+    "missingAndAssessment": [
+      3,
+      5,
+      40,
+      47,
+      64,
+      65,
+      78,
+      81,
+      85,
+      93,
+      105,
+      110,
+      142,
+      196,
+      197
+    ],
+    "timingAndCoverage": [
+      3,
+      34,
+      35,
+      36,
+      53,
+      64,
+      76,
+      80,
+      98,
+      99,
+      100,
+      106,
+      158,
+      161,
+      165,
+      166,
+      169,
+      170,
+      172,
+      173,
+      174,
+      175,
+      177,
+      178,
+      179,
+      180,
+      185,
+      186,
+      190,
+      191,
+      196,
+      197
+    ],
+    "weatherAndRelatedEquipment": [
+      62,
+      80,
+      91
+    ]
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chiller_operating_status",
+    "discharge_air_relative_humidity",
+    "discharge_air_temperature",
+    "discharge_air_volume_flow_rate",
+    "mixed_air_relative_humidity",
+    "mixed_air_temperature",
+    "operating_status",
+    "outdoor_air_intake_relative_humidity",
+    "outdoor_air_intake_temperature",
+    "pump_operating_status",
+    "return_air_relative_humidity",
+    "return_air_temperature",
+    "return_chilled_water_temperature",
+    "return_hot_water_temperature",
+    "supply_chilled_water_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "supply_hot_water_temperature",
+    "zone_air_relative_humidity",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chiller_operating_status",
+      "discharge_air_relative_humidity",
+      "discharge_air_temperature",
+      "discharge_air_volume_flow_rate",
+      "mixed_air_relative_humidity",
+      "mixed_air_temperature",
+      "operating_status",
+      "outdoor_air_intake_relative_humidity",
+      "outdoor_air_intake_temperature",
+      "pump_operating_status",
+      "return_air_relative_humidity",
+      "return_air_temperature",
+      "return_chilled_water_temperature",
+      "return_hot_water_temperature",
+      "supply_chilled_water_temperature",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "supply_hot_water_temperature",
+      "zone_air_relative_humidity",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "series_id",
+      "sensor_role",
+      "fault_hours",
+      "covered_hours"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

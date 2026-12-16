@@ -1,0 +1,419 @@
+{
+  "sourceRuleId": "PID-HUNT-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/pid_hunt_1.sql",
+    "start": 1,
+    "end": 280,
+    "sha256": "c63ad7c9138f8d93d0eb83376773816ae5de166a4d50d5401ce7a76397dbc5b3"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 2078,
+    "end": 2183
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Suspected control-output hunting",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other",
+      "chiller",
+      "boiler",
+      "heatpump"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "outdoor_air_intake_damper_position_command",
+      "cooling_valve_position_command",
+      "heating_valve_position_command",
+      "damper_position",
+      "terminal_unit_heating_valve_position_command",
+      "damper_position_command",
+      "supply_fan_speed_command",
+      "operating_mode_status",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "change_deadband_pct": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Ignore changes below",
+        "max": 10.0,
+        "min": 0.0,
+        "sql_placeholder": "CHANGE_DEADBAND_PCT",
+        "step": 0.5,
+        "unit": "PERCENT"
+      },
+      "minimum_equivalent_cycles": {
+        "default": 2.5,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Min equivalent cycles",
+        "max": 10.0,
+        "min": 0.5,
+        "sql_placeholder": "MINIMUM_EQUIVALENT_CYCLES",
+        "step": 0.5,
+        "unit": "NUM"
+      },
+      "minimum_reversals": {
+        "default": 4.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Min direction reversals",
+        "max": 20.0,
+        "min": 1.0,
+        "sql_placeholder": "MINIMUM_REVERSALS",
+        "step": 1.0,
+        "unit": "NUM"
+      },
+      "minimum_span_pct": {
+        "default": 20.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Minimum observed span",
+        "max": 100.0,
+        "min": 5.0,
+        "sql_placeholder": "MINIMUM_SPAN_PCT",
+        "step": 5.0,
+        "unit": "PERCENT"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "total_variation_fault_pct": {
+        "default": 500.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Total variation fault threshold",
+        "max": 2000.0,
+        "min": 50.0,
+        "sql_placeholder": "TOTAL_VARIATION_FAULT_PCT",
+        "step": 50.0,
+        "unit": "PERCENT"
+      },
+      "window_hours": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Hunting lookback window",
+        "max": 4.0,
+        "min": 0.25,
+        "sql_placeholder": "WINDOW_HOURS",
+        "step": 0.25,
+        "unit": "HR"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "PID-HUNT-1",
+    "sql_file": "pid_hunt_1.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=S(t)\\ge S_{min}\\ \\land\\ TV(t)\\ge TV_{min}\\ \\land\\ \\frac{TV(t)}{2S(t)}\\ge n_{min}\\ \\land\\ N_{rev}(t)\\ge N_{rev,min}",
+    "note": "At least 10 of the 12 window samples (80 %) must be present. A sample is a fault when any one bound output is hunting.",
+    "where": [
+      [
+        "y",
+        "one control output, scored on its own: the outdoor-air damper command, the cooling valve command, the heating valve command or the damper position, %. Each bound output is tested separately and the results are ORed"
+      ],
+      [
+        "S",
+        "span (maximum minus minimum) of y over the trailing window, %"
+      ],
+      [
+        "TV",
+        "total variation: sum of absolute sample changes of y (changes below the 1 % deadband are ignored), %"
+      ],
+      [
+        "N_{rev}",
+        "direction reversals of y in the window"
+      ],
+      [
+        "S_{min}",
+        "minimum span",
+        "minimum_span_pct"
+      ],
+      [
+        "TV_{min}",
+        "minimum total variation",
+        "total_variation_fault_pct"
+      ],
+      [
+        "n_{min}",
+        "minimum equivalent cycles",
+        "minimum_equivalent_cycles"
+      ],
+      [
+        "N_{rev,min}",
+        "minimum reversals",
+        "minimum_reversals"
+      ],
+      [
+        "W",
+        "window length (12 samples at 5-minute data)",
+        "window_hours"
+      ]
+    ],
+    "why": "A control output (damper or valve, 0-100 %) that swings back and forth repeatedly indicates a hunting control loop. It wears actuators and wastes energy; it is a suspicion, not proof that the tuning is wrong."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2267,
+      "end": 2286
+    },
+    "computeExpression": "_pid_hunt_1",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "_pid_hunt_1",
+        "start": 945,
+        "end": 968
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "PID-HUNT-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      17,
+      30,
+      33,
+      40,
+      52,
+      53,
+      55,
+      56,
+      76,
+      77,
+      105,
+      106,
+      117,
+      119,
+      129,
+      133,
+      134,
+      137,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      192,
+      198,
+      202,
+      205,
+      217,
+      218,
+      225,
+      243,
+      270,
+      275,
+      276,
+      277,
+      278
+    ],
+    "missingAndAssessment": [
+      14,
+      18,
+      33,
+      40,
+      52,
+      53,
+      55,
+      76,
+      77,
+      78,
+      105,
+      117,
+      129,
+      133,
+      136,
+      183,
+      184,
+      189,
+      218,
+      275,
+      276,
+      277,
+      278
+    ],
+    "timingAndCoverage": [
+      8,
+      14,
+      41,
+      98,
+      135,
+      138,
+      155,
+      159,
+      163,
+      167,
+      171,
+      204,
+      211,
+      212,
+      220,
+      223,
+      225,
+      232,
+      243,
+      244,
+      246,
+      252,
+      253,
+      259,
+      260,
+      261,
+      262,
+      268,
+      270,
+      275,
+      276,
+      277,
+      278
+    ],
+    "weatherAndRelatedEquipment": [
+      46,
+      72,
+      73,
+      74,
+      81
+    ]
+  },
+  "declaredRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "heating_valve_position_command",
+    "operating_mode_status",
+    "operating_status",
+    "outdoor_air_intake_damper_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "supply_fan_speed_command",
+    "terminal_unit_heating_valve_position_command"
+  ],
+  "sqlReferencedRoles": [
+    "cooling_valve_position_command",
+    "damper_position",
+    "damper_position_command",
+    "heating_valve_position_command",
+    "operating_mode_status",
+    "operating_status",
+    "outdoor_air_intake_damper_position_command",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "supply_fan_speed_command",
+    "terminal_unit_heating_valve_position_command"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "damper_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "operating_mode_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "outdoor_air_intake_damper_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_speed_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "terminal_unit_heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "cooling_valve_position_command",
+      "damper_position",
+      "damper_position_command",
+      "heating_valve_position_command",
+      "operating_mode_status",
+      "operating_status",
+      "outdoor_air_intake_damper_position_command",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "supply_fan_speed_command",
+      "terminal_unit_heating_valve_position_command"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

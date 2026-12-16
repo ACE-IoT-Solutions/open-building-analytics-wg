@@ -1,0 +1,264 @@
+{
+  "sourceRuleId": "CHW-4",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/chw4_flow_high.sql",
+    "start": 1,
+    "end": 117,
+    "sha256": "ea5a499070480da2e7bbf490644432fa5b53b99ddc92640e3b4bd099d5de9f8f"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4367,
+    "end": 4436
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Flow high at max pump",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "legacy_parameters": {
+      "aliases": {},
+      "note": "Boolean start/stop thresholds (fan_on_min and the like) are retired; a saved value is ignored (#1812).",
+      "retired": []
+    },
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "flow_hi": {
+        "default": 69.39922,
+        "frontend_control": "slider",
+        "kind": "volumetric_flow",
+        "label": "Flow high",
+        "max": 189.2706,
+        "min": 12.61804,
+        "sql_placeholder": "FLOW_HI",
+        "step": 3.15451,
+        "unit": "L-PER-SEC"
+      },
+      "pump_hi": {
+        "default": 0.87,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Pump high-speed threshold",
+        "max": 1.0,
+        "min": 0.5,
+        "sql_placeholder": "PUMP_HI",
+        "step": 0.01,
+        "unit": "frac"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "chilled_water_volume_flow_rate",
+      "chilled_water_pump_command"
+    ],
+    "rule_id": "CHW-4",
+    "sql_file": "chw4_flow_high.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=u_{pump}(t)\\ge 0.5\\ \\land\\ \\dot V(t)>\\dot V_{hi}",
+    "where": [
+      [
+        "\\dot V",
+        "chilled-water volume flow, L/s"
+      ],
+      [
+        "u_{pump}",
+        "chilled-water pump command, 0-1; 0.5 is the fixed 'pump at maximum' limit of the SQL"
+      ],
+      [
+        "\\dot V_{hi}",
+        "high flow limit",
+        "flow_hi"
+      ]
+    ],
+    "why": "High flow while the pumps run at maximum means the plant is pushed beyond its design flow, typically from open bypass or valves stuck open."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2834,
+      "end": 2839
+    },
+    "computeExpression": "chw4",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "chw4",
+        "start": 1916,
+        "end": 1920
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "CHW-4"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      25,
+      26,
+      27,
+      28,
+      30,
+      38,
+      39,
+      40,
+      41,
+      43,
+      45,
+      55,
+      62,
+      80,
+      107,
+      112,
+      113,
+      114,
+      115
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      25,
+      26,
+      27,
+      28,
+      29,
+      39,
+      40,
+      55,
+      112,
+      113,
+      114,
+      115
+    ],
+    "timingAndCoverage": [
+      6,
+      44,
+      49,
+      50,
+      57,
+      60,
+      62,
+      69,
+      80,
+      81,
+      83,
+      89,
+      90,
+      96,
+      97,
+      98,
+      99,
+      105,
+      107,
+      112,
+      113,
+      114,
+      115
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chilled_water_volume_flow_rate",
+      "chiller_operating_status",
+      "operating_status",
+      "pump_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

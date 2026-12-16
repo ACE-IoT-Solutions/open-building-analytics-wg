@@ -1,0 +1,338 @@
+{
+  "sourceRuleId": "SV-RANGE",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/sv_range.sql",
+    "start": 1,
+    "end": 176,
+    "sha256": "100e3f6c4eee4e3f62d92fadf1a43f2eea753d7b30346187290eb6cbdddf16e8"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 1668,
+    "end": 1769
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "Sensor out of hard range",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "chiller",
+      "boiler",
+      "weather",
+      "zone_other",
+      "heatpump",
+      "meter"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "outdoor_air_intake_temperature",
+      "mixed_air_temperature",
+      "zone_air_temperature",
+      "return_air_temperature",
+      "discharge_air_temperature",
+      "supply_chilled_water_temperature",
+      "return_chilled_water_temperature",
+      "supply_hot_water_temperature",
+      "return_hot_water_temperature",
+      "outdoor_air_intake_relative_humidity",
+      "return_air_relative_humidity",
+      "zone_air_relative_humidity",
+      "mixed_air_relative_humidity",
+      "discharge_air_relative_humidity",
+      "discharge_air_static_pressure",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "pump_operating_status",
+      "chilled_water_pump_command",
+      "chiller_operating_status",
+      "discharge_air_volume_flow_rate",
+      "electric_energy",
+      "electric_power",
+      "electric_energy",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "series_id",
+      "sensor_role",
+      "fault_hours",
+      "covered_hours"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "range_scale_humidity": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Humidity range scale",
+        "max": 2.0,
+        "min": 0.5,
+        "sql_placeholder": "RANGE_SCALE_HUMIDITY",
+        "step": 0.1,
+        "unit": "x"
+      },
+      "range_scale_pressure": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Pressure / duct-static range scale",
+        "max": 2.0,
+        "min": 0.5,
+        "sql_placeholder": "RANGE_SCALE_PRESSURE",
+        "step": 0.1,
+        "unit": "x"
+      },
+      "range_scale_temperature": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "dimensionless",
+        "label": "Temp range scale",
+        "max": 2.0,
+        "min": 0.5,
+        "sql_placeholder": "RANGE_SCALE_TEMPERATURE",
+        "step": 0.1,
+        "unit": "x"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SV-RANGE",
+    "sql_file": "sv_range.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c_s(t)=x_s(t)\\notin\\big[k\\,L_{lo}(s),\\,k\\,L_{hi}(s)\\big]\\ \\lor\\ x_s(t)\\ \\text{not finite}",
+    "where": [
+      [
+        "x_s",
+        "reading of sensor s, in its SI unit; 21 roles are checked (air and water temperatures, relative humidities, duct static and chilled-water differential pressure, airflow, water flow, chiller power)"
+      ],
+      [
+        "L_{lo}, L_{hi}",
+        "hard limits of the sensor role (for example outdoor air -51 to 54 degC), from `open_fdd/data/sensor_sweep_limits.json`"
+      ],
+      [
+        "k",
+        "range scale for temperature roles (pressure and humidity roles have their own scale; flow and power limits are fixed)",
+        "range_scale_temperature"
+      ]
+    ],
+    "why": "Every sensor has a physical range. A reading outside it (or a non-finite number such as the infinity a BACnet device sends on failure) is a failed sensor, wrong units or a wiring problem. One result per sensor; the equipment total is the worst sensor."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2194,
+      "end": 2208
+    },
+    "computeExpression": "_sweep_range",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "_sweep_range",
+        "start": 787,
+        "end": 814
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "SV-RANGE"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      5,
+      11,
+      30,
+      36,
+      40,
+      52,
+      58,
+      59,
+      64,
+      67,
+      72,
+      73,
+      78,
+      82,
+      85,
+      93,
+      105,
+      110,
+      118,
+      120,
+      125,
+      126,
+      128,
+      134,
+      139,
+      147,
+      155,
+      162,
+      166,
+      172,
+      173
+    ],
+    "missingAndAssessment": [
+      3,
+      5,
+      40,
+      47,
+      64,
+      65,
+      78,
+      81,
+      85,
+      93,
+      105,
+      110,
+      118,
+      172,
+      173
+    ],
+    "timingAndCoverage": [
+      3,
+      34,
+      35,
+      36,
+      53,
+      64,
+      76,
+      80,
+      98,
+      99,
+      100,
+      106,
+      134,
+      137,
+      141,
+      142,
+      145,
+      146,
+      148,
+      149,
+      150,
+      151,
+      153,
+      154,
+      155,
+      156,
+      161,
+      162,
+      166,
+      167,
+      172,
+      173
+    ],
+    "weatherAndRelatedEquipment": [
+      62,
+      80,
+      91
+    ]
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chiller_operating_status",
+    "discharge_air_relative_humidity",
+    "discharge_air_static_pressure",
+    "discharge_air_temperature",
+    "discharge_air_volume_flow_rate",
+    "electric_energy",
+    "electric_power",
+    "mixed_air_relative_humidity",
+    "mixed_air_temperature",
+    "operating_status",
+    "outdoor_air_intake_relative_humidity",
+    "outdoor_air_intake_temperature",
+    "pump_operating_status",
+    "return_air_relative_humidity",
+    "return_air_temperature",
+    "return_chilled_water_temperature",
+    "return_hot_water_temperature",
+    "supply_chilled_water_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "supply_hot_water_temperature",
+    "zone_air_relative_humidity",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chiller_operating_status",
+      "discharge_air_relative_humidity",
+      "discharge_air_static_pressure",
+      "discharge_air_temperature",
+      "discharge_air_volume_flow_rate",
+      "electric_energy",
+      "electric_power",
+      "mixed_air_relative_humidity",
+      "mixed_air_temperature",
+      "operating_status",
+      "outdoor_air_intake_relative_humidity",
+      "outdoor_air_intake_temperature",
+      "pump_operating_status",
+      "return_air_relative_humidity",
+      "return_air_temperature",
+      "return_chilled_water_temperature",
+      "return_hot_water_temperature",
+      "supply_chilled_water_temperature",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "supply_hot_water_temperature",
+      "zone_air_relative_humidity",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "series_id",
+      "sensor_role",
+      "fault_hours",
+      "covered_hours"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

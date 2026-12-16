@@ -1,0 +1,70 @@
+{
+  "confirm_seconds": 600,
+  "controls_without_sql_effect": [],
+  "delete_python_candidate": false,
+  "description": "Mechanical cooling below 15.6 °C web OAT",
+  "equipment_kinds": [
+    "ahu",
+    "chiller",
+    "heatpump"
+  ],
+  "optional_roles": [
+    "compressor_operating_status",
+    "chiller_operating_status",
+    "chiller_electric_current",
+    "chiller_electric_power"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 10.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "mech_oat_max": {
+      "control": "slider",
+      "default": 15.555556,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "mech_oat_max",
+      "kind": "absolute_temperature",
+      "label": "Mech-cool OAT ceiling",
+      "max": 18.333333,
+      "min": 7.222222,
+      "sql_placeholder": "MECH_OAT_MAX",
+      "step": 0.555556,
+      "unit": "DEG_C"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "MECH_OAT_MAX",
+    "POLL_SECONDS"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "weather_service_air_temperature"
+  ],
+  "rule_id": "MECH-OAT-1",
+  "sql_file": "mech_oat_1.sql",
+  "operating_status": "exempt",
+  "run_proof_note": "needs cold-weather samples even when proof drops; carries its own mechanical-cooling proof"
+}

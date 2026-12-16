@@ -1,0 +1,286 @@
+{
+  "sourceRuleId": "TRIM-4",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/trim4_chw_reset.sql",
+    "start": 1,
+    "end": 135,
+    "sha256": "c1c749abbcb8e589e56056f5f3819f90f7265d60c02b90931e1dde11bdbe8d69"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4884,
+    "end": 4951
+  },
+  "registry": {
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "CHW plant reset advisory",
+    "equipment_kinds": [
+      "chiller",
+      "chwPlant"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "chilled_water_pump_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "chw_lo": {
+        "default": 7.222222,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "CHWS low",
+        "max": 12.777778,
+        "min": 1.666667,
+        "sql_placeholder": "CHW_LO",
+        "step": 0.277778,
+        "unit": "DEG_C"
+      },
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "request_lo": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Request sum low",
+        "max": 10.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUEST_LO",
+        "step": 0.5,
+        "unit": "NUM"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_chilled_water_temperature",
+      "chilled_water_reset_request_count"
+    ],
+    "rule_id": "TRIM-4",
+    "sql_file": "trim4_chw_reset.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=T_{chws}(t)<T_{lo}\\ \\land\\ \\Sigma_{req}(t)\\le r_{lo}",
+    "where": [
+      [
+        "T_{chws}",
+        "chilled-water supply temperature, degC"
+      ],
+      [
+        "\\Sigma_{req}",
+        "chilled-water reset request count from the zones (must be bound)"
+      ],
+      [
+        "T_{lo}",
+        "cold supply limit",
+        "chw_lo"
+      ],
+      [
+        "r_{lo}",
+        "request limit",
+        "request_lo"
+      ]
+    ],
+    "why": "In a trim-and-respond plant the supply setpoint should rise when few zones ask for more cooling. A cold supply with almost no requests means the reset is not working and the chillers run harder than needed. The rule is an advisory."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2909,
+      "end": 2914
+    },
+    "computeExpression": "trim4",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "trim4",
+        "start": 2088,
+        "end": 2094
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "TRIM-4"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      24,
+      25,
+      26,
+      27,
+      30,
+      40,
+      46,
+      54,
+      55,
+      56,
+      57,
+      58,
+      61,
+      63,
+      73,
+      80,
+      98,
+      125,
+      130,
+      131,
+      132,
+      133
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      24,
+      25,
+      26,
+      27,
+      29,
+      40,
+      57,
+      73,
+      130,
+      131,
+      132,
+      133
+    ],
+    "timingAndCoverage": [
+      6,
+      35,
+      42,
+      44,
+      62,
+      67,
+      68,
+      75,
+      78,
+      80,
+      87,
+      98,
+      99,
+      101,
+      107,
+      108,
+      114,
+      115,
+      116,
+      117,
+      123,
+      125,
+      130,
+      131,
+      132,
+      133
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_reset_request_count",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "supply_chilled_water_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_reset_request_count",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "supply_chilled_water_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_reset_request_count": {
+      "scale": "NUM",
+      "type": "double"
+    },
+    "chilled_water_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_chilled_water_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chilled_water_reset_request_count",
+      "chilled_water_volume_flow_rate",
+      "chiller_operating_status",
+      "operating_status",
+      "pump_operating_status",
+      "supply_chilled_water_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

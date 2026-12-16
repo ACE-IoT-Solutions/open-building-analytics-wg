@@ -1,0 +1,145 @@
+{
+  "sourceRuleId": "ZONE-COMFORT-PCT",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/zone_comfort_pct.sql",
+    "start": 1,
+    "end": 35,
+    "sha256": "cd8731b819123c2e849642e372044ed6d8614387766cbfcc4e36a1530381f73f"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 348,
+    "end": 387
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Percent of samples in comfort band",
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "comfort_pct"
+    ],
+    "output_units": {
+      "comfort_pct": {
+        "kind": "percent",
+        "unit": "percent_0_100"
+      }
+    },
+    "pandas_function": null,
+    "parameters": {
+      "zone_t_hi": {
+        "default": 24.444444444,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort high",
+        "max": 29.444444444,
+        "min": 22.222222222,
+        "sql_placeholder": "ZONE_T_HI",
+        "step": 0.277777778,
+        "unit": "DEG_C"
+      },
+      "zone_t_lo": {
+        "default": 20.0,
+        "frontend_control": "slider",
+        "kind": "absolute_temperature",
+        "label": "Zone comfort low",
+        "max": 22.222222222,
+        "min": 15.555555556,
+        "sql_placeholder": "ZONE_T_LO",
+        "step": 0.277777778,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "zone_air_temperature"
+    ],
+    "rule_id": "ZONE-COMFORT-PCT",
+    "run_proof_note": "zone comfort statistic, not an equipment fault",
+    "sql_file": "zone_comfort_pct.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "\\mathrm{comfort\\_pct}=100\\,\\frac{\\sum_i \\Delta t_i\\cdot\\mathbb{1}\\big[T_{lo}\\le T_{z,i}\\le T_{hi}\\big]}{\\sum_i \\Delta t_i}",
+    "kind": "metric",
+    "where": [
+      [
+        "T_{z,i}",
+        "zone air temperature, degC"
+      ],
+      [
+        "\\Delta t_i",
+        "time to the next sample, s (zero after a gap over 1 h)"
+      ],
+      [
+        "T_{lo}",
+        "comfort low",
+        "zone_t_lo"
+      ],
+      [
+        "T_{hi}",
+        "comfort high",
+        "zone_t_hi"
+      ]
+    ],
+    "why": "A summary: the share of time the zone temperature stayed in the comfort band."
+  },
+  "pandasSource": null,
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "ZONE-COMFORT-PCT"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      15,
+      22,
+      31
+    ],
+    "missingAndAssessment": [
+      15,
+      22,
+      33
+    ],
+    "timingAndCoverage": [
+      11,
+      22,
+      25,
+      31,
+      33
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "comfort_pct"
+    ],
+    "kind": "sql-only analytics/utility; not a pandas diagnostic twin",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

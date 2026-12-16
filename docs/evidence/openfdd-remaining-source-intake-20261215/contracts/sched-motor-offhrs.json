@@ -1,0 +1,299 @@
+{
+  "sourceRuleId": "SCHED-MOTOR-OFFHRS",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/sched_motor_offhrs.sql",
+    "start": 1,
+    "end": 128,
+    "sha256": "57014cba245e825c2664158a2f49f1b475a7f2234569d3e50e9ab6916cb962ca"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5063,
+    "end": 5114
+  },
+  "registry": {
+    "confirm_seconds": 1800,
+    "delete_python_candidate": false,
+    "description": "Motor on while unoccupied and zones satisfied.",
+    "equipment_kinds": [
+      "ahu",
+      "chiller"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "occupancy_status",
+      "zone_satisfied_fraction",
+      "supply_fan_operating_status",
+      "pump_operating_status",
+      "chilled_water_pump_operating_status",
+      "chiller_operating_status",
+      "compressor_operating_status",
+      "supply_fan_command",
+      "chilled_water_pump_command",
+      "condenser_water_pump_command",
+      "cooling_tower_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "sched_motor_offhrs",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 1800.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "zone_sat_fraction": {
+        "default": 0.5,
+        "frontend_control": "slider",
+        "kind": "fraction",
+        "label": "Zones satisfied fraction",
+        "max": 1.0,
+        "min": 0.1,
+        "sql_placeholder": "ZONE_SAT_FRACTION",
+        "step": 0.05,
+        "unit": "frac"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SCHED-MOTOR-OFFHRS",
+    "run_proof_note": "runtime outside the schedule: the proof is the signal",
+    "sql_file": "sched_motor_offhrs.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=U(t)\\ \\land\\ x(t)=1\\ \\land\\ z(t)\\ge 100\\,f_{min}",
+    "where": [
+      [
+        "U",
+        "unoccupied: occupancy label (unoccupied, off, night, setback, ...) or numeric value at most 0.05"
+      ],
+      [
+        "x",
+        "motor on: the first bound of supply fan, pump, chilled-water pump, chiller and compressor status (above 0.05), else supply fan command (above 0.05), then chilled-water pump, condenser-water pump and tower fan command (above 0.5)"
+      ],
+      [
+        "z",
+        "share of zones satisfied, %"
+      ],
+      [
+        "f_{min}",
+        "required satisfied fraction, 0-1",
+        "zone_sat_fraction"
+      ]
+    ],
+    "why": "A motor that runs while the building is unoccupied and the zones are already satisfied is wasted runtime. The zone-satisfied share is supplied by the FDD hook from the zone temperatures."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2976,
+      "end": 3002
+    },
+    "computeExpression": "sched_motor_offhrs",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "sched_motor_offhrs",
+        "start": 138,
+        "end": 160
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "SCHED-MOTOR-OFFHRS"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      10,
+      11,
+      16,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      37,
+      38,
+      40,
+      42,
+      52,
+      54,
+      55,
+      57,
+      67,
+      74,
+      92,
+      118,
+      119,
+      124,
+      126
+    ],
+    "missingAndAssessment": [
+      10,
+      13,
+      16,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      37,
+      40,
+      42,
+      52,
+      54,
+      67,
+      126
+    ],
+    "timingAndCoverage": [
+      17,
+      19,
+      61,
+      62,
+      69,
+      72,
+      74,
+      81,
+      92,
+      93,
+      95,
+      101,
+      102,
+      108,
+      109,
+      110,
+      111,
+      118,
+      119,
+      124,
+      125,
+      126
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "condenser_water_pump_command",
+    "cooling_tower_fan_command",
+    "occupancy_status",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_satisfied_fraction"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "condenser_water_pump_command",
+    "cooling_tower_fan_command",
+    "occupancy_status",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_satisfied_fraction"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "condenser_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "cooling_tower_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "occupancy_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_satisfied_fraction": {
+      "scale": "PERCENT",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chilled_water_pump_operating_status",
+      "chiller_operating_status",
+      "compressor_operating_status",
+      "condenser_water_pump_command",
+      "cooling_tower_fan_command",
+      "occupancy_status",
+      "pump_operating_status",
+      "supply_fan_command",
+      "supply_fan_operating_status",
+      "zone_satisfied_fraction"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

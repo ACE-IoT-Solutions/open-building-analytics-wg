@@ -1,0 +1,106 @@
+{
+  "confirm_seconds": 900,
+  "delete_python_candidate": false,
+  "description": "Reheat when cooling available",
+  "equipment_kinds": [
+    "vav"
+  ],
+  "optional_roles": [
+    "cooling_operating_mode_status",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": "vav6",
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 15.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "free_cool_oat": {
+      "control": "slider",
+      "default": 18.333333333,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "free_cool_oat",
+      "kind": "absolute_temperature",
+      "label": "Free-cool OAT",
+      "max": 23.888888889,
+      "min": 7.222222222,
+      "sql_placeholder": "FREE_COOL_OAT",
+      "step": 0.555555556,
+      "unit": "DEG_C"
+    },
+    "reheat_pct": {
+      "control": "slider",
+      "default": 25.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "reheat_pct",
+      "kind": "percent",
+      "label": "Reheat frac",
+      "max": 100.0,
+      "min": 5.0,
+      "sql_placeholder": "REHEAT_PCT",
+      "step": 5.0,
+      "unit": "PERCENT"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "FREE_COOL_OAT",
+    "POLL_SECONDS",
+    "REHEAT_PCT",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "outdoor_air_intake_temperature",
+    "terminal_unit_heating_valve_position_command"
+  ],
+  "rule_id": "VAV-6",
+  "sql_file": "vav6_reheat_free_cool.sql",
+  "operating_status": "gated",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

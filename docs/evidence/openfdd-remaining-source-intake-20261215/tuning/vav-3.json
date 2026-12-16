@@ -1,0 +1,125 @@
+{
+  "confirm_seconds": 300,
+  "delete_python_candidate": false,
+  "description": "Excessive reheat during warm weather",
+  "equipment_kinds": [
+    "vav"
+  ],
+  "optional_roles": [
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "confirm_min": {
+      "control": "slider",
+      "default": 5.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "key": "confirm_min",
+      "kind": "duration_minutes",
+      "label": "Fault confirm delay",
+      "max": 60.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 5.0,
+      "unit": "MIN"
+    },
+    "flow_on_min": {
+      "control": "slider",
+      "default": 11.798675,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "flow_on_min",
+      "kind": "volumetric_flow",
+      "label": "Airflow-on min",
+      "max": 94.3894,
+      "min": 0.0,
+      "sql_placeholder": "FLOW_ON_MIN",
+      "step": 2.359735,
+      "unit": "L-PER-SEC"
+    },
+    "reheat_oat": {
+      "control": "slider",
+      "default": 25.555555556,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "reheat_oat",
+      "kind": "absolute_temperature",
+      "label": "Warm OAT",
+      "max": 32.222222222,
+      "min": 18.333333333,
+      "sql_placeholder": "REHEAT_OAT",
+      "step": 0.555555556,
+      "unit": "DEG_C"
+    },
+    "reheat_pct": {
+      "control": "slider",
+      "default": 52.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "reheat_pct",
+      "kind": "percent",
+      "label": "Reheat frac",
+      "max": 100.0,
+      "min": 10.0,
+      "sql_placeholder": "REHEAT_PCT",
+      "step": 2.0,
+      "unit": "PERCENT"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CONFIRM_ROWS",
+    "FAN_ON_MIN",
+    "FLOW_ON_MIN",
+    "POLL_SECONDS",
+    "REHEAT_OAT",
+    "REHEAT_PCT",
+    "REQUIRE_RUN_PROOF"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [
+    "outdoor_air_intake_temperature",
+    "terminal_unit_heating_valve_position_command",
+    "discharge_air_volume_flow_rate"
+  ],
+  "rule_id": "VAV-3",
+  "sql_file": "vav3_excessive_reheat.sql",
+  "operating_status": "gated",
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "minimum_active_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}

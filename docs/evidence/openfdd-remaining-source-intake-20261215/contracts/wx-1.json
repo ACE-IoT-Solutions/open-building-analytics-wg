@@ -1,0 +1,181 @@
+{
+  "sourceRuleId": "WX-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/wx1_oa_spike.sql",
+    "start": 1,
+    "end": 102,
+    "sha256": "f79718d5ccb9328b4ede03c4e0bed8eff8b826f87867b2fb226cc0f753305748"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4712,
+    "end": 4751
+  },
+  "registry": {
+    "confirm_seconds": 300,
+    "delete_python_candidate": false,
+    "description": "OA temperature spike",
+    "equipment_kinds": [
+      "weather"
+    ],
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 300.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "spike_limit": {
+        "default": 8.888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Spike limit",
+        "max": 22.222222,
+        "min": 2.222222,
+        "sql_placeholder": "SPIKE_LIMIT",
+        "step": 0.555556,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "WX-1",
+    "run_proof_note": "weather-source sanity; no running equipment is judged",
+    "sql_file": "wx1_oa_spike.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\big\\lvert T_{oa}(t)-T_{oa}(t^-)\\big\\rvert>L\\cdot\\max\\!\\Big(1,\\ \\frac{t-t^-}{300\\,\\mathrm{s}}\\Big)",
+    "where": [
+      [
+        "T_{oa}(t^-)",
+        "the previous outdoor air temperature sample, degC"
+      ],
+      [
+        "t-t^-",
+        "time since that sample, s"
+      ],
+      [
+        "L",
+        "spike limit per 5 min step",
+        "spike_limit"
+      ]
+    ],
+    "why": "Outdoor temperature cannot jump by many kelvin between samples. A jump means a bad weather feed, a sensor glitch or a wiring problem; the limit scales with the time between samples so a gap in the data does not trigger it."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2850,
+      "end": 2852
+    },
+    "computeExpression": "wx1",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "wx1",
+        "start": 1943,
+        "end": 1952
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "WX-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      24,
+      25,
+      27,
+      32,
+      42,
+      49,
+      67,
+      93,
+      98,
+      100
+    ],
+    "missingAndAssessment": [
+      24,
+      27,
+      42,
+      100
+    ],
+    "timingAndCoverage": [
+      5,
+      13,
+      15,
+      36,
+      37,
+      44,
+      47,
+      49,
+      56,
+      67,
+      68,
+      70,
+      76,
+      77,
+      83,
+      84,
+      85,
+      86,
+      92,
+      93,
+      98,
+      99,
+      100
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "outdoor_air_intake_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "outdoor_air_intake_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "outdoor_air_intake_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "outdoor_air_intake_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

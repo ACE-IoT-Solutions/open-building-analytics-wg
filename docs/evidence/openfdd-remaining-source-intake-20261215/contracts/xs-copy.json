@@ -1,0 +1,360 @@
+{
+  "sourceRuleId": "XS-COPY",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/xs_copy.sql",
+    "start": 1,
+    "end": 159,
+    "sha256": "b119917b2e666a368e820a2015ddc88e2a9f5af0898b6ca3355427c99f0469d7"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5859,
+    "end": 5934
+  },
+  "registry": {
+    "confirm_seconds": 7200,
+    "delete_python_candidate": false,
+    "description": "Two temperature roles identical while changing (copied or wrongly bound signal)",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "return_air_temperature",
+      "discharge_air_temperature",
+      "mixed_air_temperature",
+      "zone_air_temperature",
+      "terminal_unit_discharge_air_temperature",
+      "outdoor_air_intake_temperature",
+      "outdoor_air_intake_damper_position_command",
+      "heating_valve_position_command",
+      "cooling_valve_position_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "pandas_function": "xs_copy",
+    "parameters": {
+      "change_min": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum change over the run",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "CHANGE_MIN",
+        "step": 0.138889,
+        "unit": "DEG_C"
+      },
+      "coil_open_min": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Coil valve open minimum for the discharge pairs",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "COIL_OPEN_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_seconds": {
+        "default": 7200.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 43200.0,
+        "min": 1800.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 1800.0,
+        "unit": "SEC"
+      },
+      "copy_tol": {
+        "default": 0.02,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Copy tolerance",
+        "max": 0.5,
+        "min": 0.0,
+        "sql_placeholder": "COPY_TOL",
+        "step": 0.01,
+        "unit": "DEG_C"
+      },
+      "oa_dmp_min": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "OA damper minimum for the MAT/RAT pair",
+        "max": 50.0,
+        "min": 0.0,
+        "sql_placeholder": "OA_DMP_MIN",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "rat_oat_min": {
+        "default": 1.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Minimum RAT to OAT difference for the MAT/RAT pair",
+        "max": 5.555556,
+        "min": 0.277778,
+        "sql_placeholder": "RAT_OAT_MIN",
+        "step": 0.138889,
+        "unit": "DEG_C"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [],
+    "rule_id": "XS-COPY",
+    "run_proof_note": "a copied or wrongly bound signal is a mapping fault whether or not the unit runs",
+    "sql_file": "xs_copy.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\big\\lvert T_a(t)-T_b(t)\\big\\rvert\\le\\varepsilon\\ \\ \\text{for a run of samples in which}\\ \\max T_a-\\min T_a\\ge\\delta",
+    "note": "Discharge air equals mixed air with both coils closed, so pairs with discharge air are assessed only when a valve is open; both valves unbound means not assessed. Mixed and return air are equal by physics with the outdoor-air damper closed (full recirculation), so that pair is assessed only when d_oa is above the minimum and |T_ra - T_oa| is at least rho. An unbound damper or outdoor temperature means the pair is not assessed.",
+    "piecewise": true,
+    "where": [
+      [
+        "T_a, T_b",
+        "one of five pairs: return and discharge air, mixed and discharge air, mixed and return air, zone and discharge air, zone and terminal-unit discharge air, degC"
+      ],
+      [
+        "\\varepsilon",
+        "copy tolerance",
+        "copy_tol"
+      ],
+      [
+        "\\delta",
+        "minimum change over the run",
+        "change_min"
+      ],
+      [
+        "d_{oa}",
+        "outdoor-air damper command, %; the mixed and return pair counts only when it is above the minimum",
+        "oa_dmp_min"
+      ],
+      [
+        "\\rho",
+        "minimum return to outdoor air difference for the mixed and return pair, degC; below it the two are indistinguishable",
+        "rat_oat_min"
+      ],
+      [
+        "v",
+        "heating or cooling valve command, %; a pair with discharge air counts only when one is above the minimum",
+        "coil_open_min"
+      ]
+    ],
+    "why": "Two different temperatures that match to within a tiny tolerance while they move are probably one signal bound twice (a copied point or a wrong mapping)."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2632,
+      "end": 2644
+    },
+    "computeExpression": "__import__('open_fdd.rules.cross_sensor', fromlist=['xs_copy']).xs_copy",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cross_sensor.py",
+        "name": "xs_copy",
+        "start": 65,
+        "end": 92
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "XS-COPY"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      4,
+      5,
+      7,
+      19,
+      22,
+      23,
+      26,
+      27,
+      31,
+      32,
+      33,
+      34,
+      39,
+      46,
+      47,
+      48,
+      49,
+      50,
+      77,
+      78,
+      79,
+      80,
+      81,
+      83,
+      94,
+      101,
+      119,
+      146,
+      151,
+      152,
+      153,
+      154,
+      155
+    ],
+    "missingAndAssessment": [
+      13,
+      19,
+      20,
+      23,
+      24,
+      27,
+      28,
+      32,
+      33,
+      39,
+      75,
+      94,
+      145,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157
+    ],
+    "timingAndCoverage": [
+      12,
+      13,
+      46,
+      47,
+      48,
+      49,
+      50,
+      55,
+      56,
+      57,
+      58,
+      59,
+      88,
+      89,
+      96,
+      99,
+      101,
+      108,
+      119,
+      120,
+      122,
+      128,
+      129,
+      135,
+      136,
+      137,
+      138,
+      144,
+      146,
+      152,
+      153,
+      155
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "cooling_valve_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "mixed_air_temperature",
+    "outdoor_air_intake_damper_position_command",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature",
+    "terminal_unit_discharge_air_temperature",
+    "zone_air_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "cooling_valve_position_command",
+    "discharge_air_temperature",
+    "heating_valve_position_command",
+    "mixed_air_temperature",
+    "outdoor_air_intake_damper_position_command",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature",
+    "terminal_unit_discharge_air_temperature",
+    "zone_air_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "mixed_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "outdoor_air_intake_damper_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "outdoor_air_intake_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "return_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "terminal_unit_discharge_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "zone_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "cooling_valve_position_command",
+      "discharge_air_temperature",
+      "heating_valve_position_command",
+      "mixed_air_temperature",
+      "outdoor_air_intake_damper_position_command",
+      "outdoor_air_intake_temperature",
+      "return_air_temperature",
+      "terminal_unit_discharge_air_temperature",
+      "zone_air_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "assessment"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

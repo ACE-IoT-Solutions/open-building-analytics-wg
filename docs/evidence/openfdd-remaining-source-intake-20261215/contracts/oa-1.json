@@ -1,0 +1,300 @@
+{
+  "sourceRuleId": "OA-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/oa1_low_oa_frac.sql",
+    "start": 1,
+    "end": 137,
+    "sha256": "7db4058d74d05948632faf1f33545bf214fb6ca8f95681bae9f30c81b2485695"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 3272,
+    "end": 3348
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Low OA fraction",
+    "equipment_kinds": [
+      "ahu"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "operating_status",
+      "outdoor_air_intake_minimum"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "min_oa_frac": {
+        "default": 15.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Min OA percent",
+        "max": 40.0,
+        "min": 5.0,
+        "sql_placeholder": "MIN_OA_FRAC",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "oa_min_margin_pct": {
+        "default": 5.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Margin below the bound minimum OA (percentage points)",
+        "max": 20.0,
+        "min": 0.0,
+        "sql_placeholder": "OA_MIN_MARGIN_PCT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "oat_rat_guard": {
+        "default": 1.222222,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "OAT/RAT guard",
+        "max": 3.333333,
+        "min": 0.277778,
+        "sql_placeholder": "OAT_RAT_GUARD",
+        "step": 0.055556,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "mixed_air_temperature",
+      "return_air_temperature",
+      "outdoor_air_intake_temperature"
+    ],
+    "rule_id": "OA-1",
+    "sql_file": "oa1_low_oa_frac.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=\\lvert T_{ra}-T_{oa}\\rvert>g\\ \\land\\ f(t)<f_{min},\\qquad f=100\\,\\frac{T_{ma}-T_{ra}}{T_{oa}-T_{ra}}",
+    "where": [
+      [
+        "T_{ma}, T_{ra}, T_{oa}",
+        "mixed, return and outdoor air temperature, degC"
+      ],
+      [
+        "f",
+        "estimated outdoor-air fraction, %"
+      ],
+      [
+        "f_{min}",
+        "minimum outdoor-air fraction",
+        "min_oa_frac"
+      ],
+      [
+        "g",
+        "minimum |return - outdoor|",
+        "oat_rat_guard"
+      ]
+    ],
+    "why": "A low estimated outdoor-air fraction means too little fresh air, with a lower limit set by the ventilation design. Estimated from the mixed, return and outdoor temperatures when they differ enough."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 3016,
+      "end": 3022
+    },
+    "computeExpression": "oa1",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "oa1",
+        "start": 2151,
+        "end": 2160
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "OA-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      9,
+      23,
+      24,
+      25,
+      29,
+      30,
+      42,
+      47,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      63,
+      65,
+      75,
+      82,
+      100,
+      127,
+      132,
+      133,
+      134,
+      135
+    ],
+    "missingAndAssessment": [
+      6,
+      10,
+      21,
+      23,
+      24,
+      29,
+      30,
+      31,
+      58,
+      60,
+      65,
+      75,
+      132,
+      133,
+      134,
+      135
+    ],
+    "timingAndCoverage": [
+      6,
+      38,
+      43,
+      45,
+      64,
+      69,
+      70,
+      77,
+      80,
+      82,
+      89,
+      100,
+      101,
+      103,
+      109,
+      110,
+      116,
+      117,
+      118,
+      119,
+      125,
+      127,
+      132,
+      133,
+      134,
+      135
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "mixed_air_temperature",
+    "operating_status",
+    "outdoor_air_intake_minimum",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "sqlReferencedRoles": [
+    "mixed_air_temperature",
+    "operating_status",
+    "outdoor_air_intake_minimum",
+    "outdoor_air_intake_temperature",
+    "return_air_temperature",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "mixed_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "outdoor_air_intake_minimum": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "outdoor_air_intake_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "return_air_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "mixed_air_temperature",
+      "operating_status",
+      "outdoor_air_intake_minimum",
+      "outdoor_air_intake_temperature",
+      "return_air_temperature",
+      "supply_fan_command",
+      "supply_fan_operating_status"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

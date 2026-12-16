@@ -1,0 +1,278 @@
+{
+  "ruleId": "SCHED-MOTOR-OFFHRS",
+  "cases": [
+    {
+      "id": "sched-motor-offhrs-healthy",
+      "ruleId": "SCHED-MOTOR-OFFHRS",
+      "kind": "healthy",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "occupancy_status": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "supply_fan_operating_status": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "zone_satisfied_fraction": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/2",
+        "fault_pct": "0"
+      },
+      "handArithmetic": "Occupied; raw false. Three 600s holds give 1800/3600=1/2 h."
+    },
+    {
+      "id": "sched-motor-offhrs-fault",
+      "ruleId": "SCHED-MOTOR-OFFHRS",
+      "kind": "fault",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "occupancy_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "supply_fan_operating_status": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "zone_satisfied_fraction": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "1/6",
+        "covered_hours": "1/2",
+        "fault_pct": "100/3"
+      },
+      "handArithmetic": "Raw all true. Current-inclusive held prefixes 600,1200,1800,1800 s; confirmed false,false,true,true. Only third 600s hold counts fault: 600/3600=1/6 h; 100*600/1800=100/3 percent."
+    },
+    {
+      "id": "sched-motor-offhrs-boundary",
+      "ruleId": "SCHED-MOTOR-OFFHRS",
+      "kind": "boundary",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "occupancy_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "supply_fan_operating_status": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "zone_satisfied_fraction": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "1/6",
+        "covered_hours": "1/2",
+        "fault_pct": "100/3"
+      },
+      "handArithmetic": "SCHED-1 lower temperature equality is inside the inclusive band. MOTOR percent50 satisfies >=50-1e-9. Same 600s fault arithmetic as fault case."
+    },
+    {
+      "id": "sched-motor-offhrs-missing",
+      "ruleId": "SCHED-MOTOR-OFFHRS",
+      "kind": "missing",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "occupancy_status": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "supply_fan_operating_status": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "zone_satisfied_fraction": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "0",
+        "fault_pct": null
+      },
+      "handArithmetic": "Null occupancy makes raw false. SCHED-1 counts all 1800s; MOTOR assessed=false excludes all 1800s, so its pct is NULL."
+    },
+    {
+      "id": "sched-motor-offhrs-gap",
+      "ruleId": "SCHED-MOTOR-OFFHRS",
+      "kind": "gap",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        4801,
+        5401
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "occupancy_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "supply_fan_operating_status": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "zone_satisfied_fraction": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/3",
+        "fault_pct": "0"
+      },
+      "handArithmetic": "Forward holds 600,0,600,0; 4201s gap resets next streak. No prefix reaches1800; coverage1200/3600=1/3 h."
+    },
+    {
+      "id": "sched-motor-offhrs-gate_off",
+      "ruleId": "SCHED-MOTOR-OFFHRS",
+      "kind": "gate_off",
+      "secondsAfterUtcAnchor": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "occupancy_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "supply_fan_operating_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "zone_satisfied_fraction": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "0",
+        "covered_hours": "1/2",
+        "fault_pct": "0"
+      },
+      "handArithmetic": "Known proof OFF; operational gate is exempt. Raw false; 1800s remains covered."
+    },
+    {
+      "id": "sched-motor-offhrs-irregular",
+      "ruleId": "SCHED-MOTOR-OFFHRS",
+      "kind": "irregular",
+      "secondsAfterUtcAnchor": [
+        0,
+        700,
+        1800,
+        2400
+      ],
+      "utcAnchor": "2026-01-01T00:00:00Z",
+      "columns": {
+        "occupancy_status": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "supply_fan_operating_status": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "zone_satisfied_fraction": [
+          50,
+          50,
+          50,
+          50
+        ]
+      },
+      "params": {},
+      "summaryExactRationals": {
+        "fault_hours": "17/36",
+        "covered_hours": "2/3",
+        "fault_pct": "425/6"
+      },
+      "handArithmetic": "Holds700,1100,600,0. Prefix reaches1800 at second row; fault=1100+600=1700s=17/36h. Covered2400s=2/3h; pct=100*1700/2400=425/6."
+    }
+  ]
+}

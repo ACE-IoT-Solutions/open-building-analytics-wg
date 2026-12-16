@@ -1,0 +1,188 @@
+{
+  "sourceRuleId": "FCU-MODE-CYCLE",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/fcu_mode_cycle.sql",
+    "start": 1,
+    "end": 64,
+    "sha256": "a5226fe288f4a0b3add666f36ee0f702e230293bb36a1e186eb14345be009afa"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 5458,
+    "end": 5500
+  },
+  "registry": {
+    "confirm_seconds": 0,
+    "delete_python_candidate": false,
+    "description": "Four or more heat/cool valve mode changes in window",
+    "equipment_kinds": [
+      "zone_other",
+      "general",
+      "ahu"
+    ],
+    "operating_status": "exempt",
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "fcu_mode_cycle",
+    "parameters": {
+      "mode_changes": {
+        "default": 4,
+        "frontend_control": "slider",
+        "kind": "count",
+        "label": "Mode changes",
+        "max": 20,
+        "min": 1,
+        "sql_placeholder": "MODE_CHANGES",
+        "step": 1,
+        "unit": "NUM"
+      },
+      "mode_valve_min": {
+        "default": 10.0,
+        "frontend_control": "slider",
+        "kind": "percent",
+        "label": "Active valve threshold",
+        "max": 50.0,
+        "min": 0,
+        "sql_placeholder": "MODE_VALVE_MIN",
+        "step": 5.0,
+        "unit": "PERCENT"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "heating_valve_position_command",
+      "cooling_valve_position_command"
+    ],
+    "rule_id": "FCU-MODE-CYCLE",
+    "run_proof_note": "deferred: fan-coil rules read zone coil/valve state and need their fan role bound first (follow-up)",
+    "sql_file": "fcu_mode_cycle.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=m(t)\\ne 0\\ \\land\\ N_{chg}(t)\\ge N_{min},\\qquad m=\\begin{cases}-1 & k>v_{mode}\\\\ +1 & h>v_{mode}\\\\ 0 & \\text{otherwise}\\end{cases}",
+    "piecewise": true,
+    "where": [
+      [
+        "m",
+        "mode: cooling -1, heating +1, idle 0 (cooling wins when both are open)"
+      ],
+      [
+        "N_{chg}(t)",
+        "cumulative heating-to-cooling or cooling-to-heating changes up to t, idle samples skipped"
+      ],
+      [
+        "h, k",
+        "heating and cooling valve commands, %"
+      ],
+      [
+        "v_{mode}",
+        "valve open threshold",
+        "mode_valve_min"
+      ],
+      [
+        "N_{min}",
+        "mode changes that trigger the fault",
+        "mode_changes"
+      ]
+    ],
+    "why": "A unit that keeps changing between heating and cooling wastes energy. The rule counts mode changes (heating valve vs cooling valve open) across the window and flags the time after the count reaches the limit."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2692,
+      "end": 2698
+    },
+    "computeExpression": "fcu_mode_cycle",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "fcu_mode_cycle",
+        "start": 1862,
+        "end": 1872
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "FCU-MODE-CYCLE"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      13,
+      14,
+      29,
+      41,
+      46,
+      59,
+      61
+    ],
+    "missingAndAssessment": [
+      13,
+      14,
+      29,
+      41,
+      62
+    ],
+    "timingAndCoverage": [
+      18,
+      29,
+      32,
+      39,
+      41,
+      42,
+      51,
+      53,
+      59,
+      60,
+      61,
+      62
+    ],
+    "weatherAndRelatedEquipment": []
+  },
+  "declaredRoles": [
+    "cooling_valve_position_command",
+    "heating_valve_position_command"
+  ],
+  "sqlReferencedRoles": [
+    "cooling_valve_position_command",
+    "heating_valve_position_command"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "cooling_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    },
+    "heating_valve_position_command": {
+      "scale": "PERCENT",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "cooling_valve_position_command",
+      "heating_valve_position_command"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

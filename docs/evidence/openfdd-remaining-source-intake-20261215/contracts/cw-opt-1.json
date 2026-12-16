@@ -1,0 +1,290 @@
+{
+  "sourceRuleId": "CW-OPT-1",
+  "status": "source-intake-only; no authored candidate, vectors, physical binding approval or conformance claim",
+  "basis": "open-source-code",
+  "sqlPrimary": {
+    "path": "sql/fdd/postgres/rules/cw_opt_1.sql",
+    "start": 1,
+    "end": 133,
+    "sha256": "5dfa576956a0c085ffe3114375d632173664572e01fbc56771c2833a410f43f2"
+  },
+  "registryLocator": {
+    "path": "sql/fdd/registry.yaml",
+    "start": 4437,
+    "end": 4505
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Condenser water not optimized vs wet-bulb",
+    "equipment_kinds": [
+      "chiller",
+      "cooling_tower",
+      "chwPlant"
+    ],
+    "operating_status": "gated",
+    "optional_roles": [
+      "pump_operating_status",
+      "chiller_operating_status",
+      "chilled_water_volume_flow_rate",
+      "chilled_water_pump_command",
+      "operating_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "pandas_function": null,
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900.0,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300.0,
+        "unit": "SEC"
+      },
+      "cw_approach": {
+        "default": 3.888889,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Design approach",
+        "max": 8.333333,
+        "min": 1.666667,
+        "sql_placeholder": "CW_APPROACH",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "cw_slack": {
+        "default": 1.111111,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Slack below target",
+        "max": 3.333333,
+        "min": 0.277778,
+        "sql_placeholder": "CW_SLACK",
+        "step": 0.277778,
+        "unit": "K"
+      },
+      "require_run_proof": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require motor status",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_RUN_PROOF",
+        "step": 1.0,
+        "unit": "boolean"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P0",
+    "required_roles": [
+      "supply_condenser_water_temperature",
+      "weather_service_air_wet_bulb_temperature"
+    ],
+    "rule_id": "CW-OPT-1",
+    "sql_file": "cw_opt_1.sql"
+  },
+  "notebookExplanatoryVariant": {
+    "eq": "c(t)=T_{cws}(t)<T_{wb}(t)+a-s",
+    "where": [
+      [
+        "T_{cws}",
+        "condenser-water supply temperature, degC"
+      ],
+      [
+        "T_{wb}",
+        "web wet-bulb temperature, degC"
+      ],
+      [
+        "a",
+        "design approach",
+        "cw_approach"
+      ],
+      [
+        "s",
+        "slack below target",
+        "cw_slack"
+      ]
+    ],
+    "why": "A cooling tower cannot cool water below the wet-bulb temperature plus its approach. Condenser water that is much colder means the tower is over-cooled (wasted fan energy) or the temperature or weather inputs are off."
+  },
+  "pandasSource": {
+    "registration": {
+      "path": "open_fdd/rules/cookbook_catalog.py",
+      "start": 2853,
+      "end": 2859
+    },
+    "computeExpression": "cw_opt",
+    "functions": [
+      {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "name": "cw_opt",
+        "start": 1959,
+        "end": 1973
+      }
+    ]
+  },
+  "tuningCatalogLocator": {
+    "path": "sql/fdd/tuning_catalog.json",
+    "key": "CW-OPT-1"
+  },
+  "sourceLines": {
+    "predicateAndGates": [
+      8,
+      24,
+      25,
+      26,
+      27,
+      30,
+      40,
+      45,
+      53,
+      54,
+      55,
+      56,
+      57,
+      59,
+      61,
+      71,
+      78,
+      96,
+      123,
+      128,
+      129,
+      130,
+      131
+    ],
+    "missingAndAssessment": [
+      6,
+      8,
+      24,
+      25,
+      26,
+      27,
+      29,
+      56,
+      71,
+      128,
+      129,
+      130,
+      131
+    ],
+    "timingAndCoverage": [
+      6,
+      35,
+      41,
+      43,
+      60,
+      65,
+      66,
+      73,
+      76,
+      78,
+      85,
+      96,
+      97,
+      99,
+      105,
+      106,
+      112,
+      113,
+      114,
+      115,
+      121,
+      123,
+      128,
+      129,
+      130,
+      131
+    ],
+    "weatherAndRelatedEquipment": [
+      18,
+      56,
+      57
+    ]
+  },
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "supply_condenser_water_temperature",
+    "weather_service_air_wet_bulb_temperature"
+  ],
+  "sqlReferencedRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_volume_flow_rate",
+    "chiller_operating_status",
+    "operating_status",
+    "pump_operating_status",
+    "supply_condenser_water_temperature",
+    "weather_service_air_wet_bulb_temperature"
+  ],
+  "undeclaredSqlRoles": [],
+  "roleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_volume_flow_rate": {
+      "scale": "L-PER-SEC",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_condenser_water_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    },
+    "weather_service_air_wet_bulb_temperature": {
+      "scale": "DEG_C",
+      "type": "double"
+    }
+  },
+  "roleVocabularyLocator": {
+    "path": "roles/openfdd-roles.json",
+    "keys": [
+      "chilled_water_pump_command",
+      "chilled_water_volume_flow_rate",
+      "chiller_operating_status",
+      "operating_status",
+      "pump_operating_status",
+      "supply_condenser_water_temperature",
+      "weather_service_air_wet_bulb_temperature"
+    ]
+  },
+  "outputContract": {
+    "columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "kind": "diagnostic screening aggregate; inspect assessment and denominators",
+    "interpretation": "Source fault_hours/coverage outputs retain their own meaning; never equate zero to physical health."
+  },
+  "differentialStatus": "not executed; exact source comparison and unresolved semantic effects require handcases before candidate work",
+  "reviewGate": "README.md and clusters.md; freeze independent hand arithmetic/input identities before any SQL probe",
+  "sqlRoleIndexMethod": "Input-contract role identifiers in executable SQL text after removing line comments; sensor-role string selectors are included. Runner/helper inputs require separate full-source review."
+}

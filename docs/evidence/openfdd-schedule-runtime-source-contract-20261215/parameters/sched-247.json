@@ -1,0 +1,173 @@
+{
+  "registryParameters": {
+    "always_on_pct": {
+      "default": 95.0,
+      "frontend_control": "slider",
+      "kind": "percent",
+      "label": "Always-on percent",
+      "max": 100.0,
+      "min": 80.0,
+      "sql_placeholder": "ALWAYS_ON_PCT",
+      "step": 1.0,
+      "unit": "PERCENT"
+    },
+    "confirm_seconds": {
+      "default": 3600.0,
+      "frontend_control": "slider",
+      "kind": "duration_seconds",
+      "label": "Confirm time",
+      "max": 3600.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 300.0,
+      "unit": "SEC"
+    }
+  },
+  "registryEquipmentKinds": [
+    "ahu",
+    "vav",
+    "zone_other",
+    "chiller",
+    "boiler",
+    "heatpump"
+  ],
+  "declaredRoles": [
+    "chiller_operating_status",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "actualSqlRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_electric_current",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "cooling_tower_fan_command",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status"
+  ],
+  "undeclaredSqlRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_electric_current",
+    "compressor_operating_status",
+    "cooling_tower_fan_command"
+  ],
+  "sourceRoleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chiller_electric_current": {
+      "scale": "A",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "cooling_tower_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    }
+  },
+  "tuning": {
+    "confirm_seconds": 3600,
+    "controls_without_sql_effect": [],
+    "delete_python_candidate": false,
+    "description": "Always-on fan or pump runtime",
+    "equipment_kinds": [
+      "ahu",
+      "vav",
+      "zone_other",
+      "chiller",
+      "boiler",
+      "heatpump"
+    ],
+    "optional_roles": [
+      "supply_fan_operating_status",
+      "pump_operating_status",
+      "chiller_operating_status",
+      "supply_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct",
+      "window_hours",
+      "proven_on_hours",
+      "proven_off_hours",
+      "unknown_hours",
+      "assessment"
+    ],
+    "pandas_function": "_sched247",
+    "parameters": {
+      "always_on_pct": {
+        "control": "slider",
+        "default": 95.0,
+        "effect": "branch_sensitive",
+        "effect_in_sql": true,
+        "frontend_control": "slider",
+        "key": "always_on_pct",
+        "kind": "percent",
+        "label": "Always-on percent",
+        "max": 100.0,
+        "min": 80.0,
+        "sql_placeholder": "ALWAYS_ON_PCT",
+        "step": 1.0,
+        "unit": "PERCENT"
+      },
+      "confirm_min": {
+        "control": "slider",
+        "default": 60.0,
+        "effect": "branch_sensitive",
+        "effect_in_sql": true,
+        "key": "confirm_min",
+        "kind": "duration_minutes",
+        "label": "Fault confirm delay",
+        "max": 60.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 5.0,
+        "unit": "MIN"
+      }
+    },
+    "parity_status": "sql_screening",
+    "placeholders": [
+      "ALWAYS_ON_PCT",
+      "CONFIRM_ROWS",
+      "FAN_ON_MIN",
+      "POLL_SECONDS"
+    ],
+    "port_status": "adapted_not_postgresql_execution_qualified",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SCHED-247",
+    "sql_file": "sched247_always_on.sql",
+    "operating_status": "exempt",
+    "run_proof_note": "always-on detection: the proof is the signal and off samples must be seen"
+  }
+}

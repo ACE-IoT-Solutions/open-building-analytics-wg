@@ -1,0 +1,173 @@
+{
+  "confirm_seconds": 0,
+  "delete_python_candidate": false,
+  "description": "Suspected control-output hunting",
+  "equipment_kinds": [
+    "ahu",
+    "vav",
+    "zone_other",
+    "chiller",
+    "boiler",
+    "heatpump"
+  ],
+  "optional_roles": [
+    "outdoor_air_intake_damper_position_command",
+    "cooling_valve_position_command",
+    "heating_valve_position_command",
+    "damper_position",
+    "operating_mode_status",
+    "supply_fan_operating_status",
+    "supply_fan_command",
+    "operating_status"
+  ],
+  "output_columns": [
+    "equipment_id",
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct"
+  ],
+  "pandas_function": null,
+  "parameters": {
+    "change_deadband_pct": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "change_deadband_pct",
+      "kind": "percent",
+      "label": "Ignore changes below",
+      "max": 10.0,
+      "min": 0.0,
+      "sql_placeholder": "CHANGE_DEADBAND_PCT",
+      "step": 0.5,
+      "unit": "PERCENT"
+    },
+    "minimum_equivalent_cycles": {
+      "control": "slider",
+      "default": 2.5,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "minimum_equivalent_cycles",
+      "kind": "count",
+      "label": "Min equivalent cycles",
+      "max": 10.0,
+      "min": 0.5,
+      "sql_placeholder": "MINIMUM_EQUIVALENT_CYCLES",
+      "step": 0.5,
+      "unit": "NUM"
+    },
+    "minimum_reversals": {
+      "control": "slider",
+      "default": 4.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "minimum_reversals",
+      "kind": "count",
+      "label": "Min direction reversals",
+      "max": 20.0,
+      "min": 1.0,
+      "sql_placeholder": "MINIMUM_REVERSALS",
+      "step": 1.0,
+      "unit": "NUM"
+    },
+    "minimum_span_pct": {
+      "control": "slider",
+      "default": 20.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "minimum_span_pct",
+      "kind": "percent",
+      "label": "Minimum observed span",
+      "max": 100.0,
+      "min": 5.0,
+      "sql_placeholder": "MINIMUM_SPAN_PCT",
+      "step": 5.0,
+      "unit": "PERCENT"
+    },
+    "require_run_proof": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "require_run_proof",
+      "kind": "boolean",
+      "label": "Require motor status",
+      "max": 1.0,
+      "min": 0.0,
+      "sql_placeholder": "REQUIRE_RUN_PROOF",
+      "step": 1.0,
+      "unit": "boolean"
+    },
+    "total_variation_fault_pct": {
+      "control": "slider",
+      "default": 500.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "total_variation_fault_pct",
+      "kind": "percent",
+      "label": "Total variation fault threshold",
+      "max": 2000.0,
+      "min": 50.0,
+      "sql_placeholder": "TOTAL_VARIATION_FAULT_PCT",
+      "step": 50.0,
+      "unit": "PERCENT"
+    },
+    "window_hours": {
+      "control": "slider",
+      "default": 1.0,
+      "effect": "branch_sensitive",
+      "effect_in_sql": true,
+      "frontend_control": "slider",
+      "key": "window_hours",
+      "kind": "dimensionless",
+      "label": "Hunting lookback window",
+      "max": 4.0,
+      "min": 0.25,
+      "sql_placeholder": "WINDOW_HOURS",
+      "step": 0.25,
+      "unit": "HR"
+    }
+  },
+  "parity_status": "sql_screening",
+  "placeholders": [
+    "CHANGE_DEADBAND_PCT",
+    "CONFIRM_ROWS",
+    "FAN_ON_MIN",
+    "MINIMUM_COVERAGE_PCT",
+    "MINIMUM_EQUIVALENT_CYCLES",
+    "MINIMUM_REVERSALS",
+    "MINIMUM_SPAN_PCT",
+    "POLL_SECONDS",
+    "REQUIRE_RUN_PROOF",
+    "TOTAL_VARIATION_FAULT_PCT",
+    "WINDOW_ROWS",
+    "WINDOW_ROWS_PRECEDING"
+  ],
+  "port_status": "adapted_not_postgresql_execution_qualified",
+  "priority": "P0",
+  "required_roles": [],
+  "rule_id": "PID-HUNT-1",
+  "sql_file": "pid_hunt_1.sql",
+  "operating_status": "gated",
+  "internal_constants": {
+    "CONFIRM_SECONDS": 0.0,
+    "MINIMUM_COVERAGE_PCT": 80.0
+  },
+  "legacy_parameters": {
+    "aliases": {},
+    "retired": [
+      "confirm_min",
+      "minimum_active_coverage_pct",
+      "minimum_coverage_pct",
+      "startup_delay_min"
+    ],
+    "note": "#1671: one user-facing timer per rule. The startup and mode-change delays, the active-coverage floor, the retired operational gate, join and gap plumbing and the confirm delay (the window duration is the timer) are fixed internal constants (internal_constants; the shipped defaults, so results do not change). A saved value for a retired key is ignored when read and reported as a migration; new saves reject it."
+  }
+}
