@@ -49,10 +49,13 @@ source implementation e93ed077 on isolated workplan/szvav-typed-owner-20261216;
 shipping `/tmp/oba-szvav-typed-owner-proof-20261216/positive`;
 WASM b159199d29ddffc9ce938be77dc9c61413389ce26fa63dd7088f9bae7d866443;
 HTTP http://127.0.0.1:4334. This remains isolated functional proof and will not be timed.
-Root selected the future FINAL integrated typed candidate, after merging the reviewed owner
-and rebuilding. Current HTTP4337/d770 still uses the Value owner and MUST NOT be timed as typed.
-Final candidate source/pkg/dist/WASM/HTTP identity is pending Root; no intermediate artifact
-is authorized. Comparison with historical f8 concerns final viability, not pure causal
+Root selected the qualified integrated typed build from source54eb1a8ccaa2dd1378119d7fda089325dc7cff67.
+Its actual HTTP4337 pkg/dist WASM SHA256 is
+32c907b3228edbdc556afed809dd28367639a61a4a9e121921cd8bcaf776f0e2.
+All43 native browser and two published-asset checks pass against those bytes. Shipping remains
+that source54eb build; the final evidence-only commit HEAD will be recorded separately in the
+freeze, without rebuilding or claiming a different runtime. Earlier d770 remains the archived
+Value-owner build. Comparison with historical f8 concerns final viability, not pure causal
 attribution. This document is not an artifact freeze or GO.
 
 Output must be a new separate path, proposed `/tmp/oba-szvav-typed-first630-profile-20261216`.
