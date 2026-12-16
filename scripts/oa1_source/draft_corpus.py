@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 import tarfile
 
@@ -42,6 +43,20 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
+def project_row(row):
+    """Original COPY explicitly uses NULL '\\N'; identity is literal text."""
+    result = {"equipment_id": row["equipment_id"]}
+    for key in ("fault_hours", "covered_hours", "active_hours", "fault_pct"):
+        value = row[key]
+        if value == "\\N":
+            result[key] = None
+        elif re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", value):
+            result[key] = value
+        else:
+            raise ValueError("Unexpected original NUMERIC CSV token")
+    return result
+
+
 def main():
     manifest = {p["path"]: p for p in json.loads((ORIGINAL / "archive-manifest.json").read_bytes())}
     hand_index = json.loads((HAND / "index.json").read_bytes())["cases"]
@@ -57,9 +72,7 @@ def main():
             raw = file.read()
             assert sha(raw) == manifest[member]["sha256"]
             rows = list(csv.DictReader(io.StringIO(raw.decode())))
-            decimal_rows = [
-                {key: value if value != "" else None for key, value in r.items()} for r in rows
-            ]
+            decimal_rows = [project_row(row) for row in rows]
             folder = OUT / "source-decimal-oracles" / case["id"]
             folder.mkdir(parents=True, exist_ok=False)
             (folder / "original.csv").write_bytes(raw)
