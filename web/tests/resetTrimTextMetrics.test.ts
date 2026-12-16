@@ -33,6 +33,14 @@ test("loading, loaded-face descriptor changes and disposal invalidate widths", (
   }
   const fonts = new Fonts();
   const prior = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const priorDPR = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "devicePixelRatio",
+  );
+  Object.defineProperty(globalThis, "devicePixelRatio", {
+    configurable: true,
+    value: 1,
+  });
   Object.defineProperty(globalThis, "document", {
     configurable: true,
     value: { fonts, documentElement: { lang: "en", dir: "ltr" } },
@@ -61,11 +69,21 @@ test("loading, loaded-face descriptor changes and disposal invalidate widths", (
     assert.equal(cache.size, 0);
     fonts.dispatchEvent(new Event("loadingdone"));
     assert.equal(events, 2);
+    cache.width("font", "zoomed label", () => 30);
+    Object.defineProperty(globalThis, "devicePixelRatio", {
+      configurable: true,
+      value: 2,
+    });
+    cache.refreshFonts();
+    assert.equal(cache.size, 0);
     cache.dispose();
     fonts.dispatchEvent(new Event("loadingerror"));
     assert.equal(events, 2);
   } finally {
     if (prior) Object.defineProperty(globalThis, "document", prior);
     else Reflect.deleteProperty(globalThis, "document");
+    if (priorDPR)
+      Object.defineProperty(globalThis, "devicePixelRatio", priorDPR);
+    else Reflect.deleteProperty(globalThis, "devicePixelRatio");
   }
 });
