@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "reason": {
+              "const": null
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": null
+            },
+            "reason": {
+              "enum": [
+                "missing_command",
+                "invalid_command",
+                "structural_unavailable",
+                "missing_endpoint",
+                "invalid_endpoint",
+                "ambiguous_state"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "mean": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": -1.7976931348623157e+308,
+              "maximum": 1.7976931348623157e+308
+            },
+            "ready": {
+              "const": true
+            },
+            "reason": {
+              "const": null
+            }
+          },
+          "required": [
+            "value",
+            "ready",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "const": null
+            },
+            "ready": {
+              "const": false
+            },
+            "reason": {
+              "enum": [
+                "structural_unavailable",
+                "proof_off",
+                "unknown_proof",
+                "current_missing",
+                "gap",
+                "measurement_warmup",
+                "arithmetic_unavailable"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "ready",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "rawReason": {
+      "enum": [
+        null,
+        "structural_unavailable",
+        "unknown_proof",
+        "equipment_off",
+        "unknown_context",
+        "operating_state_not_applicable",
+        "arithmetic_unavailable",
+        "missing_required_input",
+        "mode_delay",
+        "measurement_warmup",
+        "transition_history_warmup",
+        "structural_branch_unavailable",
+        "input_ineligible"
+      ]
+    },
+    "segmentReason": {
+      "enum": [
+        null,
+        "unknown_proof",
+        "equipment_off",
+        "unknown_context",
+        "operating_state_not_applicable",
+        "arithmetic_unavailable",
+        "missing_required_input",
+        "mode_delay",
+        "measurement_warmup",
+        "transition_history_warmup",
+        "unknown_reportability",
+        "operator_suppressed",
+        "structural_branch_unavailable",
+        "input_ineligible"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "fault",
+            "pass",
+            "not_applicable",
+            "not_assessed"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activeSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "coveredSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "faultSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "activeSeconds",
+        "coveredSeconds",
+        "faultSeconds"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "enum": [
+                "fault",
+                "pass"
+              ]
+            },
+            "reason": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "enum": [
+                "structural_unavailable",
+                "operating_state_not_applicable",
+                "equipment_off"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "not_assessed"
+            },
+            "reason": {
+              "enum": [
+                "no_data",
+                "insufficient_coverage",
+                "unknown_proof",
+                "unknown_context",
+                "unknown_reportability",
+                "arithmetic_unavailable",
+                "missing_required_input",
+                "mode_delay",
+                "measurement_warmup",
+                "transition_history_warmup",
+                "operator_suppressed",
+                "no_coverage",
+                "no_active_time",
+                "structural_branch_unavailable",
+                "input_ineligible"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

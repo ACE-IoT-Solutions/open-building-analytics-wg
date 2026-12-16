@@ -119,3 +119,6 @@ mod public;
 pub use public::{
     ensure_available, evaluate_request, reject_generic, IMPLEMENTATION_PATH, TRANSPORT_ID,
 };
+
+mod owner;
+pub use owner::{evaluate_owned_result, view_error, SzvavResultOwner};

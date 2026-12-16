@@ -1,0 +1,122 @@
+{
+  "type": "object",
+  "properties": {
+    "transportId": {
+      "const": "oba-unitary-szvav-json-v1"
+    },
+    "policyId": {
+      "const": "oba-g36-fcu-sz-60s-v1"
+    },
+    "equipmentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unitaryBinding": {
+      "allOf": [
+        {
+          "$ref": "../../unitary-binding.schema.json"
+        },
+        {
+          "properties": {
+            "family": {
+              "const": "szvav"
+            }
+          }
+        }
+      ]
+    },
+    "timestampsUtc": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$"
+      }
+    },
+    "columns": {
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": -1.7976931348623157e+308,
+        "maximum": 1.7976931348623157e+308
+      }
+    },
+    "measurementWindowsSeconds": {
+      "type": "object",
+      "properties": {
+        "S": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "M": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "R": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "O": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "CE": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "CL": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "HE": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        },
+        "HL": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e+308
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "transportId",
+    "policyId",
+    "equipmentId",
+    "unitaryBinding",
+    "timestampsUtc",
+    "columns",
+    "parameters",
+    "measurementWindowsSeconds"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-building-analytics.org/spec/unitary-native/szvav-v1/request.schema.json",
+  "description": "Shape only; selected-rule banks, lexical ingress and ordered checks in transport.md additionally apply."
+}

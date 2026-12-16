@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "timestampUtc": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "state": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "processedMeans": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ready": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "ready",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "transitionCount": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "rawReason": {
+      "type": "array",
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "operatorSuppression": {
+      "type": "array",
+      "items": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "heldSeconds": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1.7976931348623157e+308
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "$ref": "segment.schema.json"
+      }
+    }
+  },
+  "required": [
+    "timestampUtc",
+    "state",
+    "processedMeans",
+    "transitionCount",
+    "rawReason",
+    "operatorSuppression",
+    "heldSeconds",
+    "segments"
+  ],
+  "additionalProperties": false
+}
