@@ -1,5 +1,9 @@
 //! Selected identity preflight and ordered raw transport admission.
-use super::{clock, columns::Columns, schema, strict};
+use super::{
+    clock,
+    columns::{Columns, Handle},
+    schema, strict,
+};
 use serde_json::{json, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -45,9 +49,21 @@ impl Request {
     pub fn binding(&self) -> &Value {
         &self.document["unitaryBinding"]
     }
+    pub(super) fn role_handle(&self, role: &str) -> Handle {
+        self.columns.handle(role)
+    }
+    pub(super) fn cell_at(&self, handle: Handle, row: usize) -> &Value {
+        self.columns.cell_at(handle, row)
+    }
+    pub(super) fn number_at(&self, handle: Handle, row: usize) -> Option<f64> {
+        schema::number(self.cell_at(handle, row))
+    }
+    // Preserve generic helper behavior for private reference/control callers.
+    #[allow(dead_code)]
     pub fn role_cell(&self, role: &str, row: usize) -> &Value {
         self.columns.cell(role, row)
     }
+    #[allow(dead_code)]
     pub fn role_number(&self, role: &str, row: usize) -> Option<f64> {
         schema::number(self.role_cell(role, row))
     }

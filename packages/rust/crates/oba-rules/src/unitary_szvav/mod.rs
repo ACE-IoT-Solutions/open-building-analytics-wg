@@ -37,7 +37,7 @@ fn evaluate_candidate(id: &str, raw: &str) -> serde_json::Value {
 mod integration_tests {
     use super::*;
     use serde_json::json;
-    fn request() -> serde_json::Value {
+    pub(super) fn request() -> serde_json::Value {
         json!({"transportId":admission::TRANSPORT,"policyId":admission::POLICY,"equipmentId":"unit",
         "unitaryBinding":{"family":"szvav","hardwareId":"unit","heatingInstalled":true,"coolingInstalled":true,"MATInstalled":true,
         "proof":{"column":"proof","domain":[0,1],"scope":"own unit","fallback":null},"coils":{"heating":{"installed":true,"commandColumn":"H"},"cooling":{"installed":true,"commandColumn":"C"}},
