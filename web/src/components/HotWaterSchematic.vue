@@ -120,7 +120,7 @@ const description = computed(() =>
           <rect x="700" y="190" width="200" height="60" rx="6" />
           <text x="800" y="226">Heating loads</text>
           <circle cx="590" cy="280" r="24" />
-          <path d="M580 267 L607 280 L580 293 Z" />
+          <path d="M600 267 L573 280 L600 293 Z" />
           <text x="590" y="322">Illustrative pump</text>
           <text x="500" y="180">Supply →</text>
           <text x="400" y="260">← Return</text>

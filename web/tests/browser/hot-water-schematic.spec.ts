@@ -53,11 +53,24 @@ for (const channel of [
           const clipped = [...svg.querySelectorAll("text")]
             .filter((text) => {
               const b = text.getBBox();
-              return (
-                b.x < box.x ||
-                b.y < box.y ||
-                b.x + b.width > box.width ||
-                b.y + b.height > box.height
+              // getBBox is local to the translated point group; compare all
+              // corners in root viewBox coordinates, including nested transforms.
+              const transform = svg
+                .getScreenCTM()!
+                .inverse()
+                .multiply(text.getScreenCTM()!);
+              const corners = [
+                [b.x, b.y],
+                [b.x + b.width, b.y],
+                [b.x, b.y + b.height],
+                [b.x + b.width, b.y + b.height],
+              ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(transform));
+              return corners.some(
+                (p) =>
+                  p.x < box.x ||
+                  p.y < box.y ||
+                  p.x > box.x + box.width ||
+                  p.y > box.y + box.height,
               );
             })
             .map((text) => text.textContent);
