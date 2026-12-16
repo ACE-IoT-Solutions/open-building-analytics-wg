@@ -1,5 +1,9 @@
 # Workplan implementation and verification audit
 
+The [2026-12-16 integration delta](../plan-verification-integration-20261216/README.md)
+records later native/browser qualification and remaining timing failures. It is
+scoped to a separate integration branch; this audit's original base is preserved.
+
 The full goal remains **incomplete**. This ledger audits main at
 `0dfd9ef6340d0ea1c69e4cb23805e4a1dc438385` on 2026-12-15. It covers the roadmap,
 all six workstream plans and the [inventory](../../plans/rule-inventory.md).
