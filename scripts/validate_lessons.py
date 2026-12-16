@@ -120,6 +120,22 @@ def validate(root=ROOT):
                     errors.append(
                         f"{path.name}: hand-only lesson needs absent capability {rule_id}"
                     )
+        elif data["status"] == "native-commissioned-batch":
+            if evidence != {"figure", "workedExample"}:
+                errors.append(f"{path.name}: commissioned-batch lesson links separate native pages")
+            for rule_id in data["nativeRules"]:
+                card = cards.get(rule_id)
+                if (
+                    not card
+                    or card.get("pipeline", {}).get("vpacc", {}).get("policyId")
+                    != "oba-vpacc-6964-corrected-60s-v1"
+                    or any(
+                        card["implementations"][lang]["status"] not in {"implemented", "verified"}
+                        or not card["implementations"][lang]["path"]
+                        for lang in ("python", "rust")
+                    )
+                ):
+                    errors.append(f"{path.name}: missing commissioned native VPACC API {rule_id}")
         elif data["status"] == "native-completed-window":
             if evidence != {"figure", "workedExample"}:
                 errors.append(f"{path.name}: completed-window lesson uses separate native pages")

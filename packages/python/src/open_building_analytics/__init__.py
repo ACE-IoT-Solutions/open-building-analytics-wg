@@ -11,6 +11,7 @@ from .core.operating_state import classify_operating_state
 from .engine import run
 from .economizer_screening import EconomizerError
 from .economizer_screening import evaluate_exact as evaluate_economizer
+from .vpacc import VPACCError, evaluate_vpacc
 
 __all__ = [
     "APARError",
@@ -20,6 +21,8 @@ __all__ = [
     "evaluate_aircx",
     "EconomizerError",
     "evaluate_economizer",
+    "VPACCError",
+    "evaluate_vpacc",
     "describe",
     "list_rules",
     "run",

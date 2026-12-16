@@ -3,7 +3,7 @@ use oba_rules::economizer_screening;
 use serde_json::json;
 #[test]
 fn unavailable_economizer_precedes_malformed_json_values() {
-    for id in ["vpacc.airflow", "g36.fcu.fc01"] {
+    for id in ["unknown.rule", "g36.fcu.fc01"] {
         let available = oba_rules::require_native(id);
         assert!(
             available.is_err(),
@@ -70,4 +70,22 @@ fn admitted_economizer_still_refuses_generic_alarm_projection() {
             .unwrap_err();
         assert_eq!(error.code, "invalid_parameter");
     }
+}
+
+#[test]
+fn admitted_foreign_vpacc_precedes_economizer_argument_validation() {
+    oba_rules::require_native("vpacc.airflow").unwrap();
+    let invalid = json!(false);
+    let error = economizer_screening::evaluate(
+        "vpacc.airflow",
+        &invalid,
+        Some(&invalid),
+        &invalid,
+        Some(&invalid),
+    )
+    .unwrap_err();
+    assert_eq!(
+        (error.code.as_str(), error.path.as_str()),
+        ("unknown_rule", "/ruleId")
+    );
 }

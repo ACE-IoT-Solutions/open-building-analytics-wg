@@ -20,9 +20,12 @@ def card(identifier):
     )
 
 
-def test_old_87_schema_acceptance_and_pipeline_objects_preserved():
+def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
     before = json.loads(BASE.read_text())
     after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+    from conformance.tests.vpacc_admission_support import historical_schema
+
+    after = historical_schema(after)
     assert (
         after["properties"]["pipeline"]["oneOf"][: len(before["properties"]["pipeline"]["oneOf"])]
         == before["properties"]["pipeline"]["oneOf"]

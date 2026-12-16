@@ -15,6 +15,7 @@ pub enum RuleState {
 impl RuleState {
     /// Validate a known rule and compile its native state once.
     pub fn new(id: &str, params: &Params) -> Result<Self, String> {
+        crate::vpacc::reject_generic(id)?;
         if crate::economizer_screening::owns(id) {
             crate::economizer_screening::reject_generic(id)?;
         }

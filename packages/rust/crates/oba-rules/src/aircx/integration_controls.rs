@@ -109,3 +109,48 @@ fn configuration_only_uses_the_same_native_admission_priority() {
         serde_json::from_str(&validate_configuration_json("unknown", "bad-json")).unwrap();
     assert_eq!(reply["error"]["code"], "unknown_rule");
 }
+
+#[test]
+fn raw_json_objects_reach_their_original_numeric_kind_checks() {
+    let id = "aircx.air.high-duct-pressure";
+    let binding = native::controls::binding(id, "airside");
+    let frame = native::controls::empty_frame(&binding);
+    let marker = json!({"$serde_json::private::Number":"900"});
+    let request = json!({"aircx_binding":binding,"parameters":{"analysisWindowSeconds":marker},"frame":frame});
+    let raw = request.to_string();
+    for raw in [raw.clone(), raw.replace("::Number", "::Numb\\u0065r")] {
+        let result: Value = serde_json::from_str(&evaluate_json(id, &raw)).unwrap();
+        assert_eq!(result["error"]["code"], "invalid_configuration");
+        assert_eq!(result["error"]["path"], "/parameters/analysisWindowSeconds");
+    }
+    let configuration = json!({"aircx_binding":binding,"parameters":request["parameters"]});
+    let result: Value =
+        serde_json::from_str(&validate_configuration_json(id, &configuration.to_string())).unwrap();
+    assert_eq!(result["error"]["path"], "/parameters/analysisWindowSeconds");
+
+    let mut binding = binding;
+    binding["intendedSamplePeriodSeconds"] = json!({"$serde_json::private::Number":"60"});
+    let configuration = json!({"aircx_binding":binding});
+    let result: Value =
+        serde_json::from_str(&validate_configuration_json(id, &configuration.to_string())).unwrap();
+    assert_eq!(result["error"]["code"], "invalid_configuration");
+    assert_eq!(
+        result["error"]["path"],
+        "/binding/intendedSamplePeriodSeconds"
+    );
+}
+
+#[test]
+fn raw_row_measurement_objects_never_become_scalars() {
+    let id = "aircx.air.high-duct-pressure";
+    let binding = native::controls::binding(id, "airside");
+    let mut frame = native::controls::empty_frame(&binding);
+    frame["rows"] = json!([{"timestampUtc":"2026-01-05T00:00:00Z","values":{
+        "identity":"plant","status":1,"supplyTemperature":20,
+        "ductPressure":{"$serde_json::private::Number":"250"},"zoneDampers":20,"zoneReheat":0
+    }}]);
+    let request = json!({"aircx_binding":binding,"frame":frame});
+    let result: Value = serde_json::from_str(&evaluate_json(id, &request.to_string())).unwrap();
+    assert_eq!(result["error"]["code"], "invalid_shape");
+    assert_eq!(result["error"]["path"], "/input/rows/0/values");
+}

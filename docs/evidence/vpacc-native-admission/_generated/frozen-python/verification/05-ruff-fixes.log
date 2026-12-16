@@ -1,0 +1,56 @@
+E501 Line too long (103 > 100)
+  --> freeze.py:35:101
+   |
+33 |         "sourceOverlays": {name: {p.name: digest(p) for p in sorted(directory.iterdir())
+34 |                                   if p.is_file()} for name, directory in OVERLAYS},
+35 |         "approvedCopies": {name: {"sourceSha256": digest(PACKET / "approved-primitives/python" / name),
+   |                                                                                                     ^^^
+36 |                                    "candidateSha256": digest(ROOT / "vpacc_candidate/primitives" / name)}
+37 |                            for name in ["clock.py", "errors.py", "finite.py"]},
+   |
+
+E501 Line too long (105 > 100)
+  --> freeze.py:36:101
+   |
+34 |                                   if p.is_file()} for name, directory in OVERLAYS},
+35 |         "approvedCopies": {name: {"sourceSha256": digest(PACKET / "approved-primitives/python" / name),
+36 |                                    "candidateSha256": digest(ROOT / "vpacc_candidate/primitives" / name)}
+   |                                                                                                     ^^^^^
+37 |                            for name in ["clock.py", "errors.py", "finite.py"]},
+38 |         "runtime": {"python": platform.python_version(),
+   |
+
+E501 Line too long (105 > 100)
+  --> freeze.py:43:101
+   |
+41 |         "files": files,
+42 |         "provenance": "Only approved same-language primitive copies; all admission, rows, chart, "
+43 |                       "held accounting and transport code independently handwritten from source packet. "
+   |                                                                                                     ^^^^^
+44 |                       "No held history, expected output, prior candidate or sibling code accessed.",
+45 |     }
+   |
+
+E501 Line too long (102 > 100)
+   --> vpacc_candidate/admission.py:108:101
+    |
+106 |             fail("invalid_parameter", "/params/coverageFloor")
+107 |     extras(params, ["coverageFloor"], "invalid_parameter", "/params")
+108 |     p, ic, ib, ca = "/vpaccBinding", "invalid_configuration", "invalid_binding", "invalid_calibration"
+    |                                                                                                     ^^
+109 |     b = object_at(binding, ic, p)
+110 |     field(b, "policyId", lambda x: x == POLICY, ic, p)
+    |
+
+E501 Line too long (110 > 100)
+   --> vpacc_candidate/admission.py:136:101
+    |
+134 |         tp = p + "/temperaturePair"
+135 |         pair = object_at(b.get("temperaturePair"), ib, tp)
+136 |         field(pair, "kind", lambda x: x in ("own-reheat-path", "qualified-serving-AHU-approximation"), ib, tp)
+    |                                                                                                     ^^^^^^^^^^
+137 |         field(pair, "description", nonblank, ib, tp)
+138 |         field(pair, "servingAhuId", lambda x: (x is None or isinstance(x, str)) and
+    |
+
+Found 9 errors (4 fixed, 5 remaining).

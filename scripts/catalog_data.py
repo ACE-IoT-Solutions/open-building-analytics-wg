@@ -7,6 +7,7 @@ import subprocess
 from typing import Any
 
 from conformance.build_matrix import build_matrix, load_reports
+from scripts.vpacc_fixture import input_filename
 
 
 def encoded(value: Any) -> bytes:
@@ -99,10 +100,15 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
                     "title": case["title"],
                     "basis": case["basis"],
                     **({"inputFormat": "embedded-json-rle"} if "aircx" in card["pipeline"] else {}),
+                    **({"inputFormat": "vpacc-typed-rows-v1"} if "typedInput" in case else {}),
                     "links": {
                         "case": prefix + "/case.json",
                         "input": prefix
-                        + ("/case.json#/input" if "aircx" in card["pipeline"] else "/input.csv"),
+                        + (
+                            "/case.json#/input"
+                            if "aircx" in card["pipeline"]
+                            else "/" + input_filename(case)
+                        ),
                         "expected": prefix + "/expected.json",
                     },
                 }

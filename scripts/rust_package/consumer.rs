@@ -107,6 +107,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             continue;
         }
         let id = request["ruleId"].as_str().ok_or("ruleId")?;
+        if let Some(configuration) = request.get("vpaccRequest") {
+            let output = oba_rules::vpacc::evaluate_request(id, &configuration.to_string())
+                .unwrap_or_else(|error| error.envelope());
+            println!("{}", json!({"ruleId":id,"caseId":request["caseId"],"output":output}));
+            continue;
+        }
         if let Some(configuration) = request.get("economizerRequest") {
             let output = match oba_rules::economizer_screening::evaluate_request(id, configuration) {
                 Ok(output) => output,

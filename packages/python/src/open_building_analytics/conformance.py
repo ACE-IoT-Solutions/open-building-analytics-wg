@@ -70,6 +70,19 @@ def main():
             case = json.loads(case_path.read_text())
             expected = json.loads((case_path.parent / "expected.json").read_text())
             errors = []
+            if "vpacc" in card["pipeline"]:
+                from conformance.vpacc import compare as compare_vpacc
+                from conformance.vpacc import decode_case as decode_vpacc
+                from conformance.vpacc import rich_expected
+                from .vpacc import evaluate_request
+
+                actual = evaluate_request(decode_vpacc(case_path))
+                errors = compare_vpacc(actual, rich_expected(root, case_path))
+                diagnostics.append(
+                    {"ruleId": card["id"], "caseId": case["id"], "vpaccExecution": actual}
+                )
+                results.append(result_record(card["id"], case["id"], errors))
+                continue
             if "aircx" in card["pipeline"]:
                 from conformance.aircx import compare as compare_aircx
                 from conformance.aircx import decode_case, decode_expected

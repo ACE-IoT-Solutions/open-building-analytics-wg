@@ -22,6 +22,7 @@ const schemas = [
   ["source-screening-case.schema.json", "SourceScreeningCase"],
   ["source-screening-expected.schema.json", "SourceScreeningExpected"],
   ["vpacc-vector-expected.schema.json", "VpaccVectorExpected"],
+  ["vpacc-native-result.schema.json", "VpaccNativeResult"],
   ["unitary-binding.schema.json", "UnitaryBinding"],
   ["unitary-clock-case.schema.json", "UnitaryClockCase"],
   ["unitary-vector-case.schema.json", "UnitaryVectorCase"],
@@ -71,7 +72,7 @@ for (const [path, name] of schemas) {
 const enriched = `
 /** The portal index is a projection of the canonical card, never a second card model. */
 export type RuleIndex = Pick<RuleCard, "id" | "title" | "family" | "status" | "revision" | "equipment" | "category" | "summary">;
-export type RuleVector = { case: VectorCase | VpaccVectorCase | SourceScreeningCase; input: Record<string, string>[]; expected: VectorExpected | VpaccVectorExpected | SourceScreeningExpected };
+export type RuleVector = { case: VectorCase | VpaccVectorCase | SourceScreeningCase; input: Record<string, string>[]; expected: VectorExpected | VpaccVectorExpected | SourceScreeningExpected; typedInputFrame?: { timestamps: string[]; columns: Record<string, (string | number | boolean | null)[]>; equipment_ids: string[] } };
 /** Read-only metadata controls include typed refusal envelopes, never native RuleOutput coercion. */
 export type UnitaryVector = { case: UnitaryVectorCase; input: Record<string, string>[]; expected: UnitaryVectorExpected };
 /** Integrity reference for a deferred, build-generated implementation source payload. */

@@ -12,6 +12,8 @@ pub mod core;
 #[allow(missing_docs)]
 pub mod economizer_screening;
 mod independent;
+/// Kind-preserving ordinary JSON transport for lexical request APIs.
+pub mod json_transport;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
 pub mod openfdd_profile;
@@ -23,6 +25,8 @@ pub mod source_profile;
 mod source_screening;
 pub mod stages;
 mod state;
+/// Explicitly commissioned, stateless VPACC batches with rich signed CUSUM diagnostics.
+pub mod vpacc;
 pub use classifier::{classify_operating_state, ClassifierError, StateRow};
 pub use independent::{IndependentState, MixedAirState};
 use serde::{Deserialize, Serialize};
@@ -167,6 +171,7 @@ impl Rule for Kernel {
 }
 /// Evaluate a known rule; invalid inputs and overrides are explicit errors.
 pub fn evaluate(id: &str, inputs: &Inputs, params: &Params) -> Result<RuleOutput, String> {
+    vpacc::reject_generic(id)?;
     if economizer_screening::owns(id) {
         economizer_screening::reject_generic(id)?;
     }

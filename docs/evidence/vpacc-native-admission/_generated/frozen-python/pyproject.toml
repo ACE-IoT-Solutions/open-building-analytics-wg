@@ -1,0 +1,22 @@
+[project]
+name = "private-vpacc-python-blind-candidate"
+version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = ["pandas==2.3.3", "numpy==2.3.5"]
+
+[dependency-groups]
+dev = ["ruff", "pyrefly"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["vpacc_candidate/primitives"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"vpacc_candidate/primitives/*" = ["ALL"]
+
+[tool.pyrefly]
+project-includes = ["vpacc_candidate/**/*.py"]
+python-interpreter = ".venv/bin/python"

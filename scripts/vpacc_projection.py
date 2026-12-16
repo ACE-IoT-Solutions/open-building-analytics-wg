@@ -1,10 +1,11 @@
 """Verify literal/RLE custody only; never evaluate a process error or CUSUM."""
 
 from copy import deepcopy
-import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+
+from scripts.vpacc_fixture import load_fixture
 
 
 def read(path):
@@ -46,9 +47,13 @@ def expanded_expected(source, ticks, policy):
 def validate_projection(root):
     base = root / "docs/evidence/c5-metadata-admission"
     entries = read(base / "fixture-projection.json")["cases"]
+    additions = root / "docs/evidence/vpacc-native-contract-corrections/fixture-projection.json"
+    entries = [{**entry, "sourceRoot": base / "frozen-candidates"} for entry in entries]
+    if additions.exists():
+        entries += [{**entry, "sourceRoot": root} for entry in read(additions)["cases"]]
     identities, errors = set(), []
     for entry in entries:
-        source_path = base / "frozen-candidates" / entry["source"]
+        source_path = entry["sourceRoot"] / entry["source"]
         if hashlib.sha256(source_path.read_bytes()).hexdigest() != entry["sourceSha256"]:
             errors.append("Frozen condition witness changed")
         source = read(source_path)
@@ -63,12 +68,20 @@ def validate_projection(root):
         binding = case["vpaccBinding"]
         if expected != expanded_expected(source, ticks, binding["policyId"]):
             errors.append(f"{identity}: copied literal expectation differs")
-        calibration = deepcopy(read(source_path.parents[2] / "calibration.json"))
+        calibration_path = (
+            root / entry["calibration"]
+            if "calibration" in entry
+            else source_path.parents[2] / "calibration.json"
+        )
+        calibration = deepcopy(read(calibration_path))
         calibration.update(source.get("calibrationPatch", {}))
         if binding["calibration"] != calibration:
             errors.append(f"{identity}: explicit hand calibration differs")
-        with (target / "input.csv").open() as stream:
-            rows = list(csv.DictReader(stream))
+        try:
+            _, rows = load_fixture(target / "case.json")
+        except ValueError as failure:
+            errors.append(f"{identity}: malformed explicit input: {failure}")
+            continue
         if len(rows) != len(ticks):
             errors.append(f"{identity}: input row membership differs")
             continue
@@ -83,14 +96,21 @@ def validate_projection(root):
             for name, role in binding["roles"].items():
                 value = values.get(name)
                 projected[role["column"]] = (
-                    ""
-                    if value is None
-                    else str(value).lower()
-                    if isinstance(value, bool)
-                    else str(value)
+                    value
+                    if "typedInput" in case
+                    else (
+                        ""
+                        if value is None
+                        else str(value).lower()
+                        if isinstance(value, bool)
+                        else str(value)
+                    )
                 )
-            if row != projected:
+            type_changed = "typedInput" in case and any(
+                type(row.get(key)) is not type(value) for key, value in projected.items()
+            )
+            if row != projected or type_changed:
                 errors.append(f"{identity}: copied input differs at {tick}")
-    if len(identities) != 72:
-        errors.append("Expected exactly 72 unique frozen condition controls")
+    if len(identities) != len(entries):
+        errors.append("Expected one unique condition for each pinned hand witness")
     return errors

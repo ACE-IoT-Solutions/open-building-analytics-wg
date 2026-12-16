@@ -34,6 +34,28 @@ Declared unavailable targets stay excluded from their conformance selector;
 a claimed capability without a kernel must fail. A definition or native
 implementation status does not by itself establish fresh conformance evidence.
 
+## VPACC requires a full batch and explicit commissioning
+
+Use `evaluate_vpacc(rule_id, frame, params=None, vpacc_binding=binding)` for the
+three fixed VPACC channels. The original DataFrame index supplies exact UTC
+observations; `equipment_id` and each channel's canonical role columns are required.
+Bind occupancy encoding, qualified hardware/thermal path and every commissioned
+statistical field explicitly. Calls start fresh state, use the supplied 60-second
+grid and exclude the first continuously occupied hour. No assessment-data fitting,
+baseline fallback, interpolation or final future hold is introduced.
+
+The result retains policyId, nullable raw/confirmed, signed upper/lower chart
+diagnostics and held summary durations. `VPACCError` exposes an admission `code`
+and JSON Pointer `path`. Public card availability is checked before caller inputs;
+generic `run` directs admitted VPACC calls to the dedicated batch API.
+`open_building_analytics.vpacc.evaluate_request` accepts an exact JSON request text
+or decoded mapping with ruleId/frame/params/vpaccBinding and returns the native
+success/error envelope. JSON text preserves numeric tokens until their owned
+phase. `python -m open_building_analytics.vpacc` provides the corresponding JSONL
+adapter. These are educational reference screening rules, not commissioned
+controls or a certification; an instantaneous endpoint alarm creates no future
+fault duration.
+
 
 ## APAR requires an explicit binding
 

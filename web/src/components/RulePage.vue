@@ -14,12 +14,14 @@ import SourceProfileDetails from "./SourceProfileDetails.vue";
 import AircxDefinition from "./AircxDefinition.vue";
 import AircxInteractive from "./AircxInteractive.vue";
 import AircxExamples from "./AircxExamples.vue";
+import VpaccWorkspace from "./VpaccWorkspace.vue";
 import VpaccDefinition from "./VpaccDefinition.vue";
 import SourceScreeningDetails from "./SourceScreeningDetails.vue";
 import RuleTimingPolicy from "./RuleTimingPolicy.vue";
 import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
 import ImplementationCode from "./ImplementationCode.vue";
+import RuleVectors from "./RuleVectors.vue";
 import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
@@ -59,16 +61,6 @@ watch(
   },
   { immediate: true },
 );
-function download(value: unknown, filename: string) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
-  );
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
 </script>
 <template>
   <p v-if="error" role="alert">
@@ -324,10 +316,20 @@ function download(value: unknown, filename: string) {
       :key="rule.id"
       :rule="rule"
     />
+    <VpaccWorkspace
+      v-if="
+        'vpacc' in rule.pipeline &&
+        rule.implementations.rust.status !== 'not_implemented' &&
+        rule.implementations.rust.path
+      "
+      :key="rule.id"
+      :rule="rule"
+    />
     <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="
         !('economizerScreening' in rule.pipeline) &&
+        !('vpacc' in rule.pipeline) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
         rule.implementations.rust.status !== 'not_implemented'
@@ -335,7 +337,16 @@ function download(value: unknown, filename: string) {
       :rule="rule"
       :imperial="imperial"
     />
-    <p v-else-if="!('economizerScreening' in rule.pipeline)">
+    <p
+      v-else-if="
+        !('economizerScreening' in rule.pipeline) &&
+        !(
+          'vpacc' in rule.pipeline &&
+          rule.implementations.rust.status !== 'not_implemented' &&
+          rule.implementations.rust.path
+        )
+      "
+    >
       Interactive evaluation awaits a native Rust implementation. The worked
       vectors and available language implementations remain available below.
     </p>
@@ -446,40 +457,7 @@ function download(value: unknown, filename: string) {
       <p v-if="languageCell">{{ languageCell.reason }}</p>
       <ImplementationCode :rule="rule" :language="language" />
     </section>
-    <h2>
-      {{
-        rule.economizerVectors || rule.unitaryVectors || rule.aircxVectors
-          ? "Hand vectors (native unavailable)"
-          : "Golden vectors"
-      }}
-    </h2>
-    <ul>
-      <li
-        v-for="item in rule.economizerVectors ||
-        rule.aircxVectors ||
-        rule.unitaryVectors ||
-        rule.vectors"
-        :key="item.case.id"
-      >
-        {{ item.case.title || item.case.id }} ({{ item.case.kind }})
-        <button @click="download(item, `${rule.id}-${item.case.id}.json`)">
-          Download vector
-        </button>
-        <span
-          v-for="filename in rule.aircxVectors
-            ? ['case.json', 'expected.json']
-            : ['input.csv', 'case.json', 'expected.json']"
-          :key="filename"
-        >
-          ·
-          <a
-            :href="`./vectors/${rule.id}/${item.case.id}/${filename}`"
-            download
-            >{{ filename }}</a
-          ></span
-        >
-      </li>
-    </ul>
+    <RuleVectors :rule="rule" />
     <details>
       <summary>Worked-example derivation and notes</summary>
       <!-- Raw HTML is disabled in the fixed build-time markdown renderer. -->

@@ -47,3 +47,31 @@ forwarded to the native one-equipment shape guard. The playground preserves a
 reserved `equipment_id` CSV column before numeric role conversion, including
 numeric-looking labels such as `01` and `1`. These labels are never inferred,
 merged, or converted to numbers. Canonical `run` keeps its four-argument ABI.
+
+## Commissioned VPACC batch transport
+
+`vpacc.worker.ts` uses the dedicated native `run_vpacc(id, request_json)` ABI
+and an explicit owned `VpaccBatch` for repeated parameter evaluation.
+The request carries `ruleId`, `frame`, `params` and `vpaccBinding`; original UTC
+strings, typed cells and equipment labels remain intact. Native admission owns
+availability, configuration, binding, calibration, clock and row validation.
+Generic `run` and streaming APIs refuse this batch family.
+
+`new VpaccBatch(id, request_json)` owns parsed JSON request syntax after the
+ordinary availability check. `evaluate(id)` uses the original parameters;
+`run(id, params_json)` parses fresh parameter JSON and repeats complete native
+configuration, calibration, clock, row admission and CUSUM evaluation. The handle
+retains no validated configuration, admitted history or computed result.
+Direct handle inputs are JSON strings. The existing worker fragment-validation
+and coercion behavior remains unchanged. Call `free()` to release the handle;
+the worker also releases it on source replacement, Clear, failure and closure.
+
+The worker retains the complete native result and original JSON text. The UI
+receives a bounded window of at most 200 original rows and native summary and
+chart diagnostics. Paging requests select retained rows without evaluating fault
+logic in TypeScript. Parameter changes run a fresh native batch. Snapshot tokens
+identify retained results; stale tokens are refused. JSON download uses original
+native text, preserving signed zero and numeric spelling. The SVG only projects
+signed native S/T values and commissioned limits; it does not recompute CUSUM.
+The [VPACC contract](../spec/vpacc/README.md) defines the exact rich result and
+clock domain.

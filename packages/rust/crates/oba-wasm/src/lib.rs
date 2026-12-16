@@ -5,14 +5,17 @@ mod aircx;
 mod apar;
 mod apar_output;
 mod economizer;
+mod js_transport;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
 mod screening;
+mod vpacc;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};
 use js_sys::{Float64Array, Int8Array, Object, Reflect};
 use oba_rules::{Inputs, Params};
 pub use screening::{preflight_screening, run_screening};
 use serde::Serialize;
+pub use vpacc::run_vpacc;
 use wasm_bindgen::prelude::*;
 
 fn error(value: impl ToString) -> JsValue {
@@ -51,6 +54,7 @@ pub fn run(
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    oba_rules::vpacc::reject_generic(id).map_err(error)?;
     oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if id.starts_with("aircx.") {
         return Err(error(
@@ -178,6 +182,7 @@ pub fn run_source(
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
     oba_rules::require_native(id).map_err(error)?;
+    oba_rules::vpacc::reject_generic(id).map_err(error)?;
     oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if oba_rules::describe(id).map_err(error)?["pipeline"]
         .get("sourceScreening")

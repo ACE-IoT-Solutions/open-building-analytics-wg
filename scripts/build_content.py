@@ -36,10 +36,12 @@ def build():
             )
         vectors = []
         for case in sorted(path.parent.glob("vectors/*/case.json")):
+            case_data = json.loads(case.read_text())
             for filename in (
                 ("case.json", "expected.json")
                 if "aircx" in card["pipeline"]
                 else ("input.csv", "case.json", "expected.json")
+                + (("input.typed.json",) if "typedInput" in case_data else ())
             ):
                 public_files[f"{card['id']}/{case.parent.name}/{filename}"] = (
                     case.parent / filename
@@ -56,7 +58,16 @@ def build():
                 rows = list(csv.DictReader(stream))
             vectors.append(
                 {
-                    "case": json.loads(case.read_text()),
+                    "case": case_data,
+                    **(
+                        {
+                            "typedInputFrame": json.loads(
+                                (case.parent / "input.typed.json").read_text()
+                            )
+                        }
+                        if "typedInput" in case_data
+                        else {}
+                    ),
                     "input": rows,
                     "expected": json.loads((case.parent / "expected.json").read_text()),
                 }

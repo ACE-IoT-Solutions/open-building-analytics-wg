@@ -53,7 +53,7 @@ pub fn validate_configuration(
 pub fn validate_configuration_json(condition_id: &str, configuration: &str) -> String {
     let result = (|| {
         preflight(condition_id)?;
-        let value: Value = serde_json::from_str(configuration)
+        let value: Value = crate::json_transport::from_str(configuration)
             .map_err(|_| AircxError::new("invalid_shape", "/request"))?;
         if !value.is_object()
             || value
@@ -106,7 +106,7 @@ fn evaluate_admitted(
 pub fn evaluate_json(condition_id: &str, request: &str) -> String {
     let result = (|| {
         preflight(condition_id)?;
-        let value: Value = serde_json::from_str(request)
+        let value: Value = crate::json_transport::from_str(request)
             .map_err(|_| AircxError::new("invalid_shape", "/request"))?;
         if !value.is_object()
             || value

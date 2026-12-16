@@ -6,16 +6,15 @@ mod apar;
 mod artifact;
 mod economizer;
 mod economizer_conformance;
+mod provenance;
 mod screening;
 mod screening_compare;
+mod vpacc;
+mod vpacc_conformance;
 use oba_rules::{evaluate, Inputs, Params};
+use provenance::corpus_digest;
 use serde_json::{json, Value};
-use std::{
-    collections::BTreeMap,
-    env, fs,
-    path::{Path, PathBuf},
-    process,
-};
+use std::{collections::BTreeMap, env, fs, path::Path, process};
 
 fn read_inputs(path: &Path) -> Result<Inputs, Box<dyn std::error::Error>> {
     let mut reader = csv::Reader::from_path(path)?;
@@ -96,118 +95,7 @@ fn read_source(
 fn load(path: &Path) -> Value {
     serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
 }
-fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
-    use sha2::{Digest, Sha256};
-    let mut paths: Vec<PathBuf> = walkdir::WalkDir::new(root.join("spec"))
-        .into_iter()
-        .filter_map(Result::ok)
-        .filter(|e| e.file_type().is_file())
-        .map(|e| e.path().to_path_buf())
-        .collect();
-    for entry in walkdir::WalkDir::new(root.join("rules"))
-        .into_iter()
-        .filter_map(Result::ok)
-    {
-        if entry.file_name() == "card.yaml" {
-            paths.push(entry.path().to_path_buf());
-            paths.extend(
-                walkdir::WalkDir::new(entry.path().parent().unwrap().join("vectors"))
-                    .into_iter()
-                    .filter_map(Result::ok)
-                    .filter(|e| e.file_type().is_file())
-                    .map(|e| e.path().to_path_buf()),
-            );
-        }
-    }
-    let suffixes = [
-        "py", "sql", "rs", "R", "r", "axon", "fan", "xeto", "mo", "cxf", "toml",
-    ];
-    let excluded = [
-        "target",
-        "node_modules",
-        "__pycache__",
-        ".venv",
-        "build",
-        "dist",
-        ".Rcheck",
-        "pkg",
-        "data",
-    ];
-    paths.extend(
-        walkdir::WalkDir::new(root.join("packages/rust"))
-            .into_iter()
-            .filter_map(Result::ok)
-            .filter(|e| {
-                e.file_type().is_file()
-                    && e.path()
-                        .extension()
-                        .and_then(|x| x.to_str())
-                        .is_some_and(|x| suffixes.contains(&x))
-                    && !e
-                        .path()
-                        .components()
-                        .any(|c| excluded.iter().any(|x| c.as_os_str() == *x))
-            })
-            .map(|e| e.path().to_path_buf()),
-    );
-    for name in [
-        "packages/rust/crates/oba-rules/src/aircx/data/conditions.json",
-        "packages/rust/crates/oba-rules/src/aircx/data/binding.json",
-        "packages/rust/crates/oba-rules/src/aircx/data/defaults.json",
-        "packages/rust/crates/oba-rules/src/openfdd_profile/bindings.json",
-        "packages/rust/crates/oba-rules/src/openfdd_profile/provenance.json",
-        "Cargo.toml",
-        "Cargo.lock",
-        "conformance/provenance.py",
-        "conformance/results.schema.json",
-        "conformance/aircx.py",
-        "conformance/economizer.py",
-    ] {
-        if root.join(name).is_file() {
-            paths.push(root.join(name));
-        }
-    }
-    for folder in [
-        "packages/rust/crates/oba-rules/src/source_screening/bindings",
-        "packages/rust/crates/oba-rules/src/economizer_screening",
-    ] {
-        for entry in walkdir::WalkDir::new(root.join(folder))
-            .into_iter()
-            .filter_map(Result::ok)
-            .filter(|entry| {
-                entry.file_type().is_file()
-                    && entry.path().extension().is_some_and(|ext| ext == "json")
-            })
-        {
-            paths.push(entry.path().to_path_buf());
-        }
-    }
-    paths.extend(
-        walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
-            .into_iter()
-            .filter_map(Result::ok)
-            .filter(|entry| entry.file_type().is_file())
-            .map(|entry| entry.path().to_path_buf()),
-    );
-    paths.sort();
-    paths.dedup();
-    let mut digest = Sha256::new();
-    for path in paths {
-        if path.components().any(|c| c.as_os_str() == "__pycache__") {
-            continue;
-        }
-        digest.update(
-            path.strip_prefix(root)?
-                .to_string_lossy()
-                .replace('\\', "/")
-                .as_bytes(),
-        );
-        digest.update([0]);
-        digest.update(fs::read(&path)?);
-        digest.update([0]);
-    }
-    Ok(format!("{:x}", digest.finalize()))
-}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
     let option = |name: &str| {
@@ -218,6 +106,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     if args.get(1).map(String::as_str) == Some("aircx") {
         aircx::run(option);
+        return Ok(());
+    }
+    if args.get(1).map(String::as_str) == Some("vpacc") {
+        vpacc::run(option);
         return Ok(());
     }
     let root = artifact::fixture_root(option("--fixture-root"));
@@ -231,11 +123,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let id = option("--rule").ok_or("screening requires --rule")?;
         oba_rules::require_native(&id)?;
         let params: Value = match option("--params") {
-            Some(path) => serde_json::from_slice(&fs::read(path)?)?,
+            Some(path) => oba_rules::json_transport::from_slice(&fs::read(path)?)?,
             None => json!({}),
         };
         oba_rules::screening_profile::preflight_parameters(&id, Some(&params))?;
-        let binding: Value = serde_json::from_slice(&fs::read(
+        let binding: Value = oba_rules::json_transport::from_slice(&fs::read(
             option("--binding").ok_or("screening requires --binding JSON")?,
         )?)?;
         oba_rules::screening_profile::preflight_configuration(&id, Some(&params), &binding)?;
@@ -257,15 +149,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let input = apar::read(Path::new(
             &option("--input").ok_or("apar requires --input CSV")?,
         ))?;
-        let binding = serde_json::from_slice(&fs::read(
+        let binding = oba_rules::json_transport::from_slice(&fs::read(
             option("--binding").ok_or("apar requires --binding JSON")?,
         )?)?;
         let params = if let Some(path) = option("--params") {
-            serde_json::from_slice(&fs::read(path)?)?
+            oba_rules::json_transport::from_slice(&fs::read(path)?)?
         } else {
             json!({})
         };
-        let params = serde_json::from_value(params)?;
+        let params = match params {
+            // The values were already decoded with ordinary JSON kinds. Re-deserializing
+            // them as Values would re-enter serde_json's private number-map convention.
+            Value::Object(params) => params.into_iter().collect(),
+            params => serde_json::from_value(params)?,
+        };
         let output = oba_rules::apar::evaluate(&id, &input, &params, &binding)?;
         println!("{}", serde_json::to_string(&output)?);
         return Ok(());
@@ -281,7 +178,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) != Some("conformance") {
         return Err(
-            "Usage: oba-cli list | describe --rule ID | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
+            "Usage: oba-cli list | describe --rule ID | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
         );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;
@@ -290,6 +187,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for card in oba_rules::metadata() {
         let id = card["id"].as_str().unwrap();
         if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
+            continue;
+        }
+        if card["pipeline"].get("vpacc").is_some() {
+            results.extend(vpacc_conformance::run(&root, id, env!("OBA_RUST_VERSION"))?);
             continue;
         }
         if card["pipeline"].get("aircx").is_some() {

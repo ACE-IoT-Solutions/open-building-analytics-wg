@@ -54,9 +54,9 @@ impl AparBatch {
         let params = if params.is_null() || params.is_undefined() {
             Default::default()
         } else {
-            serde_wasm_bindgen::from_value(params).map_err(super::error)?
+            super::js_transport::parameters(params).map_err(super::error)?
         };
-        let binding: Value = serde_wasm_bindgen::from_value(apar_binding).map_err(super::error)?;
+        let binding: Value = super::js_transport::value(apar_binding).map_err(super::error)?;
         super::apar_output::encode(
             self.input
                 .evaluate(id, &params, &binding)

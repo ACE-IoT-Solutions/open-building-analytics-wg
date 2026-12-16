@@ -57,7 +57,7 @@ export function inspectSource(source, filename) {
   );
   const worker = filename
     .replaceAll("\\", "/")
-    .match(/workers\/(engine|playground|aircx|economizer)\.worker\.ts$/);
+    .match(/workers\/(engine|playground|aircx|economizer|vpacc)\.worker\.ts$/);
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
     errors.push(`${filename}:${line + 1}: ${message}`);
@@ -130,6 +130,13 @@ export function inspectSource(source, filename) {
   return errors;
 }
 function selfTest() {
+  assert.equal(
+    inspectSource('import {run_vpacc} from "../../pkg/oba_wasm"', "workers/vpacc.worker.ts").length,
+    0,
+  );
+  assert.ok(
+    inspectSource('import {run_vpacc} from "../../pkg/oba_wasm"', "components/Vpacc.ts").length,
+  );
   assert.equal(
     inspectSource(
       "const point = {raw: output.raw[index], confirmed: output.confirmed[index]}",

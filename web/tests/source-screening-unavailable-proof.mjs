@@ -13,7 +13,7 @@ const cards = wasm.list_rules();
 const ids = cards
   .filter((card) => card.implementations.rust.status === "not_implemented")
   .map((card) => card.id);
-assert.equal(ids.length, 22);
+assert.equal(ids.length, 19);
 let touches = 0;
 const poison = new Proxy(
   {},
@@ -53,9 +53,28 @@ for (const id of ids) {
     results.push({ id, entrypoint, failure });
   }
 }
+// Three VPACC channels now use dedicated native batches.
+// Generic calls still refuse before touching caller columns and parameters.
+const vpaccIds = [
+  "vpacc.airflow",
+  "vpacc.reheat-differential",
+  "vpacc.zone-temperature",
+];
+for (const id of vpaccIds) {
+  wasm.ensure_native(id);
+  assert.throws(
+    () => wasm.run(id, new Float64Array([NaN]), poison, poison),
+    /batch_only/,
+  );
+  assert.deepEqual(JSON.parse(wasm.run_vpacc(id, poison)), {
+    policyId: "oba-vpacc-6964-corrected-60s-v1",
+    error: { code: "invalid_configuration", path: "" },
+  });
+}
 assert.equal(touches, 0);
 const receipt = {
   rules: ids.length,
+  vpaccNativeBatchGuards: vpaccIds.length,
   controls: results.length,
   touches,
   pass: true,

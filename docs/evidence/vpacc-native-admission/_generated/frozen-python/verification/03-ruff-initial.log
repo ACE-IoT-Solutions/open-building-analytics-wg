@@ -1,0 +1,147 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> experiments.py:3:1
+   |
+ 1 |   """Small independent source-derived checks; no held or repository evidence."""
+ 2 |
+ 3 | / from datetime import datetime, timedelta, timezone
+ 4 | | import json
+ 5 | | import unittest
+ 6 | |
+ 7 | | import pandas as pd
+ 8 | |
+ 9 | | from vpacc_candidate import Refusal, evaluate_candidate, evaluate_wire
+10 | | from vpacc_candidate.__main__ import process
+11 | | from vpacc_candidate.admission import CHANNELS, POLICY
+   | |______________________________________________________^
+help: Organize imports
+  |
+2 |
+  - from datetime import datetime, timedelta, timezone
+3 | import json
+4 | import unittest
+5 + from datetime import datetime, timedelta, timezone
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> freeze.py:3:1
+  |
+1 |   """Record the private candidate's source/dependency boundary before held replay."""
+2 |
+3 | / import hashlib
+4 | | import importlib.metadata
+5 | | import json
+6 | | from pathlib import Path
+7 | | import platform
+  | |_______________^
+8 |
+9 |   ROOT = Path(__file__).resolve().parent
+  |
+help: Organize imports
+  |
+5 | import json
+6 + import platform
+7 | from pathlib import Path
+  - import platform
+8 |
+  |
+
+E501 Line too long (103 > 100)
+  --> freeze.py:35:101
+   |
+33 |         "sourceOverlays": {name: {p.name: digest(p) for p in sorted(directory.iterdir())
+34 |                                   if p.is_file()} for name, directory in OVERLAYS},
+35 |         "approvedCopies": {name: {"sourceSha256": digest(PACKET / "approved-primitives/python" / name),
+   |                                                                                                     ^^^
+36 |                                    "candidateSha256": digest(ROOT / "vpacc_candidate/primitives" / name)}
+37 |                            for name in ["clock.py", "errors.py", "finite.py"]},
+   |
+
+E501 Line too long (105 > 100)
+  --> freeze.py:36:101
+   |
+34 |                                   if p.is_file()} for name, directory in OVERLAYS},
+35 |         "approvedCopies": {name: {"sourceSha256": digest(PACKET / "approved-primitives/python" / name),
+36 |                                    "candidateSha256": digest(ROOT / "vpacc_candidate/primitives" / name)}
+   |                                                                                                     ^^^^^
+37 |                            for name in ["clock.py", "errors.py", "finite.py"]},
+38 |         "runtime": {"python": platform.python_version(),
+   |
+
+E501 Line too long (105 > 100)
+  --> freeze.py:43:101
+   |
+41 |         "files": files,
+42 |         "provenance": "Only approved same-language primitive copies; all admission, rows, chart, "
+43 |                       "held accounting and transport code independently handwritten from source packet. "
+   |                                                                                                     ^^^^^
+44 |                       "No held history, expected output, prior candidate or sibling code accessed.",
+45 |     }
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> vpacc_candidate/__main__.py:3:1
+  |
+1 |   """One request and exact native result envelope per JSONL line."""
+2 |
+3 | / import json
+4 | | import sys
+5 | |
+6 | | from .admission import NumberToken, POLICY, Refusal
+7 | | from .evaluate import evaluate_wire
+  | |___________________________________^
+help: Organize imports
+  |
+5 |
+  - from .admission import NumberToken, POLICY, Refusal
+6 + from .admission import POLICY, NumberToken, Refusal
+7 | from .evaluate import evaluate_wire
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> vpacc_candidate/admission.py:3:1
+  |
+1 |   """Handwritten ordered private VPACC admission, from frozen source-only contract."""
+2 |
+3 | / from collections.abc import Mapping
+4 | | from typing import Any
+5 | |
+6 | | from .primitives.finite import finite_number
+7 | | from .primitives.errors import CodecError
+  | |_________________________________________^
+8 |
+9 |   POLICY = "oba-vpacc-6964-corrected-60s-v1"
+  |
+help: Organize imports
+  |
+5 |
+6 + from .primitives.errors import CodecError
+7 | from .primitives.finite import finite_number
+  - from .primitives.errors import CodecError
+8 |
+  |
+
+E501 Line too long (102 > 100)
+   --> vpacc_candidate/admission.py:108:101
+    |
+106 |             fail("invalid_parameter", "/params/coverageFloor")
+107 |     extras(params, ["coverageFloor"], "invalid_parameter", "/params")
+108 |     p, ic, ib, ca = "/vpaccBinding", "invalid_configuration", "invalid_binding", "invalid_calibration"
+    |                                                                                                     ^^
+109 |     b = object_at(binding, ic, p)
+110 |     field(b, "policyId", lambda x: x == POLICY, ic, p)
+    |
+
+E501 Line too long (110 > 100)
+   --> vpacc_candidate/admission.py:136:101
+    |
+134 |         tp = p + "/temperaturePair"
+135 |         pair = object_at(b.get("temperaturePair"), ib, tp)
+136 |         field(pair, "kind", lambda x: x in ("own-reheat-path", "qualified-serving-AHU-approximation"), ib, tp)
+    |                                                                                                     ^^^^^^^^^^
+137 |         field(pair, "description", nonblank, ib, tp)
+138 |         field(pair, "servingAhuId", lambda x: (x is None or isinstance(x, str)) and
+    |
+
+Found 9 errors.
+[*] 4 fixable with `--fix`.

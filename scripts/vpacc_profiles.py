@@ -1,14 +1,14 @@
 """Read-only VPACC metadata, calibration and fixture validation; no CUSUM evaluator."""
 
 import math
-import re
 from numbers import Real
 from pathlib import Path
 import json
-from datetime import datetime, timedelta
 from typing import Any, cast
 
 import jsonschema
+
+from scripts.vpacc_clock import ClockError, coordinate_microseconds
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = "oba-vpacc-6964-corrected-60s-v1"
@@ -146,12 +146,20 @@ def validate_vpacc(card, root=ROOT):
         )
     errors = []
     if card.get("status") != "draft":
-        errors.append("VPACC metadata must remain draft before native admission")
-    if any(
-        item.get("status") != "not_implemented" or item.get("path") is not None
-        for item in card.get("implementations", {}).values()
-    ):
-        errors.append("VPACC native capabilities have not been admitted")
+        errors.append("VPACC cards remain draft after scoped native implementation")
+    native_paths = {
+        "python": "packages/python/src/open_building_analytics/vpacc/public.py",
+        "rust": "packages/rust/crates/oba-rules/src/vpacc/mod.rs",
+    }
+    for language, item in card.get("implementations", {}).items():
+        unavailable = item.get("status") == "not_implemented" and item.get("path") is None
+        admitted = (
+            language in native_paths
+            and item.get("status") == "implemented"
+            and item.get("path") == native_paths[language]
+        )
+        if not (unavailable or admitted):
+            errors.append(f"VPACC {language} capability differs from scoped native admission")
     for key, expected in (
         ("id", entry["channel"]),
         ("family", "vpacc"),
@@ -207,31 +215,23 @@ def fixture_admission(card, case, fieldnames, rows, root=ROOT):
         return "missing_column"
     if "timestamp_utc" not in fieldnames or "equipment_id" not in fieldnames:
         return "missing_column"
-    if any(None in row or None in row.values() for row in rows):
+    if any(None in row for row in rows) or (
+        "typedInput" not in case and any(None in row.values() for row in rows)
+    ):
         return "invalid_configuration"
     if any(row.get("equipment_id") != case["vpaccBinding"]["hardwareId"] for row in rows):
         return "invalid_binding"
-    previous: datetime | None = None
-    origin: datetime | None = None
+    previous: int | None = None
+    origin: int | None = None
     for row in rows:
-        token = row.get("timestamp_utc", "")
-        # Inspect every fractional digit before datetime can truncate submicroseconds.
-        # This profile admits whole-second grid observations only. Zero tails are exact.
-        if not isinstance(token, str) or any(
-            digit != "0" for fraction in re.findall(r"[.,]([0-9]+)", token) for digit in fraction
-        ):
-            return "invalid_timestamp"
         try:
-            current = datetime.fromisoformat(token.replace("Z", "+00:00"))
-        except (ValueError, TypeError):
-            return "invalid_timestamp"
-        if current.utcoffset() != timedelta(0) or current.microsecond:
+            current = coordinate_microseconds(row.get("timestamp_utc", ""))
+        except ClockError:
             return "invalid_timestamp"
         if previous is not None and current <= previous:
             return "invalid_timestamp"
         origin = current if origin is None else origin
-        difference = current - origin
-        if (difference.days * 86400 + difference.seconds) % 60:
+        if (current - origin) % 60_000_000:
             return "invalid_timestamp"
         previous = current
     return None

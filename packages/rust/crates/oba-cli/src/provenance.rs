@@ -1,0 +1,120 @@
+//! Exact repository corpus hashing; no numerical evaluation.
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> {
+    use sha2::{Digest, Sha256};
+    let mut paths: Vec<PathBuf> = walkdir::WalkDir::new(root.join("spec"))
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_file())
+        .map(|e| e.path().to_path_buf())
+        .collect();
+    for entry in walkdir::WalkDir::new(root.join("rules"))
+        .into_iter()
+        .filter_map(Result::ok)
+    {
+        if entry.file_name() == "card.yaml" {
+            paths.push(entry.path().to_path_buf());
+            paths.extend(
+                walkdir::WalkDir::new(entry.path().parent().unwrap().join("vectors"))
+                    .into_iter()
+                    .filter_map(Result::ok)
+                    .filter(|e| e.file_type().is_file())
+                    .map(|e| e.path().to_path_buf()),
+            );
+        }
+    }
+    let suffixes = [
+        "py", "sql", "rs", "R", "r", "axon", "fan", "xeto", "mo", "cxf", "toml",
+    ];
+    let excluded = [
+        "target",
+        "node_modules",
+        "__pycache__",
+        ".venv",
+        "build",
+        "dist",
+        ".Rcheck",
+        "pkg",
+        "data",
+    ];
+    paths.extend(
+        walkdir::WalkDir::new(root.join("packages/rust"))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|e| {
+                e.file_type().is_file()
+                    && e.path()
+                        .extension()
+                        .and_then(|x| x.to_str())
+                        .is_some_and(|x| suffixes.contains(&x))
+                    && !e
+                        .path()
+                        .components()
+                        .any(|c| excluded.iter().any(|x| c.as_os_str() == *x))
+            })
+            .map(|e| e.path().to_path_buf()),
+    );
+    for name in [
+        "packages/rust/crates/oba-rules/src/aircx/data/conditions.json",
+        "packages/rust/crates/oba-rules/src/aircx/data/binding.json",
+        "packages/rust/crates/oba-rules/src/aircx/data/defaults.json",
+        "packages/rust/crates/oba-rules/src/openfdd_profile/bindings.json",
+        "packages/rust/crates/oba-rules/src/openfdd_profile/provenance.json",
+        "Cargo.toml",
+        "Cargo.lock",
+        "conformance/provenance.py",
+        "conformance/results.schema.json",
+        "conformance/aircx.py",
+        "conformance/economizer.py",
+        "conformance/vpacc.py",
+    ] {
+        if root.join(name).is_file() {
+            paths.push(root.join(name));
+        }
+    }
+    for folder in [
+        "packages/rust/crates/oba-rules/src/source_screening/bindings",
+        "packages/rust/crates/oba-rules/src/economizer_screening",
+        "docs/evidence/vpacc-rich-hand-contracts/_generated",
+        "docs/evidence/vpacc-rich-supplement/_generated",
+    ] {
+        for entry in walkdir::WalkDir::new(root.join(folder))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| {
+                entry.file_type().is_file()
+                    && entry.path().extension().is_some_and(|ext| ext == "json")
+            })
+        {
+            paths.push(entry.path().to_path_buf());
+        }
+    }
+    paths.extend(
+        walkdir::WalkDir::new(root.join("packages/rust/crates/oba-rules/bundle"))
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_type().is_file())
+            .map(|entry| entry.path().to_path_buf()),
+    );
+    paths.sort();
+    paths.dedup();
+    let mut digest = Sha256::new();
+    for path in paths {
+        if path.components().any(|c| c.as_os_str() == "__pycache__") {
+            continue;
+        }
+        digest.update(
+            path.strip_prefix(root)?
+                .to_string_lossy()
+                .replace('\\', "/")
+                .as_bytes(),
+        );
+        digest.update([0]);
+        digest.update(fs::read(&path)?);
+        digest.update([0]);
+    }
+    Ok(format!("{:x}", digest.finalize()))
+}

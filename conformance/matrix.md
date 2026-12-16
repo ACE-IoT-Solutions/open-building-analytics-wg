@@ -111,8 +111,8 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.fc8 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc9 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.vlv-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| vpacc.airflow | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| vpacc.reheat-differential | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| vpacc.zone-temperature | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
+| vpacc.airflow | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| vpacc.reheat-differential | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| vpacc.zone-temperature | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 
 Missing, stale, incomplete and failed reports cannot establish verification.

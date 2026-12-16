@@ -25,6 +25,13 @@ def test_golden_vector(path):
     card = json.loads((path.parents[2] / "card.yaml").read_text())
     case = json.loads(path.read_text())
     expected = json.loads((path.parent / "expected.json").read_text())
+    if "vpacc" in card["pipeline"]:
+        from conformance.vpacc import compare as compare_vpacc, decode_case, rich_expected
+        from open_building_analytics.vpacc import evaluate_request
+
+        actual = evaluate_request(decode_case(path))
+        assert not compare_vpacc(actual, rich_expected(ROOT, path))
+        return
     if "aircx" in card["pipeline"]:
         from conformance.aircx import compare as compare_completed
         from conformance.aircx import decode_case, decode_expected
