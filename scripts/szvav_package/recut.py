@@ -14,11 +14,17 @@ ROOT = Path(__file__).resolve().parents[2]
 PROFILE = "oba-unitary-szvav-json-v1"
 
 
+def metadata_changed(before, after):
+    """JSON kinds matter: Python dict equality collapses integral floats and booleans."""
+    return json.dumps(after, sort_keys=True) != json.dumps(before, sort_keys=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache-seed", type=Path, required=True)
     parser.add_argument("--commit", required=True)
+    parser.add_argument("--existing-cache", type=Path)
     parser.add_argument(
         "--variants",
         nargs="+",
@@ -31,8 +37,11 @@ def main():
     archive = out / "source.tar"
     commit = subprocess.check_output(["git", "rev-parse", args.commit], cwd=ROOT, text=True).strip()
     subprocess.run(["git", "archive", "--output", str(archive), commit], cwd=ROOT, check=True)
-    cache = out / "cargo-cache"
-    shutil.copytree(args.cache_seed, cache)
+    cache = args.existing_cache.resolve() if args.existing_cache else out / "cargo-cache"
+    if args.existing_cache:
+        assert cache.is_dir() and cache.resolve() != args.cache_seed.resolve()
+    else:
+        shutil.copytree(args.cache_seed, cache)
     env = os.environ.copy()
     env.update(
         PATH="/Users/acedrew/.rustup/toolchains/1.85.0-aarch64-apple-darwin/bin:" + env["PATH"],
@@ -83,7 +92,7 @@ def main():
                         del card["implementations"][language]["profiles"][PROFILE]
                     else:
                         card["implementations"][language]["profiles"][PROFILE] = None
-            if card != before:
+            if metadata_changed(before, card):
                 assert all(
                     card["implementations"][language]["status"] == "not_implemented"
                     and card["implementations"][language]["path"] is None
@@ -97,6 +106,8 @@ def main():
         )
 
         def run(command, cwd, name):
+            if shutil.disk_usage(out).free < 3 * 1024**3:
+                raise RuntimeError("SDK stage paused: less than3GiB disk headroom")
             with (stage / (name + ".log")).open("w") as log:
                 subprocess.run(command, cwd=cwd, env=env, stdout=log, stderr=log, check=True)
 
