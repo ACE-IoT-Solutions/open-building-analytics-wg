@@ -91,3 +91,19 @@ Fresh installed Python/extracted Rust APIs/CLI,101science+contract controls,
 unrelated fixed-six/SZ coexistence and actual byte/source custody precede WASM.
 No private unit-test binary or old package receipt is current public SDK evidence.
 No browser/performance claim follows from this source design.
+
+## Artifact isolation amendment before execution
+
+A noneditable installed wheel must use its own minimum_oa/bundle. Source fallback
+is permitted only when the resolved module directory is exactly the ancestor's
+packages/python/src/open_building_analytics/minimum_oa, never merely because a
+checkout is an ancestor of a local .venv. Missing installed closure refuses.
+
+Similarly, a source distribution extracted inside a checkout prefers its own
+bundled-cards and bundled-minimum-oa, including partial closures: a missing member
+fails rather than borrowing an ancestor's mutable qualification card/registry.
+Only the exact canonical packages/python source layout may read repository
+resources. Both copied physical OA card paths must have identical actual bytes.
+Isolated custody controls are authored but not executed pending source review.
+Later actual sdist→wheel verification must include extraction under a checkout
+and a deliberately missing bundled resource, preserving its first failure.

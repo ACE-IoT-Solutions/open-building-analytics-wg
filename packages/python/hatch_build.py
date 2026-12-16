@@ -7,17 +7,28 @@ from pathlib import Path
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 
+def owned_resource_root(package, repository, source_layout, bundled, source):
+    """Prefer the artifact's own closure; only the canonical source layout may fall back."""
+    own = package / bundled
+    if own.is_dir():
+        return own
+    if source_layout:
+        return repository / source
+    raise RuntimeError(f"Missing artifact-owned resource closure: {bundled}")
+
+
 class CustomBuildHook(BuildHookInterface):
     def initialize(self, version: str, build_data: dict) -> None:
         package = Path(self.root)
         repository = package.parents[1]
-        if (repository / "spec/VERSION").exists():
+        source_layout = package.resolve() == repository.resolve() / "packages/python"
+        source_layout = source_layout and (repository / "spec/VERSION").is_file()
+        if source_layout:
             if (package / "LICENSE").read_bytes() != (repository / "LICENSE").read_bytes():
                 raise RuntimeError("Python LICENSE differs from the canonical root MIT license")
-        rules = repository / "rules"
-        if not rules.exists():
-            # Source distributions include the same cards under bundled-cards.
-            rules = package / "bundled-cards"
+        # An extracted sdist owns these files even if extracted inside a checkout.
+        # A missing/partial closure never borrows mutable metadata from an ancestor.
+        rules = owned_resource_root(package, repository, source_layout, "bundled-cards", "rules")
         cards = sorted(rules.rglob("card.yaml"))
         if not cards:
             raise RuntimeError("cannot build a rule package without canonical cards")
@@ -46,11 +57,13 @@ class CustomBuildHook(BuildHookInterface):
         refs = {item["path"]: item["sha256"] for item in json.loads(index_body)["files"]}
         for name in contract["mutableQualificationFiles"]:
             refs[name] = None
-        resources = (
-            repository
-            if (repository / "spec/VERSION").is_file()
-            else package / "bundled-minimum-oa"
+        resources = owned_resource_root(
+            package, repository, source_layout, "bundled-minimum-oa", "."
         )
+        if (rules / "openfdd/oa-1/card.yaml").read_bytes() != (
+            resources / "rules/openfdd/oa-1/card.yaml"
+        ).read_bytes():
+            raise RuntimeError("OA physical card and own resource closure differ")
         for name, expected in sorted(refs.items()):
             relative = Path(name)
             if relative.is_absolute() or ".." in relative.parts:
