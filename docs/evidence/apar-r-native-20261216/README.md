@@ -1,3 +1,5 @@
+Latest owned-branch metadata admission is recorded in [production-admission-checkpoint.md](production-admission-checkpoint.md); integration and global/profile refresh remain pending.
+
 Latest completed validation is recorded in [validation-checkpoint.md](validation-checkpoint.md). Earlier checkpoints below retain their original execution scope.
 
 # Native R APAR28 source checkpoint
