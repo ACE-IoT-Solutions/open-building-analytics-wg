@@ -1,7 +1,7 @@
-test_that("catalog and actual native dispatch include the admitted Source family", {
+test_that("catalog and actual native dispatch include admitted Source and APAR families", {
   native <- oba_rules()
   catalog <- oba_catalog()
-  expect_length(native, 31L)
+  expect_length(native, 59L)
   apar <- sprintf("apar.r%02d", 1:28)
   vpacc <- paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))
   aircx <- c(
@@ -34,9 +34,10 @@ test_that("catalog and actual native dispatch include the admitted Source family
   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
   expect_setequal(
     setdiff(catalog, native),
-    c(apar, vpacc, unitary, screening, aircx, economizer, reset_trim, schedule)
+    c(vpacc, unitary, screening, aircx, economizer, reset_trim, schedule)
   )
   expect_true(all(native %in% catalog))
+  expect_true(all(apar %in% native))
   for (id in c(aircx, schedule)) {
     card <- oba_describe(id)
     expect_identical(card$implementations$r$status, "not_implemented")
@@ -55,13 +56,19 @@ test_that("catalog and actual native dispatch include the admitted Source family
 })
 
 
-test_that("APAR0.4 metadata does not advertise a native R kernel", {
+test_that("APAR0.4 metadata admits only qualified native R batch dispatch", {
   for (id in sprintf("apar.r%02d", 1:28)) {
     card <- oba_describe(id)
     expect_identical(card$specVersion, "0.4.0")
     expect_identical(card$pipeline$apar$policyId, "oba-apar-table-v1")
-    expect_identical(card$implementations$r$status, "not_implemented")
-    expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")
+    expect_identical(card$implementations$r$status, "implemented")
+    expect_identical(card$implementations$r$path, "packages/r/R/apar-api.R")
+    error <- tryCatch(oba_run(id, NULL, list(bad = TRUE)), oba_apar_error = identity)
+    expect_identical(error$code, "invalid_configuration")
+    expect_identical(error$path, "/parameters/bad")
+    error <- tryCatch(oba_run(id, NULL, streaming = TRUE), oba_apar_error = identity)
+    expect_identical(error$code, "unsupported_streaming")
+    expect_identical(error$path, "/streaming")
   }
 })
 

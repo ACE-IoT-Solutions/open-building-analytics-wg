@@ -4,8 +4,14 @@ Native R implementation of G36 FC01–FC15 and sensor flatline, with
 explicit operating-state classification and independent held-window stage APIs.
 A separate handwritten native family implements the 15 immutable Open-FDD
 PostgreSQL source variants; it preserves their distinct screening semantics.
+A separate handwritten APAR family implements all 28 `oba-apar-table-v1` rules
+with explicit qualified hardware/context binding. Independent hand controls cover
+context, per-role banks, clocks, arithmetic and Rule 28; all 351 original vectors
+are checked independently for raw/confirmed/summary. Full five-field comparison
+to frozen Python/Rust captures is additional regression evidence.
+
 The original three M1 rules retain their separate legacy fold. Independent
-hand vectors check all sixteen native rules; current and previous R runtimes
+hand vectors check the sixteen canonical rules; current and previous R runtimes
 are verified separately.
 
 `oba_run(rule_id, data, params = list())` accepts data frames, tibbles and
@@ -14,6 +20,16 @@ are verified separately.
 and SI units. Numeric nonfinite cells and nonnumeric evidence are unknown.
 Canonical unknown outputs are logical `NA`, never healthy FALSE. Parameter types and bounds
 are validated against packaged cards.
+
+For APAR, `oba_run_apar(rule_id, inputs, binding, params = list())` accepts
+explicit numeric UTC-second clocks and aligned typed columns, returning exactly
+raw, confirmed, diagnostics, timeline and summary. The data-frame APIs accept
+`apar_binding`; their APAR transport accepts homogeneous numeric clocks or exact
+UTC text with `Z` or `+00:00` and up to nine fractional digits. Exact admission
+checks precede binary64 projection. APAR does not
+coerce POSIXct, numeric text or logical cells into numbers. Streaming refuses
+before payload processing. These are educational reference screening rules,
+not commissioned controls or field validation.
 
 The result is a data frame with `timestamp_utc`, `raw`, `confirmed`. Its `summary`
 attribute contains status, reason and elapsed active/covered/fault seconds;
