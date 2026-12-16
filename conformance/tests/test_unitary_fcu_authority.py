@@ -91,3 +91,36 @@ def test_runtime_json_invalidates_only_selected_target(tmp_path, language, relat
     after = {name: corpus_digest(tmp_path, name) for name in before}
     assert after[language] != before[language]
     assert all(after[name] == before[name] for name in before if name != language)
+
+
+def test_additive_membership_keeps_47_exact_native_cases():
+    from conformance.unitary_fcu import IDS, native_cases
+
+    records = [case for rule in IDS for case in native_cases(ROOT, rule)]
+    assert len(records) == 47
+    assert all(case["id"].startswith("native:") for case in records)
+
+
+@pytest.mark.parametrize("mutation", ["missing", "identity", "duplicate", "request"])
+def test_additive_membership_tamper(tmp_path: Path, mutation):
+    import shutil
+    from conformance.unitary_fcu import native_cases
+
+    copy_context(ROOT, tmp_path)
+    target = tmp_path / "rules/g36.fcu/fc01/native-vectors"
+    shutil.copytree(ROOT / "rules/g36.fcu/fc01/native-vectors", target)
+    folder = next(target.iterdir())
+    if mutation == "missing":
+        shutil.rmtree(folder)
+    elif mutation == "duplicate":
+        shutil.copytree(folder, target / "duplicate")
+    elif mutation == "request":
+        path = folder / "request.json"
+        path.write_bytes(path.read_bytes() + b" ")
+    else:
+        path = folder / "authority.json"
+        data = json.loads(path.read_bytes())
+        data["diagnosticProfile"] = "legacy"
+        path.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        list(native_cases(tmp_path, "g36.fcu.fc01"))

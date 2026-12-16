@@ -14,6 +14,7 @@ mod schedule_runtime_conformance;
 mod screening;
 mod screening_compare;
 mod unitary_fcu;
+mod unitary_fcu_conformance;
 mod vpacc;
 mod vpacc_conformance;
 use oba_rules::{evaluate, Inputs, Params};
@@ -207,6 +208,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for card in oba_rules::metadata() {
         let id = card["id"].as_str().unwrap();
         if !pattern.matches(id) || card["implementations"]["rust"]["status"] == "not_implemented" {
+            continue;
+        }
+        if matches!(
+            id,
+            "g36.fcu.fc01" | "g36.fcu.fc02" | "g36.fcu.fc03" | "g36.fcu.fc04" | "g36.fcu.fc05"
+        ) {
+            results.extend(unitary_fcu_conformance::run(
+                &root,
+                id,
+                env!("OBA_RUST_VERSION"),
+            )?);
             continue;
         }
         if card["pipeline"].get("scheduleRuntime").is_some() {

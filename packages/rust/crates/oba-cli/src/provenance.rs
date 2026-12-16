@@ -71,6 +71,8 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
         "conformance/economizer.py",
         "conformance/vpacc.py",
         "conformance/reset_trim.py",
+        "conformance/unitary_fcu.py",
+        "conformance/_generated/unitary_fcu_authority.json",
         "conformance/schedule_runtime.py",
         "conformance/schedule_runtime_authority.json",
     ] {
@@ -81,6 +83,7 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
     for folder in [
         "packages/rust/crates/oba-rules/src/source_screening/bindings",
         "packages/rust/crates/oba-rules/src/economizer_screening",
+        "packages/rust/crates/oba-rules/src/unitary_fcu",
         "packages/rust/crates/oba-rules/src/schedule_runtime",
         "docs/evidence/vpacc-rich-hand-contracts/_generated",
         "docs/evidence/vpacc-rich-supplement/_generated",
@@ -114,6 +117,25 @@ pub fn corpus_digest(root: &Path) -> Result<String, Box<dyn std::error::Error>> 
         let path = root.join(name);
         if format!("{:x}", Sha256::digest(fs::read(&path)?)) != expected {
             return Err(format!("Schedule authority checksum mismatch: {}", path.display()).into());
+        }
+        paths.push(path);
+    }
+    let inventory = fs::read(root.join("conformance/_generated/unitary_fcu_authority.json"))?;
+    if format!("{:x}", Sha256::digest(&inventory))
+        != "2f0c339cdeffc85b758475bd1b5a07261be2b2fc437fdda0cb97b1b6aa5a5384"
+    {
+        return Err("FCU authority inventory checksum mismatch".into());
+    }
+    let authority: serde_json::Value = serde_json::from_slice(&inventory)?;
+    let pins = authority["pins"]
+        .as_object()
+        .ok_or("Missing FCU authority pins")?;
+    for (name, expected) in pins {
+        let path = root.join(name);
+        if format!("{:x}", Sha256::digest(fs::read(&path)?))
+            != expected.as_str().ok_or("Invalid FCU authority pin")?
+        {
+            return Err(format!("FCU authority checksum mismatch: {}", path.display()).into());
         }
         paths.push(path);
     }

@@ -11,7 +11,23 @@ from pathlib import Path
 import shutil
 import struct
 
-from conformance.schedule_runtime import loads
+import json
+
+
+def loads(body):
+    def object_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate authority key: {key}")
+            result[key] = value
+        return result
+
+    def constant(token):
+        raise ValueError(f"Non-JSON constant: {token}")
+
+    return json.loads(body, object_pairs_hook=object_pairs, parse_constant=constant)
+
 
 INVENTORY = "conformance/_generated/unitary_fcu_authority.json"
 INVENTORY_SHA256 = "2f0c339cdeffc85b758475bd1b5a07261be2b2fc437fdda0cb97b1b6aa5a5384"
@@ -89,3 +105,45 @@ def copy_context(source, destination):
         target = Path(destination) / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
+
+
+def native_cases(root, rule_id):
+    """Validate additive native literals against their immutable source membership."""
+    originals = {case["id"]: case for case in cases(root, rule_id)}
+    folder = root / "rules/g36.fcu" / rule_id.rsplit(".", 1)[1] / "native-vectors"
+    paths = sorted(folder.glob("*/authority.json"))
+    seen = set()
+    inventory = _inventory(root)
+    source_records = {record["id"]: record for record in inventory["records"]}
+    for path in paths:
+        authority = loads(path.read_bytes())
+        identity = authority["authorityId"]
+        if identity not in originals or identity in seen:
+            raise ValueError("Unknown or duplicate FCU native authority membership")
+        seen.add(identity)
+        record = source_records[identity]
+        expected_metadata = {
+            "caseId": "native:" + identity,
+            "authorityId": identity,
+            "ruleId": rule_id,
+            "diagnosticProfile": "oba-unitary-fcu-json-diagnostics-v1",
+            "sourceRequest": record["request"],
+            "sourceExpected": record["expected"],
+            "requestSha256": inventory["pins"][record["request"]],
+            "expectedSha256": inventory["pins"][record["expected"]],
+        }
+        if authority != expected_metadata or path.parent.name != identity.replace("/", "--"):
+            raise ValueError("FCU native authority identity differs")
+        for kind in ("request", "expected"):
+            if (path.parent / (kind + ".json")).read_bytes() != (root / record[kind]).read_bytes():
+                raise ValueError("FCU native literal differs from frozen source")
+        yield {**originals[identity], "id": "native:" + identity}
+    if seen != originals.keys():
+        raise ValueError("Missing FCU native authority membership")
+
+
+if __name__ == "__main__":
+    import sys
+
+    for case in native_cases(Path(sys.argv[1]).resolve(), sys.argv[2]):
+        print(json.dumps(case, allow_nan=False))

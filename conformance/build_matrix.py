@@ -50,6 +50,10 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
                 case = json.loads(case_path.read_text())
                 if case["basis"]["kind"] != "regression":
                     required.add(case["id"])
+        if card["id"] in {f"g36.fcu.fc{i:02d}" for i in range(1, 6)}:
+            from conformance.unitary_fcu import native_cases
+
+            required.update(case["id"] for case in native_cases(root, card["id"]))
         cells = {}
         for language in LANGUAGES:
             implementation = card["implementations"][language]
