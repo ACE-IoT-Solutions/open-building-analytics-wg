@@ -3,11 +3,11 @@ use super::{
     admission::{self, Request, POLICY, TRANSPORT},
     arithmetic::{Cause, Number as N, Truth as T},
     bank::Bank,
+    output::{self, Mean, Output, Result, Segment, State, Summary, Trace},
     predicate::{self, Inputs},
     retention::expire_transitions,
     schema, state,
 };
-use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 fn binary(value: Option<f64>) -> Option<bool> {
     match value {
@@ -51,7 +51,7 @@ fn rank(reason: &str) -> usize {
 fn number(value: Option<f64>) -> N {
     value.map(N::Known).unwrap_or(N::Unknown(Cause::Missing))
 }
-pub fn evaluate(id: &str, mut r: Request) -> Value {
+pub fn evaluate(id: &str, mut r: Request) -> Output {
     let def = admission::definition(id).unwrap();
     let condition = def["pipeline"]["unitary"]["condition"].as_u64().unwrap() as u8;
     let p = &r.parameters;
@@ -61,11 +61,8 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
         .keys()
         .map(|s| (s.clone(), Bank::default()))
         .collect();
-    let mut means: Map<String, Value> = r
-        .windows
-        .keys()
-        .map(|s| (s.clone(), Value::Array(Vec::new())))
-        .collect();
+    let mut means: BTreeMap<String, Vec<Mean>> =
+        r.windows.keys().map(|s| (s.clone(), Vec::new())).collect();
     let mut raw_rows = Vec::new();
     let mut unsuppressed_rows = Vec::new();
     let mut confirmed_rows = Vec::new();
@@ -93,13 +90,14 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
         } else {
             0.
         };
-        held.push(json!(duration));
+        held.push(duration);
         let proof = binary(r.role_number("proof", row));
         let suppression = binary(r.role_number("suppression", row));
         let mode = r.role_number("mode", row).filter(|v| *v <= now);
         let (current_state, state_json) = state::derive(&r, row);
-        states.push(state_json.clone());
-        suppression_rows.push(json!(if r.structural { suppression } else { None }));
+        let state_output = State::from_native(&state_json);
+        states.push(state_output.clone());
+        suppression_rows.push(if r.structural { suppression } else { None });
         if gap || proof != Some(true) {
             for bank in banks.values_mut() {
                 bank.reset();
@@ -165,7 +163,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
             let end = cuts.get(cut + 1).map(|c| c.0).unwrap_or(duration);
             let seconds = end - offset;
             let mut inputs: Inputs = p.iter().map(|(k, v)| (k.clone(), N::Known(*v))).collect();
-            let mut mean_json = Map::new();
+            let mut mean_json = BTreeMap::new();
             for (symbol, bank) in &banks {
                 let current = r.role_number(symbol, row);
                 let structural_missing =
@@ -202,7 +200,11 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
                 };
                 mean_json.insert(
                     symbol.clone(),
-                    json!({"value":finite,"ready":finite.is_some(),"reason":diagnostic}),
+                    Mean {
+                        value: finite,
+                        ready: finite.is_some(),
+                        reason: diagnostic,
+                    },
                 );
                 inputs.insert(format!("{symbol}mean"), value);
             }
@@ -321,18 +323,13 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
                 raw_reason
             };
             if cut == 0 {
-                raw_rows.push(json!(raw));
-                unsuppressed_rows.push(json!(unsuppressed));
-                confirmed_rows.push(json!(confirmed));
-                raw_reasons.push(json!(raw_reason));
+                raw_rows.push(raw);
+                unsuppressed_rows.push(unsuppressed);
+                confirmed_rows.push(confirmed);
+                raw_reasons.push(raw_reason);
                 original_count = count;
                 for (symbol, entry) in mean_json {
-                    means
-                        .get_mut(&symbol)
-                        .unwrap()
-                        .as_array_mut()
-                        .unwrap()
-                        .push(entry);
+                    means.get_mut(&symbol).unwrap().push(entry);
                 }
             }
             if seconds > 0. && r.structural {
@@ -359,7 +356,21 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
                 }
                 any_off |= proof == Some(false);
                 any_unsupported |= running && current_state.is_some() && !applicable;
-                segments.push(json!({"sourceRow":row,"startOffsetSeconds":offset,"endOffsetSeconds":end,"event":event,"state":state_json,"raw":raw,"unsuppressedConfirmed":unsuppressed,"confirmed":confirmed,"operatorSuppression":suppression,"reason":segment_reason,"activeSeconds":a,"coveredSeconds":c,"faultSeconds":f}));
+                segments.push(Segment {
+                    source_row: row,
+                    start_offset_seconds: offset,
+                    end_offset_seconds: end,
+                    event,
+                    state: state_output.clone(),
+                    raw,
+                    unsuppressed_confirmed: unsuppressed,
+                    confirmed,
+                    operator_suppression: suppression,
+                    reason: segment_reason,
+                    active_seconds: a,
+                    covered_seconds: c,
+                    fault_seconds: f,
+                });
                 if running {
                     for (symbol, bank) in &mut banks {
                         bank.hold(at, now + end, r.role_number(symbol, row));
@@ -367,7 +378,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
                 }
             }
         }
-        counts.push(json!(original_count));
+        counts.push(original_count);
     }
     let (status, summary_reason) = if !r.structural {
         ("not_applicable", Some("structural_unavailable"))
@@ -398,37 +409,37 @@ pub fn evaluate(id: &str, mut r: Request) -> Value {
     } else {
         ("not_assessed", Some("no_active_time"))
     };
-    let result = Value::Object(Map::from_iter([
-        ("policyId".into(), json!(POLICY)),
-        ("raw".into(), Value::Array(raw_rows)),
-        (
-            "unsuppressedConfirmed".into(),
-            Value::Array(unsuppressed_rows),
-        ),
-        ("confirmed".into(), Value::Array(confirmed_rows)),
-        (
-            "summary".into(),
-            json!({"status":status,"reason":summary_reason,"activeSeconds":active,"coveredSeconds":covered,"faultSeconds":fault}),
-        ),
-    ]));
-    let trace = Value::Object(Map::from_iter([
-        ("timestampUtc".into(), r.document["timestampsUtc"].take()),
-        ("state".into(), Value::Array(states)),
-        ("processedMeans".into(), Value::Object(means)),
-        ("transitionCount".into(), Value::Array(counts)),
-        ("rawReason".into(), Value::Array(raw_reasons)),
-        ("operatorSuppression".into(), Value::Array(suppression_rows)),
-        ("heldSeconds".into(), Value::Array(held)),
-        ("segments".into(), Value::Array(segments)),
-    ]));
-    Value::Object(Map::from_iter([
-        ("transportId".into(), json!(TRANSPORT)),
-        ("policyId".into(), json!(POLICY)),
-        ("ruleId".into(), json!(id)),
-        ("equipmentId".into(), r.document["equipmentId"].take()),
-        ("result".into(), result),
-        ("trace".into(), trace),
-    ]))
+    let result = Result {
+        policy_id: POLICY,
+        raw: raw_rows,
+        unsuppressed_confirmed: unsuppressed_rows,
+        confirmed: confirmed_rows,
+        summary: Summary {
+            status,
+            reason: summary_reason,
+            active_seconds: active,
+            covered_seconds: covered,
+            fault_seconds: fault,
+        },
+    };
+    let trace = Trace {
+        timestamp_utc: output::strings(r.document["timestampsUtc"].take()),
+        state: states,
+        processed_means: means,
+        transition_count: counts,
+        raw_reason: raw_reasons,
+        operator_suppression: suppression_rows,
+        held_seconds: held,
+        segments,
+    };
+    Output {
+        transport_id: TRANSPORT,
+        policy_id: POLICY,
+        rule_id: id.to_owned(),
+        equipment_id: output::string(r.document["equipmentId"].take()),
+        result,
+        trace,
+    }
 }
 fn event_rank(event: &str) -> usize {
     match event {
