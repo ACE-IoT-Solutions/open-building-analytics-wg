@@ -7,6 +7,7 @@ from conformance.unitary_fcu import loads
 
 REGISTRY = "spec/evaluation-profiles/registry.json"
 SZVAV = "oba-unitary-szvav-json-v1"
+SZVAV_CONDITIONS = {f"g36.szvav.fc{n:02}": n for n in range(2, 16)}
 
 
 def sha(body):
@@ -119,6 +120,10 @@ def profile_digest(root, language, profile_id):
 
 
 def capability(card, language, profile_id, reference, root):
+    selected = card.get("id")
+    if type(selected) is not str or selected not in SZVAV_CONDITIONS:
+        raise ValueError("Unknown noncanonical profile card identity")
+    condition = SZVAV_CONDITIONS[selected]
     record = card.get("implementations", {}).get(language, {}).get("profiles", {}).get(profile_id)
     if record is None:
         raise ValueError("Missing profile capability record")
@@ -128,11 +133,6 @@ def capability(card, language, profile_id, reference, root):
         "rust": "packages/rust/crates/oba-rules/src/unitary_szvav/mod.rs",
     }.get(language)
     unitary = card.get("pipeline", {}).get("unitary", {})
-    condition = (
-        int(card["id"].rsplit("fc", 1)[1])
-        if card.get("id", "").startswith("g36.szvav.fc")
-        else None
-    )
     if (
         type(unitary.get("condition")) is not int
         or unitary

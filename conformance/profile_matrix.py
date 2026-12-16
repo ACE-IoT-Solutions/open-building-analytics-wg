@@ -23,6 +23,8 @@ def profile_cells(root, card, reports):
         )
         try:
             capability(card, language, SZVAV, reference, root)
+            if not required:
+                raise ValueError("Card has no own profile membership subset")
             cell["status"] = "failing"
             evidence = [
                 r

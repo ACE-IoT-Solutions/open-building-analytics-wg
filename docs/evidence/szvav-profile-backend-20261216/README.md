@@ -45,3 +45,10 @@ python scripts/check_file_length.py
 All final listed checks passed. The preserved initial types log records two inferred
 return-type failures; an explicit typed runner result fixed both, and the final explicit
 pyrefly command reported zero errors. No persistent validation cache was introduced.
+
+Independent review found noncanonical condition aliases could reach a verified0/0
+cell. The corrective patch uses an exact14-ID/type table without integer parsing
+and requires a nonempty own manifest subset. Fourteen aliases/malformed IDs, the
+explicit empty-subset defense and existing valid subset/global separation checks
+pass (17 tests). Ruff and explicit module pyrefly pass. Historical fa06/8bf receipt
+bytes remain preserved; this correction requires peer re-review before admission.

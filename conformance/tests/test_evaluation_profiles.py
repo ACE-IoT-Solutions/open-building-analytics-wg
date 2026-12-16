@@ -327,6 +327,7 @@ def test_declared_profile_with_incomplete_evidence_is_failing(context, failure):
 def test_strict_response_preserves_number_kind_and_signed_zero():
     import struct
     from conformance.profile_runner import strict_response
+
     value = strict_response('{"n":-0,"b":false,"z":0.0}')
     assert type(value["b"]) is bool
     assert struct.pack(">d", value["n"]) == struct.pack(">d", -0.0)
@@ -334,3 +335,48 @@ def test_strict_response_preserves_number_kind_and_signed_zero():
     for raw in ['{"x":1,"x":2}', '{"x":NaN}', '{"x":1e400}']:
         with pytest.raises(ValueError):
             strict_response(raw)
+
+
+@pytest.mark.parametrize(
+    "selected",
+    [
+        "g36.szvav.fc2",
+        "g36.szvav.fc002",
+        "g36.szvav.fc+2",
+        "g36.szvav.fc-2",
+        "g36.szvav.fc02 ",
+        "g36.szvav.fc 02",
+        "g36.szvav.fc01",
+        "g36.szvav.fc16",
+        "g36.szvav.fc2.0",
+        None,
+        True,
+        2,
+        [],
+        {},
+    ],
+)
+def test_profile_requires_exact_canonical_identity_before_condition_lookup(context, selected):
+    configured = card(context, admitted=True)
+    configured["id"] = selected
+    _, reference = p.membership(context, p.SZVAV)
+    with pytest.raises(ValueError, match="noncanonical profile card identity"):
+        p.capability(configured, "python", p.SZVAV, reference, context)
+    cell = profile_cells(context, configured, [report(context)])[p.SZVAV]["languages"]["python"]
+    assert cell["status"] != "verified"
+    assert cell["casesPassed"] == 0
+
+
+def test_zero_own_subset_cannot_verify_even_with_a_valid_capability(context, monkeypatch):
+    from conformance import profile_matrix
+
+    configured = card(context, admitted=True)
+    manifest, reference = p.membership(context, p.SZVAV)
+    manifest["cases"] = [r for r in manifest["cases"] if r["ruleId"] != configured["id"]]
+    monkeypatch.setattr(profile_matrix, "membership", lambda *_: (manifest, reference))
+    cell = profile_matrix.profile_cells(context, configured, [report(context)])[p.SZVAV][
+        "languages"
+    ]["python"]
+    assert cell["status"] != "verified"
+    assert cell["casesRequired"] == cell["casesPassed"] == 0
+    assert "no own profile membership subset" in cell["reason"]
