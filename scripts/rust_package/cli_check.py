@@ -13,6 +13,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def jsonl_line(raw: str) -> str:
+    """Replace formatting line breaks only; retain numeric tokens and token boundaries."""
+    quoted = escaped = False
+    result = []
+    for character in raw:
+        if quoted:
+            if character in "\r\n":
+                raise ValueError("Literal line break in a string cannot be a JSONL record")
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                quoted = False
+        elif character == '"':
+            quoted = True
+        elif character in "\r\n":
+            character = " "
+        result.append(character)
+    return "".join(result)
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT))
     from scripts.rust_package.compare import exact, output_field
@@ -138,7 +160,41 @@ def main() -> None:
             )
             assert not compare_reset_trim(observed, literal["expected"]), literal["case_id"]
             reset_trim_cases += 1
+    from conformance.schedule_runtime import compare as compare_schedule
+    from conformance.schedule_runtime import decode_case as decode_schedule
+
+    schedule_cases = 0
+    for card in expected:
+        if "scheduleRuntime" not in card["pipeline"] or card["implementations"]["rust"][
+            "status"
+        ] not in {"implemented", "verified"}:
+            continue
+        folder = fixtures / "rules/openfdd" / card["id"].removeprefix("openfdd.")
+        cases = [
+            decode_schedule(path, card["id"], root=fixtures)
+            for path in sorted(folder.glob("vectors/*/request.json"))
+        ]
+        assert cases, card["id"]
+        request_path = destination / (card["id"] + "-requests.jsonl")
+        request_path.write_text("\n".join(jsonl_line(case["request"]) for case in cases) + "\n")
+        execution = subprocess.run(
+            [str(binary), "schedule-runtime", "--rule", card["id"], "--request", str(request_path)],
+            cwd=destination,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        (destination / (card["id"] + "-cli.stdout")).write_text(execution.stdout)
+        (destination / (card["id"] + "-cli.stderr")).write_text(execution.stderr)
+        assert execution.returncode == int(any("error" in case["expected"] for case in cases))
+        lines = execution.stdout.splitlines()
+        assert len(lines) == len(cases)
+        for line, case in zip(lines, cases, strict=True):
+            assert not compare_schedule(json.loads(line), case["expected"]), case["case_id"]
+        schedule_cases += len(cases)
     receipt = {
+        "scheduleRuntimeDirectJsonlSourceCases": schedule_cases,
+        "scheduleJsonlProjection": "Only CR/LF outside strings replaced with spaces; all numeric tokens, duplicate keys and token boundaries retained",
         "resetTrimExactLiteralCases": reset_trim_cases,
         "catalogAndDescriptionsExact": len(expected),
         "aparFrozenCasesExact": 1,
