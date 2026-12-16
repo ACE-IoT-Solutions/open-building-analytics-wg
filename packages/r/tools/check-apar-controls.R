@@ -35,7 +35,8 @@ results <- list(
   arithmetic = apar_control_arithmetic(root), clocks = apar_control_clocks(root),
   displayedBoundary = apar_control_boundaries(root), identifiersAndPointers = apar_control_identifiers(root),
   csv = apar_control_csv(root), predeclaredJsonAndClockGuards = apar_control_json_guards(root),
-  typedUnknownSelector = apar_control_unknown_selector(root)
+  typedUnknownSelector = apar_control_unknown_selector(root),
+  quotedEmptyCsvRecords = apar_control_csv_records(root)
 )
 writer_tokens <- apar_control_cross_parser(root)
 check_authority()

@@ -36,6 +36,19 @@ test_that("APAR frame transport reads data.table columns without joins or mutati
   expect_identical(data, before)
 })
 
+test_that("quoted empty CSV rows survive while genuinely blank physical lines skip", {
+  records <- openbuildinganalytics:::.oba_apar_csv_records
+  header <- "timestamp_utc,equipment_id,occupied,h\n"
+  quoted <- records(paste0(header, '""\n'))
+  expect_length(quoted, 2L)
+  expect_identical(quoted[[2]], "")
+  blank <- records(paste0(header, "\n2026-01-01T00:00:00Z,AHU-A,1,50\n"))
+  expect_length(blank, 2L)
+  fields <- records(paste0(header, ",,,\n"))
+  expect_length(fields, 2L)
+  expect_identical(fields[[2]], rep("", 4L))
+})
+
 test_that("APAR writer retains arrays, logical kinds, null and negative zero", {
   json <- openbuildinganalytics:::.oba_apar_json
   expect_identical(json(list(raw = list(TRUE, NA, FALSE), scalar = -0.0,

@@ -1,0 +1,13 @@
+{
+  "basis":"Hand-declared before first evaluation. Current f6ce/a798 source already tracks record content before clearing flags; these controls distinguish quoted empty records from genuinely blank physical lines. No new production fix is claimed.",
+  "controls":[
+    {"id":"quoted-empty-short-lf","csvText":"timestamp_utc,equipment_id,occupied,h\n\"\"\n","expectedCode":"invalid_input","expectedPath":"/rows/0"},
+    {"id":"quoted-empty-short-crlf","csvText":"timestamp_utc,equipment_id,occupied,h\r\n\"\"\r\n","expectedCode":"invalid_input","expectedPath":"/rows/0"},
+    {"id":"quoted-empty-short-eof","csvText":"timestamp_utc,equipment_id,occupied,h\n\"\"","expectedCode":"invalid_input","expectedPath":"/rows/0"},
+    {"id":"blank-physical-line","csvText":"timestamp_utc,equipment_id,occupied,h\n\n2026-01-01T00:00:00Z,AHU-A,1,50\n","expectedRows":1,"expectedH":[50]},
+    {"id":"explicit-trailing-empty","csvText":"timestamp_utc,equipment_id,occupied,h\n2026-01-01T00:00:00Z,AHU-A,1,\n","expectedRows":1,"expectedH":[null]},
+    {"id":"explicit-quoted-empty","csvText":"timestamp_utc,equipment_id,occupied,h\n2026-01-01T00:00:00Z,AHU-A,1,\"\"\n","expectedRows":1,"expectedH":[null]},
+    {"id":"explicit-empty-four-fields","csvText":"timestamp_utc,equipment_id,occupied,h\n,,,\n","expectedRows":1,"expectedH":[null],"expectedClockCode":"invalid_timestamp","expectedClockPath":"/rows/0/timestamp"},
+    {"id":"spaces-are-a-short-record","csvText":"timestamp_utc,equipment_id,occupied,h\n   \n","expectedCode":"invalid_input","expectedPath":"/rows/0"}
+  ]
+}

@@ -158,3 +158,27 @@ apar_control_unknown_selector <- function(root) {
   }
   count
 }
+
+apar_control_csv_records <- function(root) {
+  data <- apar_control_load(root, "apar-r-native-20261216/csv-record-guard-controls.json")
+  count <- 0L
+  for (case in data$controls) {
+    path <- tempfile(fileext = ".csv")
+    writeBin(charToRaw(case$csvText), path)
+    read <- function() apar_control_lookup(".oba_apar_csv")(path)
+    if (!is.null(case$expectedCode)) {
+      apar_control_refusal(read, case$expectedCode, case$expectedPath)
+    } else {
+      actual <- read()
+      apar_control_equal(as.double(length(actual$timestamps)), case$expectedRows, case$id)
+      apar_control_equal(actual$columns$h, case$expectedH, case$id)
+      if (!is.null(case$expectedClockCode)) {
+        apar_control_refusal(function() apar_control_lookup(".oba_apar_clock_transport")(
+          actual$timestamps), case$expectedClockCode, case$expectedClockPath)
+      }
+    }
+    unlink(path)
+    count <- count + 1L
+  }
+  count
+}

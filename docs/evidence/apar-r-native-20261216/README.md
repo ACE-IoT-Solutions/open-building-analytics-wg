@@ -73,3 +73,10 @@ precede the correction: validate APAR identity before metadata lookup or forcing
 inputs/binding/params/streaming. Typed not_implemented retains existing
 oba_not_implemented inheritance. Other-family generic behavior is unchanged.
 Actual stop() payload guards are prepared; no evaluation has run.
+
+Eight quoted-empty/blank-line/explicit-empty CSV guards (SHA
+0c8db25835b24ec1e5934c5ad07a0fa75c03ecd2142020c99b8885d4719d6c21)
+were frozen before first evaluation. Source inspection confirmed that f6ce and
+the current reader already save record-content flags before clearing them; no
+further production CSV change was made. The actual reader assertions remain
+unexecuted, so source reasoning is not reported as a passing runtime result.
