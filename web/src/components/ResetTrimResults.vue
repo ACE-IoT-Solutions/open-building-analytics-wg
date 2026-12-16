@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef, watch, onUnmounted } from "vue";
+import ResetTrimBody from "./ResetTrimBody.vue";
 import { TextMetricCache } from "../lib/resetTrim/textMetrics";
 import { measureColumns } from "../lib/resetTrim/measureColumns";
 import type { ResetTrimEngine } from "../lib/resetTrim/runtime";
@@ -21,6 +22,8 @@ const timelineTable = ref<HTMLTableElement>(),
   summaryTable = ref<HTMLTableElement>();
 const timelineWidths = shallowRef<number[]>([]),
   summaryWidths = shallowRef<number[]>([]);
+const timelineCells = shallowRef<string[][]>(),
+  summaryCells = shallowRef<string[][]>();
 const slots = shallowRef<number[]>([]),
   summarySlots = shallowRef<number[]>([]);
 const timelineKeys = [
@@ -40,6 +43,10 @@ const summaryKeys = [
   "active_hours",
   "fault_pct",
 ];
+// Identity comes from the adopted page, even when it has no rows. Keep it
+// while dirty/requested indexes reset so hidden presentation keeps its owner.
+const timelineIdentity = shallowRef<number>(),
+  summaryIdentity = shallowRef<number>();
 const metricEpoch = ref(0);
 const metricCache = new TextMetricCache(
   2048,
@@ -76,6 +83,8 @@ watch(
     if (props.snapshot || !props.busy) {
       timeline.value = undefined;
       summary.value = undefined;
+      timelineCells.value = undefined;
+      summaryCells.value = undefined;
     }
     error.value = "";
     const snapshot = props.snapshot;
@@ -109,6 +118,8 @@ watch(
         ]);
       }
       if (current === revision) {
+        timelineIdentity.value = rows.start;
+        summaryIdentity.value = summaries.start;
         if (
           slots.value.length !== rows.rows.length ||
           slots.value[0] !== rows.start
@@ -121,21 +132,27 @@ watch(
           summarySlots.value = summaries.rows.map(
             (_, offset) => summaries.start + offset,
           );
+        const formattedRows = rows.rows.map((row, offset) => [
+          String(rows.start + offset),
+          ...timelineKeys.map((key) => cell(row, key)),
+        ]);
+        const formattedSummaries = summaries.rows.map((row) =>
+          summaryKeys.map((key) => cell(row, key)),
+        );
         timelineWidths.value = measureColumns(
           timelineTable.value,
           ["Response index", ...timelineKeys],
-          rows.rows.map((row, offset) => [
-            String(rows.start + offset),
-            ...timelineKeys.map((key) => cell(row, key)),
-          ]),
+          formattedRows,
           metricCache,
         );
         summaryWidths.value = measureColumns(
           summaryTable.value,
           summaryKeys,
-          summaries.rows.map((row) => summaryKeys.map((key) => cell(row, key))),
+          formattedSummaries,
           metricCache,
         );
+        timelineCells.value = formattedRows;
+        summaryCells.value = formattedSummaries;
         timeline.value = rows;
         summary.value = summaries;
       }
@@ -232,18 +249,13 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
             <th v-for="key in timelineKeys" :key="key">{{ key }}</th>
           </tr>
         </thead>
-        <tbody>
-          <tr
-            v-for="(original, offset) in slots"
-            :key="original"
-            :data-native-row="snapshot && timeline ? original : undefined"
-          >
-            <td>{{ timeline ? original : "" }}</td>
-            <td v-for="key in timelineKeys" :key="key">
-              {{ cell(timeline?.rows[offset], key) }}
-            </td>
-          </tr>
-        </tbody>
+        <ResetTrimBody
+          :key="`timeline:${timelineIdentity ?? 'never'}`"
+          :cells="timelineCells"
+          :originals="slots"
+          :active="!!snapshot && !!timeline"
+          :summary="false"
+        />
       </table>
     </div>
     <label v-if="snapshot?.summaryCount || (busy && summarySlots.length)"
@@ -284,17 +296,13 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
             <th v-for="key in summaryKeys" :key="key">{{ key }}</th>
           </tr>
         </thead>
-        <tbody>
-          <tr
-            v-for="(original, offset) in summarySlots"
-            :key="original"
-            :data-summary-row="snapshot && summary ? original : undefined"
-          >
-            <td v-for="key in summaryKeys" :key="key">
-              <code>{{ cell(summary?.rows[offset], key) }}</code>
-            </td>
-          </tr>
-        </tbody>
+        <ResetTrimBody
+          :key="`summary:${summaryIdentity ?? 'never'}`"
+          :cells="summaryCells"
+          :originals="summarySlots"
+          :active="!!snapshot && !!summary"
+          :summary="true"
+        />
       </table>
     </div>
     <p v-if="error" role="alert">{{ error }}</p>
@@ -318,19 +326,12 @@ table {
   font-family: monospace;
   font-size: inherit;
 }
-table code,
-td {
-  font: inherit;
-}
-th,
-td {
+th {
   padding: 0.35rem;
   text-align: left;
   white-space: nowrap;
 }
-.count::before,
-td::before,
-code::before {
+.count::before {
   // Keep the line box without changing selector matches when values clear.
   content: "\00a0";
   display: inline-block;
