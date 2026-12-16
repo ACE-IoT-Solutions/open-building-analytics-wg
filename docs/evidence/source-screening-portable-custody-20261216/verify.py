@@ -21,6 +21,8 @@ def digest(body):
 
 def verify(base=BASE):
     index = json.loads((base / "archive-index.json").read_bytes())
+    require(index["checkpointSha256"] == CHECKPOINT_SHA, "Index checkpoint identity differs")
+    require(index["sourceCommit"] == COMMIT, "Index source identity differs")
     archive_path = base / "original-checkpoint.tar.gz"
     require(digest(archive_path.read_bytes()) == index["archiveSha256"], "Archive digest differs")
     bodies = {}
@@ -59,6 +61,12 @@ def verify(base=BASE):
             original_count += 1
     source_path = "upstream/original-source-manifest.json"
     expected.add(source_path)
+    original_source = (
+        "docs/evidence/openfdd-ahu-six-pre-native/_generated/original-source-manifest.json"
+    )
+    require(
+        bodies[source_path] == bodies[original_source], "Source manifest is not checkpoint-bound"
+    )
     source = json.loads(bodies[source_path])
     require(source["commit"] == COMMIT, "Upstream source identity differs")
     for record in source["files"]:
