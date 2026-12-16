@@ -10,6 +10,8 @@ mod economizer;
 mod js_transport;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
+mod unitary_fcu;
+pub use unitary_fcu::{preflight_unitary_fcu, run_unitary_fcu};
 mod schedule_runtime;
 pub use schedule_runtime::{preflight_schedule_runtime, run_schedule_runtime};
 mod screening;
@@ -57,6 +59,7 @@ pub fn run(
     columns: &Object,
     params: JsValue,
 ) -> Result<JsValue, JsValue> {
+    oba_rules::unitary_fcu::reject_generic(id).map_err(error)?;
     oba_rules::reset_trim::reject_generic(id).map_err(error)?;
     oba_rules::require_native(id).map_err(error)?;
     oba_rules::vpacc::reject_generic(id).map_err(error)?;
@@ -186,6 +189,7 @@ pub fn run_source(
     params: JsValue,
     equipment_ids: JsValue,
 ) -> Result<JsValue, JsValue> {
+    oba_rules::unitary_fcu::reject_generic(id).map_err(error)?;
     oba_rules::reset_trim::reject_generic(id).map_err(error)?;
     oba_rules::require_native(id).map_err(error)?;
     oba_rules::vpacc::reject_generic(id).map_err(error)?;
