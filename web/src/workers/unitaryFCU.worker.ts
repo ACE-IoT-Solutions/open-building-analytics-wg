@@ -47,6 +47,21 @@ function checked(raw: string) {
   if (value.error) throw { ...value.error, nativeJson: raw };
   return value;
 }
+function originalText(value: unknown): void {
+  if (typeof value !== "string") return; // Let native transport reject other kinds.
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(++i);
+      if (next >= 0xdc00 && next <= 0xdfff) continue;
+    } else if (code < 0xdc00 || code > 0xdfff) continue;
+    fail(
+      "worker_transport",
+      "/requestJson",
+      "Literal JSON text must contain well-formed Unicode; escaped JSON units are validated by Rust.",
+    );
+  }
+}
 const traceFields = [
   "timestampUtc",
   "state",
@@ -95,6 +110,7 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
     } else if (data.type === "evaluate") {
       stored = undefined;
       checked(preflight_unitary_fcu(data.ruleId)); // Before requestJson access.
+      originalText(data.requestJson); // Reject lossy JS-to-UTF8 conversion before the bridge.
       const resultJson = run_unitary_fcu(data.ruleId, data.requestJson);
       const output: Output = checked(resultJson);
       if (typeof data.requestJson !== "string")
