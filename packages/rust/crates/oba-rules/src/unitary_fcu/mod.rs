@@ -1,3 +1,5 @@
+mod owner;
+pub use owner::{evaluate_owned_result, view_error, FcuResultOwner};
 mod admit;
 mod json;
 mod kernel;

@@ -45,3 +45,60 @@ pub fn run_unitary_fcu(id: &str, request_json: JsValue) -> String {
     };
     oba_rules::unitary_fcu::evaluate_request(id, &raw).to_string()
 }
+
+/// Complete immutable native result; views borrow it and full export remains lazy.
+#[wasm_bindgen]
+pub struct UnitaryFcuResult {
+    inner: oba_rules::unitary_fcu::FcuResultOwner,
+}
+#[wasm_bindgen]
+impl UnitaryFcuResult {
+    /// Borrow the initial bounded presentation view.
+    pub fn snapshot_json(&self) -> String {
+        self.inner.snapshot_json()
+    }
+    /// Serialize the complete native response on explicit export.
+    pub fn export_json(&self) -> String {
+        self.inner.export_json()
+    }
+    /// Validate uncoerced JavaScript arguments and borrow a bounded page.
+    pub fn window_json(&self, section: JsValue, start: JsValue) -> Result<String, JsValue> {
+        let section = section
+            .as_string()
+            .filter(|s| s == "rows" || s == "segments")
+            .ok_or_else(|| {
+                JsValue::from_str(
+                    &oba_rules::unitary_fcu::view_error("/section", "Unknown native section.")
+                        .to_string(),
+                )
+            })?;
+        let start = start.as_f64().ok_or_else(|| {
+            JsValue::from_str(
+                &oba_rules::unitary_fcu::view_error(
+                    "/start",
+                    "Index must be a nonnegative integer.",
+                )
+                .to_string(),
+            )
+        })?;
+        self.inner
+            .window_json(&section, start)
+            .map_err(|e| JsValue::from_str(&e.to_string()))
+    }
+}
+/// Availability-first additive API; failures throw the unchanged native JSON envelope.
+#[wasm_bindgen]
+pub fn evaluate_unitary_fcu_owned(
+    id: &str,
+    request_json: JsValue,
+) -> Result<UnitaryFcuResult, JsValue> {
+    oba_rules::unitary_fcu::ensure_available(id).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    let raw = if request_json.is_string() && !oba_fcu_well_formed(&request_json) {
+        "{".into()
+    } else {
+        request_json.as_string().unwrap_or_else(|| "null".into())
+    };
+    oba_rules::unitary_fcu::evaluate_owned_result(id, &raw)
+        .map(|inner| UnitaryFcuResult { inner })
+        .map_err(|e| JsValue::from_str(&e.to_string()))
+}

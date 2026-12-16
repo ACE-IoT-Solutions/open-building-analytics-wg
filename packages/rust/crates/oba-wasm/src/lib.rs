@@ -11,7 +11,9 @@ mod js_transport;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
 mod unitary_fcu;
-pub use unitary_fcu::{preflight_unitary_fcu, run_unitary_fcu};
+pub use unitary_fcu::{
+    evaluate_unitary_fcu_owned, preflight_unitary_fcu, run_unitary_fcu, UnitaryFcuResult,
+};
 mod schedule_runtime;
 pub use schedule_runtime::{preflight_schedule_runtime, run_schedule_runtime};
 mod screening;
