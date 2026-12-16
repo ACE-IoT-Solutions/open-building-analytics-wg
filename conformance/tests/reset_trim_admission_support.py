@@ -160,6 +160,19 @@ def historical_schema(document):
     return result
 
 
+def preceding_card_bytes(root, path):
+    """Peel only the exact fourteen reviewed unitary capability additions."""
+    from scripts.unitary_profile_custody import PREIMAGES, preserves_global_card
+    from scripts.schedule_runtime_metadata import EVIDENCE
+
+    relative = path.relative_to(root).as_posix()
+    if relative in {f"rules/g36.szvav/fc{n:02}/card.yaml" for n in range(2, 16)}:
+        pins = read(root / EVIDENCE / "_generated/protected-preimages.json")
+        assert preserves_global_card(root, relative, pins[relative]), relative
+        return (root / PREIMAGES / relative).read_bytes()
+    return path.read_bytes()
+
+
 def prove_admission(root):
     """Prove all old content plus exactly two reviewed new procedural source cards."""
     cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
@@ -170,7 +183,7 @@ def prove_admission(root):
     assert len(old) == 110
     for path in old:
         digest.update(
-            path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0"
+            path.relative_to(root).as_posix().encode() + b"\0" + preceding_card_bytes(root, path) + b"\0"
         )
     assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
     historical_roles(read(root / "spec/roles/oba-roles.json"))
