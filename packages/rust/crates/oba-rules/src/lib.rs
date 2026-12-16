@@ -12,6 +12,9 @@ pub mod core;
 #[allow(missing_docs)]
 pub mod economizer_screening;
 mod independent;
+// Private OA-1 candidate is compiled only for crate unit tests, never shipped APIs.
+#[cfg(test)]
+mod oa1_candidate;
 /// Kind-preserving ordinary JSON transport for lexical request APIs.
 pub mod json_transport;
 #[allow(missing_docs)]
