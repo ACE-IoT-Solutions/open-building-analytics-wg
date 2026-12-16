@@ -38,6 +38,7 @@ Python without jsonschema, then succeeded in the existing integration environmen
 mismatch was discarded.
 
 Proof bodies, old/new artifacts, independent large bodies, exact commands/logs, raw outputs
-and per-file source custody are recorded in receipt.json. Portable archiving is paused under
-Root's host-disk instruction; existing proof bodies are preserved. Independent review precedes
+and per-file source custody are recorded in receipt.json. The bounded portable archive is
+now complete after Root restored disk headroom; portable-receipt.json pins the reread member
+ledger and archive hashes. Build targets and live logs are excluded. Independent review precedes
 any timing, integration or promotion.
