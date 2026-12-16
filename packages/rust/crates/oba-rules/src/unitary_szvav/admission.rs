@@ -1,5 +1,5 @@
 //! Selected identity preflight and ordered raw transport admission.
-use super::{clock, schema, strict};
+use super::{clock, columns::Columns, schema, strict};
 use serde_json::{json, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -34,6 +34,7 @@ pub fn error(id: Option<&str>, kind: &str, path: &str) -> Value {
 }
 pub struct Request {
     pub document: Value,
+    columns: Columns,
     pub times: Vec<i64>,
     pub parameters: BTreeMap<String, f64>,
     pub windows: BTreeMap<String, f64>,
@@ -44,16 +45,11 @@ impl Request {
     pub fn binding(&self) -> &Value {
         &self.document["unitaryBinding"]
     }
-    pub fn cell(&self, column: &str, row: usize) -> &Value {
-        &self.document["columns"][column][row]
-    }
-    pub fn numeric(&self, column: &str, row: usize) -> Option<f64> {
-        schema::number(self.cell(column, row))
+    pub fn role_cell(&self, role: &str, row: usize) -> &Value {
+        self.columns.cell(role, row)
     }
     pub fn role_number(&self, role: &str, row: usize) -> Option<f64> {
-        self.roles
-            .get(role)
-            .and_then(|column| self.numeric(column, row))
+        schema::number(self.role_cell(role, row))
     }
 }
 pub fn admit(id: &str, raw: &str) -> Result<Request, Value> {
@@ -61,7 +57,7 @@ pub fn admit(id: &str, raw: &str) -> Result<Request, Value> {
         return Err(error(None, "preflight.unknown", "/ruleId"));
     };
     let fail = |kind, path: &str| error(Some(id), kind, path);
-    let document = strict::parse(raw).map_err(|_| fail("json", ""))?;
+    let mut document = strict::parse(raw).map_err(|_| fail("json", ""))?;
     let root = document.as_object().ok_or_else(|| fail("root", ""))?;
     let fields = [
         "transportId",
@@ -346,8 +342,12 @@ pub fn admit(id: &str, raw: &str) -> Result<Request, Value> {
             }
         }
     }
+    // Resolve only after every original admission check has completed. Move arrays;
+    // do not clone histories or alter the values retained in each cell.
+    let columns = Columns::new(document["columns"].take(), &roles);
     Ok(Request {
         document,
+        columns,
         times,
         parameters,
         windows,
