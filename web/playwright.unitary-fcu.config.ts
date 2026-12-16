@@ -6,6 +6,7 @@ export default defineConfig({
     "unitary-fcu-examples.spec.ts",
     "unitary-fcu-lifecycle.spec.ts",
     "unitary-fcu-capacity.spec.ts",
+    "unitary-fcu-performance-cohorts.spec.ts",
   ],
   workers: 1,
   retries: 0,
