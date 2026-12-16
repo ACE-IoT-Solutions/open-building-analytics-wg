@@ -10,7 +10,7 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[2]
 PATHS = {
-    "python": "packages/python/src/open_building_analytics/unitary_fcu",
+    "python": "packages/python/src/open_building_analytics/unitary_fcu/public.py",
     "rust": "packages/rust/crates/oba-rules/src/unitary_fcu/mod.rs",
 }
 
