@@ -29,3 +29,9 @@ valid Unicode identity, ignored alias and provenance behavior before production
 implementation. They remain outside the101scientific manifest, in the separate
 public contract-control packet. No public runtime becomes available through this
 amendment. The old private validators/receipts intentionally remain historical.
+
+Immutable witness: [pinned SGML source record](../evidence/oa1-pg-text-type-witness-20261216/witness.json),
+PostgreSQL REL_17_12 commit702b3dc86d35bcc08c8e23cffa3c4d9fe9d32c85,
+datatype.sgml line1277; full source SHA256
+5bb18e295745da6d8dc8d3b85a6b97d4bb8c3ad313f23489b6938f7cf2ae31d2.
+The attributed exact excerpt and its own hash are retained separately.

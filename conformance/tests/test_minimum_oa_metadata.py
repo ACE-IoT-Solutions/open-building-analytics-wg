@@ -240,5 +240,23 @@ def test_public_only_equipment_NUL_and_unicode_controls():
 
 def test_reserved_oa_capability_key_cannot_attach_to_other_card(metadata):
     other = load("rules/openfdd/ahu-ducthi/card.yaml")
-    other["implementations"]["python"].setdefault("profiles", {})[PROFILE] = deepcopy(metadata[0]["implementations"]["python"]["profiles"][PROFILE])
+    other["implementations"]["python"].setdefault("profiles", {})[PROFILE] = deepcopy(
+        metadata[0]["implementations"]["python"]["profiles"][PROFILE]
+    )
     assert not validator("rule-card.schema.json", ROOT).is_valid(other)
+
+
+def test_exact_custody_projection_and_unknown_mutations_fail_closed():
+    from scripts.minimum_oa.custody import before_minimum_oa
+
+    current = load("spec/rule-card.schema.json")
+    old = load(
+        "docs/evidence/oa1-public-contract-phase1-20261216/_generated/rule-card-schema-before.json"
+    )
+    assert before_minimum_oa(current) == old
+    changed = deepcopy(current)
+    changed["properties"]["title"]["minLength"] = 2
+    assert before_minimum_oa(changed) == changed
+    from scripts.firstsix_sql_custody import SCHEMA_SQL, before_sql, canonical_sha
+
+    assert canonical_sha(before_sql(changed)) != SCHEMA_SQL

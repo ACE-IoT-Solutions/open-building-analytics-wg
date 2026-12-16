@@ -55,7 +55,9 @@ def preserves_card(root: Path, relative: str, original_sha: str) -> bool:
     body = original.read_bytes()
     if hashlib.sha256(body).hexdigest() != original_sha:
         return False
-    if canonical_sha(json.loads(schema.read_bytes())) != SCHEMA_SQL:
+    from scripts.minimum_oa.custody import before_minimum_oa
+
+    if canonical_sha(before_minimum_oa(json.loads(schema.read_bytes()))) != SCHEMA_SQL:
         return False
     before = json.loads(body)
     if before["revision"] != 2 or before["implementations"]["sql"]["status"] != "not_implemented":
@@ -71,7 +73,9 @@ def canonical_sha(document):
 
 def before_sql(document):
     """Peel only the whole reviewed schema postimage; all other guards remain strict."""
-    result = deepcopy(document)
+    from scripts.minimum_oa.custody import before_minimum_oa
+
+    result = before_minimum_oa(document)
     if canonical_sha(result) != SCHEMA_SQL:
         return result
     branch = result["allOf"][0]["else"]["allOf"][4]["then"]

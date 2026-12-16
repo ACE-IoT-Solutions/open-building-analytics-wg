@@ -178,7 +178,7 @@ def expected_sources(root):
     return sources
 
 
-def validate(root=ROOT, card_path=None):
+def validate(root=ROOT, card_path=None) -> dict[str, Any]:
     root = Path(root).resolve()
     card_path = root / "rules/openfdd/oa-1/card.yaml" if card_path is None else Path(card_path)
     card = loads(card_path.read_bytes())

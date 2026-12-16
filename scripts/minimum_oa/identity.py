@@ -23,7 +23,10 @@ OUTPUTS = {
 def card_contract(card):
     if card.get("pipeline") != PIPELINE or card.get("outputs") != OUTPUTS:
         raise ValueError("OA identity requires exact aggregate pipeline/output contract")
-    if type(card["pipeline"]["minimumOutdoorAir"]["conformanceLevel"]) is not int or type(card["outputs"]["conformanceLevel"]) is not int:
+    if (
+        type(card["pipeline"]["minimumOutdoorAir"]["conformanceLevel"]) is not int
+        or type(card["outputs"]["conformanceLevel"]) is not int
+    ):
         raise ValueError("OA pipeline/output level must be the integer1")
 
 
