@@ -119,11 +119,41 @@ for (const id of new Set(data.requests.map((r) => r.id))) {
   bad.free();
   other.free();
 }
+const scheduleResults = (data.scheduleRequests || []).map(
+  ({ id, requestRaw }) =>
+    JSON.parse(engine.run_schedule_runtime(id, requestRaw)),
+);
+let schedulePreflightChecks = 0;
+if (scheduleResults.length) {
+  let reads = 0;
+  const poison = new Proxy(
+    {},
+    {
+      get() {
+        reads++;
+        throw Error("schedule payload read before availability");
+      },
+    },
+  );
+  const unavailable = data.cards.find(
+    (card) => card.implementations.rust.status === "not_implemented",
+  );
+  for (const id of ["unknown.rule", ...(unavailable ? [unavailable.id] : [])]) {
+    assert.deepEqual(
+      JSON.parse(engine.run_schedule_runtime(id, poison)),
+      JSON.parse(engine.preflight_schedule_runtime(id)),
+    );
+    schedulePreflightChecks++;
+  }
+  assert.equal(reads, 0);
+}
 fs.writeFileSync(
   output,
   JSON.stringify({
     results,
     freshParameterComparisons,
     typedPriorityComparisons,
+    scheduleResults,
+    schedulePreflightChecks,
   }),
 );

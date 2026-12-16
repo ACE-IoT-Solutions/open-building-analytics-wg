@@ -4,6 +4,7 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import shutil
 
 ROOT = Path(__file__).resolve().parents[2]
 PREIMAGE = ROOT / "docs/evidence/openfdd-schedule-runtime-metadata-20261215/_generated"
@@ -60,3 +61,41 @@ def preceding_cards(root, cards):
         path = root / f"rules/openfdd/{slug}/card.yaml"
         assert path in additions and hashlib.sha256(path.read_bytes()).hexdigest() == expected
     return [path for path in cards if path not in additions]
+
+
+def copy_custody_inputs(source, target):
+    """Give isolated schema mutations the complete source-preservation context."""
+    from scripts.schedule_runtime_metadata import BYTECODE, EVIDENCE, INVENTORIES
+    from scripts.schedule_runtime_source_locations import OVERLAY, source_path
+
+    evidence = source / EVIDENCE / "_generated"
+    for name, expected in INVENTORIES.items():
+        assert hashlib.sha256((evidence / name).read_bytes()).hexdigest() == expected
+    paths = {
+        source_path(source, name)
+        for name in json.loads((evidence / "source-custody.json").read_bytes())
+        if name != BYTECODE
+    }
+    for name in json.loads((evidence / "protected-preimages.json").read_bytes()):
+        if name.startswith(("rules/", "classifiers/", "licenses/")) or name in {
+            "LICENSE",
+            "docs/LICENSING.md",
+            "docs/THIRD_PARTY_NOTICES.md",
+        }:
+            paths.add(source / name)
+    paths.add(source / OVERLAY)
+    paths.update(
+        evidence / name
+        for name in (
+            *INVENTORIES,
+            "preimage-oba-roles.json",
+            "preimage-sources.json",
+            "preimage-rule-card.schema.json",
+        )
+    )
+    for path in paths:
+        destination = target / path.relative_to(source)
+        if destination.is_file() and destination.read_bytes() == path.read_bytes():
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, destination)

@@ -5,6 +5,8 @@ from pathlib import Path
 import shutil
 
 from conformance.economizer import compare, decode_case
+from conformance.schedule_runtime import compare as compare_schedule
+from conformance.schedule_runtime import decode_case as decode_schedule
 from scripts.release.common import ROOT, archive, extract, run, sha, write
 from scripts.release.native import crate_sources
 
@@ -79,7 +81,24 @@ def binding(out: Path, core: Path) -> list[Path]:
                 }
             )
             expected.append(json.loads((case / "expected.json").read_text()))
-    write(out / "wasm-inputs.json", {"cards": cards, "requests": requests})
+    schedule_requests, schedule_expected = [], []
+    for card in cards:
+        if "scheduleRuntime" not in card["pipeline"] or card["implementations"]["rust"][
+            "status"
+        ] not in ("implemented", "verified"):
+            continue
+        folder = ROOT / "rules/openfdd" / card["id"].removeprefix("openfdd.") / "vectors"
+        paths = sorted(folder.glob("*/request.json"))
+        if not paths:
+            raise ValueError("Native schedule card has no extracted-binding acceptance cases")
+        for path in paths:
+            case = decode_schedule(path, card["id"], root=ROOT)
+            schedule_requests.append({"id": card["id"], "requestRaw": case["request"]})
+            schedule_expected.append(case["expected"])
+    write(
+        out / "wasm-inputs.json",
+        {"cards": cards, "requests": requests, "scheduleRequests": schedule_requests},
+    )
     run(
         [
             "node",
@@ -99,6 +118,12 @@ def binding(out: Path, core: Path) -> list[Path]:
     for actual, oracle in zip(actuals, expected, strict=True):
         if differences := compare(actual, oracle):
             raise ValueError(differences)
+    schedule_actual = consumer_result["scheduleResults"]
+    if len(schedule_actual) != len(schedule_expected):
+        raise ValueError("Incomplete extracted schedule binding output")
+    for actual, oracle in zip(schedule_actual, schedule_expected, strict=True):
+        if differences := compare_schedule(actual, oracle):
+            raise ValueError(differences)
     bundle = out / f"oba-wasm-browser-{version}.tar.gz"
     archive(web, list(web.iterdir()), bundle, f"oba-wasm-browser-{version}")
     shutil.copy2(ROOT / "scripts/release/wasm_consumer.mjs", out / "evidence/wasm_consumer.mjs")
@@ -113,6 +138,8 @@ def binding(out: Path, core: Path) -> list[Path]:
             "directAndRetainedRawResultsEqual": True,
             "freshParameterComparisons": consumer_result["freshParameterComparisons"],
             "typedPriorityComparisons": consumer_result["typedPriorityComparisons"],
+            "scheduleRuntimeSourceCasesPassed": len(schedule_expected),
+            "scheduleRuntimePreflightChecks": consumer_result["schedulePreflightChecks"],
             "coreSource": str(core),
             "scope": "Actual browser JS and WASM from extracted binding crate; no checkout kernels",
         },

@@ -38,7 +38,10 @@ def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
     )
     assert after["allOf"][0]["else"]["allOf"] == before["allOf"]
     assert after["allOf"][0]["else"]["properties"]["outputs"] == before["properties"]["outputs"]
-    cards = [json.loads(p.read_text()) for p in (ROOT / "rules").glob("*/*/card.yaml")]
+    from conformance.tests.schedule_runtime_admission_support import preceding_cards
+
+    paths = preceding_cards(ROOT, list((ROOT / "rules").glob("*/*/card.yaml")))
+    cards = [json.loads(p.read_text()) for p in paths]
     old = [
         c
         for c in cards

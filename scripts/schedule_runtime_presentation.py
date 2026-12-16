@@ -35,18 +35,18 @@ def presentation(folder: Path, identifier: str, public_files: dict) -> dict:
                 else:
                     edges.append(line)
             # Supply authored standalone declarations at their first referenced edge.
-            for name, label in declarations.items():
+            for node_id, label in declarations.items():
                 for i, edge in enumerate(edges):
-                    if re.search(rf"\b{re.escape(name)}\b(?!\[)", edge):
+                    if re.search(rf"\b{re.escape(node_id)}\b(?!\[)", edge):
                         edges[i] = re.sub(
-                            rf"\b{re.escape(name)}\b(?!\[)",
-                            lambda _: f'{name}["{label}"]',
+                            rf"\b{re.escape(node_id)}\b(?!\[)",
+                            lambda _: f'{node_id}["{label}"]',
                             edge,
                             count=1,
                         )
                         break
                 else:
-                    raise ValueError(f"Unconnected diagram declaration: {name}")
+                    raise ValueError(f"Unconnected diagram declaration: {node_id}")
             normalized = re.sub(
                 r'\[([^"\]][^\]]*)\]', lambda match: '["' + match[1] + '"]', "\n".join(edges)
             )

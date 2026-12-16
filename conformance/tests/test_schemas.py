@@ -103,6 +103,11 @@ def copied_corpus(tmp_path):
     from conformance.tests.reset_trim_admission_support import copy_custody_inputs
 
     copy_custody_inputs(ROOT, tmp_path)
+    from conformance.tests.schedule_runtime_admission_support import (
+        copy_custody_inputs as copy_schedule_custody,
+    )
+
+    copy_schedule_custody(ROOT, tmp_path)
     return tmp_path
 
 

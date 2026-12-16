@@ -92,6 +92,21 @@ def test_every_existing_analysis_matches_entire_stored_figure(path):
         prove_admission(ROOT)
         assert card["logic"]["kind"] == "procedural" and card["figures"] == []
         return
+    if "scheduleRuntime" in card["pipeline"]:
+        from scripts.schedule_runtime_metadata import validate_schedule_runtime
+        from scripts.schedule_runtime_presentation import presentation
+
+        assert not validate_schedule_runtime(path, ROOT)
+        authored = presentation(path.parent, card["id"], {})["figures"]
+        assert {figure["id"] for figure in authored} == {"equipment", "logic", "timing"}
+        for figure in authored:
+            source = (path.parent / f"figures/{figure['id']}.mmd").read_text()
+            assert figure["source"] == source and figure["graph"]["nodes"]
+            if figure["id"] == "timing":
+                assert [node["label"] for node in figure["graph"]["nodes"]] == [
+                    line.strip() for line in source.splitlines()[1:] if line.strip()
+                ]
+        return
     figures = [f for f in card["figures"] if f["kind"] == "logic"]
     assert figures
     for figure in figures:

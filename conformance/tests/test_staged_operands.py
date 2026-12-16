@@ -121,10 +121,11 @@ def test_full_validator_symbol_bindings(tmp_path, card, mutation, expected):
 
 def test_legacy_six_graphs_are_unchanged():
     from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    from conformance.tests.schedule_runtime_admission_support import preceding_cards
 
     prove_admission(ROOT)
     legacy = 0
-    for path in (ROOT / "rules").glob("*/*/card.yaml"):
+    for path in preceding_cards(ROOT, list((ROOT / "rules").glob("*/*/card.yaml"))):
         card = json.loads(path.read_text())
         if card["id"] in IDS:
             assert card["logic"]["kind"] == "procedural" and card["figures"] == []
