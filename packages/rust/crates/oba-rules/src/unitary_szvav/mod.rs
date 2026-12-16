@@ -5,6 +5,7 @@ mod admission;
 mod bank;
 mod clock;
 mod columns;
+mod flow;
 mod fold;
 mod output;
 #[cfg(test)]
