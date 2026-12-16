@@ -1,0 +1,288 @@
+{
+  "id": "openfdd.short-cycle",
+  "family": "openfdd",
+  "title": "Frequent starts or repeated short completed cycles",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "openfdd-schedule-runtime-16b34032",
+      "locator": "short_cycle.sql:22–218; cookbook:1875–1879; short_cycle.py:20–133; supplemental runtime_intervals.py; parameters/short-cycle.json; message-policy-v2; number-token-policy-v3; pg17-qualification",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Original handcases/short-cycle.json; expanded-freeze/index/short-cycle.json; metadata notes",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Upstream16b34032255f76fc4ff527c094c1b63f6f7085bd; hand c36a57b5; additive message f3de099 and number d76b676; original PG138d52c."
+  ],
+  "variants": [
+    "Other schedule/runtime cards share inputs but differ in proof, coverage and confirmation.",
+    "Pandas diagnostic variant differs; notes disclose source routes."
+  ],
+  "licenceNote": "Original MIT Open-FDD and PostgreSQL notices preserved. Original OBA teaching CC BY4.0; validation code MIT; no ASHRAE clause text.",
+  "equipment": [
+    "boiler",
+    "chiller",
+    "heatpump",
+    "ahu"
+  ],
+  "category": "schedule",
+  "applicability": {
+    "operatingStates": [
+      "Explicit own proof/occupancy only; no global operational gate or classifier."
+    ],
+    "requiredGates": [
+      "One equipment, site/tenant, cadence and binding witness; strictly increasing UTC microseconds."
+    ],
+    "limitations": "Draft educational source profile; absent columns materialize typed NULL. Registry equipment kinds govern. No inferred occupancy, feeder proof, weather or automatic zone aggregation. Source errors remain source_execution; zero coverage is not health."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "schedule_runtime_boiler_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "schedule_runtime_chiller_electric_current",
+        "quantityKind": "electricCurrent",
+        "unit": "A"
+      },
+      {
+        "name": "schedule_runtime_chiller_electric_power",
+        "quantityKind": "power",
+        "unit": "W"
+      },
+      {
+        "name": "schedule_runtime_chiller_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_compressor_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "max_starts_per_hour",
+      "label": "Max starts per hour",
+      "description": "Exact registry digits; inclusive range; slider step 1.0 is display only. Source placeholder MAX_STARTS_PER_HOUR; No quantization.",
+      "unit": "NUM",
+      "default": 6.0,
+      "min": 2.0,
+      "max": 20.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    },
+    {
+      "name": "min_on_seconds",
+      "label": "Minimum on-time",
+      "description": "Exact registry digits; inclusive range; slider step 60.0 is display only. Source placeholder MIN_ON_SECONDS; No quantization.",
+      "unit": "s",
+      "default": 600.0,
+      "min": 60.0,
+      "max": 1800.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    },
+    {
+      "name": "min_short_cycles",
+      "label": "Short cycles per hour",
+      "description": "Exact registry digits; inclusive range; slider step 1.0 is display only. Source placeholder MIN_SHORT_CYCLES; No quantization.",
+      "unit": "NUM",
+      "default": 3.0,
+      "min": 1.0,
+      "max": 10.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "`short_cycle.sql:22–218`; cookbook wrapper `1875–1879`; `short_cycle.py:20–133`; supplemental runtime_intervals.py pins 3600s elapsed cap. This rule is procedural; do not replace it with simple rising-edge counting or max duty.",
+      "1. Per **whole equipment window**, form candidate arrays in priority order boiler status,    compressor status, chiller status, (chiller current>5 A), (chiller power>1 kW).    Analog null remains null. Choose first candidate ever >.05; if none, first with any    non-null value. No candidate -> no_run_status. Choosing by row is incorrect here. 2. Remove nulls of the chosen proof for cycle neighbors. For each valid proof v,    u=clamp(v,0,1); class is off when v<=.05, full when v>=.95, partial otherwise.    Gap>3600 between valid samples breaks a sequence. Cycle on-time holds to next    **valid proof** if its delta is positive and <=3600. Thus a null row may be bridged    for cycle construction, though that row contributes no final coverage. 3. A run is successive non-off valid samples, bounded by off or a large gap. A rise    following observed off is a seen start; a run beginning at the window/gap is not.    Within consecutive partial samples number k from zero; capture whether the partial    chain begins a run. A partial closes an open cycle at odd k when chain begins a run,    even k otherwise. A run start or sample following a closing partial opens a cycle.    Its start is counted if it follows an observed off, or reopens inside a run. 4. For each cycle sum u*valid-proof-held seconds. Its stop is seen when a partial closes    it or next valid sample is off without a large gap. It is short only if start and    stop are both seen AND summed on-time <min_on_seconds (default600).    A short event is attached to the cycle's last non-off sample timestamp, not the next    OFF timestamp. Endpoint incompleteness must not be invented away. 5. At each valid timestamp count start/short events whose epoch difference is <=3599.999s    under the original SQL RANGE frame. raw=(starts>max_starts_per_hour) OR    (shorts>=min_short_cycles), defaults6 and3. There is no extra confirmation.    A valid proof interval >900s and <=3600s marks coarse; carry its maximum over the    same RANGE. Exactly900 is fine; exactly3600 is coarse but not a gap. 6. Return to **all history rows** for final forward h. Missing chosen-proof rows have no    judged record, counted=0. A coarse hour with raw=false is unknown, counted=0;    coarse raw=true counts h and is lower-bound fault evidence. Other judged rows count h.    Confirmed=raw (false for missing rows). A coarse fault marks coarse_floor only when    its counted interval is positive. No coverage -> insufficient_trend, except absence    of any proof has priority no_run_status. Otherwise assessment=coarse_floor if any    counted coarse fault, assessed if none. Covered/fault/pct retain source final float8    casts and null branches. No occupancy gate excludes observed OFF samples.",
+      "`parameters/short-cycle.json` keeps all three tuner ranges. Both count tuners accept fractional values in source. Compare start count strictly `>`; short count `>=`; short on-time strictly `<`. No generic global pipeline can alter these comparisons."
+    ],
+    "cdlReason": "Portable CDL expressibility for the exact retrospective PostgreSQL profile has not been assessed; metadata only."
+  },
+  "math": {
+    "latex": "u_i=\\min(1,\\max(0,v_i)),\\quad a_c=\\sum_{i\\in c}u_i\\widetilde h_i,\\quad S_c=[\\mathrm{seenStart}_c\\land\\mathrm{seenStop}_c\\land a_c<m],\\quad R_i=(N_i>b)\\lor(M_i\\ge k)",
+    "symbols": [
+      {
+        "symbol": "boiler_operating_status",
+        "meaning": "Qualified own-equipment boiler_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_boiler_operating_status"
+      },
+      {
+        "symbol": "chiller_electric_current",
+        "meaning": "Qualified own-equipment chiller_electric_current; source wire adapter in role-bindings.json",
+        "unit": "A",
+        "role": "schedule_runtime_chiller_electric_current"
+      },
+      {
+        "symbol": "chiller_electric_power",
+        "meaning": "Qualified own-equipment chiller_electric_power; source wire adapter in role-bindings.json",
+        "unit": "W",
+        "role": "schedule_runtime_chiller_electric_power"
+      },
+      {
+        "symbol": "chiller_operating_status",
+        "meaning": "Qualified own-equipment chiller_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chiller_operating_status"
+      },
+      {
+        "symbol": "compressor_operating_status",
+        "meaning": "Qualified own-equipment compressor_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_compressor_operating_status"
+      },
+      {
+        "symbol": "max_starts_per_hour",
+        "meaning": "Max starts per hour",
+        "unit": "NUM",
+        "parameter": "max_starts_per_hour"
+      },
+      {
+        "symbol": "min_on_seconds",
+        "meaning": "Minimum on-time",
+        "unit": "s",
+        "parameter": "min_on_seconds"
+      },
+      {
+        "symbol": "min_short_cycles",
+        "meaning": "Short cycles per hour",
+        "unit": "NUM",
+        "parameter": "min_short_cycles"
+      }
+    ]
+  },
+  "pipeline": {
+    "scheduleRuntime": {
+      "profileId": "openfdd-schedule-runtime-pg17.12-source-v1",
+      "sourceId": "SHORT-CYCLE"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      },
+      {
+        "name": "heldSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "countedSeconds",
+        "unit": "s"
+      }
+    ],
+    "summary": [
+      {
+        "name": "fault_hours",
+        "unit": "h"
+      },
+      {
+        "name": "covered_hours",
+        "unit": "h"
+      },
+      {
+        "name": "fault_pct",
+        "unit": "%"
+      },
+      {
+        "name": "assessment",
+        "unit": "1"
+      }
+    ]
+  },
+  "summary": "Educational reference screening logic, not commissioned controls. A proven boiler, compressor or chiller shows frequent starts or repeated completed cycles with little duty-weighted on-time. A quiet coarse trend is unknown because observed counts are only lower bounds.",
+  "whyItMatters": "Frequent cycling can prompt checks of staging, load and control behavior. This screen alone does not diagnose wear or establish an acceptable rate.",
+  "likelyCauses": [
+    "Inspect staging, deadbands, minimum runtime and equipment capacity relative to load.",
+    "Verify duty resampling, chosen proof and trend cadence before adjusting controls."
+  ],
+  "falsePositiveNotes": [
+    "Commissioned service and valid overrides can explain operation.",
+    "Missingness is rule-specific; coverage does not establish physical health.",
+    "Source FLOAT8/NUMERIC and inclusive confirmation differ from a generic alarm delay."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.mmd"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.mmd"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.mmd"
+    }
+  ],
+  "workedExample": "original28-fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/schedule_runtime/public.py",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native source-profile API; independently qualified against original PostgreSQL observations and hand refusals. Card remains draft."
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/schedule_runtime/mod.rs",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native source-profile API; independently qualified against original PostgreSQL observations and hand refusals. Card remains draft."
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Inspect staging, deadbands, minimum runtime and equipment capacity relative to load.",
+    "Verify duty resampling, chosen proof and trend cadence before adjusting controls."
+  ]
+}

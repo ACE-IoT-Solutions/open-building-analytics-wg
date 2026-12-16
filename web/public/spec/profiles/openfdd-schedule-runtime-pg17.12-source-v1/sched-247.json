@@ -1,0 +1,215 @@
+{
+  "id": "openfdd.sched-247",
+  "roles": {
+    "required": [
+      {
+        "name": "schedule_runtime_chilled_water_pump_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "schedule_runtime_chilled_water_pump_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_chiller_electric_current",
+        "quantityKind": "electricCurrent",
+        "unit": "A"
+      },
+      {
+        "name": "schedule_runtime_chiller_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_compressor_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_cooling_tower_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_pump_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_supply_fan_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "always_on_pct",
+      "label": "Always-on percent",
+      "description": "Exact registry digits; inclusive range; slider step 1.0 is display only. Source placeholder ALWAYS_ON_PCT; No quantization.",
+      "unit": "%",
+      "default": 95.0,
+      "min": 80.0,
+      "max": 100.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    },
+    {
+      "name": "confirm_seconds",
+      "label": "Confirm time",
+      "description": "Exact registry digits; inclusive range; slider step 300.0 is display only. Source placeholder CONFIRM_SECONDS; seconds/60 resolves renderer confirm_min. No quantization.",
+      "unit": "s",
+      "default": 3600.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "`sched247_always_on.sql:19–140`; cookbook `_sched247:163–222`, helpers `91–135`. Per-row proof priority: fan status, pump status, chilled-water pump status, chiller status, compressor status, **chiller current**, tower fan command, fan command, chilled-water pump command. Status/current on >.05 (even current uses .05 A here, not SC's 5 A). Fan command >.05; other commands >.5. First non-null wins. Unknown remains unknown.",
+      "K_i=h_i if proof known else 0. ON=sum K*on, OFF=sum K*(not on), W=last_timestamp-first_timestamp, UNKNOWN=max(W-ON-OFF,0). Assessment is no_proof when ON+OFF<=0; insufficient_proof when ON+OFF < .9*max(W,86400); assessed otherwise. Exactly 21.6h of proof can qualify in an observed 21.6h window. This is a 24h lower bound on the completeness denominator, not an unconditional requirement for a 24h observed window. Qualify = assessed AND 100*ON/(ON+OFF)>=always_on_pct (default95). raw_i=qualify AND proof_on_i. Confirmation default=3600 s; uses K in E. Fault seconds=sum K*confirmed. Covered=ON+OFF. For no/insufficient proof, fault hours and pct are null; all duration components and assessment still return. Observed unknown time includes gaps and unknown proof, never an assumed OFF. Pressure-inferred running is a pandas diagnostic metric only and cannot make this SQL predicate true."
+    ],
+    "cdlReason": "Portable CDL expressibility for the exact retrospective PostgreSQL profile has not been assessed; metadata only."
+  },
+  "math": {
+    "latex": "K_i=h_i[\\mathrm{known}_i],\\quad Q=(\\sum K_i\\ge0.9\\max(W,86400))\\land(100\\sum K_iO_i/\\sum K_i\\ge p),\\quad R_i=Q\\land O_i",
+    "symbols": [
+      {
+        "symbol": "chilled_water_pump_command",
+        "meaning": "Qualified own-equipment chilled_water_pump_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chilled_water_pump_command"
+      },
+      {
+        "symbol": "chilled_water_pump_operating_status",
+        "meaning": "Qualified own-equipment chilled_water_pump_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chilled_water_pump_operating_status"
+      },
+      {
+        "symbol": "chiller_electric_current",
+        "meaning": "Qualified own-equipment chiller_electric_current; source wire adapter in role-bindings.json",
+        "unit": "A",
+        "role": "schedule_runtime_chiller_electric_current"
+      },
+      {
+        "symbol": "chiller_operating_status",
+        "meaning": "Qualified own-equipment chiller_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chiller_operating_status"
+      },
+      {
+        "symbol": "compressor_operating_status",
+        "meaning": "Qualified own-equipment compressor_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_compressor_operating_status"
+      },
+      {
+        "symbol": "cooling_tower_fan_command",
+        "meaning": "Qualified own-equipment cooling_tower_fan_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_cooling_tower_fan_command"
+      },
+      {
+        "symbol": "pump_operating_status",
+        "meaning": "Qualified own-equipment pump_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_pump_operating_status"
+      },
+      {
+        "symbol": "supply_fan_command",
+        "meaning": "Qualified own-equipment supply_fan_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_supply_fan_command"
+      },
+      {
+        "symbol": "supply_fan_operating_status",
+        "meaning": "Qualified own-equipment supply_fan_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_supply_fan_operating_status"
+      },
+      {
+        "symbol": "always_on_pct",
+        "meaning": "Always-on percent",
+        "unit": "%",
+        "parameter": "always_on_pct"
+      },
+      {
+        "symbol": "confirm_seconds",
+        "meaning": "Confirm time",
+        "unit": "s",
+        "parameter": "confirm_seconds"
+      }
+    ]
+  },
+  "pipeline": {
+    "scheduleRuntime": {
+      "profileId": "openfdd-schedule-runtime-pg17.12-source-v1",
+      "sourceId": "SCHED-247"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      },
+      {
+        "name": "heldSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "countedSeconds",
+        "unit": "s"
+      }
+    ],
+    "summary": [
+      {
+        "name": "fault_hours",
+        "unit": "h"
+      },
+      {
+        "name": "covered_hours",
+        "unit": "h"
+      },
+      {
+        "name": "fault_pct",
+        "unit": "%"
+      },
+      {
+        "name": "window_hours",
+        "unit": "h"
+      },
+      {
+        "name": "proven_on_hours",
+        "unit": "h"
+      },
+      {
+        "name": "proven_off_hours",
+        "unit": "h"
+      },
+      {
+        "name": "unknown_hours",
+        "unit": "h"
+      },
+      {
+        "name": "assessment",
+        "unit": "1"
+      }
+    ]
+  }
+}

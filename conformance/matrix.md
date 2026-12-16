@@ -111,6 +111,10 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.fc8 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc9 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.reset-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.sched-1 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| openfdd.sched-247 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| openfdd.sched-motor-offhrs | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
+| openfdd.short-cycle | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
 | openfdd.trim-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | openfdd.vlv-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | vpacc.airflow | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |

@@ -1,0 +1,217 @@
+{
+  "id": "openfdd.sched-motor-offhrs",
+  "roles": {
+    "required": [
+      {
+        "name": "schedule_runtime_chilled_water_pump_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "schedule_runtime_chilled_water_pump_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_chiller_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_compressor_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_condenser_water_pump_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_cooling_tower_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_occupancy_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_pump_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_supply_fan_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_zone_satisfied_fraction",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirm_seconds",
+      "label": "Confirm time",
+      "description": "Exact registry digits; inclusive range; slider step 300.0 is display only. Source placeholder CONFIRM_SECONDS; seconds/60 resolves renderer confirm_min. No quantization.",
+      "unit": "s",
+      "default": 1800.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    },
+    {
+      "name": "zone_sat_fraction",
+      "label": "Zones satisfied fraction",
+      "description": "Exact registry digits; inclusive range; slider step 0.05 is display only. Source placeholder ZONE_SAT_FRACTION; No quantization.",
+      "unit": "1",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 1.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "`sched_motor_offhrs.sql:21–128`; cookbook `138–160`, ranked helper `113–135`. Choose the first non-null proof **per row**, not the first truthy value: fan status, pump status, chilled-water pump status, chiller status, compressor status; then fan command, chilled-water pump command, condenser-water pump command, tower fan command. Statuses and fan command are on >.05; the last three commands are on >.5. A proven OFF higher-priority role wins over a lower-priority ON role. No current/power or feeder proof appears in this rule. No proof gives unknown.",
+      "A_i = proof known AND occupancy non-null AND zone_satisfied_fraction non-null. raw_i = A_i AND proof_on AND U AND (zone_satisfied_fraction >= 100*zone_sat_fraction - 1e-9). U has SCHED-1's label/numeric rule. Unknown strings count occupied and assessed. The 1e-9 guard is percent units, not fractions. Default fraction=.5, confirm=1800 s. Do not silently convert a supplied .5 satisfied share to 50: source input is percent. Streak E uses physical h in the SQL before final masking; an unassessed row has raw=false, so it cannot carry a true streak. Counted seconds=h*A; fault seconds=counted*confirmed. Unknown rows reduce the denominator; all unknown gives fault_hours=0, covered_hours=0, fault_pct=null. Occupied or proven OFF but known rows remain counted healthy time. Derived zone satisfaction must identify band, included zones, missing-zone treatment, AHU feeder relationship (or plant/site scope), timestamps and aggregation custody. The absent commented SQL analytics path cannot supply these facts automatically."
+    ],
+    "cdlReason": "Portable CDL expressibility for the exact retrospective PostgreSQL profile has not been assessed; metadata only."
+  },
+  "math": {
+    "latex": "A_i=[O_i,U_i,z_i\\ne\\mathrm{NULL}],\\quad R_i=A_i\\land O_i\\land U_i\\land(z_i\\ge100q-10^{-9})",
+    "symbols": [
+      {
+        "symbol": "chilled_water_pump_command",
+        "meaning": "Qualified own-equipment chilled_water_pump_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chilled_water_pump_command"
+      },
+      {
+        "symbol": "chilled_water_pump_operating_status",
+        "meaning": "Qualified own-equipment chilled_water_pump_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chilled_water_pump_operating_status"
+      },
+      {
+        "symbol": "chiller_operating_status",
+        "meaning": "Qualified own-equipment chiller_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chiller_operating_status"
+      },
+      {
+        "symbol": "compressor_operating_status",
+        "meaning": "Qualified own-equipment compressor_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_compressor_operating_status"
+      },
+      {
+        "symbol": "condenser_water_pump_command",
+        "meaning": "Qualified own-equipment condenser_water_pump_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_condenser_water_pump_command"
+      },
+      {
+        "symbol": "cooling_tower_fan_command",
+        "meaning": "Qualified own-equipment cooling_tower_fan_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_cooling_tower_fan_command"
+      },
+      {
+        "symbol": "occupancy_status",
+        "meaning": "Qualified own-equipment occupancy_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_occupancy_status"
+      },
+      {
+        "symbol": "pump_operating_status",
+        "meaning": "Qualified own-equipment pump_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_pump_operating_status"
+      },
+      {
+        "symbol": "supply_fan_command",
+        "meaning": "Qualified own-equipment supply_fan_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_supply_fan_command"
+      },
+      {
+        "symbol": "supply_fan_operating_status",
+        "meaning": "Qualified own-equipment supply_fan_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_supply_fan_operating_status"
+      },
+      {
+        "symbol": "zone_satisfied_fraction",
+        "meaning": "Qualified own-equipment zone_satisfied_fraction; source wire adapter in role-bindings.json",
+        "unit": "%",
+        "role": "schedule_runtime_zone_satisfied_fraction"
+      },
+      {
+        "symbol": "confirm_seconds",
+        "meaning": "Confirm time",
+        "unit": "s",
+        "parameter": "confirm_seconds"
+      },
+      {
+        "symbol": "zone_sat_fraction",
+        "meaning": "Zones satisfied fraction",
+        "unit": "1",
+        "parameter": "zone_sat_fraction"
+      }
+    ]
+  },
+  "pipeline": {
+    "scheduleRuntime": {
+      "profileId": "openfdd-schedule-runtime-pg17.12-source-v1",
+      "sourceId": "SCHED-MOTOR-OFFHRS"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      },
+      {
+        "name": "heldSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "countedSeconds",
+        "unit": "s"
+      }
+    ],
+    "summary": [
+      {
+        "name": "fault_hours",
+        "unit": "h"
+      },
+      {
+        "name": "covered_hours",
+        "unit": "h"
+      },
+      {
+        "name": "fault_pct",
+        "unit": "%"
+      }
+    ]
+  }
+}
