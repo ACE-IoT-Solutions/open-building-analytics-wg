@@ -82,6 +82,7 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
     let mut interval_reasons = BTreeSet::new();
     let mut any_off = false;
     let mut any_unsupported = false;
+    let mut inputs: Inputs = p.iter().map(|(k, v)| (k.clone(), N::Known(*v))).collect();
     for row in 0..n {
         let now = r.times[row] as f64 / 1_000_000.;
         let gap = row > 0 && r.times[row] - r.times[row - 1] != 60_000_000;
@@ -162,7 +163,6 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
             let at = now + offset;
             let end = cuts.get(cut + 1).map(|c| c.0).unwrap_or(duration);
             let seconds = end - offset;
-            let mut inputs: Inputs = p.iter().map(|(k, v)| (k.clone(), N::Known(*v))).collect();
             let mut mean_json = BTreeMap::new();
             for (symbol, bank) in &banks {
                 let current = r.role_number(symbol, row);
