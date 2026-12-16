@@ -2,6 +2,21 @@ import type { Rule as GeneratedRule } from "./generated/cards";
 export type { RuleIndex } from "./generated/cards";
 
 export type Rule = GeneratedRule & {
+  unitarySZVAVNative?: {
+    legacyConditionCount: number;
+    profileId: string;
+    authorityId: string;
+    stateScope: string;
+    examples: {
+      id: string;
+      requestJson: string;
+      url: string;
+      expectedUrl: string;
+      authorityUrl: string;
+      sha256: Record<string, string>;
+    }[];
+    contracts: { path: string; url: string; sha256: string }[];
+  };
   unitaryFCUNative?: {
     id: string;
     requestJson: string;
