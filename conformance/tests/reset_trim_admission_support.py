@@ -183,7 +183,10 @@ def prove_admission(root):
     assert len(old) == 110
     for path in old:
         digest.update(
-            path.relative_to(root).as_posix().encode() + b"\0" + preceding_card_bytes(root, path) + b"\0"
+            path.relative_to(root).as_posix().encode()
+            + b"\0"
+            + preceding_card_bytes(root, path)
+            + b"\0"
         )
     assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
     historical_roles(read(root / "spec/roles/oba-roles.json"))
