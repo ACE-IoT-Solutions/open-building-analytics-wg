@@ -77,7 +77,7 @@
     grammar <- "\\A-?(?:0|[1-9][0-9]*)(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?\\z"
     if (!grepl(grammar, token, perl = TRUE)) fail()
     number <- as.double(token)
-    if (number == 0 && substr(token, 1L, 1L) == "-") number <- -0.0
+    if (number == 0 && substr(token, 1L, 1L) == "-") number <- -abs(number)
     number
   }
   result <- value()
