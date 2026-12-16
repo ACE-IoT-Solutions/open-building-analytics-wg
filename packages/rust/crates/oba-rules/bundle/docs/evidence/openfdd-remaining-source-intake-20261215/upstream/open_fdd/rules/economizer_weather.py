@@ -1,0 +1,224 @@
+"""Weather-aware economizer / mechanical-cooling diagnostics.
+
+Shared helpers for ECON-3, MECH-OAT-1, ECON-6, and related analytics.
+Strict web-weather only — never silently substitute BAS OAT/RH.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+import pandas as pd
+
+from open_fdd.rules.cookbook_catalog import _f, _false, as_bool, norm_cmd
+
+
+def resolve_web_drybulb_dewpoint(d: pd.DataFrame) -> tuple[pd.Series | None, pd.Series | None, str]:
+    """Return (dry_bulb_c, dewpoint_c, source) from web weather columns only.
+
+    Dewpoint comes from ``web-outside-air-dewpoint`` or is calculated from web DB+RH.
+    """
+    from open_fdd.analytics.weather_psychrometrics import dewpoint_c_from_db_rh
+
+    if "weather_service_air_temperature" not in d.columns or not d["weather_service_air_temperature"].notna().any():
+        return None, None, "missing_web_oat"
+    db = pd.to_numeric(d["weather_service_air_temperature"], errors="coerce")
+    if "weather_service_air_dew_point_temperature" in d.columns and d["weather_service_air_dew_point_temperature"].notna().any():
+        dp = pd.to_numeric(d["weather_service_air_dew_point_temperature"], errors="coerce")
+        return db, dp, "web_dewpoint"
+    if "weather_service_air_relative_humidity" in d.columns and d["weather_service_air_relative_humidity"].notna().any():
+        rh = pd.to_numeric(d["weather_service_air_relative_humidity"], errors="coerce")
+        dp = dewpoint_c_from_db_rh(db, rh)
+        return db, dp, "web_db_rh_magnus"
+    return db, None, "missing_web_dewpoint_and_rh"
+
+
+def free_cool_opportunity_mask(
+    db: pd.Series,
+    dp: pd.Series,
+    *,
+    db_min: float = 15.555556,
+    db_max: float = 22.222222,
+    dp_max: float = 15.555556,
+) -> pd.Series:
+    """15.6°C ≤ DB < 22.2°C AND DP < 15.6°C (inclusive low dry-bulb)."""
+    return db.notna() & dp.notna() & (db >= db_min) & (db < db_max) & (dp < dp_max)
+
+
+def mechanical_proof_mask(d: pd.DataFrame, equipment_type: str = "", equipment_id: str = "") -> tuple[pd.Series, str]:
+    """Proven DX / chiller mechanical cooling — never cooling-valve alone."""
+    from open_fdd.analytics.core import mech_cooling_run_mask
+
+    run, kind = mech_cooling_run_mask(
+        d,
+        equipment_type=equipment_type or str(d.attrs.get("equipment_type", "")),
+        equipment_id=equipment_id or str(d.attrs.get("equipment_id", "")),
+    )
+    if run is None:
+        return _false(d.index), ""
+    return run.reindex(d.index).fillna(False).astype(bool), kind
+
+
+def econ3_compute(d: pd.DataFrame, p: dict, poll: float, wx_ok: bool = True) -> pd.Series:
+    """Fault: mech cooling while free cooling available but OA damper not integrated-open.
+
+    Weather: strict web dry-bulb + dewpoint (calculated from web RH if needed).
+    Band: 15.6 ≤ DB < 22.2°C and DP < 15.6°C. Damper must be ≥ integrated threshold (default 90%).
+    """
+    del wx_ok  # web presence is resolved explicitly below
+    if not {"outdoor_air_intake_damper_position_command", "cooling_valve_position_command"}.issubset(d.columns):
+        return _false(d.index)
+    db, dp, src = resolve_web_drybulb_dewpoint(d)
+    if db is None or dp is None:
+        d.attrs["econ3_weather_source"] = src
+        return _false(d.index)
+
+    db_min = _f(p, "econ3_db_min", 15.555556)
+    db_max = _f(p, "econ3_db_max", 22.222222)
+    dp_max = _f(p, "econ3_dp_max", 15.555556)
+    damper_hi = _f(p, "econ3_damper_hi", 0.90)
+
+    econ = norm_cmd(d["outdoor_air_intake_damper_position_command"]).fillna(0)
+    clg = norm_cmd(d["cooling_valve_position_command"]).fillna(0)
+    opportunity = free_cool_opportunity_mask(db, dp, db_min=db_min, db_max=db_max, dp_max=dp_max)
+    mech = clg > 0.01
+    not_integrated = econ < damper_hi
+    raw = opportunity & mech & not_integrated
+    d.attrs["econ3_weather_source"] = src
+    return raw.fillna(False)
+
+
+def econ7_compute(d: pd.DataFrame, p: dict, poll: float) -> pd.Series:
+    """Fault: economizer-OK web weather with cooling demand, but OA damper not economizing.
+
+    Economizer OK: web dew point < 15.555556°C AND dry-bulb < 22.222222°C (above a freeze-guard
+    floor, default 1.666667°C). Dewpoint comes from the web sensor or is calculated from
+    web DB+RH. Cooling demand: cooling valve open OR proven DX/chiller cooling.
+    Expected operation: economizer-only below 15.555556°C DB (see MECH-OAT-1) and
+    mech + integrated economizer in the 60–22.222222°C band (see ECON-3).
+    """
+    del poll
+    if "outdoor_air_intake_damper_position_command" not in d.columns:
+        return _false(d.index)
+    db, dp, src = resolve_web_drybulb_dewpoint(d)
+    d.attrs["econ7_weather_source"] = src
+    if db is None or dp is None:
+        return _false(d.index)
+
+    db_min = _f(p, "econ7_db_min", 1.666667)
+    db_max = _f(p, "econ7_db_max", 22.222222)
+    dp_max = _f(p, "econ7_dp_max", 15.555556)
+    damper_min = _f(p, "econ7_damper_min", 0.50)
+
+    econ_ok = free_cool_opportunity_mask(db, dp, db_min=db_min, db_max=db_max, dp_max=dp_max)
+
+    demand = _false(d.index)
+    has_demand_signal = False
+    if "cooling_valve_position_command" in d.columns and d["cooling_valve_position_command"].notna().any():
+        demand = demand | (norm_cmd(d["cooling_valve_position_command"]).fillna(0) > 0.05)
+        has_demand_signal = True
+    mech, kind = mechanical_proof_mask(d)
+    d.attrs["econ7_proof"] = kind
+    if kind:
+        demand = demand | mech
+        has_demand_signal = True
+    if not has_demand_signal:
+        d.attrs["econ7_skip"] = "missing_cooling_demand_signal"
+        return _false(d.index)
+
+    econ = norm_cmd(d["outdoor_air_intake_damper_position_command"]).fillna(0)
+    return (econ_ok & demand & (econ < damper_min)).fillna(False)
+
+
+def mech_oat1_compute(d: pd.DataFrame, p: dict, poll: float) -> pd.Series:
+    """Fault: proven mechanical cooling while web dry-bulb < 15.555556°C."""
+    del poll
+    db, _dp, src = resolve_web_drybulb_dewpoint(d)
+    d.attrs["mech_oat1_weather_source"] = src
+    if db is None:
+        return _false(d.index)
+    oat_max = _f(p, "mech_oat_max", 15.555556)
+    run, kind = mechanical_proof_mask(d)
+    d.attrs["mech_oat1_proof"] = kind
+    if not kind:
+        return _false(d.index)
+    return (db.notna() & (db < oat_max) & run).fillna(False)
+
+
+HW_PROOF_ROLES = ("pump_operating_status", "supply_hot_water_temperature")
+
+
+def hw_oat1_compute(d: pd.DataFrame, p: dict, poll: float) -> pd.Series:
+    """Fault (#1782, twin of hw_oat_1.sql): hot-water plant proven on while web dry-bulb > hw_oat_min (18.3 °C).
+
+    Proven on per sample: hot-water pump status > 0.05, or hot-water supply temperature > hw_on_min (43.3 °C). The gate
+    is the web dry bulb at each sample, never a daily maximum. Missing web OAT or proof: the runner skips the rule.
+    """
+    del poll
+    db, _dp, src = resolve_web_drybulb_dewpoint(d)
+    d.attrs["hw_oat1_weather_source"] = "web_dry_bulb" if db is not None else src   # dew point is not needed here
+    if db is None:
+        return _false(d.index)
+    on = _false(d.index)
+    kinds = []
+    for role, thr in (("pump_operating_status", 0.05), ("supply_hot_water_temperature", _f(p, "hw_on_min", 43.333333))):
+        if role in d.columns and d[role].notna().any():
+            on = on | (pd.to_numeric(d[role], errors="coerce") > thr)
+            kinds.append(role)
+    d.attrs["hw_oat1_proof"] = "+".join(kinds)
+    return (db.notna() & (db > _f(p, "hw_oat_min", 18.333333)) & on).fillna(False)
+
+
+def econ6_compute(d: pd.DataFrame, p: dict, poll: float) -> pd.Series:
+    """Fault: OA damper above winter min-OA ceiling while web OAT < −3.888889°C."""
+    del poll
+    if "outdoor_air_intake_damper_position_command" not in d.columns:
+        return _false(d.index)
+    db, _dp, src = resolve_web_drybulb_dewpoint(d)
+    d.attrs["econ6_weather_source"] = src
+    if db is None:
+        return _false(d.index)
+    oat_max = _f(p, "econ6_oat_max", -3.888889)
+    damper_max = _f(p, "econ6_damper_max", 0.25)
+    econ = norm_cmd(d["outdoor_air_intake_damper_position_command"]).fillna(0)
+    return (db.notna() & (db < oat_max) & (econ > damper_max)).fillna(False)
+
+
+def chw_noload1_compute(d: pd.DataFrame, p: dict, poll: float) -> pd.Series:
+    """Fault: chiller proven running while building load is satisfied.
+
+    Satisfaction: ``building-zone-load-satisfied`` OR ``building-ahu-load-satisfied``
+    (injected by load_satisfaction before batch run).
+    """
+    del poll
+    run, kind = mechanical_proof_mask(d, equipment_type="CHILLER")
+    d.attrs["chw_noload_proof"] = kind
+    if not kind:
+        return _false(d.index)
+
+    zone_ok = None
+    ahu_ok = None
+    if "zone_load_satisfied_status" in d.columns and d["zone_load_satisfied_status"].notna().any():
+        zone_ok = as_bool(d["zone_load_satisfied_status"])
+    if "air_handling_unit_load_satisfied_status" in d.columns and d["air_handling_unit_load_satisfied_status"].notna().any():
+        ahu_ok = as_bool(d["air_handling_unit_load_satisfied_status"])
+    if zone_ok is None and ahu_ok is None:
+        d.attrs["chw_noload_skip"] = "missing_load_satisfaction"
+        return _false(d.index)
+
+    satisfied = _false(d.index)
+    if zone_ok is not None:
+        satisfied = satisfied | zone_ok.reindex(d.index).fillna(False)
+    if ahu_ok is not None:
+        satisfied = satisfied | ahu_ok.reindex(d.index).fillna(False)
+    return (run & satisfied).fillna(False)
+
+
+def web_weather_missing_reasons(df: pd.DataFrame) -> list[str]:
+    """Roles missing for strict web dry-bulb + dewpoint/RH resolution."""
+    if "weather_service_air_temperature" not in df.columns or not df["weather_service_air_temperature"].notna().any():
+        return ["weather_service_air_temperature"]
+    has_dp = "weather_service_air_dew_point_temperature" in df.columns and df["weather_service_air_dew_point_temperature"].notna().any()
+    has_rh = "weather_service_air_relative_humidity" in df.columns and df["weather_service_air_relative_humidity"].notna().any()
+    if not has_dp and not has_rh:
+        return ["web-outside-air-dewpoint|web-outside-air-humidity"]
+    return []

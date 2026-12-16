@@ -1,0 +1,199 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "equipmentId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000]+$"
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mixed_air_temperature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "const": "mixed_air_temperature"
+            },
+            "sourceUnit": {
+              "const": "DEG_C"
+            }
+          },
+          "required": [
+            "column",
+            "sourceUnit"
+          ]
+        },
+        "return_air_temperature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "const": "return_air_temperature"
+            },
+            "sourceUnit": {
+              "const": "DEG_C"
+            }
+          },
+          "required": [
+            "column",
+            "sourceUnit"
+          ]
+        },
+        "outdoor_air_intake_temperature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "const": "outdoor_air_intake_temperature"
+            },
+            "sourceUnit": {
+              "const": "DEG_C"
+            }
+          },
+          "required": [
+            "column",
+            "sourceUnit"
+          ]
+        },
+        "outdoor_air_intake_minimum": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "outdoor_air_intake_minimum",
+                null
+              ]
+            },
+            "sourceUnit": {
+              "const": "PERCENT"
+            }
+          },
+          "required": [
+            "column",
+            "sourceUnit"
+          ]
+        },
+        "supply_fan_operating_status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "supply_fan_operating_status",
+                null
+              ]
+            },
+            "sourceUnit": {
+              "const": "boolean"
+            }
+          },
+          "required": [
+            "column",
+            "sourceUnit"
+          ]
+        },
+        "supply_fan_command": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "supply_fan_command",
+                null
+              ]
+            },
+            "sourceUnit": {
+              "const": "boolean"
+            }
+          },
+          "required": [
+            "column",
+            "sourceUnit"
+          ]
+        },
+        "operating_status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "operating_status",
+                null
+              ]
+            },
+            "sourceUnit": {
+              "const": "boolean"
+            }
+          },
+          "required": [
+            "column",
+            "sourceUnit"
+          ]
+        }
+      },
+      "required": [
+        "mixed_air_temperature",
+        "return_air_temperature",
+        "outdoor_air_intake_temperature",
+        "outdoor_air_intake_minimum",
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ]
+    },
+    "physicalQualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixtureOrSite": {
+          "enum": [
+            "synthetic-hand-fixture",
+            "site-qualified"
+          ]
+        },
+        "mixingBoxId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mixingTopologyEvidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "temperatureStationEvidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplyFanEvidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolvedProofProvenance": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "fixtureOrSite",
+        "mixingBoxId",
+        "mixingTopologyEvidence",
+        "temperatureStationEvidence",
+        "supplyFanEvidence",
+        "resolvedProofProvenance"
+      ]
+    }
+  },
+  "required": [
+    "equipmentId",
+    "roles",
+    "physicalQualification"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OA-1 exact aggregate binding v1",
+  "$id": "https://openbuildinganalytics.org/spec/minimum-oa/v1/binding.schema.json",
+  "description": ""
+}
