@@ -1,4 +1,4 @@
-/** Actual static downloads and unavailable teaching UI; no native evaluator is substituted. */
+/** Actual immutable downloads and explicit physical-NIM teaching UI; no evaluator substituted. */
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -79,7 +79,7 @@ for (const n of Array.from({ length: 14 }, (_, i) => i + 2)) {
     await page.goto("./#rules/" + id);
     await page
       .getByRole("radio", {
-        name: "Derived raw profile v1 — read only",
+        name: "Derived raw profile v1",
         exact: true,
       })
       .check();
@@ -88,7 +88,7 @@ for (const n of Array.from({ length: 14 }, (_, i) => i + 2)) {
       exact: true,
     });
     await expect(section).toContainText(
-      "Native profile execution is unavailable",
+      "Native Rust SZVAV evaluation is unavailable",
     );
     await expect(section).toContainText(
       "Supplied-state execution is unsupported",
@@ -133,7 +133,7 @@ test("readonly source links remain keyboard accessible at mobile200percent", asy
     document.documentElement.style.zoom = "2";
   });
   const selector = page.getByRole("radio", {
-    name: "Derived raw profile v1 — read only",
+    name: "Derived raw profile v1",
     exact: true,
   });
   await selector.focus();
@@ -143,7 +143,7 @@ test("readonly source links remain keyboard accessible at mobile200percent", asy
     exact: true,
   });
   await expect(section).toContainText(
-    "Native profile execution is unavailable",
+    "Native Rust SZVAV evaluation is unavailable",
   );
   await section
     .getByText("Recursive schemas, diagnostic policies and authority pins", {

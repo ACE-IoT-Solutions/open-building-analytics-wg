@@ -110,6 +110,30 @@ const poison = new Proxy(
     },
   },
 );
+function sourceRefusal(id, code) {
+  return {
+    transportId: "oba-unitary-szvav-json-v1",
+    policyId: "oba-g36-fcu-sz-60s-v1",
+    ruleId: code === "unknown_rule" ? null : id,
+    error: {
+      code,
+      path:
+        code === "request_shape"
+          ? ""
+          : code === "invalid_configuration"
+            ? "/card"
+            : "/ruleId",
+      message:
+        code === "request_shape"
+          ? "Request must be strict JSON."
+          : code === "invalid_configuration"
+            ? "Native card binding is inconsistent."
+            : code === "not_implemented"
+              ? "Native SZVAV implementation is unavailable."
+              : "Unknown SZVAV rule.",
+    },
+  };
+}
 const records = [];
 for (const c of cases) {
   const raw = api.run_unitary_szvav(c.ruleId, c.request),
@@ -161,6 +185,7 @@ for (const id of [
           ? "invalid_configuration"
           : "request_shape",
   );
+  assert.deepEqual(refusal, sourceRefusal(id, refusal.error.code));
   guards.push({ id, error: refusal.error });
 }
 const witness = cases.find((c) => c.id === "fc02-healthy");
@@ -184,7 +209,16 @@ for (const value of [null, undefined, 1, true, [], {}, poison]) {
     assert.equal(refusal.error.path, "");
     assert.equal(refusal.error.message, "Request must be strict JSON.");
   }
+  assert.deepEqual(refusal, sourceRefusal(witness.ruleId, code));
   kinds.push({ kind: typeof value, error: refusal.error });
+}
+for (let index = 2; index <= 15; index++) {
+  const id = `g36.szvav.fc${String(index).padStart(2, "0")}`;
+  assert.throws(() => api.ensure_native(id));
+  assert.throws(() => api.run(id, poison, poison, poison));
+  const card = api.describe(id);
+  assert.equal(card.implementations.rust.status, "not_implemented");
+  assert.equal(card.implementations.rust.path, null);
 }
 const bridge = [];
 for (const fallback of [false, true]) {
@@ -228,6 +262,7 @@ for (const fallback of [false, true]) {
               ? "request_shape"
               : undefined;
       assert.equal(full.error?.code, code);
+      if (code) assert.deepEqual(full, sourceRefusal(witness.ruleId, code));
       bridge.push({ fallback, fragment, code: code ?? null });
     }
   } finally {
