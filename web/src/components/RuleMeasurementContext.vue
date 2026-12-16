@@ -39,7 +39,11 @@ defineProps<{ rule: Rule; highlighted: string }>();
     <EconomizerFigures :figures="rule.economizerFigures || []" />
   </section>
   <ResetTrimDefinition v-else-if="'resetTrim' in rule.pipeline" :rule="rule" />
-  <VpaccDefinition v-else-if="'vpacc' in rule.pipeline" :rule="rule" />
+  <VpaccDefinition
+    v-else-if="'vpacc' in rule.pipeline"
+    :rule="rule"
+    :highlighted="highlighted"
+  />
   <section
     v-else-if="'unitary' in rule.pipeline"
     aria-label="Unitary equipment context"
