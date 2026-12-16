@@ -53,9 +53,21 @@ def main():
     parser.add_argument("--rules", default="*")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--diagnostics-out", type=Path)
+    parser.add_argument("--profile")
     args = parser.parse_args()
     root = repository_root()
     sys.path.insert(0, str(root))
+    if args.profile:
+        if args.rules != "*":
+            raise ValueError("Profile reports require the complete registered manifest; omit --rules")
+        from conformance.profile_runner import run as run_profile
+
+        report, diagnostics = run_profile(root, args.profile, "python")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=2) + "\n")
+        if args.diagnostics_out:
+            args.diagnostics_out.write_text(json.dumps(diagnostics, indent=2) + "\n")
+        return int(any(not row["pass"] for row in report["results"]))
     from conformance.provenance import corpus_digest
 
     results = []

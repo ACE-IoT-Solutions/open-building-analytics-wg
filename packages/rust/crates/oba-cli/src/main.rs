@@ -120,6 +120,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         unitary_fcu::run(&id, option("--request").as_deref())?;
         return Ok(());
     }
+    if args.get(1).map(String::as_str) == Some("profile-metadata") {
+        println!(
+            "{}",
+            json!({"implementationVersion":env!("CARGO_PKG_VERSION"),
+                             "runtimeVersion":env!("OBA_RUST_VERSION")})
+        );
+        return Ok(());
+    }
+    if args.get(1).map(String::as_str) == Some("profile-conformance") {
+        let root = artifact::fixture_root(option("--fixture-root"));
+        let profile = option("--profile").ok_or("profile-conformance requires --profile")?;
+        let out = option("--out").ok_or("profile-conformance requires --out")?;
+        let status = std::process::Command::new("python3")
+            .arg("-m")
+            .arg("conformance.profile_runner")
+            .arg("--profile")
+            .arg(profile)
+            .arg("--language")
+            .arg("rust")
+            .arg("--rust-cli")
+            .arg(std::env::current_exe()?)
+            .arg("--root")
+            .arg(&root)
+            .arg("--out")
+            .arg(out)
+            .current_dir(&root)
+            .status()?;
+        if !status.success() {
+            return Err("Profile conformance refused or failed".into());
+        }
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("unitary-szvav") {
         let id = option("--rule").ok_or("unitary-szvav requires --rule")?;
         unitary_szvav::run(&id, option("--request").as_deref())?;

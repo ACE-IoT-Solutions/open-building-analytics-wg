@@ -21,6 +21,14 @@ def load_reports(paths, root=ROOT):
     reports = []
     for path in paths:
         report = json.loads(path.read_text())
+        if "evaluationProfile" in report or report.get("schemaVersion") == "oba-profile-report-v1":
+            raise ValueError("Profile report cannot enter the global report namespace")
+        if any(
+            r.get("ruleId", "").startswith("g36.szvav.")
+            and r.get("caseId", "").startswith("native:")
+            for r in report.get("results", [])
+        ):
+            raise ValueError("Native profile rows cannot enter global reports")
         jsonschema.validate(report, schema)
         keys = [(r["ruleId"], r["caseId"]) for r in report["results"]]
         if len(keys) != len(set(keys)):
@@ -34,7 +42,13 @@ def load_reports(paths, root=ROOT):
     return reports
 
 
-def build_matrix(reports, root=ROOT) -> dict[str, Any]:
+def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
+    # Disjoint namespaces even for direct callers that bypass loaders.
+    reports = [
+        r
+        for r in reports
+        if "evaluationProfile" not in r and r.get("schemaVersion") != "oba-profile-report-v1"
+    ]
     digest = corpus_digest(root)
     rows = []
     for path in sorted((root / "rules").rglob("card.yaml")):
@@ -140,6 +154,9 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
             elif implementation["status"] != "not_implemented":
                 cell.update(status="failing", reason="Native implementation has no result report.")
             cells[language] = cell
+        from conformance.profile_matrix import profile_cells
+
+        profiles = profile_cells(root, card, profile_reports)
         rows.append(
             {
                 "id": card["id"],
@@ -147,6 +164,7 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
                 "revision": card["revision"],
                 "status": card["status"],
                 "languages": cells,
+                **({"profiles": profiles} if profiles else {}),
             }
         )
     upstream_file = root / "spec/upstream/openfdd.lock.json"
@@ -157,7 +175,12 @@ def build_matrix(reports, root=ROOT) -> dict[str, Any]:
     worktree = subprocess.run(
         ["git", "status", "--porcelain"], cwd=root, text=True, capture_output=True, check=False
     )
+    from conformance.profile_matrix import policy_obligations
+
     return {
+        "policyObligations": policy_obligations(root)
+        if any(r["id"].startswith("g36.szvav.") for r in rows)
+        else {},
         "buildCommit": commit.stdout.strip() if commit.returncode == 0 else None,
         "worktreeDirty": bool(worktree.stdout) if worktree.returncode == 0 else None,
         "upstream": {key: upstream.get(key) for key in ["repository", "commit", "release"]},
@@ -192,9 +215,14 @@ def main() -> int:
     parser.add_argument("reports", nargs="*", type=Path)
     parser.add_argument("--out", type=Path, default=ROOT / "web/public/conformance.json")
     parser.add_argument("--markdown", type=Path, default=ROOT / "conformance/matrix.md")
+    parser.add_argument("--profile-reports", nargs="*", type=Path, default=[])
     args = parser.parse_args()
     paths = args.reports or sorted((ROOT / "conformance/results").glob("*.json"))
-    matrix = build_matrix(load_reports(paths))
+    from conformance.profiles import load_profile_reports
+
+    matrix = build_matrix(
+        load_reports(paths), profile_reports=load_profile_reports(args.profile_reports, ROOT)
+    )
     for path, text in [
         (args.out, json.dumps(matrix, indent=2) + "\n"),
         (args.markdown, markdown(matrix)),
