@@ -17,6 +17,12 @@ NOTES = (
 def historical_bytes(root, path):
     """Restore only three capability preimages and the single typed-input discriminator."""
     relative = path.relative_to(root).as_posix()
+    if relative.startswith("rules/") and path.name == "card.yaml":
+        from conformance.tests.reset_trim_admission_support import preceding_card_bytes
+
+        prior = preceding_card_bytes(root, path)
+        if prior != path.read_bytes():
+            return prior
     if relative.startswith("rules/vpacc/") and path.name == "card.yaml":
         before = (
             root
