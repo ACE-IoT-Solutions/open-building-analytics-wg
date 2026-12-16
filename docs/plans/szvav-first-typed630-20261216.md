@@ -48,9 +48,12 @@ Reviewed standalone identity already available for Root selection:
 source implementation e93ed077 on isolated workplan/szvav-typed-owner-20261216;
 shipping `/tmp/oba-szvav-typed-owner-proof-20261216/positive`;
 WASM b159199d29ddffc9ce938be77dc9c61413389ce26fa63dd7088f9bae7d866443;
-HTTP http://127.0.0.1:4334. Root's integrated candidate at HTTP4337 needs its own final full
-source/WASM/shipping identity, never reuse the standalone identity for different HTTP bytes.
-The final choice is pending Root; this document is not a freeze for either endpoint.
+HTTP http://127.0.0.1:4334. This remains isolated functional proof and will not be timed.
+Root selected the future FINAL integrated typed candidate, after merging the reviewed owner
+and rebuilding. Current HTTP4337/d770 still uses the Value owner and MUST NOT be timed as typed.
+Final candidate source/pkg/dist/WASM/HTTP identity is pending Root; no intermediate artifact
+is authorized. Comparison with historical f8 concerns final viability, not pure causal
+attribution. This document is not an artifact freeze or GO.
 
 Output must be a new separate path, proposed `/tmp/oba-szvav-typed-first630-profile-20261216`.
 Freeze creates it exclusively. Run rechecks the exact source-head and before.json identity,
