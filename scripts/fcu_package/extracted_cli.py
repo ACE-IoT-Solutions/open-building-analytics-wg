@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,9 +41,10 @@ def main():
     parser.add_argument("--proof-root", type=Path, required=True)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--target", type=Path, required=True)
+    parser.add_argument("--out-name", default="extracted-cli")
     args = parser.parse_args()
     proof = args.proof_root.resolve()
-    out = proof / "extracted-cli"
+    out = proof / args.out_name
     out.mkdir(exist_ok=False)
     env = os.environ.copy()
     env.update(
@@ -52,6 +54,11 @@ def main():
         CARGO_INCREMENTAL="0",
     )
     fixture = proof / "source-correct/fixture"
+    workspace = out / "package-workspace"
+    (workspace / "packages/rust").mkdir(parents=True)
+    shutil.copytree(fixture / "packages/rust/crates", workspace / "packages/rust/crates")
+    for name in ("Cargo.toml", "Cargo.lock"):
+        shutil.copyfile(fixture / name, workspace / name)
     positive_core = proof / "source-correct/extracted/oba-rules-0.1.0"
     patch = f'patch.crates-io.oba-rules.path="{positive_core}"'
     run(
@@ -61,13 +68,12 @@ def main():
             "-p",
             "oba-cli",
             "--offline",
-            "--locked",
             "--no-verify",
             "--allow-dirty",
             "--config",
             patch,
         ],
-        fixture,
+        workspace,
         out / "package.log",
         env,
     )
