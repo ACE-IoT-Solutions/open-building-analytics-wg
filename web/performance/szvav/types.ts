@@ -4,6 +4,9 @@ export interface Sample {
   elapsedMs: number;
   complete: boolean;
   error?: string;
+  nativeJson?: string;
+  code?: string;
+  path?: string;
   token?: string;
   coldScope: string;
 }

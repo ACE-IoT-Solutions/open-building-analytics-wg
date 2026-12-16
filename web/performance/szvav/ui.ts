@@ -56,7 +56,6 @@ export async function measureUI(
           if (
             !active ||
             active.getAttribute("data-token") === previous ||
-            !active.getClientRects().length ||
             active.closest('[inert],[hidden],[aria-hidden="true"]')
           )
             return;

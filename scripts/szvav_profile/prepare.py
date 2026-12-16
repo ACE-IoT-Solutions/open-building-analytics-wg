@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import shutil
 
 ROOT = Path(__file__).resolve().parents[2]
 TRACE = [
@@ -24,6 +25,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     out = args.out.resolve()
+    if shutil.disk_usage(out.parent).free < 3 * 1024**3:
+        raise RuntimeError("Preparation paused below 3 GiB headroom")
     out.mkdir(exist_ok=False)
     authority = ROOT / "docs/evidence/szvav-large-hand-authority-20261216"
     pins = []
@@ -61,6 +64,8 @@ def main():
 
     rules = []
     for number in range(2, 16):
+        if shutil.disk_usage(out).free < 3 * 1024**3:
+            raise RuntimeError("Preparation paused below 3 GiB headroom")
         recipe = next(r for r in recipes if r["id"] == f"fc{number:02}-default-healthy")
         assert not recipe["cuts"]
         rule = dict(ruleId=recipe["ruleId"], recipe=recipe["id"], ui=[], worker=[])

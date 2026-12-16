@@ -41,6 +41,8 @@ export async function measureWorker(
         complete = false,
         error: string | undefined,
         token: string | undefined;
+      let nativeError: { nativeJson?: string; code?: string; path?: string } =
+        {};
       try {
         const s = await engine.evaluate(fixture.ruleId, fixture.requestJson);
         elapsedMs = performance.now() - began;
@@ -56,6 +58,18 @@ export async function measureWorker(
       } catch (e) {
         elapsedMs ??= performance.now() - began;
         error = String(e);
+        if (e && typeof e === "object") {
+          const detail = e as {
+            nativeJson?: string;
+            code?: string;
+            path?: string;
+          };
+          nativeError = {
+            ...(detail.nativeJson ? { nativeJson: detail.nativeJson } : {}),
+            ...(detail.code ? { code: detail.code } : {}),
+            ...(detail.path !== undefined ? { path: detail.path } : {}),
+          };
+        }
       }
       const record: Sample = {
         phase: "worker",
@@ -63,6 +77,7 @@ export async function measureWorker(
         elapsedMs: elapsedMs ?? performance.now() - began,
         complete,
         ...(error ? { error } : {}),
+        ...nativeError,
         ...(token ? { token } : {}),
         coldScope:
           samples.length === 0

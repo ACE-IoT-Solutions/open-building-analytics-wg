@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  statfsSync,
   writeFileSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
@@ -38,6 +39,11 @@ for (const rule of index.rules)
   test(`${rule.ruleId} FIRST coldUI20/full200x2 and worker25 true2k`, async ({
     page,
   }, info) => {
+    const disk = statfsSync(out);
+    assert.ok(
+      disk.bavail * disk.bsize >= 3 * 1024 ** 3,
+      "Stage paused below 3GiB; no timing below2GiB",
+    );
     const folder = join(out, rule.ruleId);
     mkdirSync(folder, { recursive: false });
     const samplesPath = join(folder, "samples.jsonl");
@@ -174,6 +180,8 @@ for (const rule of index.rules)
       ui,
       worker,
       proofErrors,
+      workerBootError: workerResult.bootError,
+      workerExportError: workerResult.exportError,
       observed: {
         workers: ledger.workers,
         evaluateRPCs: evaluations.length,

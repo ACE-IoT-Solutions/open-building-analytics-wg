@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import urllib.request
 
@@ -81,6 +82,8 @@ def main():
     parser.add_argument("--go")
     args = parser.parse_args()
     out, cohorts = args.out.resolve(), args.cohorts.resolve()
+    if args.action in {"freeze", "run"} and shutil.disk_usage(out.parent).free < 3 * 1024**3:
+        raise RuntimeError("Stage paused below 3 GiB; no timing below 2 GiB")
     if args.action == "freeze":
         out.mkdir(exist_ok=False)
         assert digest(POSITIVE / "pkg/oba_wasm_bg.wasm") == WASM
