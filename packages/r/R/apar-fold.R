@@ -1,21 +1,28 @@
 .oba_apar_diagnostic_names <- function(description) {
-  sort(c(unname(description$diagnostics), "inputEligibility", "knownContextElapsedSeconds",
+  sort(c(
+    unname(description$diagnostics), "inputEligibility", "knownContextElapsedSeconds",
     "mode", "modeElapsedSeconds", "normalizedCoolingCommand", "normalizedHeatingCommand",
     "normalizedMixingCommand", "occupancyElapsedSeconds", "occupied", "trueElapsedSeconds",
-    "unrepresentableArithmetic", if (description$number == 28L) "transitionCount"), method = "radix")
+    "unrepresentableArithmetic", if (description$number == 28L) "transitionCount"
+  ), method = "radix")
 }
 
 .oba_apar_input_eligibility <- function(number, banks, parameters) {
-  if (!number %in% c(2L, 18L)) return(list(eligible = TRUE, arithmetic = FALSE))
+  if (!number %in% c(2L, 18L)) {
+    return(list(eligible = TRUE, arithmetic = FALSE))
+  }
   if (is.na(banks[["R"]]) || is.na(banks[["O"]])) {
     return(list(eligible = NA, arithmetic = FALSE))
   }
-  tryCatch({
-    eligible <- abs(.oba_apar_sub(banks[["R"]], banks[["O"]])) >=
-      parameters$minimumTemperatureDifference &&
-      .oba_apar_sub(banks[["O"]], banks[["R"]]) != 0
-    list(eligible = eligible, arithmetic = FALSE)
-  }, oba_apar_arithmetic = function(error) list(eligible = NA, arithmetic = TRUE))
+  tryCatch(
+    {
+      eligible <- abs(.oba_apar_sub(banks[["R"]], banks[["O"]])) >=
+        parameters$minimumTemperatureDifference &&
+        .oba_apar_sub(banks[["O"]], banks[["R"]]) != 0
+      list(eligible = eligible, arithmetic = FALSE)
+    },
+    oba_apar_arithmetic = function(error) list(eligible = NA, arithmetic = TRUE)
+  )
 }
 
 .oba_apar_fold <- function(input, binding, contract) {
@@ -26,8 +33,10 @@
   raw <- confirmed <- rep(NA, n)
   reasons <- rep(NA_character_, n)
   occupied <- modes <- rep(NA_real_, n)
-  diagnostics <- stats::setNames(lapply(.oba_apar_diagnostic_names(description),
-    function(name) rep(NA_real_, n)), .oba_apar_diagnostic_names(description))
+  diagnostics <- stats::setNames(lapply(
+    .oba_apar_diagnostic_names(description),
+    function(name) rep(NA_real_, n)
+  ), .oba_apar_diagnostic_names(description))
   state <- .oba_apar_new_state(description)
   for (i in seq_along(times)) {
     now <- times[i]
@@ -39,8 +48,10 @@
     state <- .oba_apar_state_context(state, context, now, description)
     arithmetic <- FALSE
     comparison <- list(raw = NA, eligible = TRUE, arithmetic = FALSE)
-    eligibility <- list(eligible = if (description$number %in% c(2L, 18L)) NA else TRUE,
-      arithmetic = FALSE)
+    eligibility <- list(
+      eligible = if (description$number %in% c(2L, 18L)) NA else TRUE,
+      arithmetic = FALSE
+    )
     transitions <- NA_real_
     if (!is.na(context$mode)) {
       updated <- .oba_apar_update_banks(state, current$values, p$smoothingWeight)
@@ -53,16 +64,21 @@
       if (now - state$known_since >= 3600) transitions <- as.double(length(state$changes))
       comparison_ready <- context$mode %in% description$modes &&
         now - state$occupied_since >= p$occupancyDelaySeconds &&
-        (if (description$number == 28L) now - state$known_since >= 3600 else
-          now - state$mode_since >= p$modeDelaySeconds)
+        (if (description$number == 28L) {
+          now - state$known_since >= 3600
+        } else {
+          now - state$mode_since >= p$modeDelaySeconds
+        })
       if (comparison_ready && !anyNA(current$values) && !anyNA(processed) &&
-          (description$number != 28L || !is.na(transitions))) {
+            (description$number != 28L || !is.na(transitions))) {
         comparison <- .oba_apar_predicate(description$number, processed, p, transitions)
         arithmetic <- arithmetic || comparison$arithmetic
       }
     }
-    reason <- .oba_apar_gate_reason(context, description, current$values, state, now,
-      p, comparison, arithmetic)
+    reason <- .oba_apar_gate_reason(
+      context, description, current$values, state, now,
+      p, comparison, arithmetic
+    )
     if (is.null(reason)) raw[i] <- comparison$raw else reasons[i] <- reason
     confirmation <- .oba_apar_confirm(state, raw[i], now, description$number, p$ruleDelaySeconds)
     state <- confirmation$state
@@ -79,8 +95,10 @@
     for (symbol in description$symbols) {
       diagnostics[[description$diagnostics[[symbol]]]][i] <- state$banks[[symbol]]
     }
-    normalized_names <- c(h = "normalizedHeatingCommand", c = "normalizedCoolingCommand",
-      d = "normalizedMixingCommand")
+    normalized_names <- c(
+      h = "normalizedHeatingCommand", c = "normalizedCoolingCommand",
+      d = "normalizedMixingCommand"
+    )
     if (!is.na(context$occupied) && context$occupied == 1 && !is.na(context$mode)) {
       merged_normalized <- current$normalized
       for (symbol in intersect(names(context$normalized), names(merged_normalized))) {
@@ -91,9 +109,11 @@
       }
     }
   }
-  list(raw = raw, confirmed = confirmed, diagnostics = diagnostics,
+  list(
+    raw = raw, confirmed = confirmed, diagnostics = diagnostics,
     timeline = list(timestamps = times, raw = raw, confirmed = confirmed),
-    summary = .oba_apar_summary(times, occupied, modes, description$modes, raw, confirmed, reasons))
+    summary = .oba_apar_summary(times, occupied, modes, description$modes, raw, confirmed, reasons)
+  )
 }
 
 .oba_apar_evaluate <- function(rule_id, inputs, binding, params = list()) {

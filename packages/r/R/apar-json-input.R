@@ -19,12 +19,15 @@
         state$i <- state$i + 1L
         token <- paste(characters[start:(state$i - 1L)], collapse = "")
         return(tryCatch(jsonlite::fromJSON(token, simplifyVector = FALSE),
-          error = function(error) fail()))
+          error = function(error) fail()
+        ))
       }
       if (character == "\\") {
         state$i <- state$i + 1L
         if (state$i > n) fail()
-      } else if (utf8ToInt(character) < 32L) fail()
+      } else if (utf8ToInt(character) < 32L) {
+        fail()
+      }
       state$i <- state$i + 1L
     }
     fail()
@@ -33,7 +36,9 @@
     skip()
     if (state$i > n) fail()
     character <- characters[state$i]
-    if (character == '"') return(string())
+    if (character == '"') {
+      return(string())
+    }
     if (character %in% c("{", "[")) {
       object <- character == "{"
       close <- if (object) "}" else "]"
@@ -53,7 +58,9 @@
             if (state$i > n || characters[state$i] != ":") fail()
             state$i <- state$i + 1L
             result[key] <- list(value())
-          } else result[length(result) + 1L] <- list(value())
+          } else {
+            result[length(result) + 1L] <- list(value())
+          }
           skip()
           if (state$i > n) fail()
           delimiter <- characters[state$i]
@@ -71,9 +78,15 @@
     }
     if (state$i == start) fail()
     token <- paste(characters[start:(state$i - 1L)], collapse = "")
-    if (token == "null") return(NULL)
-    if (token == "true") return(TRUE)
-    if (token == "false") return(FALSE)
+    if (token == "null") {
+      return(NULL)
+    }
+    if (token == "true") {
+      return(TRUE)
+    }
+    if (token == "false") {
+      return(FALSE)
+    }
     grammar <- "\\A-?(?:0|[1-9][0-9]*)(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?\\z"
     if (!grepl(grammar, token, perl = TRUE)) fail()
     number <- as.double(token)

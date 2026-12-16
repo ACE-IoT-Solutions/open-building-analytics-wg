@@ -1,7 +1,8 @@
 .oba_apar_admission <- function(rule_id, streaming) {
   .oba_apar_selector(rule_id)
-  card <- tryCatch(oba_describe(rule_id), error = function(error)
-    .oba_apar_error("not_implemented", "/ruleId", "APAR metadata is unavailable"))
+  card <- tryCatch(oba_describe(rule_id), error = function(error) {
+    .oba_apar_error("not_implemented", "/ruleId", "APAR metadata is unavailable")
+  })
   if (is.null(card$pipeline$apar) || !.oba_r_admitted(card)) {
     .oba_apar_error("not_implemented", "/ruleId", "no admitted native R APAR capability")
   }
@@ -14,21 +15,31 @@
 .oba_apar_available_rules <- function() {
   ids <- sprintf("apar.r%02d", 1:28)
   directory <- system.file("cards", package = "openbuildinganalytics")
-  if (!nzchar(directory)) return(character())
-  ids[vapply(seq_along(ids), function(i) .oba_apar_card_available(
-    file.path(directory, paste0(ids[i], ".json")), ids[i], i), FALSE)]
+  if (!nzchar(directory)) {
+    return(character())
+  }
+  ids[vapply(seq_along(ids), function(i) {
+    .oba_apar_card_available(
+      file.path(directory, paste0(ids[i], ".json")), ids[i], i
+    )
+  }, FALSE)]
 }
 
 .oba_apar_card_available <- function(path, id, number) {
-  if (!file.exists(path)) return(FALSE)
-  tryCatch({
-    card <- jsonlite::fromJSON(path, simplifyVector = FALSE)
-    is.list(card) && identical(card$id, id) && is.list(card$pipeline) &&
-      is.list(card$pipeline$apar) &&
-      identical(card$pipeline$apar$policyId, "oba-apar-table-v1") &&
-      !is.na(.oba_apar_number(card$pipeline$apar$ruleNumber)) &&
-      .oba_apar_number(card$pipeline$apar$ruleNumber) == number && .oba_r_admitted(card)
-  }, error = function(error) FALSE)
+  if (!file.exists(path)) {
+    return(FALSE)
+  }
+  tryCatch(
+    {
+      card <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+      is.list(card) && identical(card$id, id) && is.list(card$pipeline) &&
+        is.list(card$pipeline$apar) &&
+        identical(card$pipeline$apar$policyId, "oba-apar-table-v1") &&
+        !is.na(.oba_apar_number(card$pipeline$apar$ruleNumber)) &&
+        .oba_apar_number(card$pipeline$apar$ruleNumber) == number && .oba_r_admitted(card)
+    },
+    error = function(error) FALSE
+  )
 }
 
 #' Evaluate one explicitly bound APAR AHU batch
@@ -65,8 +76,10 @@ oba_run_apar <- function(rule_id, inputs, binding, params = list(), streaming = 
   inputs$timestamps <- .oba_apar_clock_transport(inputs$timestamps)
   input <- .oba_apar_input(inputs, resolved, contract$description)
   result <- .oba_apar_fold(input, resolved, contract)
-  frame <- data.frame(timestamp_utc = input$timestamps, raw = result$raw,
-    confirmed = result$confirmed, stringsAsFactors = FALSE)
+  frame <- data.frame(
+    timestamp_utc = input$timestamps, raw = result$raw,
+    confirmed = result$confirmed, stringsAsFactors = FALSE
+  )
   attr(frame, "diagnostics") <- result$diagnostics
   attr(frame, "timeline") <- result$timeline
   attr(frame, "summary") <- result$summary
@@ -85,7 +98,9 @@ oba_run_apar <- function(rule_id, inputs, binding, params = list(), streaming = 
 }
 
 .oba_apar_wire_fields <- function(result) {
-  list(raw = as.list(result$raw), confirmed = as.list(result$confirmed),
+  list(
+    raw = as.list(result$raw), confirmed = as.list(result$confirmed),
     diagnostics = lapply(result$diagnostics, as.list),
-    timeline = lapply(result$timeline, as.list), summary = result$summary)
+    timeline = lapply(result$timeline, as.list), summary = result$summary
+  )
 }

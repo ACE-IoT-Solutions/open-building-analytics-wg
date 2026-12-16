@@ -1,11 +1,15 @@
 .oba_apar_new_state <- function(description) {
-  list(occupied_since = NA_real_, mode_since = NA_real_, known_since = NA_real_,
+  list(
+    occupied_since = NA_real_, mode_since = NA_real_, known_since = NA_real_,
     previous_mode = NA_real_, true_since = NA_real_, changes = numeric(),
-    banks = stats::setNames(rep(NA_real_, length(description$symbols)), description$symbols))
+    banks = stats::setNames(rep(NA_real_, length(description$symbols)), description$symbols)
+  )
 }
 
 .oba_apar_state_context <- function(state, context, now, description) {
-  if (is.na(context$occupied) || context$occupied == 0) return(.oba_apar_new_state(description))
+  if (is.na(context$occupied) || context$occupied == 0) {
+    return(.oba_apar_new_state(description))
+  }
   if (is.na(state$occupied_since)) state$occupied_since <- now
   if (is.na(context$mode)) {
     state$mode_since <- NA_real_
@@ -40,8 +44,10 @@
     } else if (is.na(previous)) {
       state$banks[[symbol]] <- value
     } else {
-      next_value <- tryCatch(.oba_apar_add(.oba_apar_mul(weight, value),
-        .oba_apar_mul(1 - weight, previous)), oba_apar_arithmetic = function(error) NA_real_)
+      next_value <- tryCatch(.oba_apar_add(
+        .oba_apar_mul(weight, value),
+        .oba_apar_mul(1 - weight, previous)
+      ), oba_apar_arithmetic = function(error) NA_real_)
       if (is.na(next_value)) arithmetic <- TRUE
       state$banks[[symbol]] <- next_value
     }
@@ -55,17 +61,37 @@
 
 .oba_apar_gate_reason <- function(context, description, current, state, now,
                                   parameters, comparison, arithmetic) {
-  if (is.na(context$occupied)) return("unknown_occupancy")
-  if (context$occupied == 0) return("unoccupied")
-  if (is.na(context$mode)) return("unknown_context")
-  if (!context$mode %in% description$modes) return("unsupported_operating_mode")
-  if (arithmetic) return("unrepresentable_arithmetic")
-  if (anyNA(current)) return("missing_required_input")
-  if (!comparison$eligible) return("input_ineligible")
-  if (now - state$occupied_since < parameters$occupancyDelaySeconds) return("occupancy_delay")
+  if (is.na(context$occupied)) {
+    return("unknown_occupancy")
+  }
+  if (context$occupied == 0) {
+    return("unoccupied")
+  }
+  if (is.na(context$mode)) {
+    return("unknown_context")
+  }
+  if (!context$mode %in% description$modes) {
+    return("unsupported_operating_mode")
+  }
+  if (arithmetic) {
+    return("unrepresentable_arithmetic")
+  }
+  if (anyNA(current)) {
+    return("missing_required_input")
+  }
+  if (!comparison$eligible) {
+    return("input_ineligible")
+  }
+  if (now - state$occupied_since < parameters$occupancyDelaySeconds) {
+    return("occupancy_delay")
+  }
   if (description$number == 28L) {
-    if (now - state$known_since < 3600) return("transition_window_warmup")
-  } else if (now - state$mode_since < parameters$modeDelaySeconds) return("mode_delay")
+    if (now - state$known_since < 3600) {
+      return("transition_window_warmup")
+    }
+  } else if (now - state$mode_since < parameters$modeDelaySeconds) {
+    return("mode_delay")
+  }
   NULL
 }
 

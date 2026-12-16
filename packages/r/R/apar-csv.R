@@ -16,7 +16,9 @@
           quoted <- FALSE
           closed <- TRUE
         }
-      } else cell <- paste0(cell, character)
+      } else {
+        cell <- paste0(cell, character)
+      }
     } else if (character == "," || character %in% c("\r", "\n")) {
       nonempty_record <- length(fields) > 0L || started || closed || nzchar(cell)
       fields <- c(fields, cell)
@@ -47,7 +49,9 @@
 
 .oba_apar_csv_number <- function(value) {
   value <- trimws(value, whitespace = "[ \t\r\n]")
-  if (!nzchar(value)) return(NULL)
+  if (!nzchar(value)) {
+    return(NULL)
+  }
   grammar <- "\\A[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?\\z"
   if (grepl(grammar, value, perl = TRUE)) as.double(value) else value
 }
@@ -57,20 +61,29 @@
   records <- .oba_apar_csv_records(rawToChar(bytes))
   if (!length(records)) .oba_apar_error("invalid_input", "/csv", "missing CSV header")
   header <- records[[1]]
-  if (!length(header) || header[1] != "timestamp_utc" || anyDuplicated(header) || any(!nzchar(header))) {
-    .oba_apar_error("invalid_input", "/csv/header", "expected unique columns and timestamp_utc first")
+  if (!length(header) || header[1] != "timestamp_utc" ||
+        anyDuplicated(header) || any(!nzchar(header))) {
+    .oba_apar_error(
+      "invalid_input", "/csv/header", "expected unique columns and timestamp_utc first"
+    )
   }
   rows <- records[-1L]
   times <- vector("list", length(rows))
-  columns <- stats::setNames(lapply(header[-1L], function(name) vector("list", length(rows))), header[-1L])
+  columns <- stats::setNames(
+    lapply(header[-1L], function(name) vector("list", length(rows))), header[-1L]
+  )
   for (i in seq_along(rows)) {
     if (length(rows[[i]]) != length(header)) {
-      .oba_apar_error("invalid_input", paste0("/rows/", i - 1L), "CSV row width differs from header")
+      .oba_apar_error(
+        "invalid_input", paste0("/rows/", i - 1L), "CSV row width differs from header"
+      )
     }
     times[[i]] <- rows[[i]][1]
     for (j in seq_along(columns)) {
       value <- rows[[i]][j + 1L]
-      columns[[j]][i] <- list(if (header[j + 1L] == "equipment_id") value else .oba_apar_csv_number(value))
+      columns[[j]][i] <- list(
+        if (header[j + 1L] == "equipment_id") value else .oba_apar_csv_number(value)
+      )
     }
   }
   list(timestamps = times, columns = columns)

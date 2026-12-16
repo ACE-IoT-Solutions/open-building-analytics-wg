@@ -1,7 +1,7 @@
 .oba_apar_selector <- function(rule_id) {
   if (is.object(rule_id) || !is.character(rule_id) || length(rule_id) != 1L ||
-      !is.null(dim(rule_id)) || is.na(rule_id) ||
-      !grepl("\\Aapar[.]r(0[1-9]|1[0-9]|2[0-8])\\z", rule_id, perl = TRUE)) {
+        !is.null(dim(rule_id)) || is.na(rule_id) ||
+        !grepl("\\Aapar[.]r(0[1-9]|1[0-9]|2[0-8])\\z", rule_id, perl = TRUE)) {
     .oba_apar_error("not_implemented", "/ruleId", "unknown APAR rule")
   }
   as.integer(sub("apar.r", "", rule_id, fixed = TRUE))
@@ -16,26 +16,43 @@
     c("c", "h", "d"), c("h", "c"), c("h", "d"), c("d", "c"),
     c("S", "SP"), c("M", "R", "O"), c("M", "R", "O"), character()
   )[[number]]
-  roles <- c(S = "discharge_air_temperature", M = "mixed_air_temperature",
+  roles <- c(
+    S = "discharge_air_temperature", M = "mixed_air_temperature",
     O = "outdoor_air_intake_temperature", R = "return_air_temperature",
     SP = "discharge_air_temperature_setpoint", h = "heating_valve_position_command",
-    c = "cooling_valve_position_command", d = "outdoor_air_intake_damper_position_command")
-  diagnostics <- c(S = "averagedSupplyAirTemperature", M = "averagedMixedAirTemperature",
+    c = "cooling_valve_position_command", d = "outdoor_air_intake_damper_position_command"
+  )
+  diagnostics <- c(
+    S = "averagedSupplyAirTemperature", M = "averagedMixedAirTemperature",
     O = "averagedOutdoorAirTemperature", R = "averagedReturnAirTemperature",
     SP = "averagedSupplyAirTemperatureSetpoint", h = "averagedHeatingCommand",
-    c = "averagedCoolingCommand", d = "averagedMixingCommand")
-  modes <- if (number <= 4L) 1 else if (number <= 7L) 2 else if (number <= 14L) 3 else
-    if (number <= 20L) 4 else if (number <= 24L) 5 else 1:5
-  list(number = number, symbols = symbols, roles = roles[symbols],
+    c = "averagedCoolingCommand", d = "averagedMixingCommand"
+  )
+  modes <- if (number <= 4L) {
+    1
+  } else if (number <= 7L) {
+    2
+  } else if (number <= 14L) {
+    3
+  } else if (number <= 20L) {
+    4
+  } else if (number <= 24L) {
+    5
+  } else {
+    1:5
+  }
+  list(
+    number = number, symbols = symbols, roles = roles[symbols],
     diagnostics = diagnostics[symbols], modes = modes,
-    changeover = number %in% c(9L, 15L))
+    changeover = number %in% c(9L, 15L)
+  )
 }
 
 .oba_apar_contract <- function(rule_id, params) {
   number <- .oba_apar_selector(rule_id)
   card <- oba_describe(rule_id)
   if (!identical(card$pipeline$apar$policyId, "oba-apar-table-v1") ||
-      !is.numeric(card$pipeline$apar$ruleNumber) || card$pipeline$apar$ruleNumber != number) {
+        !is.numeric(card$pipeline$apar$ruleNumber) || card$pipeline$apar$ruleNumber != number) {
     .oba_apar_config_error("/pipeline/apar", "card identity does not match APAR policy")
   }
   definitions <- card$parameters
@@ -56,7 +73,8 @@
   keys <- c("heating", "cooling", "mixing")
   .oba_apar_object(value, keys, keys, path)
   expected <- unlist(parameters[c("heatingTolerance", "coolingTolerance", "damperTolerance")],
-    use.names = FALSE)
+    use.names = FALSE
+  )
   actual <- vapply(keys, function(key) .oba_apar_number(value[[key]]), 0.0)
   for (i in seq_along(keys)) {
     if (is.na(actual[i]) || actual[i] < 0 || actual[i] >= 0.5 || actual[i] != expected[i]) {
@@ -85,8 +103,10 @@
     result[[name]] <- .oba_apar_text(value[[name]], paste0(path, "/", name))
   }
   if ("minimumMixingCommand" %in% names(value)) {
-    result$minimumMixingCommand <- .oba_apar_endpoint(value$minimumMixingCommand,
-      paste0(path, "/minimumMixingCommand"))
+    result$minimumMixingCommand <- .oba_apar_endpoint(
+      value$minimumMixingCommand,
+      paste0(path, "/minimumMixingCommand")
+    )
   }
   result
 }

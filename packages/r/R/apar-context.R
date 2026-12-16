@@ -14,9 +14,13 @@
       values[[symbol]] <- value / 100
       if (symbol == "d") {
         endpoint <- source$minimumMixingCommand
-        minimum <- if (!is.null(endpoint$constant)) endpoint$constant else
-          if (!is.null(endpoint$column))
-            .oba_apar_number(.oba_apar_cell(columns, endpoint$column, row)) else NA_real_
+        minimum <- if (!is.null(endpoint$constant)) {
+          endpoint$constant
+        } else if (!is.null(endpoint$column)) {
+          .oba_apar_number(.oba_apar_cell(columns, endpoint$column, row))
+        } else {
+          NA_real_
+        }
         if (is.na(minimum)) {
           reasons[[symbol]] <- "missing_endpoint"
           values[[symbol]] <- NA_real_
@@ -58,10 +62,17 @@
       eh <- tolerances$heating
       ec <- tolerances$cooling
       ed <- tolerances$mixing
-      result$mode <- if (h > eh && d < ed && c < ec) 1 else
-        if (h < eh && ed < d && d < 1 - ed && c < ec) 2 else
-        if (h < eh && d > 1 - ed && c > ec) 3 else
-        if (h < eh && d < ed && c > ec) 4 else 5
+      result$mode <- if (h > eh && d < ed && c < ec) {
+        1
+      } else if (h < eh && ed < d && d < 1 - ed && c < ec) {
+        2
+      } else if (h < eh && d > 1 - ed && c > ec) {
+        3
+      } else if (h < eh && d < ed && c > ec) {
+        4
+      } else {
+        5
+      }
       result$normalized <- normalized$values
     }
   }
@@ -105,13 +116,17 @@
     if (symbol %in% c("h", "c", "d")) {
       values[[symbol]] <- normalized$values[[symbol]]
     } else {
-      values[[symbol]] <- .oba_apar_number(.oba_apar_cell(columns,
-        description$roles[[symbol]], row))
+      values[[symbol]] <- .oba_apar_number(.oba_apar_cell(
+        columns,
+        description$roles[[symbol]], row
+      ))
     }
   }
   if (description$changeover) {
-    values <- c(values, co = .oba_apar_number(.oba_apar_cell(columns,
-      "apar_economizer_changeover_temperature", row)))
+    values <- c(values, co = .oba_apar_number(.oba_apar_cell(
+      columns,
+      "apar_economizer_changeover_temperature", row
+    )))
   }
   list(values = values, normalized = normalized$values)
 }

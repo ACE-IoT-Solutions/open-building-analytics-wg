@@ -1,6 +1,8 @@
 .oba_apar_binding <- function(binding, contract) {
-  required <- c("classifierId", "equipmentId", "topology", "occupancyColumn", "tolerances",
-    "commands", "mode")
+  required <- c(
+    "classifierId", "equipmentId", "topology", "occupancyColumn", "tolerances",
+    "commands", "mode"
+  )
   .oba_apar_object(binding, required, required, "")
   if (!identical(binding$classifierId, "oba-apar-context-v1")) {
     .oba_apar_config_error("/classifierId")
@@ -17,25 +19,33 @@
   binding$commands <- .oba_apar_command_binding(binding$commands, "/commands", command_keys)
   mode <- binding$mode
   if (!is.list(mode) || is.object(mode) || identical(attr(mode, "oba_json_kind"), "array") ||
-      (length(mode) && is.null(names(mode)))) .oba_apar_config_error("/mode", "expected an object")
+        (length(mode) && is.null(names(mode)))) {
+    .oba_apar_config_error("/mode", "expected an object")
+  }
   if (!identical(mode$kind, "supplied") && !identical(mode$kind, "derived")) {
     .oba_apar_config_error("/mode/kind")
   }
   if (identical(mode$kind, "supplied")) {
-    .oba_apar_object(mode, c("kind", "column", "provenance"),
-      c("kind", "column", "provenance"), "/mode")
+    .oba_apar_object(
+      mode, c("kind", "column", "provenance"),
+      c("kind", "column", "provenance"), "/mode"
+    )
     mode$column <- .oba_apar_text(mode$column, "/mode/column")
     provenance <- mode$provenance
-    .oba_apar_object(provenance, c("classifierId", "policyId", "tolerances"),
-      c("classifierId", "policyId", "tolerances"), "/mode/provenance")
+    .oba_apar_object(
+      provenance, c("classifierId", "policyId", "tolerances"),
+      c("classifierId", "policyId", "tolerances"), "/mode/provenance"
+    )
     if (!identical(provenance$classifierId, "oba-apar-context-v1")) {
       .oba_apar_config_error("/mode/provenance/classifierId")
     }
     if (!identical(provenance$policyId, "oba-apar-table-v1")) {
       .oba_apar_config_error("/mode/provenance/policyId")
     }
-    mode$provenance$tolerances <- .oba_apar_tolerances(provenance$tolerances,
-      contract$parameters, "/mode/provenance/tolerances")
+    mode$provenance$tolerances <- .oba_apar_tolerances(
+      provenance$tolerances,
+      contract$parameters, "/mode/provenance/tolerances"
+    )
   } else {
     keys <- c("heatingColumn", "coolingColumn", "mixingColumn", "minimumMixingCommand")
     .oba_apar_object(mode, c("kind", keys), c("kind", keys), "/mode")
@@ -53,10 +63,13 @@
 
 .oba_apar_required_columns <- function(binding, description) {
   result <- c(binding$occupancyColumn, unname(description$roles[
-    !description$symbols %in% c("h", "c", "d")]))
+    !description$symbols %in% c("h", "c", "d")
+  ]))
   if (description$changeover) result <- c(result, "apar_economizer_changeover_temperature")
   if (identical(binding$mode$kind, "supplied")) result <- c(result, binding$mode$column)
-  for (source in list(binding$commands, if (identical(binding$mode$kind, "derived")) binding$mode)) {
+  for (source in list(
+    binding$commands, if (identical(binding$mode$kind, "derived")) binding$mode
+  )) {
     if (is.null(source)) next
     for (key in c("heatingColumn", "coolingColumn", "mixingColumn")) {
       if (!is.null(source[[key]])) result <- c(result, source[[key]])

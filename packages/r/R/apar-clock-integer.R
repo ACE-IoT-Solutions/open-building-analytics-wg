@@ -6,7 +6,9 @@
 .oba_apar_digits_compare <- function(a, b) {
   a <- .oba_apar_digits(a)
   b <- .oba_apar_digits(b)
-  if (nchar(a) != nchar(b)) return(sign(nchar(a) - nchar(b)))
+  if (nchar(a) != nchar(b)) {
+    return(sign(nchar(a) - nchar(b)))
+  }
   if (identical(a, b)) 0 else if (a < b) -1 else 1
 }
 
@@ -44,12 +46,16 @@
 
 .oba_apar_clock_align <- function(a, b) {
   scale <- max(a$scale, b$scale)
-  list(a = paste0(a$digits, strrep("0", scale - a$scale)),
-    b = paste0(b$digits, strrep("0", scale - b$scale)), scale = scale)
+  list(
+    a = paste0(a$digits, strrep("0", scale - a$scale)),
+    b = paste0(b$digits, strrep("0", scale - b$scale)), scale = scale
+  )
 }
 
 .oba_apar_clock_compare <- function(a, b) {
-  if (a$negative != b$negative) return(if (a$negative) -1 else 1)
+  if (a$negative != b$negative) {
+    return(if (a$negative) -1 else 1)
+  }
   aligned <- .oba_apar_clock_align(a, b)
   comparison <- .oba_apar_digits_compare(aligned$a, aligned$b)
   if (a$negative) -comparison else comparison

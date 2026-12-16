@@ -15,9 +15,13 @@ test_that("dedicated APAR unknown selectors refuse before forcing payload promis
       forced <<- c(forced, name)
       stop(paste("payload forced", name))
     }
-    error <- tryCatch(openbuildinganalytics:::oba_run_apar(selector,
-      payload("inputs"), payload("binding"), payload("params"), payload("streaming")),
-      oba_apar_error = identity)
+    error <- tryCatch(
+      openbuildinganalytics:::oba_run_apar(
+        selector,
+        payload("inputs"), payload("binding"), payload("params"), payload("streaming")
+      ),
+      oba_apar_error = identity
+    )
     expect_s3_class(error, "oba_apar_error")
     expect_s3_class(error, "oba_not_implemented")
     expect_identical(error$code, "not_implemented")
@@ -40,9 +44,12 @@ test_that("fixed APAR card availability fails closed without a catalog rescan", 
   available <- openbuildinganalytics:::.oba_apar_card_available
   path <- tempfile(fileext = ".json")
   expect_false(available(path, "apar.r01", 1L))
-  card <- list(id = "apar.r01", pipeline = list(apar = list(
-    policyId = "oba-apar-table-v1", ruleNumber = 1)),
-    implementations = list(r = list(status = "implemented")))
+  card <- list(
+    id = "apar.r01", pipeline = list(apar = list(
+      policyId = "oba-apar-table-v1", ruleNumber = 1
+    )),
+    implementations = list(r = list(status = "implemented"))
+  )
   write <- function(value) jsonlite::write_json(value, path, auto_unbox = TRUE)
   write(card)
   expect_true(available(path, "apar.r01", 1L))
@@ -74,8 +81,10 @@ test_that("quoted empty CSV rows survive while genuinely blank physical lines sk
 
 test_that("APAR writer retains arrays, logical kinds, null and negative zero", {
   json <- openbuildinganalytics:::.oba_apar_json
-  expect_identical(json(list(raw = list(TRUE, NA, FALSE), scalar = -0.0,
-    empty = list(), reason = NULL)), '{"raw":[true,null,false],"scalar":-0.0,"empty":[],"reason":null}')
+  expect_identical(json(list(
+    raw = list(TRUE, NA, FALSE), scalar = -0.0,
+    empty = list(), reason = NULL
+  )), '{"raw":[true,null,false],"scalar":-0.0,"empty":[],"reason":null}')
   expect_error(json(Inf), "unrepresentable")
   expect_error(json(NaN), "unrepresentable")
 })
@@ -85,7 +94,8 @@ test_that("APAR file writer refuses a prior result before forcing a new body", {
   prior <- charToRaw("prior-output\n")
   writeBin(prior, path)
   error <- tryCatch(openbuildinganalytics:::.oba_apar_write_json(stop("body forced"), path),
-    oba_apar_error = identity)
+    oba_apar_error = identity
+  )
   expect_s3_class(error, "oba_apar_error")
   expect_identical(error$code, "output_exists")
   expect_identical(readBin(path, "raw", n = file.info(path)$size), prior)
@@ -101,8 +111,10 @@ test_that("APAR raw JSON reader distinguishes empty containers and preserves -0"
   validate <- openbuildinganalytics:::.oba_apar_object
   expect_invisible(validate(object, character(), character(), "/parameters"))
   expect_error(validate(array, character(), character(), "/parameters"), class = "oba_apar_error")
-  expect_identical(writeBin(parse("-0"), raw(), size = 8L, endian = "big"),
-    as.raw(c(128, rep(0, 7))))
+  expect_identical(
+    writeBin(parse("-0"), raw(), size = 8L, endian = "big"),
+    as.raw(c(128, rep(0, 7)))
+  )
   expect_identical(parse("true"), TRUE)
   expect_identical(parse('"1"'), "1")
   expect_null(parse("null"))
@@ -113,14 +125,19 @@ test_that("APAR raw JSON reader distinguishes empty containers and preserves -0"
 test_that("APAR original clock projection refuses invented minute links", {
   clock <- openbuildinganalytics:::.oba_apar_clock_transport
   expect_error(clock(c("2026-01-01T00:00:00Z", "2026-01-01T00:01:00.0000001Z")),
-    class = "oba_apar_error")
-  expect_identical(clock(c("2026-01-01T00:00:00.000001Z", "2026-01-01T00:01:00.000001Z")),
-    c(1767225600.000001, 1767225660.000001))
+    class = "oba_apar_error"
+  )
+  expect_identical(
+    clock(c("2026-01-01T00:00:00.000001Z", "2026-01-01T00:01:00.000001Z")),
+    c(1767225600.000001, 1767225660.000001)
+  )
   expect_identical(clock(c("1969-12-31T23:59:59.75Z", "1970-01-01T00:00:59.75Z")), c(-.25, 59.75))
   expect_error(clock(as.POSIXct(c(0, 60), origin = "1970-01-01", tz = "UTC")),
-    class = "oba_apar_error")
+    class = "oba_apar_error"
+  )
   expect_error(clock(list(1767225600, "2026-01-01T00:01:00.0000001Z")),
-    class = "oba_apar_error")
+    class = "oba_apar_error"
+  )
 })
 
 
@@ -135,18 +152,28 @@ test_that("empty objects retain object-kind and sorted missing-key semantics", {
   }
   expect_invisible(validate(list(), "heatingColumn", character(), "/commands"))
   expect_invisible(validate(parse("{}"), "heatingColumn", character(), "/commands"))
-  error("invalid_configuration", "/commands",
-    validate(parse("[]"), "heatingColumn", character(), "/commands"))
-  error("invalid_configuration", "/commands/heatingColumn",
-    validate(parse("{}"), "heatingColumn", "heatingColumn", "/commands"))
-  binding <- list(occupancyColumn = "z", mode = list(kind = "supplied", column = "a"),
-    commands = list())
+  error(
+    "invalid_configuration", "/commands",
+    validate(parse("[]"), "heatingColumn", character(), "/commands")
+  )
+  error(
+    "invalid_configuration", "/commands/heatingColumn",
+    validate(parse("{}"), "heatingColumn", "heatingColumn", "/commands")
+  )
+  binding <- list(
+    occupancyColumn = "z", mode = list(kind = "supplied", column = "a"),
+    commands = list()
+  )
   description <- list(roles = character(), symbols = character(), changeover = FALSE)
   shape <- openbuildinganalytics:::.oba_apar_input_shape
-  error("missing_column", "/columns/a",
-    shape(list(timestamps = list(), columns = parse("{}")), binding, description))
-  error("invalid_input", "/columns",
-    shape(list(timestamps = list(), columns = parse("[]")), binding, description))
+  error(
+    "missing_column", "/columns/a",
+    shape(list(timestamps = list(), columns = parse("{}")), binding, description)
+  )
+  error(
+    "invalid_input", "/columns",
+    shape(list(timestamps = list(), columns = parse("[]")), binding, description)
+  )
 })
 
 
@@ -154,21 +181,35 @@ test_that("fractional eligibility is independent of predicate and gate readiness
   eligibility <- openbuildinganalytics:::.oba_apar_input_eligibility
   for (number in c(2L, 18L)) {
     parameters <- list(minimumTemperatureDifference = 6)
-    expect_identical(eligibility(number, c(R = NA_real_, O = NA_real_), parameters),
-      list(eligible = NA, arithmetic = FALSE))
-    expect_identical(eligibility(number, c(R = 20, O = 0), parameters),
-      list(eligible = TRUE, arithmetic = FALSE))
-    expect_identical(eligibility(number, c(R = 5, O = 0), parameters),
-      list(eligible = FALSE, arithmetic = FALSE))
-    expect_identical(eligibility(number, c(R = 20, O = NA_real_), parameters),
-      list(eligible = NA, arithmetic = FALSE))
-    expect_identical(eligibility(number, c(R = 0, O = 0),
-      list(minimumTemperatureDifference = 0)), list(eligible = FALSE, arithmetic = FALSE))
-    expect_identical(eligibility(number, c(R = .Machine$double.xmax, O = -.Machine$double.xmax),
-      parameters), list(eligible = NA, arithmetic = TRUE))
+    expect_identical(
+      eligibility(number, c(R = NA_real_, O = NA_real_), parameters),
+      list(eligible = NA, arithmetic = FALSE)
+    )
+    expect_identical(
+      eligibility(number, c(R = 20, O = 0), parameters),
+      list(eligible = TRUE, arithmetic = FALSE)
+    )
+    expect_identical(
+      eligibility(number, c(R = 5, O = 0), parameters),
+      list(eligible = FALSE, arithmetic = FALSE)
+    )
+    expect_identical(
+      eligibility(number, c(R = 20, O = NA_real_), parameters),
+      list(eligible = NA, arithmetic = FALSE)
+    )
+    expect_identical(eligibility(
+      number, c(R = 0, O = 0),
+      list(minimumTemperatureDifference = 0)
+    ), list(eligible = FALSE, arithmetic = FALSE))
+    expect_identical(eligibility(
+      number, c(R = .Machine$double.xmax, O = -.Machine$double.xmax),
+      parameters
+    ), list(eligible = NA, arithmetic = TRUE))
   }
   for (number in setdiff(1:28, c(2L, 18L))) {
-    expect_identical(eligibility(number, numeric(), list()),
-      list(eligible = TRUE, arithmetic = FALSE))
+    expect_identical(
+      eligibility(number, numeric(), list()),
+      list(eligible = TRUE, arithmetic = FALSE)
+    )
   }
 })

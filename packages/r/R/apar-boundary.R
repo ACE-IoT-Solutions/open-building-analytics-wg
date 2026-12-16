@@ -1,8 +1,10 @@
 .oba_apar_error <- function(code, path, message) {
   stop(structure(
     list(message = paste0(code, " ", path, ": ", message), call = NULL, code = code, path = path),
-    class = c("oba_apar_error", if (identical(code, "not_implemented")) "oba_not_implemented",
-      "error", "condition")
+    class = c(
+      "oba_apar_error", if (identical(code, "not_implemented")) "oba_not_implemented",
+      "error", "condition"
+    )
   ))
 }
 
@@ -12,14 +14,18 @@
 
 .oba_apar_number <- function(x) {
   if (!is.object(x) && is.numeric(x) && !is.complex(x) && is.null(dim(x)) &&
-      length(x) == 1L && is.finite(x)) as.double(x) else NA_real_
+        length(x) == 1L && is.finite(x)) {
+    as.double(x)
+  } else {
+    NA_real_
+  }
 }
 
 .oba_apar_object <- function(x, allowed, required, path) {
   valid <- is.list(x) && !is.object(x) && !identical(attr(x, "oba_json_kind"), "array") &&
     is.null(dim(x)) &&
     (!length(x) || (!is.null(names(x)) && !anyNA(names(x)) &&
-      !anyDuplicated(names(x))))
+                      !anyDuplicated(names(x))))
   if (!valid) .oba_apar_config_error(path, "expected an object")
   keys <- names(x)
   if (is.null(keys)) keys <- character()
@@ -59,32 +65,47 @@
   valid <- is.list(columns) && !is.object(columns) &&
     !identical(attr(columns, "oba_json_kind"), "array") &&
     (!length(columns) || (!is.null(names(columns)) && !anyNA(names(columns)) &&
-      !anyDuplicated(names(columns)) && all(nzchar(names(columns)))))
+                            !anyDuplicated(names(columns)) && all(nzchar(names(columns)))))
   if (!valid) .oba_apar_error("invalid_input", "/columns", "expected named columns")
   column_names <- names(columns)
   if (is.null(column_names)) column_names <- character()
   for (name in sort(column_names, method = "radix")) {
     if (!.oba_apar_array(columns[[name]]) || length(columns[[name]]) != length(times)) {
-      .oba_apar_error("invalid_input", paste0("/columns/", .oba_pointer(name)),
-        "column shape differs from timestamps")
+      .oba_apar_error(
+        "invalid_input", paste0("/columns/", .oba_pointer(name)),
+        "column shape differs from timestamps"
+      )
     }
   }
   missing <- sort(setdiff(.oba_apar_required_columns(binding, description), column_names),
-    method = "radix")
-  if (length(missing)) .oba_apar_error("missing_column",
-    paste0("/columns/", .oba_pointer(missing[1])), "bound column is missing")
+    method = "radix"
+  )
+  if (length(missing)) {
+    .oba_apar_error(
+      "missing_column",
+      paste0("/columns/", .oba_pointer(missing[1])), "bound column is missing"
+    )
+  }
   labels <- columns[["equipment_id", exact = TRUE]]
   if (!is.null(labels)) {
-    valid <- vapply(labels, function(x) !is.object(x) && is.character(x) &&
-      length(x) == 1L && !is.na(x) && nzchar(x), FALSE)
-    if (!all(valid)) .oba_apar_error("invalid_equipment", "/columns/equipment_id",
-      "hardware labels must be nonempty strings")
+    valid <- vapply(labels, function(x) {
+      !is.object(x) && is.character(x) &&
+        length(x) == 1L && !is.na(x) && nzchar(x)
+    }, FALSE)
+    if (!all(valid)) {
+      .oba_apar_error(
+        "invalid_equipment", "/columns/equipment_id",
+        "hardware labels must be nonempty strings"
+      )
+    }
     if (length(unique(unlist(labels))) > 1L) {
       .oba_apar_error("mixed_equipment", "/columns/equipment_id", "multiple hardware labels")
     }
     if (length(labels) && !identical(labels[[1]], binding$equipmentId)) {
-      .oba_apar_error("equipment_identity_mismatch", "/columns/equipment_id",
-        "hardware differs from binding")
+      .oba_apar_error(
+        "equipment_identity_mismatch", "/columns/equipment_id",
+        "hardware differs from binding"
+      )
     }
   }
   list(timestamps = times, columns = columns)
@@ -98,8 +119,10 @@
   for (i in seq_along(times)) {
     value <- .oba_apar_number(times[[i]])
     if (is.na(value) || (i > 1L && value <= numeric_times[i - 1L])) {
-      .oba_apar_error("invalid_timestamp", paste0("/rows/", i - 1L, "/timestamp"),
-        "timestamps must be finite numerical values in strictly increasing order")
+      .oba_apar_error(
+        "invalid_timestamp", paste0("/rows/", i - 1L, "/timestamp"),
+        "timestamps must be finite numerical values in strictly increasing order"
+      )
     }
     numeric_times[i] <- value
   }
