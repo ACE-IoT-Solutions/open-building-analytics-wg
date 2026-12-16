@@ -60,6 +60,28 @@ def _strings(value):
             _strings(item)
 
 
+def _container_budget(text: str) -> None:
+    """Count original lexical containers; quoted/escaped punctuation is data."""
+    depth = 0
+    quoted = escaped = False
+    for char in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char in "{[":
+            depth += 1
+            if depth > 96:
+                raise ValueError("Draft JSON container depth exceeds96")
+        elif char in "}]":
+            depth -= 1
+
+
 def decode(raw: object) -> dict:
     if type(raw) not in (str, bytes):
         raise Oa1Error("request_shape", "", "Request must be strict JSON text or UTF-8 bytes")
@@ -67,6 +89,7 @@ def decode(raw: object) -> dict:
     try:
         text = raw.decode("utf-8", errors="strict") if isinstance(raw, bytes) else raw
         _strings(text)
+        _container_budget(text)
         request = json.loads(
             text,
             object_pairs_hook=_pairs,

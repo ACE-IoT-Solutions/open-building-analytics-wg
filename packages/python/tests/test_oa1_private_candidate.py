@@ -238,3 +238,57 @@ def test_independent_subnormal_adapter_controls(case):
     seconds = float.fromhex("0x0.0000000000001p-1022") * case["secondsUnits"]
     result = parameters({"adapter": "canonical-v1", "values": {"confirmationSeconds": seconds}})
     assert result.confirmation.text == case["renderedLiteral"]
+
+
+NULL_CONTROLS = json.loads(
+    (DRAFT.parent / "null-threshold-controls/_generated/hand.json").read_bytes()
+)["cases"]
+
+
+@pytest.mark.parametrize("case", NULL_CONTROLS, ids=[c["id"] for c in NULL_CONTROLS])
+def test_distinct_null_threshold_source_controls(case):
+    test_predeclared_source_overflow_scale_controls(case)
+
+
+DEPTH_CONTROLS = json.loads((DRAFT.parent / "depth-v2-controls/_generated/hand.json").read_bytes())[
+    "cases"
+]
+
+
+@pytest.mark.parametrize("case", DEPTH_CONTROLS, ids=[c["id"] for c in DEPTH_CONTROLS])
+def test_frozen_json_depth_v2_controls(case):
+    path = DRAFT.parent / "depth-v2-controls/_generated" / (case["id"] + ".json")
+    raw = path.read_bytes()
+    if case["expected"]["accepted"]:
+        expected = json.loads((DRAFT / "initial-seven/healthy/expected.json").read_bytes())
+        assert evaluate_raw(RULE, raw, admission=ADMITTED) == expected
+    else:
+        with pytest.raises(Oa1Error) as failure:
+            evaluate_raw(RULE, raw, admission=ADMITTED)
+        assert failure.value.code == case["expected"]["code"]
+
+
+@pytest.mark.parametrize("depth", [95, 96, 97])
+def test_mixed_container_resource_limit(depth):
+    request = healthy()
+    value = 0
+    for index in range(depth - 3):
+        value = {"next": value} if index % 2 else [value]
+    request["parameterization"]["overrides"] = {
+        "require_operational_gate": value,
+        "require_run_proof": 1,
+    }
+    if depth <= 96:
+        expected = json.loads((DRAFT / "initial-seven/healthy/expected.json").read_bytes())
+        assert evaluate(request) == expected
+    else:
+        with pytest.raises(Oa1Error) as failure:
+            evaluate(request)
+        assert failure.value.code == "strict_json"
+
+
+@pytest.mark.parametrize("depth,code", [(96, "request_shape"), (97, "strict_json")])
+def test_depth_limit_before_root_semantic_shape(depth, code):
+    with pytest.raises(Oa1Error) as failure:
+        evaluate_raw(RULE, "[" * depth + "0" + "]" * depth, admission=ADMITTED)
+    assert failure.value.code == code

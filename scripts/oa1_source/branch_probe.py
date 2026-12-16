@@ -42,9 +42,16 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--reviewed", required=True)
+    parser.add_argument("--scope", choices=("branches15", "null-threshold11"), required=True)
     args = parser.parse_args()
-    assert args.reviewed == "ROOT_REVIEWED_NEW_OA1_BRANCH15"
-    hand, adapters = frozen("branch-controls", "2ee79e12"), frozen("adapter-controls", "6be748a9")
+    if args.scope == "branches15":
+        assert args.reviewed == "ROOT_REVIEWED_NEW_OA1_BRANCH15"
+        hand = frozen("branch-controls", "2ee79e12")
+        hand_commit = "2ee79e12"
+    else:
+        assert args.reviewed == "ROOT_AUTHORIZED_NEW_OA1_NULL11"
+        hand = frozen("null-threshold-controls", "6b9cda8d")
+        hand_commit = "6b9cda8d"
     source = args.source.resolve()
     pins = json.loads(
         (
@@ -129,14 +136,18 @@ def main():
     (out / "branches-receipt.json").write_text(
         json.dumps(
             {
-                "scope": "FIRST NEW15, no original86 replay",
-                "handCommit": "2ee79e12",
+                "scope": "FIRST " + args.scope + ", no original86 replay",
+                "handCommit": hand_commit,
                 "records": records,
             },
             indent=2,
         )
         + "\n"
     )
+    if args.scope == "null-threshold11":
+        assert all(record["pass"] for record in records)
+        return
+    adapters = frozen("adapter-controls", "6be748a9")
     from open_building_analytics.openfdd_profile._codec import SqlLiteral
 
     quantum = float.fromhex(adapters["quantum"])
