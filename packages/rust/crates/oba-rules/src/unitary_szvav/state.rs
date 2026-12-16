@@ -10,8 +10,8 @@ pub fn derive(request: &Request, row: usize) -> (Option<u8>, Value) {
     let fail = |reason| (None, json!({"state":null,"reason":reason}));
     let mut commands = [0., 0.];
     for (i, role) in ["H", "C"].iter().enumerate() {
-        if let Some(column) = request.roles.get(*role) {
-            let cell = request.cell(column, row);
+        if request.roles.contains_key(*role) {
+            let cell = request.role_cell(role, row);
             let Some(n) = schema::number(cell).filter(|n| (0. ..=100.).contains(n)) else {
                 return fail(if cell.is_null() {
                     "missing_command"
@@ -22,7 +22,7 @@ pub fn derive(request: &Request, row: usize) -> (Option<u8>, Value) {
             commands[i] = n;
         }
     }
-    let cell = request.cell(&request.roles["damper"], row);
+    let cell = request.role_cell("damper", row);
     let Some(damper) = schema::number(cell).filter(|n| (0. ..=100.).contains(n)) else {
         return fail(if cell.is_null() {
             "missing_command"
@@ -30,7 +30,7 @@ pub fn derive(request: &Request, row: usize) -> (Option<u8>, Value) {
             "invalid_command"
         });
     };
-    let cell = request.cell(&request.roles["endpoint"], row);
+    let cell = request.role_cell("endpoint", row);
     let Some(endpoint) = schema::number(cell).filter(|n| (0. ..=100.).contains(n)) else {
         return fail(if cell.is_null() {
             "missing_endpoint"

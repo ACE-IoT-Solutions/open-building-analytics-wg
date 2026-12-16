@@ -4,6 +4,7 @@ mod arithmetic;
 mod admission;
 mod bank;
 mod clock;
+mod columns;
 mod fold;
 mod output;
 #[cfg(test)]
