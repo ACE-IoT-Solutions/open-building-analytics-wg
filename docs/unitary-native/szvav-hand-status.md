@@ -38,3 +38,8 @@ for missing FC06true-distance OR masks of missing_required_input/input_ineligibl
 Two additive cases now make these explicit with selected station totalnull/0, guard8>=6
 and distance8>0true. Original247 request/expected/authority bytes remain unchanged.
 Peer delta review, author freeze and native replay remain OPEN.
+
+The actual repository file-length gate initially failed on expanded JSON traces and
+the generated digest index. An explicit narrow allowlist now covers only these
+mechanical JSON triples and their one draft manifest; authored Python/prose/schemas
+remain capped. The repository gate passes without minifying or rewriting case bytes.
