@@ -298,7 +298,7 @@ pub fn ratio_f64(n: BigInt, d: BigInt) -> Result<f64> {
         if e > 1023 {
             return Err(Error::new("float_overflow", "Exact ratio rounded overflow"));
         }
-        ((e + 1023) as u64) << 52 | (sig - (1u64 << 52))
+        (((e + 1023) as u64) << 52) | (sig - (1u64 << 52))
     };
     if negative {
         bits |= 1u64 << 63;
