@@ -3,14 +3,14 @@
 Educational reference screening logic, not commissioned controls. No catalog card,
 capability, schema, frontend or shared conformance output is promoted here.
 
-The private frozen candidate is commit 3d 6d 9cb 45d 6967d 81dedbe 3d 2c 6896e 7f 4a 73ab 1.
-Prototype relocation commitd 851c 631 copied its handwritten modules with namespace,
+The private frozen candidate is commit `3d6d9cb45d6967d81dedbe3d2c6896e7f4a73ab1`.
+Prototype relocation commit `d851c631` copied its handwritten modules with namespace,
 include-path and test extraction changes. That prototype additionally tried a global
 preserve_order dependency feature; it was rejected after the existing JSON transport
 lexical-order test failed (134 passed,1 failed). This is retained history, not a
 claim that the prototype dependency edit was a pure move.
 
-Final dependencies and lock bytes equal 8ab 9c 0b 6 exactly. The module-local schema_order
+Final dependencies and lock bytes equal `8ab9c0b6` exactly. The module-local schema_order
 adapter reads only pinned binding.json, retains declared property order, and asserts
 that structurally equal schema nodes cannot disagree about property order. The sole
 transport-body edit replaces schema-property iteration with that local helper.
@@ -22,7 +22,7 @@ Existing distribution notices remain unchanged.
 The public unitary_fcu::evaluate_request(id,raw) resolves native availability and exact
 canonical card identity/family/unitary policy/condition/classifier/path before reading
 raw JSON. No profileId card field is invented. The fixed admitted transport ID remains
-oba-unitary-fcu-json-v 1. Generic batch, canonical state, streaming and Source legacy
+`oba-unitary-fcu-json-v1`. Generic batch, canonical state, streaming and Source legacy
 paths reject FCU substitution. CLI syntax is oba-cli unitary-fcu --rule ID [--request
 JSONL_PATH]; unavailable/unknown IDs refuse before opening files or reading stdin.
 
