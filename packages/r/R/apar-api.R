@@ -1,5 +1,7 @@
 .oba_apar_admission <- function(rule_id, streaming) {
-  card <- oba_describe(rule_id)
+  .oba_apar_selector(rule_id)
+  card <- tryCatch(oba_describe(rule_id), error = function(error)
+    .oba_apar_error("not_implemented", "/ruleId", "APAR metadata is unavailable"))
   if (is.null(card$pipeline$apar) || !.oba_r_admitted(card)) {
     .oba_apar_error("not_implemented", "/ruleId", "no admitted native R APAR capability")
   }

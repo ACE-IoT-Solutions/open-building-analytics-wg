@@ -120,3 +120,41 @@ apar_control_json_guards <- function(root) {
   }
   count
 }
+
+apar_control_cross_parser <- function(root) {
+  data <- apar_control_load(root, "apar-r-native-20261216/cross-parser-zero-controls.json")
+  records <- list()
+  for (case in data$controls) {
+    number <- apar_control_lookup(".oba_apar_parse_json")(case$inputJson)
+    token <- apar_control_lookup(".oba_apar_json")(number)
+    apar_control_equal(token, case$expectedWriterToken, case$id)
+    bits <- paste(sprintf("%02x", as.integer(writeBin(number, raw(), size = 8L, endian = "big"))),
+      collapse = "")
+    apar_control_equal(bits, case$expectedBinary64Hex, case$id)
+    records[[length(records) + 1L]] <- list(id = case$id, token = token)
+  }
+  records
+}
+
+apar_control_unknown_selector <- function(root) {
+  data <- apar_control_load(root, "apar-r-native-20261216/unknown-selector-guard-controls.json")
+  count <- 0L
+  for (case in data$controls) {
+    forced <- character()
+    payload <- function(name) {
+      forced <<- c(forced, name)
+      stop(paste("unavailable selector forced payload", name))
+    }
+    error <- tryCatch(apar_control_lookup("oba_run_apar")(case$selector,
+      inputs = payload("inputs"), binding = payload("binding"), params = payload("params"),
+      streaming = payload("streaming")), oba_apar_error = identity)
+    if (!inherits(error, "oba_apar_error") || !inherits(error, "oba_not_implemented")) {
+      stop(paste("selector did not return the declared typed availability condition", case$id))
+    }
+    apar_control_equal(error$code, case$expectedCode, case$id)
+    apar_control_equal(error$path, case$expectedPath, case$id)
+    apar_control_equal(as.list(forced), case$expectedPayloadForced, case$id)
+    count <- count + 1L
+  }
+  count
+}

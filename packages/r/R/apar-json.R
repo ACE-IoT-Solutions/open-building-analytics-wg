@@ -17,7 +17,7 @@
     stop("unrepresentable APAR JSON output")
   }
   if (is.na(value)) return("null")
-  if (value == 0 && 1 / value < 0) return("-0")
+  if (value == 0 && 1 / value < 0) return("-0.0")
   trimws(formatC(value, digits = 17L, format = "g", decimal.mark = "."))
 }
 

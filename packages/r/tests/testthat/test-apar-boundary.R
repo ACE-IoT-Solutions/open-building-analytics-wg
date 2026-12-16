@@ -8,6 +8,24 @@ test_that("APAR typed cells and binary64 clock boundary do not coerce kinds", {
   expect_identical(number(as.POSIXct(0, origin = "1970-01-01", tz = "UTC")), NA_real_)
 })
 
+test_that("dedicated APAR unknown selectors refuse before forcing payload promises", {
+  for (selector in list("apar.r00", "apar.r29", "g36.mzvav.fc01", TRUE, list("apar.r01"), NULL)) {
+    forced <- character()
+    payload <- function(name) {
+      forced <<- c(forced, name)
+      stop(paste("payload forced", name))
+    }
+    error <- tryCatch(openbuildinganalytics:::oba_run_apar(selector,
+      payload("inputs"), payload("binding"), payload("params"), payload("streaming")),
+      oba_apar_error = identity)
+    expect_s3_class(error, "oba_apar_error")
+    expect_s3_class(error, "oba_not_implemented")
+    expect_identical(error$code, "not_implemented")
+    expect_identical(error$path, "/ruleId")
+    expect_identical(forced, character())
+  }
+})
+
 test_that("APAR frame transport reads data.table columns without joins or mutation", {
   data <- data.table::data.table(timestamp_utc = c(0, 60), occupied = c(1, 1))
   data$cells <- list(1, TRUE)
@@ -21,7 +39,7 @@ test_that("APAR frame transport reads data.table columns without joins or mutati
 test_that("APAR writer retains arrays, logical kinds, null and negative zero", {
   json <- openbuildinganalytics:::.oba_apar_json
   expect_identical(json(list(raw = list(TRUE, NA, FALSE), scalar = -0.0,
-    empty = list(), reason = NULL)), '{"raw":[true,null,false],"scalar":-0,"empty":[],"reason":null}')
+    empty = list(), reason = NULL)), '{"raw":[true,null,false],"scalar":-0.0,"empty":[],"reason":null}')
   expect_error(json(Inf), "unrepresentable")
   expect_error(json(NaN), "unrepresentable")
 })

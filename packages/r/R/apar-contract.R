@@ -1,3 +1,12 @@
+.oba_apar_selector <- function(rule_id) {
+  if (is.object(rule_id) || !is.character(rule_id) || length(rule_id) != 1L ||
+      !is.null(dim(rule_id)) || is.na(rule_id) ||
+      !grepl("\\Aapar[.]r(0[1-9]|1[0-9]|2[0-8])\\z", rule_id, perl = TRUE)) {
+    .oba_apar_error("not_implemented", "/ruleId", "unknown APAR rule")
+  }
+  as.integer(sub("apar.r", "", rule_id, fixed = TRUE))
+}
+
 .oba_apar_description <- function(number) {
   symbols <- list(
     c("S", "M"), c("M", "R", "O"), c("h", "SP", "S"), "h",
@@ -23,12 +32,8 @@
 }
 
 .oba_apar_contract <- function(rule_id, params) {
-  if (!is.character(rule_id) || length(rule_id) != 1L || is.na(rule_id) ||
-      !grepl("^apar[.]r(0[1-9]|1[0-9]|2[0-8])$", rule_id)) {
-    .oba_apar_error("not_implemented", "/ruleId", "unknown APAR rule")
-  }
+  number <- .oba_apar_selector(rule_id)
   card <- oba_describe(rule_id)
-  number <- as.integer(sub("apar.r", "", rule_id, fixed = TRUE))
   if (!identical(card$pipeline$apar$policyId, "oba-apar-table-v1") ||
       !is.numeric(card$pipeline$apar$ruleNumber) || card$pipeline$apar$ruleNumber != number) {
     .oba_apar_config_error("/pipeline/apar", "card identity does not match APAR policy")

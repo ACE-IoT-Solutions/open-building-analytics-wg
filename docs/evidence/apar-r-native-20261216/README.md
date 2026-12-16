@@ -56,3 +56,20 @@ reading preserves all bytes and refuses NUL/invalid UTF-8; three additional
 hand-declared byte controls precede that correction. These changes remain
 unexecuted. The original f6ce2ab8 source checkpoint stays preserved in Git; the
 follow-up custody record identifies superseding file hashes.
+
+Root's further source review identified that JSON integer spelling -0 loses its
+sign through standard Python json.loads. The staged writer and its original
+token controls are preserved verbatim under _generated/first-writer. New
+cross-parser controls (SHA7ec70c1c71d99ffea10abf6666be7d28c055038be2695724a7348f18ea408b68)
+precede the source correction to -0.0. Current transport token expectations
+explicitly supersede those two staged lexical expectations; scientific binary64
+bits and all original rule expectations are unchanged. The R control driver
+captures actual writer tokens, and check-signed-zero.py separately verifies them
+with standard JSON parsing and IEEE bits. Neither has executed at this checkpoint.
+
+Root also identified the dedicated API's unknown-selector error surface. Nine
+raw selector/lazy-payload controls (SHA03f18ced9ef9185890df6780855f9fff0a868d24f5cf9f081d0913bf7db587f5)
+precede the correction: validate APAR identity before metadata lookup or forcing
+inputs/binding/params/streaming. Typed not_implemented retains existing
+oba_not_implemented inheritance. Other-family generic behavior is unchanged.
+Actual stop() payload guards are prepared; no evaluation has run.

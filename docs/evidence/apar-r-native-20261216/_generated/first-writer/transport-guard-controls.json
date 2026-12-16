@@ -1,0 +1,25 @@
+{
+  "scope": "Hand-declared transport and priority controls before corrected R JSON reader or first R evaluation. These are API facts, not scientific replacement expectations.",
+  "controls": [
+    {"id":"unavailable-before-malformed-params","admitted":false,"paramsText":"[broken","expectedCode":"not_implemented","expectedOpenedUserFiles":[]},
+    {"id":"unavailable-before-missing-binding-input","admitted":false,"bindingPath":"missing.json","inputPath":"missing.csv","expectedCode":"not_implemented","expectedOpenedUserFiles":[]},
+    {"id":"streaming-before-malformed-params","admitted":true,"streaming":true,"paramsText":"[broken","expectedCode":"unsupported_streaming","expectedOpenedUserFiles":[]},
+    {"id":"empty-params-object","location":"/parameters","jsonText":"{}","expectedKind":"object","expectedConfigurationShapeAccepted":true},
+    {"id":"empty-params-array","location":"/parameters","jsonText":"[]","expectedKind":"array","expectedCode":"invalid_configuration","expectedPath":"/parameters"},
+    {"id":"empty-binding-array","location":"","jsonText":"[]","expectedKind":"array","expectedCode":"invalid_configuration","expectedPath":""},
+    {"id":"empty-binding-object","location":"","jsonText":"{}","expectedKind":"object","expectedCode":"invalid_configuration","expectedPath":"/classifierId"},
+    {"id":"empty-commands-array","location":"/commands","jsonText":"[]","expectedKind":"array","expectedCode":"invalid_configuration","expectedPath":"/commands"},
+    {"id":"empty-commands-object","location":"/commands","jsonText":"{}","expectedKind":"object","expectedConfigurationShapeAccepted":true},
+    {"id":"negative-zero","jsonText":"-0","expectedKind":"number","expectedBinary64Hex":"8000000000000000","expectedSerializedToken":"-0"},
+    {"id":"negative-zero-exponent","jsonText":"-0.0e+9","expectedKind":"number","expectedBinary64Hex":"8000000000000000","expectedSerializedToken":"-0"},
+    {"id":"positive-zero","jsonText":"0","expectedKind":"number","expectedBinary64Hex":"0000000000000000","expectedSerializedToken":"0"},
+    {"id":"logical-not-number","jsonText":"true","expectedKind":"logical","expectedNumericEvidence":false},
+    {"id":"text-not-number","jsonText":"\"1\"","expectedKind":"string","expectedNumericEvidence":false},
+    {"id":"null-cell","jsonText":"null","expectedKind":"null","expectedNumericEvidence":false},
+    {"id":"nested-kinds","jsonText":"{\"object\":{},\"array\":[],\"number\":-0,\"logical\":false,\"text\":\"0\",\"null\":null}","expectedObjectKeys":["object","array","number","logical","text","null"],"expectedNumberBinary64Hex":"8000000000000000"},
+    {"id":"duplicate-field","jsonText":"{\"x\":1,\"x\":2}","expectedCode":"invalid_configuration"},
+    {"id":"trailing-root-token","jsonText":"{}[]","expectedCode":"invalid_configuration"},
+    {"id":"illegal-leading-zero","jsonText":"01","expectedCode":"invalid_configuration"},
+    {"id":"illegal-NaN","jsonText":"NaN","expectedCode":"invalid_configuration"}
+  ]
+}
