@@ -2,6 +2,7 @@
 #[allow(missing_docs)]
 mod admission;
 mod clock;
+mod duration;
 mod float;
 mod ingress;
 mod kernel;

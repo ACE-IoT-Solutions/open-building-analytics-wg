@@ -118,6 +118,7 @@ pub fn rendered_float(value: f64) -> String {
         ryu::Buffer::new().format_finite(value).to_owned()
     }
 }
+#[cfg(test)]
 pub fn exact_seconds(micros: i128) -> serde_json::Value {
     // Render the same exact six decimal places directly from integer units.
     // unsigned_abs also represents i128::MIN without signed negation overflow.
