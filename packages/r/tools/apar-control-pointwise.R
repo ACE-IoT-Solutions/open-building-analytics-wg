@@ -80,28 +80,54 @@ apar_control_temporal <- function(root) {
 
 apar_control_transition <- function(root) {
   data <- apar_control_load(root, "apar-intake/transition-hour-oracles.json")
+  declared <- vapply(openbuildinganalytics::oba_describe("apar.r28")$parameters,
+    `[[`, "", "name")
+  parameters <- data$parameters[intersect(names(data$parameters), declared)]
+  omitted <- data$parameters[setdiff(names(data$parameters), declared)]
+  for (key in names(omitted)) {
+    candidate <- parameters
+    candidate[[key]] <- omitted[[key]]
+    error <- tryCatch(apar_control_lookup(".oba_apar_contract")("apar.r28", candidate),
+      oba_apar_error = identity)
+    apar_control_equal(error$code, "invalid_configuration", paste0("r28/", key, "/code"))
+    apar_control_equal(error$path, paste0("/parameters/", key), paste0("r28/", key, "/path"))
+  }
   count <- 0L
   for (case in data$cases) {
     times <- apar_control_times(case$times)
     columns <- list(occupied = apar_control_series(case$occupied), mode = apar_control_series(case$mode))
+    inputs <- list(timestamps = times, columns = columns)
     actual <- apar_control_lookup(".oba_apar_evaluate")("apar.r28",
-      list(timestamps = times, columns = columns), apar_control_binding(), data$parameters)
-    apar_control_equal(actual$raw, apar_control_series(case$expectedRaw), paste0(case$id, "/raw"))
-    apar_control_equal(actual$confirmed, apar_control_series(case$expectedConfirmed), paste0(case$id, "/confirmed"))
-    apar_control_equal(actual$summary, case$summary, paste0(case$id, "/summary"))
-    if ("expectedCount" %in% names(case)) {
-      expected <- apar_control_series(case$expectedCount)
-      # The original authority records internal pre-hour counts; public operands
-      # are intentionally null before a complete known hour, not fictional zeros.
-      for (i in seq_along(expected)) {
-        if (!is.na(actual$diagnostics$knownContextElapsedSeconds[i]) &&
-            actual$diagnostics$knownContextElapsedSeconds[i] >= 3600) {
-          apar_control_equal(actual$diagnostics$transitionCount[i], expected[[i]],
-            paste0(case$id, "/count/", i - 1L))
-        } else apar_control_equal(actual$diagnostics$transitionCount[i], NULL, case$id)
-      }
-    }
+      inputs, apar_control_binding(), parameters)
+    apar_control_transition_expected(actual, case)
+    # Separate private stage test: original non-public delay knobs are present.
+    # This does not make undeclared parameters acceptable at the public boundary.
+    contract <- apar_control_lookup(".oba_apar_contract")("apar.r28", parameters)
+    for (key in names(omitted)) contract$parameters[[key]] <- omitted[[key]]
+    binding <- apar_control_lookup(".oba_apar_binding")(apar_control_binding(), contract)
+    shaped <- apar_control_lookup(".oba_apar_input")(inputs, binding, contract$description)
+    stage <- apar_control_lookup(".oba_apar_fold")(shaped, binding, contract)
+    apar_control_transition_expected(stage, case)
     count <- count + 1L
   }
-  count
+  list(evaluatorCases = count, privateStageCases = count, passedParameters = parameters,
+    omittedStageKnobs = omitted, strictUnknownParameterRejections = length(omitted),
+    limit = "Filtered evaluator calls do not prove public ignored-knob behavior")
+}
+
+apar_control_transition_expected <- function(actual, case) {
+  apar_control_equal(actual$raw, apar_control_series(case$expectedRaw), paste0(case$id, "/raw"))
+  apar_control_equal(actual$confirmed, apar_control_series(case$expectedConfirmed), paste0(case$id, "/confirmed"))
+  apar_control_equal(actual$summary, case$summary, paste0(case$id, "/summary"))
+  if ("expectedCount" %in% names(case)) {
+    expected <- apar_control_series(case$expectedCount)
+    # The authority records internal pre-hour counts; public operands stay null.
+    for (i in seq_along(expected)) {
+      if (!is.na(actual$diagnostics$knownContextElapsedSeconds[i]) &&
+          actual$diagnostics$knownContextElapsedSeconds[i] >= 3600) {
+        apar_control_equal(actual$diagnostics$transitionCount[i], expected[[i]],
+          paste0(case$id, "/count/", i - 1L))
+      } else apar_control_equal(actual$diagnostics$transitionCount[i], NULL, case$id)
+    }
+  }
 }
