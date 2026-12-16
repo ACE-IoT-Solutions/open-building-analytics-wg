@@ -35,8 +35,9 @@ const roles = computed(() => [
     <p>
       Targets participate only when explicitly supplied under the selected
       contract. A target cohort is separate from its observation cohort. Pump
-      commands use the card's declared percent unit; the binding must preserve
-      each member's source unit and explicit conversion.
+      commands use the card's declared percent unit. Bind members in the
+      cohort's declared contract unit, retaining any upstream unit conversion in
+      commissioning provenance.
     </p>
   </section>
 </template>

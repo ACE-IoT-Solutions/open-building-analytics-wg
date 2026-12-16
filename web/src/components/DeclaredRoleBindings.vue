@@ -49,6 +49,10 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 </template>
 
 <style scoped lang="scss">
+thead th:last-child,
+td {
+  white-space: nowrap;
+}
 button {
   overflow-wrap: anywhere;
   text-align: left;

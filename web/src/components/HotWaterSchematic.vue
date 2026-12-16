@@ -169,10 +169,10 @@ const description = computed(() =>
     </div>
     <figcaption>
       Repeated marks identify cohorts, not member counts. Every commissioned
-      member retains its hardware identity, column, unit and provenance; missing
-      members never shrink the denominator. The heat source and pipe arrangement
-      are illustrative. No boiler type, pump order, pressure measurement
-      boundary or physical sensor station is inferred here.
+      member retains its hardware identity, column, provenance and its cohort's
+      declared unit; missing members never shrink the denominator. The heat
+      source and pipe arrangement are illustrative. No boiler type, pump order,
+      pressure measurement boundary or physical sensor station is inferred here.
     </figcaption>
     <details>
       <summary>Hot-water diagram as text</summary>
