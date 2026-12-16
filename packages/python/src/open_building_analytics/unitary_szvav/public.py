@@ -51,6 +51,7 @@ def ensure_available(canonical_id: str) -> str:
         "verified",
     }:
         refuse(selected, "not_implemented", "/ruleId", "Native SZVAV implementation is unavailable.")
+    assert isinstance(capability, dict)
     expected = dict(
         policyId=POLICY,
         family="szvav",

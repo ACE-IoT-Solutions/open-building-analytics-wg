@@ -39,3 +39,21 @@ def cases(root: Path, rule_id: str | None = None):
 
 
 __all__ = ["cases", "compare", "IDS"]
+
+
+def native_cases(root: Path, rule_id: str):
+    """Verify additive native copies; do not substitute the legacy matrix contract."""
+    folder = root / "rules/g36.szvav" / rule_id.rsplit(".", 1)[1] / "native-vectors"
+    originals = {case["id"]: case for case in cases(root, rule_id)}
+    paths = sorted(folder.glob("*/authority.json"))
+    if {p.parent.name for p in paths} != originals.keys():
+        raise ValueError("SZVAV native authority membership differs")
+    for path in paths:
+        identity = path.parent.name
+        source = root / BASE / "cases" / identity
+        for name in ("request", "expected", "authority"):
+            if (path.parent / (name + ".json")).read_bytes() != (
+                source / (name + ".json")
+            ).read_bytes():
+                raise ValueError("SZVAV native asset differs")
+        yield {**originals[identity], "id": "native:" + identity}
