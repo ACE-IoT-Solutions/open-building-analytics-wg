@@ -177,7 +177,13 @@ def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_
     import shutil
     import subprocess
 
-    for name in ["build_matrix.py", "provenance.py"]:
+    for name in [
+        "build_matrix.py",
+        "provenance.py",
+        "profiles.py",
+        "profile_matrix.py",
+        "unitary_fcu.py",
+    ]:
         shutil.copyfile(ROOT / "conformance" / name, corpus / "conformance" / name)
     if scenario in {"not-expressible", "claimed-without-report"}:
         path = corpus / "rules/oba/first/card.yaml"
