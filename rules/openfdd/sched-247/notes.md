@@ -18,7 +18,10 @@ identify binding context; they do not introduce a source missing-column refusal.
 
 ## 4. Inputs and binding custody
 
-The card lists qualified own-equipment roles. Exact source keys and adapters are in
+This rule uses its ranked own-equipment proof signals. It does not use occupancy, zone temperature or zone satisfaction. The chiller power adapter applies only when that listed proof signal is supplied.
+
+The following wire conventions describe the four-rule family; they apply only to roles
+listed by this card. Exact source keys and adapters are in
 [role-bindings](../../../docs/evidence/openfdd-schedule-runtime-metadata-20261215/role-bindings.json).
 Absent columns materialize typed SQL NULL; absent and all-null provenance stays distinct.
 Numeric duties are finite FLOAT8, not boolean ontology truth. Occupancy numbers materialize
@@ -34,7 +37,9 @@ band, missing-zone policy, feeder/plant scope and timestamps. No aggregation is 
 K_i=h_i[\mathrm{known}_i],\quad Q=(\sum K_i\ge0.9\max(W,86400))\land(100\sum K_iO_i/\sum K_i\ge p),\quad R_i=Q\land O_i
 \]
 
-Card symbols bind every source role and tuner. Shorthand intermediates are:
+Card symbols bind this rule's source roles and tuners. The shared glossary below spans
+all four rules; unused symbols do not introduce required inputs or extra tuners. The
+expression above and this rule's parameter table select the applicable symbols:
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -105,7 +110,7 @@ not a zero-length event window.
 ## 7. Parameters
 
 Defaults/ranges preserve literal registry digits from parameters/sched-247.json in the pinned
-source packet. Slider steps are display only; fractional count controls are accepted.
+source packet. Slider steps are display only; admitted numeric values are not quantized.
 confirm_seconds converts through renderer confirm_min by /60. pollSeconds>=1 is separate
 provenance and never extends the last sample. No retired controls or extra tuner is admitted.
 
@@ -155,10 +160,12 @@ Expected exact rational summary: {"fault_hours": "24", "covered_hours": "24", "f
 ## 9. False positives and limits
 
 Continuous-service requirements, optimum start, manual overrides and incorrect bindings can
-explain advisories. Review commissioned intent before tuning. A longer confirmation changes
+explain advisories. Review commissioned intent before tuning. For the three SCHED rules,
+a longer confirmation changes
 the screen; it is not an assurance of diagnosis. Current-inclusive confirmation credits the
 whole interval crossing the threshold. A final true sample adds no hours. Zero coverage or
-null assessment is not health. SCHED-247's proof lower bound is21.6h, not a mandatory24h
+null assessment is not health. The following family comparisons do not add requirements
+to this card: SCHED-247's proof lower bound is21.6h, not a mandatory24h
 observed window. SHORT-CYCLE cannot reconstruct hidden cycles or missing endpoints; its
 partial-chain alternation and duty clamp must not be replaced by rising-edge shortcuts.
 

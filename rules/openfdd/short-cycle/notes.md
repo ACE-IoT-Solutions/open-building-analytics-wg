@@ -18,7 +18,10 @@ identify binding context; they do not introduce a source missing-column refusal.
 
 ## 4. Inputs and binding custody
 
-The card lists qualified own-equipment roles. Exact source keys and adapters are in
+This rule uses its selected own-equipment proof and duty signals. It does not use occupancy, zone temperature or zone satisfaction. The chiller power adapter applies only when that listed proof signal is supplied.
+
+The following wire conventions describe the four-rule family; they apply only to roles
+listed by this card. Exact source keys and adapters are in
 [role-bindings](../../../docs/evidence/openfdd-schedule-runtime-metadata-20261215/role-bindings.json).
 Absent columns materialize typed SQL NULL; absent and all-null provenance stays distinct.
 Numeric duties are finite FLOAT8, not boolean ontology truth. Occupancy numbers materialize
@@ -34,7 +37,9 @@ band, missing-zone policy, feeder/plant scope and timestamps. No aggregation is 
 u_i=\min(1,\max(0,v_i)),\quad a_c=\sum_{i\in c}u_i\widetilde h_i,\quad S_c=[\mathrm{seenStart}_c\land\mathrm{seenStop}_c\land a_c<m],\quad R_i=(N_i>b)\lor(M_i\ge k)
 \]
 
-Card symbols bind every source role and tuner. Shorthand intermediates are:
+Card symbols bind this rule's source roles and tuners. The shared glossary below spans
+all four rules; unused symbols do not introduce required inputs or extra tuners. The
+expression above and this rule's parameter table select the applicable symbols:
 
 | Symbol | Meaning | Unit |
 |---|---|---|
@@ -128,15 +133,20 @@ not a zero-length event window.
 ## 7. Parameters
 
 Defaults/ranges preserve literal registry digits from parameters/short-cycle.json in the pinned
-source packet. Slider steps are display only; fractional count controls are accepted.
-confirm_seconds converts through renderer confirm_min by /60. pollSeconds>=1 is separate
+source packet. Slider steps are display only; admitted numeric values are not quantized.
+SHORT-CYCLE has no confirmation stage and rejects confirm_seconds; that control and
+renderer confirm_min belong only to the three SCHED rules. pollSeconds>=1 is separate
 provenance and never extends the last sample. No retired controls or extra tuner is admitted.
 
 | Parameter | Default | Inclusive range | Unit |
 |---|---:|---|---|
-| max_starts_per_hour | 6.0 | 2.0..20.0 | NUM |
+| max_starts_per_hour | 6.0 | 2.0..20.0 | count (starts in source window) |
 | min_on_seconds | 600.0 | 60.0..1800.0 | s |
-| min_short_cycles | 3.0 | 1.0..10.0 | NUM |
+| min_short_cycles | 3.0 | 1.0..10.0 | count (completed short cycles) |
+
+The registry label NUM denotes a dimensionless numeric control here. Both count
+thresholds accept fractional values and compare directly with observed integer event
+counts; neither is rounded to an integer.
 
 ## 8. Worked example
 
@@ -161,10 +171,12 @@ Expected exact rational summary: {"fault_hours": "1/12", "covered_hours": "1/2",
 ## 9. False positives and limits
 
 Continuous-service requirements, optimum start, manual overrides and incorrect bindings can
-explain advisories. Review commissioned intent before tuning. A longer confirmation changes
+explain advisories. Review commissioned intent before tuning. For the three SCHED rules,
+a longer confirmation changes
 the screen; it is not an assurance of diagnosis. Current-inclusive confirmation credits the
 whole interval crossing the threshold. A final true sample adds no hours. Zero coverage or
-null assessment is not health. SCHED-247's proof lower bound is21.6h, not a mandatory24h
+null assessment is not health. The following family comparisons do not add requirements
+to this card: SCHED-247's proof lower bound is21.6h, not a mandatory24h
 observed window. SHORT-CYCLE cannot reconstruct hidden cycles or missing endpoints; its
 partial-chain alternation and duty clamp must not be replaced by rising-edge shortcuts.
 
