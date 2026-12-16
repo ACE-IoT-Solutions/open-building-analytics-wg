@@ -31,3 +31,9 @@ This local result does not establish hosted performance acceptance.
 The archive contains original hosted logs, author checks, independent review,
 all raw local samples, hardware/quiet authorization and frozen file inventories.
 These are educational reference screening rules, not commissioned controls.
+
+The separate installed-core archive records Root’s actual Rust 1.85 package
+extraction and external consumer: 2880 full cases, 112 exact cards, all 70 RESET
+literals, typed guards and artifact tamper checks passed against the new source.
+The crate SHA-256 is recorded in the receipt; earlier package receipts remain
+historical rather than evidence for this modified Rust source.
