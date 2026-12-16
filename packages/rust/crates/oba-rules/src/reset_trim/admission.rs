@@ -194,15 +194,15 @@ impl Request {
             let mut values = [None; 10];
             for key in &order.roles[i] {
                 let value = &source[key];
-                let vp = format!("{path}/values/{}", pointer(key));
+                let vp = || format!("{path}/values/{}", pointer(key));
                 let role = ROLES
                     .iter()
                     .position(|r| r == key)
-                    .ok_or_else(|| fail("unknown_role", &vp))?;
+                    .ok_or_else(|| fail("unknown_role", &vp()))?;
                 if !value.is_null() {
-                    let n = number(value).ok_or_else(|| fail("role_number", &vp))?;
+                    let n = number(value).ok_or_else(|| fail("role_number", &vp()))?;
                     if role == 6 && n < 0.0 {
-                        return Err(fail("request_count", &vp));
+                        return Err(fail("request_count", &vp()));
                     }
                     values[role] = Some(n);
                 }

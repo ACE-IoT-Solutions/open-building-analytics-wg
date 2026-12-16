@@ -59,6 +59,9 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
     if (data.type === "boot") {
       available(data.ruleId);
       result = { ready: true };
+    } else if (data.type === "invalidate") {
+      stored = undefined;
+      result = null;
     } else if (data.type === "clear") {
       stored = undefined;
       batch?.free();

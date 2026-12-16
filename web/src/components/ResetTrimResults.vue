@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef, watch } from "vue";
+import { measureColumns } from "../lib/resetTrim/measureColumns";
 import type { ResetTrimEngine } from "../lib/resetTrim/runtime";
 import type { Snapshot, Page, Section } from "../lib/resetTrim/protocol";
 const props = defineProps<{
@@ -15,6 +16,10 @@ const index = ref(0),
 // Retain only count widths so clearing the numbers does not rewrap pending prose.
 const timelineDigits = ref(0),
   summaryDigits = ref(0);
+const timelineTable = ref<HTMLTableElement>(),
+  summaryTable = ref<HTMLTableElement>();
+const timelineWidths = shallowRef<number[]>([]),
+  summaryWidths = shallowRef<number[]>([]);
 const slots = shallowRef<number[]>([]),
   summarySlots = shallowRef<number[]>([]);
 const timelineKeys = [
@@ -44,14 +49,20 @@ watch(
   { immediate: true },
 );
 watch(
-  () => [props.snapshot?.token, index.value, summaryIndex.value],
+  () => [props.snapshot?.token, index.value, summaryIndex.value, props.busy],
   async () => {
     const current = ++revision;
     timeline.value = undefined;
     summary.value = undefined;
     error.value = "";
     const snapshot = props.snapshot;
-    if (!snapshot) return;
+    if (!snapshot) {
+      if (!props.busy) {
+        timelineWidths.value = [];
+        summaryWidths.value = [];
+      }
+      return;
+    }
     timelineDigits.value = String(snapshot.timelineCount).length;
     summaryDigits.value = String(snapshot.summaryCount).length;
     try {
@@ -86,6 +97,19 @@ watch(
           summarySlots.value = summaries.rows.map(
             (_, offset) => summaries.start + offset,
           );
+        timelineWidths.value = measureColumns(
+          timelineTable.value,
+          ["Response index", ...timelineKeys],
+          rows.rows.map((row, offset) => [
+            String(rows.start + offset),
+            ...timelineKeys.map((key) => cell(row, key)),
+          ]),
+        );
+        summaryWidths.value = measureColumns(
+          summaryTable.value,
+          summaryKeys,
+          summaries.rows.map((row) => summaryKeys.map((key) => cell(row, key))),
+        );
         timeline.value = rows;
         summary.value = summaries;
       }
@@ -156,7 +180,22 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
       role="region"
       aria-label="Native RESET/TRIM timeline"
     >
-      <table>
+      <table
+        ref="timelineTable"
+        :style="{
+          tableLayout: timelineWidths.length ? 'fixed' : 'auto',
+          width: timelineWidths.length
+            ? `${timelineWidths.reduce((a, b) => a + b, 0)}px`
+            : '100%',
+        }"
+      >
+        <colgroup>
+          <col
+            v-for="(width, i) in timelineWidths"
+            :key="i"
+            :style="{ width: `${width}px` }"
+          />
+        </colgroup>
         <caption>
           Native timeline (seconds; no invented endpoint hold)
         </caption>
@@ -194,7 +233,22 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
       role="region"
       aria-label="Native RESET/TRIM source summaries"
     >
-      <table>
+      <table
+        ref="summaryTable"
+        :style="{
+          tableLayout: summaryWidths.length ? 'fixed' : 'auto',
+          width: summaryWidths.length
+            ? `${summaryWidths.reduce((a, b) => a + b, 0)}px`
+            : '100%',
+        }"
+      >
+        <colgroup>
+          <col
+            v-for="(width, i) in summaryWidths"
+            :key="i"
+            :style="{ width: `${width}px` }"
+          />
+        </colgroup>
         <caption>
           Exact source summaries; hours and percent
         </caption>
@@ -234,6 +288,12 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
 }
 table {
   border-collapse: collapse;
+  font-family: monospace;
+  font-size: inherit;
+}
+table code,
+td {
+  font: inherit;
 }
 th,
 td {
@@ -241,11 +301,13 @@ td {
   text-align: left;
   white-space: nowrap;
 }
-.count:empty::before,
-td:empty::before,
-code:empty::before {
-  // Preserve the populated line box while invalidated DOM text remains empty.
+.count::before,
+td::before,
+code::before {
+  // Keep the line box without changing selector matches when values clear.
   content: "\00a0";
+  display: inline-block;
+  width: 0;
 }
 label {
   display: grid;
