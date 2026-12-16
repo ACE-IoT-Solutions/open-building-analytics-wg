@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch } from "vue";
+import { ref, shallowRef, watch, onUnmounted } from "vue";
+import { TextMetricCache } from "../lib/resetTrim/textMetrics";
 import { measureColumns } from "../lib/resetTrim/measureColumns";
 import type { ResetTrimEngine } from "../lib/resetTrim/runtime";
 import type { Snapshot, Page, Section } from "../lib/resetTrim/protocol";
@@ -39,6 +40,17 @@ const summaryKeys = [
   "active_hours",
   "fault_pct",
 ];
+const metricEpoch = ref(0);
+const metricCache = new TextMetricCache(
+  2048,
+  524288,
+  () => metricEpoch.value++,
+);
+watch(
+  () => props.engine,
+  () => metricCache.clear(),
+);
+onUnmounted(() => metricCache.dispose());
 let revision = 0;
 watch(
   () => props.snapshot?.token,
@@ -49,7 +61,13 @@ watch(
   { immediate: true },
 );
 watch(
-  () => [props.snapshot?.token, index.value, summaryIndex.value, props.busy],
+  () => [
+    props.snapshot?.token,
+    index.value,
+    summaryIndex.value,
+    props.busy,
+    metricEpoch.value,
+  ],
   async () => {
     const current = ++revision;
     // During an edit keep only the already hidden, inert presentation cells.
@@ -63,6 +81,7 @@ watch(
     const snapshot = props.snapshot;
     if (!snapshot) {
       if (!props.busy) {
+        metricCache.clear();
         timelineWidths.value = [];
         summaryWidths.value = [];
       }
@@ -109,16 +128,19 @@ watch(
             String(rows.start + offset),
             ...timelineKeys.map((key) => cell(row, key)),
           ]),
+          metricCache,
         );
         summaryWidths.value = measureColumns(
           summaryTable.value,
           summaryKeys,
           summaries.rows.map((row) => summaryKeys.map((key) => cell(row, key))),
+          metricCache,
         );
         timeline.value = rows;
         summary.value = summaries;
       }
     } catch (value) {
+      metricCache.clear();
       if (current === revision) error.value = String(value);
     }
   },
