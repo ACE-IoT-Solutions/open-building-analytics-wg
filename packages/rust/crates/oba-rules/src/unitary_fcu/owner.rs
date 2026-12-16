@@ -1,4 +1,5 @@
 //! Immutable complete results with borrowed bounded presentation serializers.
+use super::output::{Output, SEGMENT_FIELDS};
 use serde::ser::{SerializeMap, SerializeSeq};
 use serde::{Serialize, Serializer};
 use serde_json::{json, Value};
@@ -14,16 +15,12 @@ const TRUTH: [&str; 3] = ["raw", "unsuppressedConfirmed", "confirmed"];
 
 /// Immutable complete native response with borrowed presentation views.
 pub struct FcuResultOwner {
-    value: Value,
+    value: Output,
 }
 /// Evaluate the complete request once, retaining native refusal envelopes.
 pub fn evaluate_owned_result(id: &str, raw: &str) -> Result<FcuResultOwner, Value> {
-    let value = super::evaluate_request(id, raw);
-    if value.get("error").is_some() {
-        Err(value)
-    } else {
-        Ok(FcuResultOwner { value })
-    }
+    super::ensure_available(id)?;
+    super::evaluate_typed_candidate(id, raw).map(|value| FcuResultOwner { value })
 }
 /// Construct a presentation transport error without changing scientific refusals.
 pub fn view_error(path: &str, message: &str) -> Value {
@@ -32,7 +29,7 @@ pub fn view_error(path: &str, message: &str) -> Value {
 impl FcuResultOwner {
     /// Serialize the unchanged complete native response on demand.
     pub fn export_json(&self) -> String {
-        self.value.to_string()
+        serde_json::to_string(&self.value).expect("native complete output")
     }
     /// Serialize metadata and the first bounded observation and segment pages.
     pub fn snapshot_json(&self) -> String {
@@ -58,7 +55,7 @@ impl FcuResultOwner {
     }
 }
 struct Page<'a> {
-    value: &'a Value,
+    value: &'a Output,
     section: &'a str,
     start: f64,
 }
@@ -74,12 +71,11 @@ struct Rows<'a, 'b>(&'a Page<'b>);
 impl Serialize for Rows<'_, '_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let page = self.0;
-        let values = if page.section == "rows" {
-            &page.value["trace"]["timestampUtc"]
+        let len = if page.section == "rows" {
+            page.value.trace.timestamp_utc.len()
         } else {
-            &page.value["trace"]["segments"]
+            page.value.trace.segments.len()
         };
-        let len = values.as_array().expect("native array").len();
         // Preserve requested metadata, clamp separately BEFORE narrowing on wasm32.
         let start = page.start.min(len as f64) as usize;
         let end = start.saturating_add(200).min(len);
@@ -88,75 +84,68 @@ impl Serialize for Rows<'_, '_> {
             if page.section == "rows" {
                 seq.serialize_element(&Row(page.value, index))?;
             } else {
-                seq.serialize_element(&values[index])?;
+                seq.serialize_element(&page.value.trace.segments[index])?;
             }
         }
         seq.end()
     }
 }
-struct Row<'a>(&'a Value, usize);
+struct Row<'a>(&'a Output, usize);
 impl Serialize for Row<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let means = self.0["trace"]["processedMeans"]
-            .as_object()
-            .expect("native means");
-        let mut map = serializer.serialize_map(Some(9 + means.len()))?;
-        for key in TRACE {
-            map.serialize_entry(key, &self.0["trace"][key][self.1])?;
-        }
-        for key in TRUTH {
-            map.serialize_entry(key, &self.0["result"][key][self.1])?;
-        }
-        for (key, values) in means {
-            map.serialize_entry(&format!("processedMeans.{key}"), &values[self.1])?;
+        let t = &self.0.trace;
+        let r = &self.0.result;
+        let i = self.1;
+        let mut map = serializer.serialize_map(Some(9 + t.processed_means.len()))?;
+        map.serialize_entry("timestampUtc", &t.timestamp_utc[i])?;
+        map.serialize_entry("state", &t.state[i])?;
+        map.serialize_entry("transitionCount", &t.transition_count[i])?;
+        map.serialize_entry("rawReason", &t.raw_reason[i])?;
+        map.serialize_entry("operatorSuppression", &t.operator_suppression[i])?;
+        map.serialize_entry("heldSeconds", &t.held_seconds[i])?;
+        map.serialize_entry("raw", &r.raw[i])?;
+        map.serialize_entry("unsuppressedConfirmed", &r.unsuppressed_confirmed[i])?;
+        map.serialize_entry("confirmed", &r.confirmed[i])?;
+        for (key, values) in &t.processed_means {
+            map.serialize_entry(&format!("processedMeans.{key}"), &values[i])?;
         }
         map.end()
     }
 }
-struct Metadata<'a>(&'a Value);
+struct Metadata<'a>(&'a Output);
 impl Serialize for Metadata<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(Some(5))?;
-        for key in ["transportId", "policyId", "ruleId", "equipmentId"] {
-            map.serialize_entry(key, &self.0[key])?;
-        }
-        map.serialize_entry("result.policyId", &self.0["result"]["policyId"])?;
+        map.serialize_entry("transportId", &self.0.transport_id)?;
+        map.serialize_entry("policyId", &self.0.policy_id)?;
+        map.serialize_entry("ruleId", &self.0.rule_id)?;
+        map.serialize_entry("equipmentId", &self.0.equipment_id)?;
+        map.serialize_entry("result.policyId", &self.0.result.policy_id)?;
         map.end()
     }
 }
-struct Snapshot<'a>(&'a Value);
+struct Snapshot<'a>(&'a Output);
 impl Serialize for Snapshot<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let value = self.0;
         let mut fields: Vec<String> = TRACE.into_iter().chain(TRUTH).map(str::to_owned).collect();
         fields.extend(
-            value["trace"]["processedMeans"]
-                .as_object()
-                .expect("native means")
+            value
+                .trace
+                .processed_means
                 .keys()
                 .map(|key| format!("processedMeans.{key}")),
         );
-        let segment_fields: Vec<_> = value["trace"]["segments"][0]
-            .as_object()
-            .map(|o| o.keys().collect())
-            .unwrap_or_default();
+        let segment_fields: &[&str] = if value.trace.segments.is_empty() {
+            &[]
+        } else {
+            &SEGMENT_FIELDS
+        };
         let mut map = serializer.serialize_map(Some(8))?;
         map.serialize_entry("metadata", &Metadata(value))?;
-        map.serialize_entry("summary", &value["result"]["summary"])?;
-        map.serialize_entry(
-            "rowCount",
-            &value["trace"]["timestampUtc"]
-                .as_array()
-                .expect("native array")
-                .len(),
-        )?;
-        map.serialize_entry(
-            "segmentCount",
-            &value["trace"]["segments"]
-                .as_array()
-                .expect("native array")
-                .len(),
-        )?;
+        map.serialize_entry("summary", &value.result.summary)?;
+        map.serialize_entry("rowCount", &value.trace.timestamp_utc.len())?;
+        map.serialize_entry("segmentCount", &value.trace.segments.len())?;
         map.serialize_entry("rowFields", &fields)?;
         map.serialize_entry("segmentFields", &segment_fields)?;
         map.serialize_entry(
