@@ -123,12 +123,14 @@ def main():
         result = dict(id=c["id"], rendererExit=rendered.returncode)
         if "rendererError" in expected:
             reason = expected["rendererError"]
+            # Original CLI catches Python exceptions and argparse prints only the message.
+            # Exception class remains source evidence, never invented as observed stderr.
+            result["pythonApiExpectedType"] = reason["type"]
+            result["pythonExceptionClassObserved"] = False
             result["differences"] = (
                 []
-                if rendered.returncode != 0
-                and reason["type"] in rendered.stderr
-                and reason["messageContains"] in rendered.stderr
-                else ["renderer refusal differs"]
+                if rendered.returncode == 2 and reason["messageContains"] in rendered.stderr
+                else ["renderer CLI refusal differs"]
             )
             records.append(result)
             continue
