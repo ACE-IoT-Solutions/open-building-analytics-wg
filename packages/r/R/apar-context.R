@@ -93,7 +93,6 @@
       result$reason <- "invalid_mode"
     } else {
       result$mode <- mode
-      result$normalized <- normalized$values
     }
   }
   result
