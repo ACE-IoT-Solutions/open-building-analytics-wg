@@ -1,6 +1,6 @@
 # RESET Linux paired diagnostic, prepared for review
 
-This branch adds a separate diagnostic harness and manual workflow. It changes no product,
+This branch adds a separate diagnostic harness and workflow with one narrowly restricted push trigger. It changes no product,
 scientific kernel, worker, original performance test, threshold or expected value. Nothing has
 been pushed or executed on a browser/hosted runner. Preparation builds have not run locally.
 Root must review the concrete source and separately authorize execution.
@@ -58,12 +58,20 @@ CPU stacks can identify functions but sampled weights are not exact wall time or
 Retain all80 raw actions, cold/all statistics, traces/profiles, exact full exports and failures
 before proposing a narrower source hypothesis. Ambiguous attribution means HOLD.
 
-The [dedicated workflow](../../.github/workflows/reset-linux-diagnostic.yml) has only
-workflow_dispatch and an explicit approval-string guard. It does not modify the existing CI
-workflow or trigger on pushes/PRs. [GitHub requires this workflow on the default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
-before dispatch; this is an execution HOLD, not authorization to
-merge/register it. Root should choose a reviewed scheduling mechanism before any push/run.
-No automatic event workaround has been added.
+The [dedicated workflow](../../.github/workflows/reset-linux-diagnostic.yml) triggers only on a
+push to exact branch `experiment/reset-linux-paired-diagnostic-20261216` that changes this
+workflow path. The job also requires that exact ref and first run attempt; rerun attempts are
+skipped. Root will review concrete files before explicitly authorizing the first push as the
+one-run diagnostic authorization. No push or PR has occurred. Existing CI is unchanged: its
+push filter is main only, Modelica also main only, deployment deploy only, and release tags
+only. No duplicate acceptance job is triggered by this diagnostic branch push; no PR is opened.
+
+Optional workflow_dispatch retains an explicit approval string and exact-branch/first-attempt
+guards. [GitHub requires the workflow on the default branch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+for dispatch, so this optional route is not relied on and does not authorize registration or
+merging. This temporary diagnostic tooling is not product promotion. Applying another workflow
+change/push could create a new run, so no later push or manual run is authorized by preparing
+this file; retain the first result/failure without retry.
 
 Prepared-source validation: Node syntax checks on all three modules, bash syntax, Prettier and
 scoped ESLint pass. Initial lint ran from the wrong config directory, then found one unused
