@@ -178,12 +178,11 @@ pub fn ptr(s: &str) -> String {
     s.replace('~', "~0").replace('/', "~1")
 }
 pub fn schema(v: &Value, s: &Value, p: &str, tokens: &NumericTokens) -> Result<(), String> {
-    if !v.is_number()
-        && tokens
-            .iter()
-            .any(|(path, _, _)| path == &format!("/unitaryBinding{p}"))
-    {
-        return Err(p.into());
+    if !v.is_number() {
+        let binding_path = format!("/unitaryBinding{p}");
+        if tokens.iter().any(|(path, _, _)| path == &binding_path) {
+            return Err(p.into());
+        }
     }
     if let Some(a) = s["oneOf"].as_array() {
         if a.iter().any(|x| schema(v, x, p, tokens).is_ok()) {
