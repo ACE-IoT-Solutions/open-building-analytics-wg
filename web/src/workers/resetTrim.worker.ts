@@ -8,7 +8,8 @@ import type {
   Section,
   Snapshot,
 } from "../lib/resetTrim/protocol";
-const encoder = new TextEncoder();
+import { Utf8InputBuffer } from "../lib/resetTrim/utf8";
+const inputBuffer = new Utf8InputBuffer();
 const ready = init(),
   session = crypto.randomUUID();
 let counter = 0;
@@ -22,7 +23,7 @@ function native(id: string, text: string, retained = false): string {
     if (!retained) return run_reset_trim(id, text);
     batch ||= new ResetTrimBatch(id);
     return typeof text === "string"
-      ? batch.run_utf8(id, encoder.encode(text))
+      ? batch.run_utf8(id, inputBuffer.encode(text))
       : batch.run(id, text);
   } catch (value) {
     if (typeof value === "string") {
@@ -63,6 +64,7 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
       stored = undefined;
       result = null;
     } else if (data.type === "clear") {
+      inputBuffer.clear();
       stored = undefined;
       batch?.free();
       batch = undefined;
@@ -94,6 +96,7 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
     }
     self.postMessage({ id: data.id, result });
   } catch (value) {
+    inputBuffer.clear();
     if (data.type === "evaluate") {
       batch?.free();
       batch = undefined;
