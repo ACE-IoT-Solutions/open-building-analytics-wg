@@ -61,3 +61,11 @@ own cooling coil; FC15 requires own heating coil. No trimming, case folding,
 substring matching or NLP inference. All provided fields retain closed schema/type
 checks; selected semantics apply only to the chosen path. physicalQualification and
 sensorErrors remain nonempty provenance, not numeric evidence or commissioning proof.
+
+Source-peer control erratum: existing binding-schema allOf conditionals apply to
+ALL provided fields before later semantics. A supplied method=thermalRatio requires
+MATInstalled=true even on an unrelated selected rule. Selected-only semantics never
+relax those inherited schema conditions. MATfalse hand controls therefore remove
+the unselected method explicitly before testing later shape/clock/structural priority.
+This corrects source control reachability before any runtime replay; no old source
+or expected values changed.
