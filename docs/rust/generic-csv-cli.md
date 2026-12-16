@@ -39,9 +39,9 @@ Original clock tokens and equipment labels survive renaming. Missing or invalid 
 retain each family's existing transport and evaluator semantics.
 
 Native availability is checked before either file is read. A generic mapping cannot admit a
-profile whose catalog status is `not_implemented`. RESET/TRIM, VPACC, AIRCx and economizer
+profile whose catalog status is `not_implemented`. Schedule runtime, RESET/TRIM, VPACC, AIRCx and economizer
 screening use structured request/provenance contracts and are explicitly refused before file
-access; use their existing `reset-trim`, `vpacc`, `aircx` or `economizer` command with `--request`.
+access; use their existing `schedule-runtime`, `reset-trim`, `vpacc`, `aircx` or `economizer` command with `--request`.
 This CSV interface does not claim all-family coverage.
 
 The CLI regression test renames the existing FC01 `boundary-fan` CSV and compares its output

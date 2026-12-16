@@ -10,6 +10,7 @@ pub fn run(option: impl Fn(&str) -> Option<String>) -> Result<()> {
     let card = oba_rules::describe(&id)?;
     let pipeline = &card["pipeline"];
     for (key, command) in [
+        ("scheduleRuntime", "schedule-runtime"),
         ("resetTrim", "reset-trim"),
         ("vpacc", "vpacc"),
         ("aircx", "aircx"),
