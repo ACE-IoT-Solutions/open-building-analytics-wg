@@ -1,11 +1,12 @@
 """Source-schema and literal-shape validation only; never evaluates detector logic."""
 
 import json
+import os
 from pathlib import Path
 from typing import Any, cast
 from jsonschema import Draft202012Validator
 
-SOURCE = Path("/tmp/oba-unitary-szvav-native-transport-20261215")
+SOURCE = Path(os.environ.get("OBA_SZVAV_SOURCE_ROOT", Path(__file__).resolve().parents[2]))
 BASE = Path(__file__).resolve().parent
 
 

@@ -2,10 +2,11 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-SOURCE = Path("/tmp/oba-unitary-szvav-native-transport-20261215")
+SOURCE = Path(os.environ.get("OBA_SZVAV_SOURCE_ROOT", Path(__file__).resolve().parents[2]))
 PIN_PATHS = [
     "spec/unitary/registry.json",
     "spec/unitary-binding.schema.json",
