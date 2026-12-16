@@ -7,9 +7,13 @@ import hashlib
 import struct
 from collections import Counter
 import psycopg
-import oba_ahu_screening_sql as native
-from oba_ahu_screening_sql import evaluate, ScreeningSQLError
-from oba_ahu_screening_sql.transport import read_csv
+from importlib import import_module
+from typing import Any, cast
+
+# The consumer runs only after installation/extraction outside the checkout.
+native = cast(Any, import_module("oba_ahu_screening_sql"))
+evaluate, ScreeningSQLError = native.evaluate, native.ScreeningSQLError
+read_csv = cast(Any, import_module("oba_ahu_screening_sql.transport")).read_csv
 
 R = Path(sys.argv[1])
 DSN = sys.argv[2]

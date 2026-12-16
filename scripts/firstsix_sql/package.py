@@ -191,7 +191,7 @@ def main():
         home = stage / "archive-runtime"
         home.mkdir()
         shutil.copytree(
-            package,
+            extracted,
             home / "oba_ahu_screening_sql",
             ignore=shutil.ignore_patterns("__pycache__", "*.egg-info", "build", "dist"),
         )

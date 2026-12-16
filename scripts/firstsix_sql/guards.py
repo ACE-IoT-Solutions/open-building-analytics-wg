@@ -6,7 +6,11 @@ from pathlib import Path
 import subprocess
 import sys
 import psycopg
-from oba_ahu_screening_sql import evaluate, ScreeningSQLError, binding
+from importlib import import_module
+from typing import Any, cast
+
+native = cast(Any, import_module("oba_ahu_screening_sql"))
+evaluate, ScreeningSQLError, binding = native.evaluate, native.ScreeningSQLError, native.binding
 
 variant, output = sys.argv[1], Path(sys.argv[2])
 expected = {"nim": "not_implemented", "bad": "invalid_card", "positive": "unsupported_engine"}[
