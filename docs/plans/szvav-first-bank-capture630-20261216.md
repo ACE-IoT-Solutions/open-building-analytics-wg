@@ -30,10 +30,11 @@ input-map dependency/framing setup failures also remain distinct and preserved.
 
 Root merged the FINAL compound into bd88ce6b526c994920fca6dcf41e2aea43d8ddc7 and built one actual
 WASM a90a8b62754e34180a1e42d7625a914251ea0e8872ea2ef3237936cf3a2494ce (3,456,952bytes).
-Actual final matrix/build/direct277+36/browser43+2/source/HTTP qualification is PENDING ROOT;
-native evidence alone does not authorize WASM timing. Final web-build source, pkg/dist/HTTP
-and later evidence-only head remain pending. Do not time intermediate5e, isolated native code,
-old3a,32c or f8 artifacts. No intermediate WASM run is proposed.
+Both final WASM and production web build use bd88ce6b526c994920fca6dcf41e2aea43d8ddc7.
+Matrix/current9 reports, direct277 byte/snapshot/page controls,36 complete large cases and43+2
+actual HTTP4337 browser checks pass. Shipping is integration/web/pkg and web/dist with the
+full a90 identity above. The final evidence-only head remains pending the freeze; qualification
+does not authorize timing. No intermediate artifact may be substituted.
 
 ## Preserve all three original campaigns
 
