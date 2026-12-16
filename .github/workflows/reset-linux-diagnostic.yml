@@ -1,7 +1,7 @@
-name: RESET Linux diagnostic (instrumented; no acceptance claim)
+name: RESET Linux diagnostic fixed custody (instrumented; no acceptance claim)
 on:
   push:
-    branches: [experiment/reset-linux-paired-diagnostic-20261216]
+    branches: [experiment/reset-linux-paired-diagnostic-fix-20261216]
     paths: [.github/workflows/reset-linux-diagnostic.yml]
   workflow_dispatch:
     inputs:
@@ -15,7 +15,7 @@ jobs:
   diagnostic:
     if: >-
       github.run_attempt == 1 &&
-      github.ref == 'refs/heads/experiment/reset-linux-paired-diagnostic-20261216' &&
+      github.ref == 'refs/heads/experiment/reset-linux-paired-diagnostic-fix-20261216' &&
       (github.event_name == 'push' || inputs.approval == 'DIAGNOSTIC-ABBA80-0066-A380')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -43,7 +43,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reset-linux-instrumented-first
+          name: reset-linux-instrumented-fixed-first
           if-no-files-found: warn
           path: |
             ${{ runner.temp }}/reset-paired-proof/

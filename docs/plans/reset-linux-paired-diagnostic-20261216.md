@@ -1,8 +1,10 @@
 # RESET Linux paired diagnostic, prepared for review
 
 This branch adds a separate diagnostic harness and workflow with one narrowly restricted push trigger. It changes no product,
-scientific kernel, worker, original performance test, threshold or expected value. Nothing has
-been pushed or executed on a browser/hosted runner. Preparation builds have not run locally.
+scientific kernel, worker, original performance test, threshold or expected value. This fixed version has not
+been pushed or executed. The earlier b221 version ran once and failed during metadata setup,
+before any measured actions; its immutable first failure is described below. Preparation
+builds have not run locally.
 Root must review the concrete source and separately authorize execution.
 
 The first PR54 hosted run failed the original strict16.7ms UI budget: all20 samples retained,
@@ -59,10 +61,10 @@ Retain all80 raw actions, cold/all statistics, traces/profiles, exact full expor
 before proposing a narrower source hypothesis. Ambiguous attribution means HOLD.
 
 The [dedicated workflow](../../.github/workflows/reset-linux-diagnostic.yml) triggers only on a
-push to exact branch `experiment/reset-linux-paired-diagnostic-20261216` that changes this
+push to exact branch `experiment/reset-linux-paired-diagnostic-fix-20261216` that changes this
 workflow path. The job also requires that exact ref and first run attempt; rerun attempts are
 skipped. Root will review concrete files before explicitly authorizing the first push as the
-one-run diagnostic authorization. No push or PR has occurred. Existing CI is unchanged: its
+one-run diagnostic authorization. No fixed-version push or PR has occurred. Existing CI is unchanged: its
 push filter is main only, Modelica also main only, deployment deploy only, and release tags
 only. No duplicate acceptance job is triggered by this diagnostic branch push; no PR is opened.
 
@@ -77,7 +79,7 @@ Prepared-source validation: Node syntax checks on all three modules, bash syntax
 scoped ESLint pass. Initial lint ran from the wrong config directory, then found one unused
 object destructure; both were corrected before the final pass. No browser, native evaluation,
 Vite/WASM build, hosted workflow, performance or scientific conformance run has executed for
-this new harness. Existing functional/scientific proofs remain inherited through unchanged
+this fixed version. Existing functional/scientific proofs remain inherited through unchanged
 source; the harness itself still needs review and a separately authorized first execution.
 
 Protocol references: [CDP Tracing](https://chromedevtools.github.io/devtools-protocol/tot/Tracing/)
@@ -85,3 +87,25 @@ and [CDP Profiler](https://chromedevtools.github.io/devtools-protocol/tot/Profil
 installed protocol/category inventory and fail on unsupported required commands rather than
 silently changing instrumentation. This portal remains educational reference screening logic,
 not commissioned controls.
+
+The original first diagnostic source b221399292575f3f6cac941d5a9305d59148af9e remains untouched
+on its original branch. Run49824416962/job153515359954 stopped at required
+Browser.getBrowserCommandLine: Chromium reported that --enable-automation was not set. There
+were zero measured actions, no started CPU/trace session and no ABBA result. Three initial
+setup evaluations and two complete2000-row reference exports are retained. Artifact17013680173
+SHA256 `7f0593446d1df035de6be7f8d71cc1062086d96e87ca801e59e25ce946ea2a38`,
+16,372,191 bytes, plus the complete decoded job log are preserved under
+`/tmp/oba-reset-linux-hosted-first-20261216`; all24 ZIP members were hash-pinned and21,800 nested distribution
+regular members were streamed without extraction. Actual failed runner was AMD
+EPYC7763, another reason to avoid cross-run hardware comparisons.
+
+The fixed metadata path requires browser-target SystemInfo.getProcessInfo, preserves the full
+reported process list immediately, selects exactly one safe browser PID, and reads its live
+Linux /proc PID exe/cmdline. It stream-hashes the actual executable, retains exact NUL argv
+bytes/base64, and checks unchanged start-time identity/path/argv across hashing. No default
+registry executable is substituted: a headless launch can select headless_shell rather than
+the full Chrome path returned by chromium.executablePath(). Unsupported commands, missing
+/proc data or identity changes remain explicit failures; there is no silent fallback or new
+--enable-automation flag. The original browser action/hook module and prepare script remain
+byte-identical to b221. Only metadata custody and the new exact workflow branch/artifact name
+change. This is a new reviewed harness version, not a rerun of the failed source.

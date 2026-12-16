@@ -15,6 +15,7 @@ import {
   source,
   shipping,
   context,
+  browserProcessCustody,
   write,
   sha,
 } from "./custody.mjs";
@@ -182,12 +183,10 @@ async function block(arm, index) {
     cdp = await page.context().newCDPSession(page);
     write(path.join(folder, "browser-protocol.json"), {
       version: await cdp.send("Browser.getVersion"),
-      commandLine: await cdp.send("Browser.getBrowserCommandLine"),
+      actualBrowserProcess: await browserProcessCustody(browser, folder),
       profilerSamplingIntervalMicroseconds: 1000,
       domains: await cdp.send("Schema.getDomains"),
       traceCategories: await cdp.send("Tracing.getCategories"),
-      executable: chromium.executablePath(),
-      executableSha256: sha(fs.readFileSync(chromium.executablePath())),
     });
     await cdp.send("Performance.enable");
     const metricsBefore = await cdp.send("Performance.getMetrics");

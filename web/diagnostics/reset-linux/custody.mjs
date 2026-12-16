@@ -80,3 +80,91 @@ export function context(output) {
     output,
   ]);
 }
+
+/** Required Linux custody of the live browser, not the registry's default Chrome path. */
+export async function browserProcessCustody(browser, folder) {
+  assert.equal(process.platform, "linux", "Linux /proc custody required");
+  const session = await browser.newBrowserCDPSession();
+  try {
+    const reported = await session.send("SystemInfo.getProcessInfo");
+    write(path.join(folder, "browser-processes-reported.json"), reported);
+    assert.ok(
+      Array.isArray(reported.processInfo),
+      "Full browser process list required",
+    );
+    const candidates = reported.processInfo.filter(
+      (item) => item.type === "browser",
+    );
+    assert.equal(candidates.length, 1, "Exactly one browser PID required");
+    const pid = candidates[0].id;
+    assert.ok(
+      Number.isSafeInteger(pid) && pid > 0,
+      "Valid Linux browser PID required",
+    );
+    const directory = `/proc/${pid}`;
+    const startTime = () => {
+      const stat = fs.readFileSync(`${directory}/stat`, "utf8");
+      const fields = stat
+        .slice(stat.lastIndexOf(") ") + 2)
+        .trim()
+        .split(/\s+/);
+      assert.ok(
+        fields.length > 19 && /^\d+$/.test(fields[19]),
+        "Process identity required",
+      );
+      return fields[19];
+    };
+    const processStarted = startTime();
+    const executable = fs.realpathSync(`${directory}/exe`);
+    assert.ok(path.isAbsolute(executable), "Actual executable path required");
+    const command = fs.readFileSync(`${directory}/cmdline`);
+    assert.ok(
+      command.length > 0 && command.at(-1) === 0,
+      "Complete NUL-separated argv required",
+    );
+    const descriptor = fs.openSync(`${directory}/exe`, "r");
+    const digest = crypto.createHash("sha256");
+    let bytes = 0;
+    try {
+      const stat = fs.fstatSync(descriptor);
+      assert.ok(
+        stat.isFile() && stat.size > 0,
+        "Actual executable must be a regular file",
+      );
+      const buffer = Buffer.alloc(1024 * 1024);
+      for (;;) {
+        const count = fs.readSync(descriptor, buffer, 0, buffer.length, null);
+        if (!count) break;
+        digest.update(buffer.subarray(0, count));
+        bytes += count;
+      }
+      assert.equal(bytes, stat.size, "Complete executable hash required");
+      const after = fs.fstatSync(descriptor);
+      assert.equal(after.ino, stat.ino);
+      assert.equal(after.size, stat.size);
+      assert.equal(after.mtimeMs, stat.mtimeMs);
+    } finally {
+      fs.closeSync(descriptor);
+    }
+    assert.equal(startTime(), processStarted, "Browser PID identity changed");
+    assert.equal(fs.realpathSync(`${directory}/exe`), executable);
+    assert.deepEqual(fs.readFileSync(`${directory}/cmdline`), command);
+    const custody = {
+      reported,
+      pid,
+      processStartTimeTicks: processStarted,
+      executable,
+      executableBytes: bytes,
+      executableSha256: digest.digest("hex"),
+      commandLine: command.toString("utf8").split("\0").slice(0, -1),
+      commandLineBase64: command.toString("base64"),
+      commandLineSha256: sha(command),
+      method:
+        "browser-target SystemInfo.getProcessInfo then strict live Linux /proc",
+    };
+    write(path.join(folder, "browser-process-custody.json"), custody);
+    return custody;
+  } finally {
+    await session.detach();
+  }
+}
