@@ -9,6 +9,11 @@
   invisible(card)
 }
 
+.oba_apar_available_rules <- function() {
+  ids <- sprintf("apar.r%02d", 1:28)
+  ids[vapply(ids, function(id) .oba_r_admitted(oba_describe(id)), FALSE)]
+}
+
 #' Evaluate one explicitly bound APAR AHU batch
 #' @param rule_id APAR rule identifier, apar.r01 through apar.r28.
 #' @param inputs List of raw numeric UTC-second timestamps and aligned named
@@ -29,7 +34,8 @@ oba_run_apar <- function(rule_id, inputs, binding, params = list(), streaming = 
     .oba_apar_error("invalid_input", "/", "expected uniquely named observations with timestamp_utc")
   }
   timestamps <- data[["timestamp_utc", exact = TRUE]]
-  columns <- as.list(data[setdiff(names(data), "timestamp_utc")])
+  roles <- setdiff(names(data), "timestamp_utc")
+  columns <- stats::setNames(lapply(roles, function(name) data[[name, exact = TRUE]]), roles)
   list(timestamps = timestamps, columns = columns)
 }
 

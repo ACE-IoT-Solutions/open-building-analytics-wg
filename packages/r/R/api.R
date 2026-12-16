@@ -5,8 +5,8 @@
 #' @export
 oba_rules <- function() {
   c(
-    sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline", sprintf("apar.r%02d", 1:28),
-    vapply(.oba_source_registry()$rules, `[[`, "", "cardId")
+    sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline",
+    vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules()
   )
 }
 

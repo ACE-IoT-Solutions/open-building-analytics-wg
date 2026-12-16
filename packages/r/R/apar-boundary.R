@@ -1,7 +1,8 @@
 .oba_apar_error <- function(code, path, message) {
   stop(structure(
     list(message = paste0(code, " ", path, ": ", message), call = NULL, code = code, path = path),
-    class = c("oba_apar_error", "error", "condition")
+    class = c("oba_apar_error", if (identical(code, "not_implemented")) "oba_not_implemented",
+      "error", "condition")
   ))
 }
 

@@ -47,3 +47,12 @@ five-field regression, every listed hand-control group, raw JSON/error priority,
 signed-zero wire fidelity and provenance still require actual execution after
 approval and quiet-lease release. No source, field-validation or latency claim
 follows from this checkpoint.
+
+After the diagnostic quiet lease, a small source-only follow-up preserves staged
+compatibility: unavailable APAR conditions retain oba_not_implemented inheritance,
+and oba_rules includes APAR only after card admission. The frame adapter reads
+data.table columns directly without join/coercion or caller mutation. JSON file
+reading preserves all bytes and refuses NUL/invalid UTF-8; three additional
+hand-declared byte controls precede that correction. These changes remain
+unexecuted. The original f6ce2ab8 source checkpoint stays preserved in Git; the
+follow-up custody record identifies superseding file hashes.

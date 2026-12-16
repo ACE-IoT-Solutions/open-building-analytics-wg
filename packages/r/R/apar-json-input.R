@@ -87,6 +87,11 @@
 }
 
 .oba_apar_read_json <- function(path, location = "") {
-  text <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  bytes <- readBin(path, "raw", n = file.info(path)$size)
+  if (any(bytes == as.raw(0))) .oba_apar_config_error(location, "NUL is not a JSON byte")
+  text <- rawToChar(bytes)
+  if (is.na(iconv(text, from = "UTF-8", to = "UTF-8", sub = NA_character_))) {
+    .oba_apar_config_error(location, "invalid UTF-8 JSON transport")
+  }
   .oba_apar_parse_json(text, location)
 }

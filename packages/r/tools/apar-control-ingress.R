@@ -101,5 +101,22 @@ apar_control_json_guards <- function(root) {
     }
     count <- count + 1L
   }
+  files <- apar_control_load(root, "apar-r-native-20261216/transport-file-guard-controls.json")
+  for (case in files$controls) {
+    path <- tempfile(fileext = ".json")
+    pairs <- substring(case$utf8Hex, seq.int(1L, nchar(case$utf8Hex), by = 2L),
+      seq.int(2L, nchar(case$utf8Hex), by = 2L))
+    writeBin(as.raw(strtoi(pairs, base = 16L)), path)
+    read <- function() apar_control_lookup(".oba_apar_read_json")(path)
+    if (!is.null(case$expectedCode)) {
+      apar_control_refusal(read, case$expectedCode, case$expectedPath)
+    } else {
+      bits <- paste(sprintf("%02x", as.integer(writeBin(read(), raw(), size = 8L, endian = "big"))),
+        collapse = "")
+      apar_control_equal(bits, case$expectedBinary64Hex, case$id)
+    }
+    unlink(path)
+    count <- count + 1L
+  }
   count
 }

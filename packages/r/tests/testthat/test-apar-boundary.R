@@ -8,6 +8,16 @@ test_that("APAR typed cells and binary64 clock boundary do not coerce kinds", {
   expect_identical(number(as.POSIXct(0, origin = "1970-01-01", tz = "UTC")), NA_real_)
 })
 
+test_that("APAR frame transport reads data.table columns without joins or mutation", {
+  data <- data.table::data.table(timestamp_utc = c(0, 60), occupied = c(1, 1))
+  data$cells <- list(1, TRUE)
+  before <- data.table::copy(data)
+  input <- openbuildinganalytics:::.oba_apar_frame_inputs(data)
+  expect_identical(input$timestamps, c(0, 60))
+  expect_identical(input$columns$cells, list(1, TRUE))
+  expect_identical(data, before)
+})
+
 test_that("APAR writer retains arrays, logical kinds, null and negative zero", {
   json <- openbuildinganalytics:::.oba_apar_json
   expect_identical(json(list(raw = list(TRUE, NA, FALSE), scalar = -0.0,
