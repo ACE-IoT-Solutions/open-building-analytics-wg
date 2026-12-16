@@ -1,0 +1,21 @@
+diff --git a/web/src/lib/content.ts b/web/src/lib/content.ts
+index 3f8c9d04..fb884d73 100644
+--- a/web/src/lib/content.ts
++++ b/web/src/lib/content.ts
+@@ -60,6 +60,7 @@ export type CanonicalRule = Rule & {
+     | { aircx: unknown }
+     | { resetTrim: unknown }
+     | { scheduleRuntime: unknown }
++    | { minimumOutdoorAir: unknown }
+   >;
+ };
+ /** Metadata distinction only; never evaluate source AST or timing in the browser. */
+@@ -71,6 +72,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
+     !("economizerScreening" in rule.pipeline) &&
+     !("aircx" in rule.pipeline) &&
+     !("scheduleRuntime" in rule.pipeline) &&
+-    !("resetTrim" in rule.pipeline)
++    !("resetTrim" in rule.pipeline) &&
++    !("minimumOutdoorAir" in rule.pipeline)
+   );
+ }
