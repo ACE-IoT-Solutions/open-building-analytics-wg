@@ -1,0 +1,21 @@
+import hashlib,json,tarfile
+from pathlib import Path
+from jsonschema import Draft202012Validator
+from referencing import Registry,Resource
+R=Path.cwd();D=R/'spec/unitary-native/fcu-v1';V=D/'amendments/v2';E=R/'docs/evidence/unitary-fcu-native-transport-v2-20261215';base='https://open-building-analytics.org/'
+paths=list(D.glob('*.schema.json'))+[R/'spec/unitary-binding.schema.json'];registry=Registry().with_resources((base+p.relative_to(R).as_posix(),Resource.from_contents(json.loads(p.read_text()))) for p in paths)
+for p in paths:Draft202012Validator.check_schema(json.loads(p.read_text()))
+request=Draft202012Validator(json.loads((D/'request.schema.json').read_text()),registry=registry);controls=json.loads((E/'transport-controls.json').read_text())['controls'];n=0
+for c in controls:
+ if c['expectation']['kind']=='admitted':request.validate(json.loads(c['requestJson']));n+=1
+old=json.loads((D/'error-policy.json').read_text());new=json.loads((V/'error-policy.json').read_text());entries=[e for e in new['orderedErrors'] if e['id']!='history.equipment'];assert entries==old['orderedErrors']
+ids=[e['id'] for e in new['orderedErrors']];assert ids.index('clock')<ids.index('history.equipment')<ids.index('required.column')
+man=json.loads((V/'source-only-manifest.json').read_text())
+for e in man['files']+man['authorityWitnesses']:assert hashlib.sha256((R/e['path']).read_bytes()).hexdigest()==e['sha256']
+original=json.loads((D/'source-only-manifest.json').read_text());lookup={e['path']:e['sha256'] for e in man['files']}
+for e in original['files']:assert lookup[e['path']]==e['sha256']
+for e in man['files']:assert not any(s in e['path'] for s in ['/vectors/','transport-controls','operational-witnesses/','projector'])
+with tarfile.open(E/'_generated/source-only-v2.tar.gz') as tar:
+ names=[m.name for m in tar.getmembers()];assert len(names)==len(set(names))==16
+ for m in tar.getmembers():assert m.isfile() and tar.extractfile(m).read()==(R/m.name).read_bytes()
+print(json.dumps({'schemasValid':len(paths),'handTransportControls':len(controls),'admittedShapeControls':n,'unchangedOldErrorEntries':len(entries),'sourceOnlyMembers':16,'v1PacketMembersPreserved':13,'detectorExecutions':0,'nativeConformanceClaimed':False}))
