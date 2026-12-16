@@ -164,7 +164,6 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
             let at = now + offset;
             let end = cuts.get(cut + 1).map(|c| c.0).unwrap_or(duration);
             let seconds = end - offset;
-            let mut mean_json = BTreeMap::new();
             for (symbol, bank) in &banks {
                 let current = r.role_number(symbol, row);
                 let structural_missing =
@@ -199,14 +198,13 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                     N::Known(v) => Some(v),
                     _ => None,
                 };
-                mean_json.insert(
-                    symbol.clone(),
-                    Mean {
+                if cut == 0 {
+                    means.get_mut(symbol).unwrap().push(Mean {
                         value: finite,
                         ready: finite.is_some(),
                         reason: diagnostic,
-                    },
-                );
+                    });
+                }
                 inputs.insert(format!("{symbol}mean"), value);
             }
             for (name, operand) in def["operands"].as_object().unwrap() {
@@ -329,9 +327,6 @@ pub fn evaluate(id: &str, mut r: Request) -> Output {
                 confirmed_rows.push(confirmed);
                 raw_reasons.push(raw_reason);
                 original_count = count;
-                for (symbol, entry) in mean_json {
-                    means.get_mut(&symbol).unwrap().push(entry);
-                }
             }
             if seconds > 0. && r.structural {
                 let a = if running && (applicable || current_state.is_none()) {
