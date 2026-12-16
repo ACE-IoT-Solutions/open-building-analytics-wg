@@ -31,7 +31,29 @@ impl Bank {
             self.reset();
         }
     }
+    #[cfg(test)]
     pub fn mean(&self, now: f64, window: f64, current: Option<f64>) -> Number {
+        self.mean_with_scratch(now, window, current, &mut Vec::new())
+    }
+    pub fn mean_with_scratch(
+        &self,
+        now: f64,
+        window: f64,
+        current: Option<f64>,
+        overlaps: &mut Vec<(f64, f64)>,
+    ) -> Number {
+        overlaps.clear();
+        let result = self.mean_inner(now, window, current, overlaps);
+        overlaps.clear();
+        result
+    }
+    fn mean_inner(
+        &self,
+        now: f64,
+        window: f64,
+        current: Option<f64>,
+        overlaps: &mut Vec<(f64, f64)>,
+    ) -> Number {
         let Some(current) = current else {
             return Number::Unknown(Cause::Missing);
         };
@@ -43,7 +65,6 @@ impl Bank {
             return Number::Unknown(Cause::Warmup);
         }
         let mut cursor = left;
-        let mut overlaps = Vec::new();
         let mut scale = 0.0f64;
         for &(start, end, value) in &self.intervals {
             let a = start.max(left);
@@ -67,7 +88,7 @@ impl Bank {
         }
         if scale <= (f64::MAX / 2.) / window {
             let mut sum = 0.;
-            for (value, overlap) in overlaps {
+            for &(value, overlap) in overlaps.iter() {
                 sum += value * overlap;
                 if !sum.is_finite() {
                     return Number::Unknown(Cause::Arithmetic);
@@ -76,7 +97,7 @@ impl Bank {
             Number::finite(sum / window)
         } else {
             let mut sum = 0.;
-            for (value, overlap) in overlaps {
+            for &(value, overlap) in overlaps.iter() {
                 sum += (value / scale) * (overlap / window);
                 if !sum.is_finite() {
                     return Number::Unknown(Cause::Arithmetic);
@@ -105,6 +126,45 @@ mod tests {
         bank.expire(180., 60.);
         assert_eq!(bank.intervals.front(), Some(&(120., 180., 4.)));
         assert_eq!(bank.mean(180., 60., Some(4.)), Number::Known(4.));
+    }
+    #[test]
+    fn one_scratch_reuses_capacity_across_banks_without_retaining_values() {
+        let mut first = Bank::default();
+        first.hold(0., 60., Some(2.));
+        first.hold(60., 120., Some(4.));
+        let mut second = Bank::default();
+        second.hold(0., 120., Some(10.));
+        let mut scratch = vec![(f64::MAX, f64::MAX)];
+        assert_eq!(
+            first.mean_with_scratch(120., 120., Some(4.), &mut scratch),
+            Number::Known(3.)
+        );
+        let capacity = scratch.capacity();
+        assert!(capacity >= 2 && scratch.is_empty());
+        assert_eq!(
+            second.mean_with_scratch(120., 120., Some(10.), &mut scratch),
+            Number::Known(10.)
+        );
+        assert_eq!(scratch.capacity(), capacity);
+        assert!(scratch.is_empty());
+        assert_eq!(
+            first.mean_with_scratch(180., 120., Some(4.), &mut scratch),
+            Number::Unknown(Cause::Warmup)
+        );
+        assert!(scratch.is_empty());
+        assert_eq!(
+            first.mean_with_scratch(120., 120., None, &mut scratch),
+            Number::Unknown(Cause::Missing)
+        );
+        assert!(scratch.is_empty());
+        let Number::Known(zero) = first.mean_with_scratch(120., 0., Some(-0.), &mut scratch) else {
+            panic!("zero-window current remains available");
+        };
+        assert_eq!(zero.to_bits(), (-0.0f64).to_bits());
+        assert!(scratch.is_empty());
+        first.reset();
+        assert_eq!(scratch.capacity(), capacity);
+        assert!(scratch.is_empty());
     }
     #[test]
     fn missing_current_does_not_reuse_history() {
