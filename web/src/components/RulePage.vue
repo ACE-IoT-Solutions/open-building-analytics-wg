@@ -12,6 +12,8 @@ import EconomizerFigures from "./EconomizerFigures.vue";
 import UnitaryFigures from "./UnitaryFigures.vue";
 import SourceProfileDetails from "./SourceProfileDetails.vue";
 import AircxDefinition from "./AircxDefinition.vue";
+import ScheduleRuntimeDefinition from "./ScheduleRuntimeDefinition.vue";
+import ScheduleRuntimeWorkspace from "./ScheduleRuntimeWorkspace.vue";
 import AircxInteractive from "./AircxInteractive.vue";
 import AircxExamples from "./AircxExamples.vue";
 import VpaccWorkspace from "./VpaccWorkspace.vue";
@@ -99,6 +101,10 @@ watch(
     </details>
     <h2>Measurements in context</h2>
     <AircxDefinition v-if="rule.aircxPresentation" :rule="rule" />
+    <ScheduleRuntimeDefinition
+      v-else-if="'scheduleRuntime' in rule.pipeline"
+      :rule="rule"
+    />
     <SourceProfileDetails
       v-else-if="rule.sourceProfile"
       :rule="rule"
@@ -201,7 +207,8 @@ watch(
         v-else-if="
           'sourceScreening' in rule.pipeline ||
           'economizerScreening' in rule.pipeline ||
-          'resetTrim' in rule.pipeline
+          'resetTrim' in rule.pipeline ||
+          'scheduleRuntime' in rule.pipeline
         "
       >
         This draft preserves the literal SQL comparison and numbered screening
@@ -337,11 +344,17 @@ watch(
       :key="rule.id"
       :rule="rule"
     />
+    <ScheduleRuntimeWorkspace
+      v-if="'scheduleRuntime' in rule.pipeline"
+      :key="rule.id"
+      :rule="rule"
+    />
     <AircxExamples v-if="rule.aircxPresentation" :rule="rule" />
     <InteractiveExample
       v-if="
         !('economizerScreening' in rule.pipeline) &&
         !('resetTrim' in rule.pipeline) &&
+        !('scheduleRuntime' in rule.pipeline) &&
         !('vpacc' in rule.pipeline) &&
         rule.vectors.length &&
         rule.implementations.rust.path &&
@@ -354,6 +367,7 @@ watch(
       v-else-if="
         !('economizerScreening' in rule.pipeline) &&
         !('resetTrim' in rule.pipeline) &&
+        !('scheduleRuntime' in rule.pipeline) &&
         !(
           'vpacc' in rule.pipeline &&
           rule.implementations.rust.status !== 'not_implemented' &&

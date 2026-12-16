@@ -58,7 +58,7 @@ export function inspectSource(source, filename) {
   const worker = filename
     .replaceAll("\\", "/")
     .match(
-      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim)\.worker\.ts$/,
+      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime)\.worker\.ts$/,
     );
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
@@ -132,6 +132,20 @@ export function inspectSource(source, filename) {
   return errors;
 }
 function selfTest() {
+  assert.equal(
+    inspectSource(
+      'import {run_schedule_runtime} from "../../pkg/oba_wasm"',
+      "workers/scheduleRuntime.worker.ts",
+    ).length,
+    0,
+  );
+  assert.ok(
+    inspectSource(
+      'import {run_schedule_runtime} from "../../pkg/oba_wasm"',
+      "components/ScheduleRuntime.ts",
+    ).length,
+  );
+
   assert.equal(
     inspectSource(
       'import {run_reset_trim} from "../../pkg/oba_wasm"',

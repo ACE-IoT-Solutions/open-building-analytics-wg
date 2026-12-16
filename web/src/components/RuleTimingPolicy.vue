@@ -4,7 +4,14 @@ import SourceScreeningTiming from "./SourceScreeningTiming.vue";
 defineProps<{ rule: Rule }>();
 </script>
 <template>
-  <template v-if="rule.aircxPresentation">
+  <template v-if="'scheduleRuntime' in rule.pipeline">
+    <p>
+      Original UTC timestamp strings and native held/counting/confirmation
+      traces define this completed batch. No browser clock conversion or timing
+      evaluation occurs.
+    </p>
+  </template>
+  <template v-else-if="rule.aircxPresentation">
     <p>
       These are completed-window and local-date outcomes. Air ordinary
       collectors inspect the old bank before appending; hot-water and economizer

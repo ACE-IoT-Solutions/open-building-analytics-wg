@@ -10,6 +10,8 @@ mod economizer;
 mod js_transport;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
+mod schedule_runtime;
+pub use schedule_runtime::{preflight_schedule_runtime, run_schedule_runtime};
 mod screening;
 mod vpacc;
 pub use apar::{apar_utc_seconds, run_apar, AparBatch};

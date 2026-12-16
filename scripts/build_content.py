@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
 from scripts.unitary_figures import diagram, teaching_figures  # noqa: E402
 from scripts.aircx_presentation import presentation as aircx_presentation  # noqa: E402
+from scripts.schedule_runtime_presentation import presentation as schedule_presentation  # noqa: E402
 from scripts.reset_trim_presentation import composite, figures as reset_trim_figures  # noqa: E402
 
 
@@ -82,7 +83,7 @@ def build():
                 with weather_csv.open(newline="") as stream:
                     vectors[-1]["weather"] = list(csv.DictReader(stream))
         figures = {}
-        for figure in card["figures"]:
+        for figure in [] if "scheduleRuntime" in card["pipeline"] else card["figures"]:
             target = path.parent / figure["path"]
             if not target.is_file():
                 raise ValueError(f"{card['id']}: missing figure {target}")
@@ -104,6 +105,10 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        if "scheduleRuntime" in card["pipeline"]:
+            payload["scheduleRuntimePresentation"] = schedule_presentation(
+                path.parent, card["id"], public_files
+            )
         if "resetTrim" in card["pipeline"]:
             payload["resetTrimVectors"] = vectors
             payload["vectors"] = []

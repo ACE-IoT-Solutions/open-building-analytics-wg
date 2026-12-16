@@ -1,6 +1,25 @@
-import type { Rule } from "./generated/cards";
-export type { Rule, RuleIndex } from "./generated/cards";
+import type { Rule as GeneratedRule } from "./generated/cards";
+export type { RuleIndex } from "./generated/cards";
 
+export type Rule = GeneratedRule & {
+  scheduleRuntimePresentation?: {
+    figures: {
+      id: string;
+      title: string;
+      source: string;
+      graph: {
+        nodes: { id: string; label: string }[];
+        edges: { from: string; to: string }[];
+      };
+    }[];
+    vectors: {
+      id: string;
+      requestJson: string;
+      authority: unknown;
+      url: string;
+    }[];
+  };
+};
 const pages = import.meta.glob("../data/generated/rule-*.json");
 export async function loadRule(id: string): Promise<Rule> {
   const load = pages[`../data/generated/rule-${id}.json`];
@@ -18,6 +37,7 @@ export type CanonicalRule = Rule & {
     | { economizerScreening: unknown }
     | { aircx: unknown }
     | { resetTrim: unknown }
+    | { scheduleRuntime: unknown }
   >;
 };
 /** Metadata distinction only; never evaluate source AST or timing in the browser. */
@@ -28,6 +48,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
     !("sourceScreening" in rule.pipeline) &&
     !("economizerScreening" in rule.pipeline) &&
     !("aircx" in rule.pipeline) &&
+    !("scheduleRuntime" in rule.pipeline) &&
     !("resetTrim" in rule.pipeline)
   );
 }
