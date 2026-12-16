@@ -150,6 +150,74 @@ onUnmounted(() => {
       <code>oba-unitary-fcu-json-diagnostics-v1</code>. Older scientific vectors
       and complete native diagnostics have separately stated comparison scopes.
     </p>
+    <details>
+      <summary>Reviewed complete native examples and source contract</summary>
+      <p>
+        These are authored reference fixtures, not commissioned equipment
+        bindings. Legacy condition vectors are separate and cannot be submitted
+        as native requests. Native state/reason projections have thirteen
+        retained legacy comparison conflicts.
+      </p>
+      <p>
+        <a
+          href="./vectors/_fcu-contracts/spec/unitary-native/fcu-v1/request.schema.json"
+          >Request schema</a
+        >
+        ·
+        <a
+          href="./vectors/_fcu-contracts/spec/unitary-native/fcu-v1/amendments/v3/response.schema.json"
+          >Complete response schema</a
+        >
+        ·
+        <a href="./vectors/_fcu-contracts/fcu-science.md"
+          >Scientific source contract</a
+        >
+        ·
+        <a href="./vectors/_fcu-contracts/diagnostic-profile-v1.md"
+          >Diagnostic profile and compatibility scope</a
+        >
+        ·
+        <a href="./vectors/_fcu-contracts/v4-operational-resolution.md"
+          >Operational resolution</a
+        >
+      </p>
+      <label
+        >Complete native example
+        <select
+          aria-label="Complete native example"
+          :disabled="!available"
+          @change="
+            invalidate();
+            request =
+              ($event.target as HTMLSelectElement).value === ''
+                ? ''
+                : (rule.unitaryFCUNative?.[
+                    Number(($event.target as HTMLSelectElement).value)
+                  ]?.requestJson ?? '');
+          "
+        >
+          <option value="">Choose a reviewed literal request</option>
+          <option
+            v-for="(example, index) in rule.unitaryFCUNative"
+            :key="example.id"
+            :value="index"
+          >
+            {{ example.id }}
+          </option>
+        </select>
+      </label>
+      <ul>
+        <li v-for="example in rule.unitaryFCUNative" :key="example.id">
+          {{ example.id }}:
+          <a :href="example.url" download>Original native request</a> ·
+          <a :href="example.expectedUrl" download
+            >Independent full expectation</a
+          >
+          ·
+          <a :href="example.authorityUrl" download>Source authority</a>
+        </li>
+      </ul>
+    </details>
     <p v-if="!available">
       Native Rust FCU evaluation is unavailable. Reviewed definitions and
       original worked vectors remain read-only.
@@ -253,6 +321,9 @@ textarea {
   white-space: pre;
   overflow-wrap: normal;
   overflow: auto;
+}
+select {
+  max-width: 100%;
 }
 input[type="file"] {
   max-width: 100%;

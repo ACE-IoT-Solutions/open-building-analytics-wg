@@ -3,6 +3,7 @@ export default defineConfig({
   testDir: "./browser",
   testMatch: [
     "unitary-fcu-native.spec.ts",
+    "unitary-fcu-examples.spec.ts",
     "unitary-fcu-lifecycle.spec.ts",
     "unitary-fcu-capacity.spec.ts",
   ],

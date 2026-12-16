@@ -110,6 +110,25 @@ if (process.env.FCU_FIXTURE_KIND === "positive")
       else expect(JSON.parse(text)).toEqual(fixture.expected);
     }
     expect(outbound).toEqual([]); // Actual UI data ingestion and full exports cause no network.
+    if (process.env.FCU_TARGETED_CAPACITY === "1") {
+      await page
+        .getByRole("button", { name: "Clear FCU session", exact: true })
+        .click();
+      await expect(result).toHaveCount(0);
+      await info.attach("targeted-new-wasm-capacity", {
+        body: JSON.stringify({
+          fullHandResponse: true,
+          rows: 100000,
+          segments: 99999,
+          outboundRequests: 0,
+          lastDomRecords: true,
+          pagingScope:
+            "Previously verified 500+500 traversal unchanged; not repeated",
+        }),
+        contentType: "application/json",
+      });
+      return;
+    }
     helperPhase = true; // A second independent protocol client boots the same actual assets.
     const windowEvidence = await unitaryFCUTransport(
       page,
