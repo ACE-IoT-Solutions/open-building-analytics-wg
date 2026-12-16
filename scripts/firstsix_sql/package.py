@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tarfile
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "packages/sql/source_screening"
@@ -82,7 +83,7 @@ def main():
     data = prepare_data(out)
     for name in ["consumer.py", "guards.py"]:
         shutil.copyfile(Path(__file__).with_name(name), out / name)
-    receipt = dict(
+    receipt: dict[str, Any] = dict(
         sourceCommit=subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip(),

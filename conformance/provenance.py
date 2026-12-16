@@ -129,7 +129,12 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         if manifest.exists():
             paths.extend([manifest, screening / "codec-ledger.json"])
             paths.extend(screening / name for name in json.loads(manifest.read_bytes()))
-            paths.extend((screening / "catalog").glob("*.json"))
+            for folder in ["upstream", "codec", "bindings", "catalog"]:
+                paths.extend(
+                    p
+                    for p in (screening / folder).rglob("*")
+                    if p.is_file() and "__pycache__" not in p.parts
+                )
     digest = hashlib.sha256()
     for path in sorted(p for p in paths if p.is_file()):
         if "__pycache__" in path.parts:
