@@ -1,16 +1,17 @@
 # Native R APAR28 source checkpoint
 
 This isolated candidate starts at integration a5034808bc1195286dd89c56cf16cca4d10c4a00.
-It is source-only: no R parse, evaluation, package build, install, lint, numerical
-test, conformance or timing has run. Public R APAR capability remains unavailable;
+Its initial checkpoint was unexecuted. The authorized first syntax parse and
+Roxygen documentation generation now pass; no numerical evaluation, package
+build, install, lint, control test, conformance or timing has run. Public R APAR capability remains unavailable;
 scientific cards, original controls and expected bytes remain unchanged.
 
 The handwritten R modules implement the separate APAR contract, qualified
 context/binding,28 comparisons, role-local banks, concurrent clocks, Rule28 and
 five-field output. No other-language numerical kernel was copied or translated.
 The approved explicit oba_run_apar API and optional generic apar_binding adapter
-are in source; other family preprocessing is preserved. Roxygen generation of
-NAMESPACE/man pages remains pending source review and authorization to run tooling.
+are in source; other family preprocessing is preserved. Roxygen now generates
+NAMESPACE and the three affected man pages; the new API is exported but admission stays closed.
 
 Before the first R source edit, authority-before.json pinned1,347 original
 specification/card/input/control/evidence files. r-source-before.json pins the
@@ -95,3 +96,18 @@ Earlier/partial captures survive a later error. Prepared utility controls cover
 these I/O contracts without calling an FDD evaluator. These controls are not yet
 executed. R's [file documentation](https://stat.ethz.ch/R-manual/R-patched/library/base/html/files.html)
 explains why plain create/rename operations need care for preserved artifacts.
+
+The FIRST syntax command parsed exactly73 package/runtime/helper/test files on
+R4.6.2 (2026-10-29), aarch64 Linux, at f889f367. A new private read-only-root
+container used an already-present image4f83f7b8 with digestfcfc8272; no pull,
+build, install, network or host bind was used. Copy-in file sets/counts and all73
+source hashes plus the driver hash were checked inside before the first R process.
+The missing host R/Rscript setup finding is retained separately from R execution.
+
+Roxygen8.1.2 then ran only namespace/rd roclets with its documented
+[noncompiling source loader](https://roxygen2.r-lib.org/reference/load.html).
+Exactly NAMESPACE, oba_run.Rd, oba_run_apar.Rd and oba_run_with_diagnostics.Rd
+changed; every other package file, including all73 R sources, stayed byte-identical.
+Full commands, version/logs and input/delta custody are under
+_generated/source-syntax-docs. Documentation sources function definitions for
+introspection; no examples, predicates, clock cases or control suites were run.

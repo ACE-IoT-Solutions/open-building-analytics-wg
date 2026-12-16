@@ -1,0 +1,375 @@
+diff --git a/packages/r/R/apar-api.R b/packages/r/R/apar-api.R
+index 2e6e7b6f..efdb4b13 100644
+--- a/packages/r/R/apar-api.R
++++ b/packages/r/R/apar-api.R
+@@ -13,7 +13,22 @@
+ 
+ .oba_apar_available_rules <- function() {
+   ids <- sprintf("apar.r%02d", 1:28)
+-  ids[vapply(ids, function(id) .oba_r_admitted(oba_describe(id)), FALSE)]
++  directory <- system.file("cards", package = "openbuildinganalytics")
++  if (!nzchar(directory)) return(character())
++  ids[vapply(seq_along(ids), function(i) .oba_apar_card_available(
++    file.path(directory, paste0(ids[i], ".json")), ids[i], i), FALSE)]
++}
++
++.oba_apar_card_available <- function(path, id, number) {
++  if (!file.exists(path)) return(FALSE)
++  tryCatch({
++    card <- jsonlite::fromJSON(path, simplifyVector = FALSE)
++    is.list(card) && identical(card$id, id) && is.list(card$pipeline) &&
++      is.list(card$pipeline$apar) &&
++      identical(card$pipeline$apar$policyId, "oba-apar-table-v1") &&
++      !is.na(.oba_apar_number(card$pipeline$apar$ruleNumber)) &&
++      .oba_apar_number(card$pipeline$apar$ruleNumber) == number && .oba_r_admitted(card)
++  }, error = function(error) FALSE)
+ }
+ 
+ #' Evaluate one explicitly bound APAR AHU batch
+diff --git a/packages/r/R/apar-json.R b/packages/r/R/apar-json.R
+index 4c31e059..a4e9b1d3 100644
+--- a/packages/r/R/apar-json.R
++++ b/packages/r/R/apar-json.R
+@@ -22,7 +22,16 @@
+ }
+ 
+ .oba_apar_write_json <- function(result, path) {
++  if (.oba_apar_output_exists(path)) {
++    .oba_apar_error("output_exists", "/out", "refusing to replace an existing APAR result")
++  }
+   text <- .oba_apar_json(.oba_apar_wire_fields(result))
+   writeLines(text, path, useBytes = TRUE)
+   invisible(path)
+ }
++
++.oba_apar_output_exists <- function(path) {
++  if (file.exists(path)) return(TRUE)
++  link <- Sys.readlink(path)
++  !is.na(link) && nzchar(link)
++}
+diff --git a/packages/r/conformance/evaluate.R b/packages/r/conformance/evaluate.R
+index 8a583758..7f00c4f6 100644
+--- a/packages/r/conformance/evaluate.R
++++ b/packages/r/conformance/evaluate.R
+@@ -14,7 +14,8 @@ out <- option("--out")
+ rule <- option("--rule")
+ input <- option("--input")
+ if (is.null(out) || is.null(rule) || is.null(input)) stop("--rule --input --out required")
+-if (file.exists(out)) unlink(out)
++apar_selector <- startsWith(rule, "apar.")
++if (!apar_selector && file.exists(out)) unlink(out)
+ namespace <- asNamespace("openbuildinganalytics")
+ lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
+ lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+@@ -23,7 +24,12 @@ source_profile <- !is.null(card$pipeline$profile)
+ apar <- !is.null(card$pipeline$apar)
+ capture <- "--diagnostics" %in% args
+ streaming <- "--streaming" %in% args
+-if (apar) lookup(".oba_apar_admission")(rule, streaming)
++if (apar) {
++  lookup(".oba_apar_admission")(rule, streaming)
++  if (lookup(".oba_apar_output_exists")(out)) {
++    lookup(".oba_apar_error")("output_exists", "/out", "refusing to replace an existing APAR result")
++  }
++}
+ params_path <- option("--params")
+ params <- if (is.null(params_path)) list() else if (apar)
+   lookup(".oba_apar_read_json")(params_path, "/parameters") else
+diff --git a/packages/r/tests/testthat/test-apar-boundary.R b/packages/r/tests/testthat/test-apar-boundary.R
+index 02541b32..ea7dcfdb 100644
+--- a/packages/r/tests/testthat/test-apar-boundary.R
++++ b/packages/r/tests/testthat/test-apar-boundary.R
+@@ -36,6 +36,29 @@ test_that("APAR frame transport reads data.table columns without joins or mutati
+   expect_identical(data, before)
+ })
+ 
++test_that("fixed APAR card availability fails closed without a catalog rescan", {
++  available <- openbuildinganalytics:::.oba_apar_card_available
++  path <- tempfile(fileext = ".json")
++  expect_false(available(path, "apar.r01", 1L))
++  card <- list(id = "apar.r01", pipeline = list(apar = list(
++    policyId = "oba-apar-table-v1", ruleNumber = 1)),
++    implementations = list(r = list(status = "implemented")))
++  write <- function(value) jsonlite::write_json(value, path, auto_unbox = TRUE)
++  write(card)
++  expect_true(available(path, "apar.r01", 1L))
++  expect_false(available(path, "apar.r02", 2L))
++  card$pipeline$apar$policyId <- "another-policy"
++  write(card)
++  expect_false(available(path, "apar.r01", 1L))
++  card$pipeline$apar$policyId <- "oba-apar-table-v1"
++  card$implementations$r$status <- "not_implemented"
++  write(card)
++  expect_false(available(path, "apar.r01", 1L))
++  writeLines("[broken", path)
++  expect_false(available(path, "apar.r01", 1L))
++  unlink(path)
++})
++
+ test_that("quoted empty CSV rows survive while genuinely blank physical lines skip", {
+   records <- openbuildinganalytics:::.oba_apar_csv_records
+   header <- "timestamp_utc,equipment_id,occupied,h\n"
+@@ -57,6 +80,18 @@ test_that("APAR writer retains arrays, logical kinds, null and negative zero", {
+   expect_error(json(NaN), "unrepresentable")
+ })
+ 
++test_that("APAR file writer refuses a prior result before forcing a new body", {
++  path <- tempfile(fileext = ".json")
++  prior <- charToRaw("prior-output\n")
++  writeBin(prior, path)
++  error <- tryCatch(openbuildinganalytics:::.oba_apar_write_json(stop("body forced"), path),
++    oba_apar_error = identity)
++  expect_s3_class(error, "oba_apar_error")
++  expect_identical(error$code, "output_exists")
++  expect_identical(readBin(path, "raw", n = file.info(path)$size), prior)
++  unlink(path)
++})
++
+ test_that("APAR raw JSON reader distinguishes empty containers and preserves -0", {
+   parse <- openbuildinganalytics:::.oba_apar_parse_json
+   object <- parse("{}")
+diff --git a/packages/r/tools/apar-capture-writer.R b/packages/r/tools/apar-capture-writer.R
+new file mode 100644
+index 00000000..b74cc929
+--- /dev/null
++++ b/packages/r/tools/apar-capture-writer.R
+@@ -0,0 +1,37 @@
++apar_capture_open <- function(out) {
++  sidecar <- paste0(out, ".cases.jsonl")
++  reservation <- paste0(out, ".capture")
++  if (apar_capture_exists(out) || apar_capture_exists(sidecar) || apar_capture_exists(reservation)) {
++    stop("refusing to replace an existing APAR capture or partial proof")
++  }
++  if (!dir.create(reservation, showWarnings = FALSE)) stop("cannot reserve exclusive capture directory")
++  staging <- file.path(reservation, "new-sidecar")
++  if (!file.create(staging, showWarnings = FALSE)) stop("cannot create reserved capture staging file")
++  # link() refuses an existing destination. No truncate/copy/rename fallback.
++  if (!file.link(staging, sidecar)) stop("cannot exclusively publish the APAR JSONL sidecar")
++  unlink(staging)
++  list(out = out, sidecar = sidecar, reservation = reservation,
++    stream = file(sidecar, open = "ab"))
++}
++
++apar_capture_exists <- function(path) {
++  if (file.exists(path)) return(TRUE)
++  link <- Sys.readlink(path)
++  !is.na(link) && nzchar(link)
++}
++
++apar_capture_append <- function(writer, record, serialize) {
++  bytes <- charToRaw(paste0(serialize(record), "\n"))
++  writeBin(bytes, writer$stream)
++  flush(writer$stream)
++  invisible(record)
++}
++
++apar_capture_finish <- function(writer, records, serialize) {
++  staging <- file.path(writer$reservation, "complete-array.json")
++  if (file.exists(staging)) stop("refusing to replace a staged completed capture")
++  writeLines(serialize(records), staging, useBytes = TRUE)
++  if (!file.link(staging, writer$out)) stop("cannot exclusively publish the completed APAR capture")
++  unlink(staging)
++  invisible(writer$out)
++}
+diff --git a/packages/r/tools/capture-apar.R b/packages/r/tools/capture-apar.R
+index 422fa3da..08d9707e 100644
+--- a/packages/r/tools/capture-apar.R
++++ b/packages/r/tools/capture-apar.R
+@@ -11,30 +11,40 @@ out <- option("--out")
+ namespace <- asNamespace("openbuildinganalytics")
+ lookup <- function(name) get(name, envir = namespace, inherits = FALSE)
+ lookup(".oba_source_assert_cli")(root, "packages/r/tools/capture-apar.R")
+-if (file.exists(out)) unlink(out)
+-captures <- list()
+-load <- function(path) lookup(".oba_apar_read_json")(path)
+-paths <- sort(list.files(file.path(root, "rules/apar"), pattern = "^case.json$",
+-  recursive = TRUE, full.names = TRUE), method = "radix")
+-identities <- character()
+-for (path in paths) {
+-  case <- load(path)
+-  folder <- dirname(path)
+-  rule <- basename(dirname(dirname(folder)))
+-  id <- paste0("apar.", rule)
+-  identity <- paste(id, case$id, sep = "/")
+-  if (identity %in% identities) stop("duplicate APAR capture identity")
+-  identities <- c(identities, identity)
+-  contract <- lookup(".oba_apar_contract")(id, case$params)
+-  lookup(".oba_apar_binding")(case$aparBinding, contract)
+-  input <- lookup(".oba_apar_csv")(file.path(folder, "input.csv"))
+-  # Direct installed entrypoint receives admitted numeric clocks, not text coercion.
+-  shaped <- lookup(".oba_apar_input_shape")(input, case$aparBinding, contract$description)
+-  shaped$timestamps <- lookup(".oba_apar_clock_transport")(shaped$timestamps)
+-  actual <- lookup("oba_run_apar")(id, shaped, case$aparBinding, case$params)
+-  captures[[length(captures) + 1L]] <- list(ruleId = id, caseId = case$id,
+-    output = lookup(".oba_apar_wire_fields")(actual))
++source(file.path(root, "packages/r/tools/apar-capture-writer.R"))
++if (apar_capture_exists(out)) stop("refusing to replace an existing APAR capture")
++capture <- function() {
++  writer <- apar_capture_open(out)
++  on.exit(try(close(writer$stream), silent = TRUE), add = TRUE)
++  captures <- list()
++  load <- function(path) lookup(".oba_apar_read_json")(path)
++  paths <- sort(list.files(file.path(root, "rules/apar"), pattern = "^case.json$",
++    recursive = TRUE, full.names = TRUE), method = "radix")
++  identities <- character()
++  for (path in paths) {
++    case <- load(path)
++    folder <- dirname(path)
++    rule <- basename(dirname(dirname(folder)))
++    id <- paste0("apar.", rule)
++    identity <- paste(id, case$id, sep = "/")
++    if (identity %in% identities) stop("duplicate APAR capture identity")
++    identities <- c(identities, identity)
++    contract <- lookup(".oba_apar_contract")(id, case$params)
++    lookup(".oba_apar_binding")(case$aparBinding, contract)
++    input <- lookup(".oba_apar_csv")(file.path(folder, "input.csv"))
++    # Direct installed entrypoint receives admitted numeric clocks, not text coercion.
++    shaped <- lookup(".oba_apar_input_shape")(input, case$aparBinding, contract$description)
++    shaped$timestamps <- lookup(".oba_apar_clock_transport")(shaped$timestamps)
++    actual <- lookup("oba_run_apar")(id, shaped, case$aparBinding, case$params)
++    record <- list(ruleId = id, caseId = case$id,
++      output = lookup(".oba_apar_wire_fields")(actual))
++    apar_capture_append(writer, record, lookup(".oba_apar_json"))
++    captures[[length(captures) + 1L]] <- record
++  }
++  if (length(captures) != 351L) stop("APAR capture requires all351 frozen identities")
++  lookup(".oba_source_assert_cli")(root, "packages/r/tools/capture-apar.R")
++  close(writer$stream)
++  on.exit(NULL)
++  apar_capture_finish(writer, captures, lookup(".oba_apar_json"))
+ }
+-if (length(captures) != 351L) stop("APAR capture requires all351 frozen identities")
+-lookup(".oba_source_assert_cli")(root, "packages/r/tools/capture-apar.R")
+-writeLines(lookup(".oba_apar_json")(captures), out, useBytes = TRUE)
++capture()
+diff --git a/packages/r/tools/check-apar-capture-writer.R b/packages/r/tools/check-apar-capture-writer.R
+new file mode 100644
+index 00000000..49908c02
+--- /dev/null
++++ b/packages/r/tools/check-apar-capture-writer.R
+@@ -0,0 +1,80 @@
++#!/usr/bin/env Rscript
++# Evidence I/O utility controls. No FDD evaluator is invoked.
++args <- commandArgs(TRUE)
++option <- function(name) {
++  i <- match(name, args)
++  if (is.na(i) || i == length(args)) stop(paste("required option", name))
++  args[i + 1L]
++}
++root <- normalizePath(option("--root"), mustWork = TRUE)
++out <- option("--out")
++if (file.exists(out)) stop("refusing to replace a writer-control receipt")
++namespace <- asNamespace("openbuildinganalytics")
++lookup <- function(name) get(name, envir = namespace, inherits = FALSE)
++lookup(".oba_source_assert_cli")(root, "packages/r/tools/check-apar-capture-writer.R")
++source(file.path(root, "packages/r/tools/apar-capture-writer.R"))
++source(file.path(root, "packages/r/tools/apar-control-helpers.R"))
++controls <- lookup(".oba_apar_read_json")(file.path(root,
++  "docs/evidence/apar-r-native-20261216/output-preservation-controls.json"))$controls
++serialize <- lookup(".oba_apar_json")
++results <- list()
++for (case in controls) {
++  if (!identical(case$surface, "capture")) next
++  path <- file.path(dirname(out), paste0(case$id, ".json"))
++  sidecar <- paste0(path, ".cases.jsonl")
++  reservation <- paste0(path, ".capture")
++  if (any(vapply(c(path, sidecar, reservation), apar_capture_exists, FALSE))) {
++    stop("preserving existing writer-control artifacts")
++  }
++  if (!is.null(case$priorOutput)) writeBin(charToRaw(case$priorOutput), path)
++  if (!is.null(case$priorSidecar)) writeBin(charToRaw(case$priorSidecar), sidecar)
++  if (isTRUE(case$priorReservation)) {
++    if (!dir.create(reservation)) stop("cannot create prior reservation fixture")
++    writeBin(charToRaw("prior-reservation\n"), file.path(reservation, "marker"))
++  }
++  if (isTRUE(case$expectedRefusal)) {
++    error <- tryCatch(apar_capture_open(path), error = identity)
++    if (!inherits(error, "error")) stop("existing capture was not refused")
++  } else {
++    run <- function() {
++      writer <- apar_capture_open(path)
++      on.exit(try(close(writer$stream), silent = TRUE), add = TRUE)
++      if (isTRUE(case$injectLaterError)) {
++        apar_capture_append(writer, case$utilityRecord, serialize)
++        stop("injected later writer utility failure")
++      }
++      for (record in case$utilityRecords) apar_capture_append(writer, record, serialize)
++      close(writer$stream)
++      on.exit(NULL)
++      apar_capture_finish(writer, case$utilityRecords, serialize)
++    }
++    if (isTRUE(case$injectLaterError)) {
++      error <- tryCatch(run(), error = identity)
++      if (!inherits(error, "error") ||
++          !grepl("injected later writer utility failure", conditionMessage(error), fixed = TRUE)) {
++        stop("did not preserve the intended later utility failure")
++      }
++    } else run()
++  }
++  if (isTRUE(case$expectedOutputUnchanged)) {
++    stopifnot(identical(readBin(path, "raw", n = file.info(path)$size), charToRaw(case$priorOutput)))
++  }
++  if (isTRUE(case$expectedSidecarUnchanged)) {
++    stopifnot(identical(readBin(sidecar, "raw", n = file.info(sidecar)$size), charToRaw(case$priorSidecar)))
++  }
++  if (isTRUE(case$priorReservation)) {
++    marker <- file.path(reservation, "marker")
++    stopifnot(identical(readBin(marker, "raw", n = file.info(marker)$size), charToRaw("prior-reservation\n")))
++  }
++  if (!is.null(case$expectedSidecar)) {
++    stopifnot(identical(readBin(sidecar, "raw", n = file.info(sidecar)$size), charToRaw(case$expectedSidecar)))
++  }
++  if (isTRUE(case$expectedFinalAbsent)) stopifnot(!file.exists(path))
++  if (!is.null(case$expectedCompletedJson)) {
++    apar_control_equal(lookup(".oba_apar_read_json")(path), case$expectedCompletedJson, case$id)
++  }
++  results[[length(results) + 1L]] <- list(id = case$id, pass = TRUE)
++}
++lookup(".oba_source_assert_cli")(root, "packages/r/tools/check-apar-capture-writer.R")
++writeLines(serialize(list(status = "pass", scope = "writer utility only; no scientific API invoked",
++  controls = results, artifactDirectory = dirname(out))), out, useBytes = TRUE)
+diff --git a/packages/r/tools/check-apar-priority.R b/packages/r/tools/check-apar-priority.R
+index af29fe67..0d397849 100644
+--- a/packages/r/tools/check-apar-priority.R
++++ b/packages/r/tools/check-apar-priority.R
+@@ -17,8 +17,12 @@ admitted <- lookup(".oba_r_admitted")(lookup("oba_describe")("apar.r01"))
+ if (admitted != (phase == "admitted")) stop("installed card availability differs from selected proof phase")
+ controls <- lookup(".oba_apar_read_json")(file.path(root,
+   "docs/evidence/apar-r-native-20261216/transport-guard-controls.json"))$controls
++output_controls <- lookup(".oba_apar_read_json")(file.path(root,
++  "docs/evidence/apar-r-native-20261216/output-preservation-controls.json"))$controls
++controls <- c(controls, Filter(function(case) identical(case$surface, "cli"), output_controls))
+ folder <- dirname(out)
+ malformed <- file.path(folder, paste0("priority-", phase, "-malformed.json"))
++if (file.exists(malformed)) stop("refusing to replace an existing priority input")
+ writeLines("[broken", malformed, useBytes = TRUE)
+ results <- list()
+ for (case in controls) {
+@@ -26,7 +30,10 @@ for (case in controls) {
+   log <- file.path(folder, paste0(case$id, ".log"))
+   if (file.exists(log)) stop("refusing to replace a first priority log")
+   cli <- file.path(root, "packages/r/conformance/evaluate.R")
+-  output <- file.path(folder, paste0(case$id, "-unexpected-output.json"))
++  output <- file.path(folder, paste0(case$id, "-result.json"))
++  if (file.exists(output)) stop("refusing to replace a prior guard result")
++  prior <- if (!is.null(case$priorOutput)) charToRaw(case$priorOutput) else NULL
++  if (!is.null(prior)) writeBin(prior, output)
+   invocation <- c(cli, "--root", root, "--rule", "apar.r01",
+     "--apar-binding", file.path(folder, "missing-binding.json"), "--input",
+     file.path(folder, "missing-input.csv"), "--out", output)
+@@ -35,11 +42,13 @@ for (case in controls) {
+   status <- system2(file.path(R.home("bin"), "Rscript"), vapply(invocation, shQuote, ""),
+     stdout = log, stderr = log)
+   text <- paste(readLines(log, warn = FALSE), collapse = "\n")
+-  if (status == 0L || !grepl(case$expectedCode, text, fixed = TRUE) || file.exists(output)) {
++  preserved <- if (is.null(prior)) !file.exists(output) else
++    file.exists(output) && identical(readBin(output, "raw", n = file.info(output)$size), prior)
++  if (status == 0L || !grepl(paste0("Error: ", case$expectedCode, " "), text, fixed = TRUE) || !preserved) {
+     stop(paste("first priority mismatch; original log preserved", log))
+   }
+   results[[length(results) + 1L]] <- list(id = case$id, status = status,
+-    expectedFirstCode = case$expectedCode, log = log)
++    expectedFirstCode = case$expectedCode, outputPreserved = preserved, log = log)
+ }
+ lookup(".oba_source_assert_cli")(root, "packages/r/tools/check-apar-priority.R")
+ receipt <- list(status = "pass", phase = phase, cases = results,
