@@ -198,10 +198,12 @@ watch(
           follows the separate source-profile timing and numeric contract.
         </p>
         <p v-else-if="'unitary' in rule.pipeline">
-          These are read-only unitary expression labels. Independent measurement
-          banks, current operands, structural branches and alarm-only
-          suppression follow the separately reviewed unitary policy. No browser
-          fault math or native evaluation is available.
+          These read-only expression labels describe the unitary teaching
+          contract. Independent measurement banks, current operands, structural
+          branches and alarm-only suppression follow its reviewed policy.
+          Available native examples use the separately selected profile and its
+          own contract; their availability does not make these labels
+          executable.
         </p>
         <p v-else>
           Read each operator as a combination of its input nodes. Temporal

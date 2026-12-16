@@ -47,9 +47,10 @@ defineProps<{ rule: Rule; highlighted: string }>();
     <p>{{ rule.figureData.equipment.textAlternative }}</p>
     <UnitaryFigures :figures="rule.unitaryFigures || []" />
     <p>
-      This draft uses its own unitary state and reporting policy. All native
-      implementations are unavailable; the multi-zone AHU schematic and
-      operating-state classifier do not apply to this page.
+      This draft uses its own unitary state and reporting policy. See the
+      implementation table and profile workspaces for availability under each
+      contract. The multi-zone AHU schematic and operating-state classifier do
+      not apply to this page.
     </p>
   </section>
   <AhuSchematic
