@@ -1,0 +1,99 @@
+[
+  {
+    "stage": "types",
+    "args": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "lint",
+    "args": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "format",
+    "args": [
+      "npm",
+      "run",
+      "format:check"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "boundary",
+    "args": [
+      "npm",
+      "run",
+      "boundary:check"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "tests",
+    "args": [
+      "npm",
+      "test"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "vite-build",
+    "args": [
+      "node",
+      "node_modules/vite/bin/vite.js",
+      "build",
+      "--outDir",
+      "/tmp/oba-w4-hot-water-production-build-20261216"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "hot-water-browser",
+    "args": [
+      "node",
+      "node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "playwright.hot-water-schematic.config.ts",
+      "--output",
+      "/tmp/oba-w4-hot-water-final-hot-water-browser-20261216",
+      "--reporter=json"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "fan-coil-browser",
+    "args": [
+      "node",
+      "node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "playwright.fan-coil-schematic.config.ts",
+      "--output",
+      "/tmp/oba-w4-hot-water-final-fan-coil-browser-20261216",
+      "--reporter=json"
+    ],
+    "exit": 0
+  },
+  {
+    "stage": "terminal-browser",
+    "args": [
+      "node",
+      "node_modules/@playwright/test/cli.js",
+      "test",
+      "--config",
+      "playwright.terminal-schematic.config.ts",
+      "--output",
+      "/tmp/oba-w4-hot-water-final-terminal-browser-20261216",
+      "--reporter=json"
+    ],
+    "exit": 0
+  }
+]

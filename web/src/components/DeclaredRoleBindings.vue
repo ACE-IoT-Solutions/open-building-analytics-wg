@@ -2,6 +2,8 @@
 defineProps<{
   roles: { name: string; unit: string; conditional?: boolean }[];
   modelValue: string;
+  caption?: string;
+  conditionalLabel?: string;
 }>();
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 </script>
@@ -10,7 +12,9 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
   <p>Select a role below to highlight its declared binding in the diagram.</p>
   <table>
     <caption>
-      Declared canonical SI roles; commissioning remains required
+      {{
+        caption || "Declared canonical SI roles; commissioning remains required"
+      }}
     </caption>
     <thead>
       <tr>
@@ -33,7 +37,9 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
             "
           >
             {{ role.name }}
-            <span v-if="role.conditional"> (when installed)</span>
+            <span v-if="role.conditional">
+              ({{ conditionalLabel || "when installed" }})</span
+            >
           </button>
         </th>
         <td>{{ role.unit }}</td>
@@ -43,6 +49,10 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 </template>
 
 <style scoped lang="scss">
+thead th:last-child,
+td {
+  white-space: nowrap;
+}
 button {
   overflow-wrap: anywhere;
   text-align: left;

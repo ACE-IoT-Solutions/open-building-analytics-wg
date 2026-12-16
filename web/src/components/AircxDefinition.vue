@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Rule } from "../lib/content";
-defineProps<{ rule: Rule }>();
+import HotWaterDefinition from "./HotWaterDefinition.vue";
+defineProps<{ rule: Rule; highlighted?: string }>();
 </script>
 <template>
   <section
@@ -8,6 +9,11 @@ defineProps<{ rule: Rule }>();
     aria-label="Completed-window policy and qualified cohorts"
   >
     <p>{{ rule.figureData.equipment.textAlternative }}</p>
+    <HotWaterDefinition
+      v-if="rule.equipment.includes('hot-water-loop')"
+      :rule="rule"
+      :highlighted="highlighted"
+    />
     <p>{{ rule.aircxPresentation.sourceScope }}</p>
     <p v-if="rule.implementations.rust.status === 'not_implemented'">
       All native implementations are unavailable. These draft definitions
