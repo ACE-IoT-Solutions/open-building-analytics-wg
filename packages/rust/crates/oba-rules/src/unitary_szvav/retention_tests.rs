@@ -80,7 +80,7 @@ fn transition_expiry_preserves_left_open_count_and_separate_baseline() {
 }
 fn compare_fold(id: &str, raw: &str) {
     let old = super::retention_reference_fold::evaluate(id, admission::admit(id, raw).unwrap());
-    let new = fold::evaluate(id, admission::admit(id, raw).unwrap());
+    let new = serde_json::to_value(fold::evaluate(id, admission::admit(id, raw).unwrap())).unwrap();
     assert_eq!(
         serde_json::to_vec(&old).unwrap(),
         serde_json::to_vec(&new).unwrap(),

@@ -5,6 +5,10 @@ mod admission;
 mod bank;
 mod clock;
 mod fold;
+mod output;
+#[cfg(test)]
+#[allow(dead_code)]
+mod owner_reference;
 mod predicate;
 mod retention;
 #[cfg(test)]
@@ -16,9 +20,14 @@ mod retention_tests;
 mod schema;
 mod state;
 mod strict;
+#[cfg(test)]
+mod typed_owner_tests;
+fn evaluate_typed_candidate(id: &str, raw: &str) -> Result<output::Output, serde_json::Value> {
+    admission::admit(id, raw).map(|request| fold::evaluate(id, request))
+}
 fn evaluate_candidate(id: &str, raw: &str) -> serde_json::Value {
-    match admission::admit(id, raw) {
-        Ok(request) => fold::evaluate(id, request),
+    match evaluate_typed_candidate(id, raw) {
+        Ok(value) => serde_json::to_value(value).expect("native complete output"),
         Err(error) => error,
     }
 }
