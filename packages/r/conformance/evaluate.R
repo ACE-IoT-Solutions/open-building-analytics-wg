@@ -14,7 +14,8 @@ out <- option("--out")
 rule <- option("--rule")
 input <- option("--input")
 if (is.null(out) || is.null(rule) || is.null(input)) stop("--rule --input --out required")
-if (file.exists(out)) unlink(out)
+apar_selector <- startsWith(rule, "apar.")
+if (!apar_selector && file.exists(out)) unlink(out)
 namespace <- asNamespace("openbuildinganalytics")
 lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
 lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
@@ -23,7 +24,12 @@ source_profile <- !is.null(card$pipeline$profile)
 apar <- !is.null(card$pipeline$apar)
 capture <- "--diagnostics" %in% args
 streaming <- "--streaming" %in% args
-if (apar) lookup(".oba_apar_admission")(rule, streaming)
+if (apar) {
+  lookup(".oba_apar_admission")(rule, streaming)
+  if (lookup(".oba_apar_output_exists")(out)) {
+    lookup(".oba_apar_error")("output_exists", "/out", "refusing to replace an existing APAR result")
+  }
+}
 params_path <- option("--params")
 params <- if (is.null(params_path)) list() else if (apar)
   lookup(".oba_apar_read_json")(params_path, "/parameters") else

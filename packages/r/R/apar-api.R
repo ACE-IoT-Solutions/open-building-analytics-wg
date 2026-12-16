@@ -13,7 +13,22 @@
 
 .oba_apar_available_rules <- function() {
   ids <- sprintf("apar.r%02d", 1:28)
-  ids[vapply(ids, function(id) .oba_r_admitted(oba_describe(id)), FALSE)]
+  directory <- system.file("cards", package = "openbuildinganalytics")
+  if (!nzchar(directory)) return(character())
+  ids[vapply(seq_along(ids), function(i) .oba_apar_card_available(
+    file.path(directory, paste0(ids[i], ".json")), ids[i], i), FALSE)]
+}
+
+.oba_apar_card_available <- function(path, id, number) {
+  if (!file.exists(path)) return(FALSE)
+  tryCatch({
+    card <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+    is.list(card) && identical(card$id, id) && is.list(card$pipeline) &&
+      is.list(card$pipeline$apar) &&
+      identical(card$pipeline$apar$policyId, "oba-apar-table-v1") &&
+      !is.na(.oba_apar_number(card$pipeline$apar$ruleNumber)) &&
+      .oba_apar_number(card$pipeline$apar$ruleNumber) == number && .oba_r_admitted(card)
+  }, error = function(error) FALSE)
 }
 
 #' Evaluate one explicitly bound APAR AHU batch

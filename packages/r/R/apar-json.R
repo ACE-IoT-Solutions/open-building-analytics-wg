@@ -22,7 +22,16 @@
 }
 
 .oba_apar_write_json <- function(result, path) {
+  if (.oba_apar_output_exists(path)) {
+    .oba_apar_error("output_exists", "/out", "refusing to replace an existing APAR result")
+  }
   text <- .oba_apar_json(.oba_apar_wire_fields(result))
   writeLines(text, path, useBytes = TRUE)
   invisible(path)
+}
+
+.oba_apar_output_exists <- function(path) {
+  if (file.exists(path)) return(TRUE)
+  link <- Sys.readlink(path)
+  !is.na(link) && nzchar(link)
 }

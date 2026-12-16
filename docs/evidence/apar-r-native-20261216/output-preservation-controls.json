@@ -1,0 +1,12 @@
+{
+  "basis":"Hand-declared artifact-preservation facts before the APAR CLI output correction and before any execution. Utility writer records are not scientific expected results.",
+  "controls":[
+    {"id":"unavailable-cli-keeps-output","surface":"cli","admitted":false,"priorOutput":"prior-output\n","paramsText":"[broken","expectedCode":"not_implemented","expectedOutputUnchanged":true},
+    {"id":"admitted-cli-refuses-output","surface":"cli","admitted":true,"priorOutput":"prior-output\n","paramsText":"[broken","expectedCode":"output_exists","expectedOutputUnchanged":true},
+    {"id":"capture-keeps-completed-output","surface":"capture","priorOutput":"prior-output\n","expectedRefusal":true,"expectedOutputUnchanged":true},
+    {"id":"capture-keeps-jsonl","surface":"capture","priorSidecar":"prior-case\n","expectedRefusal":true,"expectedSidecarUnchanged":true,"expectedFinalAbsent":true},
+    {"id":"capture-keeps-reservation","surface":"capture","priorReservation":true,"expectedRefusal":true,"expectedFinalAbsent":true},
+    {"id":"capture-keeps-earlier-record-on-later-error","surface":"capture","utilityRecord":{"utility":"first-record"},"injectLaterError":true,"expectedSidecar":"{\"utility\":\"first-record\"}\n","expectedFinalAbsent":true},
+    {"id":"capture-publishes-array-and-jsonl","surface":"capture","utilityRecords":[{"utility":"first-record"},{"utility":"second-record"}],"expectedSidecar":"{\"utility\":\"first-record\"}\n{\"utility\":\"second-record\"}\n","expectedCompletedJson":[{"utility":"first-record"},{"utility":"second-record"}]}
+  ]
+}

@@ -80,3 +80,18 @@ were frozen before first evaluation. Source inspection confirmed that f6ce and
 the current reader already save record-content flags before clearing them; no
 further production CSV change was made. The actual reader assertions remain
 unexecuted, so source reasoning is not reported as a passing runtime result.
+
+The final surface changes read the fixed28 installed APAR card paths directly
+for availability, validating ID/number/policy/status and failing closed without
+a cache or repeated catalog-wide lookup. Staged31/admitted59 behavior is retained.
+APAR CLI availability precedes all output handling; an existing result is refused
+and preserved. Other families retain their earlier overwrite behavior.
+
+Capture writing refuses existing final/JSONL/reservation paths. A fresh reservation
+directory and checked hard-link publication create the adjacent .cases.jsonl
+sidecar without an overwrite fallback. Each actual case body is appended/flushed
+before the next evaluation; only the completed351 array publishes to --out.
+Earlier/partial captures survive a later error. Prepared utility controls cover
+these I/O contracts without calling an FDD evaluator. These controls are not yet
+executed. R's [file documentation](https://stat.ethz.ch/R-manual/R-patched/library/base/html/files.html)
+explains why plain create/rename operations need care for preserved artifacts.

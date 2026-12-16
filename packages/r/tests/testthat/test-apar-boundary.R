@@ -36,6 +36,29 @@ test_that("APAR frame transport reads data.table columns without joins or mutati
   expect_identical(data, before)
 })
 
+test_that("fixed APAR card availability fails closed without a catalog rescan", {
+  available <- openbuildinganalytics:::.oba_apar_card_available
+  path <- tempfile(fileext = ".json")
+  expect_false(available(path, "apar.r01", 1L))
+  card <- list(id = "apar.r01", pipeline = list(apar = list(
+    policyId = "oba-apar-table-v1", ruleNumber = 1)),
+    implementations = list(r = list(status = "implemented")))
+  write <- function(value) jsonlite::write_json(value, path, auto_unbox = TRUE)
+  write(card)
+  expect_true(available(path, "apar.r01", 1L))
+  expect_false(available(path, "apar.r02", 2L))
+  card$pipeline$apar$policyId <- "another-policy"
+  write(card)
+  expect_false(available(path, "apar.r01", 1L))
+  card$pipeline$apar$policyId <- "oba-apar-table-v1"
+  card$implementations$r$status <- "not_implemented"
+  write(card)
+  expect_false(available(path, "apar.r01", 1L))
+  writeLines("[broken", path)
+  expect_false(available(path, "apar.r01", 1L))
+  unlink(path)
+})
+
 test_that("quoted empty CSV rows survive while genuinely blank physical lines skip", {
   records <- openbuildinganalytics:::.oba_apar_csv_records
   header <- "timestamp_utc,equipment_id,occupied,h\n"
@@ -55,6 +78,18 @@ test_that("APAR writer retains arrays, logical kinds, null and negative zero", {
     empty = list(), reason = NULL)), '{"raw":[true,null,false],"scalar":-0.0,"empty":[],"reason":null}')
   expect_error(json(Inf), "unrepresentable")
   expect_error(json(NaN), "unrepresentable")
+})
+
+test_that("APAR file writer refuses a prior result before forcing a new body", {
+  path <- tempfile(fileext = ".json")
+  prior <- charToRaw("prior-output\n")
+  writeBin(prior, path)
+  error <- tryCatch(openbuildinganalytics:::.oba_apar_write_json(stop("body forced"), path),
+    oba_apar_error = identity)
+  expect_s3_class(error, "oba_apar_error")
+  expect_identical(error$code, "output_exists")
+  expect_identical(readBin(path, "raw", n = file.info(path)$size), prior)
+  unlink(path)
 })
 
 test_that("APAR raw JSON reader distinguishes empty containers and preserves -0", {
