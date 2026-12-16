@@ -22,10 +22,13 @@ SHA e5a01d337f61941a2d788593ba03f61563aa581e319165ae8f674114e7c91e6e,
 4,819,791bytes,67members reread. The first missing-dependency and multilineJSON-to-JSONL harness
 failures remain preserved; corrected raw-string transport did not change science/expectations.
 
-Native proof alone does not authorize final WASM timing. Root will merge this reviewed batch
-into integration, build one actual final WASM and complete matrix/currentness/production build
-and43+2 HTTP browser checks. Candidate source/pkg/dist/WASM/HTTP identities are PENDING ROOT.
-Do not freeze or time an isolated/intermediate candidate, the old32c artifact, or a native binary.
+The reviewed batch is integrated at d154ff7184647b2e430e760140747a990600486c.
+Actual final WASM SHA256 is
+3a4826ae56313802aa9873c4641cef5e6d7e87e6fdbb8decbb004c719cae42b6; production portal build
+source is3512d321a6a39ba8997685837d44cb7ec7000c68, with only the plan added after that WASM build.
+Matrix/current9 reports, direct277 byte/snapshot/page controls,36 full large cases and43+2
+actual HTTP4337 browser checks pass. Shipping is integration/web/pkg and web/dist. The final
+evidence-only head remains pending the freeze. No timing is authorized by these results.
 
 Historical f8 FIRST630 (all14worker and12UI budget failures) remains immutable. FIRST typed32c
 also remains immutable:630complete, no proof errors, all14UI p95 pass but9strict worker p95
