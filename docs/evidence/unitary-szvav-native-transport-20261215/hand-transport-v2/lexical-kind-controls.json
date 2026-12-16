@@ -1,0 +1,116 @@
+{
+  "authority": "Original source-only lexical and kind witnesses; parser-stage facts only, no detector truth.",
+  "controls": [
+    {
+      "id": "nested-decoded-duplicate",
+      "rawJson": "{\"columns\":{\"x\":[],\"\\u0078\":[]}}",
+      "assertion": {
+        "stage": "json",
+        "code": "request_shape",
+        "path": ""
+      }
+    },
+    {
+      "id": "nested-lone-surrogate",
+      "rawJson": "{\"columns\":{\"x\":[\"\\udfff\"]}}",
+      "assertion": {
+        "stage": "json",
+        "code": "request_shape",
+        "path": ""
+      }
+    },
+    {
+      "id": "history-overflow-token",
+      "base": "base-request.json",
+      "path": "/columns/M/0",
+      "rawNumericToken": "1e999",
+      "assertion": {
+        "lexicallyValidNumber": true,
+        "projection": "invalid nonfinite row evidence",
+        "notTransportRefusalByItself": true
+      }
+    },
+    {
+      "id": "static-overflow-token",
+      "base": "base-request.json",
+      "path": "/parameters/eO",
+      "rawNumericToken": "1e999",
+      "assertion": {
+        "stage": "parameters",
+        "code": "invalid_configuration",
+        "path": "/parameters/eO"
+      }
+    },
+    {
+      "id": "proof-bool",
+      "role": "proof",
+      "cell": true,
+      "assertion": {
+        "numericKind": false,
+        "evidence": "unknown_proof"
+      }
+    },
+    {
+      "id": "suppression-string",
+      "role": "operatorSuppression",
+      "cell": "0",
+      "assertion": {
+        "numericKind": false,
+        "evidence": "unknown_reportability"
+      }
+    },
+    {
+      "id": "temperature-bool",
+      "role": "temperature",
+      "cell": false,
+      "assertion": {
+        "numericKind": false,
+        "evidence": "current_missing"
+      }
+    },
+    {
+      "id": "negative-zero-token",
+      "rawNumericToken": "-0.0",
+      "assertion": {
+        "lexicallyValidNumber": true,
+        "binary64Sign": "negative",
+        "equalToPositiveZero": true
+      }
+    },
+    {
+      "id": "required-CE-error-before-fan-mismatch",
+      "selectedRuleId": "g36.szvav.fc14",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/parameters/includedFanRise",
+          "value": 1
+        }
+      ],
+      "assertion": {
+        "stage": "parameters",
+        "code": "invalid_configuration",
+        "path": "/parameters/eCE"
+      }
+    },
+    {
+      "id": "required-HE-error",
+      "selectedRuleId": "g36.szvav.fc15",
+      "base": "base-request.json",
+      "patch": [
+        {
+          "op": "set",
+          "path": "/unitaryBinding/referenceStations/path",
+          "value": "own heating coil"
+        }
+      ],
+      "assertion": {
+        "stage": "parameters",
+        "code": "invalid_configuration",
+        "path": "/parameters/eHE"
+      }
+    }
+  ],
+  "construction": "RawNumericToken records address a parser projection stage, not a full request mutation or a positive evaluator response. History token facts do not bypass original clock/shape admission."
+}
