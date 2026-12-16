@@ -1,8 +1,19 @@
 """Bind every deterministic hand source case per equipment; copy source decimals only."""
 
 import json
+from pathlib import Path
+import sys
 
-from draft_corpus import HAND, OUT, PROFILE, TEMPERATURES, OPTIONAL, write, sha
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.oa1_source.draft_corpus import (  # noqa: E402
+    HAND,
+    OUT,
+    PROFILE,
+    TEMPERATURES,
+    OPTIONAL,
+    write,
+    sha,
+)
 
 
 def bind(source, equipment):

@@ -449,8 +449,8 @@ def test_historical_schema_guard_rejects_other_capability_changes(scope):
     if scope == "global":
         properties["status"]["enum"].append("unreviewed")
     else:
-        properties["profiles"]["additionalProperties"]["properties"]["status"]["enum"].append(
-            "unreviewed"
-        )
+        properties["profiles"]["additionalProperties"]["oneOf"][0]["properties"]["status"][
+            "enum"
+        ].append("unreviewed")
     with pytest.raises(AssertionError):
         historical_schema(document)

@@ -260,3 +260,47 @@ def test_exact_custody_projection_and_unknown_mutations_fail_closed():
     from scripts.firstsix_sql_custody import SCHEMA_SQL, before_sql, canonical_sha
 
     assert canonical_sha(before_sql(changed)) != SCHEMA_SQL
+
+
+@pytest.mark.parametrize(
+    "operand",
+    [
+        "stage",
+        "sourceOperand",
+        "aparOperand",
+        "vpaccOperand",
+        "unitaryOperand",
+        "aircxOperand",
+        "economizerOperand",
+    ],
+)
+def test_aggregate_card_rejects_other_procedural_namespaces(metadata, operand):
+    card = deepcopy(metadata[0])
+    card["math"]["symbols"][0][operand] = (
+        "current"
+        if operand == "stage"
+        else "row-predicate"
+        if operand == "economizerOperand"
+        else "S"
+    )
+    assert not validator("rule-card.schema.json", ROOT).is_valid(card)
+
+
+def test_oa_addition_cannot_hide_changed_card_from_historical_proof(tmp_path):
+    from conformance.tests.schedule_runtime_admission_support import preceding_cards
+
+    path = tmp_path / "rules/openfdd/oa-1/card.yaml"
+    path.parent.mkdir(parents=True)
+    card = load("rules/openfdd/oa-1/card.yaml")
+    card["title"] += " unreviewed"
+    path.write_text(json.dumps(card))
+    with pytest.raises(AssertionError):
+        preceding_cards(tmp_path, [path])
+
+
+def test_oa_operand_guard_mutation_is_not_peeled():
+    from scripts.minimum_oa.custody import before_minimum_oa
+
+    changed = load("spec/rule-card.schema.json")
+    changed["allOf"][7]["then"]["properties"]["math"] = {}
+    assert before_minimum_oa(changed) == changed

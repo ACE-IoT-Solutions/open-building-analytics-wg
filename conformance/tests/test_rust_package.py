@@ -1,6 +1,8 @@
 """Standalone metadata bundles must remain byte-exact with authoritative sources."""
 
+import json
 from pathlib import Path
+import shutil
 
 import pytest
 
@@ -16,6 +18,16 @@ def fixture_root(root: Path) -> Path:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"source {name}\n")
+    source = Path(__file__).resolve().parents[2]
+    native = CRATE / "src/minimum_oa/source/_generated"
+    shutil.copytree(source / native, root / native)
+    contract = json.loads((source / native / "contract.json").read_bytes())
+    index = json.loads((source / native / "authority-index.json").read_bytes())
+    resources = {ref["path"] for ref in index["files"]} | set(contract["mutableQualificationFiles"])
+    for name in resources:
+        destination = root / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, destination)
     synchronize(root, check=False)
     return root
 
