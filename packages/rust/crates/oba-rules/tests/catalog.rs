@@ -138,7 +138,7 @@ fn catalog_separates_definitions_from_native_capabilities() {
         .iter()
         .filter(|card| card["implementations"]["rust"]["status"] != "not_implemented")
         .collect();
-    assert_eq!(native.len(), 93);
+    assert_eq!(native.len(), 97);
     let screening: BTreeSet<_> = [
         "ahu-ducthi",
         "ahu-satdev",
@@ -158,6 +158,15 @@ fn catalog_separates_definitions_from_native_capabilities() {
         .chain(screening.iter().cloned())
         .chain((1..=6).map(|n| format!("openfdd.econ-{n}")))
         .chain(["openfdd.reset-1", "openfdd.trim-1"].map(str::to_owned))
+        .chain(
+            [
+                "openfdd.sched-1",
+                "openfdd.sched-247",
+                "openfdd.sched-motor-offhrs",
+                "openfdd.short-cycle",
+            ]
+            .map(str::to_owned),
+        )
         .chain(
             [
                 "vpacc.airflow",

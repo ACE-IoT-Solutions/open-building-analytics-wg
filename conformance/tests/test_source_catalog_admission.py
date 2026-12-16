@@ -16,6 +16,7 @@ from packages.axon import runner as axon  # noqa: E402
 from packages.cdl.generator import run as cdl  # noqa: E402
 from packages.cdl.transport import InputError  # noqa: E402
 from packages.sql.harness import run as sql  # noqa: E402
+from conformance.tests.schedule_runtime_admission_support import IDS as SCHEDULE_IDS  # noqa: E402
 
 RESET_TRIM_IDS = {"openfdd.reset-1", "openfdd.trim-1"}
 VPACC_IDS = {"vpacc.airflow", "vpacc.zone-temperature", "vpacc.reheat-differential"}
@@ -37,7 +38,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
 
     prove_admission(ROOT)
     identifiers = set(list_rules())
-    assert len(identifiers) == 112
+    assert len(identifiers) == 116
     maintained = {
         json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
     }
@@ -62,6 +63,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         | ECONOMIZER_IDS
         | VPACC_IDS
         | RESET_TRIM_IDS
+        | SCHEDULE_IDS
     )
     assert (
         len(
@@ -72,8 +74,9 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
             | ECONOMIZER_IDS
             | VPACC_IDS
             | RESET_TRIM_IDS
+            | SCHEDULE_IDS
         )
-        == 93
+        == 97
     )
     for identifier in SCREENING_IDS:
         card = describe(identifier)
@@ -87,7 +90,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
-    for identifier in AIRCX_IDS | ECONOMIZER_IDS | VPACC_IDS | RESET_TRIM_IDS:
+    for identifier in AIRCX_IDS | ECONOMIZER_IDS | VPACC_IDS | RESET_TRIM_IDS | SCHEDULE_IDS:
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["status"] == "draft" and card["specVersion"] == "0.4.0"

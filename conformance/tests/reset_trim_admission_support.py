@@ -11,6 +11,7 @@ from pathlib import Path
 import shutil
 
 from scripts.reset_trim_metadata import validate_custody, validate_reset_trim
+from conformance.tests.schedule_runtime_admission_support import before_schedule, preceding_cards
 
 PROFILE = "openfdd-reset-trim-pg17.12-fixed-v1"
 IDS = {"openfdd.reset-1", "openfdd.trim-1"}
@@ -62,7 +63,7 @@ def _project(document, group, identity, name, count, addition_sha, prior_sha):
 
 def historical_roles(document):
     return _project(
-        document,
+        before_schedule(document, "roles"),
         "roles",
         "name",
         "discharge_air_static_pressure_reset_request_count",
@@ -74,7 +75,7 @@ def historical_roles(document):
 
 def historical_sources(document):
     return _project(
-        document,
+        before_schedule(document, "sources"),
         "sources",
         "id",
         "openfdd-reset-trim-e75c9d7",
@@ -147,7 +148,7 @@ def historical_schema(document):
         "if": {"properties": {"id": {"enum": ["openfdd.reset-1", "openfdd.trim-1"]}}},
         "then": {"properties": {"pipeline": pipeline}},
     }
-    result = deepcopy(document)
+    result = before_schedule(document, "schema")
     assert result["properties"]["pipeline"]["oneOf"].pop() == pipeline
     assert result["allOf"][-2:] == [branch, reverse]
     del result["allOf"][-2:]
@@ -159,7 +160,7 @@ def historical_schema(document):
 
 def prove_admission(root):
     """Prove all old content plus exactly two reviewed new procedural source cards."""
-    cards = sorted((root / "rules").glob("*/*/card.yaml"))
+    cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
     documents = {read(path)["id"]: path for path in cards}
     assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
     digest = hashlib.sha256()

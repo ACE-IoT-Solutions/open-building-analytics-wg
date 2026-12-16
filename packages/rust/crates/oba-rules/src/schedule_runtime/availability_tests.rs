@@ -7,13 +7,24 @@ fn availability_precedes_poison_json() {
         "openfdd.sched-motor-offhrs",
         "openfdd.short-cycle",
     ] {
-        let expected = if crate::describe(id).is_ok() {
+        let available = ensure_available(id).is_ok();
+        let expected = if available {
+            "request_shape"
+        } else if crate::describe(id).is_ok() {
             "not_implemented"
         } else {
             "unknown_rule"
         };
         assert_eq!(evaluate_request(id, "{poison").unwrap_err().kind, expected);
-        assert!(reject_generic(id).unwrap_err().contains(expected));
+        let generic = reject_generic(id).unwrap_err();
+        if available {
+            assert_eq!(
+                generic,
+                "batch_only: use schedule_runtime::evaluate_request with raw JSON"
+            );
+        } else {
+            assert!(generic.contains(expected));
+        }
         assert!(crate::RuleState::new(id, &crate::Params::new()).is_err());
     }
     assert_eq!(
