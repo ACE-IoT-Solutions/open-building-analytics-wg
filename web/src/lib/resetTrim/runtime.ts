@@ -59,6 +59,9 @@ export class ResetTrimEngine {
       resultJson: string;
     }>;
   }
+  invalidate() {
+    return this.call({ type: "invalidate" });
+  }
   clear() {
     return this.call({ type: "clear" });
   }

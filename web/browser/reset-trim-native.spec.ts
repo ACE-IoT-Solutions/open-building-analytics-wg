@@ -425,3 +425,63 @@ test("full2000-row evaluation and indexed pages match every native field without
     contentType: "application/json",
   });
 });
+
+test("result-only invalidation refuses old exports and permits fresh runs after Clear and errors", async ({
+  page,
+}) => {
+  await page.goto("./#rules/openfdd.reset-1");
+  const fixture = resetTrimCases.find((c) => c.caseId === "R-fault")!;
+  expect(
+    await resetTrimTransport(
+      page,
+      async (Engine, f) => {
+        const e = new Engine();
+        const a = await e.evaluate(f.ruleId, f.requestJson);
+        const raw = (await e.export(a.token)).resultJson;
+        const stale = async (token: string) => {
+          try {
+            await e.export(token);
+            return false;
+          } catch (x) {
+            return (x as { code: string }).code === "stale_snapshot";
+          }
+        };
+        await e.invalidate();
+        if (!(await stale(a.token))) throw Error("stale export");
+        const request = JSON.parse(f.requestJson);
+        request.parameters.confirm_min = 60;
+        const text = JSON.stringify(request);
+        const fresh = new Engine();
+        const expected = await fresh.evaluate(f.ruleId, text);
+        const expectedRaw = (await fresh.export(expected.token)).resultJson;
+        fresh.close();
+        const b = await e.evaluate(f.ruleId, text);
+        if ((await e.export(b.token)).resultJson !== expectedRaw)
+          throw Error("stale parameters");
+        const pending = e.evaluate(f.ruleId, f.requestJson),
+          invalid = e.invalidate();
+        const raced = await pending;
+        await invalid;
+        if (!(await stale(raced.token))) throw Error("race export");
+        await e.clear();
+        const c = await e.evaluate(f.ruleId, f.requestJson);
+        if ((await e.export(c.token)).resultJson !== raw)
+          throw Error("clear reseed");
+        let rejected = false;
+        try {
+          await e.evaluate(f.ruleId, "{");
+        } catch {
+          rejected = true;
+        }
+        if (!rejected || !(await stale(c.token)))
+          throw Error("error lifecycle");
+        const d = await e.evaluate(f.ruleId, f.requestJson);
+        if ((await e.export(d.token)).resultJson !== raw)
+          throw Error("recovery");
+        e.close();
+        return true;
+      },
+      fixture,
+    ),
+  ).toBe(true);
+});

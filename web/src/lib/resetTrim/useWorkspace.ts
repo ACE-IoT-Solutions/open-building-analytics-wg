@@ -38,13 +38,15 @@ export function useResetTrim(rule: Rule) {
   let revision = 0,
     active = false,
     pending = false;
-  function invalidate() {
+  function invalidate(retainInput = false) {
     revision++;
     pending = false;
     snapshot.value = undefined;
     nativeJson.value = "";
     error.value = "";
-    void engine.value?.clear().catch(() => {});
+    void (
+      retainInput ? engine.value?.invalidate() : engine.value?.clear()
+    )?.catch(() => {});
   }
   async function evaluate() {
     if (active) {
@@ -124,7 +126,7 @@ export function useResetTrim(rule: Rule) {
               editParameter(syntax.value?.parameters || "", name, text),
               syntax.value?.spans,
             );
-      invalidate();
+      invalidate(true);
       // Preserve the result region geometry during this coalesced evaluation.
       // Its cleared contents stay hidden and inert until a fresh snapshot arrives.
       busy.value = true;

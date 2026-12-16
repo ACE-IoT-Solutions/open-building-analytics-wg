@@ -23,7 +23,8 @@ export type Command =
       count: number;
     }
   | { type: "export"; token: string }
-  | { type: "clear" };
+  | { type: "clear" }
+  | { type: "invalidate" };
 export interface Reply {
   id: number;
   result?: unknown;
