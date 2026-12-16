@@ -3,6 +3,7 @@ export default defineConfig({
   testDir: "./browser",
   testMatch: [
     "schedule-runtime-native.spec.ts",
+    "schedule-runtime-atomic.spec.ts",
     "schedule-runtime-performance.spec.ts",
   ],
   workers: 1,

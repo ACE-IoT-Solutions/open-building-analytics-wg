@@ -12,6 +12,8 @@ const available = computed(
 const request = ref("");
 const error = ref("");
 const busy = ref(false);
+// Inaccessible presentation survives edits; the active native result does not.
+const currentResult = ref(false);
 const snapshot = shallowRef<Snapshot>();
 const rows = shallowRef<Record<string, unknown[]>>({});
 const offset = ref(0);
@@ -19,13 +21,18 @@ let engine: ScheduleRuntimeEngine | undefined;
 let revision = 0;
 function invalidate() {
   revision++;
-  snapshot.value = undefined;
-  rows.value = {};
+  currentResult.value = false;
+  busy.value = false;
   error.value = "";
   void engine?.clear().catch(() => {});
 }
-function clear() {
+function discard() {
   invalidate();
+  snapshot.value = undefined;
+  rows.value = {};
+}
+function clear() {
+  discard();
   request.value = "";
   engine?.close();
   engine = undefined;
@@ -49,20 +56,26 @@ async function evaluate() {
     engine ??= new ScheduleRuntimeEngine();
     const result = await engine.evaluate(props.rule.id, request.value);
     if (current !== revision) return;
-    snapshot.value = result;
-    offset.value = 0;
     const view = await engine.read(result.token, 0);
-    if (current === revision) rows.value = view;
+    if (current === revision) {
+      snapshot.value = result;
+      rows.value = view;
+      offset.value = 0;
+      currentResult.value = true;
+    }
   } catch (failure) {
-    if (current === revision) error.value = String(failure);
+    if (current === revision) {
+      discard();
+      error.value = String(failure);
+    }
   } finally {
-    busy.value = false;
+    if (current === revision) busy.value = false;
   }
 }
 async function page(next: number) {
   const active = snapshot.value;
   const current = revision;
-  if (!active || !engine) return;
+  if (!currentResult.value || !active || !engine) return;
   try {
     const result = await engine.read(active.token, next);
     if (current === revision) {
@@ -70,14 +83,16 @@ async function page(next: number) {
       offset.value = next;
     }
   } catch (failure) {
-    invalidate();
-    error.value = String(failure);
+    if (current === revision) {
+      discard();
+      error.value = String(failure);
+    }
   }
 }
 async function download() {
-  if (!snapshot.value || !engine) return;
+  if (!currentResult.value || !snapshot.value || !engine) return;
+  const current = revision;
   try {
-    const current = revision;
     const result = await engine.export(snapshot.value.token);
     if (current !== revision) return;
     for (const [name, text] of Object.entries(result)) {
@@ -91,8 +106,10 @@ async function download() {
       URL.revokeObjectURL(url);
     }
   } catch (failure) {
-    invalidate();
-    error.value = String(failure);
+    if (current === revision) {
+      discard();
+      error.value = String(failure);
+    }
   }
 }
 onUnmounted(() => {
@@ -162,14 +179,20 @@ onUnmounted(() => {
       </button>
       <button @click="clear">Clear local data</button>
       <p role="status">{{ busy ? "Evaluating native batch…" : error }}</p>
-      <section v-if="snapshot" aria-label="Native schedule runtime result">
+      <section
+        v-if="snapshot"
+        :class="{ 'pending-presentation': !currentResult }"
+        :inert="!currentResult"
+        :aria-hidden="!currentResult"
+        aria-label="Native schedule runtime result"
+      >
         <p>
           {{ snapshot.profile }} · {{ snapshot.ruleId }} ·
           {{ snapshot.equipmentId }}
         </p>
         <h4>Native summary</h4>
         <pre>{{ JSON.stringify(snapshot.summary, null, 2) }}</pre>
-        <button @click="download">
+        <button :disabled="!currentResult" @click="download">
           Export exact full request and native response
         </button>
         <p>
@@ -178,13 +201,13 @@ onUnmounted(() => {
           export.
         </p>
         <button
-          :disabled="offset === 0"
+          :disabled="!currentResult || offset === 0"
           @click="page(Math.max(0, offset - 200))"
         >
           Previous rows
         </button>
         <button
-          :disabled="offset + 200 >= snapshot.count"
+          :disabled="!currentResult || offset + 200 >= snapshot.count"
           @click="page(offset + 200)"
         >
           Next rows
@@ -226,6 +249,10 @@ onUnmounted(() => {
 </template>
 <style scoped lang="scss">
 .schedule-runtime {
+  .pending-presentation {
+    visibility: hidden;
+    pointer-events: none;
+  }
   overflow-wrap: anywhere;
   label {
     display: block;
