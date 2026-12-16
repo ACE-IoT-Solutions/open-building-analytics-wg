@@ -1,0 +1,15 @@
+import hashlib,json,tarfile
+from pathlib import Path
+R=Path.cwd();D=R/'spec/unitary-native/fcu-v1';V=D/'amendments/v4';E=R/'docs/evidence/unitary-fcu-native-transport-v4-20261215'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+m=json.loads((V/'source-only-manifest.json').read_text());old=json.loads((D/'amendments/v3/source-only-manifest.json').read_text());lookup={x['path']:x['sha256'] for x in m['files']}
+for x in old['files']:assert lookup[x['path']]==x['sha256']
+for x in m['files']+m['authorityWitnesses']:assert sha(R/x['path'])==x['sha256']
+for x in m['files']:assert not any(z in x['path'] for z in ['hidden-hand','event-witnesses','transport-controls','vocabulary-controls','/vectors/','scripts/','operational-witnesses/'])
+for arc,parent,count in [(E/'_generated/source-only-v4.tar.gz',R,24),(E/'_generated/hidden-event-hand-freeze.tar.gz',E/'hidden-hand',2)]:
+ with tarfile.open(arc) as tar:
+  members=tar.getmembers();assert len(members)==len(set(x.name for x in members))==count
+  for x in members:assert x.isfile() and tar.extractfile(x).read()==(parent/x.name).read_bytes()
+h=json.loads((E/'hidden-hand/custody.json').read_text());facts=json.loads((E/'hidden-hand/event-witnesses.json').read_text());assert len(facts['witnesses'])==h['witnesses']==5;assert sha(R/h['witnessFile'])==h['witnessSha256'];assert h['candidateOrOracleOutputsConsulted'] is False and h['detectorOrCandidateEvaluatorInvoked'] is False
+assert len(set(x['id'] for x in facts['witnesses']))==5
+print(json.dumps({'sourceOnlyMembersByteExact':24,'priorPacketMembersPreserved':22,'hiddenArchiveMembersByteExact':2,'handStageWitnesses':5,'authorityAndSourcePinsExact':len(m['files'])+len(m['authorityWitnesses']),'hiddenAnswersInAuthorPacket':0,'detectorsExecuted':0,'handArithmeticIndependentReview':'pending'}))

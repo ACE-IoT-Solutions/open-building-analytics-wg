@@ -1,0 +1,41 @@
+{
+  "scope": "Independent original hand arithmetic for the proposed permitted-control-cut resolution. Abstract stages only, not detector outputs; excluded from every author handoff.",
+  "method": "Literal arithmetic and interval membership written before candidate-output access. No detector/candidate/evaluator invoked. All stated products/sums/divisions have exactly representable results in the normal bounded-integral branch.",
+  "witnesses": [
+    {
+      "id": "moving-window-at-real-cut",
+      "inputFacts": {"originalSeconds": [-60, 0, 60, 120], "measurement": [0, 8, 16, 32], "windowSeconds": 120, "proof": "known running throughout", "testStartSeconds": 30, "testDurationSeconds": 60, "focusOriginalSeconds": 60, "focusCutSeconds": 90},
+      "handSteps": ["At original60, window[-60,60) consists of0*60 and8*60; chronological area0+480=480;480/120=4.", "At actual test-end90, window[-30,90) consists of0*30,8*60,16*30; chronological area0+480+480=960;960/120=8.", "Current held value remains16 at the cut; no new physical measurement is appended. Each coverage duration totals120."],
+      "expectedStageFacts": {"originalMean": 4, "cutMean": 8, "cutReady": true, "newPhysicalSamples": 0},
+      "authority": "v4 What is held and what is evaluated; existing chronological normal weighted-mean arithmetic"
+    },
+    {
+      "id": "warmup-completes-at-permitted-cut",
+      "inputFacts": {"originalSeconds": [0, 60], "measurement": [4, 8], "windowSeconds": 30, "historyBeforeZero": "absent", "proof": "known running", "testStartSeconds": 30, "testDurationSeconds": 90},
+      "handSteps": ["At original0, window[-30,0) lacks all30s history and is not ready.", "At real test-start30, the same held original4 covers[0,30); area4*30=120;120/30=4.", "Actual elapsed coverage, not a test-mode readiness override, establishes readiness. No synthetic window-completion event was inserted."],
+      "expectedStageFacts": {"originalReady": false, "originalMean": null, "cutReady": true, "cutMean": 4, "newPhysicalSamples": 0},
+      "authority": "v4 real-cut evaluation plus original full held-coverage requirement"
+    },
+    {
+      "id": "invalid-current-and-future-mode-stay-invalid",
+      "inputFacts": {"originalSeconds": [0, 60, 120], "measurement": [8, null, 16], "windowSeconds": 30, "focusOriginalSeconds": 60, "testStartSeconds": 90, "testDurationSeconds": 30, "modeClaimAtOriginal60": 75},
+      "handSteps": ["At original60, the current measurement is null; ready=false/current_missing even though a past window may contain old finite evidence.", "At cut90, original current null is still null and its forward-held interval remains missing. It cannot become ready from the older8.", "Mode claim75 is future at original60, hence normalized missing there. Cut90 cannot rehabilitate the formerly future claim merely because90 exceeds75."],
+      "expectedStageFacts": {"cutMean": null, "cutReady": false, "cutMeanReason": "current_missing", "normalizedModeAtOriginal": null, "normalizedModeAtCut": null},
+      "authority": "original future-claim normalization and current-readiness rules; v3 mean projection; v4 held validity"
+    },
+    {
+      "id": "query-hour-without-appending-transitions",
+      "inputFacts": {"originalGrid": "every60s from0 through3720; all proof/context known", "authoredStateRuns": [{"from": 0, "until": 60, "state": 1}, {"from": 60, "until": 120, "state": 2}, {"from": 120, "until": 3600, "state": 1}, {"from": 3600, "until": 3721, "state": 2}], "actualChangeSeconds": [60, 120, 3600], "testStartSeconds": 3630, "testDurationSeconds": 60},
+      "handSteps": ["The first state at0 is baseline, not a transition. Continuous known-running hour is complete at original3600.", "At cut3630, moving window(30,3630] contains actual changes60,120,3600: count3.", "At original3660, window(60,3660] excludes the change exactly at60 and contains120,3600: count2.", "At cut3690, window(90,3690] still contains120,3600: count2. Neither cut appends a change or resets the baseline."],
+      "expectedStageFacts": {"countAt3630": 3, "countAt3660": 2, "countAt3690": 2, "readyAtCuts": true, "changesAddedByCuts": 0},
+      "authority": "original(t-3600,t] strict-left convention and fixed3600s readiness; v4 query-only event handling"
+    },
+    {
+      "id": "no-synthetic-window-or-confirmation-deadlines",
+      "inputFacts": {"originalSeconds": [0, 60, 120], "testStartSeconds": -1, "modeDelaySeconds": 0, "knownModeHistory": "predates input", "independentWindowStage": {"windowSeconds": 30, "heldMeasurement": 4, "historyBeforeZero": "absent"}, "separateConfirmationStage": {"suppliedRawTruth": "true at every evaluation; an abstract hand input, not a detector prediction", "alarmDelaySeconds": 90}},
+      "handSteps": ["No test or mode expiry lies strictly inside an eligible interval, so evaluated instants remain exactly0,60,120.", "Window completion30 does not create an event. The independently tested bank is first observed ready at original60.", "In the separate confirmation-stage control with supplied true input, elapsed0 and60 do not reach90; elapsed120 does. Deadline90 does not create an evaluation.", "The window and confirmation channels are independent abstract stage controls, not a coupled detector case asserting raw true during its window warmup."],
+      "expectedStageFacts": {"evaluatedSeconds": [0, 60, 120], "syntheticCutSeconds": [], "windowReadyAtOriginals": [false, true, true], "separateConfirmationAtOriginals": [false, false, true]},
+      "authority": "original sample/event-observed confirmation and v4 unchanged permitted-cut schedule"
+    }
+  ]
+}
