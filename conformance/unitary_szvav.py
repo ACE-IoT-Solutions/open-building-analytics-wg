@@ -11,8 +11,32 @@ MANIFEST_SHA256 = "33f74dbf623006307056d6614f61f2fbb43e055cc913f1c35cd26090ee294
 IDS = tuple(f"g36.szvav.fc{i:02}" for i in range(2, 16))
 
 
+def authority_paths(root: Path):
+    """Verify immutable current-v2 freeze and every source witness before evaluation."""
+    current_path = root / "docs/evidence/szvav-native-hand-authority-20261216/CURRENT.json"
+    current = json.loads(current_path.read_bytes())
+    freeze_path = root / current["freezePath"]
+    freeze_body = freeze_path.read_bytes()
+    if hashlib.sha256(freeze_body).hexdigest() != (
+        "c978e27f6d04e0213add2da2ab3a32d2ea812e536b924528e441380a4c227b99"
+    ):
+        raise ValueError("SZVAV current authority freeze differs")
+    freeze = json.loads(freeze_body)
+    paths = [current_path, freeze_path]
+    pins = dict(freeze["files"])
+    for record in json.loads((root / BASE / "source-pins.json").read_bytes())["sources"]:
+        pins[record["path"]] = record["sha256"]
+    for name, digest in pins.items():
+        path = root / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"SZVAV source authority differs: {name}")
+        paths.append(path)
+    return paths
+
+
 def cases(root: Path, rule_id: str | None = None):
     """Verify all 759 case assets before yielding original complete envelopes."""
+    authority_paths(root)
     body = (root / BASE / "manifest.json").read_bytes()
     if hashlib.sha256(body).hexdigest() != MANIFEST_SHA256:
         raise ValueError("SZVAV v2 manifest digest differs")
