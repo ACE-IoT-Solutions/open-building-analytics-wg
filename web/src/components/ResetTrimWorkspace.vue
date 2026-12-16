@@ -12,6 +12,7 @@ const {
   nativeJson,
   engine,
   snapshot,
+  overrideEntries,
   load,
   changed,
   submit,
@@ -20,6 +21,9 @@ const {
   edit,
   upload,
   download,
+  downloadEffective,
+  applyEffective,
+  clearOverrides,
   clear,
 } = useResetTrim(props.rule);
 </script>
@@ -76,11 +80,40 @@ const {
       />
     </label>
     <p>
-      The exact request text is sent natively. Calendar strings, equipment
+      This editor retains your original source. Controls below apply explicit
+      overrides to the full request sent natively. Calendar strings, equipment
       labels, role JSON kinds and number lexemes remain caller-owned. Extra
       admitted sentinel roles stay unused. SQL NULL is JSON null. Editing
       invalidates prior results and export. Long lines scroll horizontally;
       original line breaks are retained.
+    </p>
+    <p v-if="!overrideEntries.length">No control overrides are applied.</p>
+    <div v-else aria-label="Applied control overrides">
+      <p>
+        Native evaluation uses this original source with these literal
+        overrides:
+      </p>
+      <ul>
+        <li v-for="[name, token] in overrideEntries" :key="name">
+          <code>{{ name }}</code>: <code>{{ token }}</code>
+        </li>
+      </ul>
+    </div>
+    <button :disabled="!ready || !request || busy" @click="downloadEffective">
+      Download effective request JSON
+    </button>
+    <button :disabled="!overrideEntries.length || busy" @click="applyEffective">
+      Apply effective request to editor
+    </button>
+    <button :disabled="!overrideEntries.length || busy" @click="clearOverrides">
+      Clear control overrides and evaluate original source
+    </button>
+    <p>
+      Applying the effective request replaces the editor only on this explicit
+      action, clears overrides and invalidates results. Evaluate again
+      afterward. Editing the original source, selecting an example, uploading or
+      clearing also clears overrides and invalidates previous results and
+      exports.
     </p>
     <fieldset :disabled="!ready || !request">
       <legend>Explicit poll cadence and source tuner controls</legend>
