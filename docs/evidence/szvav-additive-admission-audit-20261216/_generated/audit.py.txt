@@ -1,0 +1,21 @@
+"""Read-only identity/hash audit; no numerical evaluation or legacy translation."""
+from pathlib import Path
+import hashlib,json,collections
+R=Path(__file__).resolve().parents[4];E=R/'docs/evidence/szvav-additive-admission-audit-20261216/_generated'
+def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+rows=[]
+for p in sorted((R/'rules/g36.szvav').glob('*/vectors/*/case.json')):
+ q=json.loads(p.read_bytes());files={str(f.relative_to(R)):digest(f)for f in sorted(p.parent.iterdir())if f.is_file()}
+ rows.append(dict(ruleId='g36.szvav.'+p.parts[-4],caseId=q['id'],kind=q['kind'],basis=q['basis']['kind'],files=files))
+B=R/'docs/evidence/unitary-metadata/_generated/candidate-witnesses/operational-witnesses'
+operational=[]
+for p in sorted(B.glob('*.json')):
+ q=json.loads(p.read_bytes())
+ if isinstance(q,dict)and isinstance(q.get('cases'),list):
+  operational.extend(dict(source=str(p.relative_to(R)),id=c['id'],sourceSha256=digest(p),inputKeys=sorted(c.get('input',{})))for c in q['cases'])
+base_count=len(operational)
+p=B/'review-addendum/controls.json';q=json.loads(p.read_bytes());operational.extend(dict(source=str(p.relative_to(R)),id=c['id'],sourceSha256=digest(p),inputKeys=sorted(c.get('input',{})))for c in q['cases'])
+assert len(rows)==363 and base_count==131 and len(operational)==155
+out=dict(conditionCount=len(rows),conditionByRule=dict(collections.Counter(r['ruleId']for r in rows)),conditionRecords=rows,operationalBaseCount=base_count,operationalAddendumCount=len(operational)-base_count,operationalRecords=operational,operationalFilePins={str(p.relative_to(R)):digest(p)for p in sorted(B.rglob('*'))if p.is_file()})
+(E/'inventory.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps({k:v for k,v in out.items()if k.endswith('Count')or k=='conditionByRule'},indent=2))
