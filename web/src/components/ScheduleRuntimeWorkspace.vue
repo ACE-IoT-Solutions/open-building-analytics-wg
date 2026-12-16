@@ -166,6 +166,7 @@ onUnmounted(() => {
         <textarea
           v-model="request"
           rows="12"
+          wrap="off"
           spellcheck="false"
           @input="invalidate"
         />
@@ -262,6 +263,9 @@ onUnmounted(() => {
     display: block;
     width: 100%;
     max-width: 100%;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow: auto;
     font: inherit;
   }
   pre {
