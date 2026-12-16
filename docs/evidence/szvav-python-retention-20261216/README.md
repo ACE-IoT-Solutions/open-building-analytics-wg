@@ -40,6 +40,7 @@ Native SZVAV profile conformance:253/253. Ruff check and format check pass acros
 packages/python; isolated pyrefly reports0 errors (11 existing ignored).
 The repository authored-source500-line validator passes. Full-suite skips are
 reported as skips, not new conformance evidence. Logs and full conformance report
-are retained alongside this receipt.
+are retained alongside this receipt; the generated full conformance report is
+[`_generated/conformance.json`](_generated/conformance.json).
 
 The Makefile Python mutant check also exits0 with no survivors; its full log is retained.
