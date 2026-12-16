@@ -4,7 +4,7 @@ export default defineConfig({
   testMatch: "terminal-schematic.spec.ts",
   workers: 1,
   retries: 0,
-  outputDir: "/tmp/oba-w4-terminal-browser-first-20261216",
+  outputDir: "/tmp/oba-w4-terminal-browser-role-selection-first-20261216",
   use: { baseURL: "http://127.0.0.1:4351", trace: "retain-on-failure" },
   webServer: {
     command:

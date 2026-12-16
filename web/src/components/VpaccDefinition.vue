@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import type { Rule } from "../lib/content";
 import TerminalSchematic from "./TerminalSchematic.vue";
 const props = withDefaults(
@@ -8,6 +8,8 @@ const props = withDefaults(
     highlighted: "",
   },
 );
+const selectedRole = ref("");
+const activeRole = computed(() => selectedRole.value || props.highlighted);
 const binding = computed(() => {
   const example = props.rule.vectors.find(
     (item) => item.case.id === props.rule.workedExample,
@@ -28,7 +30,7 @@ const binding = computed(() => {
     <TerminalSchematic
       :roles="rule.figureData.equipment.highlightRoles"
       :text-alternative="rule.figureData.equipment.textAlternative"
-      :highlighted="highlighted"
+      :highlighted="activeRole"
     />
     <p v-if="rule.id === 'vpacc.airflow'">
       The airflow channel needs qualified pressure-independent tracking and its
@@ -48,6 +50,7 @@ const binding = computed(() => {
       These references are not asserted exact coil ports. No discharge sensor
       means this channel is unavailable, not healthy.
     </p>
+    <p>Select a role below to highlight its declared binding in the diagram.</p>
     <table>
       <caption>
         Declared canonical SI roles; commissioning remains required
@@ -60,7 +63,17 @@ const binding = computed(() => {
       </thead>
       <tbody>
         <tr v-for="role in rule.roles.required" :key="role.name">
-          <th>{{ role.name }}</th>
+          <th>
+            <button
+              type="button"
+              :aria-pressed="selectedRole === role.name"
+              @click="
+                selectedRole = selectedRole === role.name ? '' : role.name
+              "
+            >
+              {{ role.name }}
+            </button>
+          </th>
           <td>{{ role.unit }}</td>
         </tr>
       </tbody>
@@ -84,6 +97,10 @@ const binding = computed(() => {
 </template>
 <style scoped lang="scss">
 .vpacc-definition {
+  button {
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
   pre {
     max-height: 28rem;
     overflow: auto;

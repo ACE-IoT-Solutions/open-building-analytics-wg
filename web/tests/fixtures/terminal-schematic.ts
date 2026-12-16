@@ -16,7 +16,6 @@ createApp({
       h("h1", rule.title),
       h(VpaccDefinition, {
         rule,
-        highlighted: rule.figureData.equipment.highlightRoles[0],
       }),
     ]),
 }).mount("#app");

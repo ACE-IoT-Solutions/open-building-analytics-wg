@@ -19,7 +19,24 @@ for (const channel of ["airflow", "zone", "reheat"]) {
         await expect(viewer.locator("[data-point-role]")).toHaveCount(
           channel === "airflow" ? 3 : 4,
         );
-        await expect(viewer.locator(".point-highlighted")).toHaveCount(1);
+        await expect(viewer.locator(".point-highlighted")).toHaveCount(0);
+        const buttons = page.getByRole("button", {
+          name: /^(terminal_|zone_)/,
+        });
+        await expect(buttons).toHaveCount(channel === "airflow" ? 3 : 4);
+        for (const button of await buttons.all()) {
+          const role = (await button.innerText()).trim();
+          await button.focus();
+          await page.keyboard.press("Enter");
+          await expect(button).toHaveAttribute("aria-pressed", "true");
+          await expect(viewer.locator(".point-highlighted")).toHaveCount(1);
+          await expect(
+            viewer.locator(`[data-point-role="${role}"]`),
+          ).toHaveClass(/point-highlighted/);
+        }
+        const last = buttons.last();
+        await last.press("Space");
+        await expect(viewer.locator(".point-highlighted")).toHaveCount(0);
         const geometry = await page.evaluate(() => {
           const svg = document.querySelector(
             ".terminal-scroll svg",
