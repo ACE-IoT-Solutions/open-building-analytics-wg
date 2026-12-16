@@ -38,6 +38,13 @@ function views(owner, full) {
   assert.equal(snapshot.rowCount, full.trace.timestampUtc.length);
   assert.equal(snapshot.segmentCount, full.trace.segments.length);
   assert.deepEqual(snapshot.summary, full.result.summary);
+  assert.deepEqual(snapshot.metadata, {
+    transportId: full.transportId,
+    policyId: full.policyId,
+    ruleId: full.ruleId,
+    equipmentId: full.equipmentId,
+    "result.policyId": full.result.policyId,
+  });
   assert.deepEqual(snapshot.rowFields, [
     ...trace,
     ...truth,
@@ -189,23 +196,36 @@ for (const variant of ["positive", "actual-nim", "negative-card"]) {
       0.5,
       NaN,
       Infinity,
+      -Infinity,
       Number.MAX_SAFE_INTEGER + 1,
       "0",
       true,
+      false,
       null,
       undefined,
       0n,
       new Number(0),
+      new String("0"),
       poison,
     ])
       assert.throws(
         () => a.window_json("rows", start),
         (e) => JSON.parse(e).path === "/start",
       );
-    assert.throws(
-      () => a.window_json(poison, poison),
-      (e) => JSON.parse(e).path === "/section",
-    );
+    for (const section of [
+      "bad",
+      null,
+      undefined,
+      true,
+      0,
+      0n,
+      new String("rows"),
+      poison,
+    ])
+      assert.throws(
+        () => a.window_json(section, poison),
+        (e) => JSON.parse(e).path === "/section",
+      );
     assert.equal(a.export_json(), original);
     a.free();
     assert.throws(() => a.snapshot_json());
