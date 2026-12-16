@@ -2,7 +2,6 @@
 import init, { ResetTrimBatch, run_reset_trim } from "../../pkg/oba_wasm";
 import type {
   Command,
-  Output,
   Page,
   Reply,
   Section,
@@ -14,17 +13,23 @@ const ready = init(),
   session = crypto.randomUUID();
 let counter = 0;
 let batch: ResetTrimBatch | undefined;
-let stored: { token: string; raw: string; output: Output } | undefined;
+let stored: { token: string } | undefined;
+interface NativeView {
+  timelineCount: number;
+  summaryCount: number;
+  timelineRows: Page["rows"];
+  summaryRows: Page["rows"];
+}
 function refused(code: string, path: string): never {
   throw { code, path };
 }
-function native(id: string, text: string, retained = false): string {
+function native(id: string, text: string, retained = false, index = 0): string {
   try {
     if (!retained) return run_reset_trim(id, text);
     batch ||= new ResetTrimBatch(id);
     return typeof text === "string"
-      ? batch.run_utf8(id, inputBuffer.encode(text))
-      : batch.run(id, text);
+      ? batch.evaluate_view_utf8(id, inputBuffer.encode(text), index)
+      : batch.evaluate_view(id, text, index);
   } catch (value) {
     if (typeof value === "string") {
       const parsed = JSON.parse(value);
@@ -51,7 +56,7 @@ function page(section: Section, start: number, count: number): Page {
     count > 200
   )
     refused("invalid_window", "/window");
-  return { start, rows: stored.output[section].slice(start, start + count) };
+  return { start, rows: JSON.parse(batch!.window_json(section, start, count)) };
 }
 self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
   try {
@@ -62,6 +67,7 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
       result = { ready: true };
     } else if (data.type === "invalidate") {
       stored = undefined;
+      batch?.invalidate_result();
       result = null;
     } else if (data.type === "clear") {
       inputBuffer.clear();
@@ -71,19 +77,25 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
       result = null;
     } else if (data.type === "evaluate") {
       stored = undefined;
+      batch?.invalidate_result();
       available(data.ruleId);
-      const raw = native(data.ruleId, data.requestJson, true),
-        output: Output = JSON.parse(raw);
-      if (Object.keys(output).sort().join(",") !== "source_summary,timeline")
+      const start = data.index ?? 0;
+      const output: NativeView = JSON.parse(
+        native(data.ruleId, data.requestJson, true, start),
+      );
+      if (
+        Object.keys(output).sort().join(",") !==
+        "summaryCount,summaryRows,timelineCount,timelineRows"
+      )
         refused("invalid_native_response", "");
       const token = `${session}:${++counter}`;
-      stored = { token, raw, output };
+      stored = { token };
       const snapshot: Snapshot = {
         token,
-        timelineCount: output.timeline.length,
-        summaryCount: output.source_summary.length,
-        timeline: page("timeline", data.index ?? 0, 200),
-        summary: page("source_summary", 0, 200),
+        timelineCount: output.timelineCount,
+        summaryCount: output.summaryCount,
+        timeline: { start, rows: output.timelineRows },
+        summary: { start: 0, rows: output.summaryRows },
       };
       result = snapshot;
     } else {
@@ -91,7 +103,7 @@ self.onmessage = async ({ data }: MessageEvent<Command & { id: number }>) => {
         refused("stale_snapshot", "/token");
       result =
         data.type === "export"
-          ? { resultJson: stored.raw }
+          ? { resultJson: batch!.export_json() }
           : page(data.section, data.start, data.count);
     }
     self.postMessage({ id: data.id, result });
