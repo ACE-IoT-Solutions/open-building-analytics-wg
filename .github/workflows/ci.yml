@@ -281,12 +281,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo install wasm-pack --version 0.15.1 --locked
       - run: cd web && npm ci && npx playwright install --with-deps chromium
+      - name: Record browser benchmark runner context
+        run: bash scripts/web-runner-context.sh | tee web/runner-context.txt
       - run: make web
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-test-results
-          path: web/test-results/
+          path: |
+            web/test-results/
+            web/runner-context.txt
           if-no-files-found: ignore
   conformance:
     needs: [changes, r, axon, cdl]
