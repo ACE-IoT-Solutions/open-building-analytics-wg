@@ -11,7 +11,7 @@ PROFILES = {
     "minimum_oa": (
         "bundled-minimum-oa",
         "oa-1",
-        "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
+        "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652",
     ),
     "chilled_water": (
         "bundled-chilled-water",
@@ -24,6 +24,8 @@ PROFILES = {
 def owned_resource_root(package, repository, source_layout, bundled, source):
     """Prefer artifact closure; only the exact canonical source layout may fall back."""
     own = package / bundled
+    if own.is_symlink() or (own.exists() and not own.is_dir()):
+        raise RuntimeError(f"Invalid artifact-owned resource closure: {bundled}")
     if own.is_dir():
         return own
     if source_layout:
@@ -78,10 +80,17 @@ class CustomBuildHook(BuildHookInterface):
             resources / f"rules/openfdd/{slug}/card.yaml"
         ).read_bytes():
             raise RuntimeError(f"{module} physical card and own resource closure differ")
+        historical = {ref["path"] for ref in contract.get("historicalAuthoringRefs", [])}
         for name, expected in sorted(refs.items()):
             relative = Path(name)
             if relative.is_absolute() or ".." in relative.parts:
                 raise RuntimeError(f"Unsafe {module} package resource path")
+            if name in historical:
+                target = resources.resolve()
+                for part in relative.parts:
+                    target = target / part
+                    if target.is_symlink():
+                        raise RuntimeError("Historical profile witness must not borrow a symlink")
             body = (resources / relative).read_bytes()
             if expected is not None and hashlib.sha256(body).hexdigest() != expected:
                 raise RuntimeError(f"Stale {module} authority resource: {name}")

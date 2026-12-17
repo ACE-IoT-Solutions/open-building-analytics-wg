@@ -1,0 +1,72 @@
+.F.......F..                                                             [100%]
+=================================== FAILURES ===================================
+___ test_current_oa_preservation_ignores_only_declared_unrelated_live_bytes ____
+
+qualified_context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1705/test_current_oa_preservation_i0')
+
+    def test_current_oa_preservation_ignores_only_declared_unrelated_live_bytes(qualified_context):
+        root = qualified_context
+        path = root / "rules/openfdd/cmd-1/card.yaml"
+>       path.write_bytes(path.read_bytes() + b"\n")
+                         ^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_oa_authority_v2.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1705/test_current_oa_preservation_i0/rules/openfdd/cmd-1/card.yaml')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1705/test_current_oa_preservation_i0/rules/openfdd/cmd-1/card.yaml'
+
+../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_________ test_exact_v1_context_keeps_original_preservation_locations __________
+
+qualified_context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1705/test_exact_v1_context_keeps_or0')
+
+    def test_exact_v1_context_keeps_original_preservation_locations(qualified_context):
+        root = qualified_context
+        refs = witnesses(root)
+        for ref in refs:
+>           (root / ref["originalPath"]).write_bytes((root / ref["path"]).read_bytes())
+
+conformance/tests/test_oa_authority_v2.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:641: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1705/test_exact_v1_context_keeps_or0/rules/openfdd/ahu-ducthi/card.yaml')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1705/test_exact_v1_context_keeps_or0/rules/openfdd/ahu-ducthi/card.yaml'
+
+../../.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_oa_authority_v2.py::test_current_oa_preservation_ignores_only_declared_unrelated_live_bytes
+FAILED conformance/tests/test_oa_authority_v2.py::test_exact_v1_context_keeps_original_preservation_locations
+2 failed, 10 passed in 15.24s

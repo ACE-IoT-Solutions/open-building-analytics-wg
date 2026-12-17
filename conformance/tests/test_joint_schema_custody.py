@@ -128,7 +128,9 @@ def test_actual_physical_snapshot_epoch_is_exact_v1_v2_or_reviewed_v3():
                         b'            if path in seen or _sha(_resource(root, path, no_symlinks=witness)) != item["sha256"]:',
                     )
                 )
-            assert (ROOT / name).read_bytes() == restored
+            from conformance.tests.oa_authority_v2_support import before_oa_build_hook
+
+            assert before_oa_build_hook(name, (ROOT / name).read_bytes()) == restored
     for directory in NATIVE:
         assert (ROOT / directory / "source/_generated/contract.json").read_bytes() == expected
         assert (

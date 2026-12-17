@@ -28,12 +28,18 @@ def read(path):
 
 @pytest.fixture
 def qualified_context(tmp_path):
+    return build_qualified_context(tmp_path)
+
+
+def build_qualified_context(tmp_path):
     # Owned literal metadata fixture; no native evaluator is imported or made available.
     from conformance.tests.test_evaluation_profiles import build_context
 
     context = build_context(tmp_path)
     index = read(ROOT / oa.NATIVE_SOURCE / "authority-index.json")
     paths = {row["path"] for row in index["files"]}
+    contract = read(ROOT / oa.NATIVE_SOURCE / "contract.json")
+    paths.update(row["originalPath"] for row in contract.get("historicalAuthoringRefs", []))
     paths.update(
         [
             "conformance/minimum_oa.py",
@@ -47,6 +53,7 @@ def qualified_context(tmp_path):
             "scripts/minimum_oa/constants.py",
             "scripts/minimum_oa/identity.py",
             "scripts/minimum_oa/validate.py",
+            "scripts/minimum_oa/authority_v2.py",
             "scripts/minimum_oa/card_checks.py",
             "scripts/minimum_oa/case_checks.py",
         ]

@@ -8,7 +8,7 @@ from .errors import PROFILE, unavailable
 
 SOURCE = Path(__file__).parent / "source/_generated"
 # Filled from the reviewed metadata snapshot, not caller input or a runtime fixture flag.
-CONTRACT_SHA = "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a"
+CONTRACT_SHA = "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652"
 IMPLEMENTATION = "packages/python/src/open_building_analytics/minimum_oa/public.py"
 LANGUAGES = ("python", "rust", "sql", "r", "axon", "cdl")
 
@@ -85,7 +85,9 @@ def _roots():
     module = Path(__file__).resolve().parent
     package = module.parent
     bundled = module / "bundle"
-    if (bundled / "spec/evaluation-profiles/registry.json").is_file():
+    if bundled.is_symlink():
+        raise ValueError("Own OA bundle must not borrow a symlink target")
+    if bundled.exists():
         return bundled, package / "data/openfdd/oa-1/card.yaml"
     for parent in module.parents:
         development = parent / "packages/python/src/open_building_analytics/minimum_oa"
@@ -94,7 +96,7 @@ def _roots():
     raise ValueError("Missing shipped metadata closure")
 
 
-def _resource(root, path):
+def _resource(root, path, *, historical=False):
     relative = Path(path)
     if (
         relative.is_absolute()
@@ -102,6 +104,12 @@ def _resource(root, path):
         or not (root / relative).resolve().is_relative_to(root.resolve())
     ):
         raise ValueError("Invalid native resource path")
+    if historical:
+        target = root.resolve()
+        for part in relative.parts:
+            target = target / part
+            if target.is_symlink():
+                raise ValueError("Historical OA witness must not borrow a symlink target")
     return (root / relative).read_bytes()
 
 
@@ -168,8 +176,12 @@ def ensure_available() -> None:
         if _resource(root, "rules/openfdd/oa-1/card.yaml") != physical:
             raise ValueError("Physical catalog and own bundle card differ")
         index = _snapshot("authority-index.json", contract["authorityIndexSha256"])
+        historical = {ref["path"] for ref in contract["historicalAuthoringRefs"]}
         for ref in index["files"]:
-            if _sha(_resource(root, ref["path"])) != ref["sha256"]:
+            if (
+                _sha(_resource(root, ref["path"], historical=ref["path"] in historical))
+                != ref["sha256"]
+            ):
                 raise ValueError("Stale or missing authority resource")
     except (ValueError, TypeError, KeyError, AttributeError, OSError, UnicodeError):
         raise unavailable() from None
