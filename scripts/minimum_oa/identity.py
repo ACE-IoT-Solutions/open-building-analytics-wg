@@ -1,6 +1,16 @@
 """Closed profile identities and semantic uniqueness, independent of evaluator code."""
 
-from scripts.minimum_oa.constants import AUTHORITY, OUTPUT, PROFILE, RULE, TRANSPORT
+from scripts.minimum_oa.constants import (
+    AUTHORITY,
+    OUTPUT,
+    PROFILE,
+    RULE,
+    TRANSPORT,
+    MANIFEST,
+    METADATA_SHA,
+    QUALIFIED_SHA,
+    PROFILE_PATHS,
+)
 
 PIPELINE = {
     "minimumOutdoorAir": {
@@ -30,7 +40,16 @@ def card_contract(card):
         raise ValueError("OA pipeline/output level must be the integer1")
 
 
-def manifest_identity(manifest):
+def qualification(reference):
+    """Only a checked exact manifest reference can select the qualified metadata state."""
+    if reference == {"path": MANIFEST, "sha256": METADATA_SHA}:
+        return "metadata_only"
+    if reference == {"path": MANIFEST, "sha256": QUALIFIED_SHA}:
+        return "qualified"
+    raise ValueError("Unknown OA qualification reference")
+
+
+def manifest_identity(manifest, reference=None):
     expected = {
         "schemaVersion": "oba-profile-membership-v2",
         "profileId": PROFILE,
@@ -38,23 +57,25 @@ def manifest_identity(manifest):
         "authorityId": AUTHORITY,
         "outputContractId": OUTPUT,
         "conformanceLevel": 1,
-        "availability": "metadata_only",
+        "availability": "metadata_only" if reference is None else qualification(reference),
         "family": "openfdd",
     }
     if not isinstance(manifest, dict) or any(
         manifest.get(k) != v or type(manifest.get(k)) is not type(v) for k, v in expected.items()
     ):
-        raise ValueError("Cross-contract or qualified OA manifest")
+        raise ValueError("Cross-contract or inconsistent OA manifest")
 
 
-def capability_identity(record, reference):
+def capability_identity(record, reference, language: str | None = None):
+    path = PROFILE_PATHS.get(language) if language is not None else None
+    admitted = qualification(reference) == "qualified" and path is not None
     expected = {
         "schemaVersion": "oba-profile-capability-v2",
         "profileId": PROFILE,
         "outputContractId": OUTPUT,
         "conformanceLevel": 1,
-        "status": "not_implemented",
-        "path": None,
+        "status": "implemented" if admitted else "not_implemented",
+        "path": path if admitted else None,
         "authorityId": AUTHORITY,
         "membershipManifest": reference,
     }
@@ -63,7 +84,7 @@ def capability_identity(record, reference):
         or record != expected
         or any(type(record.get(k)) is not type(v) for k, v in expected.items())
     ):
-        raise ValueError("OA profile capability is available or cross-bound")
+        raise ValueError("OA profile capability is inconsistent or cross-bound")
 
 
 def membership_identity(manifest, slugs):

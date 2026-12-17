@@ -7,6 +7,7 @@ mod artifact;
 mod economizer;
 mod economizer_conformance;
 mod mapping_json;
+mod minimum_oa;
 mod provenance;
 mod reset_trim;
 mod reset_trim_conformance;
@@ -131,6 +132,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         aircx::run(option);
         return Ok(());
     }
+    if args.get(1).map(String::as_str) == Some("minimum-oa") {
+        let id = option("--rule").ok_or("minimum-oa requires --rule")?;
+        minimum_oa::run(&id, option("--request").as_deref())?;
+        return Ok(());
+    }
     if args.get(1).map(String::as_str) == Some("unitary-fcu") {
         let id = option("--rule").ok_or("unitary-fcu requires --rule")?;
         unitary_fcu::run(&id, option("--request").as_deref())?;
@@ -148,7 +154,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let root = artifact::fixture_root(option("--fixture-root"));
         let profile = option("--profile").ok_or("profile-conformance requires --profile")?;
         let out = option("--out").ok_or("profile-conformance requires --out")?;
-        let status = std::process::Command::new("python3")
+        let mut command = std::process::Command::new("python3");
+        command
             .arg("-m")
             .arg("conformance.profile_runner")
             .arg("--profile")
@@ -160,9 +167,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .arg("--root")
             .arg(&root)
             .arg("--out")
-            .arg(out)
-            .current_dir(&root)
-            .status()?;
+            .arg(out);
+        if let Some(path) = option("--diagnostics-out") {
+            command.arg("--diagnostics-out").arg(path);
+        }
+        let status = command.current_dir(&root).status()?;
         if !status.success() {
             return Err("Profile conformance refused or failed".into());
         }

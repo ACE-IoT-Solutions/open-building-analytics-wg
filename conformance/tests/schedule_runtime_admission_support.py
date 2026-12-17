@@ -57,12 +57,12 @@ def preceding_cards(root, cards):
 
     oa = root / "rules/openfdd/oa-1/card.yaml"
     if oa in cards:
-        assert (
-            hashlib.sha256(oa.read_bytes()).hexdigest()
-            == "c5f02312c3d556d4ae851ad4c5d4063572c24f483887996df4852d05f172d35e"
-        )
+        assert hashlib.sha256(oa.read_bytes()).hexdigest() in {
+            "c5f02312c3d556d4ae851ad4c5d4063572c24f483887996df4852d05f172d35e",
+            "9dd056d77773926c3b6e7d15df0db9a22792a35c4cad65282559b754bf993a07",
+        }
         result = validate(root)
-        assert result["cases"] == 101 and result["availability"] == "metadata_only"
+        assert result["cases"] == 101 and result["availability"] in {"metadata_only", "qualified"}
         cards = [path for path in cards if path != oa]
     additions = [path for path in cards if json.loads(path.read_bytes())["id"] in IDS]
     if not additions:

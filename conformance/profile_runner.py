@@ -8,13 +8,19 @@ import math
 import subprocess
 from typing import Any
 
-from conformance.profiles import SZVAV, membership, capability, profile_digest
+from conformance.profiles import MINIMUM_OA, SZVAV, membership, capability, profile_digest
 from conformance.unitary_szvav import native_cases, compare
 
 
 def run(
     root, profile_id, language, *, rust_cli=None, evaluator=None
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if profile_id == MINIMUM_OA:
+        if evaluator is not None:
+            raise ValueError("OA profile requires its actual native public API")
+        from conformance.minimum_oa import run as run_oa
+
+        return run_oa(root, language, rust_cli=rust_cli)
     if language not in {"python", "rust"} or profile_id != SZVAV:
         raise ValueError("Profile language/adapter is not implemented")
     manifest, reference = membership(root, profile_id)
