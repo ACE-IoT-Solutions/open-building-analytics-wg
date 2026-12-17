@@ -3,7 +3,7 @@
 The actual production build at source `f95a754c` used the immutable
 `81709ceab5aad0693de8b9113735236ca583bf66e6d0bbe44eda58cb027004fe`
 WASM package. Types, content generation, boundary checks and Vite passed.
-The [producer receipt](frontend-receipt.json) records the isolated source copy,
+The [producer receipt](_generated/frontend-receipt.json) records the isolated source copy,
 HTTP4362 assets and preserved first attempts. Primary package/dist files and
 existing servers were untouched. All nine original conformance reports were
 preserved; their stale cells correctly remain failing.
@@ -23,7 +23,7 @@ case/request/expected download links and verified all three original bodies.
 Its initial empty-test grep setup is retained. The original five were not replayed
 to count the new download check.
 
-The [Root saved-output review](root-worker-review.json) independently compares
+The [Root saved-output review](_generated/root-worker-review.json) independently compares
 all 212 worker responses and 212 owned exports: 101 original aggregate cases plus
 five public NUL controls, each through byte and string ingress. Complete bodies
 match the frozen expectations and direct SDK responses; requests and native
@@ -34,7 +34,7 @@ The injected error tests lifecycle mechanics, not scientific behavior.
 
 Root independently checked all 185 receipt-member hashes, the separate three
 clicked downloads, and four live main/worker/WASM/index asset hashes against
-their unchanged before/after pins. A further [HTTP review](root-http-originals-review.json)
+their unchanged before/after pins. A further [HTTP review](_generated/root-http-originals-review.json)
 compares every one of the 303 published case/request/expected resources against
 the original source bytes and verifies all 101 index identities and URLs.
 
