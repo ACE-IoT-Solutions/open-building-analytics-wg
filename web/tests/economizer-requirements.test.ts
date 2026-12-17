@@ -17,15 +17,16 @@ test("C6 runtime statements agree with all seventeen cards and catalog evidence"
     assert.equal(card.status, "draft");
     const rule = catalog.rules.find((rule) => rule.id === card.id)!;
     assert.ok(rule);
-    for (const language of ["python", "rust"]) {
+    for (const language of ["python", "rust", "r"]) {
       assert.equal(card.implementations[language].status, "implemented");
+      assert.equal(rule.verification[language].status, "verified");
       assert.ok(
         runtimeEvidence(rule).includes(
           `${language}: ${rule.verification[language].status.replaceAll("_", " ")}`,
         ),
       );
     }
-    for (const language of ["sql", "r", "axon", "cdl"])
+    for (const language of ["sql", "axon", "cdl"])
       assert.equal(card.implementations[language].status, "not_implemented");
   }
   assert.match(mapping.scope, /definitions remain draft/);
@@ -39,7 +40,7 @@ test("five category links retain screening limits, intake-only source and damper
     for (const id of category.relatedRules) {
       const rule = catalog.rules.find((rule) => rule.id === id);
       assert.ok(rule, id);
-      for (const language of ["python", "rust"])
+      for (const language of ["python", "rust", "r"])
         assert.ok(
           runtimeEvidence(rule).includes(
             `${language}: ${rule.verification[language].status.replaceAll("_", " ")}`,

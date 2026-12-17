@@ -1,6 +1,6 @@
 /** Actual compiled unavailable-target preflight; no fault equations or expected arrays. */
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 const [packagePath, output] = process.argv.slice(2);
@@ -10,10 +10,23 @@ await wasm.default({
   module_or_path: await readFile(resolve(pkg, "oba_wasm_bg.wasm")),
 });
 const cards = wasm.list_rules();
+const rulesRoot = new URL("../../rules/", import.meta.url);
+const authoredCards = await Promise.all(
+  (await readdir(rulesRoot, { recursive: true }))
+    .filter((path) => path.endsWith("/card.yaml"))
+    .map(async (path) =>
+      JSON.parse(await readFile(new URL(path, rulesRoot), "utf8")),
+    ),
+);
+const byId = (a, b) => a.id.localeCompare(b.id);
+assert.deepEqual([...cards].sort(byId), authoredCards.sort(byId));
 const ids = cards
   .filter((card) => card.implementations.rust.status === "not_implemented")
   .map((card) => card.id);
-assert.equal(ids.length, 19);
+assert.ok(
+  ids.length > 0,
+  "Expected unavailable catalog definitions to exercise.",
+);
 let touches = 0;
 const poison = new Proxy(
   {},
