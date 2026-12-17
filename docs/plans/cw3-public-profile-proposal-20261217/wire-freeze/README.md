@@ -136,3 +136,8 @@ property. This extra strict peer closes the current frozen packet's numeric-kind
 review without changing source expectations or claiming a new evaluator run.
 Original author checks and first logs remain unchanged. Future candidate
 comparisons must use explicit primitive-kind checks, never that equality alone.
+
+The original freeze-files.json is the2b8554c3 checkpoint inventory and remains
+unchanged. after-root-peer-files.json separately closes the current documentation
+and copied peer addendum; all original scientific input/expected/control bytes
+remain unchanged.
