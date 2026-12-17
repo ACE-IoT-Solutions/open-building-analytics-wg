@@ -1,0 +1,4203 @@
+diff --git a/packages/r/NAMESPACE b/packages/r/NAMESPACE
+index 4bc9b85c..c66aeef5 100644
+--- a/packages/r/NAMESPACE
++++ b/packages/r/NAMESPACE
+@@ -7,9 +7,15 @@ export(oba_evaluate_stages)
+ export(oba_rules)
+ export(oba_run)
+ export(oba_run_apar)
++export(oba_run_vpacc)
++export(oba_run_vpacc_json)
+ export(oba_run_with_diagnostics)
+ importFrom(data.table,
+   as.data.table,
+   copy,
+   set
+ )
++importFrom(utils,
++  head,
++  tail
++)
+diff --git a/packages/r/R/api.R b/packages/r/R/api.R
+index f0954060..9558216a 100644
+--- a/packages/r/R/api.R
++++ b/packages/r/R/api.R
+@@ -6,7 +6,8 @@
+ oba_rules <- function() {
+   c(
+     sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline",
+-    vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules()
++    vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules(),
++    .oba_vp_available_rules()
+   )
+ }
+ 
+@@ -84,6 +85,7 @@ oba_describe <- function(rule_id) {
+ #' oba_describe("g36.mzvav.fc01")$id
+ oba_run <- function(rule_id, data, params = list(), streaming = FALSE, apar_binding = NULL) {
+   card <- oba_describe(rule_id)
++  if (!is.null(card$pipeline$vpacc)) .oba_vp_generic(rule_id)
+   if (!is.null(card$pipeline$apar)) {
+     return(.oba_apar_public(rule_id, data, params, streaming, apar_binding))
+   }
+diff --git a/packages/r/R/openfdd_profile_public.R b/packages/r/R/openfdd_profile_public.R
+index c9c320b6..f73a04ea 100644
+--- a/packages/r/R/openfdd_profile_public.R
++++ b/packages/r/R/openfdd_profile_public.R
+@@ -58,6 +58,7 @@
+ oba_run_with_diagnostics <- function(rule_id, data, params = list(), streaming = FALSE,
+                                      apar_binding = NULL) {
+   card <- oba_describe(rule_id)
++  if (!is.null(card$pipeline$vpacc)) .oba_vp_generic(rule_id)
+   if (!is.null(card$pipeline$apar)) {
+     return(.oba_apar_public(rule_id, data, params, streaming, apar_binding))
+   }
+diff --git a/packages/r/R/vpacc-api.R b/packages/r/R/vpacc-api.R
+new file mode 100644
+index 00000000..626f876f
+--- /dev/null
++++ b/packages/r/R/vpacc-api.R
+@@ -0,0 +1,110 @@
++.oba_vp_selector <- function(rule_id) {
++  if (!.oba_vp_string(rule_id) || !rule_id %in% .oba_vp_ids()) {
++    .oba_vp_error("unknown_rule", "/ruleId")
++  }
++  invisible(rule_id)
++}
++
++.oba_vp_card <- function(card, id) {
++  if (!is.list(card) || !is.list(card[["pipeline", exact = TRUE]])) {
++    return(FALSE)
++  }
++  pipeline <- card[["pipeline", exact = TRUE]][["vpacc", exact = TRUE]]
++  is.list(card) && identical(card[["id", exact = TRUE]], id) && is.list(pipeline) &&
++    identical(pipeline[["policyId", exact = TRUE]], .oba_vp_policy()) &&
++    identical(pipeline[["channel", exact = TRUE]], sub("^vpacc[.]", "", id)) &&
++    .oba_r_admitted(card)
++}
++
++.oba_vp_admission <- function(rule_id) {
++  .oba_vp_selector(rule_id)
++  card <- tryCatch(oba_describe(rule_id), error = function(error) NULL)
++  if (is.null(card) || !.oba_vp_card(card, rule_id)) {
++    stop(structure(list(
++      message = paste(
++        "not_implemented: no admitted R VPACC capability for",
++        rule_id
++      ),
++      call = NULL
++    ), class = c("oba_not_implemented", "error", "condition")))
++  }
++  invisible(card)
++}
++
++.oba_vp_available_rules <- function() {
++  directory <- system.file("cards", package = "openbuildinganalytics")
++  if (!nzchar(directory)) {
++    return(character())
++  }
++  ids <- .oba_vp_ids()
++  ids[vapply(ids, function(id) {
++    path <- file.path(directory, paste0(id, ".json"))
++    if (!file.exists(path)) {
++      return(FALSE)
++    }
++    tryCatch(.oba_vp_card(jsonlite::fromJSON(path, simplifyVector = FALSE), id),
++      error = function(error) FALSE
++    )
++  }, FALSE)]
++}
++
++.oba_vp_generic <- function(rule_id) {
++  .oba_vp_admission(rule_id)
++  stop(structure(
++    list(
++      message = "batch_only: use oba_run_vpacc for the full VPACC result",
++      call = NULL
++    ),
++    class = c("oba_vpacc_batch_only", "error", "condition")
++  ))
++}
++
++#' Evaluate one explicitly commissioned VPACC channel batch
++#' @param rule_id One of the three fixed VPACC channel identifiers.
++#' @param frame Original-order wire list with timestamps, equipment_ids and named
++#'   columns, or a data frame with explicit timestamp_utc and equipment_id columns.
++#'   Clocks are exact UTC calendar strings or individually unique binary64-second
++#'   microtick coordinates. POSIXct/POSIXlt are never implicitly converted.
++#' @param vpacc_binding Explicit own-equipment topology, roles, occupancy encoding
++#'   and commissioned calibration. No calibration defaults or fitting are supplied.
++#' @param params Optional coverageFloor reporting override, default zero.
++#' @return Exactly policyId, raw, confirmed, diagnostics and summary. Typed native
++#'   refusals have class oba_vpacc_error and code/path. Unavailable cards raise
++#'   oba_not_implemented before inspecting payloads. Educational reference
++#'   screening logic; these results are not commissioned controls or certificates.
++#' @importFrom utils head tail
++#' @export
++oba_run_vpacc <- function(rule_id, frame, vpacc_binding, params = list()) {
++  .oba_vp_admission(rule_id)
++  .oba_vp_evaluate(rule_id, frame, vpacc_binding, params)
++}
++
++#' Evaluate a VPACC lexical JSON request
++#' @param rule_id Separately selected fixed channel ID; embedded ruleId is metadata.
++#' @param request_json One JSON request object containing frame, vpaccBinding and
++#'   optional params. Accepts plain scalar text, exact scalar class-json text or
++#'   unclassed raw UTF8 bytes. Marked non-UTF8 host text must be explicitly
++#'   converted by the caller. Numbers retain kind until their consuming phase.
++#' @return A JSON string containing the full native success or code/path refusal
++#'   envelope. Availability remains a typed exception outside the native wire ABI.
++#' @export
++oba_run_vpacc_json <- function(rule_id, request_json) {
++  actual <- tryCatch(
++    {
++      .oba_vp_admission(rule_id)
++      request <- .oba_vp_json_parse(request_json)
++      if (!.oba_vp_object(request, TRUE)) .oba_vp_error("invalid_configuration", "")
++      .oba_vp_evaluate(rule_id, .oba_vp_get(request, "frame", TRUE), .oba_vp_get(
++        request,
++        "vpaccBinding", TRUE
++      ),
++      .oba_vp_get(request, "params", TRUE),
++      lexical = TRUE
++      )
++    },
++    oba_vpacc_error = function(error) {
++      list(policyId = .oba_vp_policy(), error = list(code = error$code, path = error$path))
++    }
++  )
++  .oba_vp_json_write(actual)
++}
+diff --git a/packages/r/R/vpacc-binding.R b/packages/r/R/vpacc-binding.R
+new file mode 100644
+index 00000000..37eb297e
+--- /dev/null
++++ b/packages/r/R/vpacc-binding.R
+@@ -0,0 +1,155 @@
++.oba_vp_registry <- function(id) {
++  if (id == "vpacc.airflow") {
++    return(list(
++      roles = c(
++        flow = "terminal_air_volume_flow_rate",
++        flowSetpoint = "terminal_active_air_volume_flow_rate_setpoint",
++        occupied = "terminal_occupied_operation_status"
++      ),
++      units = c(flow = "m\u00b3/s", flowSetpoint = "m\u00b3/s", occupied = "1"),
++      flags = "pressureIndependent", error = "signed-flow-minus-active-target-v1",
++      quantity = "volumeFlowRate", unit = "m\u00b3/s"
++    ))
++  }
++  if (id == "vpacc.zone-temperature") {
++    return(list(
++      roles = c(
++        zoneTemperature = "zone_air_temperature",
++        heatingSetpoint = "zone_heating_temperature_setpoint",
++        coolingSetpoint = "zone_cooling_temperature_setpoint",
++        occupied = "terminal_occupied_operation_status"
++      ),
++      units = c(
++        zoneTemperature = "\u00b0C", heatingSetpoint = "\u00b0C", coolingSetpoint = "\u00b0C",
++        occupied = "1"
++      ),
++      flags = "usableHeating", error = "zone-cold-negative-6994-eq5c-v1",
++      quantity = "temperatureDifference", unit = "K"
++    ))
++  }
++  list(
++    roles = c(
++      upstreamTemperature = "terminal_reheat_entering_air_temperature_reference",
++      downstreamTemperature = "terminal_reheat_leaving_air_temperature_reference",
++      reheatCommand = "terminal_reheat_position_command",
++      occupied = "terminal_occupied_operation_status"
++    ),
++    units = c(
++      upstreamTemperature = "\u00b0C", downstreamTemperature = "\u00b0C", reheatCommand = "%",
++      occupied = "1"
++    ),
++    flags = c("reheatInstalled", "dischargeSensorInstalled"),
++    error = "closed-command-downstream-minus-upstream-v1", quantity = "temperatureDifference",
++    unit = "K"
++  )
++}
++
++.oba_vp_common <- function(binding, id, registry, lexical = FALSE) {
++  path <- "/vpaccBinding"
++  if (!.oba_vp_object(binding, lexical)) .oba_vp_error("invalid_configuration", path)
++  for (key in c("policyId", "channel")) {
++    value <- .oba_vp_required(binding, key, "invalid_configuration", path, lexical)
++    expected <- if (key == "policyId") .oba_vp_policy() else id
++    if (!.oba_vp_string(value, lexical) || !.oba_vp_text_equal(value, expected)) {
++      .oba_vp_error("invalid_configuration", .oba_vp_pointer(path, key))
++    }
++  }
++  hardware <- .oba_vp_required(binding, "hardwareId", "invalid_binding", path, lexical)
++  if (!.oba_vp_nonblank(hardware, lexical)) {
++    .oba_vp_error("invalid_binding", paste0(
++      path,
++      "/hardwareId"
++    ))
++  }
++  structural <- .oba_vp_required(binding, "structural", "invalid_configuration", path, lexical)
++  structure_path <- paste0(path, "/structural")
++  if (!.oba_vp_object(structural, lexical)) .oba_vp_error("invalid_configuration", structure_path)
++  flags <- c("pressureIndependent", "usableHeating", "reheatInstalled", "dischargeSensorInstalled")
++  for (key in c(registry$flags, setdiff(flags, registry$flags))) {
++    present <- .oba_vp_has(structural, key, lexical)
++    if (!present && !key %in% registry$flags) next
++    value <- .oba_vp_required(structural, key, "invalid_configuration", structure_path, lexical)
++    if (!is.logical(value) || is.object(value) || length(value) != 1L || is.na(value)) {
++      .oba_vp_error("invalid_configuration", .oba_vp_pointer(structure_path, key))
++    }
++  }
++  .oba_vp_extras(structural, flags, "invalid_configuration", structure_path, lexical)
++  encoding <- .oba_vp_required(binding, "occupancyEncoding", "invalid_configuration", path, lexical)
++  encoding_path <- paste0(path, "/occupancyEncoding")
++  if (!.oba_vp_object(encoding, lexical)) .oba_vp_error("invalid_configuration", encoding_path)
++  kind <- .oba_vp_required(encoding, "kind", "invalid_configuration", encoding_path, lexical)
++  if (!.oba_vp_string(kind, lexical) || !.oba_vp_text_in(kind, c("boolean", "numeric-zero-one"))) {
++    .oba_vp_error("invalid_configuration", paste0(encoding_path, "/kind"))
++  }
++  .oba_vp_extras(encoding, "kind", "invalid_configuration", encoding_path, lexical)
++  .oba_vp_required(binding, "roles", "invalid_binding", path, lexical)
++  .oba_vp_required(binding, "calibration", "invalid_calibration", path, lexical)
++  .oba_vp_extras(
++    binding, c(
++      "policyId", "channel", "hardwareId", "structural", "occupancyEncoding",
++      "roles", "calibration", "temperaturePair"
++    ), "invalid_configuration",
++    path, lexical
++  )
++  list(
++    hardware = hardware, occupancy = kind,
++    available = all(vapply(
++      registry$flags, function(key) .oba_vp_get(structural, key, lexical),
++      FALSE
++    ))
++  )
++}
++
++.oba_vp_thermal_pair <- function(binding, lexical = FALSE) {
++  path <- "/vpaccBinding/temperaturePair"
++  pair <- .oba_vp_required(binding, "temperaturePair", "invalid_binding", "/vpaccBinding", lexical)
++  if (!.oba_vp_object(pair, lexical)) .oba_vp_error("invalid_binding", path)
++  kind <- .oba_vp_required(pair, "kind", "invalid_binding", path, lexical)
++  if (!.oba_vp_string(kind, lexical) || !.oba_vp_text_in(kind, c(
++    "own-reheat-path",
++    "qualified-serving-AHU-approximation"
++  ))) {
++    .oba_vp_error("invalid_binding", paste0(path, "/kind"))
++  }
++  description <- .oba_vp_required(pair, "description", "invalid_binding", path, lexical)
++  if (!.oba_vp_nonblank(description, lexical)) {
++    .oba_vp_error("invalid_binding", paste0(
++      path,
++      "/description"
++    ))
++  }
++  serving <- .oba_vp_required(pair, "servingAhuId", "invalid_binding", path, lexical)
++  valid <- if (kind == "qualified-serving-AHU-approximation") {
++    .oba_vp_nonblank(
++      serving,
++      lexical
++    )
++  } else {
++    is.null(serving) || .oba_vp_string(serving, lexical)
++  }
++  if (!valid) .oba_vp_error("invalid_binding", paste0(path, "/servingAhuId"))
++  .oba_vp_extras(pair, c("kind", "description", "servingAhuId"), "invalid_binding", path, lexical)
++  invisible(NULL)
++}
++
++.oba_vp_roles <- function(binding, registry, lexical = FALSE) {
++  path <- "/vpaccBinding/roles"
++  roles <- .oba_vp_get(binding, "roles", lexical)
++  if (!.oba_vp_object(roles, lexical)) .oba_vp_error("invalid_binding", path)
++  for (key in names(registry$roles)) .oba_vp_required(roles, key, "invalid_binding", path, lexical)
++  .oba_vp_extras(roles, names(registry$roles), "invalid_binding", path, lexical)
++  for (key in names(registry$roles)) {
++    role <- .oba_vp_get(roles, key, lexical)
++    pointer <- .oba_vp_pointer(path, key)
++    if (!.oba_vp_object(role, lexical)) .oba_vp_error("invalid_binding", pointer)
++    for (field in c("unit", "column")) {
++      expected <- if (field == "unit") registry$units[[key]] else registry$roles[[key]]
++      value <- .oba_vp_required(role, field, "invalid_binding", pointer, lexical)
++      if (!.oba_vp_string(value, lexical) || !.oba_vp_text_equal(value, expected)) {
++        .oba_vp_error("invalid_binding", .oba_vp_pointer(pointer, field))
++      }
++    }
++    .oba_vp_extras(role, c("unit", "column"), "invalid_binding", pointer, lexical)
++  }
++  invisible(NULL)
++}
+diff --git a/packages/r/R/vpacc-boundary.R b/packages/r/R/vpacc-boundary.R
+new file mode 100644
+index 00000000..76da9e1c
+--- /dev/null
++++ b/packages/r/R/vpacc-boundary.R
+@@ -0,0 +1,109 @@
++.oba_vp_policy <- function() "oba-vpacc-6964-corrected-60s-v1"
++
++.oba_vp_ids <- function() {
++  c("vpacc.airflow", "vpacc.zone-temperature", "vpacc.reheat-differential")
++}
++
++.oba_vp_error <- function(code, path) {
++  display <- if (.oba_vp_wire_string(path)) .oba_vp_text_json(path) else path
++  stop(structure(list(message = paste(code, display), call = NULL, code = code, path = path),
++    class = c("oba_vpacc_error", "error", "condition")
++  ))
++}
++
++.oba_vp_pointer <- function(path, key) {
++  escaped <- unlist(lapply(.oba_vp_text_points(key), function(point) {
++    if (point == 126L) c(126L, 48L) else if (point == 47L) c(126L, 49L) else point
++  }), use.names = FALSE)
++  .oba_vp_text(c(.oba_vp_text_points(path), 47L, escaped))
++}
++
++.oba_vp_string <- function(value, lexical = FALSE) {
++  if (lexical && .oba_vp_wire_string(value)) {
++    return(TRUE)
++  }
++  is.character(value) && !is.object(value) && length(value) == 1L && !is.na(value)
++}
++
++.oba_vp_nonblank <- function(value, lexical = FALSE) {
++  if (!.oba_vp_string(value, lexical)) {
++    return(FALSE)
++  }
++  # Unicode White_Space25, shared by the adopted transport policy.
++  whitespace <- c(9:13, 32, 133, 160, 5760, 8192:8202, 8232, 8233, 8239, 8287, 12288)
++  points <- .oba_vp_text_points(value)
++  length(points) > 0L && any(!points %in% whitespace)
++}
++
++.oba_vp_real <- function(value) {
++  (is.double(value) || is.integer(value)) && !is.object(value) &&
++    length(value) == 1L && !is.na(value)
++}
++
++.oba_vp_number <- function(value, lexical = FALSE) {
++  if (lexical && inherits(value, "oba_vp_number_token")) {
++    token <- unclass(value)
++    number <- suppressWarnings(as.double(token))
++    if (!is.na(number) && number == 0 && startsWith(token, "-")) number <- -abs(number)
++    return(number)
++  }
++  if (.oba_vp_real(value)) as.double(value) else NA_real_
++}
++
++.oba_vp_object <- function(value, lexical = FALSE) {
++  if (.oba_vp_wire_object(value)) {
++    return(lexical)
++  }
++  is.list(value) && !inherits(value, "oba_vp_json_array") &&
++    (!is.object(value) || inherits(value, "oba_vp_json_object")) &&
++    (!length(value) || (!is.null(names(value)) && !anyNA(names(value)) &&
++                          !anyDuplicated(names(value))))
++}
++
++.oba_vp_array <- function(value) {
++  (is.list(value) && !inherits(value, "oba_vp_json_object") &&
++     (!is.object(value) || inherits(value, "oba_vp_json_array")) && is.null(names(value))) ||
++    (is.atomic(value) && !is.null(value) && !is.object(value) && is.null(dim(value)))
++}
++
++.oba_vp_keys <- function(value) {
++  keys <- names(value)
++  if (is.null(keys)) character() else keys
++}
++
++.oba_vp_get <- function(value, key, lexical = FALSE) {
++  index <- .oba_vp_key_index(value, key, lexical)
++  if (length(index) != 1L || is.na(index)) {
++    return(NULL)
++  }
++  .oba_vp_map_values(value, lexical)[[index]]
++}
++
++.oba_vp_required <- function(value, key, code, path, lexical = FALSE) {
++  if (!.oba_vp_has(value, key, lexical)) .oba_vp_error(code, .oba_vp_pointer(path, key))
++  .oba_vp_get(value, key, lexical)
++}
++
++.oba_vp_extras <- function(value, keys, code, path, lexical = FALSE) {
++  if (!(lexical && .oba_vp_wire_object(value)) && anyNA(.oba_vp_keys(value))) {
++    .oba_vp_error(code, path)
++  }
++  for (key in .oba_vp_ordered_keys(value, lexical)) {
++    if (!.oba_vp_text_in(key, keys)) .oba_vp_error(code, .oba_vp_pointer(path, key))
++  }
++  invisible(NULL)
++}
++
++.oba_vp_params <- function(params, lexical = FALSE) {
++  if (is.null(params)) params <- list()
++  if (!.oba_vp_object(params, lexical)) .oba_vp_error("invalid_parameter", "/params")
++  floor <- 0
++  if (.oba_vp_has(params, "coverageFloor", lexical)) {
++    floor <- .oba_vp_number(.oba_vp_get(params, "coverageFloor", lexical), lexical)
++    if (!is.finite(floor) || floor < 0 || floor > 1) {
++      .oba_vp_error("invalid_parameter", "/params/coverageFloor")
++    }
++  }
++  .oba_vp_extras(params, "coverageFloor", "invalid_parameter", "/params", lexical)
++  floor
++}
+diff --git a/packages/r/R/vpacc-calibration.R b/packages/r/R/vpacc-calibration.R
+new file mode 100644
+index 00000000..de3a7903
+--- /dev/null
++++ b/packages/r/R/vpacc-calibration.R
+@@ -0,0 +1,57 @@
++.oba_vp_calibration <- function(binding, id, registry, common, lexical = FALSE) {
++  path <- "/vpaccBinding/calibration"
++  calibration <- .oba_vp_get(binding, "calibration", lexical)
++  if (!.oba_vp_object(calibration, lexical)) .oba_vp_error("invalid_calibration", path)
++  identities <- list(
++    hardwareId = common$hardware, channel = id, errorDefinition = registry$error,
++    quantity = registry$quantity, unit = registry$unit, cadenceSeconds = 60
++  )
++  for (key in names(identities)) {
++    value <- .oba_vp_required(calibration, key, "invalid_calibration", path, lexical)
++    if (key == "cadenceSeconds") {
++      value <- .oba_vp_number(value, lexical)
++      valid <- identical(value, identities[[key]])
++    } else {
++      valid <- .oba_vp_string(value, lexical) && .oba_vp_identity_equal(value, identities[[key]])
++    }
++    if (!valid) {
++      .oba_vp_error("invalid_calibration", .oba_vp_pointer(path, key))
++    }
++  }
++  fields <- c("mu", "sigma", "kPlus", "kMinus", "hPlus", "hMinus")
++  numbers <- stats::setNames(vector("list", length(fields)), fields)
++  for (key in fields) {
++    value <- .oba_vp_required(calibration, key, "invalid_calibration", path, lexical)
++    value <- .oba_vp_number(value, lexical)
++    bad <- !is.finite(value)
++    if (key %in% c("sigma", "hPlus", "hMinus")) bad <- bad || value <= 0
++    if (key %in% c("kPlus", "kMinus")) bad <- bad || value < 0
++    if (bad) .oba_vp_error("invalid_calibration", .oba_vp_pointer(path, key))
++    numbers[[key]] <- value
++  }
++  provenance <- .oba_vp_required(calibration, "provenance", "invalid_calibration", path, lexical)
++  pointer <- paste0(path, "/provenance")
++  if (!.oba_vp_object(provenance, lexical)) .oba_vp_error("invalid_calibration", pointer)
++  for (key in c("kind", "trainingInterval", "estimator")) {
++    value <- .oba_vp_required(provenance, key, "invalid_calibration", pointer, lexical)
++    valid <- if (key == "kind") {
++      .oba_vp_string(value, lexical) &&
++        .oba_vp_text_in(value, c(
++          "educational-hand-fixture",
++          "commissioned"
++        ))
++    } else {
++      .oba_vp_nonblank(value, lexical)
++    }
++    if (!valid) .oba_vp_error("invalid_calibration", .oba_vp_pointer(pointer, key))
++  }
++  .oba_vp_extras(
++    provenance, c("kind", "trainingInterval", "estimator"), "invalid_calibration",
++    pointer, lexical
++  )
++  .oba_vp_extras(
++    calibration, c(names(identities), fields, "provenance"), "invalid_calibration",
++    path, lexical
++  )
++  numbers
++}
+diff --git a/packages/r/R/vpacc-clock.R b/packages/r/R/vpacc-clock.R
+new file mode 100644
+index 00000000..1d5ca994
+--- /dev/null
++++ b/packages/r/R/vpacc-clock.R
+@@ -0,0 +1,80 @@
++.oba_vp_clock_binary <- function(value, path) {
++  if (!.oba_vp_real(value) || !is.finite(value)) .oba_vp_error("invalid_timestamp", path)
++  if (value == 0) {
++    return(.oba_vp_int())
++  }
++  bytes <- as.integer(writeBin(as.double(value), raw(), size = 8L, endian = "big"))
++  negative <- bytes[1L] >= 128
++  exponent <- (bytes[1L] %% 128) * 16 + bytes[2L] %/% 16
++  mantissa <- bytes[2L] %% 16
++  for (byte in bytes[3:8]) mantissa <- mantissa * 256 + byte
++  if (exponent > 0) mantissa <- mantissa + 2^52
++  shift <- if (exponent == 0) -1074 else exponent - 1023 - 52
++  magnitude <- .oba_vp_int_multiply(.oba_vp_int_small(mantissa), 1000000)
++  tick <- .oba_vp_int_shift(magnitude, shift)
++  tick$sign <- tick$sign * if (negative) -1 else 1
++  before <- .oba_vp_int_seconds(.oba_vp_int_add(tick, .oba_vp_int_small(-1)))
++  after <- .oba_vp_int_seconds(.oba_vp_int_add(tick, .oba_vp_int_small(1)))
++  if (.oba_vp_int_seconds(tick) != value || before == value || after == value) {
++    .oba_vp_error("invalid_timestamp", path)
++  }
++  tick
++}
++
++.oba_vp_clock_calendar <- function(value, path) {
++  pattern <- paste0(
++    "^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):",
++    "([0-9]{2}):([0-9]{2})([.,]([0-9]+))?(Z|\\+00:00)\\z"
++  )
++  matched <- regmatches(value, regexec(pattern, value, perl = TRUE))[[1L]]
++  if (!length(matched)) .oba_vp_error("invalid_timestamp", path)
++  fields <- as.integer(matched[2:7])
++  year <- fields[1L]
++  month <- fields[2L]
++  day <- fields[3L]
++  leap <- year %% 4 == 0 && (year %% 100 != 0 || year %% 400 == 0)
++  months <- c(31, if (leap) 29 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
++  if (year < 1 || month < 1 || month > 12 || day < 1 ||
++        day > months[month] || fields[4L] > 23 || fields[5L] > 59 || fields[6L] > 59) {
++    .oba_vp_error("invalid_timestamp", path)
++  }
++  fraction <- matched[9L]
++  if (nchar(fraction) > 6 && grepl("[1-9]", substring(fraction, 7L))) {
++    .oba_vp_error("invalid_timestamp", path)
++  }
++  fraction <- as.double(substr(paste0(fraction, "000000"), 1L, 6L))
++  previous <- year - 1
++  days <- 365 * previous + floor(previous / 4) - floor(previous / 100) +
++    floor(previous / 400) + sum(head(months, month - 1L)) + day - 1 - 719162
++  seconds <- days * 86400 + fields[4L] * 3600 + fields[5L] * 60 + fields[6L]
++  .oba_vp_int_add(
++    .oba_vp_int_multiply(.oba_vp_int_small(seconds), 1000000),
++    .oba_vp_int_small(fraction)
++  )
++}
++
++.oba_vp_clock_coordinate <- function(value, path, lexical = FALSE) {
++  if (lexical && .oba_vp_wire_string(value)) .oba_vp_error("invalid_timestamp", path)
++  if (.oba_vp_string(value)) {
++    return(.oba_vp_clock_calendar(value, path))
++  }
++  .oba_vp_clock_binary(.oba_vp_number(value, lexical), path)
++}
++
++.oba_vp_clock <- function(timestamps, lexical = FALSE) {
++  ticks <- vector("list", length(timestamps))
++  steps <- rep(FALSE, length(timestamps))
++  for (i in seq_along(timestamps)) {
++    path <- paste0("/frame/timestamps/", i - 1L)
++    ticks[[i]] <- .oba_vp_clock_coordinate(timestamps[[i]], path, lexical)
++    if (i > 1L) {
++      delta <- .oba_vp_int_subtract(ticks[[i]], ticks[[i - 1L]])
++      anchor <- .oba_vp_int_subtract(ticks[[i]], ticks[[1L]])
++      if (delta$sign <= 0 || .oba_vp_int_divide(anchor, 60000000)$remainder != 0) {
++        .oba_vp_error("invalid_timestamp", path)
++      }
++      steps[i] <- .oba_vp_int_compare(delta, .oba_vp_int_small(60000000)) == 0
++    }
++  }
++  list(ticks = ticks, steps = steps)
++}
+diff --git a/packages/r/R/vpacc-csv.R b/packages/r/R/vpacc-csv.R
+new file mode 100644
+index 00000000..79f2c798
+--- /dev/null
++++ b/packages/r/R/vpacc-csv.R
+@@ -0,0 +1,102 @@
++.oba_vp_csv_records <- function(text) {
++  chars <- strsplit(text, "", fixed = TRUE)[[1L]]
++  state <- new.env(parent = emptyenv())
++  state$rows <- list()
++  state$fields <- character()
++  state$field <- ""
++  quoted <- state$closed <- state$started <- FALSE
++  index <- 1L
++  emit <- function() {
++    if (state$started || state$closed || length(state$fields) || nzchar(state$field)) {
++      state$rows[[length(state$rows) + 1L]] <- c(state$fields, state$field)
++    }
++    state$fields <- character()
++    state$field <- ""
++    state$closed <- state$started <- FALSE
++  }
++  while (index <= length(chars)) {
++    current <- chars[index]
++    if (quoted) {
++      if (current == '"') {
++        if (index < length(chars) && chars[index + 1L] == '"') {
++          state$field <- paste0(state$field, '"')
++          index <- index + 1L
++        } else {
++          quoted <- FALSE
++          state$closed <- TRUE
++        }
++      } else {
++        state$field <- paste0(state$field, current)
++      }
++    } else if (current == ",") {
++      state$fields <- c(state$fields, state$field)
++      state$field <- ""
++      state$started <- state$closed <- FALSE
++    } else if (current %in% c("\r", "\n")) {
++      emit()
++      if (current == "\r" && index < length(chars) && chars[index + 1L] == "\n") index <- index + 1L
++    } else if (current == '"' && !state$started && !state$closed && !nzchar(state$field)) {
++      quoted <- state$started <- TRUE
++    } else {
++      if (state$closed || current == '"') .oba_vp_error("invalid_configuration", "/frame")
++      state$field <- paste0(state$field, current)
++      state$started <- TRUE
++    }
++    index <- index + 1L
++  }
++  if (quoted) .oba_vp_error("invalid_configuration", "/frame")
++  emit()
++  state$rows
++}
++
++.oba_vp_csv_cell <- function(token) {
++  if (!nzchar(token)) {
++    return(NULL)
++  }
++  if (tolower(token) == "true") {
++    return(TRUE)
++  }
++  if (tolower(token) == "false") {
++    return(FALSE)
++  }
++  numeric <- grepl("^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?\\z", token, perl = TRUE)
++  if (!numeric) {
++    return(token)
++  }
++  number <- suppressWarnings(as.double(token))
++  if (!is.finite(number)) {
++    return(NULL)
++  }
++  if (number == 0 && startsWith(token, "-")) number <- -abs(number)
++  number
++}
++
++.oba_vp_csv <- function(path) {
++  text <- rawToChar(readBin(path, "raw", n = file.info(path)$size))
++  records <- .oba_vp_csv_records(text)
++  if (!length(records)) .oba_vp_error("missing_column", "/frame/columns")
++  headers <- records[[1L]]
++  if (anyDuplicated(headers)) .oba_vp_error("missing_column", "/frame/columns")
++  if (!"timestamp_utc" %in% headers) .oba_vp_error("missing_column", "/frame/timestamps")
++  if (!"equipment_id" %in% headers) .oba_vp_error("missing_column", "/frame/equipment_ids")
++  records <- records[-1L]
++  count <- length(records)
++  times <- identities <- vector("list", count)
++  names <- setdiff(headers, c("timestamp_utc", "equipment_id"))
++  columns <- stats::setNames(lapply(names, function(name) vector("list", count)), names)
++  for (i in seq_along(records)) {
++    row <- records[[i]]
++    if (length(row) != length(headers)) .oba_vp_error("invalid_configuration", "/frame")
++    names(row) <- headers
++    times[[i]] <- .oba_vp_get(row, "timestamp_utc")
++    identities[[i]] <- .oba_vp_get(row, "equipment_id")
++    for (key in names) {
++      column <- match(key, names(columns))
++      columns[[column]][i] <- list(.oba_vp_csv_cell(.oba_vp_get(row, key)))
++    }
++  }
++  list(
++    timestamps = times, equipment_ids = identities,
++    columns = structure(columns, class = "oba_vp_json_object")
++  )
++}
+diff --git a/packages/r/R/vpacc-decimal.R b/packages/r/R/vpacc-decimal.R
+new file mode 100644
+index 00000000..4a007d20
+--- /dev/null
++++ b/packages/r/R/vpacc-decimal.R
+@@ -0,0 +1,93 @@
++# Exact binary64 JSON text; dormant until source review and primitive proof.
++.oba_vp_decimal_multiply <- function(limbs, factor, carry = 0) {
++  out <- numeric(length(limbs))
++  for (i in seq_along(limbs)) {
++    value <- limbs[i] * factor + carry
++    carry <- floor(value / 10000000)
++    out[i] <- value - carry * 10000000
++  }
++  while (carry > 0) {
++    next_carry <- floor(carry / 10000000)
++    out <- c(out, carry - next_carry * 10000000)
++    carry <- next_carry
++  }
++  out
++}
++
++.oba_vp_decimal_power <- function(limbs, exponent, factor, chunk, bulk) {
++  while (exponent >= chunk) {
++    limbs <- .oba_vp_decimal_multiply(limbs, bulk)
++    exponent <- exponent - chunk
++  }
++  for (i in seq_len(exponent)) limbs <- .oba_vp_decimal_multiply(limbs, factor)
++  limbs
++}
++
++.oba_vp_decimal_glyphs <- function(value, width = 0L) {
++  points <- integer()
++  repeat {
++    quotient <- floor(value / 10)
++    points <- c(as.integer(value - quotient * 10) + 48L, points)
++    value <- quotient
++    if (value == 0) break
++  }
++  if (length(points) < width) points <- c(rep(48L, width - length(points)), points)
++  intToUtf8(points)
++}
++
++.oba_vp_decimal_digits <- function(limbs) {
++  indices <- rev(seq_along(limbs))
++  parts <- vapply(indices, function(index) {
++    .oba_vp_decimal_glyphs(limbs[index], if (index == length(limbs)) 0L else 7L)
++  }, "")
++  paste0(parts, collapse = "")
++}
++
++.oba_vp_decimal_notation <- function(digits, scale) {
++  count <- nchar(digits, type = "bytes")
++  exponent <- count - scale - 1L
++  if (exponent < -4L || exponent >= 17L) {
++    coefficient <- substr(digits, 1L, 1L)
++    if (count > 1L) coefficient <- paste0(coefficient, ".", substr(digits, 2L, count))
++    return(paste0(
++      coefficient, "e", if (exponent < 0L) "-" else "+",
++      .oba_vp_decimal_glyphs(abs(exponent), 2L)
++    ))
++  }
++  if (scale <= 0L) {
++    return(paste0(digits, strrep("0", -scale)))
++  }
++  if (count > scale) {
++    return(paste0(
++      substr(digits, 1L, count - scale), ".",
++      substr(digits, count - scale + 1L, count)
++    ))
++  }
++  paste0("0.", strrep("0", scale - count), digits)
++}
++
++.oba_vp_decimal <- function(value) {
++  if (!.oba_vp_real(value) || !is.finite(value)) stop("finite bare scalar required", call. = FALSE)
++  bytes <- as.integer(writeBin(as.double(value), raw(), size = 8L, endian = "big"))
++  negative <- bytes[1L] >= 128L
++  if (value == 0) {
++    return(if (negative) "-0.0" else "0")
++  }
++  exponent <- (bytes[1L] %% 128L) * 16L + bytes[2L] %/% 16L
++  leading <- bytes[2L] %% 16L + if (exponent == 0L) 0L else 16L
++  coefficient <- 0
++  for (byte in c(leading, bytes[3:8])) {
++    coefficient <- .oba_vp_decimal_multiply(coefficient, 256, byte)
++  }
++  power <- if (exponent == 0L) -1074L else exponent - 1023L - 52L
++  scale <- max(0L, -power)
++  if (power < 0L) {
++    coefficient <- .oba_vp_decimal_power(coefficient, -power, 5, 8L, 390625)
++  } else {
++    coefficient <- .oba_vp_decimal_power(coefficient, power, 2, 20L, 1048576)
++  }
++  digits <- .oba_vp_decimal_digits(coefficient)
++  reduced <- sub("0+$", "", digits)
++  scale <- scale - (nchar(digits, type = "bytes") - nchar(reduced, type = "bytes"))
++  paste0(if (negative) "-" else "", .oba_vp_decimal_notation(reduced, scale))
++}
+diff --git a/packages/r/R/vpacc-fold.R b/packages/r/R/vpacc-fold.R
+new file mode 100644
+index 00000000..cb6bcec9
+--- /dev/null
++++ b/packages/r/R/vpacc-fold.R
+@@ -0,0 +1,98 @@
++.oba_vp_fold <- function(id, frame, clock, registry, common, calibration, floor, lexical) {
++  count <- frame$count
++  raw <- vector("list", count)
++  diagnostics <- .oba_vp_diagnostics(count)
++  onset <- NULL
++  upper <- lower <- 0
++  upper_active <- lower_active <- FALSE
++  occupied_column <- .oba_vp_get(frame$columns, registry$roles[["occupied"]], lexical)
++  for (i in seq_len(count)) {
++    resets <- character()
++    reason <- NULL
++    if (i > 1L && !clock$steps[i]) {
++      resets <- "clock_gap"
++      onset <- NULL
++      upper <- lower <- 0
++      upper_active <- lower_active <- FALSE
++    }
++    occupied <- .oba_vp_occupancy(occupied_column[[i]], common$occupancy, lexical)
++    if (is.na(occupied) || !occupied) {
++      onset <- NULL
++      reason <- if (is.na(occupied)) "unknown_occupancy" else "unoccupied"
++      diagnostics$occupiedState[[i]] <- if (is.na(occupied)) "unknown" else "unoccupied"
++    } else {
++      if (is.null(onset)) onset <- clock$ticks[[i]]
++      elapsed <- .oba_vp_int_subtract(clock$ticks[[i]], onset)
++      diagnostics$occupiedElapsedMicroseconds[[i]] <- .oba_vp_int_decimal(elapsed)
++      ready <- .oba_vp_int_compare(elapsed, .oba_vp_int_small(3600000000)) >= 0
++      diagnostics$occupiedState[[i]] <- if (ready) "ready" else "warmup"
++      if (!ready) {
++        reason <- "occupied_warmup"
++      } else {
++        sample <- .oba_vp_sample(
++          id, frame$columns, registry$roles, i,
++          calibration, upper, lower, lexical
++        )
++        diagnostics$error[i] <- list(sample$error)
++        diagnostics$normalizedScore[i] <- list(sample$z)
++        reason <- sample$reason
++        if (sample$forced) {
++          resets <- c(resets, "commanded_open_reset")
++          upper <- lower <- 0
++          upper_active <- lower_active <- FALSE
++          raw[[i]] <- FALSE
++        } else if (is.null(reason)) {
++          upper <- sample$upper
++          lower <- sample$lower
++          next_upper <- upper > calibration$hPlus
++          next_lower <- lower < -calibration$hMinus
++          upper_crossing <- next_upper && !upper_active
++          lower_crossing <- next_lower && !lower_active
++          diagnostics$upperCrossing[[i]] <- upper_crossing
++          diagnostics$lowerCrossing[[i]] <- lower_crossing
++          diagnostics$upperCrossingCount <- diagnostics$upperCrossingCount +
++            as.double(upper_crossing)
++          diagnostics$lowerCrossingCount <- diagnostics$lowerCrossingCount +
++            as.double(lower_crossing)
++          diagnostics$upperPeak <- max(diagnostics$upperPeak, upper)
++          diagnostics$lowerPeak <- min(diagnostics$lowerPeak, lower)
++          upper_active <- next_upper
++          lower_active <- next_lower
++          raw[[i]] <- next_upper || next_lower
++        }
++      }
++    }
++    if (!is.null(reason)) {
++      resets <- c(resets, reason)
++      upper <- lower <- 0
++      upper_active <- lower_active <- FALSE
++    }
++    diagnostics$upperCusum[[i]] <- upper
++    diagnostics$lowerCusum[[i]] <- lower
++    diagnostics$rowReason[i] <- list(reason)
++    diagnostics$resetReasons[[i]] <- as.list(unique(resets))
++    if (!is.null(raw[[i]])) diagnostics$validSampleCount <- diagnostics$validSampleCount + 1
++  }
++  held <- .oba_vp_summary(raw, diagnostics, clock$steps, floor)
++  diagnostics$unknownOccupancySeconds <- held$unknownSeconds
++  list(
++    policyId = .oba_vp_policy(), raw = raw, confirmed = raw,
++    diagnostics = diagnostics, summary = held$summary
++  )
++}
++
++.oba_vp_evaluate <- function(rule_id, frame, binding, params = list(), lexical = FALSE) {
++  .oba_vp_selector(rule_id)
++  floor <- .oba_vp_params(params, lexical)
++  registry <- .oba_vp_registry(rule_id)
++  common <- .oba_vp_common(binding, rule_id, registry, lexical)
++  if (!common$available) {
++    return(.oba_vp_unavailable())
++  }
++  if (rule_id == "vpacc.reheat-differential") .oba_vp_thermal_pair(binding, lexical)
++  .oba_vp_roles(binding, registry, lexical)
++  calibration <- .oba_vp_calibration(binding, rule_id, registry, common, lexical)
++  input <- .oba_vp_frame(frame, registry, common$hardware, lexical)
++  clock <- .oba_vp_clock(input$timestamps, lexical)
++  .oba_vp_fold(rule_id, input, clock, registry, common, calibration, floor, lexical)
++}
+diff --git a/packages/r/R/vpacc-frame.R b/packages/r/R/vpacc-frame.R
+new file mode 100644
+index 00000000..40e5cb03
+--- /dev/null
++++ b/packages/r/R/vpacc-frame.R
+@@ -0,0 +1,50 @@
++.oba_vp_dataframe <- function(frame) {
++  if (!is.data.frame(frame)) {
++    return(frame)
++  }
++  if (anyNA(names(frame))) .oba_vp_error("invalid_configuration", "/frame/columns")
++  if (anyDuplicated(names(frame))) .oba_vp_error("missing_column", "/frame/columns")
++  columns <- lapply(setdiff(names(frame), c("timestamp_utc", "equipment_id")), function(key) {
++    .oba_vp_get(frame, key)
++  })
++  names(columns) <- setdiff(names(frame), c("timestamp_utc", "equipment_id"))
++  result <- list(columns = columns)
++  if ("timestamp_utc" %in% names(frame)) result$timestamps <- .oba_vp_get(frame, "timestamp_utc")
++  if ("equipment_id" %in% names(frame)) result$equipment_ids <- .oba_vp_get(frame, "equipment_id")
++  result
++}
++
++.oba_vp_frame <- function(frame, registry, hardware, lexical = FALSE) {
++  frame <- .oba_vp_dataframe(frame)
++  if (!.oba_vp_object(frame, lexical)) .oba_vp_error("invalid_configuration", "/frame")
++  columns <- .oba_vp_required(frame, "columns", "missing_column", "/frame", lexical)
++  if (!.oba_vp_object(columns, lexical)) .oba_vp_error("invalid_configuration", "/frame/columns")
++  for (column in registry$roles) {
++    if (!.oba_vp_has(columns, column, lexical)) {
++      .oba_vp_error("missing_column", .oba_vp_pointer("/frame/columns", column))
++    }
++  }
++  timestamps <- .oba_vp_required(frame, "timestamps", "missing_column", "/frame", lexical)
++  equipment <- .oba_vp_required(frame, "equipment_ids", "missing_column", "/frame", lexical)
++  if (!.oba_vp_array(timestamps)) .oba_vp_error("invalid_configuration", "/frame/timestamps")
++  if (!.oba_vp_array(equipment)) .oba_vp_error("invalid_configuration", "/frame/equipment_ids")
++  count <- length(timestamps)
++  if (length(equipment) != count) .oba_vp_error("invalid_configuration", "/frame/equipment_ids")
++  for (key in .oba_vp_ordered_keys(columns, lexical)) {
++    values <- .oba_vp_get(columns, key, lexical)
++    if (!.oba_vp_array(values) || length(values) != count) {
++      .oba_vp_error("invalid_configuration", .oba_vp_pointer("/frame/columns", key))
++    }
++  }
++  .oba_vp_extras(
++    frame, c("timestamps", "columns", "equipment_ids"), "invalid_configuration",
++    "/frame", lexical
++  )
++  for (i in seq_len(count)) {
++    value <- equipment[[i]]
++    if (!.oba_vp_string(value, lexical) || !.oba_vp_text_equal(value, hardware)) {
++      .oba_vp_error("invalid_binding", paste0("/frame/equipment_ids/", i - 1L))
++    }
++  }
++  list(timestamps = timestamps, columns = columns, count = count)
++}
+diff --git a/packages/r/R/vpacc-integer.R b/packages/r/R/vpacc-integer.R
+new file mode 100644
+index 00000000..366a6936
+--- /dev/null
++++ b/packages/r/R/vpacc-integer.R
+@@ -0,0 +1,169 @@
++# Exact signed microticks. Limbs are little-endian base 2^24; every primitive
++# product and carry remains an exactly represented integer below 2^53.
++.oba_vp_int <- function(sign = 0, limbs = numeric()) {
++  while (length(limbs) && tail(limbs, 1L) == 0) limbs <- head(limbs, -1L)
++  list(sign = if (length(limbs)) sign else 0, limbs = limbs)
++}
++
++.oba_vp_int_small <- function(value) {
++  sign <- sign(value)
++  value <- abs(value)
++  limbs <- numeric()
++  while (value > 0) {
++    limbs <- c(limbs, value %% 16777216)
++    value <- floor(value / 16777216)
++  }
++  .oba_vp_int(sign, limbs)
++}
++
++.oba_vp_mag_compare <- function(a, b) {
++  if (length(a) != length(b)) {
++    return(sign(length(a) - length(b)))
++  }
++  for (i in rev(seq_along(a))) {
++    if (a[i] != b[i]) {
++      return(sign(a[i] - b[i]))
++    }
++  }
++  0
++}
++
++.oba_vp_int_compare <- function(a, b) {
++  if (a$sign != b$sign) {
++    return(sign(a$sign - b$sign))
++  }
++  a$sign * .oba_vp_mag_compare(a$limbs, b$limbs)
++}
++
++.oba_vp_mag_add <- function(a, b) {
++  count <- max(length(a), length(b))
++  length(a) <- length(b) <- count
++  a[is.na(a)] <- b[is.na(b)] <- 0
++  out <- numeric(count)
++  carry <- 0
++  for (i in seq_len(count)) {
++    value <- a[i] + b[i] + carry
++    out[i] <- value %% 16777216
++    carry <- floor(value / 16777216)
++  }
++  if (carry) out <- c(out, carry)
++  out
++}
++
++.oba_vp_mag_subtract <- function(a, b) {
++  length(b) <- length(a)
++  b[is.na(b)] <- 0
++  out <- numeric(length(a))
++  borrow <- 0
++  for (i in seq_along(a)) {
++    value <- a[i] - b[i] - borrow
++    borrow <- as.double(value < 0)
++    out[i] <- value + borrow * 16777216
++  }
++  out
++}
++
++.oba_vp_int_add <- function(a, b) {
++  if (!a$sign) {
++    return(b)
++  }
++  if (!b$sign) {
++    return(a)
++  }
++  if (a$sign == b$sign) {
++    return(.oba_vp_int(a$sign, .oba_vp_mag_add(a$limbs, b$limbs)))
++  }
++  comparison <- .oba_vp_mag_compare(a$limbs, b$limbs)
++  if (!comparison) {
++    return(.oba_vp_int())
++  }
++  if (comparison > 0) {
++    return(.oba_vp_int(a$sign, .oba_vp_mag_subtract(a$limbs, b$limbs)))
++  }
++  .oba_vp_int(b$sign, .oba_vp_mag_subtract(b$limbs, a$limbs))
++}
++
++.oba_vp_int_subtract <- function(a, b) {
++  b$sign <- -b$sign
++  .oba_vp_int_add(a, b)
++}
++
++.oba_vp_int_multiply <- function(a, factor) {
++  if (!a$sign || factor == 0) {
++    return(.oba_vp_int())
++  }
++  carry <- 0
++  out <- numeric(length(a$limbs))
++  for (i in seq_along(a$limbs)) {
++    value <- a$limbs[i] * abs(factor) + carry
++    out[i] <- value %% 16777216
++    carry <- floor(value / 16777216)
++  }
++  while (carry > 0) {
++    out <- c(out, carry %% 16777216)
++    carry <- floor(carry / 16777216)
++  }
++  .oba_vp_int(a$sign * sign(factor), out)
++}
++
++.oba_vp_int_divide <- function(a, divisor) {
++  out <- numeric(length(a$limbs))
++  remainder <- 0
++  for (i in rev(seq_along(a$limbs))) {
++    value <- remainder * 16777216 + a$limbs[i]
++    out[i] <- floor(value / divisor)
++    remainder <- value %% divisor
++  }
++  list(quotient = .oba_vp_int(a$sign, out), remainder = remainder)
++}
++
++.oba_vp_int_shift <- function(a, exponent) {
++  if (exponent >= 0) {
++    while (exponent >= 24) {
++      a <- .oba_vp_int(a$sign, c(0, a$limbs))
++      exponent <- exponent - 24
++    }
++    return(.oba_vp_int_multiply(a, 2^exponent))
++  }
++  original_sign <- a$sign
++  sticky <- FALSE
++  last <- 0
++  for (i in seq_len(-exponent)) {
++    sticky <- sticky || last != 0
++    divided <- .oba_vp_int_divide(a, 2)
++    a <- divided$quotient
++    last <- divided$remainder
++  }
++  odd <- length(a$limbs) && a$limbs[1L] %% 2 == 1
++  if (last == 1 && (sticky || odd)) {
++    a <- .oba_vp_int_add(a, .oba_vp_int_small(if (original_sign < 0) -1 else 1))
++  }
++  a
++}
++
++.oba_vp_int_decimal <- function(a) {
++  if (!a$sign) {
++    return("0")
++  }
++  negative <- a$sign < 0
++  chunks <- character()
++  while (a$sign) {
++    divided <- .oba_vp_int_divide(a, 1000000)
++    chunks <- c(sprintf("%06.0f", divided$remainder), chunks)
++    a <- divided$quotient
++  }
++  chunks[1L] <- sub("^0+", "", chunks[1L])
++  paste0(if (negative) "-" else "", paste0(chunks, collapse = ""))
++}
++
++.oba_vp_int_seconds <- function(a) {
++  negative <- a$sign < 0
++  divided <- .oba_vp_int_divide(a, 1000000)
++  whole <- divided$quotient
++  whole$sign <- abs(whole$sign)
++  # One decimal-to-binary64 conversion; no whole+fraction double rounding.
++  as.double(paste0(
++    if (negative) "-" else "", .oba_vp_int_decimal(whole),
++    ".", sprintf("%06.0f", divided$remainder)
++  ))
++}
+diff --git a/packages/r/R/vpacc-json.R b/packages/r/R/vpacc-json.R
+new file mode 100644
+index 00000000..d31bc844
+--- /dev/null
++++ b/packages/r/R/vpacc-json.R
+@@ -0,0 +1,50 @@
++# Number lexemes remain deferred; lexical strings and containers are byte-owned.
++.oba_vp_json_parse <- function(text) {
++  .oba_vp_json_bytes(.oba_vp_transport_bytes(text))
++}
++
++.oba_vp_json_write <- function(value, lexical = FALSE) {
++  if (is.null(value)) {
++    return("null")
++  }
++  if (.oba_vp_wire_string(value)) {
++    return(.oba_vp_text_json(value))
++  }
++  if (lexical && inherits(value, "oba_vp_number_token")) {
++    return(unclass(value))
++  }
++  if (is.list(value)) {
++    object <- .oba_vp_wire_object(value) || !is.null(names(value)) ||
++      inherits(value, "oba_vp_json_object")
++    values <- if (object) .oba_vp_map_values(value, TRUE) else value
++    parts <- vapply(values, .oba_vp_json_write, "", lexical = lexical)
++    if (object && length(values) > 0L) {
++      keys <- vapply(.oba_vp_key_list(value, TRUE), .oba_vp_text_json, "")
++      parts <- paste0(keys, ":", parts)
++    }
++    return(paste0(
++      if (object) "{" else "[", paste0(parts, collapse = ","),
++      if (object) "}" else "]"
++    ))
++  }
++  if (length(value) != 1L) {
++    return(.oba_vp_json_write(as.list(value), lexical))
++  }
++  if (is.na(value)) {
++    return("null")
++  }
++  if (is.logical(value)) {
++    return(if (value) "true" else "false")
++  }
++  if (.oba_vp_real(value)) {
++    if (!is.finite(value)) stop("nonfinite VPACC output", call. = FALSE)
++    if (value == 0 && is.infinite(1 / value) && 1 / value < 0) {
++      return("-0.0")
++    }
++    return(.oba_vp_decimal(value))
++  }
++  if (.oba_vp_string(value)) {
++    return(.oba_vp_text_json(value))
++  }
++  stop("unsupported VPACC output kind", call. = FALSE)
++}
+diff --git a/packages/r/R/vpacc-map.R b/packages/r/R/vpacc-map.R
+new file mode 100644
+index 00000000..b88d2adf
+--- /dev/null
++++ b/packages/r/R/vpacc-map.R
+@@ -0,0 +1,57 @@
++.oba_vp_wire_object <- function(value) inherits(value, "oba_vp_wire_object")
++
++.oba_vp_map <- function(keys, values) {
++  if (any(vapply(keys, .oba_vp_wire_string, FALSE))) {
++    return(structure(list(keys = keys, values = values), class = "oba_vp_wire_object"))
++  }
++  names(values) <- vapply(keys, identity, "")
++  structure(values, class = "oba_vp_json_object")
++}
++
++.oba_vp_key_list <- function(value, lexical = FALSE) {
++  if (lexical && .oba_vp_wire_object(value)) {
++    return(unclass(value)[["keys", exact = TRUE]])
++  }
++  as.list(.oba_vp_keys(value))
++}
++
++.oba_vp_key_index <- function(value, key, lexical = FALSE) {
++  if (!(lexical && .oba_vp_wire_object(value))) {
++    if (.oba_vp_wire_string(key)) {
++      return(NA_integer_)
++    }
++    return(match(key, names(value)))
++  }
++  keys <- .oba_vp_key_list(value, lexical)
++  for (i in seq_along(keys)) {
++    if (.oba_vp_text_equal(keys[[i]], key)) {
++      return(i)
++    }
++  }
++  NA_integer_
++}
++
++.oba_vp_has <- function(value, key, lexical = FALSE) {
++  index <- .oba_vp_key_index(value, key, lexical)
++  length(index) == 1L && !is.na(index)
++}
++
++.oba_vp_map_values <- function(value, lexical = FALSE) {
++  if (lexical && .oba_vp_wire_object(value)) {
++    return(unclass(value)[["values", exact = TRUE]])
++  }
++  unclass(value)
++}
++
++.oba_vp_ordered_keys <- function(value, lexical = FALSE) {
++  keys <- .oba_vp_key_list(value, lexical)
++  if (!length(keys)) {
++    return(keys)
++  }
++  if (!(lexical && .oba_vp_wire_object(value))) {
++    return(as.list(sort(unlist(keys),
++             method = "radix"
++           )))
++  }
++  keys[order(vapply(keys, .oba_vp_text_order_key, ""), method = "radix")]
++}
+diff --git a/packages/r/R/vpacc-sample.R b/packages/r/R/vpacc-sample.R
+new file mode 100644
+index 00000000..d28b8f3b
+--- /dev/null
++++ b/packages/r/R/vpacc-sample.R
+@@ -0,0 +1,99 @@
++.oba_vp_occupancy <- function(value, encoding, lexical) {
++  if (encoding == "boolean") {
++    if (is.logical(value) && !is.object(value) && length(value) == 1L &&
++          !is.na(value)) {
++      return(value)
++    }
++    return(NA)
++  }
++  number <- .oba_vp_number(value, lexical)
++  if (!is.finite(number) || !number %in% c(0, 1)) {
++    return(NA)
++  }
++  number == 1
++}
++
++.oba_vp_sample <- function(id, columns, roles, row, calibration, upper, lower, lexical) {
++  cell <- function(role) {
++    .oba_vp_number(
++      .oba_vp_get(columns, roles[[role]], lexical)[[row]],
++      lexical
++    )
++  }
++  result <- list(error = NULL, z = NULL, reason = NULL, forced = FALSE, upper = 0, lower = 0)
++  if (id == "vpacc.reheat-differential") {
++    command <- cell("reheatCommand")
++    if (!is.finite(command)) {
++      result$reason <- "missing_required_input"
++      return(result)
++    }
++    if (command < 0 || command > 100) {
++      result$reason <- "input_ineligible"
++      return(result)
++    }
++    if (command > 0) {
++      result$error <- 0
++      result$forced <- TRUE
++      return(result)
++    }
++    operands <- c(cell("downstreamTemperature"), cell("upstreamTemperature"))
++  } else if (id == "vpacc.airflow") {
++    operands <- c(cell("flow"), cell("flowSetpoint"))
++  } else {
++    operands <- c(cell("zoneTemperature"), cell("heatingSetpoint"), cell("coolingSetpoint"))
++  }
++  if (any(!is.finite(operands))) {
++    result$reason <- "missing_required_input"
++    return(result)
++  }
++  if (id == "vpacc.zone-temperature") {
++    if (operands[2L] > operands[3L]) {
++      result$reason <- "input_ineligible"
++      return(result)
++    }
++    error <- if (operands[1L] > operands[3L]) {
++      operands[1L] - operands[3L]
++    } else if (operands[1L] < operands[2L]) {
++      operands[1L] - operands[2L]
++    } else {
++      0
++    }
++  } else {
++    error <- operands[1L] - operands[2L]
++  }
++  result$reason <- "arithmetic_unavailable"
++  if (!is.finite(error)) {
++    return(result)
++  }
++  result$error <- error
++  centered <- error - calibration$mu
++  if (!is.finite(centered)) {
++    return(result)
++  }
++  z <- centered / calibration$sigma
++  if (!is.finite(z)) {
++    return(result)
++  }
++  result$z <- z
++  upper_added <- upper + z
++  if (!is.finite(upper_added)) {
++    return(result)
++  }
++  upper_candidate <- upper_added - calibration$kPlus
++  if (!is.finite(upper_candidate)) {
++    return(result)
++  }
++  lower_added <- lower + z
++  if (!is.finite(lower_added)) {
++    return(result)
++  }
++  lower_candidate <- lower_added + calibration$kMinus
++  if (!is.finite(lower_candidate)) {
++    return(result)
++  }
++  # Commit both directions only after every ordered operation succeeds.
++  result$upper <- if (upper_candidate > 0) upper_candidate else 0
++  result$lower <- if (lower_candidate < 0) lower_candidate else 0
++  result$reason <- NULL
++  result
++}
+diff --git a/packages/r/R/vpacc-summary.R b/packages/r/R/vpacc-summary.R
+new file mode 100644
+index 00000000..2af99025
+--- /dev/null
++++ b/packages/r/R/vpacc-summary.R
+@@ -0,0 +1,84 @@
++.oba_vp_diagnostics <- function(count) {
++  list(
++    diagnosticsVersion = "oba-vpacc-diagnostics-v1",
++    error = vector("list", count), normalizedScore = vector("list", count),
++    upperCusum = as.list(rep(0, count)), lowerCusum = as.list(rep(0, count)),
++    rowReason = vector("list", count), resetReasons = rep(list(list()), count),
++    occupiedState = rep(list("unknown"), count),
++    occupiedElapsedMicroseconds = vector("list", count),
++    upperCrossing = as.list(rep(FALSE, count)), lowerCrossing = as.list(rep(FALSE, count)),
++    upperPeak = 0, lowerPeak = 0, upperCrossingCount = 0, lowerCrossingCount = 0,
++    unknownOccupancySeconds = 0, validSampleCount = 0
++  )
++}
++
++.oba_vp_summary <- function(raw, diagnostics, steps, floor, available = TRUE) {
++  count <- length(raw)
++  held <- if (count > 1L) which(steps[-1L]) else integer()
++  active <- covered <- fault <- unknown <- unoccupied <- 0
++  unresolved <- character()
++  for (i in held) {
++    state <- diagnostics$occupiedState[[i]]
++    if (state %in% c("warmup", "ready")) active <- active + 1
++    if (state == "unknown") unknown <- unknown + 1
++    if (state == "unoccupied") unoccupied <- unoccupied + 1
++    value <- raw[[i]]
++    if (!is.null(value)) {
++      covered <- covered + 1
++      if (value) fault <- fault + 1
++    }
++    reason <- diagnostics$rowReason[[i]]
++    if (!is.null(reason)) unresolved <- union(unresolved, reason)
++  }
++  status <- "not_assessed"
++  reason <- "no_active_time"
++  if (!available) {
++    status <- "not_applicable"
++    reason <- "structural_unavailable"
++  } else if (!count) {
++    reason <- "no_data"
++  } else if (fault > 0) {
++    status <- "fault"
++    reason <- NULL
++  } else if (covered > 0) {
++    if (covered / active >= floor) {
++      status <- "pass"
++      reason <- NULL
++    } else {
++      reason <- "insufficient_coverage"
++    }
++  } else {
++    priority <- c(
++      "unknown_occupancy", "arithmetic_unavailable", "missing_required_input",
++      "input_ineligible", "occupied_warmup"
++    )
++    present <- priority[priority %in% unresolved]
++    if (length(present)) {
++      reason <- present[1L]
++    } else if (active > 0) {
++      reason <- "no_coverage"
++    } else if (unoccupied > 0) {
++      status <- "not_applicable"
++      reason <- "unoccupied"
++    }
++  }
++  # Each accepted held interval is exactly 60,000,000 integer ticks. Counting
++  # intervals first and multiplying by 60 gives that exact ratio in one step;
++  # counts are bounded by R vector length, safely below binary64 integer limits.
++  list(
++    summary = list(
++      status = status, reason = reason, faultSeconds = fault * 60,
++      coveredSeconds = covered * 60, activeSeconds = active * 60
++    ),
++    unknownSeconds = unknown * 60
++  )
++}
++
++.oba_vp_unavailable <- function() {
++  diagnostics <- .oba_vp_diagnostics(0L)
++  summary <- .oba_vp_summary(list(), diagnostics, logical(), 0, FALSE)$summary
++  list(
++    policyId = .oba_vp_policy(), raw = list(), confirmed = list(),
++    diagnostics = diagnostics, summary = summary
++  )
++}
+diff --git a/packages/r/R/vpacc-text.R b/packages/r/R/vpacc-text.R
+new file mode 100644
+index 00000000..e98eaffe
+--- /dev/null
++++ b/packages/r/R/vpacc-text.R
+@@ -0,0 +1,84 @@
++# Owned lexical strings exist only when R cannot materialize an exact NUL string.
++.oba_vp_wire_string <- function(value) inherits(value, "oba_vp_wire_string")
++
++.oba_vp_text_points <- function(value) {
++  if (.oba_vp_wire_string(value)) {
++    return(unclass(value)[["points", exact = TRUE]])
++  }
++  utf8ToInt(value)
++}
++
++.oba_vp_text <- function(points) {
++  points <- as.integer(points)
++  if (any(points == 0L)) {
++    return(structure(list(points = points), class = "oba_vp_wire_string"))
++  }
++  intToUtf8(points)
++}
++
++.oba_vp_text_equal <- function(left, right) {
++  if (!.oba_vp_wire_string(left) && !.oba_vp_wire_string(right)) {
++    return(isTRUE(left == right))
++  }
++  identical(.oba_vp_text_points(left), .oba_vp_text_points(right))
++}
++
++.oba_vp_identity_equal <- function(left, right) {
++  if (!.oba_vp_wire_string(left) && !.oba_vp_wire_string(right)) {
++    return(identical(left, right))
++  }
++  .oba_vp_text_equal(left, right)
++}
++
++.oba_vp_text_in <- function(value, choices) {
++  any(vapply(choices, function(choice) .oba_vp_text_equal(value, choice), FALSE))
++}
++
++.oba_vp_hex <- function(value, width) {
++  digits <- "0123456789abcdef"
++  output <- rep("0", width)
++  for (i in rev(seq_len(width))) {
++    digit <- value %% 16
++    output[i] <- substr(digits, digit + 1L, digit + 1L)
++    value <- floor(value / 16)
++  }
++  paste0(output, collapse = "")
++}
++
++.oba_vp_text_order_key <- function(value) {
++  points <- .oba_vp_text_points(value)
++  paste0(vapply(points, .oba_vp_hex, "", width = 6L), collapse = "")
++}
++
++.oba_vp_text_json <- function(value) {
++  points <- .oba_vp_text_points(value)
++  pieces <- vapply(points, function(point) {
++    if (point == 34L) {
++      return(intToUtf8(c(92L, 34L)))
++    }
++    if (point == 92L) {
++      return(intToUtf8(c(92L, 92L)))
++    }
++    if (point < 32L) {
++      return(paste0(intToUtf8(c(92L, 117L)), .oba_vp_hex(point, 4L)))
++    }
++    intToUtf8(point)
++  }, "")
++  paste0('"', paste0(pieces, collapse = ""), '"')
++}
++
++.oba_vp_transport_bytes <- function(value) {
++  if (typeof(value) == "raw" && !is.object(value) && is.null(attr(value, "dim", exact = TRUE))) {
++    return(value)
++  }
++  if (!is.character(value) || isS4(value)) .oba_vp_error("invalid_configuration", "")
++  tag <- attr(value, "class", exact = TRUE)
++  if (!is.null(tag) && !identical(tag, "json")) .oba_vp_error("invalid_configuration", "")
++  # Unclass before length/other inspection: never dispatch a caller's methods.
++  if (!is.null(tag)) value <- unclass(value)
++  if (length(value) != 1L || is.na(value) || !is.null(attr(value, "dim", exact = TRUE))) {
++    .oba_vp_error("invalid_configuration", "")
++  }
++  if (Encoding(value) %in% c("latin1", "bytes")) .oba_vp_error("invalid_configuration", "")
++  charToRaw(value)
++}
+diff --git a/packages/r/R/vpacc-utf8.R b/packages/r/R/vpacc-utf8.R
+new file mode 100644
+index 00000000..8bbd69ec
+--- /dev/null
++++ b/packages/r/R/vpacc-utf8.R
+@@ -0,0 +1,176 @@
++# Read one Unicode scalar from strict UTF-8 bytes; callers own JSON syntax errors.
++.oba_vp_utf8_scalar <- function(bytes, start, fail) {
++  first <- bytes[start]
++  count <- if (first < 128L) {
++    1L
++  } else if (first >= 194L && first <= 223L) {
++    2L
++  } else if (first >= 224L && first <= 239L) {
++    3L
++  } else if (first >= 240L && first <= 244L) {
++    4L
++  } else {
++    0L
++  }
++  if (!count || start + count - 1L > length(bytes)) fail()
++  if (count == 1L) {
++    return(list(point = first, count = count))
++  }
++  continuation <- bytes[seq.int(start + 1L, start + count - 1L)]
++  if (any(continuation < 128L | continuation > 191L)) fail()
++  point <- first %% 2^(7L - count)
++  for (byte in continuation) point <- point * 64L + byte - 128L
++  lower <- c(0L, 128L, 2048L, 65536L)[count]
++  if (point < lower || point > 1114111L || (point >= 55296L && point <= 57343L)) fail()
++  list(point = point, count = count)
++}
++
++.oba_vp_json_bytes <- function(raw) {
++  if (typeof(raw) != "raw" || is.object(raw) || !is.null(attr(raw, "dim", exact = TRUE))) {
++    .oba_vp_error("invalid_configuration", "")
++  }
++  bytes <- as.integer(raw)
++  size <- length(bytes)
++  cursor <- new.env(parent = emptyenv())
++  cursor$position <- 1L
++  fail <- function() .oba_vp_error("invalid_configuration", "")
++  at <- function() if (cursor$position <= size) bytes[cursor$position] else -1L
++  space <- function() {
++    while (at() %in% c(9L, 10L, 13L, 32L)) cursor$position <- cursor$position + 1L
++  }
++  hex4 <- function() {
++    if (cursor$position + 3L > size) fail()
++    value <- 0L
++    for (i in 1:4) {
++      byte <- at()
++      digit <- if (byte >= 48L && byte <= 57L) {
++        byte - 48L
++      } else if (byte >= 65L && byte <= 70L) {
++        byte - 55L
++      } else if (byte >= 97L && byte <= 102L) {
++        byte - 87L
++      } else {
++        -1L
++      }
++      if (digit < 0L) fail()
++      value <- value * 16L + digit
++      cursor$position <- cursor$position + 1L
++    }
++    value
++  }
++  string <- function() {
++    cursor$position <- cursor$position + 1L
++    points <- integer()
++    while (cursor$position <= size) {
++      byte <- at()
++      cursor$position <- cursor$position + 1L
++      if (byte == 34L) {
++        return(.oba_vp_text(points))
++      }
++      if (byte < 32L) fail()
++      if (byte == 92L) {
++        escaped <- at()
++        cursor$position <- cursor$position + 1L
++        if (escaped == 117L) {
++          point <- hex4()
++          if (point >= 55296L && point <= 56319L) {
++            if (at() != 92L) fail()
++            cursor$position <- cursor$position + 1L
++            if (at() != 117L) fail()
++            cursor$position <- cursor$position + 1L
++            low <- hex4()
++            if (low < 56320L || low > 57343L) fail()
++            point <- 65536L + (point - 55296L) * 1024L + low - 56320L
++          } else if (point >= 56320L && point <= 57343L) {
++            fail()
++          }
++        } else {
++          index <- match(escaped, c(34L, 92L, 47L, 98L, 102L, 110L, 114L, 116L))
++          if (is.na(index)) fail()
++          point <- c(34L, 92L, 47L, 8L, 12L, 10L, 13L, 9L)[index]
++        }
++      } else if (byte >= 128L) {
++        decoded <- .oba_vp_utf8_scalar(bytes, cursor$position - 1L, fail)
++        point <- decoded$point
++        cursor$position <- cursor$position + decoded$count - 1L
++      } else {
++        point <- byte
++      }
++      points <- c(points, point)
++    }
++    fail()
++  }
++  value <- function(depth = 0L) {
++    space()
++    byte <- at()
++    if (byte == 34L) {
++      return(string())
++    }
++    if (byte %in% c(123L, 91L)) {
++      if (depth >= 127L) fail()
++      object <- byte == 123L
++      close <- if (object) 125L else 93L
++      cursor$position <- cursor$position + 1L
++      keys <- items <- list()
++      space()
++      if (at() != close) {
++        repeat {
++          key <- NULL
++          if (object) {
++            if (at() != 34L) fail()
++            key <- string()
++            space()
++            if (at() != 58L) fail()
++            cursor$position <- cursor$position + 1L
++          }
++          item <- value(depth + 1L) # every lexical string is checked before duplicate replacement
++          index <- NA_integer_
++          if (object) {
++            for (i in seq_along(keys)) {
++              if (.oba_vp_text_equal(keys[[i]], key)) {
++                index <- i
++                break
++              }
++            }
++          }
++          if (is.na(index)) {
++            items[length(items) + 1L] <- list(item)
++            if (object) keys[[length(keys) + 1L]] <- key
++          } else {
++            items[index] <- list(item)
++          }
++          space()
++          if (at() == close) break
++          if (at() != 44L) fail()
++          cursor$position <- cursor$position + 1L
++          space()
++        }
++      }
++      cursor$position <- cursor$position + 1L
++      if (object) .oba_vp_map(keys, items) else structure(items, class = "oba_vp_json_array")
++    } else {
++      start <- cursor$position
++      while (at() >= 0L && !at() %in% c(9L, 10L, 13L, 32L, 44L, 93L, 125L)) {
++        if (at() < 32L || at() > 127L) fail()
++        cursor$position <- cursor$position + 1L
++      }
++      if (cursor$position == start) fail()
++      token <- rawToChar(as.raw(bytes[seq.int(start, cursor$position - 1L)]))
++      if (token == "null") {
++        return(NULL)
++      }
++      if (token == "true") {
++        return(TRUE)
++      }
++      if (token == "false") {
++        return(FALSE)
++      }
++      if (!grepl("^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?\\z", token, perl = TRUE)) fail()
++      structure(token, class = "oba_vp_number_token")
++    }
++  }
++  result <- value()
++  space()
++  if (cursor$position <= size) fail()
++  result
++}
+diff --git a/packages/r/conformance/evaluate.R b/packages/r/conformance/evaluate.R
+index 7f00c4f6..b3da393f 100644
+--- a/packages/r/conformance/evaluate.R
++++ b/packages/r/conformance/evaluate.R
+@@ -15,7 +15,8 @@ rule <- option("--rule")
+ input <- option("--input")
+ if (is.null(out) || is.null(rule) || is.null(input)) stop("--rule --input --out required")
+ apar_selector <- startsWith(rule, "apar.")
+-if (!apar_selector && file.exists(out)) unlink(out)
++vpacc_selector <- startsWith(rule, "vpacc.")
++if (!apar_selector && !vpacc_selector && file.exists(out)) unlink(out)
+ namespace <- asNamespace("openbuildinganalytics")
+ lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
+ lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+@@ -24,6 +25,20 @@ source_profile <- !is.null(card$pipeline$profile)
+ apar <- !is.null(card$pipeline$apar)
+ capture <- "--diagnostics" %in% args
+ streaming <- "--streaming" %in% args
++if (vpacc_selector) {
++  # --input is the complete lexical VPACC request, not canonical CSV. Availability
++  # precedes opening it or handling output; the generic routes remain batch_only.
++  lookup(".oba_vp_admission")(rule)
++  if (streaming) lookup(".oba_vp_generic")(rule)
++  if (file.exists(out)) stop("refusing an existing VPACC result")
++  if (!is.null(option("--params"))) stop("VPACC params belong in the JSON request")
++  request <- readBin(input, "raw", n = file.info(input)$size)
++  actual <- lookup("oba_run_vpacc_json")(rule, request)
++  lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
++  connection <- file(out, open = "wx", encoding = "UTF-8")
++  tryCatch(writeLines(actual, connection, useBytes = TRUE), finally = close(connection))
++  quit(status = 0L)
++}
+ if (apar) {
+   lookup(".oba_apar_admission")(rule, streaming)
+   if (lookup(".oba_apar_output_exists")(out)) {
+diff --git a/packages/r/conformance/run.R b/packages/r/conformance/run.R
+index 65eca80b..b0c126c0 100644
+--- a/packages/r/conformance/run.R
++++ b/packages/r/conformance/run.R
+@@ -45,7 +45,16 @@ load <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)
+ logical_series <- function(values) vapply(values, function(x) if (is.null(x)) NA else as.logical(x), NA)
+ results <- list()
+ identities <- character()
++source(file.path(root, "packages/r/conformance/vpacc.R"))
+ for (id in ids) {
++  if (!is.null(native_describe(id)$pipeline$vpacc)) {
++    batch <- vpacc_conformance(root, id, namespace)
++    keys <- vapply(batch, function(row) paste(row$ruleId, row$caseId, sep = "/"), "")
++    if (anyDuplicated(keys) || any(keys %in% identities)) stop("duplicate VPACC conformance case identity")
++    identities <- c(identities, keys)
++    results <- c(results, batch)
++    next
++  }
+   vector_path <- file.path(root, "rules", folders[[id]], "vectors")
+   cases <- sort(list.files(vector_path, pattern = "^case.json$", recursive = TRUE, full.names = TRUE))
+   for (path in cases) {
+diff --git a/packages/r/conformance/vpacc.R b/packages/r/conformance/vpacc.R
+new file mode 100644
+index 00000000..814a45e3
+--- /dev/null
++++ b/packages/r/conformance/vpacc.R
+@@ -0,0 +1,117 @@
++# Installed public API and independently pinned rich expectations; no recurrence.
++vpacc_read <- function(path, namespace) {
++  bytes <- readBin(path, "raw", n = file.info(path)$size)
++  base::get(".oba_vp_json_parse", envir = namespace, inherits = FALSE)(bytes)
++}
++
++vpacc_same <- function(actual, expected, namespace) {
++  token <- inherits(expected, "oba_vp_number_token")
++  real <- base::get(".oba_vp_real", envir = namespace, inherits = FALSE)
++  if (token) {
++    expected <- base::get(".oba_vp_number", envir = namespace, inherits = FALSE)(expected, TRUE)
++    return(real(actual) && is.finite(actual) && is.finite(expected) &&
++      identical(writeBin(as.double(actual), raw(), size = 8L, endian = "big"),
++                writeBin(expected, raw(), size = 8L, endian = "big")))
++  }
++  if (is.null(actual) || is.null(expected)) return(is.null(actual) && is.null(expected))
++  lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
++  wire_string <- lookup(".oba_vp_wire_string")
++  if (wire_string(actual) || wire_string(expected)) {
++    string <- lookup(".oba_vp_string")
++    return(string(actual, TRUE) && string(expected, TRUE) &&
++      lookup(".oba_vp_text_equal")(actual, expected))
++  }
++  if (is.list(expected)) {
++    if (!is.list(actual)) return(FALSE)
++    kind <- function(value) {
++      if (lookup(".oba_vp_wire_object")(value) || inherits(value, "oba_vp_json_object")) return("object")
++      if (inherits(value, "oba_vp_json_array")) return("array")
++      if (!is.null(names(value))) "object" else "array"
++    }
++    if (!identical(kind(actual), kind(expected))) return(FALSE)
++    if (kind(expected) == "object") {
++      keys <- lookup(".oba_vp_key_list")(expected, TRUE)
++      actual_keys <- lookup(".oba_vp_key_list")(actual, TRUE)
++      if (length(keys) != length(actual_keys)) return(FALSE)
++      if ((!lookup(".oba_vp_wire_object")(actual) &&
++           (anyNA(names(actual)) || anyDuplicated(names(actual))))) return(FALSE)
++      get <- lookup(".oba_vp_get")
++      has <- lookup(".oba_vp_has")
++      return(all(vapply(keys, function(key) {
++        has(actual, key, TRUE) && vpacc_same(get(actual, key, TRUE), get(expected, key, TRUE), namespace)
++      }, FALSE)))
++    }
++    if (!is.null(names(actual)) || length(actual) != length(expected)) return(FALSE)
++    return(all(vapply(seq_along(expected), function(i) vpacc_same(actual[[i]], expected[[i]], namespace), FALSE)))
++  }
++  identical(actual, expected)
++}
++
++vpacc_conformance <- function(root, id, namespace) {
++  lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
++  lookup(".oba_vp_admission")(id)
++  ledger_path <- file.path(root, "docs/evidence/vpacc-rich-hand-contracts/_generated/case-ledger.json")
++  if (digest::digest(file = ledger_path, algo = "sha256") !=
++      "5c6189965d2cb86e7c61ff8304162913b16689ea290239c5e73bc5100c967650") {
++    stop("VPACC rich hand ledger checksum mismatch")
++  }
++  ledger <- jsonlite::fromJSON(ledger_path, simplifyVector = FALSE)
++  if (length(ledger) != 73L || anyDuplicated(vapply(ledger, `[[`, "", "case"))) {
++    stop("VPACC hand membership differs from frozen 73 histories")
++  }
++  results <- list()
++  for (record in ledger) {
++    case_path <- file.path(root, record$sourceCase)
++    case <- vpacc_read(case_path, namespace)
++    if (!identical(case$vpaccBinding$channel, id)) next
++    expected_path <- file.path(root, record$richExpected)
++    if (digest::digest(file = expected_path, algo = "sha256") != record$richExpectedSha256) {
++      stop("VPACC rich expected checksum mismatch")
++    }
++    expected <- vpacc_read(expected_path, namespace)
++    folder <- dirname(case_path)
++    actual <- tryCatch({
++      # Admission's metadata phases still own errors before deferred CSV access.
++      floor <- lookup(".oba_vp_params")(case$params, TRUE)
++      registry <- lookup(".oba_vp_registry")(id)
++      common <- lookup(".oba_vp_common")(case$vpaccBinding, id, registry, TRUE)
++      if (common$available) {
++        if (id == "vpacc.reheat-differential") lookup(".oba_vp_thermal_pair")(case$vpaccBinding, TRUE)
++        lookup(".oba_vp_roles")(case$vpaccBinding, registry, TRUE)
++        lookup(".oba_vp_calibration")(case$vpaccBinding, id, registry, common, TRUE)
++      }
++      selector <- case[["typedInput", exact = TRUE]]
++      frame <- if (!common$available) NULL else if (!is.null(selector))
++        vpacc_read(file.path(folder, selector$path), namespace) else lookup(".oba_vp_csv")(file.path(folder, "input.csv"))
++      request <- list(frame = frame, params = case$params, vpaccBinding = case$vpaccBinding)
++      text <- lookup("oba_run_vpacc_json")(id, lookup(".oba_vp_json_write")(request, TRUE))
++      decoded <- lookup(".oba_vp_json_parse")(text)
++      # Keep the comparison's actual numbers as binary64 and JSON kinds intact.
++      convert <- function(value) {
++        if (inherits(value, "oba_vp_number_token")) return(lookup(".oba_vp_number")(value, TRUE))
++        if (lookup(".oba_vp_wire_string")(value)) return(value)
++        if (lookup(".oba_vp_wire_object")(value)) {
++          return(lookup(".oba_vp_map")(lookup(".oba_vp_key_list")(value, TRUE),
++            lapply(lookup(".oba_vp_map_values")(value, TRUE), convert)))
++        }
++        if (is.list(value)) {
++          out <- lapply(value, convert)
++          attributes(out) <- attributes(value)
++          return(out)
++        }
++        value
++      }
++      convert(decoded)
++    }, oba_vpacc_error = function(error) {
++      list(policyId = lookup(".oba_vp_policy")(), error = list(code = error$code, path = error$path))
++    })
++    pass <- vpacc_same(actual, expected, namespace)
++    results[[length(results) + 1L]] <- list(
++      ruleId = id, caseId = case$id, level = 2L, pass = pass,
++      differences = I(if (pass) character() else "full rich VPACC output differs"),
++      implementationVersion = as.character(packageVersion("openbuildinganalytics")), runtimeVersion = R.version.string
++    )
++  }
++  if (!length(results)) stop("VPACC hand ledger has no selected histories")
++  results
++}
+diff --git a/packages/r/man/oba_run_vpacc.Rd b/packages/r/man/oba_run_vpacc.Rd
+new file mode 100644
+index 00000000..e817db7f
+--- /dev/null
++++ b/packages/r/man/oba_run_vpacc.Rd
+@@ -0,0 +1,30 @@
++% Generated by roxygen2: do not edit by hand
++% Please edit documentation in R/vpacc-api.R
++\name{oba_run_vpacc}
++\alias{oba_run_vpacc}
++\title{Evaluate one explicitly commissioned VPACC channel batch}
++\usage{
++oba_run_vpacc(rule_id, frame, vpacc_binding, params = list())
++}
++\arguments{
++\item{rule_id}{One of the three fixed VPACC channel identifiers.}
++
++\item{frame}{Original-order wire list with timestamps, equipment_ids and named
++columns, or a data frame with explicit timestamp_utc and equipment_id columns.
++Clocks are exact UTC calendar strings or individually unique binary64-second
++microtick coordinates. POSIXct/POSIXlt are never implicitly converted.}
++
++\item{vpacc_binding}{Explicit own-equipment topology, roles, occupancy encoding
++and commissioned calibration. No calibration defaults or fitting are supplied.}
++
++\item{params}{Optional coverageFloor reporting override, default zero.}
++}
++\value{
++Exactly policyId, raw, confirmed, diagnostics and summary. Typed native
++  refusals have class oba_vpacc_error and code/path. Unavailable cards raise
++  oba_not_implemented before inspecting payloads. Educational reference
++  screening logic; these results are not commissioned controls or certificates.
++}
++\description{
++Evaluate one explicitly commissioned VPACC channel batch
++}
+diff --git a/packages/r/man/oba_run_vpacc_json.Rd b/packages/r/man/oba_run_vpacc_json.Rd
+new file mode 100644
+index 00000000..4524cc3b
+--- /dev/null
++++ b/packages/r/man/oba_run_vpacc_json.Rd
+@@ -0,0 +1,23 @@
++% Generated by roxygen2: do not edit by hand
++% Please edit documentation in R/vpacc-api.R
++\name{oba_run_vpacc_json}
++\alias{oba_run_vpacc_json}
++\title{Evaluate a VPACC lexical JSON request}
++\usage{
++oba_run_vpacc_json(rule_id, request_json)
++}
++\arguments{
++\item{rule_id}{Separately selected fixed channel ID; embedded ruleId is metadata.}
++
++\item{request_json}{One JSON request object containing frame, vpaccBinding and
++optional params. Accepts plain scalar text, exact scalar class-json text or
++unclassed raw UTF8 bytes. Marked non-UTF8 host text must be explicitly
++converted by the caller. Numbers retain kind until their consuming phase.}
++}
++\value{
++A JSON string containing the full native success or code/path refusal
++  envelope. Availability remains a typed exception outside the native wire ABI.
++}
++\description{
++Evaluate a VPACC lexical JSON request
++}
+diff --git a/packages/r/tests/testthat/fixtures/vpacc/_generated/exact-decimal-controls.json b/packages/r/tests/testthat/fixtures/vpacc/_generated/exact-decimal-controls.json
+new file mode 100644
+index 00000000..612127e3
+--- /dev/null
++++ b/packages/r/tests/testthat/fixtures/vpacc/_generated/exact-decimal-controls.json
+@@ -0,0 +1,603 @@
++{
++  "authority": "IEEE754 binary64 bit decomposition; independent Pythonstdlib Decimal.from_float exact rational, no evaluator/formatter import",
++  "scope": "finite boundary/neighbor controls, not exhaustive finite-bit test; exactness invariant remains required",
++  "beforeOwnedExactDecimalHelper": true,
++  "count": 85,
++  "cases": [
++    {
++      "bits": "0000000000000000",
++      "expectedExactDecimal": "0",
++      "expectedRoundtripBits": "0000000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0000000000000001",
++      "expectedExactDecimal": "4.940656458412465441765687928682213723650598026143247644255856825006755072702087518652998363616359923797965646954457177309266567103559397963987747960107818781263007131903114045278458171678489821036887186360569987307230500063874091535649843873124733972731696151400317153853980741262385655911710266585566867681870395603106249319452715914924553293054565444011274801297099995419319894090804165633245247571478690147267801593552386115501348035264934720193790268107107491703332226844753335720832431936092382893458368060106011506169809753078342277318329247904982524730776375927247874656084778203734469699533647017972677717585125660551199131504891101451037862738167250955837389733598993664809941164205702637090279242767544565229087538682506419718265533447265625E-324",
++      "expectedRoundtripBits": "0000000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0008000000000000",
++      "expectedExactDecimal": "1.1125369292536006915451163586662020321096079902311659152766637084436022174069590979271415795062555102820336698655179055025762170807767300544280061926888594105653889967660011652398050737212918180359607825234712518671041876254033253083290794743602455899842958198242503179543850591524373998904438768749747257902258025254576999282912354093225567689679024960579905428830259962166760571761950743978498047956444458014963207555317331566968317387932565146858810236628158907428321754360614143188210224234057038069557385314008449266220550120807237108092835830752700771425423583764509515806613894483648536865616670434944915875339194234630463869889864293298274705456845477030682337843511993391576453404923086054623126983642578125E-308",
++      "expectedRoundtripBits": "0008000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "000fffffffffffff",
++      "expectedExactDecimal": "2.2250738585072008890245868760858598876504231122409594654935248025624400092282356951787758888037591552642309780950434312085877387158357291821993020294379224223559819827501242041788969571311791082261043971979604000454897391938079198936081525613113376149842043271751033627391549782731594143828136275113838604094249464942286316695429105080201815926642134996606517803095075913058719846423906068637102005108723282784678843631944515866135041223479014792369585208321597621066375401613736583044193603714778355306682834535634005074073040135602968046375918583163124224521599262546494300836851861719422417646455137135420132217031370496583210154654068035397417906022589503023501937519773030945763173210852507299305089761582519159720757232455434770912461317493580281734466552734375E-308",
++      "expectedRoundtripBits": "000fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0010000000000000",
++      "expectedExactDecimal": "2.225073858507201383090232717332404064219215980462331830553327416887204434813918195854283159012511020564067339731035811005152434161553460108856012385377718821130777993532002330479610147442583636071921565046942503734208375250806650616658158948720491179968591639648500635908770118304874799780887753749949451580451605050915399856582470818645113537935804992115981085766051992433352114352390148795699609591288891602992641511063466313393663477586513029371762047325631781485664350872122828637642044846811407613911477062801689853244110024161447421618567166150540154285084716752901903161322778896729707373123334086988983175067838846926092773977972858659654941091369095406136467568702398678315290680984617210924625396728515625E-308",
++      "expectedRoundtripBits": "0010000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0010000000000001",
++      "expectedExactDecimal": "2.2250738585072018771558785585789482407880088486837041956131300312119688603996006965297904292212628858639037013670281908017171296072711910355127227413175152199055740043138804567803233377539881639177387328959246074229270113078053813397081653361296447449529789521218979090783852583365901851789618799885150427514782636076021680436220311292700454832073964845713103912225963935608322440623896907276890186717054549275173986589324810401738228328251245795065655738191038008646911615828719989708647293221449796971546706720399791990809160347625980385995424739847678861180095072511543762389603716215171729816011544604359531284325406441938645324905389137795680915804792405099227413854274942620542640408839836919187418172987793340279242767544565229087538682506419718265533447265625E-308",
++      "expectedRoundtripBits": "0010000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0018000000000000",
++      "expectedExactDecimal": "3.3376107877608020746353490759986060963288239706934977458299911253308066522208772937814247385187665308461010095965537165077286512423301901632840185780665782316961669902980034957194152211638754541078823475704137556013125628762099759249872384230807367699528874594727509538631551774573121996713316306249241773706774075763730997848737062279676703069037074881739716286490779886500281715285852231935494143869333374044889622665951994700904952163797695440576430709884476722284965263081842429564630672702171114208672155942025347798661650362421711324278507492258102314276270751293528547419841683450945610596850011304834747626017582703891391609669592879894824116370536431092047013530535980174729360214769258163869380950927734375E-308",
++      "expectedRoundtripBits": "0018000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "001fffffffffffff",
++      "expectedExactDecimal": "4.4501477170144022721148195934182639518696390927032912960468522194496444440421538910330590478162701758282983178260792422137401728773891892910553144148156412434867599762821265346585071045737627442980259622449029037796981144446145705102663115100318287949527959668236039986479250965780342141637013812613333119898765515451440315261253813266652951306000184917766328660755595837392240989947807556594098101021612198814605258742579179000071675999344145086087205681577915435923018910334964869420614052182892431445797605163650903606514140377217442262561590244668525767372446430075513332450079650686719491377688478005309963967709758965844137894433796621993967316936280457084866613206797017728916080020698679408551343728867675409720757232455434770912461317493580281734466552734375E-308",
++      "expectedRoundtripBits": "001fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0020000000000000",
++      "expectedExactDecimal": "4.45014771701440276618046543466480812843843196092466366110665483377440886962783639170856631802502204112813467946207162201030486832310692021771202477075543764226155598706400466095922029488516727214384313009388500746841675050161330123331631789744098235993718327929700127181754023660974959956177550749989890316090321010183079971316494163729022707587160998423196217153210398486670422870478029759139921918257778320598528302212693262678732695517302605874352409465126356297132870174424565727528408969362281522782295412560337970648822004832289484323713433230108030857016943350580380632264555779345941474624666817397796635013567769385218554795594571731930988218273819081227293513740479735663058136196923442184925079345703125E-308",
++      "expectedRoundtripBits": "0020000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0020000000000001",
++      "expectedExactDecimal": "4.450147717014403754311757117157896481576017697367408391226260062423937720799201393059580858442525771727807402734056381603434259214542382071025445482635030439811148008627760913560646675507976327835477465791849214845854022615610762679416330672259289489905957904243795818156770516673180370357923759977030085502956527215204336087244062258540090966414792969142620782445192787121664488124779381455378037343410909855034797317864962080347645665650249159013131147638207601729382323165743997941729458644289959394309341344079958398161832069525196077199084947969535772236019014502308752477920743243034345963202308920871906256865081288387729064981077827559136183160958481019845482770854988524108528081767967383837483634597558668055848553508913045817507736501283943653106689453125E-308",
++      "expectedRoundtripBits": "0020000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "0028000000000000",
++      "expectedExactDecimal": "6.675221575521604149270698151997212192657647941386995491659982250661613304441754587562849477037533061692202019193107433015457302484660380326568037156133156463392333980596006991438830442327750908215764695140827511202625125752419951849974476846161473539905774918945501907726310354914624399342663261249848354741354815152746199569747412455935340613807414976347943257298155977300056343057170446387098828773866674808977924533190398940180990432759539088115286141976895344456993052616368485912926134540434222841734431188405069559732330072484342264855701498451620462855254150258705709483968336690189122119370002260966949525203516540778278321933918575978964823274107286218409402706107196034945872042953851632773876190185546875E-308",
++      "expectedRoundtripBits": "0028000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "002fffffffffffff",
++      "expectedExactDecimal": "8.900295434028804544229639186836527903739278185406582592093704438899288888084307782066118095632540351656596635652158484427480345754778378582110628829631282486973519952564253069317014209147525488596051924489805807559396228889229141020532623020063657589905591933647207997295850193156068428327402762522666623979753103090288063052250762653330590261200036983553265732151119167478448197989561511318819620204322439762921051748515835800014335199868829017217441136315583087184603782066992973884122810436578486289159521032730180721302828075443488452512318048933705153474489286015102666490015930137343898275537695601061992793541951793168827578886759324398793463387256091416973322641359403545783216004139735881710268745773535081944151446491086954182492263498716056346893310546875E-308",
++      "expectedRoundtripBits": "002fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "1ff0000000000000",
++      "expectedExactDecimal": "7.458340731200206743290965315462933837376471534600406894271518333206278385070118304936174890400427803361511603255836101453412728095225302660486164829592084691481260792318781377495204074266435262941446554365063914765414217260588507120031686823003222742297563699265350215337206058336516628646003612927433551846968657326499008153319891789578832685947418212890625E-155",
++      "expectedRoundtripBits": "1ff0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "1ff0000000000001",
++      "expectedExactDecimal": "7.4583407312002083993752863710819675932700404307749099468969967386429979543289445075937023325791820403347687889897133876160764627731612261971215290856681731733905482214988682435738273761967140391040935944328880574485990055020601183152568334492801291523970008724149653693177797957943354317233861178380262041951606188649921629282640470612904322766682584553061121529312000634492907380490578361786901950836181640625E-155",
++      "expectedRoundtripBits": "1ff0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "1ff8000000000000",
++      "expectedExactDecimal": "1.11875110968003101149364479731944007560647073019006103414072774998094175776051774574042623356006417050422674048837541521801190921428379539907292472443881270372218911884781720662428061113996528944121698315475958721481213258908827606800475302345048341134463455488980253230058090875047749429690054193911503277704529859897485122299798376843682490289211273193359375E-154",
++      "expectedRoundtripBits": "1ff8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "1fffffffffffffff",
++      "expectedExactDecimal": "1.49166814624004118304976095753068339188593741730263107359175582609758372008814104072148223386221013697497660207777949167441617215125146817843369654031080809010532341554574758889117848466025917497202460686623036868476436462797054030448382270197295390744956902253810852766938383792152144542146247209442744513457453531145048615316956283074460657811739961833657628470687999365507092619509421638213098049163818359375E-154",
++      "expectedRoundtripBits": "1fffffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3e7ad7f29abcaf48",
++      "expectedExactDecimal": "9.99999999999999954748111825886258685613938723690807819366455078125E-8",
++      "expectedRoundtripBits": "3e7ad7f29abcaf48",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fb9999999999999",
++      "expectedExactDecimal": "0.09999999999999999167332731531132594682276248931884765625",
++      "expectedRoundtripBits": "3fb9999999999999",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fb999999999999a",
++      "expectedExactDecimal": "0.1000000000000000055511151231257827021181583404541015625",
++      "expectedRoundtripBits": "3fb999999999999a",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fb999999999999b",
++      "expectedExactDecimal": "0.10000000000000001942890293094023945741355419158935546875",
++      "expectedRoundtripBits": "3fb999999999999b",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fc0000000000000",
++      "expectedExactDecimal": "0.125",
++      "expectedRoundtripBits": "3fc0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fe0000000000000",
++      "expectedExactDecimal": "0.5",
++      "expectedRoundtripBits": "3fe0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fe0000000000001",
++      "expectedExactDecimal": "0.50000000000000011102230246251565404236316680908203125",
++      "expectedRoundtripBits": "3fe0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fe8000000000000",
++      "expectedExactDecimal": "0.75",
++      "expectedRoundtripBits": "3fe8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fefffffffffffff",
++      "expectedExactDecimal": "0.99999999999999988897769753748434595763683319091796875",
++      "expectedRoundtripBits": "3fefffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3ff0000000000000",
++      "expectedExactDecimal": "1",
++      "expectedRoundtripBits": "3ff0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3ff0000000000001",
++      "expectedExactDecimal": "1.0000000000000002220446049250313080847263336181640625",
++      "expectedRoundtripBits": "3ff0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3ff8000000000000",
++      "expectedExactDecimal": "1.5",
++      "expectedRoundtripBits": "3ff8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "3fffffffffffffff",
++      "expectedExactDecimal": "1.9999999999999997779553950749686919152736663818359375",
++      "expectedRoundtripBits": "3fffffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "4000000000000000",
++      "expectedExactDecimal": "2",
++      "expectedRoundtripBits": "4000000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "4000000000000001",
++      "expectedExactDecimal": "2.000000000000000444089209850062616169452667236328125",
++      "expectedRoundtripBits": "4000000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "4008000000000000",
++      "expectedExactDecimal": "3",
++      "expectedRoundtripBits": "4008000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "400fffffffffffff",
++      "expectedExactDecimal": "3.999999999999999555910790149937383830547332763671875",
++      "expectedRoundtripBits": "400fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "5ff0000000000000",
++      "expectedExactDecimal": "13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186486050853753882811946569946433649006084096",
++      "expectedRoundtripBits": "5ff0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "5ff0000000000001",
++      "expectedExactDecimal": "13407807929942600076705439713011669817509682929858966090238574818976538943057402820700398410644797371768575581762050587737042382078211385704161919811715072",
++      "expectedRoundtripBits": "5ff0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "5ff8000000000000",
++      "expectedExactDecimal": "20111711894913895649361037497308769191219048730888590066585342165582646045110320465202811447250355141535047787279729076280630824217919854919650473509126144",
++      "expectedRoundtripBits": "5ff8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "5fffffffffffffff",
++      "expectedExactDecimal": "26815615859885191222016635281605868564928414531918214042932109512188753147163238109705224483855912911301519992797407564824219266357628324135139027206537216",
++      "expectedRoundtripBits": "5fffffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fd0000000000000",
++      "expectedExactDecimal": "44942328371557897693232629769725618340449424473557664318357520289433168951375240783177119330601884005280028469967848339414697442203604155623211857659868531094441973356216371319075554900311523529863270738021251442209537670585615720368478277635206809290837627671146574559986811484619929076208839082406056034304",
++      "expectedRoundtripBits": "7fd0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fd0000000000001",
++      "expectedExactDecimal": "44942328371557907672434177443324676622312989657750494655613822466720876464111452969236578675422212930069855933146353786126931663166080375485401799627836834790300964780373472919103919655739906117551877959836187355476321393305235687022530553239558753735113969911367362095591345863400137288001315234126105673728",
++      "expectedRoundtripBits": "7fd0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fd8000000000000",
++      "expectedExactDecimal": "67413492557336846539848944654588427510674136710336496477536280434149753427062861174765678995902826007920042704951772509122046163305406233434817786489802796641662960034324556978613332350467285294794906107031877163314306505878423580552717416452810213936256441506719861839980217226929893614313258623609084051456",
++      "expectedRoundtripBits": "7fd8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fdfffffffffffff",
++      "expectedExactDecimal": "89884656743115785407263711865852178399035283762922498299458738401578630390014269380294779316383439085770229476757191232117160663444732091384233773351768758493024955288275641038122745045194664472037934254227566971152291618451611474082904279666061674137398913102072361584369088590459649940625202013092062429184",
++      "expectedRoundtripBits": "7fdfffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fe0000000000000",
++      "expectedExactDecimal": "89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608",
++      "expectedRoundtripBits": "7fe0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fe0000000000001",
++      "expectedExactDecimal": "89884656743115815344868354886649353244625979315500989311227644933441752928222905938473157350844425860139711866292707572253863326332160750970803599255673669580601929560746945838207839311479812235103755919672374710952642786610471374045061106479117507470227939822734724191182691726800274576002630468252211347456",
++      "expectedRoundtripBits": "7fe0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fe8000000000000",
++      "expectedExactDecimal": "134826985114673693079697889309176855021348273420672992955072560868299506854125722349531357991805652015840085409903545018244092326610812466869635572979605593283325920068649113957226664700934570589589812214063754326628613011756847161105434832905620427872512883013439723679960434453859787228626517247218168102912",
++      "expectedRoundtripBits": "7fe8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "7fefffffffffffff",
++      "expectedExactDecimal": "179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368",
++      "expectedRoundtripBits": "7fefffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8000000000000000",
++      "expectedExactDecimal": "-0",
++      "expectedRoundtripBits": "8000000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8000000000000001",
++      "expectedExactDecimal": "-4.940656458412465441765687928682213723650598026143247644255856825006755072702087518652998363616359923797965646954457177309266567103559397963987747960107818781263007131903114045278458171678489821036887186360569987307230500063874091535649843873124733972731696151400317153853980741262385655911710266585566867681870395603106249319452715914924553293054565444011274801297099995419319894090804165633245247571478690147267801593552386115501348035264934720193790268107107491703332226844753335720832431936092382893458368060106011506169809753078342277318329247904982524730776375927247874656084778203734469699533647017972677717585125660551199131504891101451037862738167250955837389733598993664809941164205702637090279242767544565229087538682506419718265533447265625E-324",
++      "expectedRoundtripBits": "8000000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8008000000000000",
++      "expectedExactDecimal": "-1.1125369292536006915451163586662020321096079902311659152766637084436022174069590979271415795062555102820336698655179055025762170807767300544280061926888594105653889967660011652398050737212918180359607825234712518671041876254033253083290794743602455899842958198242503179543850591524373998904438768749747257902258025254576999282912354093225567689679024960579905428830259962166760571761950743978498047956444458014963207555317331566968317387932565146858810236628158907428321754360614143188210224234057038069557385314008449266220550120807237108092835830752700771425423583764509515806613894483648536865616670434944915875339194234630463869889864293298274705456845477030682337843511993391576453404923086054623126983642578125E-308",
++      "expectedRoundtripBits": "8008000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "800fffffffffffff",
++      "expectedExactDecimal": "-2.2250738585072008890245868760858598876504231122409594654935248025624400092282356951787758888037591552642309780950434312085877387158357291821993020294379224223559819827501242041788969571311791082261043971979604000454897391938079198936081525613113376149842043271751033627391549782731594143828136275113838604094249464942286316695429105080201815926642134996606517803095075913058719846423906068637102005108723282784678843631944515866135041223479014792369585208321597621066375401613736583044193603714778355306682834535634005074073040135602968046375918583163124224521599262546494300836851861719422417646455137135420132217031370496583210154654068035397417906022589503023501937519773030945763173210852507299305089761582519159720757232455434770912461317493580281734466552734375E-308",
++      "expectedRoundtripBits": "800fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8010000000000000",
++      "expectedExactDecimal": "-2.225073858507201383090232717332404064219215980462331830553327416887204434813918195854283159012511020564067339731035811005152434161553460108856012385377718821130777993532002330479610147442583636071921565046942503734208375250806650616658158948720491179968591639648500635908770118304874799780887753749949451580451605050915399856582470818645113537935804992115981085766051992433352114352390148795699609591288891602992641511063466313393663477586513029371762047325631781485664350872122828637642044846811407613911477062801689853244110024161447421618567166150540154285084716752901903161322778896729707373123334086988983175067838846926092773977972858659654941091369095406136467568702398678315290680984617210924625396728515625E-308",
++      "expectedRoundtripBits": "8010000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8010000000000001",
++      "expectedExactDecimal": "-2.2250738585072018771558785585789482407880088486837041956131300312119688603996006965297904292212628858639037013670281908017171296072711910355127227413175152199055740043138804567803233377539881639177387328959246074229270113078053813397081653361296447449529789521218979090783852583365901851789618799885150427514782636076021680436220311292700454832073964845713103912225963935608322440623896907276890186717054549275173986589324810401738228328251245795065655738191038008646911615828719989708647293221449796971546706720399791990809160347625980385995424739847678861180095072511543762389603716215171729816011544604359531284325406441938645324905389137795680915804792405099227413854274942620542640408839836919187418172987793340279242767544565229087538682506419718265533447265625E-308",
++      "expectedRoundtripBits": "8010000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8018000000000000",
++      "expectedExactDecimal": "-3.3376107877608020746353490759986060963288239706934977458299911253308066522208772937814247385187665308461010095965537165077286512423301901632840185780665782316961669902980034957194152211638754541078823475704137556013125628762099759249872384230807367699528874594727509538631551774573121996713316306249241773706774075763730997848737062279676703069037074881739716286490779886500281715285852231935494143869333374044889622665951994700904952163797695440576430709884476722284965263081842429564630672702171114208672155942025347798661650362421711324278507492258102314276270751293528547419841683450945610596850011304834747626017582703891391609669592879894824116370536431092047013530535980174729360214769258163869380950927734375E-308",
++      "expectedRoundtripBits": "8018000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "801fffffffffffff",
++      "expectedExactDecimal": "-4.4501477170144022721148195934182639518696390927032912960468522194496444440421538910330590478162701758282983178260792422137401728773891892910553144148156412434867599762821265346585071045737627442980259622449029037796981144446145705102663115100318287949527959668236039986479250965780342141637013812613333119898765515451440315261253813266652951306000184917766328660755595837392240989947807556594098101021612198814605258742579179000071675999344145086087205681577915435923018910334964869420614052182892431445797605163650903606514140377217442262561590244668525767372446430075513332450079650686719491377688478005309963967709758965844137894433796621993967316936280457084866613206797017728916080020698679408551343728867675409720757232455434770912461317493580281734466552734375E-308",
++      "expectedRoundtripBits": "801fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8020000000000000",
++      "expectedExactDecimal": "-4.45014771701440276618046543466480812843843196092466366110665483377440886962783639170856631802502204112813467946207162201030486832310692021771202477075543764226155598706400466095922029488516727214384313009388500746841675050161330123331631789744098235993718327929700127181754023660974959956177550749989890316090321010183079971316494163729022707587160998423196217153210398486670422870478029759139921918257778320598528302212693262678732695517302605874352409465126356297132870174424565727528408969362281522782295412560337970648822004832289484323713433230108030857016943350580380632264555779345941474624666817397796635013567769385218554795594571731930988218273819081227293513740479735663058136196923442184925079345703125E-308",
++      "expectedRoundtripBits": "8020000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8020000000000001",
++      "expectedExactDecimal": "-4.450147717014403754311757117157896481576017697367408391226260062423937720799201393059580858442525771727807402734056381603434259214542382071025445482635030439811148008627760913560646675507976327835477465791849214845854022615610762679416330672259289489905957904243795818156770516673180370357923759977030085502956527215204336087244062258540090966414792969142620782445192787121664488124779381455378037343410909855034797317864962080347645665650249159013131147638207601729382323165743997941729458644289959394309341344079958398161832069525196077199084947969535772236019014502308752477920743243034345963202308920871906256865081288387729064981077827559136183160958481019845482770854988524108528081767967383837483634597558668055848553508913045817507736501283943653106689453125E-308",
++      "expectedRoundtripBits": "8020000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "8028000000000000",
++      "expectedExactDecimal": "-6.675221575521604149270698151997212192657647941386995491659982250661613304441754587562849477037533061692202019193107433015457302484660380326568037156133156463392333980596006991438830442327750908215764695140827511202625125752419951849974476846161473539905774918945501907726310354914624399342663261249848354741354815152746199569747412455935340613807414976347943257298155977300056343057170446387098828773866674808977924533190398940180990432759539088115286141976895344456993052616368485912926134540434222841734431188405069559732330072484342264855701498451620462855254150258705709483968336690189122119370002260966949525203516540778278321933918575978964823274107286218409402706107196034945872042953851632773876190185546875E-308",
++      "expectedRoundtripBits": "8028000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "802fffffffffffff",
++      "expectedExactDecimal": "-8.900295434028804544229639186836527903739278185406582592093704438899288888084307782066118095632540351656596635652158484427480345754778378582110628829631282486973519952564253069317014209147525488596051924489805807559396228889229141020532623020063657589905591933647207997295850193156068428327402762522666623979753103090288063052250762653330590261200036983553265732151119167478448197989561511318819620204322439762921051748515835800014335199868829017217441136315583087184603782066992973884122810436578486289159521032730180721302828075443488452512318048933705153474489286015102666490015930137343898275537695601061992793541951793168827578886759324398793463387256091416973322641359403545783216004139735881710268745773535081944151446491086954182492263498716056346893310546875E-308",
++      "expectedRoundtripBits": "802fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "9ff0000000000000",
++      "expectedExactDecimal": "-7.458340731200206743290965315462933837376471534600406894271518333206278385070118304936174890400427803361511603255836101453412728095225302660486164829592084691481260792318781377495204074266435262941446554365063914765414217260588507120031686823003222742297563699265350215337206058336516628646003612927433551846968657326499008153319891789578832685947418212890625E-155",
++      "expectedRoundtripBits": "9ff0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "9ff0000000000001",
++      "expectedExactDecimal": "-7.4583407312002083993752863710819675932700404307749099468969967386429979543289445075937023325791820403347687889897133876160764627731612261971215290856681731733905482214988682435738273761967140391040935944328880574485990055020601183152568334492801291523970008724149653693177797957943354317233861178380262041951606188649921629282640470612904322766682584553061121529312000634492907380490578361786901950836181640625E-155",
++      "expectedRoundtripBits": "9ff0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "9ff8000000000000",
++      "expectedExactDecimal": "-1.11875110968003101149364479731944007560647073019006103414072774998094175776051774574042623356006417050422674048837541521801190921428379539907292472443881270372218911884781720662428061113996528944121698315475958721481213258908827606800475302345048341134463455488980253230058090875047749429690054193911503277704529859897485122299798376843682490289211273193359375E-154",
++      "expectedRoundtripBits": "9ff8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "9fffffffffffffff",
++      "expectedExactDecimal": "-1.49166814624004118304976095753068339188593741730263107359175582609758372008814104072148223386221013697497660207777949167441617215125146817843369654031080809010532341554574758889117848466025917497202460686623036868476436462797054030448382270197295390744956902253810852766938383792152144542146247209442744513457453531145048615316956283074460657811739961833657628470687999365507092619509421638213098049163818359375E-154",
++      "expectedRoundtripBits": "9fffffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bfe0000000000000",
++      "expectedExactDecimal": "-0.5",
++      "expectedRoundtripBits": "bfe0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bfe0000000000001",
++      "expectedExactDecimal": "-0.50000000000000011102230246251565404236316680908203125",
++      "expectedRoundtripBits": "bfe0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bfe8000000000000",
++      "expectedExactDecimal": "-0.75",
++      "expectedRoundtripBits": "bfe8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bfefffffffffffff",
++      "expectedExactDecimal": "-0.99999999999999988897769753748434595763683319091796875",
++      "expectedRoundtripBits": "bfefffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bff0000000000000",
++      "expectedExactDecimal": "-1",
++      "expectedRoundtripBits": "bff0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bff0000000000001",
++      "expectedExactDecimal": "-1.0000000000000002220446049250313080847263336181640625",
++      "expectedRoundtripBits": "bff0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bff8000000000000",
++      "expectedExactDecimal": "-1.5",
++      "expectedRoundtripBits": "bff8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "bfffffffffffffff",
++      "expectedExactDecimal": "-1.9999999999999997779553950749686919152736663818359375",
++      "expectedRoundtripBits": "bfffffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "c000000000000000",
++      "expectedExactDecimal": "-2",
++      "expectedRoundtripBits": "c000000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "c000000000000001",
++      "expectedExactDecimal": "-2.000000000000000444089209850062616169452667236328125",
++      "expectedRoundtripBits": "c000000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "c008000000000000",
++      "expectedExactDecimal": "-3",
++      "expectedRoundtripBits": "c008000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "c00fffffffffffff",
++      "expectedExactDecimal": "-3.999999999999999555910790149937383830547332763671875",
++      "expectedRoundtripBits": "c00fffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "dff0000000000000",
++      "expectedExactDecimal": "-13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186486050853753882811946569946433649006084096",
++      "expectedRoundtripBits": "dff0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "dff0000000000001",
++      "expectedExactDecimal": "-13407807929942600076705439713011669817509682929858966090238574818976538943057402820700398410644797371768575581762050587737042382078211385704161919811715072",
++      "expectedRoundtripBits": "dff0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "dff8000000000000",
++      "expectedExactDecimal": "-20111711894913895649361037497308769191219048730888590066585342165582646045110320465202811447250355141535047787279729076280630824217919854919650473509126144",
++      "expectedRoundtripBits": "dff8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "dfffffffffffffff",
++      "expectedExactDecimal": "-26815615859885191222016635281605868564928414531918214042932109512188753147163238109705224483855912911301519992797407564824219266357628324135139027206537216",
++      "expectedRoundtripBits": "dfffffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffd0000000000000",
++      "expectedExactDecimal": "-44942328371557897693232629769725618340449424473557664318357520289433168951375240783177119330601884005280028469967848339414697442203604155623211857659868531094441973356216371319075554900311523529863270738021251442209537670585615720368478277635206809290837627671146574559986811484619929076208839082406056034304",
++      "expectedRoundtripBits": "ffd0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffd0000000000001",
++      "expectedExactDecimal": "-44942328371557907672434177443324676622312989657750494655613822466720876464111452969236578675422212930069855933146353786126931663166080375485401799627836834790300964780373472919103919655739906117551877959836187355476321393305235687022530553239558753735113969911367362095591345863400137288001315234126105673728",
++      "expectedRoundtripBits": "ffd0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffd8000000000000",
++      "expectedExactDecimal": "-67413492557336846539848944654588427510674136710336496477536280434149753427062861174765678995902826007920042704951772509122046163305406233434817786489802796641662960034324556978613332350467285294794906107031877163314306505878423580552717416452810213936256441506719861839980217226929893614313258623609084051456",
++      "expectedRoundtripBits": "ffd8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffdfffffffffffff",
++      "expectedExactDecimal": "-89884656743115785407263711865852178399035283762922498299458738401578630390014269380294779316383439085770229476757191232117160663444732091384233773351768758493024955288275641038122745045194664472037934254227566971152291618451611474082904279666061674137398913102072361584369088590459649940625202013092062429184",
++      "expectedRoundtripBits": "ffdfffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffe0000000000000",
++      "expectedExactDecimal": "-89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068608",
++      "expectedRoundtripBits": "ffe0000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffe0000000000001",
++      "expectedExactDecimal": "-89884656743115815344868354886649353244625979315500989311227644933441752928222905938473157350844425860139711866292707572253863326332160750970803599255673669580601929560746945838207839311479812235103755919672374710952642786610471374045061106479117507470227939822734724191182691726800274576002630468252211347456",
++      "expectedRoundtripBits": "ffe0000000000001",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffe8000000000000",
++      "expectedExactDecimal": "-134826985114673693079697889309176855021348273420672992955072560868299506854125722349531357991805652015840085409903545018244092326610812466869635572979605593283325920068649113957226664700934570589589812214063754326628613011756847161105434832905620427872512883013439723679960434453859787228626517247218168102912",
++      "expectedRoundtripBits": "ffe8000000000000",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    },
++    {
++      "bits": "ffefffffffffffff",
++      "expectedExactDecimal": "-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368",
++      "expectedRoundtripBits": "ffefffffffffffff",
++      "requireASCIIJSONNumber": true,
++      "requireCallerSettingsUnchanged": true
++    }
++  ]
++}
+diff --git a/packages/r/tests/testthat/fixtures/vpacc/boundary.json b/packages/r/tests/testthat/fixtures/vpacc/boundary.json
+new file mode 100644
+index 00000000..3cb09d53
+--- /dev/null
++++ b/packages/r/tests/testthat/fixtures/vpacc/boundary.json
+@@ -0,0 +1,23 @@
++[
++  {"id":"unknown-before-promises","code":"unknown_rule","path":"/ruleId"},
++  {"id":"params-array","code":"invalid_parameter","path":"/params"},
++  {"id":"params-bad-floor-before-extra","code":"invalid_parameter","path":"/params/coverageFloor"},
++  {"id":"params-escaped-extra","code":"invalid_parameter","path":"/params/a~1b~0c"},
++  {"id":"binding-array","code":"invalid_configuration","path":"/vpaccBinding"},
++  {"id":"policy-before-channel","code":"invalid_configuration","path":"/vpaccBinding/policyId"},
++  {"id":"channel-before-hardware","code":"invalid_configuration","path":"/vpaccBinding/channel"},
++  {"id":"numeric-hardware","code":"invalid_binding","path":"/vpaccBinding/hardwareId"},
++  {"id":"logical-structural-required","code":"invalid_configuration","path":"/vpaccBinding/structural/pressureIndependent"},
++  {"id":"encoding-before-roles","code":"invalid_configuration","path":"/vpaccBinding/occupancyEncoding/kind"},
++  {"id":"roles-presence-before-calibration","code":"invalid_binding","path":"/vpaccBinding/roles"},
++  {"id":"calibration-presence-before-extra","code":"invalid_calibration","path":"/vpaccBinding/calibration"},
++  {"id":"outer-extra-before-structural-return","code":"invalid_configuration","path":"/vpaccBinding/a~1b~0c"},
++  {"id":"deferred-roles-before-sigma","code":"invalid_binding","path":"/vpaccBinding/roles/flow/unit"},
++  {"id":"forged-number-is-not-real","code":"invalid_parameter","path":"/params/coverageFloor"},
++  {"id":"json-syntax-nan","code":"invalid_configuration","path":""},
++  {"id":"json-syntax-trailing","code":"invalid_configuration","path":""},
++  {"id":"json-syntax-leading-zero","code":"invalid_configuration","path":""},
++  {"id":"calendar-trailing-newline","code":"invalid_timestamp","path":"/frame/timestamps/0"},
++  {"id":"clock-nonincrease","code":"invalid_timestamp","path":"/frame/timestamps/1"},
++  {"id":"clock-offgrid","code":"invalid_timestamp","path":"/frame/timestamps/1"}
++]
+diff --git a/packages/r/tests/testthat/fixtures/vpacc/clock.json b/packages/r/tests/testthat/fixtures/vpacc/clock.json
+new file mode 100644
+index 00000000..c3b305dc
+--- /dev/null
++++ b/packages/r/tests/testthat/fixtures/vpacc/clock.json
+@@ -0,0 +1,312 @@
++{
++  "basis": "Integer Gregorian timedelta and exact Fraction.from_float; no evaluator import",
++  "binary64": [
++    {
++      "hex": "0x0.0p+0",
++      "bits": "0000000000000000",
++      "roundedTick": "0",
++      "projectionBits": [
++        "beb0c6f7a0b5ed8d",
++        "0000000000000000",
++        "3eb0c6f7a0b5ed8d"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "-0x0.0p+0",
++      "bits": "8000000000000000",
++      "roundedTick": "0",
++      "projectionBits": [
++        "beb0c6f7a0b5ed8d",
++        "0000000000000000",
++        "3eb0c6f7a0b5ed8d"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "0x1.0000000000000p+0",
++      "bits": "3ff0000000000000",
++      "roundedTick": "1000000",
++      "projectionBits": [
++        "3feffffde7210be9",
++        "3ff0000000000000",
++        "3ff000010c6f7a0b"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "-0x1.0000000000000p+0",
++      "bits": "bff0000000000000",
++      "roundedTick": "-1000000",
++      "projectionBits": [
++        "bff000010c6f7a0b",
++        "bff0000000000000",
++        "bfeffffde7210be9"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "0x1.0c6f7a0b5ed8dp-20",
++      "bits": "3eb0c6f7a0b5ed8d",
++      "roundedTick": "1",
++      "projectionBits": [
++        "0000000000000000",
++        "3eb0c6f7a0b5ed8d",
++        "3ec0c6f7a0b5ed8d"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "-0x1.0c6f7a0b5ed8dp-20",
++      "bits": "beb0c6f7a0b5ed8d",
++      "roundedTick": "-1",
++      "projectionBits": [
++        "bec0c6f7a0b5ed8d",
++        "beb0c6f7a0b5ed8d",
++        "0000000000000000"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "0x0.0000000000001p-1022",
++      "bits": "0000000000000001",
++      "roundedTick": "0",
++      "projectionBits": [
++        "beb0c6f7a0b5ed8d",
++        "0000000000000000",
++        "3eb0c6f7a0b5ed8d"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "-0x0.0000000000001p-1022",
++      "bits": "8000000000000001",
++      "roundedTick": "0",
++      "projectionBits": [
++        "beb0c6f7a0b5ed8d",
++        "0000000000000000",
++        "3eb0c6f7a0b5ed8d"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "0x1.0000000000000p-7",
++      "bits": "3f80000000000000",
++      "roundedTick": "7812",
++      "projectionBits": [
++        "3f7ffe6d58c8eef2",
++        "3f7fff79c842fa51",
++        "3f8000431bde82d8"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "0x1.8000000000000p-6",
++      "bits": "3f98000000000000",
++      "roundedTick": "23438",
++      "projectionBits": [
++        "3f97ffde7210be94",
++        "3f9800218def416c",
++        "3f980064a9cdc444"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "-0x1.0000000000000p-7",
++      "bits": "bf80000000000000",
++      "roundedTick": "-7812",
++      "projectionBits": [
++        "bf8000431bde82d8",
++        "bf7fff79c842fa51",
++        "bf7ffe6d58c8eef2"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "-0x1.8000000000000p-6",
++      "bits": "bf98000000000000",
++      "roundedTick": "-23438",
++      "projectionBits": [
++        "bf980064a9cdc444",
++        "bf9800218def416c",
++        "bf97ffde7210be94"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "0x1.0000000000000p+33",
++      "bits": "4200000000000000",
++      "roundedTick": "8589934592000000",
++      "projectionBits": [
++        "41ffffffffffffff",
++        "4200000000000000",
++        "4200000000000001"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "0x1.0000000000001p+33",
++      "bits": "4200000000000001",
++      "roundedTick": "8589934592000002",
++      "projectionBits": [
++        "4200000000000001",
++        "4200000000000001",
++        "4200000000000002"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "0x1.fffffffffffffp+32",
++      "bits": "41ffffffffffffff",
++      "roundedTick": "8589934591999999",
++      "projectionBits": [
++        "41fffffffffffffe",
++        "41ffffffffffffff",
++        "4200000000000000"
++      ],
++      "accepted": true
++    },
++    {
++      "hex": "0x1.0000000000000p+34",
++      "bits": "4210000000000000",
++      "roundedTick": "17179869184000000",
++      "projectionBits": [
++        "420fffffffffffff",
++        "4210000000000000",
++        "4210000000000000"
++      ],
++      "accepted": false
++    },
++    {
++      "hex": "-0x1.0000000000000p+34",
++      "bits": "c210000000000000",
++      "roundedTick": "-17179869184000000",
++      "projectionBits": [
++        "c210000000000000",
++        "c210000000000000",
++        "c20fffffffffffff"
++      ],
++      "accepted": false
++    }
++  ],
++  "roundEven": [
++    {
++      "numerator": "15625",
++      "denominator": "2",
++      "expected": "7812"
++    },
++    {
++      "numerator": "46875",
++      "denominator": "2",
++      "expected": "23438"
++    },
++    {
++      "numerator": "-15625",
++      "denominator": "2",
++      "expected": "-7812"
++    },
++    {
++      "numerator": "-46875",
++      "denominator": "2",
++      "expected": "-23438"
++    },
++    {
++      "numerator": "1",
++      "denominator": "2",
++      "expected": "0"
++    },
++    {
++      "numerator": "3",
++      "denominator": "2",
++      "expected": "2"
++    },
++    {
++      "numerator": "-1",
++      "denominator": "2",
++      "expected": "0"
++    },
++    {
++      "numerator": "-3",
++      "denominator": "2",
++      "expected": "-2"
++    }
++  ],
++  "calendar": [
++    {
++      "token": "1970-01-01T00:00:00Z",
++      "tick": "0"
++    },
++    {
++      "token": "0001-01-01T00:00:00Z",
++      "tick": "-62135596800000000"
++    },
++    {
++      "token": "0001-01-01T00:00:00.000001Z",
++      "tick": "-62135596799999999"
++    },
++    {
++      "token": "9999-12-31T23:59:59.999999Z",
++      "tick": "253402300799999999"
++    },
++    {
++      "token": "1900-03-01T00:00:00Z",
++      "tick": "-2203891200000000"
++    },
++    {
++      "token": "2000-02-29T00:00:00Z",
++      "tick": "951782400000000"
++    },
++    {
++      "token": "1969-12-31T23:59:59.999999Z",
++      "tick": "-1"
++    },
++    {
++      "token": "1970-01-01T00:00:00.1Z",
++      "tick": "100000"
++    }
++  ],
++  "calendarEquivalent": [
++    {
++      "token": "1970-01-01T00:00:00,000001000Z",
++      "tick": "1"
++    },
++    {
++      "token": "1970-01-01T00:00:00.000001+00:00",
++      "tick": "1"
++    }
++  ],
++  "calendarRefusals": [
++    "1900-02-29T00:00:00Z",
++    "2000-02-30T00:00:00Z",
++    "0000-01-01T00:00:00Z",
++    "10000-01-01T00:00:00Z",
++    "2000-01-01T00:00:60Z",
++    "1970-01-01T00:00:00.0000001Z",
++    "1970-01-01T00:00:00-00:00",
++    "1970-01-01t00:00:00Z",
++    "1970-01-01T00:00:00z",
++    "1970-01-01 00:00:00Z"
++  ],
++  "grid": [
++    {
++      "first": "-62135596799999999",
++      "next": "-62135596739999999",
++      "gap": false
++    },
++    {
++      "first": "253402297199999999",
++      "next": "253402300799999999",
++      "gap": true
++    }
++  ],
++  "lexicalZero": [
++    {
++      "token": "-1e-999",
++      "bits": "8000000000000000"
++    },
++    {
++      "token": "1e-999",
++      "bits": "0000000000000000"
++    }
++  ]
++}
+diff --git a/packages/r/tests/testthat/fixtures/vpacc/empty-object-writer.json b/packages/r/tests/testthat/fixtures/vpacc/empty-object-writer.json
+new file mode 100644
+index 00000000..4e2d8172
+--- /dev/null
++++ b/packages/r/tests/testthat/fixtures/vpacc/empty-object-writer.json
+@@ -0,0 +1,16 @@
++{
++  "basis": "Independent literal JSON grammar and existing key-identity contract, frozen before corrected writer source or probe",
++  "candidateOutputsUsedAsExpected": false,
++  "cases": [
++    {"input":"{}","expected":"{}"},
++    {"input":"[]","expected":"[]"},
++    {"input":"null","expected":"null"},
++    {"input":"{\"params\":{}}","expected":"{\"params\":{}}"},
++    {"input":"{\"params\":{},\"frame\":{\"columns\":{}}}","expected":"{\"params\":{},\"frame\":{\"columns\":{}}}"},
++    {"input":"{\"\":{}}","expected":"{\"\":{}}"},
++    {"input":"[{},[],null]","expected":"[{},[],null]"},
++    {"input":"{\"x\":null}","expected":"{\"x\":null}"},
++    {"input":"{\"x\":[]}","expected":"{\"x\":[]}"},
++    {"input":"{\"x\":{},\"x\":[]}","expected":"{\"x\":[]}"}
++  ]
++}
+diff --git a/packages/r/tests/testthat/fixtures/vpacc/peer-empty-case.json b/packages/r/tests/testthat/fixtures/vpacc/peer-empty-case.json
+new file mode 100644
+index 00000000..3ebec60d
+--- /dev/null
++++ b/packages/r/tests/testthat/fixtures/vpacc/peer-empty-case.json
+@@ -0,0 +1,59 @@
++{
++  "id": "empty",
++  "title": "Empty",
++  "kind": "irregular",
++  "params": {},
++  "pollSeconds": 60,
++  "vpaccBinding": {
++    "policyId": "oba-vpacc-6964-corrected-60s-v1",
++    "channel": "vpacc.airflow",
++    "hardwareId": "toy-pressure-independent-terminal",
++    "structural": {
++      "pressureIndependent": true
++    },
++    "occupancyEncoding": {
++      "kind": "boolean"
++    },
++    "roles": {
++      "flow": {
++        "column": "terminal_air_volume_flow_rate",
++        "unit": "m³/s"
++      },
++      "flowSetpoint": {
++        "column": "terminal_active_air_volume_flow_rate_setpoint",
++        "unit": "m³/s"
++      },
++      "occupied": {
++        "column": "terminal_occupied_operation_status",
++        "unit": "1"
++      }
++    },
++    "calibration": {
++      "hardwareId": "toy-pressure-independent-terminal",
++      "channel": "vpacc.airflow",
++      "errorDefinition": "signed-flow-minus-active-target-v1",
++      "quantity": "volumeFlowRate",
++      "unit": "m³/s",
++      "cadenceSeconds": 60,
++      "mu": 0,
++      "sigma": 1,
++      "kPlus": 3,
++      "kMinus": 3,
++      "hPlus": 5,
++      "hMinus": 5,
++      "provenance": {
++        "kind": "educational-hand-fixture",
++        "trainingInterval": "no real training data",
++        "estimator": "explicit hand choices, never fitted from assessment input"
++      }
++    }
++  },
++  "basis": {
++    "kind": "hand-derived",
++    "derivation": "Valid configuration is checked first. Empty rows carry no held evidence.",
++    "source": "nistir-6964"
++  },
++  "tolerance": {
++    "absoluteSeconds": 0
++  }
++}
+diff --git a/packages/r/tests/testthat/fixtures/vpacc/peer-empty-expected.json b/packages/r/tests/testthat/fixtures/vpacc/peer-empty-expected.json
+new file mode 100644
+index 00000000..989192b9
+--- /dev/null
++++ b/packages/r/tests/testthat/fixtures/vpacc/peer-empty-expected.json
+@@ -0,0 +1,31 @@
++{
++  "policyId": "oba-vpacc-6964-corrected-60s-v1",
++  "raw": [],
++  "confirmed": [],
++  "summary": {
++    "status": "not_assessed",
++    "reason": "no_data",
++    "activeSeconds": 0,
++    "coveredSeconds": 0,
++    "faultSeconds": 0
++  },
++  "diagnostics": {
++    "upperCusum": [],
++    "lowerCusum": [],
++    "diagnosticsVersion": "oba-vpacc-diagnostics-v1",
++    "error": [],
++    "normalizedScore": [],
++    "rowReason": [],
++    "resetReasons": [],
++    "occupiedState": [],
++    "occupiedElapsedMicroseconds": [],
++    "upperCrossing": [],
++    "lowerCrossing": [],
++    "upperPeak": 0,
++    "lowerPeak": 0,
++    "upperCrossingCount": 0,
++    "lowerCrossingCount": 0,
++    "validSampleCount": 0,
++    "unknownOccupancySeconds": 0
++  }
++}
+diff --git a/packages/r/tests/testthat/fixtures/vpacc/peer-repairs.json b/packages/r/tests/testthat/fixtures/vpacc/peer-repairs.json
+new file mode 100644
+index 00000000..d5cd3fc3
+--- /dev/null
++++ b/packages/r/tests/testthat/fixtures/vpacc/peer-repairs.json
+@@ -0,0 +1,389 @@
++{
++  "basis": "Root explicit Unicode White_Space25 interpretation; exact JSON structural kinds and key membership from adopted contract; no candidate execution",
++  "whitespace25": [
++    "U+0009",
++    "U+000A",
++    "U+000B",
++    "U+000C",
++    "U+000D",
++    "U+0020",
++    "U+0085",
++    "U+00A0",
++    "U+1680",
++    "U+2000",
++    "U+2001",
++    "U+2002",
++    "U+2003",
++    "U+2004",
++    "U+2005",
++    "U+2006",
++    "U+2007",
++    "U+2008",
++    "U+2009",
++    "U+200A",
++    "U+2028",
++    "U+2029",
++    "U+202F",
++    "U+205F",
++    "U+3000"
++  ],
++  "pythonAdditionalUnresolved": [
++    "U+001C",
++    "U+001D",
++    "U+001E",
++    "U+001F"
++  ],
++  "nonblank": [
++    {
++      "text": "\t",
++      "points": [
++        "U+0009"
++      ],
++      "expected": false
++    },
++    {
++      "text": "\n",
++      "points": [
++        "U+000A"
++      ],
++      "expected": false
++    },
++    {
++      "text": "\u000b",
++      "points": [
++        "U+000B"
++      ],
++      "expected": false
++    },
++    {
++      "text": "\f",
++      "points": [
++        "U+000C"
++      ],
++      "expected": false
++    },
++    {
++      "text": "\r",
++      "points": [
++        "U+000D"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+0020"
++      ],
++      "expected": false
++    },
++    {
++      "text": "",
++      "points": [
++        "U+0085"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+00A0"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+1680"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2000"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2001"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2002"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2003"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2004"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2005"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2006"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2007"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2008"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2009"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+200A"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2028"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+2029"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+202F"
++      ],
++      "expected": false
++    },
++    {
++      "text": " ",
++      "points": [
++        "U+205F"
++      ],
++      "expected": false
++    },
++    {
++      "text": "　",
++      "points": [
++        "U+3000"
++      ],
++      "expected": false
++    },
++    {
++      "text": "\u001c",
++      "points": [
++        "U+001C"
++      ],
++      "expected": true
++    },
++    {
++      "text": "\u001d",
++      "points": [
++        "U+001D"
++      ],
++      "expected": true
++    },
++    {
++      "text": "\u001e",
++      "points": [
++        "U+001E"
++      ],
++      "expected": true
++    },
++    {
++      "text": "\u001f",
++      "points": [
++        "U+001F"
++      ],
++      "expected": true
++    },
++    {
++      "text": "᠎",
++      "points": [
++        "U+180E"
++      ],
++      "expected": true
++    },
++    {
++      "text": "​",
++      "points": [
++        "U+200B"
++      ],
++      "expected": true
++    },
++    {
++      "text": "﻿",
++      "points": [
++        "U+FEFF"
++      ],
++      "expected": true
++    },
++    {
++      "text": "",
++      "points": [],
++      "expected": false
++    },
++    {
++      "text": "   \n",
++      "points": [
++        "U+0020",
++        "U+00A0",
++        "U+2003",
++        "U+000A"
++      ],
++      "expected": false
++    },
++    {
++      "text": " x ",
++      "points": [
++        "U+00A0",
++        "U+0078",
++        "U+2003"
++      ],
++      "expected": true
++    }
++  ],
++  "jsonPairs": [
++    {
++      "actual": "{}",
++      "expected": "{}",
++      "same": true
++    },
++    {
++      "actual": "[]",
++      "expected": "[]",
++      "same": true
++    },
++    {
++      "actual": "{}",
++      "expected": "[]",
++      "same": false
++    },
++    {
++      "actual": "[]",
++      "expected": "{}",
++      "same": false
++    },
++    {
++      "actual": "null",
++      "expected": "null",
++      "same": true
++    },
++    {
++      "actual": "null",
++      "expected": "[]",
++      "same": false
++    },
++    {
++      "actual": "[]",
++      "expected": "null",
++      "same": false
++    },
++    {
++      "actual": "null",
++      "expected": "{}",
++      "same": false
++    },
++    {
++      "actual": "{}",
++      "expected": "null",
++      "same": false
++    },
++    {
++      "actual": "-0.0",
++      "expected": "-0.0",
++      "same": true
++    },
++    {
++      "actual": "0.0",
++      "expected": "-0.0",
++      "same": false
++    },
++    {
++      "actual": "-0.0",
++      "expected": "0.0",
++      "same": false
++    },
++    {
++      "actual": "{\"\":null}",
++      "expected": "{\"\":null}",
++      "same": true
++    },
++    {
++      "actual": "{\"\":null}",
++      "expected": "{\"\":[]}",
++      "same": false
++    }
++  ],
++  "emptyKey": {
++    "wire": "{\"\":null,\"\": [1]}",
++    "finalValue": [
++      1
++    ],
++    "singleNull": "{\"\":null}",
++    "roundtrip": "{\"\":null}",
++    "emptyUnusedColumn": "The existing independently frozen empty airflow frame plus aligned unused empty-name array retains exact full no_data output; not a new detector golden."
++  },
++  "typedMissingNames": [
++    {
++      "site": "params",
++      "code": "invalid_parameter",
++      "path": "/params"
++    },
++    {
++      "site": "binding",
++      "code": "invalid_configuration",
++      "path": "/vpaccBinding"
++    },
++    {
++      "site": "frame.columns",
++      "code": "invalid_configuration",
++      "path": "/frame/columns"
++    },
++    {
++      "site": "dataframe.columns",
++      "code": "invalid_configuration",
++      "path": "/frame/columns"
++    }
++  ]
++}
+diff --git a/packages/r/tests/testthat/test-vpacc-boundary.R b/packages/r/tests/testthat/test-vpacc-boundary.R
+new file mode 100644
+index 00000000..577d1dcd
+--- /dev/null
++++ b/packages/r/tests/testthat/test-vpacc-boundary.R
+@@ -0,0 +1,161 @@
++vp_omitted_binding <- function() {
++  list(
++    policyId = .oba_vp_policy(), channel = "vpacc.airflow", hardwareId = "own-terminal",
++    structural = list(pressureIndependent = FALSE), occupancyEncoding = list(kind = "boolean"),
++    roles = NULL, calibration = NULL
++  )
++}
++
++vp_refusal <- function(expression, code, path) {
++  condition <- tryCatch(force(expression), oba_vpacc_error = identity)
++  expect_s3_class(condition, "oba_vpacc_error")
++  expect_identical(condition$code, code)
++  expect_identical(condition$path, path)
++}
++
++vp_available_binding <- function() {
++  binding <- vp_omitted_binding()
++  binding$structural$pressureIndependent <- TRUE
++  binding$roles <- list(
++    flow = list(unit = "m³/s", column = "terminal_air_volume_flow_rate"),
++    flowSetpoint = list(
++      unit = "m³/s",
++      column = "terminal_active_air_volume_flow_rate_setpoint"
++    ),
++    occupied = list(unit = "1", column = "terminal_occupied_operation_status")
++  )
++  binding$calibration <- list(
++    hardwareId = "own-terminal", channel = "vpacc.airflow",
++    errorDefinition = "signed-flow-minus-active-target-v1",
++    quantity = "volumeFlowRate", unit = "m³/s", cadenceSeconds = 60,
++    mu = 0, sigma = 1, kPlus = 0, kMinus = 0, hPlus = 1, hMinus = 1,
++    provenance = list(
++      kind = "educational-hand-fixture",
++      trainingInterval = "no real training data",
++      estimator = "literal boundary-only choices"
++    )
++  )
++  binding
++}
++
++test_that("unknown selector and unavailable metadata precede lazy payloads", {
++  vp_refusal(
++    oba_run_vpacc(
++      "vpacc.unknown", stop("frame forced"), stop("binding forced"),
++      stop("params forced")
++    ),
++    "unknown_rule", "/ruleId"
++  )
++  for (id in .oba_vp_ids()) {
++    if (!.oba_r_admitted(oba_describe(id))) {
++      expect_error(
++        oba_run_vpacc(
++          id, stop("frame forced"), stop("binding forced"),
++          stop("params forced")
++        ),
++        class = "oba_not_implemented"
++      )
++      expect_error(oba_run_vpacc_json(id, stop("request forced")), class = "oba_not_implemented")
++      expect_error(oba_run(id, stop("data forced"), stop("params forced")),
++        class = "oba_not_implemented"
++      )
++      expect_error(oba_run_with_diagnostics(id, stop("data forced"), stop("params forced")),
++        class = "oba_not_implemented"
++      )
++    }
++  }
++})
++
++test_that("structural omission defers every conditional payload", {
++  actual <- .oba_vp_evaluate("vpacc.airflow", stop("frame forced"), vp_omitted_binding())
++  expect_identical(names(actual), c("policyId", "raw", "confirmed", "diagnostics", "summary"))
++  expect_identical(actual$summary, list(
++    status = "not_applicable",
++    reason = "structural_unavailable",
++    faultSeconds = 0, coveredSeconds = 0, activeSeconds = 0
++  ))
++  expect_length(actual$raw, 0L)
++  expect_length(actual$diagnostics, 17L)
++  expect_length(actual$diagnostics$error, 0L)
++})
++
++test_that("predeclared native boundary controls retain deterministic priorities", {
++  guards <- jsonlite::fromJSON(test_path("fixtures/vpacc/boundary.json"), simplifyVector = FALSE)
++  expected <- stats::setNames(guards, vapply(guards, `[[`, "", "id"))
++  check <- function(id, expression) {
++    record <- expected[[id, exact = TRUE]]
++    vp_refusal(expression, record$code, record$path)
++  }
++  binding <- vp_omitted_binding()
++  check("params-array", .oba_vp_evaluate("vpacc.airflow", NULL, binding, .oba_vp_json_parse("[]")))
++  check("params-bad-floor-before-extra", .oba_vp_evaluate(
++    "vpacc.airflow", NULL, binding,
++    list(extra = 1, coverageFloor = TRUE)
++  ))
++  check("params-escaped-extra", .oba_vp_evaluate("vpacc.airflow", NULL, binding, list("a/b~c" = 1)))
++  check("binding-array", .oba_vp_evaluate("vpacc.airflow", NULL, .oba_vp_json_parse("[]")))
++  bad <- binding
++  bad$policyId <- 1
++  bad$channel <- FALSE
++  check("policy-before-channel", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  bad <- binding
++  bad$channel <- FALSE
++  bad$hardwareId <- 3
++  check("channel-before-hardware", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  bad <- binding
++  bad$hardwareId <- 3
++  check("numeric-hardware", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  bad <- binding
++  bad$structural$pressureIndependent <- 0
++  check("logical-structural-required", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  bad <- binding
++  bad$occupancyEncoding$kind <- 1
++  bad$roles <- NULL
++  check("encoding-before-roles", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  bad <- binding
++  bad$roles <- NULL
++  bad$calibration <- NULL
++  check("roles-presence-before-calibration", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  bad <- binding
++  bad$calibration <- NULL
++  bad[["a/b~c"]] <- 1
++  check("calibration-presence-before-extra", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  bad <- binding
++  bad[["a/b~c"]] <- 1
++  check("outer-extra-before-structural-return", .oba_vp_evaluate("vpacc.airflow", NULL, bad))
++  check("forged-number-is-not-real", .oba_vp_params(list(coverageFloor = structure("0",
++                                                      class = "oba_vp_number_token"
++                                                    ))))
++  bad <- vp_available_binding()
++  bad$roles$flow$unit <- "L/s"
++  bad$calibration$sigma <- 0
++  check("deferred-roles-before-sigma", .oba_vp_evaluate("vpacc.airflow", stop("frame forced"), bad))
++})
++
++test_that("lexical kinds, duplicate last value and private number objects remain distinct", {
++  parsed <- .oba_vp_json_parse(paste0(
++    '{"x":1e999,"x":-1e-999,',
++    '"object":{"$serde_json::private::Number":"0"},"array":[]}'
++  ))
++  expect_identical(.oba_vp_number(parsed$x, TRUE), -abs(as.double("0")))
++  expect_true(.oba_vp_object(parsed$object))
++  expect_true(is.na(.oba_vp_number(parsed$object, TRUE)))
++  expect_false(.oba_vp_object(parsed$array))
++  expect_true(.oba_vp_object(.oba_vp_json_parse("{}")))
++  for (text in c("NaN", "{} []", "01", "[1,]", '{"x":}', '{"x":1,}')) {
++    vp_refusal(.oba_vp_json_parse(text), "invalid_configuration", "")
++  }
++  expect_identical(.oba_vp_json_write(list(x = -abs(as.double("0")))), '{"x":-0.0}')
++  expect_identical(.oba_vp_json_write(list(x = list(), y = NULL)), '{"x":[],"y":null}')
++})
++
++test_that("CSV keeps quoted empty records distinct from blank physical lines", {
++  expect_identical(.oba_vp_csv_records('a,b\n\n""\n,\n'), list(c("a", "b"), "", c("", "")))
++  expect_identical(.oba_vp_csv_records('a,b\r\n"a,b","x""y"\r\n'), list(c("a", "b"), c(
++    "a,b",
++    'x"y'
++  )))
++  expect_identical(.oba_vp_csv_cell("FALSE"), FALSE)
++  expect_identical(.oba_vp_csv_cell(" 0"), " 0")
++  expect_null(.oba_vp_csv_cell("1e999"))
++})
+diff --git a/packages/r/tests/testthat/test-vpacc-clock.R b/packages/r/tests/testthat/test-vpacc-clock.R
+new file mode 100644
+index 00000000..4d44c101
+--- /dev/null
++++ b/packages/r/tests/testthat/test-vpacc-clock.R
+@@ -0,0 +1,84 @@
++vp_clock_controls <- function() {
++  jsonlite::fromJSON(test_path("fixtures/vpacc/clock.json"), simplifyVector = FALSE)
++}
++
++vp_bits_value <- function(bits) {
++  starts <- seq(1L, 15L, by = 2L)
++  bytes <- as.raw(vapply(starts, function(i) strtoi(substr(bits, i, i + 1L), 16L), 0L))
++  readBin(bytes, "double", n = 1L, size = 8L, endian = "big")
++}
++
++test_that("independently frozen binary64 coordinates own roundtrip and both neighbors", {
++  for (record in vp_clock_controls()$binary64) {
++    value <- vp_bits_value(record$bits)
++    if (record$accepted) {
++      tick <- .oba_vp_clock_binary(value, "/frame/timestamps/0")
++      expect_identical(.oba_vp_int_decimal(tick), record$roundedTick, info = record$hex)
++      projected <- lapply(-1:1, function(step) {
++        .oba_vp_int_seconds(.oba_vp_int_add(tick, .oba_vp_int_small(step)))
++      })
++      bits <- vapply(projected, function(x) {
++        paste0(format(writeBin(x, raw(), endian = "big")),
++          collapse = ""
++        )
++      }, "")
++      # Zero coordinate has no sign identity; adjacent projections remain distinct.
++      if (value != 0) {
++        expect_identical(unname(bits), unlist(record$projectionBits),
++          info = record$hex
++        )
++      }
++    } else {
++      expect_error(.oba_vp_clock_binary(value, "/frame/timestamps/0"),
++        class = "oba_vpacc_error",
++        info = record$hex
++      )
++    }
++  }
++})
++
++test_that("signed power-of-two rounding implements independently frozen ties-even", {
++  for (record in vp_clock_controls()$roundEven) {
++    rounded <- .oba_vp_int_shift(.oba_vp_int_small(as.double(record$numerator)), -1L)
++    expect_identical(.oba_vp_int_decimal(rounded), record$expected)
++  }
++})
++
++test_that("calendar clocks retain all years and exact fractional microticks", {
++  records <- c(vp_clock_controls()$calendar, vp_clock_controls()$calendarEquivalent)
++  for (record in records) {
++    tick <- .oba_vp_clock_calendar(record$token, "/frame/timestamps/0")
++    expect_identical(.oba_vp_int_decimal(tick), record$tick, info = record$token)
++  }
++  for (token in vp_clock_controls()$calendarRefusals) {
++    expect_error(.oba_vp_clock_calendar(token, "/frame/timestamps/0"),
++      class = "oba_vpacc_error",
++      info = token
++    )
++  }
++  expect_error(.oba_vp_clock_calendar("1970-01-01T00:00:00Z\n", "/frame/timestamps/0"),
++    class = "oba_vpacc_error"
++  )
++})
++
++test_that("grid admission uses exact deltas with mixed coordinate representations", {
++  clock <- .oba_vp_clock(list("1970-01-01T00:00:00.000001Z", 60.000001))
++  expect_identical(clock$steps, c(FALSE, TRUE))
++  clock <- .oba_vp_clock(list("0001-01-01T00:00:00.000001Z", "0001-01-01T00:02:00.000001Z"))
++  expect_identical(clock$steps, c(FALSE, FALSE))
++  for (times in list(list(0, 0), list(0, 59), list(60, 0))) {
++    condition <- tryCatch(.oba_vp_clock(times), oba_vpacc_error = identity)
++    expect_s3_class(condition, "oba_vpacc_error")
++    expect_identical(condition$path, "/frame/timestamps/1")
++  }
++})
++
++test_that("lexical underflow preserves negative zero without R constant folding", {
++  for (record in vp_clock_controls()$lexicalZero) {
++    value <- .oba_vp_number(.oba_vp_json_parse(record$token), TRUE)
++    expect_identical(
++      paste0(format(writeBin(value, raw(), endian = "big")), collapse = ""),
++      record$bits
++    )
++  }
++})
+diff --git a/packages/r/tests/testthat/test-vpacc-codec-closure.R b/packages/r/tests/testthat/test-vpacc-codec-closure.R
+new file mode 100644
+index 00000000..09b9cd79
+--- /dev/null
++++ b/packages/r/tests/testthat/test-vpacc-codec-closure.R
+@@ -0,0 +1,213 @@
++# Literal expectations follow the adopted transport policy, not decoder outputs.
++vp_codec_refusal <- function(expression, code = "invalid_configuration", path = "") {
++  actual <- tryCatch(force(expression), oba_vpacc_error = identity)
++  expect_s3_class(actual, "oba_vpacc_error")
++  expect_identical(actual$code, code)
++  expect_identical(.oba_vp_json_write(actual$path), .oba_vp_json_write(path))
++  invisible(actual)
++}
++
++test_that("owned strings retain NUL, scalar pairs and exact codepoints", {
++  for (text in c('"\\u0000"', '"a\\u0000b"')) {
++    value <- .oba_vp_json_parse(text)
++    expect_identical(.oba_vp_json_write(value), text)
++    expect_false(.oba_vp_string(value))
++    expect_true(.oba_vp_string(value, TRUE))
++  }
++  nul <- .oba_vp_json_parse('"\\u0000"')
++  expect_identical(.oba_vp_text_points(nul), 0L)
++  expect_false(.oba_vp_text_equal(nul, ""))
++  expect_false(.oba_vp_text_equal(nul, "\\u0000"))
++  expect_true(.oba_vp_nonblank(nul, TRUE))
++  expect_identical(.oba_vp_json_parse('"\\ud83d\\ude00"'), intToUtf8(128512L))
++  expect_false(.oba_vp_text_equal(.oba_vp_json_parse('"e\\u0301"'), intToUtf8(233L)))
++})
++
++test_that("owned keys retain duplicate identity, null presence and pointers", {
++  value <- .oba_vp_json_parse('{"\\u0000":1,"\\\\u0000":2,"\\u0000":null,"":3}')
++  nul <- .oba_vp_json_parse('"\\u0000"')
++  expect_true(.oba_vp_object(value, TRUE))
++  expect_false(.oba_vp_object(value))
++  expect_length(.oba_vp_key_list(value, TRUE), 3L)
++  expect_true(.oba_vp_has(value, nul, TRUE))
++  expect_null(.oba_vp_get(value, nul, TRUE))
++  expect_identical(.oba_vp_number(.oba_vp_get(value, "\\u0000", TRUE), TRUE), 2)
++  expect_identical(.oba_vp_number(.oba_vp_get(value, "", TRUE), TRUE), 3)
++  expect_identical(.oba_vp_json_write(value, TRUE), '{"\\u0000":null,"\\\\u0000":2,"":3}')
++  extras <- .oba_vp_json_parse('{"z":0,"a/b~\\u0000":0}')
++  error <- tryCatch(.oba_vp_params(extras, TRUE), oba_vpacc_error = identity)
++  expect_identical(error$code, "invalid_parameter")
++  expect_identical(.oba_vp_json_write(error$path), '"/params/a~1b~0\\u0000"')
++  expect_identical(
++    .oba_vp_text_points(.oba_vp_ordered_keys(extras, TRUE)[[1L]]),
++    c(97L, 47L, 98L, 126L, 0L)
++  )
++})
++
++test_that("every lexical string is scalar-valid even when later shadowed", {
++  invalid <- c(
++    '"\\ud800"', '"\\udc00"', '"\\ud800x"', '"\\ud800\\ud800"',
++    '{"x":"\\ud800","x":null}', '{"x":{"k":"\\udc00"},"x":0}', '{"\\ud800":0}'
++  )
++  for (text in invalid) vp_codec_refusal(.oba_vp_json_parse(text))
++  for (bytes in list(
++    c(255L), c(192L, 128L), c(237L, 160L, 128L),
++    c(244L, 144L, 128L, 128L), c(239L, 187L, 191L, 123L, 125L)
++  )) {
++    vp_codec_refusal(.oba_vp_json_parse(as.raw(bytes)))
++  }
++  for (bytes in list(0L, c(110L, 117L, 108L, 108L, 0L), c(48L, 0L), 1L)) {
++    vp_codec_refusal(.oba_vp_json_parse(as.raw(bytes)))
++  }
++  expect_null(.oba_vp_json_parse(as.raw(c(110L, 117L, 108L, 108L, 9L))))
++  vp_codec_refusal(.oba_vp_json_parse(as.raw(c(34L, 0L, 34L))))
++})
++
++test_that("127 containers include root and empty while scalars cost zero", {
++  for (depth in c(126L, 127L, 128L, 129L)) {
++    for (empty in c(FALSE, TRUE)) {
++      array <- paste0(strrep("[", depth), if (empty) "" else "0", strrep("]", depth))
++      object <- paste0(strrep('{"k":', depth), if (empty) "{}" else "0", strrep("}", depth))
++      if (depth <= 127L) {
++        expect_silent(.oba_vp_json_parse(array))
++      } else {
++        vp_codec_refusal(.oba_vp_json_parse(array))
++      }
++      if (depth + as.integer(empty) <= 127L) {
++        expect_silent(.oba_vp_json_parse(object))
++      } else {
++        vp_codec_refusal(.oba_vp_json_parse(object))
++      }
++    }
++  }
++})
++
++test_that("transport representation does not weaken typed metadata guards", {
++  carrier <- jsonlite::toJSON(list(coverageFloor = TRUE), auto_unbox = TRUE)
++  expect_identical(.oba_vp_json_parse(carrier), .oba_vp_json_parse(unclass(carrier)))
++  vp_codec_refusal(
++    .oba_vp_params(list(coverageFloor = carrier)), "invalid_parameter",
++    "/params/coverageFloor"
++  )
++  for (tag in c("latin1", "bytes")) {
++    marked <- rawToChar(as.raw(c(34L, 233L, 34L)))
++    Encoding(marked) <- tag
++    vp_codec_refusal(.oba_vp_json_parse(marked))
++  }
++  vp_codec_refusal(.oba_vp_json_parse(structure("{}", class = "unrelated")))
++  vp_codec_refusal(.oba_vp_json_parse(structure(charToRaw("{}"), class = "json")))
++})
++
++test_that("owned NUL hardware matches exactly and clock errors keep their phase", {
++  hardware <- .oba_vp_json_parse('"own\\u0000terminal"')
++  registry <- .oba_vp_registry("vpacc.airflow")
++  frame <-
++    .oba_vp_json_parse(paste0(
++      '{"timestamps":["bad"],"equipment_ids":["own\\u0000terminal"],',
++      '"columns":{"terminal_air_volume_flow_rate":[null],',
++      '"terminal_active_air_volume_flow_rate_setpoint":[null],',
++      '"terminal_occupied_operation_status":[false],',
++      '"ignored\\u0000column":["\\u0000"]}}'
++    ))
++  actual <- .oba_vp_frame(frame, registry, hardware, TRUE)
++  vp_codec_refusal(
++    .oba_vp_clock(actual$timestamps, TRUE), "invalid_timestamp",
++    "/frame/timestamps/0"
++  )
++  vp_codec_refusal(
++    .oba_vp_frame(frame, registry, "ownterminal", TRUE), "invalid_binding",
++    "/frame/equipment_ids/0"
++  )
++  vp_codec_refusal(
++    .oba_vp_clock_coordinate(hardware, "/frame/timestamps/0", TRUE),
++    "invalid_timestamp", "/frame/timestamps/0"
++  )
++})
++
++vp_codec_poison <- function(expression) {
++  generics <- c("[[", "[[", "Ops", "as.character", "format", "length", "length")
++  classes <- c(
++    "oba_vp_wire_string", "oba_vp_wire_object", rep("oba_vp_wire_string", 4L),
++    "oba_vp_wire_object"
++  )
++  hooks <- paste(generics, classes, sep = ".")
++  table <- get(".__S3MethodsTable__.", envir = asNamespace("base"), inherits = FALSE)
++  present <- vapply(hooks, exists, FALSE, envir = table, inherits = FALSE)
++  originals <- lapply(seq_along(hooks), function(i) {
++    if (present[i]) get(hooks[i], envir = table, inherits = FALSE) else NULL
++  })
++  on.exit(for (i in seq_along(hooks)) {
++    if (present[i]) {
++      assign(hooks[i], originals[[i]], envir = table)
++    } else {
++      rm(
++        list = hooks[i],
++        envir = table
++      )
++    }
++  }, add = TRUE)
++  counter <- new.env(parent = emptyenv())
++  counter$hits <- 0L
++  poison <- function(...) {
++    counter$hits <- counter$hits + 1L
++    stop("S3 poison method invoked")
++  }
++  for (i in seq_along(hooks)) {
++    base::registerS3method(generics[i], classes[i], poison, envir = asNamespace("base"))
++  }
++  consumer <- new.env(parent = environment(.oba_vp_json_parse))
++  consumer$wire_string <- structure(list(points = c(65L, 0L)), class = "oba_vp_wire_string")
++  consumer$wire_object <- structure(list(keys = list("x"), values = list(1)),
++    class = "oba_vp_wire_object"
++  )
++  unsafe <- list(
++    quote(wire_string[[1L]]), quote(wire_object[[1L]]),
++    quote(wire_string == wire_string),
++    quote(as.character(wire_string)), quote(format(wire_string)), quote(length(wire_string)),
++    quote(length(wire_object))
++  )
++  snapshots <- integer()
++  for (probe in unsafe) {
++    counter$hits <- 0L
++    actual <- tryCatch(eval(probe, envir = consumer), error = identity)
++    expect_s3_class(actual, "error")
++    expect_identical(counter$hits, 1L)
++    if (!inherits(actual, "error") || !identical(
++      conditionMessage(actual),
++      "S3 poison method invoked"
++    ) ||
++      counter$hits != 1L) {
++      stop("S3 positive control did not reach the intended poison hook")
++    }
++    snapshots <- c(snapshots, counter$hits)
++  }
++  expect_identical(snapshots, rep(1L, 7L))
++  counter$hits <- 0L
++  force(expression)
++  expect_identical(counter$hits, 0L)
++  invisible(list(positive = snapshots, safe = counter$hits))
++}
++
++test_that("typed forged classes and owned lexical values never call S3 poison hooks", {
++  vp_codec_poison({
++    forged <- structure(list(keys = list("coverageFloor"), values = list(0)),
++      class = "oba_vp_wire_object"
++    )
++    vp_codec_refusal(.oba_vp_params(forged), "invalid_parameter", "/params")
++    binding <- list(
++      policyId = .oba_vp_policy(), channel = "vpacc.airflow",
++      hardwareId = structure(list(points = c(65L, 0L)), class = "oba_vp_wire_string")
++    )
++    vp_codec_refusal(
++      .oba_vp_common(binding, "vpacc.airflow", .oba_vp_registry("vpacc.airflow")),
++      "invalid_binding", "/vpaccBinding/hardwareId"
++    )
++    value <- .oba_vp_json_parse('"\\u0000"')
++    expect_identical(.oba_vp_text_points(value), 0L)
++    expect_identical(.oba_vp_json_write(value), '"\\u0000"')
++    object <- .oba_vp_json_parse('{"\\u0000":null}')
++    expect_true(.oba_vp_has(object, value, TRUE))
++    expect_null(.oba_vp_get(object, value, TRUE))
++    expect_identical(.oba_vp_json_write(object), '{"\\u0000":null}')
++  })
++})
+diff --git a/packages/r/tests/testthat/test-vpacc-decimal.R b/packages/r/tests/testthat/test-vpacc-decimal.R
+new file mode 100644
+index 00000000..8396438e
+--- /dev/null
++++ b/packages/r/tests/testthat/test-vpacc-decimal.R
+@@ -0,0 +1,26 @@
++test_that("owned formatter retains independently frozen binary64 patterns", {
++  controls <- jsonlite::fromJSON(test_path("fixtures/vpacc/_generated/exact-decimal-controls.json"),
++    simplifyVector = FALSE
++  )
++  expect_identical(length(controls$cases), 85L)
++  hex <- function(bytes) paste0(sprintf("%02x", as.integer(bytes)), collapse = "")
++  for (record in controls$cases) {
++    bits <- record$bits
++    bytes <- as.raw(strtoi(substring(bits, seq.int(1L, 16L, 2L), seq.int(2L, 16L, 2L)), base = 16L))
++    value <- readBin(bytes, "double", n = 1L, size = 8L, endian = "big")
++    text <- .oba_vp_decimal(value)
++    expect_true(grepl("^-?(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?\\z", text, perl = TRUE),
++      info = bits
++    )
++    number <- .oba_vp_number(.oba_vp_json_parse(text), TRUE)
++    expect_identical(hex(writeBin(number, raw(), size = 8L, endian = "big")), bits)
++  }
++  # Independent simple decimal facts also protect ordinary JSON scalar spelling.
++  expect_identical(.oba_vp_decimal(0), "0")
++  expect_identical(.oba_vp_decimal(-abs(as.double("0"))), "-0.0")
++  expect_identical(.oba_vp_decimal(1), "1")
++  expect_identical(.oba_vp_decimal(-42), "-42")
++  expect_identical(.oba_vp_decimal(0.125), "0.125")
++  expect_error(.oba_vp_decimal(Inf), "finite bare scalar")
++  expect_error(.oba_vp_decimal(TRUE), "finite bare scalar")
++})
+diff --git a/packages/r/tests/testthat/test-vpacc-peer-repairs.R b/packages/r/tests/testthat/test-vpacc-peer-repairs.R
+new file mode 100644
+index 00000000..baa44fcc
+--- /dev/null
++++ b/packages/r/tests/testthat/test-vpacc-peer-repairs.R
+@@ -0,0 +1,92 @@
++vp_peer_controls <- function() {
++  jsonlite::fromJSON(test_path("fixtures/vpacc/peer-repairs.json"), simplifyVector = FALSE)
++}
++
++test_that("Root's explicit Unicode25 nonblank predicate keeps raw identities intact", {
++  for (record in vp_peer_controls()$nonblank) {
++    original <- record$text
++    expect_identical(.oba_vp_nonblank(original), record$expected, info = paste(record$points,
++      collapse = ","
++    ))
++    expect_identical(original, record$text)
++  }
++  binding <- list(
++    policyId = .oba_vp_policy(), channel = "vpacc.airflow", hardwareId = "\u00a0",
++    structural = list(pressureIndependent = FALSE),
++    occupancyEncoding = list(kind = "boolean"),
++    roles = NULL, calibration = NULL
++  )
++  error <- tryCatch(.oba_vp_evaluate("vpacc.airflow", stop("frame forced"), binding),
++    oba_vpacc_error = identity
++  )
++  expect_s3_class(error, "oba_vpacc_error")
++  expect_identical(error$code, "invalid_binding")
++  expect_identical(error$path, "/vpaccBinding/hardwareId")
++  expect_identical(binding$hardwareId, "\u00a0")
++})
++
++test_that("exact lookup preserves empty names, duplicate-last values and explicit null", {
++  parsed <- .oba_vp_json_parse(vp_peer_controls()$emptyKey$wire)
++  array <- .oba_vp_get(parsed, "")
++  expect_length(array, 1L)
++  expect_identical(.oba_vp_number(array[[1L]], TRUE), 1)
++  null <- .oba_vp_json_parse(vp_peer_controls()$emptyKey$singleNull)
++  expect_true("" %in% .oba_vp_keys(null))
++  expect_null(.oba_vp_required(null, "", "invalid_configuration", "/test"))
++  expect_identical(.oba_vp_json_write(null), vp_peer_controls()$emptyKey$roundtrip)
++  expect_identical(.oba_vp_get(stats::setNames(list(7), ""), ""), 7)
++})
++
++test_that("aligned unused empty-name columns retain the independently frozen empty frame", {
++  case <- jsonlite::fromJSON(test_path("fixtures/vpacc/peer-empty-case.json"),
++    simplifyVector = FALSE
++  )
++  registry <- .oba_vp_registry("vpacc.airflow")
++  columns <- stats::setNames(rep(list(list()), length(registry$roles)), unname(registry$roles))
++  baseline <- list(timestamps = list(), equipment_ids = list(), columns = columns)
++  extended <- baseline
++  extended$columns <- c(columns, stats::setNames(list(list()), ""))
++  before <- extended
++  original <- .oba_vp_evaluate("vpacc.airflow", baseline, case$vpaccBinding, case$params)
++  actual <- .oba_vp_evaluate("vpacc.airflow", extended, case$vpaccBinding, case$params)
++  expect_identical(actual, original) # transport regression, separate frozen expected is retained
++  expect_identical(extended, before)
++  frame <- data.frame(timestamp_utc = character(), equipment_id = character(), check.names = FALSE)
++  for (key in unname(registry$roles)) frame[[key]] <- numeric()
++  frame[ncol(frame) + 1L] <- list(numeric())
++  names(frame)[ncol(frame)] <- ""
++  expect_true("" %in% names(.oba_vp_dataframe(frame)$columns))
++  expect_length(.oba_vp_get(.oba_vp_dataframe(frame)$columns, ""), 0L)
++  csv <- 'timestamp_utc,equipment_id,""\n1970-01-01T00:00:00Z,own-terminal,7\n'
++  path <- tempfile(fileext = ".csv")
++  writeLines(csv, path, useBytes = TRUE)
++  decoded <- .oba_vp_csv(path)
++  expect_identical(.oba_vp_get(decoded$columns, ""), list(7))
++})
++
++test_that("typed missing names refuse while empty names remain members", {
++  bad <- stats::setNames(list(0), NA_character_)
++  controls <- vp_peer_controls()$typedMissingNames
++  expressions <- list(
++    function() .oba_vp_params(bad),
++    function() .oba_vp_common(bad, "vpacc.airflow", .oba_vp_registry("vpacc.airflow")),
++    function() {
++      .oba_vp_frame(
++        list(columns = bad), .oba_vp_registry("vpacc.airflow"),
++        "own-terminal"
++      )
++    },
++    function() {
++      frame <- data.frame(x = 0)
++      names(frame) <- NA_character_
++      .oba_vp_dataframe(frame)
++    }
++  )
++  for (i in seq_along(controls)) {
++    condition <- tryCatch(expressions[[i]](), oba_vpacc_error = identity)
++    expect_s3_class(condition, "oba_vpacc_error")
++    expect_identical(condition$code, controls[[i]]$code)
++    expect_identical(condition$path, controls[[i]]$path)
++  }
++  expect_true(.oba_vp_object(stats::setNames(list(0), "")))
++})
+diff --git a/packages/r/tests/testthat/test-vpacc-source-contract.R b/packages/r/tests/testthat/test-vpacc-source-contract.R
+new file mode 100644
+index 00000000..a4edc23b
+--- /dev/null
++++ b/packages/r/tests/testthat/test-vpacc-source-contract.R
+@@ -0,0 +1,38 @@
++test_that("complete schema shape includes all diagnostics and no canonical timeline", {
++  result <- .oba_vp_unavailable()
++  expect_setequal(names(result), c("policyId", "raw", "confirmed", "diagnostics", "summary"))
++  expect_setequal(names(result$diagnostics), c(
++    "diagnosticsVersion", "error", "normalizedScore", "upperCusum", "lowerCusum",
++    "rowReason", "resetReasons", "occupiedState", "occupiedElapsedMicroseconds",
++    "upperCrossing", "lowerCrossing", "upperPeak", "lowerPeak", "upperCrossingCount",
++    "lowerCrossingCount", "unknownOccupancySeconds", "validSampleCount"
++  ))
++  expect_false("timeline" %in% names(result))
++})
++
++test_that("typed metadata excludes R logical, classed and text quantities", {
++  for (value in list(TRUE, "0", structure(0, class = "units"), complex(real = 0), NA_real_)) {
++    expect_true(is.na(.oba_vp_number(value)))
++  }
++  expect_identical(.oba_vp_number(0L), 0)
++  expect_true(is.na(.oba_vp_occupancy(1, "boolean", FALSE)))
++  expect_true(is.na(.oba_vp_occupancy(TRUE, "numeric-zero-one", FALSE)))
++  expect_identical(.oba_vp_occupancy(FALSE, "boolean", FALSE), FALSE)
++  expect_identical(.oba_vp_occupancy(0, "numeric-zero-one", FALSE), FALSE)
++})
++
++test_that("native clock never silently projects R date classes", {
++  date <- structure(0, class = c("POSIXct", "POSIXt"), tzone = "UTC")
++  expect_error(.oba_vp_clock_coordinate(date, "/frame/timestamps/0"), class = "oba_vpacc_error")
++})
++
++test_that("diagnostic-only resets do not manufacture held endpoint time", {
++  # Literal summary controls derive only from the adopted 60-second hold policy.
++  diagnostics <- .oba_vp_diagnostics(1L)
++  diagnostics$occupiedState[[1L]] <- "ready"
++  summary <- .oba_vp_summary(list(TRUE), diagnostics, FALSE, 0)$summary
++  expect_identical(summary, list(
++    status = "not_assessed", reason = "no_active_time",
++    faultSeconds = 0, coveredSeconds = 0, activeSeconds = 0
++  ))
++})
+diff --git a/packages/r/tests/testthat/test-vpacc-writer.R b/packages/r/tests/testthat/test-vpacc-writer.R
+new file mode 100644
+index 00000000..5702d3e2
+--- /dev/null
++++ b/packages/r/tests/testthat/test-vpacc-writer.R
+@@ -0,0 +1,14 @@
++test_that("literal empty JSON object grammar survives lexical serialization", {
++  controls <- jsonlite::fromJSON(test_path("fixtures/vpacc/empty-object-writer.json"),
++    simplifyVector = FALSE
++  )
++  for (record in controls$cases) {
++    input <- .oba_vp_json_parse(record$input)
++    actual <- .oba_vp_json_write(input, TRUE)
++    expect_identical(actual, record$expected, info = record$input)
++    # A second decode must be valid JSON, preserving object/array/null identity.
++    decoded <- .oba_vp_json_parse(actual)
++    expected <- .oba_vp_json_parse(record$expected)
++    expect_identical(decoded, expected, info = record$input)
++  }
++})
+diff --git a/packages/r/tools/capture-vpacc.R b/packages/r/tools/capture-vpacc.R
+new file mode 100644
+index 00000000..fc70e15e
+--- /dev/null
++++ b/packages/r/tools/capture-vpacc.R
+@@ -0,0 +1,43 @@
++#!/usr/bin/env Rscript
++# Installed public lexical API only. Requests/expectations are independently frozen.
++args <- commandArgs(TRUE)
++option <- function(name) {
++  index <- match(name, args)
++  if (is.na(index) || index == length(args)) stop(paste("missing", name))
++  args[index + 1L]
++}
++root <- normalizePath(option("--root"), mustWork = TRUE)
++requests <- option("--requests")
++out <- option("--out")
++sidecar <- paste0(out, ".actuals.jsonl")
++if (file.exists(out) || file.exists(sidecar)) stop("refusing an existing VPACC capture or sidecar")
++namespace <- asNamespace("openbuildinganalytics")
++lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
++lookup(".oba_assert_package")(root)
++lines <- readLines(requests, warn = FALSE, encoding = "UTF-8")
++if (!length(lines)) stop("empty frozen VPACC request set")
++json <- function(value) lookup(".oba_vp_json_write")(value, TRUE)
++keys <- character()
++records <- list()
++actuals <- file(sidecar, open = "wx", encoding = "UTF-8")
++tryCatch({
++  for (i in seq_along(lines)) {
++    record <- lookup(".oba_vp_json_parse")(lines[i])
++    id <- record[["ruleId", exact = TRUE]]
++    case <- record[["caseId", exact = TRUE]]
++    if (!lookup(".oba_vp_string")(case)) stop("capture caseId must be a raw string")
++    identity <- paste(id, case, sep = "/")
++    if (identity %in% keys) stop("duplicate frozen request identity")
++    keys <- c(keys, identity)
++    # Public availability and fixed selector own admission; do not fabricate tokens.
++    response <- lookup("oba_run_vpacc_json")(id, json(record[["request", exact = TRUE]]))
++    body <- paste0('{"ruleId":', json(id), ',"caseId":', json(case), ',"actual":', response, "}")
++    writeLines(body, actuals, useBytes = TRUE)
++    flush(actuals)
++    records[[i]] <- body
++  }
++  lookup(".oba_assert_package")(root)
++  final <- file(out, open = "wx", encoding = "UTF-8")
++  tryCatch(writeLines(paste0("[", paste0(unlist(records), collapse = ","), "]"), final, useBytes = TRUE),
++           finally = close(final))
++}, finally = close(actuals))
+diff --git a/packages/r/tools/check-vpacc-comparer.R b/packages/r/tools/check-vpacc-comparer.R
+new file mode 100644
+index 00000000..854acb25
+--- /dev/null
++++ b/packages/r/tools/check-vpacc-comparer.R
+@@ -0,0 +1,36 @@
++#!/usr/bin/env Rscript
++# Literal comparator mechanics; expected outcomes frozen before source repairs.
++args <- commandArgs(TRUE)
++if (length(args) != 1L) stop("provide source root")
++root <- normalizePath(args[1L], mustWork = TRUE)
++namespace <- asNamespace("openbuildinganalytics")
++lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
++lookup(".oba_assert_package")(root)
++source(file.path(root, "packages/r/conformance/vpacc.R"))
++controls <- jsonlite::fromJSON(file.path(root,
++  "docs/evidence/vpacc-r-native-20261216/controls/peer-repairs.json"), simplifyVector = FALSE)
++convert <- function(value) {
++  if (inherits(value, "oba_vp_number_token")) return(lookup(".oba_vp_number")(value, TRUE))
++  if (is.list(value)) {
++    out <- lapply(value, convert)
++    attributes(out) <- attributes(value)
++    return(out)
++  }
++  value
++}
++for (record in controls$jsonPairs) {
++  actual <- convert(lookup(".oba_vp_json_parse")(record$actual))
++  expected <- lookup(".oba_vp_json_parse")(record$expected)
++  stopifnot(identical(vpacc_same(actual, expected, namespace), record$same))
++}
++case <- vpacc_read(file.path(root, "rules/vpacc/airflow/vectors/empty/case.json"), namespace)
++registry <- lookup(".oba_vp_registry")("vpacc.airflow")
++columns <- stats::setNames(rep(list(list()), length(registry$roles)), unname(registry$roles))
++columns <- c(columns, stats::setNames(list(list()), ""))
++actual <- lookup(".oba_vp_evaluate")("vpacc.airflow",
++  list(timestamps = list(), equipment_ids = list(), columns = columns), case$vpaccBinding, case$params, TRUE)
++expected <- vpacc_read(file.path(root,
++  "docs/evidence/vpacc-rich-hand-contracts/_generated/expected/airflow/empty.json"), namespace)
++stopifnot(vpacc_same(actual, expected, namespace))
++lookup(".oba_assert_package")(root)
++cat("VPACC literal comparer and original empty-history controls passed\n")
