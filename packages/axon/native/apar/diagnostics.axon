@@ -1,16 +1,16 @@
 // Full APAR numeric diagnostics, not a Source execution projection.
 obaAparAverageName: (symbol) => do
-  names: {"S":"averagedSupplyAirTemperature","SP":"averagedSupplyAirTemperatureSetpoint","M":"averagedMixedAirTemperature","R":"averagedReturnAirTemperature","O":"averagedOutdoorAirTemperature","h":"averagedHeatingCommand","c":"averagedCoolingCommand","d":"averagedMixingCommand"}
-  return names[symbol]
+  fieldNames: {"S":"averagedSupplyAirTemperature","SP":"averagedSupplyAirTemperatureSetpoint","M":"averagedMixedAirTemperature","R":"averagedReturnAirTemperature","O":"averagedOutdoorAirTemperature","h":"averagedHeatingCommand","c":"averagedCoolingCommand","d":"averagedMixingCommand"}
+  return fieldNames[symbol]
 end
 obaAparDiagnostics: (record) => do
-  names: ["mode","occupied","occupancyElapsedSeconds","modeElapsedSeconds","knownContextElapsedSeconds","trueElapsedSeconds","inputEligibility","normalizedHeatingCommand","normalizedCoolingCommand","normalizedMixingCommand","unrepresentableArithmetic"]
-  if (record["ruleNumber"] == 28) names = names.add("transitionCount")
+  fieldNames: ["mode","occupied","occupancyElapsedSeconds","modeElapsedSeconds","knownContextElapsedSeconds","trueElapsedSeconds","inputEligibility","normalizedHeatingCommand","normalizedCoolingCommand","normalizedMixingCommand","unrepresentableArithmetic"]
+  if (record["ruleNumber"] == 28) fieldNames = fieldNames.add("transitionCount")
   record["operands"].names.each((symbol) => do
-    if (["EWMA","normalized-EWMA"].contains(record["operands"][symbol]["stage"])) names = names.add(obaAparAverageName(symbol))
+    if (["EWMA","normalized-EWMA"].contains(record["operands"][symbol]["stage"])) fieldNames = fieldNames.add(obaAparAverageName(symbol))
   end)
   output: {}
-  names.each((name) => output = output.set(name,[]))
+  fieldNames.each((name) => output = output.set(name,[]))
   return output
 end
 obaAparAppendDiagnostics: (output,snapshot,banks,record) => do
