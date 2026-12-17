@@ -9,7 +9,6 @@ from typing import Any, cast
 
 import jsonschema
 import referencing
-import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.source_screening import (
@@ -17,6 +16,7 @@ from scripts.source_screening import (
     validate_case as validate_screening_case,
 )
 from scripts.logic_tools import analyse
+from scripts.card_document import read_card
 from scripts.source_profiles import validate_profile
 from scripts.apar_profiles import validate_apar
 from scripts.vpacc_profiles import fixture_admission, validate_admission_controls
@@ -76,7 +76,7 @@ def validate(root=ROOT):
 
     cards = sorted((root / "rules").glob("*/*/card.yaml"))
     for path in cards:
-        card = yaml.safe_load(path.read_text())
+        card = read_card(path)
         label = str(path.relative_to(root))
         before = len(errors)
         schema_errors(card_validator, card, label)

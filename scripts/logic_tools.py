@@ -8,12 +8,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.source_profiles import ROOT as PROFILE_ROOT, definition, symbol_errors
 from scripts.apar_profiles import definition as apar_definition, symbol_errors as apar_symbol_errors
 from scripts.vpacc_profiles import validate_vpacc
+from scripts.card_document import read_card
 
 ARITY = {
     "add": (2, None),
@@ -318,7 +318,7 @@ def main():
     parser.add_argument("card", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    result = analyse(yaml.safe_load(args.card.read_text()))
+    result = analyse(read_card(args.card))
     serialized = json.dumps(result, indent=2) + "\n"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
