@@ -142,4 +142,8 @@ dd {
   margin-inline-start: 0;
   margin-block-end: 0.75rem;
 }
+dd code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 </style>

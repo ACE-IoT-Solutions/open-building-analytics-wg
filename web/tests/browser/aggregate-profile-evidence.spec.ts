@@ -64,6 +64,19 @@ for (const mode of ["actual", "mechanics", "missing", "failing"]) {
             () => document.documentElement.scrollWidth > innerWidth,
           ),
         ).toBe(false);
+        expect(
+          await section.locator("dd code").evaluateAll((nodes) =>
+            nodes.every((node) => {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const bounds = node.closest("section")!.getBoundingClientRect();
+              return Array.from(range.getClientRects()).every(
+                (rect) =>
+                  rect.left >= bounds.left && rect.right <= bounds.right,
+              );
+            }),
+          ),
+        ).toBe(true);
         const audit = await new AxeBuilder({ page })
           .include('[aria-label="OA aggregate profile evidence"]')
           .analyze();
@@ -79,6 +92,7 @@ for (const mode of ["actual", "mechanics", "missing", "failing"]) {
               !url.startsWith("http://127.0.0.1:4362/"),
           ),
         ).toEqual([]);
+        await viewer.evaluate((el) => (el.scrollLeft = 0));
         await section.screenshot({
           path: info.outputPath("aggregate-evidence.png"),
         });
