@@ -156,3 +156,45 @@ def run_bad_cards(repository: Path, output: Path) -> dict:
     }
     (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
+
+
+def run_available_batch_guards(repository: Path, output: Path) -> dict:
+    """Prove batch refusal under actual availability, without touching operands."""
+    output.mkdir()
+    records = []
+    for identity in IDS:
+        for name, flag in [("true", True), ("numeric-zero", 0)]:
+            try:
+                evaluate_apar(
+                    repository, identity, Poison(), Poison(), apar_binding=Poison(), streaming=flag
+                )
+            except APARError as error:
+                if error.code != "unsupported_streaming" or error.path != "/streaming":
+                    raise
+                records.append({"id": identity, "lane": "typed-" + name, "error": error.envelope()})
+            else:
+                raise AssertionError("Available batch guard read/evaluated poison input")
+    # The common native gate is exercised separately from the host facade.
+    for name, flag in [
+        ("true", True),
+        ("numeric-zero", 0),
+        ("null", None),
+        ("text-false", "false"),
+    ]:
+        try:
+            invoke(repository, "obaAparEvaluate", {"ruleId": IDS[0], "streaming": flag})
+        except APARError as error:
+            if error.code != "unsupported_streaming" or error.path != "/streaming":
+                raise
+            records.append({"id": IDS[0], "lane": "native-" + name, "error": error.envelope()})
+        else:
+            raise AssertionError("Native streaming gate admitted malformed request")
+    assert Poison.touches == 0
+    result = {
+        "format": "oba-apar-axon-private-available-batch-guards-v1",
+        "records": records,
+        "payloadTouches": Poison.touches,
+        "scope": "All28 available selectors host true/numeric0 +common native four kinds before required payload fields; zero scientific/vector credit.",
+    }
+    (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result

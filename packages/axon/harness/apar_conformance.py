@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import struct
 from typing import Any
+import uuid
 
 from packages.axon.harness.apar_api import (
     APARError,
@@ -16,10 +17,15 @@ from packages.axon.harness.apar_api import (
     selected_card,
     verify_card_witness,
 )
-from packages.axon.harness.run import execute_script
+from packages.axon.harness.run import ARTIFACTS, execute_script
 from packages.axon.harness.source_transport import literal
 
 DATASET = "docs/evidence/apar-axon-private-source-20261216/_generated/cases351.json"
+DATASET_SHA = "94636ac84b80f1b2fcd029c56369f9ad6a3042870659e387b3e99ed970be710c"
+CAPTURE_PINS = {
+    "python-frozen351.json": "23dd5087fc7b44c97ca86308284e8470a0fd950897a84d7dd2b1d722fcafbf4a",
+    "rust-frozen351.json": "6a1d14e5f2560134b1b79987719b21bf52fc56055b1805bfa7618d7e7352a28b",
+}
 
 
 def compare(actual: Any, expected: Any, path: str = "") -> list[str]:
@@ -88,7 +94,10 @@ def native_objects(stdout: str) -> list[tuple[dict, str]]:
 
 def frozen_capture(repository: Path, name: str) -> dict:
     path = repository / "docs/evidence/apar-r-native-20261216/_generated" / name
-    body = json.loads(path.read_text())
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != CAPTURE_PINS.get(name):
+        raise ValueError("Original pre-candidate full capture bytes differ")
+    body = json.loads(raw)
     rows = body["results"] if isinstance(body, dict) else body
     result = {(row["ruleId"], row["caseId"]): row["output"] for row in rows}
     if len(rows) != 351 or len(result) != 351:
@@ -102,7 +111,10 @@ def run_private_351(repository: Path, output: Path) -> dict:
         selected_card(repository, identity)
     verify_card_witness(repository)
     output.mkdir()
-    dataset = json.loads((repository / DATASET).read_text())
+    dataset_raw = (repository / DATASET).read_bytes()
+    if hashlib.sha256(dataset_raw).hexdigest() != DATASET_SHA:
+        raise ValueError("Pre-candidate351 manifest bytes differ")
+    dataset = json.loads(dataset_raw)
     if len(dataset) != 351 or len({(r["ruleId"], r["caseId"]) for r in dataset}) != 351:
         raise ValueError("Full351 membership required")
     python = frozen_capture(repository, "python-frozen351.json")
@@ -133,14 +145,24 @@ def run_private_351(repository: Path, output: Path) -> dict:
         script += "results: requests.map((request) => obaAparEvaluateUtc(request))\n"
         script += 'echo("OBA_BEGIN"); echo(obaAparJson(results)); echo("OBA_END")\n'
         (output / f"batch-{start:03}.axon").write_text(script)
-        stdout = execute_script(
-            script,
-            label=f"apar-private-{start:03}",
-            library=True,
-            repository=repository,
-            isolated_inputs=False,
-            output_error_parser=parse_native,
+        label = f"apar-private-{start:03}-" + uuid.uuid4().hex
+        (output / f"batch-{start:03}.invocation.json").write_text(
+            json.dumps({"label": label}) + "\n"
         )
+        try:
+            stdout = execute_script(
+                script,
+                label=label,
+                library=True,
+                repository=repository,
+                isolated_inputs=False,
+                output_error_parser=parse_native,
+            )
+        finally:
+            for suffix in ("stdout", "stderr"):
+                saved = ARTIFACTS / "generated" / (label + "-" + suffix + ".log")
+                if saved.is_file():
+                    (output / f"batch-{start:03}.{suffix}.txt").write_bytes(saved.read_bytes())
         (output / f"batch-{start:03}.stdout.txt").write_text(stdout)
         actual = native_objects(stdout)
         if len(actual) != len(chunk):
