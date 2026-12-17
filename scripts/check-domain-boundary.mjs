@@ -20,6 +20,10 @@ const outcomes = new Set([
   "coveredSeconds",
   "activeSeconds",
   "diagnostics",
+  "fault_hours",
+  "covered_hours",
+  "active_hours",
+  "fault_pct",
 ]);
 const mutators = new Set([
   "set",
@@ -58,7 +62,7 @@ export function inspectSource(source, filename) {
   const worker = filename
     .replaceAll("\\", "/")
     .match(
-      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime|unitaryFCU|unitarySZVAV|minimumOA)\.worker\.ts$/,
+      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime|unitaryFCU|unitarySZVAV|minimumOA|chilledWater)\.worker\.ts$/,
     );
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
@@ -132,6 +136,40 @@ export function inspectSource(source, filename) {
   return errors;
 }
 function selfTest() {
+  assert.equal(
+    inspectSource(
+      'import {run_chilled_water} from "../../pkg/oba_wasm"',
+      "workers/chilledWater.worker.ts",
+    ).length,
+    0,
+  );
+  for (const path of [
+    "components/ChilledWater.ts",
+    "workers/chilledWater2.worker.ts",
+  ])
+    assert.ok(
+      inspectSource(
+        'import {run_chilled_water} from "../../pkg/oba_wasm"',
+        path,
+      ).length,
+    );
+  for (const field of [
+    "fault_hours",
+    "covered_hours",
+    "active_hours",
+    "fault_pct",
+  ]) {
+    assert.ok(
+      inspectSource(`const forged = {${field}: value + 1}`, "lib/forged.ts")
+        .length,
+    );
+    assert.ok(
+      inspectSource(
+        `output.aggregate.${field} = value`,
+        "workers/chilledWater.worker.ts",
+      ).length,
+    );
+  }
   assert.equal(
     inspectSource(
       'import {run_minimum_oa} from "../../pkg/oba_wasm"',

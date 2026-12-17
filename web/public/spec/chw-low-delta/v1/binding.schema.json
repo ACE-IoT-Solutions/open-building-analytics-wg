@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CHW-1 exact aggregate binding v1",
+  "description": "Exact explicit CHW-1 profile; semantic identity/clock/kind/unit/closure checks are mandatory. Aggregate Level1, no supplied state or controls.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "hardwareRef": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000]+$"
+    },
+    "sourceEquipmentId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[^\\u0000]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "physicalQualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "qualificationKind": {
+          "enum": [
+            "synthetic-hand-fixture",
+            "site-reviewed"
+          ]
+        },
+        "siteRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysisBoundaryRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "temperatureStationEvidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waterCircuitEvidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolvedProofProvenance": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "qualificationKind",
+        "siteRef",
+        "analysisBoundaryRef",
+        "temperatureStationEvidence",
+        "waterCircuitEvidence",
+        "resolvedProofProvenance"
+      ]
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "supply_chilled_water_temperature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "supply_chilled_water_temperature"
+              ]
+            },
+            "unit": {
+              "enum": [
+                "DEG_C",
+                "K"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "return_chilled_water_temperature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "return_chilled_water_temperature"
+              ]
+            },
+            "unit": {
+              "enum": [
+                "DEG_C",
+                "K"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "chilled_water_pump_command": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "chilled_water_pump_command",
+                null
+              ]
+            },
+            "unit": {
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "pump_operating_status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "pump_operating_status",
+                null
+              ]
+            },
+            "unit": {
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "chiller_operating_status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "chiller_operating_status",
+                null
+              ]
+            },
+            "unit": {
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "chiller_electric_current": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "chiller_electric_current",
+                null
+              ]
+            },
+            "unit": {
+              "enum": [
+                "A"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "chiller_electric_power": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "chiller_electric_power",
+                null
+              ]
+            },
+            "unit": {
+              "enum": [
+                "kW",
+                "W"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "chilled_water_volume_flow_rate": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "chilled_water_volume_flow_rate",
+                null
+              ]
+            },
+            "unit": {
+              "enum": [
+                "L/s",
+                "m3/s"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        },
+        "operating_status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column": {
+              "enum": [
+                "operating_status",
+                null
+              ]
+            },
+            "unit": {
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ]
+        }
+      },
+      "required": [
+        "supply_chilled_water_temperature",
+        "return_chilled_water_temperature",
+        "chilled_water_pump_command",
+        "pump_operating_status",
+        "chiller_operating_status",
+        "chiller_electric_current",
+        "chiller_electric_power",
+        "chilled_water_volume_flow_rate",
+        "operating_status"
+      ]
+    }
+  },
+  "required": [
+    "hardwareRef",
+    "sourceEquipmentId",
+    "physicalQualification",
+    "roles"
+  ],
+  "$id": "https://openbuildinganalytics.org/spec/chw-low-delta/v1/binding.schema.json"
+}

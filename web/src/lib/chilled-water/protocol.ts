@@ -34,3 +34,19 @@ export interface Window extends Snapshot {
   start: number;
   groups: Group[];
 }
+export type Command =
+  | { type: "boot"; ruleId: string; profileId: string }
+  | {
+      type: "evaluate";
+      ruleId: string;
+      profileId: string;
+      request: string | Uint8Array;
+    }
+  | { type: "window"; token: string; start: number; count: number }
+  | { type: "export"; token: string }
+  | { type: "clear" };
+export interface Reply {
+  id: number;
+  result?: unknown;
+  error?: { code: string; message: string; nativeJson?: string };
+}
