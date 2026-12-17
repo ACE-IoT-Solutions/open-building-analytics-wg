@@ -66,13 +66,22 @@ function failed(failure: unknown, epoch: number) {
     response.value = envelope(failure.nativeJson);
   }
 }
+function workerInvalidated(failure: Error) {
+  // Even an older stale RPC invalidates the worker's newest retained result.
+  revision++;
+  busy.value = false;
+  current.value = undefined;
+  response.value = undefined;
+  nativeJson.value = "";
+  failed(failure, revision);
+}
 async function loadExamples() {
   if (!declared.value || inventory.value.length) return;
   invalidate();
   const epoch = revision;
   busy.value = true;
   try {
-    engine ??= new MinimumOAEngine();
+    engine ??= new MinimumOAEngine(workerInvalidated);
     await engine.boot(props.rule.id);
     if (epoch !== revision) return;
     const result = await fetch("./minimum-oa/index.json");
@@ -96,7 +105,7 @@ async function choose() {
   if (!row || !declared.value) return;
   busy.value = true;
   try {
-    engine ??= new MinimumOAEngine();
+    engine ??= new MinimumOAEngine(workerInvalidated);
     await engine.boot(props.rule.id);
     if (epoch !== revision) return;
     const raw = await pinnedBytes(row.request);
@@ -120,7 +129,7 @@ async function upload(event: Event) {
   busy.value = true;
   try {
     if (file && declared.value) {
-      engine ??= new MinimumOAEngine();
+      engine ??= new MinimumOAEngine(workerInvalidated);
       await engine.boot(props.rule.id);
       if (epoch !== revision) return;
       const buffer = await file.arrayBuffer();
@@ -144,7 +153,7 @@ async function evaluate() {
   const epoch = revision;
   busy.value = true;
   try {
-    engine ??= new MinimumOAEngine();
+    engine ??= new MinimumOAEngine(workerInvalidated);
     await engine.boot(props.rule.id);
     if (epoch !== revision) return;
     const result = await engine.evaluate(

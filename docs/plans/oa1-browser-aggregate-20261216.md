@@ -50,6 +50,11 @@ native result. A wrong-kind host payload returns that native envelope with a
 null token, since no original request bytes can be invented for export. Unknown
 RPC profiles remain protocol errors, distinct from native diagnostics.
 
+Runtime invalidation rejects every pending call and clears presentation even if
+the error belongs to an older/unknown response ID. A failed send terminates the
+owner; closed workers cannot later invalidate a replacement. The source-only
+fake-worker tests exercise these ownership mechanics, never native science.
+
 The worker copies incoming bytes once before evaluating/retaining them, so
 external shared buffers cannot subsequently alter exported requests. Export
 returns retained request and native result verbatim. No response is reencoded

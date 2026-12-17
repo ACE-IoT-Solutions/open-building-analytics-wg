@@ -25,22 +25,27 @@ export class MinimumOAEngine {
     number,
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
   >();
-  constructor() {
+  constructor(private onInvalidated?: (error: Error) => void) {
     this.worker.onmessage = ({ data }: MessageEvent<Reply>) => {
-      const call = this.pending.get(data.id);
-      if (!call) return;
-      this.pending.delete(data.id);
-      if (data.error)
-        call.reject(
+      if (this.closed) return;
+      if (data.error) {
+        this.invalidate(
           new MinimumOAError(
             data.error.code,
             data.error.message,
             data.error.nativeJson,
           ),
         );
-      else call.resolve(data.result);
+        return;
+      }
+      const call = this.pending.get(data.id);
+      if (!call) return;
+      this.pending.delete(data.id);
+      call.resolve(data.result);
     };
-    this.worker.onerror = (event) => this.fail(new Error(event.message));
+    this.worker.onerror = (event) => {
+      if (!this.closed) this.fail(new Error(event.message));
+    };
   }
   private call(command: Command): Promise<unknown> {
     if (this.closed)
@@ -51,8 +56,7 @@ export class MinimumOAEngine {
       try {
         this.worker.postMessage({ ...command, id });
       } catch (error) {
-        this.pending.delete(id);
-        reject(error);
+        this.fail(error instanceof Error ? error : new Error(String(error)));
       }
     });
   }
@@ -79,11 +83,16 @@ export class MinimumOAEngine {
   private fail(error: Error) {
     this.closed = true;
     this.worker.terminate();
+    this.invalidate(error);
+  }
+  private invalidate(error: Error, notify = true) {
     for (const call of this.pending.values()) call.reject(error);
     this.pending.clear();
+    if (notify) this.onInvalidated?.(error);
   }
   close() {
+    this.closed = true;
     this.worker.terminate();
-    this.fail(new Error("OA aggregate worker closed"));
+    this.invalidate(new Error("OA aggregate worker closed"), false);
   }
 }
