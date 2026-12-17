@@ -33,6 +33,11 @@ def encoded(value):
 
 def prepare(root=ROOT):
     root = Path(root)
+    current = (root / RUST / "source/_generated/contract.json").read_bytes()
+    if sha(current) != "cc8382881f8f270c70946750e8664050e45a3321518cf370a1b59003586807f3":
+        from scripts.chilled_water.recut import prepared
+
+        return prepared(root)
     availability = validate(root)["availability"]
     baseline = unavailable_bytes(root)
     old = root / EVIDENCE / "prototype-v3/python"

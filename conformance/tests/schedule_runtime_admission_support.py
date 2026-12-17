@@ -63,12 +63,27 @@ def preceding_cards(root, cards):
     if chw in cards:
         from scripts.chilled_water.validate import validate as validate_chw
 
-        assert (
-            hashlib.sha256(chw.read_bytes()).hexdigest()
-            == "ab678d40c82f0a49cea69ab4e05db655516fad646a9d1cf2200d251d99ba8f07"
-        )
+        from scripts.chilled_water.admission import unavailable_bytes
+        from conformance.chilled_water import capability, membership
+
+        preserved = unavailable_bytes(root)
+        old_card = preserved["rules/openfdd/chw-1/card.yaml"]
+        digest = hashlib.sha256(chw.read_bytes()).hexdigest()
+        assert digest in {
+            "ab678d40c82f0a49cea69ab4e05db655516fad646a9d1cf2200d251d99ba8f07",
+            "f2b886673a7e5dccfbed77696aaa6b3dd0159aa6532509b70aa225db1bb38ff9",
+        }, "Unreviewed CHW card postimage"
         result = validate_chw(root)
-        assert result["cases"] == 66 and result["availability"] == "metadata_only"
+        assert result["cases"] == 66
+        if chw.read_bytes() == old_card:
+            assert result["availability"] == "metadata_only"
+            assert all((root / name).read_bytes() == body for name, body in preserved.items())
+        else:
+            assert result["availability"] == "qualified"
+            _, reference = membership(root)  # full933/closed66 source and physical qualification
+            card = json.loads(chw.read_bytes())
+            for language in ("python", "rust"):
+                capability(root, card, language, reference)
         cards = [path for path in cards if path != chw]
     oa = root / "rules/openfdd/oa-1/card.yaml"
     if oa in cards:
@@ -141,6 +156,15 @@ def copy_custody_inputs(source, target):
         from scripts.chilled_water.validate import metadata_paths
 
         paths.update(metadata_paths(source))
+        from conformance.chilled_water import authority_paths
+        from scripts.chilled_water.admission import PREIMAGES, unavailable_bytes
+
+        paths.update(authority_paths(source))
+        # Validate and copy all three exact registered historical metadata witnesses.
+        for name in unavailable_bytes(source):
+            preserved = source / PREIMAGES / name
+            if preserved.is_file():
+                paths.add(preserved)
     for path in paths:
         destination = target / path.relative_to(source)
         if destination.is_file() and destination.read_bytes() == path.read_bytes():

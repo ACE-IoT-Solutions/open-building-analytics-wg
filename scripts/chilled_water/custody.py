@@ -1,6 +1,7 @@
 """Exact additive0.6 schema projection; unknown edits stay visible to historical guards."""
 
 from copy import deepcopy
+from scripts.joint_schema_custody import before_joint_schema
 from scripts.chilled_water.schema_migration import canonical
 
 BEFORE = "85e3c8e92647e95f795272e216351ba4ab665ff1decc97d60d28c9a7bf1fd778"
@@ -8,7 +9,7 @@ AFTER = "3560a4ac97f00e68eece2d2b4e493d893250c6afe0c798a9bd781c4502369030"
 
 
 def before_chilled_water(document):
-    result = deepcopy(document)
+    result = before_joint_schema(document)
     if canonical(result) != AFTER:
         return result
     result["properties"]["pipeline"]["oneOf"].pop()
