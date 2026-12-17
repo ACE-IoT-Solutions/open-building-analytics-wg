@@ -58,7 +58,7 @@ export function inspectSource(source, filename) {
   const worker = filename
     .replaceAll("\\", "/")
     .match(
-      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime|unitaryFCU|unitarySZVAV)\.worker\.ts$/,
+      /workers\/(engine|playground|aircx|economizer|vpacc|resetTrim|scheduleRuntime|unitaryFCU|unitarySZVAV|minimumOA)\.worker\.ts$/,
     );
   const report = (node, message) => {
     const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
@@ -132,6 +132,21 @@ export function inspectSource(source, filename) {
   return errors;
 }
 function selfTest() {
+  assert.equal(
+    inspectSource(
+      'import {run_minimum_oa} from "../../pkg/oba_wasm"',
+      "workers/minimumOA.worker.ts",
+    ).length,
+    0,
+  );
+  for (const path of [
+    "components/MinimumOA.ts",
+    "workers/minimumOA2.worker.ts",
+  ])
+    assert.ok(
+      inspectSource('import {run_minimum_oa} from "../../pkg/oba_wasm"', path)
+        .length,
+    );
   assert.equal(
     inspectSource(
       'import {run_unitary_szvav} from "../../pkg/oba_wasm"',
