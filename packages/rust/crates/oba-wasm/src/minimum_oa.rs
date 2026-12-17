@@ -10,8 +10,14 @@ const oaTypedArrayTag = Object.getOwnPropertyDescriptor(
 ).get;
 export function oba_oa1_copy_bytes(value) {
   // Intrinsic brand inspection does not read caller properties or proxy traps.
-  if (oaTypedArrayTag.call(value) !== "Uint8Array") return undefined;
-  return new OaBytes(value);
+  try {
+    if (oaTypedArrayTag.call(value) !== "Uint8Array") return undefined;
+    return new OaBytes(value);
+  } catch {
+    // Detached/OOB backing stores have no readable request bytes. The caller
+    // selects the existing native strict_json refusal, never a host exception.
+    return undefined;
+  }
 }
 export function oba_oa1_well_formed(value) {
   if (typeof value !== "string") return false;

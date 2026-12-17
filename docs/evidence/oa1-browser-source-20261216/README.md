@@ -19,7 +19,7 @@ these new functions; it was neither patched nor replaced to manufacture a pass.
 
 All original 101 hand-case files will be copied exactly by the metadata publisher;
 the byte/string direct driver additionally selects five preexisting independently
-frozen NUL controls and 14 explicit boundary guards. Its future 212 complete
+frozen NUL controls and 18 explicit boundary guards. Its future 212 complete
 positive responses do not replace the current installed 101-case route, actual worker/UI tests,
 or real physical negative artifacts. Failed builds cannot produce runnable proof.
 
@@ -29,3 +29,12 @@ SDK remains external and unmodified as a bounded baseline for its existing APIs.
 Full before/after retained-artifact inventories are outside the repository under
 `/tmp/oba-oa1-browser-source-checkpoint-20261216`; their hashes and source pins are
 recorded in `source-custody.json`. No original archive was rebuilt or rewrapped.
+
+Root's first source review found uncaught detached/OOB byte-copy failures and
+incomplete worker ownership invalidation after delayed RPC errors. Earlier
+unexecuted checkpoints remain in Git. The repaired source routes copy failures
+through the existing native strict-JSON refusal and terminates the actual worker
+on every RPC error; a later explicit user action creates a fresh owner. Literal
+host controls and fake-worker ownership tests are written, still unexecuted.
+
+Ownership repair checkpoint: any RPC error terminates the actual worker and releases its retained export token, including delayed errors after a newer result. Recovery uses a new worker only on the next explicit action. RulePage uses a rule-ID key; an additional synchronous setup-scope watcher releases ownership on card-object replacement or availability change, and scope disposal releases it on unmount. Fake-worker tests establish lifecycle mechanics only. Detached/out-of-bounds byte views and revoked proxies are frozen host-boundary controls; no new artifact or scientific qualification is claimed here.

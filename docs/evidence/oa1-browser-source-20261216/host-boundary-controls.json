@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "oba-minimum-oa-browser-host-controls-v1",
+  "scope": "Predeclared wrapper/ownership controls only; no detector expectations or executions",
+  "beforeAnyExecution": true,
+  "positiveUnreadablePayloadExpected": {
+    "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+    "ruleId": "openfdd.oa-1",
+    "error": {
+      "code": "strict_json",
+      "path": "",
+      "message": "Request must be strict UTF-8 JSON.",
+      "sourceSqlState": null
+    }
+  },
+  "cases": [
+    {
+      "id": "detached-bytes",
+      "setup": "Uint8Array backing ArrayBuffer detached by structuredClone transfer",
+      "positiveOutcome": "complete native strict_json envelope, no escaping host exception"
+    },
+    {
+      "id": "oob-resizable-bytes",
+      "setup": "fixed Uint8Array view offset2/length2 over4-byte RAB, then resize backing to1",
+      "positiveOutcome": "complete native strict_json envelope, no escaping host exception",
+      "unsupportedRuntime": "setup blocker, never a skipped/pass guard"
+    },
+    {
+      "id": "revoked-payload",
+      "setup": "revoked Proxy as payload",
+      "positiveOutcome": "complete native strict_json envelope"
+    },
+    {
+      "id": "revoked-selector",
+      "setup": "revoked Proxy selector and getter-poison payload",
+      "positiveOutcome": "complete native rule_identity envelope before payload access"
+    }
+  ],
+  "physicalUnavailableOutcome": "Every case yields the complete native profile_unavailable envelope before selector/payload inspection",
+  "ownership": {
+    "lateOrUnknownRpcError": "terminate actual worker, reject all pending and invalidate current presentation",
+    "oldResolvedToken": "export rejects closed; no message is sent to terminated owner",
+    "recovery": "new explicit user action creates/preflights fresh worker; no automatic science retry",
+    "oldWorkerLateMessages": "ignored after close and cannot invalidate replacement"
+  }
+}

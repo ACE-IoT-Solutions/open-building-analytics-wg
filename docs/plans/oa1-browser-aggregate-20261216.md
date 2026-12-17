@@ -27,7 +27,9 @@ rather than adding a new core gate API/cache or altering admission priorities.
 Byte ingress uses the intrinsic typed-array brand getter and an owned Uint8Array
 copy before Rust conversion. It avoids caller length/iterator/species getters
 and proxy prototype inspection; other numeric typed arrays are not coerced into
-bytes. Strings undergo a native-JS UTF16 well-formedness scan BEFORE
+bytes. Brand/copy host failures, including detached or out-of-bounds resizable
+views, select the existing native strict-JSON refusal after preflight rather than
+escaping as JavaScript exceptions. Strings undergo a UTF16 well-formedness scan BEFORE
 wasm-bindgen's lossy conversion. Literal lone surrogates yield the original
 `strict_json` envelope; escaped surrogate text still reaches the native parser.
 NUL and all valid codepoints/number lexemes are retained. No request is decoded
@@ -50,9 +52,11 @@ native result. A wrong-kind host payload returns that native envelope with a
 null token, since no original request bytes can be invented for export. Unknown
 RPC profiles remain protocol errors, distinct from native diagnostics.
 
-Runtime invalidation rejects every pending call and clears presentation even if
-the error belongs to an older/unknown response ID. A failed send terminates the
-owner; closed workers cannot later invalidate a replacement. The source-only
+Runtime invalidation terminates the actual worker, rejects every pending call
+and clears presentation even if the error belongs to an older/unknown response
+ID. The UI drops that engine; only a new explicit user action creates/preflights
+a replacement, with no automatic retry or evaluation. Failed sends also terminate
+the owner; closed workers cannot later invalidate a replacement. The source-only
 fake-worker tests exercise these ownership mechanics, never native science.
 
 The worker copies incoming bytes once before evaluating/retaining them, so
@@ -99,7 +103,7 @@ exclusive output directory and immutable101 manifest plus five preexisting NUL
 controls. On a later approved positive artifact it compares both byte/string
 routes (212 full bodies), preserving original request/expected bytes and every
 native response. Physical negative modes compare unavailable envelopes, never
-credit science. It also freezes 14 boundary guards for selector/payload getters,
+credit science. It also freezes 18 boundary guards for selector/payload getters,
 UTF16/UTF8/NUL/wrong kinds and generic refusal; negative-card generic checks assert
 refusal/preaccess only, retaining their actual error text. Whole pkg closure is
 hashed before/after. No driver has run and no synthetic result is credited.

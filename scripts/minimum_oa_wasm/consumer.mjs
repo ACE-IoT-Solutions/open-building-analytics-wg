@@ -135,6 +135,18 @@ try {
   );
   const native = await import(pathToFileURL(join(pkg, "oba_wasm.js")).href);
   await native.default({ module_or_path: wasmBytes });
+  const detached = new Uint8Array([123, 125]);
+  structuredClone(detached.buffer, { transfer: [detached.buffer] });
+  const revoked = Proxy.revocable({}, {});
+  revoked.revoke();
+  const resizable = new ArrayBuffer(4, { maxByteLength: 8 });
+  assert.equal(
+    typeof resizable.resize,
+    "function",
+    "RAB support is required; no skipped guard.",
+  );
+  const outOfBounds = new Uint8Array(resizable, 2, 2);
+  resizable.resize(1);
   exact(
     JSON.parse(native.preflight_minimum_oa(rule)),
     variant === "positive" ? {} : unavailable,
@@ -196,6 +208,7 @@ try {
   const prior = variant === "positive" ? selector : unavailable;
   guard("selector-before-payload", "unknown-rule", poison, prior);
   guard("uncoerced-selector", poison, poison, prior);
+  guard("revoked-selector", revoked.proxy, poison, prior);
   const first = cases[0];
   const firstRequest = readFileSync(join(source, first.request.path));
   const padded = new Uint8Array(firstRequest.length + 14);
@@ -234,6 +247,9 @@ try {
     ["escaped-lone", String.raw`{"ignored":"\ud800"}`],
     ["invalid-utf8", new Uint8Array([255, 123])],
     ["raw-nul", new Uint8Array([0])],
+    ["detached-bytes", detached],
+    ["oob-resizable-bytes", outOfBounds],
+    ["revoked-payload", revoked.proxy],
   ])
     guard(name, rule, value, malformed);
   for (const name of ["run", "run_source"]) {

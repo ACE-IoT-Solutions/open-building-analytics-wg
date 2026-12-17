@@ -29,7 +29,7 @@ export class MinimumOAEngine {
     this.worker.onmessage = ({ data }: MessageEvent<Reply>) => {
       if (this.closed) return;
       if (data.error) {
-        this.invalidate(
+        this.fail(
           new MinimumOAError(
             data.error.code,
             data.error.message,

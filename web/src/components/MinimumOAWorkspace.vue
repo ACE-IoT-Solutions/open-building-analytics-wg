@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef } from "vue";
+import { bindMinimumOAOwnership } from "../lib/minimum-oa/ownership";
 import type { Rule } from "../lib/content";
 import { MinimumOAEngine, MinimumOAError } from "../lib/minimum-oa/runtime";
 import {
@@ -68,6 +69,8 @@ function failed(failure: unknown, epoch: number) {
 }
 function workerInvalidated(failure: Error) {
   // Even an older stale RPC invalidates the worker's newest retained result.
+  // The failed worker is terminated; recovery requires a new explicit user action.
+  engine = undefined;
   revision++;
   busy.value = false;
   current.value = undefined;
@@ -217,10 +220,15 @@ function clear() {
   invalidBytes.value = false;
   selected.value = "";
 }
-onUnmounted(() => {
-  revision++;
-  engine?.close();
-});
+// RulePage keys this workspace by rule ID; also release on in-place card replacement.
+bindMinimumOAOwnership(
+  () => props.rule,
+  () => declared.value,
+  () => {
+    clear();
+    inventory.value = [];
+  },
+);
 </script>
 <template>
   <section aria-label="Outdoor-air aggregate native example">
