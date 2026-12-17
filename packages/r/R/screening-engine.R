@@ -5,6 +5,10 @@
   p <- .oba_s6_parameters(definition, params)
   binding <- .oba_s6_binding(definition, screening_binding)
   history <- .oba_s6_frame(definition, data, binding)
+  .oba_s6_fold_history(rule_id, history, p)
+}
+
+.oba_s6_fold_history <- function(rule_id, history, p) {
   rows <- history$rows
   fans <- vapply(rows, .oba_s6_fan, NA)
   three <- rule_id %in% c("openfdd.ahu-ducthi", "openfdd.cmd-1")

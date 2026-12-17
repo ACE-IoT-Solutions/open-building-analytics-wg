@@ -7,7 +7,7 @@ oba_rules <- function() {
   c(
     sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline",
     vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules(),
-    .oba_vp_available_rules(), .oba_ac_available_rules()
+    .oba_vp_available_rules(), .oba_ac_available_rules(), .oba_s6_available_rules()
   )
 }
 
@@ -71,20 +71,27 @@ oba_describe <- function(rule_id) {
 #' @param params Named list of numeric parameter overrides, in card SI units.
 #' @param streaming FALSE for this batch API. Source profiles reject TRUE with a typed error.
 #' @param apar_binding Explicit qualified APAR binding; ignored by other families.
+#' @param screening_binding Explicit fixed source-screening binding; ignored by other families.
 #' @return A data frame with timestamp_utc, raw and confirmed logical columns.
 #'   Unknown values are NA. Attributes summary, diagnostics and timeline contain
 #'   the assessment, original-row operands and expanded control-event timeline.
 #'   Source profiles retain the original UTC clock column and expose profileId and
 #'   nullable sourceSummary attributes. Use [oba_run_with_diagnostics()] for their
 #'   actual wire operands and typed sourceExecution capture.
+#'   The six source-screening rules return empty diagnostics and no sourceExecution;
+#'   [oba_run_screening()] returns their exact five-field result directly.
 #'   APAR additionally accepts explicit raw numeric or original UTC-text clocks;
 #'   it never implicitly converts POSIXct into its numerical clock domain.
 #' @export
 #' @examples
 #' oba_rules()
 #' oba_describe("g36.mzvav.fc01")$id
-oba_run <- function(rule_id, data, params = list(), streaming = FALSE, apar_binding = NULL) {
+oba_run <- function(rule_id, data, params = list(), streaming = FALSE, apar_binding = NULL,
+                    screening_binding = NULL) {
   card <- oba_describe(rule_id)
+  if (rule_id %in% .oba_s6_ids()) {
+    return(.oba_s6_public_frame(card, data, params, streaming, screening_binding))
+  }
   if (!is.null(card$pipeline$aircx)) .oba_ac_generic(rule_id)
   if (!is.null(card$pipeline$vpacc)) .oba_vp_generic(rule_id)
   if (!is.null(card$pipeline$apar)) {

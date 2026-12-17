@@ -9,7 +9,8 @@ oba_run_with_diagnostics(
   data,
   params = list(),
   streaming = FALSE,
-  apar_binding = NULL
+  apar_binding = NULL,
+  screening_binding = NULL
 )
 }
 \arguments{
@@ -23,11 +24,14 @@ Source profiles also admit complete UTC ISO strings or unique binary64 microtick
 \item{streaming}{FALSE. Source retrospective profiles explicitly reject TRUE.}
 
 \item{apar_binding}{Explicit qualified APAR binding; ignored by other families.}
+
+\item{screening_binding}{Explicit fixed source-screening binding; ignored by other families.}
 }
 \value{
 The [oba_run()] data frame with actual diagnostics attributes. For Source
   profiles, sourceExecution contains admitted wire inputs, typed literals, exact
   clock microticks, suppression and held totals captured by the same evaluation.
+  The six source-screening rules provide empty diagnostics and no sourceExecution.
 }
 \description{
 Evaluate with actual native operand diagnostics

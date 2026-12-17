@@ -51,13 +51,18 @@
 #' @param params Named finite numeric SI parameter overrides.
 #' @param streaming FALSE. Source retrospective profiles explicitly reject TRUE.
 #' @param apar_binding Explicit qualified APAR binding; ignored by other families.
+#' @param screening_binding Explicit fixed source-screening binding; ignored by other families.
 #' @return The [oba_run()] data frame with actual diagnostics attributes. For Source
 #'   profiles, sourceExecution contains admitted wire inputs, typed literals, exact
 #'   clock microticks, suppression and held totals captured by the same evaluation.
+#'   The six source-screening rules provide empty diagnostics and no sourceExecution.
 #' @export
 oba_run_with_diagnostics <- function(rule_id, data, params = list(), streaming = FALSE,
-                                     apar_binding = NULL) {
+                                     apar_binding = NULL, screening_binding = NULL) {
   card <- oba_describe(rule_id)
+  if (rule_id %in% .oba_s6_ids()) {
+    return(.oba_s6_public_frame(card, data, params, streaming, screening_binding, TRUE))
+  }
   if (!is.null(card$pipeline$aircx)) .oba_ac_generic(rule_id)
   if (!is.null(card$pipeline$vpacc)) .oba_vp_generic(rule_id)
   if (!is.null(card$pipeline$apar)) {
