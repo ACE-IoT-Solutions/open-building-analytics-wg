@@ -128,3 +128,32 @@ def run_guards(repository: Path, output: Path) -> dict:
     }
     (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
+
+
+def run_pointer_controls(repository: Path, output: Path) -> dict:
+    """Original pre-fix hand expectations, never historical wrong observed paths."""
+    output.mkdir()
+    expected = json.loads(
+        (
+            repository
+            / "docs/evidence/apar-native-admission/python-pointer-overlay/pre-fix-hand-probe.json"
+        ).read_text()
+    )["expectedBeforeEvaluation"]
+    records = []
+    for identity, patch in [
+        ("unknownParameter", {"parameterPatch": {"a/b~c": 0}}),
+        ("unknownBindingField", {"bindingPatch": {"a/b~c": 0}}),
+    ]:
+        actual = guard(repository, output, identity, guard_input(patch))
+        owned = {key: actual.get(key) for key in ("code", "path")}
+        if owned != expected[identity]:
+            raise ValueError("FIRST original JSONPointer mismatch: " + identity + str(actual))
+        (output / identity / "observed.json").write_text(json.dumps(actual) + "\n")
+        records.append({"id": identity, "observed": owned})
+    result = {
+        "format": "oba-apar-axon-private-original-pointer-v1",
+        "records": records,
+        "scope": "Original two expectedBeforeEvaluation code/path objects only, not the historical wrong actual paths or six unretained external controls.",
+    }
+    (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result
