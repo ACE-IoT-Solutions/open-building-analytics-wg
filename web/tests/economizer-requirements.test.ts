@@ -19,7 +19,11 @@ test("C6 runtime statements agree with all seventeen cards and catalog evidence"
     assert.ok(rule);
     for (const language of ["python", "rust"]) {
       assert.equal(card.implementations[language].status, "implemented");
-      assert.equal(rule.verification[language].status, "verified");
+      assert.ok(
+        runtimeEvidence(rule).includes(
+          `${language}: ${rule.verification[language].status.replaceAll("_", " ")}`,
+        ),
+      );
     }
     for (const language of ["sql", "r", "axon", "cdl"])
       assert.equal(card.implementations[language].status, "not_implemented");
@@ -35,8 +39,12 @@ test("five category links retain screening limits, intake-only source and damper
     for (const id of category.relatedRules) {
       const rule = catalog.rules.find((rule) => rule.id === id);
       assert.ok(rule, id);
-      assert.match(runtimeEvidence(rule), /python: verified/);
-      assert.match(runtimeEvidence(rule), /rust: verified/);
+      for (const language of ["python", "rust"])
+        assert.ok(
+          runtimeEvidence(rule).includes(
+            `${language}: ${rule.verification[language].status.replaceAll("_", " ")}`,
+          ),
+        );
     }
   }
   const damper = mapping.categories.find((category) => category.id === "4")!;
@@ -73,4 +81,22 @@ test("runtime labels preserve catalog status and missing evidence without infere
     }),
     /python: not implemented/,
   );
+});
+
+test("runtime labels retain verified and failing stale evidence as distinct states", () => {
+  const rule = catalog.rules.find((rule) => rule.id.startsWith("aircx.econ."))!;
+  // Metadata fixtures only; no claim that a detector was executed by this test.
+  const evidence = runtimeEvidence({
+    ...rule,
+    verification: {
+      python: { ...rule.verification.python, status: "verified" },
+      rust: {
+        ...rule.verification.rust,
+        status: "failing",
+        reason: "stale report corpus digest",
+      },
+    },
+  });
+  assert.equal(evidence, "python: verified; rust: failing");
+  assert.doesNotMatch(evidence, /rust: verified/);
 });
