@@ -137,3 +137,23 @@ Empty Source output explicitly contains `sourceSummary: null`, even though R
 removes a NULL attribute. Source NUMERIC summaries retain decimal strings.
 Catalog capability promotion is separate from this native package implementation;
 admission evidence labels any temporary catalog overlay used for report checks.
+
+## Commissioned terminal performance screens
+
+`oba_run_vpacc(rule_id, frame, vpacc_binding, params = list())` evaluates the three
+VPACC channels with explicit own-terminal hardware, roles and commissioned
+calibration. The result has `policyId`, `raw`, `confirmed`, `diagnostics` and
+`summary`; all 17 diagnostic members are retained. It has no canonical timeline.
+The dedicated API is batch only; generic `oba_run` routes refuse with
+`oba_vpacc_batch_only` before accessing payloads.
+
+`oba_run_vpacc_json(rule_id, request)` accepts plain scalar UTF-8 text, an exact
+scalar `json` carrier or unclassed raw UTF-8 bytes. Its owned decoder preserves
+NUL-bearing identities and decoded duplicate-last/null semantics, rejects
+malformed UTF-8 and lone surrogates, and permits at most 127 nested containers
+including the root. Typed R values retain strict classes and numeric kinds.
+Clocks use independent exact microticks and the declared 60-second grid;
+POSIXct and inferred occupancy/equipment are not accepted. Number output uses
+locale-independent exact binary64 decimal values; text can exceed 17 digits.
+These educational reference screens are not commissioned controls or field
+qualification. See `spec/vpacc/transport.md` and the owned-codec R evidence.
