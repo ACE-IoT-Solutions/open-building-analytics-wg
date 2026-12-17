@@ -58,6 +58,8 @@
 oba_run_with_diagnostics <- function(rule_id, data, params = list(), streaming = FALSE,
                                      apar_binding = NULL) {
   card <- oba_describe(rule_id)
+  if (!is.null(card$pipeline$aircx)) .oba_ac_generic(rule_id)
+  if (!is.null(card$pipeline$vpacc)) .oba_vp_generic(rule_id)
   if (!is.null(card$pipeline$apar)) {
     return(.oba_apar_public(rule_id, data, params, streaming, apar_binding))
   }

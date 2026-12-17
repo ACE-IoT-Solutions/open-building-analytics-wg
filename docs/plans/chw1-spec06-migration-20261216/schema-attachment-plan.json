@@ -1,0 +1,84 @@
+{
+  "scope": "Source design only; these operations are not applied or executed",
+  "combinedBaseline": "2f750d87",
+  "canonicalSchemaBefore": "85e3c8e92647e95f795272e216351ba4ab665ff1decc97d60d28c9a7bf1fd778",
+  "newSpecVersion": "0.6.0",
+  "schemaOperations": [
+    {
+      "path": "/properties/pipeline/oneOf/-",
+      "action": "append-closed-branch",
+      "required": ["chilledWaterLowDelta"],
+      "pipelineMetadata": {
+        "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+        "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+        "transportId": "oba-openfdd-chw-low-dt-json-v1",
+        "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+        "requestSchema": "chw-low-delta/v1/request.schema.json",
+        "responseSchema": "chw-low-delta/v1/response.schema.json",
+        "diagnosticSchema": "chw-low-delta/v1/diagnostic.schema.json",
+        "caseSchema": "chw-low-delta/v1/case.schema.json",
+        "roleBindings": "chw-low-delta/v1/role-bindings.json",
+        "conformanceLevel": 1
+      },
+      "allPropertiesRequired": true,
+      "additionalProperties": false
+    },
+    {
+      "path": "/properties/outputs/oneOf/-",
+      "action": "append-closed-branch",
+      "outputsMetadata": {
+        "kind": "exact-source-aggregate",
+        "schema": "chw-low-delta/v1/response.schema.json",
+        "conformanceLevel": 1,
+        "fieldsByAdapter": {
+          "source-history-v1": ["profileId", "groups"],
+          "bound-series-v1": ["profileId", "equipmentId", "aggregate"]
+        }
+      },
+      "allPropertiesRequired": true,
+      "additionalProperties": false
+    },
+    {
+      "path": "/allOf/0",
+      "action": "wrap-existing-value-as-exact-else",
+      "if": {"pipelineRequired": "chilledWaterLowDelta"},
+      "then": {
+        "id": "openfdd.chw-1",
+        "family": "openfdd",
+        "status": "draft",
+        "specVersion": "0.6.0",
+        "logicKind": "procedural",
+        "pipeline": "exact-appended-branch",
+        "outputs": "exact-appended-branch",
+        "globalAllSixStatus": "not_implemented",
+        "globalAllSixPath": null,
+        "allowedProfileAlternatives": {"python":"not_implemented/null OR implemented/packages/python/src/open_building_analytics/chilled_water/__init__.py", "rust":"not_implemented/null OR implemented/packages/rust/crates/oba-rules/src/chilled_water/mod.rs", "otherFour":"not_implemented/null only"},
+        "profileAllSixInitiallyStatus": "not_implemented",
+        "profileAllSixInitiallyPath": null,
+        "profileSchemaVersion": "oba-profile-capability-v2",
+        "profileConformanceLevel": 1,
+        "rejectForeignMathOperandFields": ["stage", "sourceOperand", "aparOperand", "vpaccOperand", "unitaryOperand", "aircxOperand", "economizerOperand"]
+      },
+      "preserveOldElseExactly": true
+    },
+    {
+      "path": "/allOf/-",
+      "action": "append-reverse-id-guard",
+      "id": "openfdd.chw-1",
+      "requires": ["exact-CHW-pipeline", "exact-CHW-outputs"]
+    },
+    {
+      "path": "/allOf/-",
+      "action": "append-reverse-profile-key-guard-all-six-languages",
+      "profileKey": "openfdd-chw-low-dt-postgres-16b34032-v1",
+      "requires": ["id=openfdd.chw-1", "exact-CHW-pipeline", "exact-CHW-outputs"]
+    }
+  ],
+  "projection": {
+    "acceptOnlyWholeKnownAfterCanonicalHash": true,
+    "afterHash": "Compute and freeze only after Root reviews and applies this plan; no placeholder digest is emitted",
+    "restoreExactBeforeHash": "85e3c8e92647e95f795272e216351ba4ab665ff1decc97d60d28c9a7bf1fd778",
+    "unknownEdits": "Leave untouched so existing R3/OA/SQL/SZ/schedule guards reject them",
+    "oldPinsMayChange": false
+  }
+}

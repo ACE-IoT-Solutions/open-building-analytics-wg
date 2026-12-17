@@ -150,6 +150,7 @@ def validate_vpacc(card, root=ROOT):
     native_paths = {
         "python": "packages/python/src/open_building_analytics/vpacc/public.py",
         "rust": "packages/rust/crates/oba-rules/src/vpacc/mod.rs",
+        "r": "packages/r/R/vpacc-api.R",
     }
     for language, item in card.get("implementations", {}).items():
         unavailable = item.get("status") == "not_implemented" and item.get("path") is None

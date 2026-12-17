@@ -1,0 +1,624 @@
+{
+  "scope": "Full-subject lexical clock/date controls frozen before first probe; no detector/expected-history changes",
+  "sourceEpoch": "f2dcdb3d5c24648c475181e192570b81eaff4c04",
+  "routes": {
+    "tick": [
+      "typed",
+      "owned"
+    ],
+    "utc": [
+      "typed",
+      "owned"
+    ],
+    "date": [
+      "typed",
+      "owned-normalized"
+    ],
+    "fixture-utc": [
+      "owned-context"
+    ]
+  },
+  "basis": "Canonical decimal microtick strings and complete UTC/date tokens contain no leading/trailing whitespace; JSON document trailing whitespace remains allowed and is separate",
+  "cases": [
+    {
+      "id": "tick-valid-zero",
+      "kind": "tick",
+      "text": "0",
+      "expected": {
+        "value": "0"
+      }
+    },
+    {
+      "id": "tick-valid-negative-one",
+      "kind": "tick",
+      "text": "-1",
+      "expected": {
+        "value": "-1"
+      }
+    },
+    {
+      "id": "tick-valid-one",
+      "kind": "tick",
+      "text": "1",
+      "expected": {
+        "value": "1"
+      }
+    },
+    {
+      "id": "utc-valid-z",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00Z",
+      "expected": {
+        "value": "0"
+      }
+    },
+    {
+      "id": "utc-valid-offset",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00+00:00",
+      "expected": {
+        "value": "0"
+      }
+    },
+    {
+      "id": "utc-valid-fraction",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00.000001000Z",
+      "expected": {
+        "value": "1"
+      }
+    },
+    {
+      "id": "date-valid-epoch",
+      "kind": "date",
+      "text": "1970-01-01",
+      "expected": {
+        "value": {
+          "year": 1970,
+          "month": 1,
+          "day": 1
+        }
+      }
+    },
+    {
+      "id": "date-valid-leap",
+      "kind": "date",
+      "text": "2000-02-29",
+      "expected": {
+        "value": {
+          "year": 2000,
+          "month": 2,
+          "day": 29
+        }
+      }
+    },
+    {
+      "id": "tick-one-lf",
+      "kind": "tick",
+      "text": "1\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "tick-one-crlf",
+      "kind": "tick",
+      "text": "1\r\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "tick-one-cr",
+      "kind": "tick",
+      "text": "1\r",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "tick-one-tab",
+      "kind": "tick",
+      "text": "1\t",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "tick-one-space",
+      "kind": "tick",
+      "text": "1 ",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "tick-one-prefix-lf",
+      "kind": "tick",
+      "text": "\n1",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-z-lf",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00Z\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-z-crlf",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00Z\r\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-z-cr",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00Z\r",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-z-tab",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00Z\t",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-z-space",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00Z ",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-z-prefix-lf",
+      "kind": "utc",
+      "text": "\n1970-01-01T00:00:00Z",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-offset-lf",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00+00:00\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-offset-crlf",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00+00:00\r\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-offset-cr",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00+00:00\r",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-offset-tab",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00+00:00\t",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-offset-space",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00+00:00 ",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-offset-prefix-lf",
+      "kind": "utc",
+      "text": "\n1970-01-01T00:00:00+00:00",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-fraction-lf",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00.000001000Z\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-fraction-crlf",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00.000001000Z\r\n",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-fraction-cr",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00.000001000Z\r",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-fraction-tab",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00.000001000Z\t",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-fraction-space",
+      "kind": "utc",
+      "text": "1970-01-01T00:00:00.000001000Z ",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "utc-fraction-prefix-lf",
+      "kind": "utc",
+      "text": "\n1970-01-01T00:00:00.000001000Z",
+      "expected": {
+        "error": {
+          "code": "invalid_timestamp",
+          "path": "/clock"
+        }
+      }
+    },
+    {
+      "id": "date-epoch-lf",
+      "kind": "date",
+      "text": "1970-01-01\n",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-epoch-crlf",
+      "kind": "date",
+      "text": "1970-01-01\r\n",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-epoch-cr",
+      "kind": "date",
+      "text": "1970-01-01\r",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-epoch-tab",
+      "kind": "date",
+      "text": "1970-01-01\t",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-epoch-space",
+      "kind": "date",
+      "text": "1970-01-01 ",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-epoch-prefix-lf",
+      "kind": "date",
+      "text": "\n1970-01-01",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-leap-lf",
+      "kind": "date",
+      "text": "2000-02-29\n",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-leap-crlf",
+      "kind": "date",
+      "text": "2000-02-29\r\n",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-leap-cr",
+      "kind": "date",
+      "text": "2000-02-29\r",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-leap-tab",
+      "kind": "date",
+      "text": "2000-02-29\t",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-leap-space",
+      "kind": "date",
+      "text": "2000-02-29 ",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "date-leap-prefix-lf",
+      "kind": "date",
+      "text": "\n2000-02-29",
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "id": "fixture-utc-valid-z",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00Z",
+      "expected": {
+        "value": "0"
+      }
+    },
+    {
+      "id": "fixture-utc-valid-offset",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00+00:00",
+      "expected": {
+        "value": "0"
+      }
+    },
+    {
+      "id": "fixture-utc-valid-fraction",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00.000001000Z",
+      "expected": {
+        "value": "1"
+      }
+    },
+    {
+      "id": "fixture-utc-z-lf",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00Z\n",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-z-crlf",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00Z\r\n",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-z-cr",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00Z\r",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-z-tab",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00Z\t",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-z-space",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00Z ",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-z-prefix-lf",
+      "kind": "fixture-utc",
+      "text": "\n1970-01-01T00:00:00Z",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-offset-lf",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00+00:00\n",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-offset-crlf",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00+00:00\r\n",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-offset-cr",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00+00:00\r",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-offset-tab",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00+00:00\t",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-offset-space",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00+00:00 ",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-offset-prefix-lf",
+      "kind": "fixture-utc",
+      "text": "\n1970-01-01T00:00:00+00:00",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-fraction-lf",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00.000001000Z\n",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-fraction-crlf",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00.000001000Z\r\n",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-fraction-cr",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00.000001000Z\r",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-fraction-tab",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00.000001000Z\t",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-fraction-space",
+      "kind": "fixture-utc",
+      "text": "1970-01-01T00:00:00.000001000Z ",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    },
+    {
+      "id": "fixture-utc-fraction-prefix-lf",
+      "kind": "fixture-utc",
+      "text": "\n1970-01-01T00:00:00.000001000Z",
+      "expected": {
+        "fixtureError": "invalid original AIRCx fixture UTC clock"
+      }
+    }
+  ]
+}

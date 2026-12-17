@@ -31,8 +31,21 @@
     stop("packaged R cards must resolve uniquely to canonical source", call. = FALSE)
   }
   cards <- available[match(wanted, ids)]
+  resources <- character()
+  if (file.exists(file.path(package, "R/aircx-api.R"))) {
+    asset_root <- file.path(package, "inst/aircx")
+    asset_manifest <- file.path(asset_root, "_generated/manifest.json")
+    if (!file.exists(asset_manifest)) stop("missing R AIRCx resource manifest", call. = FALSE)
+    pins <- jsonlite::fromJSON(asset_manifest, simplifyVector = FALSE)
+    resources <- list.files(asset_root, full.names = TRUE, recursive = TRUE)
+    expected_assets <- c(names(pins$files), "_generated/manifest.json")
+    relative_assets <- substring(resources, nchar(asset_root) + 2L)
+    if (length(pins$zones) != 598L || !setequal(relative_assets, expected_assets)) {
+      stop("incomplete R AIRCx resource closure", call. = FALSE)
+    }
+  }
   paths <- sort(c(
-    runtime, helpers, cards, packaged,
+    runtime, helpers, cards, packaged, resources,
     file.path(package, "inst/openfdd-profile/bindings.json"),
     file.path(package, c("DESCRIPTION", "NAMESPACE"))
   ), method = "radix")
@@ -95,6 +108,14 @@
     )
     if (.oba_sha(readBin(path, "raw", n = file.info(path)$size)) != installed$files[[relative]]) {
       stop("installed R card does not match source manifest", call. = FALSE)
+    }
+  }
+  resources <- grep("^packages/r/inst/aircx/", names(installed$files), value = TRUE)
+  for (relative in resources) {
+    path <- system.file(sub("^packages/r/inst/", "", relative),
+                        package = "openbuildinganalytics", mustWork = TRUE)
+    if (.oba_sha(readBin(path, "raw", n = file.info(path)$size)) != installed$files[[relative]]) {
+      stop("installed R AIRCx resource differs from source manifest", call. = FALSE)
     }
   }
   invisible(installed)

@@ -137,3 +137,43 @@ Empty Source output explicitly contains `sourceSummary: null`, even though R
 removes a NULL attribute. Source NUMERIC summaries retain decimal strings.
 Catalog capability promotion is separate from this native package implementation;
 admission evidence labels any temporary catalog overlay used for report checks.
+
+## Commissioned terminal performance screens
+
+`oba_run_vpacc(rule_id, frame, vpacc_binding, params = list())` evaluates the three
+VPACC channels with explicit own-terminal hardware, roles and commissioned
+calibration. The result has `policyId`, `raw`, `confirmed`, `diagnostics` and
+`summary`; all 17 diagnostic members are retained. It has no canonical timeline.
+The dedicated API is batch only; generic `oba_run` routes refuse with
+`oba_vpacc_batch_only` before accessing payloads.
+
+`oba_run_vpacc_json(rule_id, request)` accepts plain scalar UTF-8 text, an exact
+scalar `json` carrier or unclassed raw UTF-8 bytes. Its owned decoder preserves
+NUL-bearing identities and decoded duplicate-last/null semantics, rejects
+malformed UTF-8 and lone surrogates, and permits at most 127 nested containers
+including the root. Typed R values retain strict classes and numeric kinds.
+Clocks use independent exact microticks and the declared 60-second grid;
+POSIXct and inferred occupancy/equipment are not accepted. Number output uses
+locale-independent exact binary64 decimal values; text can exceed 17 digits.
+These educational reference screens are not commissioned controls or field
+qualification. See `spec/vpacc/transport.md` and the owned-codec R evidence.
+
+
+## Staged AIRCx completed-window API
+
+The private native AIRCx draft exposes `oba_run_aircx` and
+`oba_run_aircx_json` for the seventeen fixed conditions. Configuration-only
+`oba_validate_aircx_config` and `_json` do not fabricate an observation table.
+All seventeen production R cards remain `not_implemented`; these dedicated APIs
+return availability refusals before reading payloads. Package qualification and
+physical capability admission remain separate from this source draft.
+
+The draft accepts explicit ordered cohorts and original UTC calendar or decimal
+microsecond strings. It retains complete records, observation eligibility,
+calendar quality, sensor qualifications, real pending banks and interruptions.
+It has no canonical raw/confirmed, timeline or implicit POSIXct projection.
+The lexical route uses owned UTF8/scalar strings, decoded duplicate-last keys,
+deferred numbers and a 127-container budget, following the pinned Rust transport;
+this does not claim arbitrary external Python JSON parity. Pinned IANA2025b
+resources cover all 598 declared zones without the host calendar database.
+Results remain educational screening references, not commissioned controls.

@@ -7,6 +7,7 @@ from conformance.unitary_fcu import loads
 
 REGISTRY = "spec/evaluation-profiles/registry.json"
 SZVAV = "oba-unitary-szvav-json-v1"
+CHILLED_WATER = "openfdd-chw-low-dt-postgres-16b34032-v1"
 MINIMUM_OA = "openfdd-minimum-oa-postgres-16b34032-v1"
 SZVAV_CONDITIONS = {f"g36.szvav.fc{n:02}": n for n in range(2, 16)}
 
@@ -48,6 +49,10 @@ def preservation(root, reference):
 
 
 def membership(root, profile_id):
+    if profile_id == CHILLED_WATER:
+        from conformance.chilled_water import membership as chw_membership
+
+        return chw_membership(root)
     if profile_id == MINIMUM_OA:
         from conformance.minimum_oa import membership as oa_membership
 
@@ -84,6 +89,10 @@ def membership(root, profile_id):
 
 def profile_digest(root, language, profile_id):
     """Domain-separated profile provenance; a global digest cannot substitute."""
+    if profile_id == CHILLED_WATER:
+        from conformance.chilled_water import profile_digest as chw_profile_digest
+
+        return chw_profile_digest(root, language)
     if profile_id == MINIMUM_OA:
         from conformance.minimum_oa import profile_digest as oa_digest
 
@@ -129,6 +138,10 @@ def profile_digest(root, language, profile_id):
 
 
 def capability(card, language, profile_id, reference, root):
+    if profile_id == CHILLED_WATER:
+        from conformance.chilled_water import capability as chw_capability
+
+        return chw_capability(root, card, language, reference)
     if profile_id == MINIMUM_OA:
         from conformance.minimum_oa import capability as oa_capability
 
@@ -188,11 +201,14 @@ def validate_report(report, root):
     required = {(r["ruleId"], r["caseId"]) for r in manifest["cases"]}
     if len(keys) != len(set(keys)) or set(keys) != required:
         raise ValueError("Duplicate, missing, unknown or cross-profile result membership")
-    expected_level = 1 if profile == MINIMUM_OA else 2
+    expected_level = 1 if profile in {MINIMUM_OA, CHILLED_WATER} else 2
     if any(
         type(row["level"]) is not int or row["level"] != expected_level for row in report["results"]
     ):
         raise ValueError("Profile result has a different conformance level")
+    if profile == CHILLED_WATER:
+        card = loads((root / "rules/openfdd/chw-1/card.yaml").read_bytes())
+        capability(card, report["language"], profile, reference, root)
     if profile == MINIMUM_OA:
         card = loads((root / "rules/openfdd/oa-1/card.yaml").read_bytes())
         capability(card, report["language"], profile, reference, root)

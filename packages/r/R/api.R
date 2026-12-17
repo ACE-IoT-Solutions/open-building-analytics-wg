@@ -6,7 +6,8 @@
 oba_rules <- function() {
   c(
     sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline",
-    vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules()
+    vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules(),
+    .oba_vp_available_rules(), .oba_ac_available_rules()
   )
 }
 
@@ -84,6 +85,8 @@ oba_describe <- function(rule_id) {
 #' oba_describe("g36.mzvav.fc01")$id
 oba_run <- function(rule_id, data, params = list(), streaming = FALSE, apar_binding = NULL) {
   card <- oba_describe(rule_id)
+  if (!is.null(card$pipeline$aircx)) .oba_ac_generic(rule_id)
+  if (!is.null(card$pipeline$vpacc)) .oba_vp_generic(rule_id)
   if (!is.null(card$pipeline$apar)) {
     return(.oba_apar_public(rule_id, data, params, streaming, apar_binding))
   }

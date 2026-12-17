@@ -120,6 +120,8 @@ def validate_custody(root: Path) -> list[str]:
     from scripts.firstsix_sql_custody import preserves_card as preserves_firstsix_sql_card
     from scripts.apar_r_custody import preserves_card as preserves_apar_r_card
 
+    from scripts.vpacc_r_custody import preserves_card as preserves_vpacc_r_card
+
     new = before_profiles(before_sql(new))
     new["properties"]["pipeline"]["oneOf"] = new["properties"]["pipeline"]["oneOf"][:-1]
     new["allOf"] = new["allOf"][:-2]
@@ -138,6 +140,7 @@ def validate_custody(root: Path) -> list[str]:
             and not preserves_global_card(root, path, expected)
             and not preserves_firstsix_sql_card(root, path, expected)
             and not preserves_apar_r_card(root, path, expected)
+            and not preserves_vpacc_r_card(root, path, expected)
             and not preserves_generated_index(root, path, expected)
         ):
             errors.append(f"Preexisting protected file changed: {path}")
@@ -145,11 +148,14 @@ def validate_custody(root: Path) -> list[str]:
 
 
 def preserves_generated_index(root: Path, relative: str, original_sha: str) -> bool:
-    """Accept only the frozen generated116-card postimage; all unknown edits still fail."""
+    """Accept only frozen generated116/118 postimages; unknown edits still fail."""
     return (
         relative == "rules/index.yaml"
         and original_sha == "326cf123f418067546d69ae80dbff83b4729680db69ec52512b3de1678236b55"
         and (root / relative).is_file()
         and digest(root / relative)
-        == "2ee7ba5a476b7842c2769c45bd2c37cd1114780ab7cecf11085c98e00b3a3c0a"
+        in {
+            "2ee7ba5a476b7842c2769c45bd2c37cd1114780ab7cecf11085c98e00b3a3c0a",
+            "e314c16af0afaa1be5cdf44394f2db8be0c4d81a4953e72924e8e4721a5e8276",
+        }
     )

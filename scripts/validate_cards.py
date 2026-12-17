@@ -94,6 +94,13 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "chilledWaterLowDelta" in card["pipeline"]:
+            from scripts.chilled_water.validate import validate_card as validate_chilled_water
+
+            errors.extend(
+                f"{label}: CHW aggregate: {e}" for e in validate_chilled_water(path, root)
+            )
+            continue
         if "minimumOutdoorAir" in card["pipeline"]:
             from scripts.minimum_oa.validate import validate_card as validate_minimum_oa
 

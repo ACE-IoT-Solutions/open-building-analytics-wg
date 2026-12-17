@@ -1,0 +1,191 @@
+--- a/rules/vpacc/airflow/card.yaml
++++ b/rules/vpacc/airflow/card.yaml
+@@ -234,9 +234,9 @@
+       "reason": null
+     },
+     "r": {
+-      "path": null,
+-      "status": "not_implemented",
+-      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
++      "path": "packages/r/R/vpacc-api.R",
++      "status": "implemented",
++      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact microsecond/grid admission and complete signed CUSUM diagnostics. Owned strict UTF-8 scalar JSON transport preserves NUL identities; typed R inputs retain strict kinds. Educational reference screening, not commissioned controls.",
+       "expressible": true,
+       "reason": null
+     },
+--- a/packages/r/inst/cards/vpacc.airflow.json
++++ b/packages/r/inst/cards/vpacc.airflow.json
+@@ -234,9 +234,9 @@
+       "reason": null
+     },
+     "r": {
+-      "path": null,
+-      "status": "not_implemented",
+-      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
++      "path": "packages/r/R/vpacc-api.R",
++      "status": "implemented",
++      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact microsecond/grid admission and complete signed CUSUM diagnostics. Owned strict UTF-8 scalar JSON transport preserves NUL identities; typed R inputs retain strict kinds. Educational reference screening, not commissioned controls.",
+       "expressible": true,
+       "reason": null
+     },
+--- a/rules/vpacc/zone-temperature/card.yaml
++++ b/rules/vpacc/zone-temperature/card.yaml
+@@ -244,9 +244,9 @@
+       "reason": null
+     },
+     "r": {
+-      "path": null,
+-      "status": "not_implemented",
+-      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
++      "path": "packages/r/R/vpacc-api.R",
++      "status": "implemented",
++      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact microsecond/grid admission and complete signed CUSUM diagnostics. Owned strict UTF-8 scalar JSON transport preserves NUL identities; typed R inputs retain strict kinds. Educational reference screening, not commissioned controls.",
+       "expressible": true,
+       "reason": null
+     },
+--- a/packages/r/inst/cards/vpacc.zone-temperature.json
++++ b/packages/r/inst/cards/vpacc.zone-temperature.json
+@@ -244,9 +244,9 @@
+       "reason": null
+     },
+     "r": {
+-      "path": null,
+-      "status": "not_implemented",
+-      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
++      "path": "packages/r/R/vpacc-api.R",
++      "status": "implemented",
++      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact microsecond/grid admission and complete signed CUSUM diagnostics. Owned strict UTF-8 scalar JSON transport preserves NUL identities; typed R inputs retain strict kinds. Educational reference screening, not commissioned controls.",
+       "expressible": true,
+       "reason": null
+     },
+--- a/rules/vpacc/reheat-differential/card.yaml
++++ b/rules/vpacc/reheat-differential/card.yaml
+@@ -239,9 +239,9 @@
+       "reason": null
+     },
+     "r": {
+-      "path": null,
+-      "status": "not_implemented",
+-      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
++      "path": "packages/r/R/vpacc-api.R",
++      "status": "implemented",
++      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact microsecond/grid admission and complete signed CUSUM diagnostics. Owned strict UTF-8 scalar JSON transport preserves NUL identities; typed R inputs retain strict kinds. Educational reference screening, not commissioned controls.",
+       "expressible": true,
+       "reason": null
+     },
+--- a/packages/r/inst/cards/vpacc.reheat-differential.json
++++ b/packages/r/inst/cards/vpacc.reheat-differential.json
+@@ -239,9 +239,9 @@
+       "reason": null
+     },
+     "r": {
+-      "path": null,
+-      "status": "not_implemented",
+-      "notes": "Definition and independent hand contracts only; no native VPACC evaluator admitted.",
++      "path": "packages/r/R/vpacc-api.R",
++      "status": "implemented",
++      "notes": "Explicit commissioned binding and calibration; original-order 60-second batch only, exact microsecond/grid admission and complete signed CUSUM diagnostics. Owned strict UTF-8 scalar JSON transport preserves NUL identities; typed R inputs retain strict kinds. Educational reference screening, not commissioned controls.",
+       "expressible": true,
+       "reason": null
+     },
+--- a/packages/r/tests/testthat/test-catalog.R
++++ b/packages/r/tests/testthat/test-catalog.R
+@@ -1,7 +1,7 @@
+ test_that("catalog and actual native dispatch include admitted Source and APAR families", {
+   native <- oba_rules()
+   catalog <- oba_catalog()
+-  expect_length(native, 59L)
++  expect_length(native, 62L)
+   apar <- sprintf("apar.r%02d", 1:28)
+   vpacc <- paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))
+   aircx <- c(
+@@ -24,7 +24,7 @@
+     "aircx.hw.no-supply-water-target-reset"
+   )
+   expect_length(aircx, 17L)
+-  expect_length(catalog, 116L)
++  expect_length(catalog, 117L)
+   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
+   screening <- paste0("openfdd.", c(
+     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
+@@ -34,10 +34,11 @@
+   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
+   expect_setequal(
+     setdiff(catalog, native),
+-    c(vpacc, unitary, screening, aircx, economizer, reset_trim, schedule)
++    c("openfdd.oa-1", unitary, screening, aircx, economizer, reset_trim, schedule)
+   )
+   expect_true(all(native %in% catalog))
+   expect_true(all(apar %in% native))
++  expect_true(all(vpacc %in% native))
+   for (id in c(aircx, schedule)) {
+     card <- oba_describe(id)
+     expect_identical(card$implementations$r$status, "not_implemented")
+@@ -73,12 +74,16 @@
+ })
+ 
+ 
+-test_that("VPACC metadata refuses before input or commissioning preprocessing", {
++test_that("VPACC metadata admits only the dedicated batch API", {
+   for (id in paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))) {
+     card <- oba_describe(id)
+     expect_identical(card$pipeline$vpacc$policyId, "oba-vpacc-6964-corrected-60s-v1")
+-    expect_identical(card$implementations$r$status, "not_implemented")
+-    expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")
++    expect_identical(card$implementations$r$status, "implemented")
++    expect_identical(card$implementations$r$path, "packages/r/R/vpacc-api.R")
++    expect_error(oba_run(id, stop("frame forced"), stop("params forced")),
++      class = "oba_vpacc_batch_only")
++    expect_error(oba_run_with_diagnostics(id, stop("frame forced")),
++      class = "oba_vpacc_batch_only")
+   }
+ })
+ 
+--- a/packages/r/DESCRIPTION
++++ b/packages/r/DESCRIPTION
+@@ -10,6 +10,7 @@
+ Config/oba/native-canonical-card-version: 0.2.0
+ Config/oba/native-source-profiles: openfdd-postgres-16b34032-v1
+ Config/oba/native-apar-policies: oba-apar-table-v1
++Config/oba/native-vpacc-policies: oba-vpacc-6964-corrected-60s-v1
+ Description: Evaluates educational building fault screening rules using
+     native R held-time windows, elapsed confirmation, missing-data handling and
+     bounded commissioning controls. Qualified APAR AHU batches use explicit
+--- a/packages/r/README.md
++++ b/packages/r/README.md
+@@ -137,3 +137,23 @@
+ removes a NULL attribute. Source NUMERIC summaries retain decimal strings.
+ Catalog capability promotion is separate from this native package implementation;
+ admission evidence labels any temporary catalog overlay used for report checks.
++
++## Commissioned terminal performance screens
++
++`oba_run_vpacc(rule_id, frame, vpacc_binding, params = list())` evaluates the three
++VPACC channels with explicit own-terminal hardware, roles and commissioned
++calibration. The result has `policyId`, `raw`, `confirmed`, `diagnostics` and
++`summary`; all 17 diagnostic members are retained. It has no canonical timeline.
++The dedicated API is batch only; generic `oba_run` routes refuse with
++`oba_vpacc_batch_only` before accessing payloads.
++
++`oba_run_vpacc_json(rule_id, request)` accepts plain scalar UTF-8 text, an exact
++scalar `json` carrier or unclassed raw UTF-8 bytes. Its owned decoder preserves
++NUL-bearing identities and decoded duplicate-last/null semantics, rejects
++malformed UTF-8 and lone surrogates, and permits at most 127 nested containers
++including the root. Typed R values retain strict classes and numeric kinds.
++Clocks use independent exact microticks and the declared 60-second grid;
++POSIXct and inferred occupancy/equipment are not accepted. Number output uses
++locale-independent exact binary64 decimal values; text can exceed 17 digits.
++These educational reference screens are not commissioned controls or field
++qualification. See `spec/vpacc/transport.md` and the owned-codec R evidence.
+--- a/scripts/check_file_length.py
++++ b/scripts/check_file_length.py
+@@ -66,6 +66,9 @@
+             or "generated" in relative.parts
+             # Public matrix is the generated mirror of conformance/build_matrix.py reports.
+             or relative.as_posix() == "web/public/conformance.json"
++            # Generated R card/source/function hashes; sync-cards.R --check verifies it.
++            # This exact manifest exemption leaves authored R and cards under the cap.
++            or relative.as_posix() == "packages/r/inst/source-manifest.json"
+             # Generated standalone-crate inventory; sync_rust_package.py checks every
+             # authoritative byte copy. Authored cards and generator remain checked.
+             or relative.as_posix() == "packages/rust/crates/oba-rules/bundle/manifest.json"

@@ -153,12 +153,6 @@ def admit_binding(condition: object, binding: object) -> tuple[dict, ZoneInfo]:
         raise Refusal("unsupported_profile", "/conditionId")
     if not isinstance(binding, dict):
         raise Refusal("invalid_configuration", "/binding")
-    if binding.get("profileId") != PROFILE:
-        raise Refusal("unsupported_profile", "/binding/profileId")
-    if binding.get("conditionId") != condition:
-        raise Refusal("condition_group_mismatch", "/binding/conditionId")
-    if binding.get("groupId") != GROUPS[condition]:
-        raise Refusal("condition_group_mismatch", "/binding/groupId")
     check = BindingCheck()
     base = {
         "profileId",
@@ -201,17 +195,19 @@ def admit_binding(condition: object, binding: object) -> tuple[dict, ZoneInfo]:
         assert isinstance(proof, dict)
         kinds = {"status-any"} if group == "hot-water" else {"status-any", "mean-speed"}
         kind = proof.get("kind")
+        valid_kind = isinstance(kind, str) and kind in kinds
         if not isinstance(kind, str):
             check.reject("/binding/proof/kind")
-        else:
-            if kind not in kinds:
-                check.reject("/binding/proof/kind", "unsupported_topology")
-            check.cohort(
-                proof.get("cohort"),
-                "1" if kind == "status-any" else "%",
-                "/binding/proof/cohort",
-                identity,
-            )
+        elif not valid_kind:
+            check.reject("/binding/proof/kind", "unsupported_topology")
+        unit = "%" if valid_kind and kind == "mean-speed" else "1"
+        if not valid_kind:
+            # An invalid selector must not manufacture a cohort unit policy.
+            allowed = ("1",) if group == "hot-water" else ("1", "%")
+            cohort = proof.get("cohort")
+            if isinstance(cohort, dict) and cohort.get("unit") in allowed:
+                unit = cohort["unit"]
+        check.cohort(proof.get("cohort"), unit, "/binding/proof/cohort", identity)
     roles = {
         "airside": {
             "supplyTemperature": "°C",

@@ -1,4 +1,4 @@
-"""Bundle canonical cards in wheels without modifying the source checkout."""
+"""Bundle complete named profile resources without modifying the source checkout."""
 
 import hashlib
 import json
@@ -7,9 +7,22 @@ from pathlib import Path
 
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
+PROFILES = {
+    "minimum_oa": (
+        "bundled-minimum-oa",
+        "oa-1",
+        "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
+    ),
+    "chilled_water": (
+        "bundled-chilled-water",
+        "chw-1",
+        "73103ee110446cf3bad8d1e0a884b9b32adc477484e3936827e33adb6a1db448",
+    ),
+}
+
 
 def owned_resource_root(package, repository, source_layout, bundled, source):
-    """Prefer the artifact's own closure; only the canonical source layout may fall back."""
+    """Prefer artifact closure; only the exact canonical source layout may fall back."""
     own = package / bundled
     if own.is_dir():
         return own
@@ -26,17 +39,13 @@ class CustomBuildHook(BuildHookInterface):
         source_layout = source_layout and (repository / "spec/VERSION").is_file()
         if source_layout:
             if (package / "LICENSE").read_bytes() != (repository / "LICENSE").read_bytes():
-                raise RuntimeError("Python LICENSE differs from the canonical root MIT license")
-        # An extracted sdist owns these files even if extracted inside a checkout.
-        # A missing/partial closure never borrows mutable metadata from an ancestor.
+                raise RuntimeError("Python LICENSE differs from canonical root MIT license")
         rules = owned_resource_root(package, repository, source_layout, "bundled-cards", "rules")
         cards = sorted(rules.rglob("card.yaml"))
         if not cards:
             raise RuntimeError("cannot build a rule package without canonical cards")
         includes = build_data.setdefault("force_include", {})
-        # Force-including a source can also divert its automatic package destination.
-        # Stage the entire own closure, retaining every normal source/card location.
-        self._oa_resource_stage = TemporaryDirectory(prefix="oba-oa1-package-")
+        self._oa_resource_stage = TemporaryDirectory(prefix="oba-profile-package-")
         for card in cards:
             relative = card.relative_to(rules)
             destination = (
@@ -45,43 +54,45 @@ class CustomBuildHook(BuildHookInterface):
                 else f"open_building_analytics/data/{relative}"
             )
             includes[str(card)] = destination
+        for module, (bundled, slug, pinned) in PROFILES.items():
+            self.bundle_profile(
+                package, repository, source_layout, rules, includes, module, bundled, slug, pinned
+            )
 
-        # Copy the complete named OA closure; never import a native evaluator here.
-        native_source = package / "src/open_building_analytics/minimum_oa/source/_generated"
+    def bundle_profile(
+        self, package, repository, source_layout, rules, includes, module, bundled, slug, pinned
+    ):
+        native_source = package / "src/open_building_analytics" / module / "source/_generated"
         contract_body = (native_source / "contract.json").read_bytes()
-        if (
-            hashlib.sha256(contract_body).hexdigest()
-            != "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a"
-        ):
-            raise RuntimeError("OA package contract snapshot drift")
+        if hashlib.sha256(contract_body).hexdigest() != pinned:
+            raise RuntimeError(f"{module} package contract snapshot drift")
         contract = json.loads(contract_body)
         index_body = (native_source / "authority-index.json").read_bytes()
         if hashlib.sha256(index_body).hexdigest() != contract["authorityIndexSha256"]:
-            raise RuntimeError("OA authority index snapshot drift")
+            raise RuntimeError(f"{module} authority index snapshot drift")
         refs = {item["path"]: item["sha256"] for item in json.loads(index_body)["files"]}
         for name in contract["mutableQualificationFiles"]:
             refs[name] = None
-        resources = owned_resource_root(
-            package, repository, source_layout, "bundled-minimum-oa", "."
-        )
-        if (rules / "openfdd/oa-1/card.yaml").read_bytes() != (
-            resources / "rules/openfdd/oa-1/card.yaml"
+        resources = owned_resource_root(package, repository, source_layout, bundled, ".")
+        if (rules / f"openfdd/{slug}/card.yaml").read_bytes() != (
+            resources / f"rules/openfdd/{slug}/card.yaml"
         ).read_bytes():
-            raise RuntimeError("OA physical card and own resource closure differ")
+            raise RuntimeError(f"{module} physical card and own resource closure differ")
         for name, expected in sorted(refs.items()):
             relative = Path(name)
             if relative.is_absolute() or ".." in relative.parts:
-                raise RuntimeError("Unsafe OA package resource path")
-            source = resources / relative
-            body = source.read_bytes()
+                raise RuntimeError(f"Unsafe {module} package resource path")
+            body = (resources / relative).read_bytes()
             if expected is not None and hashlib.sha256(body).hexdigest() != expected:
-                raise RuntimeError(f"Stale OA authority resource: {name}")
+                raise RuntimeError(f"Stale {module} authority resource: {name}")
             destination = (
-                f"bundled-minimum-oa/{name}"
+                f"{bundled}/{name}"
                 if self.target_name == "sdist"
-                else f"open_building_analytics/minimum_oa/bundle/{name}"
+                else f"open_building_analytics/{module}/bundle/{name}"
             )
-            include_source = Path(self._oa_resource_stage.name) / relative
+            # ALL inputs are staged; automatic importable src selection stays intact.
+            # Family prefix prevents shared helper paths colliding across closures.
+            include_source = Path(self._oa_resource_stage.name) / module / relative
             include_source.parent.mkdir(parents=True, exist_ok=True)
             include_source.write_bytes(body)
             includes[str(include_source)] = destination

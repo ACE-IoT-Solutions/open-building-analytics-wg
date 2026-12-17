@@ -30,26 +30,28 @@ EXTRA = (
 def expected(root: Path) -> dict[str, bytes]:
     sources = sorted(root.glob("rules/*/*/card.yaml"))
     sources.extend(root / name for name in EXTRA)
-    # Named OA resources are byte copies only: full authority, never generated kernels.
-    native_source = root / CRATE / "src/minimum_oa/source/_generated"
-    contract_body = (native_source / "contract.json").read_bytes()
-    if (
-        hashlib.sha256(contract_body).hexdigest()
-        != "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a"
-    ):
-        raise ValueError("OA package contract snapshot drift")
-    contract = json.loads(contract_body)
-    index_body = (native_source / "authority-index.json").read_bytes()
-    if hashlib.sha256(index_body).hexdigest() != contract["authorityIndexSha256"]:
-        raise ValueError("OA authority index snapshot drift")
-    for ref in json.loads(index_body)["files"]:
-        path = Path(ref["path"])
-        if path.is_absolute() or ".." in path.parts:
-            raise ValueError("Unsafe OA authority path")
-        if hashlib.sha256((root / path).read_bytes()).hexdigest() != ref["sha256"]:
-            raise ValueError(f"Stale OA authority resource: {path}")
-        sources.append(root / path)
-    sources.extend(root / name for name in contract["mutableQualificationFiles"])
+    # Full named closures are literal byte copies, never generated kernels.
+    profiles = {
+        "minimum_oa": "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
+        "chilled_water": "73103ee110446cf3bad8d1e0a884b9b32adc477484e3936827e33adb6a1db448",
+    }
+    for module, pinned in profiles.items():
+        native_source = root / CRATE / "src" / module / "source/_generated"
+        contract_body = (native_source / "contract.json").read_bytes()
+        if hashlib.sha256(contract_body).hexdigest() != pinned:
+            raise ValueError(f"{module} package contract snapshot drift")
+        contract = json.loads(contract_body)
+        index_body = (native_source / "authority-index.json").read_bytes()
+        if hashlib.sha256(index_body).hexdigest() != contract["authorityIndexSha256"]:
+            raise ValueError(f"{module} authority index snapshot drift")
+        for ref in json.loads(index_body)["files"]:
+            path = Path(ref["path"])
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError(f"Unsafe {module} authority path")
+            if hashlib.sha256((root / path).read_bytes()).hexdigest() != ref["sha256"]:
+                raise ValueError(f"Stale {module} authority resource: {path}")
+            sources.append(root / path)
+        sources.extend(root / name for name in contract["mutableQualificationFiles"])
     sources = sorted(set(sources))
     result = {}
     records = []

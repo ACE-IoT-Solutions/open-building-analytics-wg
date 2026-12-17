@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CHW-1 exact aggregate response v1",
+  "description": "Exact explicit CHW-1 profile; semantic identity/clock/kind/unit/closure checks are mandatory. Aggregate Level1, no supplied state or controls.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+        },
+        "equipmentId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "aggregate": {
+          "anyOf": [
+            {
+              "$ref": "aggregate.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "profileId",
+        "equipmentId",
+        "aggregate"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "equipmentId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\u0000]+$"
+              },
+              "sourceEquipmentId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[^\\u0000]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "aggregate": {
+                "$ref": "aggregate.schema.json"
+              }
+            },
+            "required": [
+              "equipmentId",
+              "sourceEquipmentId",
+              "aggregate"
+            ]
+          }
+        }
+      },
+      "required": [
+        "profileId",
+        "groups"
+      ]
+    }
+  ],
+  "$id": "https://openbuildinganalytics.org/spec/chw-low-delta/v1/response.schema.json"
+}

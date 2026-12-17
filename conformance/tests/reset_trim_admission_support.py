@@ -177,7 +177,11 @@ def preceding_card_bytes(root, path):
         pins = read(root / EVIDENCE / "_generated/protected-preimages.json")
         assert preserves_global_card(root, relative, pins[relative]), relative
         return (root / SZ_PREIMAGES / relative).read_bytes()
-    return before_r(root, path)
+    from scripts.vpacc_r_custody import historical_bytes as before_vpacc_r
+
+    return (
+        before_vpacc_r(root, path) if relative.startswith("rules/vpacc/") else before_r(root, path)
+    )
 
 
 def prove_admission(root):

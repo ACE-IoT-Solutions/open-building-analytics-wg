@@ -6,6 +6,10 @@ from typing import Any
 
 
 def profile_cells(root, card, reports) -> dict[str, Any]:
+    if card.get("id") == "openfdd.chw-1":
+        from conformance.chilled_water import profile_cells as chw_cells
+
+        return chw_cells(root, card, reports)
     if card.get("id") == "openfdd.oa-1":
         from conformance.minimum_oa import profile_cells as oa_cells
 

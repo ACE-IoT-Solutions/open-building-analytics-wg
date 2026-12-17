@@ -15,19 +15,53 @@ rule <- option("--rule")
 input <- option("--input")
 if (is.null(out) || is.null(rule) || is.null(input)) stop("--rule --input --out required")
 apar_selector <- startsWith(rule, "apar.")
-if (!apar_selector && file.exists(out)) unlink(out)
+vpacc_selector <- startsWith(rule, "vpacc.")
+aircx_selector <- startsWith(rule, "aircx.")
+if (!apar_selector && !vpacc_selector && !aircx_selector && file.exists(out)) unlink(out)
 namespace <- asNamespace("openbuildinganalytics")
 lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
 lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+if (aircx_selector) {
+  lookup(".oba_ac_admission")(rule)
+  if ("--streaming" %in% args || "--diagnostics" %in% args) lookup(".oba_ac_generic")(rule)
+  if (file.exists(out)) stop("refusing an existing AIRCx result")
+  if (!is.null(option("--params"))) {
+    stop("AIRCx parameters belong in the complete JSON request")
+  }
+  request <- readBin(input, "raw", n = file.info(input)$size)
+  actual <- lookup("oba_run_aircx_json")(rule, request)
+  lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+  connection <- file(out, open = "wx", encoding = "UTF-8")
+  tryCatch(writeLines(actual, connection, useBytes = TRUE), finally = close(connection))
+  quit(status = 0L)
+}
 card <- lookup("oba_describe")(rule)
 source_profile <- !is.null(card$pipeline$profile)
 apar <- !is.null(card$pipeline$apar)
 capture <- "--diagnostics" %in% args
 streaming <- "--streaming" %in% args
+if (vpacc_selector) {
+  # --input is the complete lexical VPACC request, not canonical CSV. Availability
+  # precedes opening it or handling output; the generic routes remain batch_only.
+  lookup(".oba_vp_admission")(rule)
+  if (streaming) lookup(".oba_vp_generic")(rule)
+  if (file.exists(out)) stop("refusing an existing VPACC result")
+  if (!is.null(option("--params"))) {
+    stop("VPACC params belong in the JSON request")
+  }
+  request <- readBin(input, "raw", n = file.info(input)$size)
+  actual <- lookup("oba_run_vpacc_json")(rule, request)
+  lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+  connection <- file(out, open = "wx", encoding = "UTF-8")
+  tryCatch(writeLines(actual, connection, useBytes = TRUE), finally = close(connection))
+  quit(status = 0L)
+}
 if (apar) {
   lookup(".oba_apar_admission")(rule, streaming)
   if (lookup(".oba_apar_output_exists")(out)) {
-    lookup(".oba_apar_error")("output_exists", "/out", "refusing to replace an existing APAR result")
+    lookup(".oba_apar_error")(
+      "output_exists", "/out", "refusing to replace an existing APAR result"
+    )
   }
 }
 params_path <- option("--params")

@@ -19,6 +19,7 @@ fn main() {
     let mut paths = std::collections::BTreeSet::new();
     let mut oa_files = std::collections::BTreeMap::new();
     let (mut oa_card, mut oa_registry) = (None, None);
+    let (mut chw_card, mut chw_manifest) = (None, None);
     for item in inventory["files"].as_array().expect("bundle files") {
         let relative = item["path"].as_str().expect("bundle path");
         assert!(
@@ -48,6 +49,13 @@ fn main() {
             item["sha256"].as_str().unwrap().to_owned(),
         );
         match source {
+            "rules/openfdd/chw-1/card.yaml" => {
+                chw_card = Some(String::from_utf8(bytes.clone()).expect("UTF-8 CHW card"));
+            }
+            "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json" => {
+                chw_manifest =
+                    Some(String::from_utf8(bytes.clone()).expect("UTF-8 CHW membership"));
+            }
             "rules/openfdd/oa-1/card.yaml" => {
                 oa_card = Some(String::from_utf8(bytes.clone()).expect("UTF-8 OA card"));
             }
@@ -64,6 +72,7 @@ fn main() {
             );
         }
     }
+    verify_chw_closure(&root, &oa_files);
     // Native source snapshots are part of the crate source, not caller-controlled admission.
     let oa_source = root.join("src/minimum_oa/source/_generated");
     let contract_bytes = fs::read(oa_source.join("contract.json")).unwrap();
@@ -97,6 +106,10 @@ fn main() {
         .unwrap(),
     )
     .unwrap();
+    fs::write(
+        PathBuf::from(env::var("OUT_DIR").unwrap()).join("chw1-resources.json"),
+        serde_json::to_vec(&serde_json::json!({"card":chw_card,"registry":&oa_registry,"manifest":chw_manifest,"files":&oa_files})).unwrap(),
+    ).unwrap();
     assert!(!cards.is_empty(), "empty bundled catalog");
     cards.sort_by_key(|card| card["id"].as_str().expect("card id").to_owned());
     for pair in cards.windows(2) {
@@ -107,4 +120,47 @@ fn main() {
         serde_json::to_string(&cards).unwrap(),
     )
     .unwrap();
+}
+
+fn verify_chw_closure(root: &Path, files: &std::collections::BTreeMap<String, String>) {
+    let source = root.join("src/chilled_water/source/_generated");
+    let contract_path = source.join("contract.json");
+    let authority_path = source.join("authority-index.json");
+    for path in [&contract_path, &authority_path] {
+        println!("cargo:rerun-if-changed={}", path.display());
+    }
+    let contract_body = fs::read(contract_path).expect("registered CHW contract");
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&contract_body)),
+        "73103ee110446cf3bad8d1e0a884b9b32adc477484e3936827e33adb6a1db448",
+        "registered CHW contract snapshot drift"
+    );
+    let contract: serde_json::Value = serde_json::from_slice(&contract_body).unwrap();
+    let authority_body = fs::read(authority_path).expect("registered CHW authority");
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&authority_body)),
+        contract["authorityIndexSha256"].as_str().unwrap(),
+        "registered CHW authority snapshot drift"
+    );
+    let authority: serde_json::Value = serde_json::from_slice(&authority_body).unwrap();
+    for item in authority["files"].as_array().unwrap() {
+        let name = item["path"].as_str().unwrap();
+        assert_eq!(
+            files.get(name).map(String::as_str),
+            item["sha256"].as_str(),
+            "missing/stale CHW authority: {name}"
+        );
+        if let Some(relative) = name.strip_prefix("packages/rust/crates/oba-rules/") {
+            let path = root.join(relative);
+            println!("cargo:rerun-if-changed={}", path.display());
+            assert_eq!(
+                format!(
+                    "{:x}",
+                    Sha256::digest(fs::read(path).expect("compiled CHW helper"))
+                ),
+                item["sha256"].as_str().unwrap(),
+                "compiled Rust helper differs from CHW authority: {name}"
+            );
+        }
+    }
 }
