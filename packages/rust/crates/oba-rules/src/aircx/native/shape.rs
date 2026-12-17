@@ -9,19 +9,23 @@ pub fn check_schema(v: &Value, s: &Value, root: &Value, path: &str, issues: &mut
         return;
     }
     if let Some(a) = s["oneOf"].as_array() {
-        let all: Vec<Vec<String>> = a
-            .iter()
-            .map(|s| {
-                let mut i = vec![];
-                check_schema(v, s, root, path, &mut i);
-                i
-            })
-            .collect();
-        if all.iter().filter(|x| x.is_empty()).count() != 1 {
-            if let Some(best) = all.into_iter().min_by_key(|x| x.len()) {
-                issues.extend(best);
-            } else {
-                issues.push(path.to_owned());
+        if let Some(branch) = selected_kind_branch(v, a, root) {
+            check_schema(v, branch, root, path, issues);
+        } else {
+            let all: Vec<Vec<String>> = a
+                .iter()
+                .map(|s| {
+                    let mut i = vec![];
+                    check_schema(v, s, root, path, &mut i);
+                    i
+                })
+                .collect();
+            if all.iter().filter(|x| x.is_empty()).count() != 1 {
+                if let Some(best) = all.into_iter().min_by_key(|x| x.len()) {
+                    issues.extend(best);
+                } else {
+                    issues.push(path.to_owned());
+                }
             }
         }
     }
@@ -118,6 +122,46 @@ pub fn check_schema(v: &Value, s: &Value, root: &Value, path: &str, issues: &mut
         }
     }
 }
+// Select only a proven, disjoint string discriminator. All other schemas retain
+// the generic oneOf diagnostic policy, including unknown or malformed selectors.
+fn selected_kind_branch<'a>(
+    value: &Value,
+    branches: &'a [Value],
+    root: &'a Value,
+) -> Option<&'a Value> {
+    let kind = value.get("kind")?.as_str()?;
+    let mut kinds = BTreeSet::new();
+    let mut selected = None;
+    for branch in branches {
+        let mut schema = branch;
+        let mut refs = BTreeSet::new();
+        while let Some(reference) = schema.get("$ref") {
+            let reference = reference.as_str()?;
+            let pointer = reference.strip_prefix('#')?;
+            if !refs.insert(reference) {
+                return None;
+            }
+            schema = root.pointer(pointer)?;
+        }
+        let expected = schema
+            .get("properties")?
+            .get("kind")?
+            .get("const")?
+            .as_str()?;
+        if !kinds.insert(expected) {
+            return None;
+        }
+        if expected == kind {
+            selected = Some(branch);
+        }
+    }
+    selected
+}
+
+#[cfg(test)]
+#[path = "shape_tests.rs"]
+mod tests;
+
 pub fn schedule(b: &Value, issues: &mut Vec<String>) {
     let Some(s) = b.get("schedule") else { return };
     for field in ["weekly", "dateExceptions"] {

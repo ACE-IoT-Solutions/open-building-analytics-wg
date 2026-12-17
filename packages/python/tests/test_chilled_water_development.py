@@ -105,7 +105,16 @@ def positive(monkeypatch):
         yield
 
 
-def test_default_real_profile_unavailable_before_poison():
+def test_registered_unavailable_lab_metadata_before_poison(monkeypatch, tmp_path):
+    from scripts.chilled_water.admission import unavailable_bytes
+
+    for name, body in unavailable_bytes(ROOT).items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+    # Source-unit lab reader, distinct from retained actual unavailable SDK proof.
+    monkeypatch.setattr(gate, "_roots", lambda: tmp_path)
+
     class Poison:
         def __str__(self):
             raise AssertionError("payload touched")
@@ -115,7 +124,9 @@ def test_default_real_profile_unavailable_before_poison():
             chilled_water.evaluate_exact(selector, Poison())
         assert caught.value.code == "profile_unavailable"
     keep(
-        "preaccess", "default-unavailable", {"code": "profile_unavailable", "payloadOperations": 0}
+        "preaccess",
+        "registered-unavailable-lab",
+        {"code": "profile_unavailable", "payloadOperations": 0},
     )
 
 

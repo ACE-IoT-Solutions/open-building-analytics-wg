@@ -9,6 +9,7 @@ import shutil
 import jsonschema
 import pytest
 
+from scripts.chilled_water.admission import unavailable_bytes
 from scripts.chilled_water.custody import before_chilled_water
 from scripts.chilled_water.materialize import EVIDENCE, MANIFEST, PACKET
 from scripts.chilled_water.schema_migration import BEFORE, LANGUAGES, PATHS, PROFILE, canonical
@@ -17,6 +18,7 @@ from scripts.minimum_oa.validate import validator
 
 ROOT = Path(__file__).resolve().parents[2]
 CARD = Path("rules/openfdd/chw-1/card.yaml")
+METADATA_ERRORS: tuple[type[Exception], ...] = (ValueError, jsonschema.ValidationError, OSError)
 
 
 def load(name, root=ROOT):
@@ -48,6 +50,9 @@ def isolated(tmp_path):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
+    # Retain the historical metadata-only mutation baseline after live admission.
+    for name, body in unavailable_bytes(ROOT).items():
+        (tmp_path / name).write_bytes(body)
     return tmp_path
 
 
@@ -68,7 +73,8 @@ def test_closed_source_metadata_no_evaluation():
     assert (
         result["cases"] == 66 and result["aggregateCases"] == 64 and result["sourceRefusals"] == 2
     )
-    assert result["availability"] == "metadata_only" and not result["evaluatorsExecuted"]
+    assert result["availability"] == load(MANIFEST)["availability"]
+    assert not result["evaluatorsExecuted"]
 
 
 def test_exact_old_schema_and_unknown_mutation():
@@ -183,7 +189,7 @@ def test_semantic_integrity_with_rehashed_containers(isolated, mutation):
         cap = card["implementations"]["python"]["profiles"][PROFILE]
         cap.update(status="implemented", path=PATHS["python"])
         write(root, CARD, card)
-    with pytest.raises((ValueError, jsonschema.ValidationError, OSError)):
+    with pytest.raises(METADATA_ERRORS):
         validate(root)
 
 

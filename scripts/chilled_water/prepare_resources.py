@@ -9,6 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from scripts.chilled_water.admission import unavailable_bytes  # noqa: E402
 from scripts.chilled_water.schema_migration import LANGUAGES, PATHS, PROFILE  # noqa: E402
 from scripts.chilled_water.validate import validate  # noqa: E402
 
@@ -32,7 +33,8 @@ def encoded(value):
 
 def prepare(root=ROOT):
     root = Path(root)
-    assert validate(root)["availability"] == "metadata_only"
+    availability = validate(root)["availability"]
+    baseline = unavailable_bytes(root)
     old = root / EVIDENCE / "prototype-v3/python"
     old_contract = json.loads((old / "contract.json").read_bytes())
     assert (
@@ -84,17 +86,17 @@ def prepare(root=ROOT):
         "files": [{"path": name, "sha256": sha(body)} for name, body in sorted(resources.items())],
     }
     authority_bytes = encoded(authority)
-    manifest = json.loads((root / MANIFEST).read_bytes())
+    manifest = json.loads(baseline[MANIFEST])
     manifest["availability"] = "qualified"
     manifest_bytes = encoded(manifest)
     reference = {"path": MANIFEST, "sha256": sha(manifest_bytes)}
-    card = json.loads((root / CARD).read_bytes())
+    card = json.loads(baseline[CARD])
     for language in LANGUAGES:
         cap = card["implementations"][language]["profiles"][PROFILE]
         cap["membershipManifest"] = reference
         if language in PATHS:
             cap.update(status="implemented", path=PATHS[language])
-    registry = json.loads((root / REGISTRY).read_bytes())
+    registry = json.loads(baseline[REGISTRY])
     registry["profiles"][PROFILE] = reference
     qualified = {CARD: encoded(card), MANIFEST: manifest_bytes, REGISTRY: encoded(registry)}
     contract = deepcopy(old_contract)
@@ -106,8 +108,8 @@ def prepare(root=ROOT):
             "qualifiedManifestSha256": sha(qualified[MANIFEST]),
             "authorityIndexSha256": sha(authority_bytes),
             "mutableQualificationFiles": MUTABLE,
-            "unavailableCardSha256": sha((root / CARD).read_bytes()),
-            "unavailableManifestSha256": sha((root / MANIFEST).read_bytes()),
+            "unavailableCardSha256": sha(baseline[CARD]),
+            "unavailableManifestSha256": sha(baseline[MANIFEST]),
         }
     )
     contract_bytes = encoded(contract)
@@ -116,12 +118,13 @@ def prepare(root=ROOT):
         "registeredContractSha256": sha(contract_bytes),
         "immutableAuthorityFiles": len(resources),
         "expectedCaseIdsUnchanged": contract["caseIds"] == old_contract["caseIds"],
-        "allLiveCapabilitiesNIM": True,
+        "allLiveCapabilitiesNIM": availability == "metadata_only",
+        "liveProfileAvailability": availability,
         "noEvaluatorExecution": True,
         "hypotheticalQualifiedMetadataOnly": [
             {
                 "path": name,
-                "beforeSha256": sha((root / name).read_bytes()),
+                "beforeSha256": sha(baseline[name]),
                 "afterSha256": sha(body),
             }
             for name, body in qualified.items()
@@ -141,6 +144,8 @@ def prepare(root=ROOT):
 
 def write_snapshots(root=ROOT):
     root = Path(root)
+    if validate(root)["availability"] != "metadata_only":
+        raise ValueError("Preserve the original pre-admission snapshot and recut ledger")
     resources, contract, authority, qualified, ledger = prepare(root)
     for directory in [PYTHON, RUST]:
         target = root / directory / "source/_generated"
