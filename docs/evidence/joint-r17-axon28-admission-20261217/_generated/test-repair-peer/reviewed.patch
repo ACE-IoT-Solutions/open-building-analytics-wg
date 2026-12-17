@@ -1,0 +1,78 @@
+diff --git a/conformance/tests/reset_trim_admission_support.py b/conformance/tests/reset_trim_admission_support.py
+index 322d931a..7fb8dab3 100644
+--- a/conformance/tests/reset_trim_admission_support.py
++++ b/conformance/tests/reset_trim_admission_support.py
+@@ -163,13 +163,16 @@ def historical_schema(document):
+ 
+ 
+ def preceding_card_bytes(root, path):
+-    """Peel only independently pinned SQL6, unitary14 and R28 capability metadata."""
++    """Peel only independently pinned SQL6, unitary14, R28 and R17 metadata."""
+     from scripts.apar_r_custody import historical_bytes as before_r
++    from scripts.aircx_r_custody import historical_bytes as before_aircx_r
+     from scripts.firstsix_sql_custody import CARD_PINS, PREIMAGES as SQL_PREIMAGES, preserves_card
+     from scripts.unitary_profile_custody import PREIMAGES as SZ_PREIMAGES, preserves_global_card
+     from scripts.schedule_runtime_metadata import EVIDENCE
+ 
+     relative = path.relative_to(root).as_posix()
++    if relative.startswith("rules/aircx/"):
++        return before_aircx_r(root, path)
+     if relative in CARD_PINS:
+         assert preserves_card(root, relative, CARD_PINS[relative]), relative
+         return (root / SQL_PREIMAGES / relative).read_bytes()
+diff --git a/conformance/tests/test_aircx_content.py b/conformance/tests/test_aircx_content.py
+index 937f95a1..03865b5e 100644
+--- a/conformance/tests/test_aircx_content.py
++++ b/conformance/tests/test_aircx_content.py
+@@ -24,8 +24,10 @@ def test_all_c6_payloads_are_readonly_with_exact_downloads():
+         assert payload["vectors"] == []
+         assert payload["aircxPresentation"]["policyId"] == card["pipeline"]["aircx"]["policyId"]
+         for language, entry in card["implementations"].items():
+-            if language in {"python", "rust"}:
++            if language in {"python", "rust", "r"}:
+                 assert entry["status"] == "implemented" and entry["path"]
++                if language == "r":
++                    assert entry["path"] == "packages/r/R/aircx-api.R"
+             else:
+                 assert entry["status"] == "not_implemented" and entry["path"] is None
+         assert not custody_errors(path, ROOT)
+diff --git a/conformance/tests/test_firstsix_sql_custody.py b/conformance/tests/test_firstsix_sql_custody.py
+index 7f0a4c19..4a4b25f5 100644
+--- a/conformance/tests/test_firstsix_sql_custody.py
++++ b/conformance/tests/test_firstsix_sql_custody.py
+@@ -114,10 +114,13 @@ def test_schema_projection_preserves_exact_pre_profile_contract():
+ 
+ @pytest.mark.parametrize("mutation", ["sql_path", "pair", "old_python", "revision", "annotation"])
+ def test_schema_peel_never_erases_unreviewed_mutation(mutation):
+-    from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
++    from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE, SCHEMA_SQL
++    from scripts.minimum_oa.custody import before_minimum_oa
+ 
+-    document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+-    branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
++    # Authenticate later whole-document overlays before targeting the SQL-only epoch.
++    document = before_minimum_oa(json.loads((ROOT / "spec/rule-card.schema.json").read_bytes()))
++    assert canonical_sha(document) == SCHEMA_SQL
++    branch = document["allOf"][0]["else"]["allOf"][4]["then"]
+     if mutation == "sql_path":
+         branch["properties"]["implementations"]["properties"]["sql"]["oneOf"][1]["properties"][
+             "path"
+diff --git a/conformance/tests/test_logic_dimensions.py b/conformance/tests/test_logic_dimensions.py
+index 48a2cefd..d92f4429 100644
+--- a/conformance/tests/test_logic_dimensions.py
++++ b/conformance/tests/test_logic_dimensions.py
+@@ -122,6 +122,14 @@ def test_every_existing_analysis_matches_entire_stored_figure(path):
+             == "183df352ce4a6951c72f157f5055f769e6434df5e694a8ef0e509e5f0a1c6157"
+         )
+         return
++    if "chilledWaterLowDelta" in card["pipeline"]:
++        from scripts.chilled_water.validate import validate
++
++        # The closed authority pins this authored source-flow graph, not an AST.
++        assert validate(ROOT)["evaluatorsExecuted"] is False
++        assert card["id"] == "openfdd.chw-1" and card["logic"]["kind"] == "procedural"
++        assert actual["expressible"] is False and actual["graph"] is None
++        return
+     figures = [f for f in card["figures"] if f["kind"] == "logic"]
+     assert figures
+     for figure in figures:

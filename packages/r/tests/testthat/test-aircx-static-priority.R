@@ -1,5 +1,5 @@
 test_that("AIRCx static admission follows the fourteen frozen priority controls", {
-  directory <- test_path("fixtures/aircx/_generated/static-priority")
+  directory <- test_path("fixtures/aircx/_generated/14")
   ledger <- jsonlite::fromJSON(file.path(directory, "controls.json"), simplifyVector = FALSE)
   expect_length(ledger$cases, 14L)
   for (control in ledger$cases) {

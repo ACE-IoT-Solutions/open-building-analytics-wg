@@ -1,0 +1,6 @@
+// Exact production transition append/prune step; sequence reset decisions remain in fold.
+obaAparTransitionStep: (changes,previousMode,mode,now) => do
+  if (previousMode != null and previousMode != mode) changes = changes.add(now)
+  cutoff: now - 3600
+  return changes.findAll((event) => event > cutoff)
+end

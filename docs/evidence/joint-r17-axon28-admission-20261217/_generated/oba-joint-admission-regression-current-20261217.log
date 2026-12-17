@@ -1,0 +1,91 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................F............................................... [ 93%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+__ test_metadata_catalogs_include_all_definitions_with_explicit_capabilities ___
+
+    def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+        from conformance.tests.reset_trim_admission_support import prove_admission
+    
+        prove_admission(ROOT)
+        identifiers = set(list_rules())
+        assert len(identifiers) == 118
+        maintained = {
+            json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
+        }
+        assert identifiers == maintained
+        assert len(SOURCE_IDS) == 15 and len(APAR_IDS) == 28 and len(AIRCX_IDS) == 17
+        assert set(engine.PREDICATES) == {f"g36.mzvav.fc{n:02}" for n in range(1, 16)} | {
+            "oba.sensor.flatline"
+        }
+        existing = SOURCE_IDS | set(engine.PREDICATES)
+        assert len(existing) == 31
+        assert existing | APAR_IDS <= identifiers
+        assert (
+            {
+                identifier
+                for identifier in identifiers
+                if describe(identifier)["implementations"]["python"]["status"] != "not_implemented"
+            }
+            == existing
+            | APAR_IDS
+            | SCREENING_IDS
+            | AIRCX_IDS
+            | ECONOMIZER_IDS
+            | VPACC_IDS
+            | RESET_TRIM_IDS
+            | SCHEDULE_IDS
+        )
+        assert (
+            len(
+                existing
+                | APAR_IDS
+                | SCREENING_IDS
+                | AIRCX_IDS
+                | ECONOMIZER_IDS
+                | VPACC_IDS
+                | RESET_TRIM_IDS
+                | SCHEDULE_IDS
+            )
+            == 97
+        )
+        for identifier in SCREENING_IDS:
+            card = describe(identifier)
+            assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+            assert (
+                card["pipeline"]["sourceScreening"]["id"]
+                == "openfdd-ahu-screening-postgres-16b34032-v1"
+            )
+            for language, entry in card["implementations"].items():
+                if language in {"python", "rust", "sql"}:
+                    assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
+                    if language == "sql":
+                        from scripts.firstsix_sql_custody import sql_capability
+    
+                        assert entry == sql_capability(identifier)
+                else:
+                    assert entry["status"] == "not_implemented" and entry["path"] is None
+        for identifier in AIRCX_IDS | ECONOMIZER_IDS | VPACC_IDS | RESET_TRIM_IDS | SCHEDULE_IDS:
+            card = describe(identifier)
+            assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+            assert card["status"] == "draft" and card["specVersion"] == "0.4.0"
+            for language, entry in card["implementations"].items():
+                if language in {"python", "rust"} or (language == "r" and identifier in VPACC_IDS):
+                    assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
+                    if language == "r":
+                        assert entry["path"] == "packages/r/R/vpacc-api.R"
+                else:
+>                   assert entry["status"] == "not_implemented" and entry["path"] is None
+E                   AssertionError: assert ('implemented' == 'not_implemented'
+E                     
+E                     - not_implemented
+E                     ? ----
+E                     + implemented)
+
+conformance/tests/test_source_catalog_admission.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_source_catalog_admission.py::test_metadata_catalogs_include_all_definitions_with_explicit_capabilities
+1 failed, 308 passed in 86.16s (0:01:26)

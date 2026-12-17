@@ -1,7 +1,6 @@
-test_that("catalog and actual native dispatch include admitted Source and APAR families", {
+test_that("catalog dispatch preserves exact staged or admitted AIRCx capability batches", {
   native <- oba_rules()
   catalog <- oba_catalog()
-  expect_length(native, 62L)
   apar <- sprintf("apar.r%02d", 1:28)
   vpacc <- paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))
   aircx <- c(
@@ -24,7 +23,26 @@ test_that("catalog and actual native dispatch include admitted Source and APAR f
     "aircx.hw.no-supply-water-target-reset"
   )
   expect_length(aircx, 17L)
-  expect_length(catalog, 117L)
+  cards <- lapply(aircx, oba_describe)
+  statuses <- vapply(cards, function(card) card$implementations$r$status, "")
+  staged <- identical(statuses, rep("not_implemented", 17L)) &&
+    all(vapply(cards, function(card) is.null(card$implementations$r$path), FALSE))
+  admitted <- identical(statuses, rep("implemented", 17L)) &&
+    all(vapply(cards, function(card) {
+      identical(card$implementations$r$path, "packages/r/R/aircx-api.R")
+    }, FALSE))
+  expect_true(staged || admitted, info = "AIRCx admission must be one exact complete batch")
+  groups <- rep(c("airside", "economizer", "hot-water"), c(7L, 5L, 5L))
+  for (i in seq_along(aircx)) {
+    expect_identical(cards[[i]]$pipeline$aircx, list(
+      policyId = "oba-aircx-pnnl27338-corrected-v1", conditionId = aircx[i], groupId = groups[i]
+    ))
+    expect_true(cards[[i]]$implementations$r$expressible)
+    expect_null(cards[[i]]$implementations$r$reason)
+  }
+  expect_length(native, if (admitted) 79L else 62L)
+  unavailable_aircx <- if (admitted) character() else aircx
+  expect_length(catalog, 118L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
@@ -34,12 +52,24 @@ test_that("catalog and actual native dispatch include admitted Source and APAR f
   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
   expect_setequal(
     setdiff(catalog, native),
-    c("openfdd.oa-1", unitary, screening, aircx, economizer, reset_trim, schedule)
+    c(
+      "openfdd.oa-1", "openfdd.chw-1", unitary, screening, unavailable_aircx, economizer,
+      reset_trim, schedule
+    )
   )
   expect_true(all(native %in% catalog))
   expect_true(all(apar %in% native))
   expect_true(all(vpacc %in% native))
-  for (id in c(aircx, schedule)) {
+  expect_setequal(intersect(native, aircx), if (admitted) aircx else character())
+  if (admitted) {
+    for (id in aircx) {
+      expect_error(
+        oba_run(id, stop("frame forced"), stop("parameters forced")),
+        class = "oba_aircx_batch_only"
+      )
+    }
+  }
+  for (id in c(unavailable_aircx, schedule, "openfdd.chw-1")) {
     card <- oba_describe(id)
     expect_identical(card$implementations$r$status, "not_implemented")
     expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")

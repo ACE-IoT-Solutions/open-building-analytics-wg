@@ -11,6 +11,16 @@ fn root() -> PathBuf {
 fn packet() -> PathBuf {
     root().join("docs/evidence/chw1-public-contract-proposal-20261216/_generated")
 }
+fn fixture_python() -> std::ffi::OsString {
+    std::env::var_os("OBA_CHW_FIXTURE_PYTHON").unwrap_or_else(|| {
+        let installed = root().join(".venv/bin/python");
+        if installed.is_file() {
+            installed.into_os_string()
+        } else {
+            "python3".into()
+        }
+    })
+}
 fn metadata() -> PathBuf {
     static ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     ROOT.get_or_init(|| {
@@ -24,7 +34,7 @@ fn metadata() -> PathBuf {
         ));
         fs::create_dir_all(&base).unwrap();
         let destination = base.join("positive");
-        let python = std::env::var_os("OBA_CHW_FIXTURE_PYTHON").unwrap_or_else(|| "python3".into());
+        let python = fixture_python();
         let output = std::process::Command::new(python)
             .arg(root().join("scripts/chilled_water/prepare_resources.py"))
             .arg("--fixture-root")
@@ -45,7 +55,7 @@ fn metadata() -> PathBuf {
 fn prototype_metadata() -> PathBuf {
     let destination = metadata().parent().unwrap().join("prototype-v3");
     if !destination.exists() {
-        let python = std::env::var_os("OBA_CHW_FIXTURE_PYTHON").unwrap_or_else(|| "python3".into());
+        let python = fixture_python();
         let output = std::process::Command::new(python)
             .arg(root().join("scripts/chilled_water/prepare_resources.py"))
             .arg("--prototype-root")
@@ -111,14 +121,28 @@ fn actual(raw: &[u8]) -> Value {
     }
 }
 fn preaccess() {
+    let card: Value =
+        serde_json::from_str(include_str!("../../bundle/rules/openfdd/chw-1/card.yaml")).unwrap();
+    let declared = match card["implementations"]["rust"]["profiles"][PROFILE]["status"].as_str() {
+        Some("implemented") => true,
+        Some("not_implemented") => false,
+        _ => panic!("Expected an exact reviewed CHW profile state"),
+    };
     for selector in [RULE, "wrong"] {
         let error = evaluate_raw(selector, b"\xff{poison").unwrap_err();
-        assert_eq!(error.code, "profile_unavailable");
+        let expected = if !declared {
+            "profile_unavailable"
+        } else if selector == RULE {
+            "strict_json"
+        } else {
+            "rule_identity"
+        };
+        assert_eq!(error.code, expected);
     }
     keep(
         "preaccess",
-        "default-unavailable",
-        &json!({"code":"profile_unavailable","scope":"Actual current compiled metadata before payload"}),
+        "default-state",
+        &json!({"physicallyDeclared":declared,"scope":"Actual current compiled metadata before payload; exact selector and UTF8 gates after admission"}),
     );
     let error = evaluate_from_root("wrong", b"\xff{poison", &metadata()).unwrap_err();
     assert_eq!(error.code, "rule_identity");

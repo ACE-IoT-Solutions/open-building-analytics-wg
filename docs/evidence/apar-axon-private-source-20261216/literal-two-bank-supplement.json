@@ -1,0 +1,106 @@
+{
+  "format": "oba-apar-literal-independent-bank-supplement-v1",
+  "status": "SOURCE ONLY; Root independent hand review before execution",
+  "basis": "Independent literal half-weight arithmetic under spec/apar/README.md role-local seed/clear rule. No candidate actual body opened or evaluator used for these expectations. Later supplemental authority, explicitly distinct from original source-first packet.",
+  "cases": [
+    {
+      "id": "independent-two-bank-missing-reseed",
+      "rule": 7,
+      "times": [
+        0,
+        60,
+        120,
+        180,
+        240
+      ],
+      "occupied": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "mode": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "parameters": {
+        "occupancyDelaySeconds": 0,
+        "modeDelaySeconds": 0,
+        "ruleDelaySeconds": 0,
+        "smoothingWeight": 0.5,
+        "supplyFanRise": 0,
+        "temperatureAllowance": 1
+      },
+      "supply": [
+        10,
+        null,
+        30,
+        50,
+        70
+      ],
+      "mixed": [
+        20,
+        40,
+        60,
+        null,
+        100
+      ],
+      "expected": {
+        "supplyMean": [
+          10,
+          null,
+          30,
+          40,
+          55
+        ],
+        "mixedMean": [
+          20,
+          30,
+          45,
+          null,
+          100
+        ],
+        "raw": [
+          true,
+          null,
+          true,
+          null,
+          true
+        ],
+        "confirmed": [
+          true,
+          null,
+          true,
+          null,
+          true
+        ],
+        "trueElapsedSeconds": [
+          0,
+          null,
+          0,
+          null,
+          0
+        ],
+        "unrepresentableArithmetic": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "summary": {
+          "status": "fault",
+          "reason": null,
+          "activeSeconds": 240,
+          "coveredSeconds": 120,
+          "faultSeconds": 120
+        }
+      },
+      "handArithmetic": "S seed10, missing60 clears S only, reseed30 at120, (50+30)/2=40 at180, (70+40)/2=55 at240. M seed20, (40+20)/2=30, (60+30)/2=45, missing180 clears M only, reseed100 at240. Absolute differences10, unavailable,15,unavailable,45 exceed1 on valid rows. Only original intervals0..60 and120..180 covered/fault; final240 has no duration."
+    }
+  ]
+}

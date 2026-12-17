@@ -1,0 +1,377 @@
+"""Role-aware input quality normalization.
+
+Preserves raw values. Returns normalized series plus structured flags.
+Zeros and ones are valid for status/command; they are not global sentinels.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Iterable
+
+import numpy as np
+import pandas as pd
+
+DEFAULT_SENTINELS = (999.0, 888.0, -999.0, 9999.0, -9999.0)
+
+REASON_SENTINEL = "SENTINEL"
+REASON_NULL = "NULL"
+REASON_NON_NUMERIC = "NON_NUMERIC"
+REASON_OUT_OF_RANGE = "OUT_OF_RANGE"
+REASON_IMPOSSIBLE = "IMPOSSIBLE_FOR_ROLE"
+
+# Role family -> (lo, hi) in SI (degC, L/s, Pa) after 0-1 vs 0-100 scaling for positions.
+# None bound means "do not apply that side". Inputs are SI: no unit is converted here.
+ROLE_BOUNDS: dict[str, tuple[float | None, float | None]] = {
+    "zone_air_temperature": (4.444444, 37.777778),
+    "zone-temp": (4.444444, 37.777778),
+    "discharge_air_temperature": (1.666667, 60.0),
+    "supply-air-temp": (1.666667, 60.0),
+    "mixed_air_temperature": (-6.666667, 54.444444),
+    "return_air_temperature": (4.444444, 43.333333),
+    "outdoor_air_intake_temperature": (-40.0, 54.444444),
+    "supply_chilled_water_temperature": (0.0, 26.666667),
+    "return_chilled_water_temperature": (0.0, 32.222222),
+    "supply_hot_water_temperature": (15.555556, 104.444444),
+    "return_hot_water_temperature": (10.0, 98.888889),
+    "discharge_air_volume_flow_rate": (0.0, 9438.94),
+    "supply-airflow": (0.0, 47194.7),
+    "airflow": (0.0, 47194.7),
+    "discharge_air_static_pressure": (-497.68, 1493.04),
+    "chilled_water_pressure_delta": (0.0, 344737.85),
+    "chilled_water_volume_flow_rate": (0.0, 1261.804),
+    "water-flow": (0.0, 1261.804),
+    "cooling_valve_position_command": (0.0, 100.0),
+    "heating_valve_position_command": (0.0, 100.0),
+    "economizer-damper": (0.0, 100.0),
+    "oa-damper": (0.0, 100.0),
+    "damper_position": (0.0, 100.0),
+    "valve": (0.0, 100.0),
+    "fan-power": (0.0, 500.0),
+    "chiller_electric_power": (0.0, 5000.0),
+    "pump-power": (0.0, 500.0),
+    "elec-power": (0.0, 50000.0),
+    "fan-current": (0.0, 500.0),
+    "chiller_electric_current": (0.0, 2000.0),
+    "pump-current": (0.0, 500.0),
+    "fan-speed-feedback": (0.0, 100.0),
+    "pump-speed-feedback": (0.0, 100.0),
+}
+
+
+STATUS_ROLES = {
+    "supply_fan_operating_status",
+    "pump_operating_status",
+    "chilled_water_pump_operating_status",
+    "hw-pump-status",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "boiler_operating_status",
+    "occupancy_status",
+    "occ-mode",
+    "equipment-enable",
+    "operating_mode_status",
+}
+COMMAND_ROLES = {
+    "supply_fan_command",
+    "pump-cmd",
+    "chilled_water_pump_command",
+    "hw-pump-cmd",
+    "cooling_tower_fan_command",
+    "cooling_tower_fan_command",
+}
+POSITION_ROLES = {
+    "cooling_valve_position_command",
+    "heating_valve_position_command",
+    "economizer-damper",
+    "oa-damper",
+    "damper_position",
+    "valve",
+    "fan-speed-feedback",
+    "pump-speed-feedback",
+}
+
+
+def _role_family(role: str) -> str:
+    r = role.replace("_", "-").lower()
+    if r in ROLE_BOUNDS:
+        return r
+    for key in ROLE_BOUNDS:
+        if key in r:
+            return key
+    if r.endswith("-status") or r in STATUS_ROLES:
+        return "status"
+    if r.endswith("-cmd") or r in COMMAND_ROLES:
+        return "command"
+    return r
+
+
+@dataclass
+class RoleQuality:
+    role: str
+    raw: pd.Series
+    normalized: pd.Series
+    valid: pd.Series
+    reason_codes: pd.Series
+    valid_sample_count: int
+    invalid_sample_count: int
+    valid_coverage: float
+    reason_counts: dict[str, int]
+    first_valid_timestamp: str | None
+    last_valid_timestamp: str | None
+    quality_confidence: float
+
+    def summary(self) -> dict[str, Any]:
+        return {
+            "role": self.role,
+            "valid_sample_count": self.valid_sample_count,
+            "invalid_sample_count": self.invalid_sample_count,
+            "valid_coverage": self.valid_coverage,
+            "reason_counts": dict(self.reason_counts),
+            "first_valid_timestamp": self.first_valid_timestamp,
+            "last_valid_timestamp": self.last_valid_timestamp,
+            "quality_confidence": self.quality_confidence,
+        }
+
+
+@dataclass
+class FrameQuality:
+    roles: dict[str, RoleQuality] = field(default_factory=dict)
+    valid_sample_count: int = 0
+    invalid_sample_count: int = 0
+    valid_coverage: float = 1.0
+    reason_counts: dict[str, int] = field(default_factory=dict)
+    first_valid_timestamp: str | None = None
+    last_valid_timestamp: str | None = None
+    quality_confidence: float = 1.0
+
+    def summary(self) -> dict[str, Any]:
+        return {
+            "valid_sample_count": self.valid_sample_count,
+            "invalid_sample_count": self.invalid_sample_count,
+            "valid_coverage": self.valid_coverage,
+            "reason_counts": dict(self.reason_counts),
+            "first_valid_timestamp": self.first_valid_timestamp,
+            "last_valid_timestamp": self.last_valid_timestamp,
+            "quality_confidence": self.quality_confidence,
+            "roles": {k: v.summary() for k, v in self.roles.items()},
+        }
+
+
+def _is_sentinel(num: pd.Series, sentinels: Iterable[float]) -> pd.Series:
+    out = pd.Series(False, index=num.index)
+    for s in sentinels:
+        out = out | np.isclose(num, s, atol=0.0, rtol=0.0) | (num == s)
+    return out.fillna(False)
+
+
+def _scale_position(num: pd.Series) -> pd.Series:
+    """Leave 0–1 fractions; map 0–100 percentages to 0–100 for bounds checks."""
+    return num
+
+
+def normalize_role_series(
+    series: pd.Series,
+    role: str,
+    *,
+    sentinels: Iterable[float] = DEFAULT_SENTINELS,
+    bounds: tuple[float | None, float | None] | None = None,
+    declared_unit: str | None = None,
+) -> RoleQuality:
+    raw = series.copy()
+    family = _role_family(role)
+    reason = pd.Series("", index=raw.index, dtype=object)
+    valid = pd.Series(True, index=raw.index)
+
+    nulls = raw.isna()
+    reason = reason.mask(nulls, REASON_NULL)
+    valid = valid & ~nulls
+
+    if family in {"status", "command"} or family in STATUS_ROLES or family in COMMAND_ROLES:
+        # Status/command: 0/1 (and 0–100 cmd) are legitimate. Occupancy calendars
+        # use occupied/unoccupied strings — those are not NON_NUMERIC.
+        num = pd.to_numeric(raw, errors="coerce")
+        occ_ok = raw.map(
+            lambda x: str(x).strip().lower()
+            in {
+                "occupancy_status",
+                "unoccupied",
+                "occ",
+                "unocc",
+                "true",
+                "false",
+                "on",
+                "off",
+                "yes",
+                "no",
+            }
+        )
+        non_num = (
+            (~nulls)
+            & num.isna()
+            & ~raw.map(lambda x: isinstance(x, (bool, np.bool_)))
+            & ~occ_ok.fillna(False)
+        )
+        reason = reason.mask(non_num, REASON_NON_NUMERIC)
+        valid = valid & ~non_num
+        if family in COMMAND_ROLES or str(role).endswith("-cmd"):
+            sent = _is_sentinel(num, sentinels)
+            reason = reason.mask(sent, REASON_SENTINEL)
+            valid = valid & ~sent
+            if bounds is None:
+                bounds = (0.0, 100.0)
+            lo, hi = bounds
+            out_of = pd.Series(False, index=raw.index)
+            if lo is not None:
+                out_of = out_of | (num < lo)
+            if hi is not None:
+                out_of = out_of | (num > hi)
+            # 0–1 fraction commands are in range
+            frac = num.between(0.0, 1.0)
+            out_of = out_of & ~frac
+            reason = reason.mask(out_of & valid, REASON_OUT_OF_RANGE)
+            valid = valid & ~out_of
+            normalized = num.where(valid, np.nan)
+        else:
+            sent = _is_sentinel(num, sentinels)
+            reason = reason.mask(sent, REASON_SENTINEL)
+            valid = valid & ~sent
+            normalized = raw.where(valid)
+        return _finish(role, raw, normalized, valid, reason)
+
+    num = pd.to_numeric(raw, errors="coerce")
+    non_num = (~nulls) & num.isna()
+    reason = reason.mask(non_num, REASON_NON_NUMERIC)
+    valid = valid & ~non_num
+
+    sent = _is_sentinel(num, sentinels)
+    reason = reason.mask(sent, REASON_SENTINEL)
+    valid = valid & ~sent
+
+    lo_hi = bounds if bounds is not None else ROLE_BOUNDS.get(family)
+    if lo_hi is not None:
+        lo, hi = lo_hi  # declared_unit is informational: values are SI by contract
+        scaled = _scale_position(num)
+        if family in POSITION_ROLES or any(k in family for k in ("valve", "damper_position", "speed")):
+            # Accept 0–1 or 0–100
+            in_frac = scaled.between(0.0, 1.0)
+            in_pct = scaled.between(0.0, 100.0)
+            bad = valid & ~(in_frac | in_pct)
+            reason = reason.mask(bad, REASON_OUT_OF_RANGE)
+            valid = valid & ~bad
+        else:
+            out_of = pd.Series(False, index=raw.index)
+            if lo is not None:
+                out_of = out_of | (scaled < lo)
+            if hi is not None:
+                out_of = out_of | (scaled > hi)
+            # Negative flow/power/current is impossible
+            if family.endswith("flow") or family.endswith("power") or family.endswith("current"):
+                neg = scaled < 0
+                reason = reason.mask(neg & valid, REASON_IMPOSSIBLE)
+                valid = valid & ~neg
+            reason = reason.mask(out_of & valid, REASON_OUT_OF_RANGE)
+            valid = valid & ~out_of
+
+    normalized = num.where(valid, np.nan)
+    return _finish(role, raw, normalized, valid, reason)
+
+
+def _finish(role: str, raw: pd.Series, normalized: pd.Series, valid: pd.Series, reason: pd.Series) -> RoleQuality:
+    valid = valid.fillna(False).astype(bool)
+    n_valid = int(valid.sum())
+    n_invalid = int((~valid).sum())
+    cov = n_valid / max(len(valid), 1)
+    counts: dict[str, int] = {}
+    for code in reason[reason != ""]:
+        counts[str(code)] = counts.get(str(code), 0) + 1
+    first = last = None
+    if n_valid and isinstance(valid.index, pd.DatetimeIndex):
+        idx = valid.index[valid]
+        first, last = str(idx[0]), str(idx[-1])
+    # Confidence: coverage damped by sentinel share
+    sent_share = counts.get(REASON_SENTINEL, 0) / max(len(valid), 1)
+    confidence = max(0.0, min(1.0, cov * (1.0 - 0.5 * sent_share)))
+    return RoleQuality(
+        role=role,
+        raw=raw,
+        normalized=normalized,
+        valid=valid,
+        reason_codes=reason,
+        valid_sample_count=n_valid,
+        invalid_sample_count=n_invalid,
+        valid_coverage=round(float(cov), 4),
+        reason_counts=counts,
+        first_valid_timestamp=first,
+        last_valid_timestamp=last,
+        quality_confidence=round(float(confidence), 4),
+    )
+
+
+def assess_frame(
+    df: pd.DataFrame,
+    roles: Iterable[str] | None = None,
+    *,
+    sentinels: Iterable[float] = DEFAULT_SENTINELS,
+) -> FrameQuality:
+    cols = list(roles) if roles is not None else [c for c in df.columns if c != "timestamp_utc"]
+    sentinels = tuple(sentinels)
+    role_units = df.attrs.get("role_units") or {}
+    fq = FrameQuality()
+    any_valid = pd.Series(False, index=df.index)
+    totals = {"valid": 0, "invalid": 0}
+    merged_reasons: dict[str, int] = {}
+    for role in cols:
+        if role not in df.columns:
+            continue
+        rq = normalize_role_series(
+            df[role],
+            role,
+            sentinels=sentinels,
+            declared_unit=role_units.get(role),
+        )
+        fq.roles[role] = rq
+        any_valid = any_valid | rq.valid
+        totals["valid"] += rq.valid_sample_count
+        totals["invalid"] += rq.invalid_sample_count
+        for k, v in rq.reason_counts.items():
+            merged_reasons[k] = merged_reasons.get(k, 0) + v
+    n = max(sum(totals.values()), 1)
+    fq.valid_sample_count = totals["valid"]
+    fq.invalid_sample_count = totals["invalid"]
+    fq.valid_coverage = round(totals["valid"] / n, 4)
+    fq.reason_counts = merged_reasons
+    if any_valid.any() and isinstance(df.index, pd.DatetimeIndex):
+        idx = df.index[any_valid]
+        fq.first_valid_timestamp = str(idx[0])
+        fq.last_valid_timestamp = str(idx[-1])
+    if fq.roles:
+        fq.quality_confidence = round(
+            float(min(r.quality_confidence for r in fq.roles.values())), 4
+        )
+    return fq
+
+
+def apply_normalized(
+    df: pd.DataFrame,
+    quality: FrameQuality,
+    *,
+    attach_raw_and_flags: bool = True,
+) -> pd.DataFrame:
+    """Replace analog columns with normalized values.
+
+    One ``assign`` (no per-column insert) so Building 100 frames do not
+    fragment and balloon RAM. Set ``attach_raw_and_flags=False`` for FDD
+    runs that only need gated values.
+    """
+    assigns: dict[str, pd.Series] = {}
+    for role, rq in quality.roles.items():
+        assigns[role] = rq.normalized
+        if attach_raw_and_flags:
+            raw_col = f"raw:{role}"
+            if raw_col not in df.columns:
+                assigns[raw_col] = rq.raw
+            assigns[f"quality:{role}"] = rq.valid.astype("int8")
+    if not assigns:
+        return df
+    return df.assign(**assigns)

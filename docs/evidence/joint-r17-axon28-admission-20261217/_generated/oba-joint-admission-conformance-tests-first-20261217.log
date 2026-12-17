@@ -1,0 +1,454 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+.............F.....F........................F........................... [  4%]
+........................................................................ [  8%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+...................s.................................................... [ 22%]
+........................................................................ [ 26%]
+....................................F................................... [ 31%]
+.............................................................FFFFF...... [ 35%]
+........................................................................ [ 40%]
+.....................................F........................F....F.... [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+......................................................F................. [ 80%]
+........................................................................ [ 85%]
+................................................F....................... [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_all_c6_payloads_are_readonly_with_exact_downloads ____________
+
+    def test_all_c6_payloads_are_readonly_with_exact_downloads():
+        files, public = build()
+        cards = list((ROOT / "rules/aircx").rglob("card.yaml"))
+        assert len(cards) == 17
+        cases = 0
+        corrections = []
+        annotations = 0
+        for path in cards:
+            card = json.loads(path.read_text())
+            payload = json.loads(files[f"rule-{card['id']}.json"])
+            assert payload["vectors"] == []
+            assert payload["aircxPresentation"]["policyId"] == card["pipeline"]["aircx"]["policyId"]
+            for language, entry in card["implementations"].items():
+                if language in {"python", "rust"}:
+                    assert entry["status"] == "implemented" and entry["path"]
+                else:
+>                   assert entry["status"] == "not_implemented" and entry["path"] is None
+E                   AssertionError: assert ('implemented' == 'not_implemented'
+E                     
+E                     - not_implemented
+E                     ? ----
+E                     + implemented)
+
+conformance/tests/test_aircx_content.py:30: AssertionError
+___ test_prior_card_role_and_source_content_survives_scoped_vpacc_admission ____
+
+    def test_prior_card_role_and_source_content_survives_scoped_vpacc_admission():
+        import hashlib
+    
+        baseline = ROOT / "docs/evidence/aircx-current-adoption/_generated"
+        old_roles = json.loads((baseline / "base-roles.json").read_text())
+        from conformance.tests.reset_trim_admission_support import (
+            historical_roles,
+            historical_sources,
+            prove_admission,
+        )
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_aircx_content.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+        assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+        digest = hashlib.sha256()
+        old = [path for path in cards if read(path)["id"] not in IDS]
+        assert len(old) == 110
+        for path in old:
+            digest.update(
+                path.relative_to(root).as_posix().encode()
+                + b"\0"
+                + preceding_card_bytes(root, path)
+                + b"\0"
+            )
+>       assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:202: AssertionError
+_______ test_old_87_schema_preserved_after_proven_vpacc_admission_guard ________
+
+    def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
+        before = json.loads(BASE.read_text())
+        after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+        from conformance.tests.vpacc_admission_support import historical_schema
+    
+        from conformance.tests.reset_trim_admission_support import (
+            historical_schema as before_reset_trim,
+        )
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_aircx_metadata_schema.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+        assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+        digest = hashlib.sha256()
+        old = [path for path in cards if read(path)["id"] not in IDS]
+        assert len(old) == 110
+        for path in old:
+            digest.update(
+                path.relative_to(root).as_posix().encode()
+                + b"\0"
+                + preceding_card_bytes(root, path)
+                + b"\0"
+            )
+>       assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:202: AssertionError
+_ test_prior_104_science_survives_explicit_vpacc_representation_and_admission __
+
+    def test_prior_104_science_survives_explicit_vpacc_representation_and_admission():
+        baseline = json.loads((ROOT / EVIDENCE / "prior104-science.json").read_text())
+        assert len(baseline["cards"]) == 104
+        assert baseline["vectorFiles"] == sum(row["vectorFiles"] for row in baseline["cards"]) == 8541
+        assert sum(row["vectors"] for row in baseline["cards"]) == 2924
+        for row in baseline["cards"]:
+            card = ROOT / row["card"]
+            paths = [card, *sorted((card.parent / "vectors").rglob("*"))]
+            digest = hashlib.sha256()
+            from conformance.tests.vpacc_admission_support import historical_bytes, prior_science_paths
+    
+            for path in prior_science_paths(ROOT, paths):
+                if path.is_file():
+                    digest.update(
+                        path.relative_to(ROOT).as_posix().encode()
+                        + b"\0"
+                        + historical_bytes(ROOT, path)
+                        + b"\0"
+                    )
+>           assert digest.hexdigest() == row["sha256"]
+E           AssertionError: assert '36a9e08ba9cd...d4afe70992b7f' == 'd3d9c7cd90e3...fb89388ab4726'
+E             
+E             - d3d9c7cd90e3215bb4a7c5de050a335e67b2dba8fa0941a8297fb89388ab4726
+E             + 36a9e08ba9cd733ff743ae63d600d1eba6bb7a5c7487cebfddbd4afe70992b7f
+
+conformance/tests/test_economizer_metadata.py:95: AssertionError
+_________ test_schema_peel_never_erases_unreviewed_mutation[sql_path] __________
+
+mutation = 'sql_path'
+
+    @pytest.mark.parametrize("mutation", ["sql_path", "pair", "old_python", "revision", "annotation"])
+    def test_schema_peel_never_erases_unreviewed_mutation(mutation):
+        from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
+    
+        document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+>       branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'allOf'
+
+conformance/tests/test_firstsix_sql_custody.py:120: KeyError
+___________ test_schema_peel_never_erases_unreviewed_mutation[pair] ____________
+
+mutation = 'pair'
+
+    @pytest.mark.parametrize("mutation", ["sql_path", "pair", "old_python", "revision", "annotation"])
+    def test_schema_peel_never_erases_unreviewed_mutation(mutation):
+        from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
+    
+        document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+>       branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'allOf'
+
+conformance/tests/test_firstsix_sql_custody.py:120: KeyError
+________ test_schema_peel_never_erases_unreviewed_mutation[old_python] _________
+
+mutation = 'old_python'
+
+    @pytest.mark.parametrize("mutation", ["sql_path", "pair", "old_python", "revision", "annotation"])
+    def test_schema_peel_never_erases_unreviewed_mutation(mutation):
+        from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
+    
+        document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+>       branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'allOf'
+
+conformance/tests/test_firstsix_sql_custody.py:120: KeyError
+_________ test_schema_peel_never_erases_unreviewed_mutation[revision] __________
+
+mutation = 'revision'
+
+    @pytest.mark.parametrize("mutation", ["sql_path", "pair", "old_python", "revision", "annotation"])
+    def test_schema_peel_never_erases_unreviewed_mutation(mutation):
+        from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
+    
+        document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+>       branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'allOf'
+
+conformance/tests/test_firstsix_sql_custody.py:120: KeyError
+________ test_schema_peel_never_erases_unreviewed_mutation[annotation] _________
+
+mutation = 'annotation'
+
+    @pytest.mark.parametrize("mutation", ["sql_path", "pair", "old_python", "revision", "annotation"])
+    def test_schema_peel_never_erases_unreviewed_mutation(mutation):
+        from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
+    
+        document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+>       branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'allOf'
+
+conformance/tests/test_firstsix_sql_custody.py:120: KeyError
+_______ test_every_existing_analysis_matches_entire_stored_figure[chw-1] _______
+
+path = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216/rules/openfdd/chw-1/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    
+        if card["id"] in IDS:
+            prove_admission(ROOT)
+            assert card["logic"]["kind"] == "procedural" and card["figures"] == []
+            return
+        if "scheduleRuntime" in card["pipeline"]:
+            from scripts.schedule_runtime_metadata import validate_schedule_runtime
+            from scripts.schedule_runtime_presentation import presentation
+    
+            assert not validate_schedule_runtime(path, ROOT)
+            authored = presentation(path.parent, card["id"], {})["figures"]
+            assert {figure["id"] for figure in authored} == {"equipment", "logic", "timing"}
+            for figure in authored:
+                source = (path.parent / f"figures/{figure['id']}.mmd").read_text()
+                assert figure["source"] == source and figure["graph"]["nodes"]
+                if figure["id"] == "timing":
+                    assert [node["label"] for node in figure["graph"]["nodes"]] == [
+                        line.strip() for line in source.splitlines()[1:] if line.strip()
+                    ]
+            return
+        if "minimumOutdoorAir" in card["pipeline"]:
+            from scripts.minimum_oa.validate import validate
+    
+            assert validate(ROOT)["evaluatorsExecuted"] is False
+            assert card["logic"]["kind"] == "procedural"
+            assert actual["expressible"] is False and actual["graph"] is None
+            figure = path.parent / "figures/source-flow.json"
+            import hashlib
+    
+            # Original source-flow teaching diagram, not a generated predicate AST.
+            assert (
+                hashlib.sha256(figure.read_bytes()).hexdigest()
+                == "183df352ce4a6951c72f157f5055f769e6434df5e694a8ef0e509e5f0a1c6157"
+            )
+            return
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+>           assert actual == json.loads((path.parent / figure["path"]).read_text())
+E           AssertionError: assert {'errors': []...x': None, ...} == {'alt': 'Stri...egate'}], ...}
+E             
+E             Left contains 6 more items:
+E             {'errors': [],
+E              'expressible': False,
+E              'graph': None,
+E              'latex': None,
+E              'latexMatches': None,...
+E             
+E             ...Full output truncated (20 lines hidden), use '-vv' to show
+
+conformance/tests/test_logic_dimensions.py:128: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[reset-1] ______
+
+path = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216/rules/openfdd/reset-1/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    
+        if card["id"] in IDS:
+>           prove_admission(ROOT)
+
+conformance/tests/test_logic_dimensions.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+        assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+        digest = hashlib.sha256()
+        old = [path for path in cards if read(path)["id"] not in IDS]
+        assert len(old) == 110
+        for path in old:
+            digest.update(
+                path.relative_to(root).as_posix().encode()
+                + b"\0"
+                + preceding_card_bytes(root, path)
+                + b"\0"
+            )
+>       assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:202: AssertionError
+______ test_every_existing_analysis_matches_entire_stored_figure[trim-1] _______
+
+path = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216/rules/openfdd/trim-1/card.yaml')
+
+    @pytest.mark.parametrize(
+        "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
+    )
+    def test_every_existing_analysis_matches_entire_stored_figure(path):
+        card = json.loads(path.read_text())
+        actual = MODULE.analyse(card)
+        assert actual["errors"] == []
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    
+        if card["id"] in IDS:
+>           prove_admission(ROOT)
+
+conformance/tests/test_logic_dimensions.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+        assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+        digest = hashlib.sha256()
+        old = [path for path in cards if read(path)["id"] not in IDS]
+        assert len(old) == 110
+        for path in old:
+            digest.update(
+                path.relative_to(root).as_posix().encode()
+                + b"\0"
+                + preceding_card_bytes(root, path)
+                + b"\0"
+            )
+>       assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:202: AssertionError
+__ test_metadata_catalogs_include_all_definitions_with_explicit_capabilities ___
+
+    def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+        from conformance.tests.reset_trim_admission_support import prove_admission
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_source_catalog_admission.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+        assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+        digest = hashlib.sha256()
+        old = [path for path in cards if read(path)["id"] not in IDS]
+        assert len(old) == 110
+        for path in old:
+            digest.update(
+                path.relative_to(root).as_posix().encode()
+                + b"\0"
+                + preceding_card_bytes(root, path)
+                + b"\0"
+            )
+>       assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:202: AssertionError
+_____________________ test_legacy_six_graphs_are_unchanged _____________________
+
+    def test_legacy_six_graphs_are_unchanged():
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+        from conformance.tests.schedule_runtime_admission_support import preceding_cards
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_staged_operands.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-native-profiles-sql-portal-integration-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+        assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+        digest = hashlib.sha256()
+        old = [path for path in cards if read(path)["id"] not in IDS]
+        assert len(old) == 110
+        for path in old:
+            digest.update(
+                path.relative_to(root).as_posix().encode()
+                + b"\0"
+                + preceding_card_bytes(root, path)
+                + b"\0"
+            )
+>       assert digest.hexdigest() == "37b290bd51d87cbd672b27bbb0ea46f071ddc727b38ca868aada3239abca672f"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:202: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_aircx_content.py::test_all_c6_payloads_are_readonly_with_exact_downloads
+FAILED conformance/tests/test_aircx_content.py::test_prior_card_role_and_source_content_survives_scoped_vpacc_admission
+FAILED conformance/tests/test_aircx_metadata_schema.py::test_old_87_schema_preserved_after_proven_vpacc_admission_guard
+FAILED conformance/tests/test_economizer_metadata.py::test_prior_104_science_survives_explicit_vpacc_representation_and_admission
+FAILED conformance/tests/test_firstsix_sql_custody.py::test_schema_peel_never_erases_unreviewed_mutation[sql_path]
+FAILED conformance/tests/test_firstsix_sql_custody.py::test_schema_peel_never_erases_unreviewed_mutation[pair]
+FAILED conformance/tests/test_firstsix_sql_custody.py::test_schema_peel_never_erases_unreviewed_mutation[old_python]
+FAILED conformance/tests/test_firstsix_sql_custody.py::test_schema_peel_never_erases_unreviewed_mutation[revision]
+FAILED conformance/tests/test_firstsix_sql_custody.py::test_schema_peel_never_erases_unreviewed_mutation[annotation]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[chw-1]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[reset-1]
+FAILED conformance/tests/test_logic_dimensions.py::test_every_existing_analysis_matches_entire_stored_figure[trim-1]
+FAILED conformance/tests/test_source_catalog_admission.py::test_metadata_catalogs_include_all_definitions_with_explicit_capabilities
+FAILED conformance/tests/test_staged_operands.py::test_legacy_six_graphs_are_unchanged
+14 failed, 1590 passed, 1 skipped in 514.72s (0:08:34)

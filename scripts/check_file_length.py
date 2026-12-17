@@ -66,6 +66,13 @@ def main() -> int:
             or "generated" in relative.parts
             # Public matrix is the generated mirror of conformance/build_matrix.py reports.
             or relative.as_posix() == "web/public/conformance.json"
+            # Literal generated CHW SDK report mirrors, published by agent_assets.py.
+            # Their full native bodies are verified against the frozen SDK evidence.
+            or relative.as_posix()
+            in {
+                "web/public/conformance/profile-results/chw1-python.json",
+                "web/public/conformance/profile-results/chw1-rust.json",
+            }
             # Generated R card/source/function hashes; sync-cards.R --check verifies it.
             # This exact manifest exemption leaves authored R and cards under the cap.
             or relative.as_posix() == "packages/r/inst/source-manifest.json"

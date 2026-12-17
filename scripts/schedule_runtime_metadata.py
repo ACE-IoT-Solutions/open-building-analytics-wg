@@ -118,6 +118,7 @@ def validate_custody(root: Path) -> list[str]:
 
     from scripts.firstsix_sql_custody import before_sql
     from scripts.firstsix_sql_custody import preserves_card as preserves_firstsix_sql_card
+    from scripts.aircx_r_custody import preserves_card as preserves_aircx_r_card
     from scripts.apar_r_custody import preserves_card as preserves_apar_r_card
 
     from scripts.vpacc_r_custody import preserves_card as preserves_vpacc_r_card
@@ -140,6 +141,7 @@ def validate_custody(root: Path) -> list[str]:
             and not preserves_global_card(root, path, expected)
             and not preserves_firstsix_sql_card(root, path, expected)
             and not preserves_apar_r_card(root, path, expected)
+            and not preserves_aircx_r_card(root, path, expected)
             and not preserves_vpacc_r_card(root, path, expected)
             and not preserves_generated_index(root, path, expected)
         ):

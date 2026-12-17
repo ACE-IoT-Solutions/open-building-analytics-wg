@@ -1,0 +1,26 @@
+// Handwritten NIST/OBA table rows1-20; no metadata AST is executed.
+obaAparPredicatesA: (number,v,p) => do
+  if (number == 1) return obaAparLt(v["S"],obaAparSub(obaAparAdd(v["M"],p["supplyFanRise"]),p["temperatureAllowance"]))
+  if (number == 2 or number == 18) return obaAparFractionComparison(v,p)
+  if (number == 3) do
+    full: obaAparFullCommand(v["h"],p["heatingTolerance"])
+    if (full != true) return full
+    return obaAparGe(obaAparSub(v["SP"],v["S"]),p["temperatureAllowance"])
+  end
+  if (number == 4) return obaAparFullCommand(v["h"],p["heatingTolerance"])
+  if (number == 5) return obaAparGt(v["O"],obaAparAdd(obaAparSub(v["SP"],p["supplyFanRise"]),p["temperatureAllowance"]))
+  if (number == 6 or number == 12 or number == 17) return obaAparGt(v["S"],obaAparAdd(obaAparSub(v["R"],p["returnFanRise"]),p["temperatureAllowance"]))
+  if (number == 7) return obaAparGt(obaAparAbs(obaAparSub(obaAparSub(v["S"],p["supplyFanRise"]),v["M"])),p["temperatureAllowance"])
+  if (number == 8) return obaAparLt(v["O"],obaAparSub(obaAparSub(v["SP"],p["supplyFanRise"]),p["temperatureAllowance"]))
+  if (number == 9) return obaAparGt(v["O"],obaAparAdd(v["co"],p["temperatureAllowance"]))
+  if (number == 10) return obaAparGt(obaAparAbs(obaAparSub(v["O"],v["M"])),p["temperatureAllowance"])
+  if (number == 11 or number == 16) return obaAparGt(v["S"],obaAparAdd(obaAparAdd(v["M"],p["supplyFanRise"]),p["temperatureAllowance"]))
+  if (number == 13 or number == 19) do
+    full: obaAparFullCommand(v["c"],p["coolingTolerance"])
+    if (full != true) return full
+    return obaAparGe(obaAparSub(v["S"],v["SP"]),p["temperatureAllowance"])
+  end
+  if (number == 14 or number == 20) return obaAparFullCommand(v["c"],p["coolingTolerance"])
+  if (number == 15) return obaAparLt(v["O"],obaAparSub(v["co"],p["temperatureAllowance"]))
+  obaAparFail("invalid_configuration","/ruleId","Rule is outside this handwritten predicate group")
+end

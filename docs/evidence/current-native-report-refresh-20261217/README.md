@@ -1,0 +1,11 @@
+# Current normal and named-profile report refresh
+
+Fresh source-checkout executions pass Python97rules/3,405cases, Rust97/3,405, PostgreSQL37/1,577, DuckDB16/1,005 and CDL16/1,005. Independently qualified current R79/2,296 and Axon59/1,769 reports remain unchanged. These are vector behavior results, not commissioned controls or a complete catalog.
+
+Python and Rust each execute the complete three registered profile manifests: SZVAV253 Level2 cases, minimum outdoor air101 aggregate Level1 cases, chilled water66 aggregate Level1 cases. Each report's schema, exact membership, level, pass flags and current digest were independently checked before unchanged promotion. The rebuilt118-card matrix contains seven normal engine reports and all six named-profile reports; unavailable global cells remain unavailable, separate from profile evidence.
+
+DuckDB does not support the21 PostgreSQL-only source definitions; its producer explicitly records that boundary. Both SQL executions used unchanged query sources. PostgreSQL17.12 ran in a new owned Unix-socket-only cluster, which was stopped and its disposable data removed. Existing proof databases and unrelated containers were untouched.
+
+This refresh is not new installed Python/Rust SDK qualification or a performance measurement. The actual Rust binary, CDL Cargo/execution/bundle/results and full named-profile diagnostics are retained under the external path recorded in the receipt. Existing installed-artifact proofs remain separately dated. Original source goldens were not rewritten. An initial saved-report membership checker assumed generic id fields; it was corrected for RESET case_id and request-only schedule cases without rerunning candidates.
+
+Complete used-output custody is retained at `/tmp/oba-current-native-report-refresh-20261217/current-native-reports-proof.tar.gz` (SHA256ab13daabc30cda3d1907a9447d969b91b6df849107bf68186aad3ad6a59bff03). The71,315,872-byte archive contains2,051payload files/1,309,857,425expanded bytes, including all executed CDL graphs, used binaries, normal reports and named-profile diagnostics. Every safe unique regular path, mode, size and hash plus embedded manifest was reread. The full member ledger and packer are retained here; this external archive is evidence, not a disposable cache.

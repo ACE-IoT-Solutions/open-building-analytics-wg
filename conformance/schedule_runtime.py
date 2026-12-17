@@ -212,6 +212,11 @@ def copy_context(source, destination):
     """Copy every shared authority dependency into an isolated source context."""
     import shutil
 
+    if (source / "conformance/apar_axon_authority.py").exists():
+        from conformance.apar_axon_authority import copy_context as copy_apar_context
+
+        copy_apar_context(source, destination)
+
     if (source / "conformance/unitary_fcu.py").exists():
         from conformance.unitary_fcu import copy_context as copy_fcu_context
 

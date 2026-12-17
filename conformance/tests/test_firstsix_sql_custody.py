@@ -114,10 +114,13 @@ def test_schema_projection_preserves_exact_pre_profile_contract():
 
 @pytest.mark.parametrize("mutation", ["sql_path", "pair", "old_python", "revision", "annotation"])
 def test_schema_peel_never_erases_unreviewed_mutation(mutation):
-    from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE
+    from scripts.firstsix_sql_custody import before_sql, canonical_sha, SCHEMA_BEFORE, SCHEMA_SQL
+    from scripts.minimum_oa.custody import before_minimum_oa
 
-    document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
-    branch = document["allOf"][0]["else"]["else"]["allOf"][4]["then"]
+    # Authenticate later whole-document overlays before targeting the SQL-only epoch.
+    document = before_minimum_oa(json.loads((ROOT / "spec/rule-card.schema.json").read_bytes()))
+    assert canonical_sha(document) == SCHEMA_SQL
+    branch = document["allOf"][0]["else"]["allOf"][4]["then"]
     if mutation == "sql_path":
         branch["properties"]["implementations"]["properties"]["sql"]["oneOf"][1]["properties"][
             "path"

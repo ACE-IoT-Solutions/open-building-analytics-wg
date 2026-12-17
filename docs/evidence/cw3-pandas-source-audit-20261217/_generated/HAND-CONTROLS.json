@@ -1,0 +1,651 @@
+{
+  "format": "cw3-independent-pandas-differential-properties-v1",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "scope": "PRE-EXECUTION hand/source properties; no upstream/native calls, no catalog goldens",
+  "frameRecipe": {
+    "equipmentId": "cw-hand",
+    "equipmentKind": "chiller",
+    "equipmentType": "CHILLER",
+    "index": [
+      "2024-01-01T00:00:00Z",
+      "2024-01-01T00:05:00Z",
+      "2024-01-01T00:10:00Z",
+      "2024-01-01T00:15:00Z",
+      "2024-01-01T00:20:00Z",
+      "2024-01-01T00:25:00Z"
+    ],
+    "pollSeconds": 300,
+    "applyQuality": false,
+    "requireOperationalGates": true,
+    "runProofResolved": true,
+    "weather": null,
+    "columns": {
+      "supply_condenser_water_temperature": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "weather_service_air_wet_bulb_temperature": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "cooling_tower_fan_command": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "pump_operating_status": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "operating_status": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "parameters": {
+      "confirm_min": 15,
+      "cw_approach": 3.888889,
+      "cw_slack": 1.111111,
+      "approach_max": 4.444444,
+      "excess_beyond_approach": 2.777778
+    },
+    "parameterProjection": "For SQL comparison use only that source rule's accepted keys; retired-control tests intentionally submit named retired key. Unmentioned columns absent; delta parameters merge, delta columns replace; no physical inference."
+  },
+  "controls": [
+    {
+      "id": "cw-apr-1-half-fan",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "cooling_tower_fan_command": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "expectedProperty": {
+        "pandasComputeMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sqlRawMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "basis": "cookbook _tower_fan_full_mask strict >0.5 versus original SQL >=0.5; 15-5=10 exceeds both limits",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "cw-apr-1-supply-fallback",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "cooling_tower_fan_command": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "supply_fan_command": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expectedProperty": {
+        "pandasComputeMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlRawMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "basis": "cookbook selects nonempty supply fan command; SQL cooling tower column NULL is not full",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "cw-apr-1-startup",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {},
+      "expectedProperty": {
+        "sqlRawMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "pandasGatedRawMask": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlConfirmedMask": [
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "pandasConfirmedMask": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "sqlFaultSeconds": 900,
+        "pandasFaultSeconds": 600
+      },
+      "basis": "Explicit confirm15min=900s; six300s rows holds[300,300,300,300,300,0]. Pandas600s startup needs2ON rows; APR/FAN SQL no startup.",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "cw-fan-1-half-fan",
+      "rules": [
+        "CW-FAN-1"
+      ],
+      "delta": {
+        "cooling_tower_fan_command": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "expectedProperty": {
+        "pandasComputeMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sqlRawMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "basis": "cookbook _tower_fan_full_mask strict >0.5 versus original SQL >=0.5; 15-5=10 exceeds both limits",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "cw-fan-1-supply-fallback",
+      "rules": [
+        "CW-FAN-1"
+      ],
+      "delta": {
+        "cooling_tower_fan_command": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "supply_fan_command": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expectedProperty": {
+        "pandasComputeMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlRawMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "basis": "cookbook selects nonempty supply fan command; SQL cooling tower column NULL is not full",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "cw-fan-1-startup",
+      "rules": [
+        "CW-FAN-1"
+      ],
+      "delta": {},
+      "expectedProperty": {
+        "sqlRawMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "pandasGatedRawMask": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlConfirmedMask": [
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "pandasConfirmedMask": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "sqlFaultSeconds": 900,
+        "pandasFaultSeconds": 600
+      },
+      "basis": "Explicit confirm15min=900s; six300s rows holds[300,300,300,300,300,0]. Pandas600s startup needs2ON rows; APR/FAN SQL no startup.",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "apr-whole-proof-column",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "pump_operating_status": [
+          1,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "chiller_operating_status": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expectedProperty": {
+        "pandasPhysicalActiveMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sqlPhysicalOnMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "basis": "Pandas chooses first whole nonempty pump column then startup requires2 consecutiveON; SQL per-row fallback selects chiller at gaps",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "apr-flow-threshold",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "pump_operating_status": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "chilled_water_volume_flow_rate": [
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06,
+          0.06
+        ]
+      },
+      "expectedProperty": {
+        "pandasPhysicalActiveMask": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlPhysicalOnMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "basis": "Source hydronic threshold0.05 versus SQL0.0630902, both in sourceL/s",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "apr-command-threshold",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "pump_operating_status": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "chilled_water_pump_command": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "expectedProperty": {
+        "pandasPhysicalActiveMask": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlPhysicalOnMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "basis": "Source hydronic command fallback FAN_ON_MIN0.05 versus SQL0.5",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "fan-association",
+      "rules": [
+        "CW-FAN-1"
+      ],
+      "delta": {
+        "supply_condenser_water_temperature": [
+          11.666667,
+          11.666667,
+          11.666667,
+          11.666667,
+          11.666667,
+          11.666667
+        ]
+      },
+      "expectedProperty": {
+        "pandasComputeMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "sqlRawMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "binary64InputsHex": [
+          "402755556084a516",
+          "4014000000000000",
+          "400f1c71d6063172",
+          "400638e3ac0c62e5"
+        ]
+      },
+      "basis": "IEEEbinary64 scalar arithmetic: (11.666667-5) <= (3.888889+2.777778), but11.666667 > ((5+3.888889)+2.777778)",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "unused-tower-slider",
+      "rules": [
+        "CW-APR-1",
+        "CW-FAN-1"
+      ],
+      "delta": {
+        "parameters": {
+          "tower_fan_hi": 0.9
+        }
+      },
+      "expectedProperty": {
+        "pandasComputeMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlRendererRefusesRetiredParameter": true
+      },
+      "basis": "Registered tower_fan_hi never read by compute; original renderer rejects retired control. No full error text promised.",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "startup-override",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "parameters": {
+          "startup_delay_min": 0
+        }
+      },
+      "expectedProperty": {
+        "pandasPhysicalActiveMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlRendererRefusesRetiredParameter": true
+      },
+      "basis": "Operational apply_startup_delay delay<=0 returnsON; original SQL renderer rejects retired control",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "legacy-disables-both-gates",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "pump_operating_status": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "parameters": {
+          "require_operational_gate": 0
+        }
+      },
+      "expectedProperty": {
+        "pandasGatedRawMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "sqlRawMask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "basis": "Runner alias sets require_run_proof0 and disables physical gate; SQL alias disables resolved gate only, physical pump0 remainsOFF",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "opt-numeric-string-wetbulb",
+      "rules": [
+        "CW-OPT-1"
+      ],
+      "delta": {
+        "supply_condenser_water_temperature": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "weather_service_air_wet_bulb_temperature": [
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5"
+        ]
+      },
+      "expectedProperty": {
+        "pandasComputeRaisesTypeError": true
+      },
+      "basis": "cw_opt adds float approach to raw string wetbulb Series; future pinned runtime must confirm exception class, not guessed message; SQL typed ingress excluded from comparison",
+      "comparisonScope": "declared property only; not a full result golden"
+    },
+    {
+      "id": "apr-numeric-string-wetbulb",
+      "rules": [
+        "CW-APR-1"
+      ],
+      "delta": {
+        "weather_service_air_wet_bulb_temperature": [
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5"
+        ]
+      },
+      "expectedProperty": {
+        "pandasComputeMask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "basis": "_cw_approach numeric-coerces string5 before15-5 comparison; SQL typed ingress excluded from comparison",
+      "comparisonScope": "declared property only; not a full result golden"
+    }
+  ],
+  "deferred": [
+    "qualityON versusOFF sentinel/bounds: separate product policy, pin bound role/unit and runtime first",
+    "APR eager overflow while fanOFF: freeze NumPy error/warning context before expected failure status",
+    "dataset duplicate-last versus SQL tied clocks: source ambiguity, no shared deterministic golden",
+    "nullable equipment identity and non-datetime/wide clock contexts need full primary adapter design",
+    "raw invalid params and finite underflow exact exception class/version remain separate source controls"
+  ]
+}

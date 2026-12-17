@@ -1,0 +1,101 @@
+// Original request-local concurrent APAR policy; source row order is never altered.
+obaAparFold: (record,p,binding,frame) => do
+  times: frame["times"]
+  columns: frame["columns"]
+  number: record["ruleNumber"]
+  allowed: record["allowedModes"]
+  occupiedSince: null
+  modeSince: null
+  knownSince: null
+  streakSince: null
+  previousMode: null
+  changes: []
+  banks: {}
+  raw: []
+  confirmed: []
+  active: []
+  reasons: []
+  diagnostics: obaAparDiagnostics(record)
+  times.each((now,index) => do
+    if (index > 0 and now - times[index-1] != 60) do
+      occupiedSince = null; modeSince = null; knownSince = null; streakSince = null; previousMode = null
+      changes = []; banks = {}
+    end
+    occupied: obaAparNumber(obaAparCell(columns,binding["occupancyColumn"],index))
+    owner: binding["mode"]
+    context: obaAparContext(occupied,obaAparCell(columns,owner["heatingColumn"],index),obaAparCell(columns,owner["coolingColumn"],index),obaAparCell(columns,owner["mixingColumn"],index),obaAparCurrentEndpoint(owner,columns,index),binding["tolerances"],owner["kind"] == "supplied",obaAparCell(columns,owner["column"],index))
+    mode: if (context["mode"] == na()) null else context["mode"]
+    normalized: obaAparCurrentCommands(binding["commands"],columns,index).merge(context["normalized"])
+    value: na()
+    confirmation: na()
+    reason: na()
+    arithmetic: false
+    eligible: if (number == 2 or number == 18) na() else 1
+    values: {}
+    if (occupied != 1) do
+      occupiedSince = null; modeSince = null; knownSince = null; streakSince = null; previousMode = null
+      changes = []; banks = {}
+      reason = if (occupied == 0) "unoccupied" else "unknown_occupancy"
+    end
+    else do
+      if (occupiedSince == null) occupiedSince = now
+      if (mode == null) do
+        modeSince = null; knownSince = null; streakSince = null; previousMode = null
+        changes = []; banks = {}
+        reason = "unknown_context"
+      end
+      else do
+        if (knownSince == null) knownSince = now
+        changes = obaAparTransitionStep(changes,previousMode,mode,now)
+        if (previousMode != mode) do
+          modeSince = now
+          streakSince = null
+          banks = {}
+        end
+        previousMode = mode
+        update: obaAparBankStep(record,p,columns,normalized,index,banks)
+        banks = update["banks"]
+        values = update["values"]
+        arithmetic = update["arithmetic"]
+        if (number == 2 or number == 18) do
+          fraction: obaAparFractionEligibility(values,p)
+          eligible = fraction["eligible"]
+          arithmetic = arithmetic or fraction["arithmetic"]
+        end
+        if (not allowed.contains(mode)) reason = "unsupported_operating_mode"
+        else if (arithmetic) reason = "unrepresentable_arithmetic"
+        else if (values.names.any((key) => values[key] == na())) reason = "missing_required_input"
+        else if (now - occupiedSince < p["occupancyDelaySeconds"]) reason = "occupancy_delay"
+        else if (number != 28 and now - modeSince < p["modeDelaySeconds"]) reason = "mode_delay"
+        else if (number == 28 and now - knownSince < 3600) reason = "transition_window_warmup"
+        else do
+          if ((number == 2 or number == 18) and eligible == 0) reason = "input_ineligible"
+          else do
+            value = obaAparPredicate(number,values,p,changes.size)
+            if (value == na()) do arithmetic = true; reason = "unrepresentable_arithmetic" end
+          end
+        end
+      end
+    end
+    trueElapsed: na()
+    if (reason != na()) do value = na(); confirmation = na(); streakSince = null end
+    else if (value == true) do
+      if (streakSince == null) streakSince = now
+      confirmation = number == 28 or now - streakSince >= p["ruleDelaySeconds"]
+      if (number != 28) trueElapsed = now - streakSince
+    end
+    else do
+      confirmation = false
+      streakSince = null
+      if (number != 28) trueElapsed = 0
+    end
+    raw = raw.add(value)
+    confirmed = confirmed.add(confirmation)
+    active = active.add(occupied == 1 and (mode == null or allowed.contains(mode)))
+    reasons = reasons.add(reason)
+    available: occupied == 1 and mode != null
+    snapshot: {mode:obaAparSlot(mode),occupied:if (occupied == 0 or occupied == 1) occupied else na(),occupancyElapsedSeconds:if (occupiedSince == null) na() else now - occupiedSince,modeElapsedSeconds:if (modeSince == null) na() else now - modeSince,knownContextElapsedSeconds:if (knownSince == null) na() else now - knownSince,trueElapsedSeconds:trueElapsed,transitionCount:if (knownSince != null and now - knownSince >= 3600) changes.size else na(),inputEligibility:eligible,normalizedHeatingCommand:if (available) normalized["h"] else na(),normalizedCoolingCommand:if (available) normalized["c"] else na(),normalizedMixingCommand:if (available) normalized["d"] else na(),unrepresentableArithmetic:if (arithmetic) 1 else 0}
+    diagnostics = obaAparAppendDiagnostics(diagnostics,snapshot,banks,record)
+  end)
+  return {raw:raw,confirmed:confirmed,diagnostics:diagnostics,timeline:{timestamps:times.map((v) => v),raw:raw.map((v) => v),confirmed:confirmed.map((v) => v)},summary:obaAparSummary(times,active,reasons,raw,confirmed)}
+end

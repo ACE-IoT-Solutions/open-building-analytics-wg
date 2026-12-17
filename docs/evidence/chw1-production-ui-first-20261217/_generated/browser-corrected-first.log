@@ -1,0 +1,26 @@
+
+Running 4 tests using 1 worker
+
+(node:53067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 chw-ui-corrected.spec.ts:60:1 › frozen native envelopes exact five fields null empty source IDs empty batch and atomic22003 (0ms)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) chw-ui-corrected.spec.ts:60:1 › frozen native envelopes exact five fields null empty source IDs empty batch and atomic22003 
+
+    Error: EEXIST: file already exists, mkdir '/private/tmp/oba-chw-workspace-browser-first-20261217/corrected/'
+
+       5 | import crypto from 'node:crypto';
+       6 | const inputRoot=new URL('.',import.meta.url).pathname;
+    >  7 | const root=inputRoot+'corrected/';fs.mkdirSync(root);
+         |                                      ^
+       8 | const rows=JSON.parse(fs.readFileSync(inputRoot+'fixtures.json','utf8'));
+       9 | const row=(id:string)=>{const r=rows.find((r:any)=>r.id===id);assert(r);return r;};
+      10 | const sha=(b:any)=>crypto.createHash('sha256').update(b).digest('hex');
+        at /private/tmp/oba-chw-workspace-browser-first-20261217/chw-ui-corrected.spec.ts:7:38
+
+  1 failed
+    chw-ui-corrected.spec.ts:60:1 › frozen native envelopes exact five fields null empty source IDs empty batch and atomic22003 
+  3 did not run
+  1 error was not a part of any test, see above for details

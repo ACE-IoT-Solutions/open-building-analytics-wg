@@ -1,0 +1,14 @@
+E731 Do not assign a `lambda` expression, use a `def`
+  --> docs/plans/cw3-public-profile-proposal-20261217/witness.py:47:1
+   |
+45 | observed = load(SOURCE / "_generated/source-observations/index.json")["records"]
+46 | assert len(hand) == len(observed) == 68
+47 | keys = lambda rows: [(row["ruleId"], row["id"]) for row in rows]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+48 | assert len(set(keys(hand))) == 68 and keys(hand) == keys(observed)
+49 | for row in hand + observed:
+   |
+help: Rewrite `keys` as a `def`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

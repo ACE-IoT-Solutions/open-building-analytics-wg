@@ -1,0 +1,38 @@
+diff --git a/conformance/tests/test_source_catalog_admission.py b/conformance/tests/test_source_catalog_admission.py
+index 8351811a..b5afd176 100644
+--- a/conformance/tests/test_source_catalog_admission.py
++++ b/conformance/tests/test_source_catalog_admission.py
+@@ -99,10 +99,16 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+         assert card["status"] == "draft" and card["specVersion"] == "0.4.0"
+         for language, entry in card["implementations"].items():
+-            if language in {"python", "rust"} or (language == "r" and identifier in VPACC_IDS):
++            if language in {"python", "rust"} or (
++                language == "r" and identifier in VPACC_IDS | AIRCX_IDS
++            ):
+                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
+                 if language == "r":
+-                    assert entry["path"] == "packages/r/R/vpacc-api.R"
++                    assert entry["path"] == (
++                        "packages/r/R/vpacc-api.R"
++                        if identifier in VPACC_IDS
++                        else "packages/r/R/aircx-api.R"
++                    )
+             else:
+                 assert entry["status"] == "not_implemented" and entry["path"] is None
+     for identifier in APAR_IDS:
+@@ -110,11 +116,13 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
+         assert card["specVersion"] == "0.4.0" and card["status"] == "draft"
+         for language, entry in card["implementations"].items():
+-            if language in {"python", "rust", "r"}:
++            if language in {"python", "rust", "r", "axon"}:
+                 assert entry["status"] == "implemented"
+                 assert (ROOT / entry["path"]).is_file()
+                 if language == "r":
+                     assert entry["path"] == "packages/r/R/apar-api.R"
++                if language == "axon":
++                    assert entry["path"] == "packages/axon/native/apar/api.axon"
+             else:
+                 assert entry["status"] == "not_implemented" and entry["path"] is None
+     assert {card["id"] for card in sql.catalog_cards()} == identifiers

@@ -1,0 +1,29 @@
+// APAR arithmetic is stepwise binary64. Finite underflow-to-zero is permitted.
+obaAparFiniteResult: (value) => if (obaAparNumber(value) == null) na() else value
+obaAparAdd: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null) na() else obaAparFiniteResult(a + b)
+obaAparSub: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null) na() else obaAparFiniteResult(a - b)
+obaAparMul: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null) na() else obaAparFiniteResult(a * b)
+obaAparDiv: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null or b == 0) na() else obaAparFiniteResult(a / b)
+obaAparAbs: (a) => if (obaAparNumber(a) == null) na() else abs(a)
+obaAparLt: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null) na() else a < b
+obaAparGt: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null) na() else a > b
+obaAparGe: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null) na() else a >= b
+obaAparLe: (a,b) => if (obaAparNumber(a) == null or obaAparNumber(b) == null) na() else a <= b
+obaAparFullCommand: (command,tolerance) => obaAparLe(obaAparAbs(obaAparSub(command,1)),tolerance)
+obaAparFractionEligibility: (v,p) => do
+  if (v["R"] == null or v["R"] == na() or v["O"] == null or v["O"] == na()) return {eligible:na(),arithmetic:false}
+  separated: obaAparGe(obaAparAbs(obaAparSub(v["R"],v["O"])),p["minimumTemperatureDifference"])
+  if (separated == na()) return {eligible:na(),arithmetic:true}
+  if (not separated) return {eligible:0,arithmetic:false}
+  denominator: obaAparSub(v["O"],v["R"])
+  if (denominator == na()) return {eligible:na(),arithmetic:true}
+  return {eligible:if (denominator != 0) 1 else 0,arithmetic:false}
+end
+obaAparFractionComparison: (v,p) => do
+  eligibility: obaAparFractionEligibility(v,p)
+  if (eligibility["arithmetic"] or eligibility["eligible"] != 1) return na()
+  numerator: obaAparSub(v["M"],v["R"])
+  denominator: obaAparSub(v["O"],v["R"])
+  ratio: obaAparDiv(numerator,denominator)
+  return obaAparGt(obaAparAbs(obaAparSub(ratio,p["minimumOutdoorFraction"])),p["fractionAllowance"])
+end

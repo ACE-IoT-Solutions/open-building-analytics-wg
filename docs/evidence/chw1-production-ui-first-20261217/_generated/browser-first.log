@@ -1,0 +1,53 @@
+
+Running 5 tests using 1 worker
+
+(node:52812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 chw-ui.spec.ts:45:1 › literal66 picker198 assets SHA links and actual anchor download (823ms)
+  ✘  2 chw-ui.spec.ts:59:1 › frozen native envelopes exact five fields null empty source IDs empty batch and atomic22003 (16.7s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) chw-ui.spec.ts:59:1 › frozen native envelopes exact five fields null empty source IDs empty batch and atomic22003 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Chilled-water native aggregate example · Level 1', exact: true }).getByText('Complete native result ready.', { exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Chilled-water native aggregate example · Level 1', exact: true }).getByText('Complete native result ready.', { exact: true }) with timeout 15000ms
+      - waiting for getByRole('region', { name: 'Chilled-water native aggregate example · Level 1', exact: true }).getByText('Complete native result ready.', { exact: true })
+
+
+      29 |  const r=row(id);await w.getByLabel('Complete raw JSON request',{exact:true}).fill(r.request);
+      30 |  await w.getByRole('button',{name:'Evaluate aggregate',exact:true}).click();
+    > 31 |  await expect(w.getByText('Complete native result ready.',{exact:true})).toBeVisible();
+         |                                                                          ^
+      32 |  const b=await download(page,w,'Download complete native result','actual-'+id+'.json');assert.deepStrictEqual(JSON.parse(b.toString()),r.expected);
+      33 |  const q=await download(page,w,'Download exact request','request-'+id+'.json');assert.equal(q.toString(),r.request);return r;
+      34 | }
+        at run (/private/tmp/oba-chw-workspace-browser-first-20261217/chw-ui.spec.ts:31:74)
+        at /private/tmp/oba-chw-workspace-browser-first-20261217/chw-ui.spec.ts:62:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../tmp/oba-chw-workspace-browser-first-20261217/browser-first/chw-ui-frozen-native-envel-f2f61-empty-batch-and-atomic22003/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../tmp/oba-chw-workspace-browser-first-20261217/browser-first/chw-ui-frozen-native-envel-f2f61-empty-batch-and-atomic22003/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../tmp/oba-chw-workspace-browser-first-20261217/browser-first/chw-ui-frozen-native-envel-f2f61-empty-batch-and-atomic22003/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../tmp/oba-chw-workspace-browser-first-20261217/browser-first/chw-ui-frozen-native-envel-f2f61-empty-batch-and-atomic22003/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    chw-ui.spec.ts:59:1 › frozen native envelopes exact five fields null empty source IDs empty batch and atomic22003 
+  3 did not run
+  1 passed (18.4s)
+  1 error was not a part of any test, see above for details

@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'.',testMatch:'chw-many-groups.spec.ts',workers:1,retries:0,maxFailures:1,timeout:120000,expect:{timeout:30000},outputDir:'browser-many-groups-first',reporter:[['list'],['json',{outputFile:'browser-many-groups-first.json'}]],use:{baseURL:'http://127.0.0.1:4364',trace:'retain-on-failure',screenshot:'only-on-failure',headless:true}});
