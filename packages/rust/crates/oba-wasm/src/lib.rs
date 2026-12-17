@@ -8,8 +8,10 @@ mod reset_trim;
 pub use reset_trim::{run_reset_trim, ResetTrimBatch};
 mod economizer;
 mod js_transport;
+mod minimum_oa;
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
+pub use minimum_oa::{preflight_minimum_oa, run_minimum_oa};
 mod unitary_fcu;
 pub use unitary_fcu::{
     evaluate_unitary_fcu_owned, preflight_unitary_fcu, run_unitary_fcu, UnitaryFcuResult,
@@ -28,6 +30,14 @@ use wasm_bindgen::prelude::*;
 
 fn error(value: impl ToString) -> JsValue {
     JsValue::from_str(&value.to_string())
+}
+fn reject_aggregate_route(id: &str) -> Result<(), JsValue> {
+    if id == oba_rules::minimum_oa::RULE {
+        return Err(error(
+            "batch_only: use run_minimum_oa for the separate exact aggregate profile",
+        ));
+    }
+    Ok(())
 }
 fn checked_timestamps(values: &Float64Array) -> Result<Vec<f64>, JsValue> {
     let raw: &JsValue = values.as_ref();
@@ -64,6 +74,7 @@ pub fn run(
     oba_rules::unitary_fcu::reject_generic(id).map_err(error)?;
     oba_rules::reset_trim::reject_generic(id).map_err(error)?;
     oba_rules::require_native(id).map_err(error)?;
+    reject_aggregate_route(id)?;
     oba_rules::vpacc::reject_generic(id).map_err(error)?;
     oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if id.starts_with("aircx.") {
@@ -194,6 +205,7 @@ pub fn run_source(
     oba_rules::unitary_fcu::reject_generic(id).map_err(error)?;
     oba_rules::reset_trim::reject_generic(id).map_err(error)?;
     oba_rules::require_native(id).map_err(error)?;
+    reject_aggregate_route(id)?;
     oba_rules::vpacc::reject_generic(id).map_err(error)?;
     oba_rules::economizer_screening::reject_generic(id).map_err(error)?;
     if oba_rules::describe(id).map_err(error)?["pipeline"]

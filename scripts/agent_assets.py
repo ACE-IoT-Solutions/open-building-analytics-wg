@@ -11,6 +11,10 @@ from scripts.catalog_data import encoded
 
 def build_agent_assets(root: Path, catalog, site):
     assets = {}
+    if (root / "rules/openfdd/oa-1/card.yaml").is_file():
+        from scripts.minimum_oa_presentation import assets as minimum_oa_assets
+
+        assets.update(minimum_oa_assets(root))
     schema_names = []
     documents = []
     for name in [
