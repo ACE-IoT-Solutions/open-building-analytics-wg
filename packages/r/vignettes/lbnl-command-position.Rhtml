@@ -23,6 +23,27 @@ is a source label, not an output computed by this package.</p>
 
 <!--begin.rcode setup, include=FALSE
 knitr::opts_chunk$set(cache = FALSE, dev = "svg", fig.width = 8, fig.height = 4)
+# Keep the actual SVG bytes inside installed HTML; no figure directory is required.
+escape_attribute <- function(value) {
+  value <- gsub("&", "&amp;", value, fixed = TRUE)
+  value <- gsub("<", "&lt;", value, fixed = TRUE)
+  value <- gsub(">", "&gt;", value, fixed = TRUE)
+  gsub('"', "&quot;", value, fixed = TRUE)
+}
+knitr::knit_hooks$set(plot = function(path, options) {
+  stopifnot(length(path) == 1L, grepl("[.]svg$", path))
+  alternative <- options$fig.alt
+  caption <- options$fig.cap
+  stopifnot(is.character(alternative), length(alternative) == 1L, !is.na(alternative))
+  stopifnot(is.character(caption), length(caption) == 1L, !is.na(caption))
+  uri <- knitr::image_uri(path)
+  pin <- digest::digest(file = path, algo = "sha256")
+  paste0(
+    '<figure><img src="', uri, '" alt="', escape_attribute(alternative),
+    '" data-source-svg-sha256="', pin, '"/><figcaption>',
+    escape_attribute(caption), "</figcaption></figure>\n"
+  )
+})
 library(openbuildinganalytics)
 folder <- system.file("extdata", "lbnl-sdahu", package = "openbuildinganalytics", mustWork = TRUE)
 provenance_path <- file.path(folder, "provenance.json")
