@@ -8,7 +8,7 @@ from typing import Any
 from scripts.chilled_water.schema_migration import OUTPUT, PROFILE, RULE, PATHS as PROFILE_PATHS
 from scripts.chilled_water.materialize import MANIFEST
 from scripts.chilled_water.validate import validate
-from scripts.chilled_water.validate import checked, loads
+from scripts.minimum_oa.validate import checked, loads, validator
 
 AUTHORITY = "oba-openfdd-chw-low-dt-hand-source-20261216"
 CARD = "rules/openfdd/chw-1/card.yaml"
@@ -149,6 +149,22 @@ def strict_response(raw):
     return loads(text)
 
 
+def response_validators(root):
+    """Actual successes and source refusals use their respective registered schemas."""
+    return {
+        kind: validator("chw-low-delta/v1/" + kind + ".schema.json", root)
+        for kind in ("response", "diagnostic")
+    }
+
+
+def response_differences(actual, schemas):
+    kind = "diagnostic" if isinstance(actual, dict) and "error" in actual else "response"
+    return [
+        "Native " + kind + " schema: " + error.message
+        for error in schemas[kind].iter_errors(actual)
+    ]
+
+
 def _python_evaluate(raw):
     from open_building_analytics.chilled_water import evaluate_exact
     from open_building_analytics.chilled_water.errors import ChilledWaterError
@@ -182,6 +198,7 @@ def run(root, language, *, rust_cli=None):
         raise ValueError("Native metadata must identify actual implementation/runtime versions")
     before = profile_digest(root, language)
     results, diagnostics = [], []
+    schemas = response_validators(root)
     for row in manifest["cases"]:
         # Bytes are checked and passed unchanged. Pretty-printed JSON is not JSONL.
         raw = checked(root, row["request"], False)
@@ -210,6 +227,7 @@ def run(root, language, *, rust_cli=None):
             actual = strict_response(proc.stdout)
             if proc.returncode != int(isinstance(actual, dict) and "error" in actual):
                 errors.append("Native exit status differs from its success/refusal envelope")
+        errors += response_differences(actual, schemas)
         errors += compare(actual, expected)
         capture["response"] = actual
         diagnostics.append(capture)

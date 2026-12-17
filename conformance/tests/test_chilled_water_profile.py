@@ -143,3 +143,17 @@ def test_report_membership_and_level_reject_before_unavailable_gate(mutation):
 def test_native_response_refuses_duplicate_constant_and_invalid_utf8(raw):
     with pytest.raises(ValueError):
         chw.strict_response(raw)
+
+
+def test_registered_actual_response_validation_covers_all_frozen_shapes():
+    manifest, _ = chw.membership(ROOT)
+    schemas = chw.response_validators(ROOT)
+    for member in manifest["cases"]:
+        expected = read(ROOT / member["expected"]["path"])
+        assert chw.response_differences(expected, schemas) == []
+        changed = {**expected, "unregistered": True}
+        assert chw.response_differences(changed, schemas)
+    assert chw.response_differences({"profileId": profiles.MINIMUM_OA, "groups": []}, schemas)
+    assert chw.response_differences(
+        {"profileId": chw.PROFILE, "groups": [{"aggregate": {}}]}, schemas
+    )

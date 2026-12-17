@@ -44,3 +44,12 @@ and produce disjoint profile reports. Existing installed SDK100 and primitive12
 proofs remain separately scoped; neither substitutes for that normal route.
 No original PostgreSQL probe is repeated. Root owns the live three-file
 qualification and historical-fixture migration, outside this route checkpoint.
+
+Root requested explicit actual-response schema validation before normal execution.
+The runner now checks each actual success against the registered response schema
+or each actual refusal against the diagnostic schema, then compares the complete
+expected envelope. The schema mechanics test checks all 66 frozen expected
+shapes and extra-field mutations plus foreign/incomplete output shapes. Its first
+attempt passed20/failed1 because the new validator import was absent; that first
+log and static diagnosis remain pinned. Correcting only the import gave21PASS,
+Ruff and Pyrefly PASS. No native evaluator was run in this amendment.

@@ -1,0 +1,27 @@
+....................F                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_registered_actual_response_validation_covers_all_frozen_shapes ______
+
+    def test_registered_actual_response_validation_covers_all_frozen_shapes():
+        manifest, _ = chw.membership(ROOT)
+>       schemas = chw.response_validators(ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_chilled_water_profile.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-oa1-contract-draft-20261216')
+
+    def response_validators(root):
+        """Actual successes and source refusals use their respective registered schemas."""
+        return {
+>           kind: validator("chw-low-delta/v1/" + kind + ".schema.json", root)
+                  ^^^^^^^^^
+            for kind in ("response", "diagnostic")
+        }
+E       NameError: name 'validator' is not defined
+
+conformance/chilled_water.py:155: NameError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_chilled_water_profile.py::test_registered_actual_response_validation_covers_all_frozen_shapes
+1 failed, 20 passed in 8.55s
