@@ -163,13 +163,16 @@ def historical_schema(document):
 
 
 def preceding_card_bytes(root, path):
-    """Peel only independently pinned SQL6, unitary14 and R28 capability metadata."""
+    """Peel only independently pinned SQL6, unitary14, R28 and R17 metadata."""
     from scripts.apar_r_custody import historical_bytes as before_r
+    from scripts.aircx_r_custody import historical_bytes as before_aircx_r
     from scripts.firstsix_sql_custody import CARD_PINS, PREIMAGES as SQL_PREIMAGES, preserves_card
     from scripts.unitary_profile_custody import PREIMAGES as SZ_PREIMAGES, preserves_global_card
     from scripts.schedule_runtime_metadata import EVIDENCE
 
     relative = path.relative_to(root).as_posix()
+    if relative.startswith("rules/aircx/"):
+        return before_aircx_r(root, path)
     if relative in CARD_PINS:
         assert preserves_card(root, relative, CARD_PINS[relative]), relative
         return (root / SQL_PREIMAGES / relative).read_bytes()

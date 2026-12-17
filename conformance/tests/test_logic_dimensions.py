@@ -122,6 +122,14 @@ def test_every_existing_analysis_matches_entire_stored_figure(path):
             == "183df352ce4a6951c72f157f5055f769e6434df5e694a8ef0e509e5f0a1c6157"
         )
         return
+    if "chilledWaterLowDelta" in card["pipeline"]:
+        from scripts.chilled_water.validate import validate
+
+        # The closed authority pins this authored source-flow graph, not an AST.
+        assert validate(ROOT)["evaluatorsExecuted"] is False
+        assert card["id"] == "openfdd.chw-1" and card["logic"]["kind"] == "procedural"
+        assert actual["expressible"] is False and actual["graph"] is None
+        return
     figures = [f for f in card["figures"] if f["kind"] == "logic"]
     assert figures
     for figure in figures:
