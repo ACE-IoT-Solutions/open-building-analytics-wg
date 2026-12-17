@@ -159,6 +159,8 @@ contributes fault duration. The final observation invents no trailing hold.</p>
 stopifnot(identical(as.logical(result$raw), unlist(expected$raw)))
 stopifnot(identical(as.logical(result$confirmed), unlist(expected$confirmed)))
 actual_summary <- attr(result, "summary")
+stopifnot(is.list(actual_summary), setequal(names(actual_summary), names(expected$summary)))
+stopifnot(!anyDuplicated(names(actual_summary)))
 for (name in names(expected$summary)) {
   actual <- actual_summary[[name]]
   original <- expected$summary[[name]]
