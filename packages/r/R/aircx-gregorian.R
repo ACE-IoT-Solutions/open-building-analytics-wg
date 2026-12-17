@@ -37,7 +37,7 @@
 }
 
 .oba_ac_date_parse <- function(text) {
-  if (is.null(text) || !grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", text, perl = TRUE)) {
+  if (is.null(text) || !grepl("\\A[0-9]{4}-[0-9]{2}-[0-9]{2}\\z", text, perl = TRUE)) {
     return(NULL)
   }
   number <- function(a, b) {
@@ -64,8 +64,8 @@
 .oba_ac_utc_tick <- function(value, lexical, path) {
   text <- .oba_ac_character(value, lexical, ascii = TRUE)
   pattern <- paste0(
-    "^([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})",
-    "(?:\\.([0-9]+))?(Z|\\+00:00)$"
+    "\\A([0-9]{4}-[0-9]{2}-[0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})",
+    "(?:\\.([0-9]+))?(Z|\\+00:00)\\z"
   )
   match <- if (is.null(text)) {
     character()

@@ -106,7 +106,7 @@
 
 .oba_ac_tick_text <- function(value, lexical, path) {
   text <- .oba_ac_character(value, lexical, ascii = TRUE)
-  if (is.null(text) || !grepl("^(0|-?[1-9][0-9]*)$", text, perl = TRUE)) {
+  if (is.null(text) || !grepl("\\A(0|-?[1-9][0-9]*)\\z", text, perl = TRUE)) {
     .oba_ac_error("invalid_timestamp", path)
   }
   if (nchar(text, type = "bytes") - as.integer(startsWith(text, "-")) > 18L) {

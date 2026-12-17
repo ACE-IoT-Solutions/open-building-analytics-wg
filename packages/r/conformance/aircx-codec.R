@@ -67,8 +67,8 @@ aircx_fixture_tick <- function(row, get) {
   }
   text <- get(get(row, "timestampUtc"))
   pattern <- paste0(
-    "^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})",
-    "(?:[.]([0-9]+))?(?:Z|[+]00:00)$"
+    "\\A([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})",
+    "(?:[.]([0-9]+))?(?:Z|[+]00:00)\\z"
   )
   fields <- regmatches(text, regexec(pattern, text, perl = TRUE))[[1L]]
   if (length(fields) != 8L) stop("invalid original AIRCx fixture UTC clock")
