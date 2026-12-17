@@ -39,7 +39,7 @@ def run_nim_controls(repository: Path, output: Path) -> dict:
     for identity in IDS:
         name = f"rules/apar/r{identity[-2:]}/card.yaml"
         body = (repository / name).read_bytes()
-        assert json.loads(body)["implementations"]["axon"]["status"] == "not implemented"
+        assert json.loads(body)["implementations"]["axon"]["status"] == "not_implemented"
         before[name] = hashlib.sha256(body).hexdigest()
     records = []
 
