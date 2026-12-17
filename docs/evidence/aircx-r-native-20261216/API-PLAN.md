@@ -18,7 +18,7 @@ raw/confirmed/timeline/fault-duration/SourceSummary projection.
 
 `oba_run_aircx_json` accepts only the existing lexical request fields `frame`,
 `parameters`, `aircx_binding`. A configuration-only pair
-`oba_validate_aircx_configuration` and `_json` validates binding then selected
+`oba_validate_aircx_config` and `_json` validates binding then selected
 parameters and returns only `identityColumn`, never a fabricated empty run.
 Catch only owned internal `oba_aircx_error` into contract envelopes; unrelated
 implementation errors remain failures. Missing/NULL parameters mean defaults.
@@ -135,3 +135,9 @@ negative controls and REAL all-card validation BEFORE package qualification,
 plus packaged mirrors and source manifest as well as17 cards; keep
 SQL/Axon/CDL unavailable. Source-only proposal first, not premature activation.
 No publication, outreach, timing or commissioned qualification claim.
+
+Source checkpoint amendment: Root approved the shorter configuration-only API names
+on 2026-12-17; no aliases or lint exemptions. Root also adopts escaped-pointer
+aggregation of identity/schema issues within the static binding category. Existing
+ports' combined-invalid corners are being reconciled separately; the original454
+scientific expected bodies remain unchanged.
