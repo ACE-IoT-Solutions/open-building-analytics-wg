@@ -2,7 +2,7 @@
 use serde_json::Value;
 fn check(name: &str) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../docs/evidence/aircx-input-priority-20261216");
+        .join("_generated/test-fixtures/docs/evidence/aircx-input-priority-20261216");
     let case: Value =
         serde_json::from_slice(&std::fs::read(root.join(format!("{name}.json"))).unwrap()).unwrap();
     let request = &case["request"];

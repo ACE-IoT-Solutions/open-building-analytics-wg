@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UNREGISTERED CHW-1 response draft",
+  "description": "Proposal only. Semantic requirements in PROPOSAL.md remain mandatory; no live registration.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+        },
+        "equipmentId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "aggregate": {
+          "anyOf": [
+            {
+              "$ref": "aggregate.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "profileId",
+        "equipmentId",
+        "aggregate"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "equipmentId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\u0000]+$"
+              },
+              "sourceEquipmentId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[^\\u0000]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "aggregate": {
+                "$ref": "aggregate.schema.json"
+              }
+            },
+            "required": [
+              "equipmentId",
+              "sourceEquipmentId",
+              "aggregate"
+            ]
+          }
+        }
+      },
+      "required": [
+        "profileId",
+        "groups"
+      ]
+    }
+  ]
+}

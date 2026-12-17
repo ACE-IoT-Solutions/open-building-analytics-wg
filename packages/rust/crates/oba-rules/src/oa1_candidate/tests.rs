@@ -2,7 +2,7 @@
 use super::*;
 use std::{fs, path::PathBuf};
 fn repo() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("_generated/test-fixtures")
 }
 fn draft() -> PathBuf {
     repo().join("docs/evidence/oa1-canonical-contract-draft-20261216")

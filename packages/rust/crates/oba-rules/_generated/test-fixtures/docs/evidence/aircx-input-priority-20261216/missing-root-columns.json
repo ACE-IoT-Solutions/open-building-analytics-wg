@@ -1,0 +1,119 @@
+{
+  "id": "missing-root-columns",
+  "request": {
+    "conditionId": "aircx.air.low-sat",
+    "aircx_binding": {
+      "profileId": "oba-aircx-pnnl27338-corrected-v1",
+      "conditionId": "aircx.air.low-sat",
+      "groupId": "airside",
+      "equipmentId": "AHU-A",
+      "identityColumn": "equipment_id",
+      "reportingTimezone": "UTC",
+      "intendedSamplePeriodSeconds": 60,
+      "scopeProvenance": "Synthetic own AHU fixed parent and one-member ordered zone cohorts; no field installation claim",
+      "proof": {
+        "kind": "status-any",
+        "cohort": {
+          "cohortId": "proof",
+          "unit": "1",
+          "members": [
+            {
+              "memberId": "proof.1",
+              "equipmentId": "AHU-A",
+              "column": "proof",
+              "provenance": "Shape-only authored binding, no installation claim"
+            }
+          ],
+          "scopeProvenance": "Shape-only explicit cohort"
+        }
+      },
+      "cohorts": {
+        "supplyTemperature": {
+          "cohortId": "supply",
+          "unit": "\u00b0C",
+          "members": [
+            {
+              "memberId": "supply.1",
+              "equipmentId": "AHU-A",
+              "column": "supply",
+              "provenance": "Shape-only authored binding, no installation claim"
+            }
+          ],
+          "scopeProvenance": "Shape-only explicit cohort"
+        },
+        "ductPressure": {
+          "cohortId": "pressure",
+          "unit": "Pa",
+          "members": [
+            {
+              "memberId": "pressure.1",
+              "equipmentId": "AHU-A",
+              "column": "pressure",
+              "provenance": "Shape-only authored binding, no installation claim"
+            }
+          ],
+          "scopeProvenance": "Shape-only explicit cohort"
+        },
+        "zoneDampers": {
+          "cohortId": "dampers",
+          "unit": "%",
+          "members": [
+            {
+              "memberId": "dampers.1",
+              "equipmentId": "AHU-A",
+              "column": "dampers",
+              "provenance": "Shape-only authored binding, no installation claim"
+            }
+          ],
+          "scopeProvenance": "Shape-only explicit cohort"
+        },
+        "zoneReheat": {
+          "cohortId": "reheat",
+          "unit": "%",
+          "members": [
+            {
+              "memberId": "reheat.1",
+              "equipmentId": "AHU-A",
+              "column": "reheat",
+              "provenance": "Shape-only authored binding, no installation claim"
+            }
+          ],
+          "scopeProvenance": "Shape-only explicit cohort"
+        }
+      },
+      "optionalTargets": {
+        "supplyTemperatureTarget": {
+          "kind": "absent",
+          "reason": "Not commissioned"
+        },
+        "ductPressureTarget": {
+          "kind": "absent",
+          "reason": "Not commissioned"
+        }
+      }
+    },
+    "parameters": {},
+    "frame": {
+      "rows": [
+        {
+          "epochMicroseconds": "0",
+          "values": {
+            "equipment_id": "AHU-A",
+            "proof": null,
+            "supply": null,
+            "pressure": null,
+            "dampers": null,
+            "reheat": null
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "error": {
+      "code": "invalid_shape",
+      "path": "/input"
+    }
+  },
+  "basis": "Whole frame requires exactly columns and rows before field admission; /input is the prefix."
+}

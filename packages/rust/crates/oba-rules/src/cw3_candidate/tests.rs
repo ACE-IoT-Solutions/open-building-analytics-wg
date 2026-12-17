@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::{fs, path::PathBuf};
 fn packet() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../docs/evidence/cw3-source-intake-20261216")
+        .join("_generated/test-fixtures/docs/evidence/cw3-source-intake-20261216")
 }
 fn indexed(record: &Value) -> Value {
     let bytes = fs::read(packet().join(record["path"].as_str().unwrap())).unwrap();
