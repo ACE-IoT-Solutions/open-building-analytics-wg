@@ -6,22 +6,72 @@
   "proposedSpecMigration": "0.6 to additive 0.7, exact policy/inverse/recut review required before apply",
   "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
   "rules": [
-    {"sourceId":"CW-APR-1","cardId":"openfdd.cw-apr-1","predicate":"(water - wetBulb) > approach_max; source fan >= 0.5 before APR subtraction","startup":"none"},
-    {"sourceId":"CW-FAN-1","cardId":"openfdd.cw-fan-1","predicate":"water > ((wetBulb + cw_approach) + excess_beyond_approach); source fan >= 0.5","startup":"none"},
-    {"sourceId":"CW-OPT-1","cardId":"openfdd.cw-opt-1","predicate":"water < ((wetBulb + cw_approach) - cw_slack)","startup":"max(1, ceil(600 / pollSeconds)) consecutive source on rows"}
+    {
+      "sourceId": "CW-APR-1",
+      "cardId": "openfdd.cw-apr-1",
+      "predicate": "(water - wetBulb) > approach_max; source fan >= 0.5 before APR subtraction",
+      "startup": "none"
+    },
+    {
+      "sourceId": "CW-FAN-1",
+      "cardId": "openfdd.cw-fan-1",
+      "predicate": "water > ((wetBulb + cw_approach) + excess_beyond_approach); source fan >= 0.5",
+      "startup": "none"
+    },
+    {
+      "sourceId": "CW-OPT-1",
+      "cardId": "openfdd.cw-opt-1",
+      "predicate": "water < ((wetBulb + cw_approach) - cw_slack)",
+      "startup": "max(1, ceil(600 / pollSeconds)) consecutive source on rows"
+    }
   ],
   "availability": {
     "globalAllSix": "not_implemented/null",
     "initialProfileAllSix": "not_implemented/null",
-    "schemaPermittedFuture": {"python":"exact dedicated condenser_water source entrypoint after physical artifact qualification","rust":"exact dedicated condenser_water source entrypoint after physical artifact qualification"},
+    "schemaPermittedFuture": {
+      "python": "exact dedicated condenser_water source entrypoint after physical artifact qualification",
+      "rust": "exact dedicated condenser_water source entrypoint after physical artifact qualification"
+    },
     "otherFourProfile": "not_implemented/null; no implementation inferred"
   },
-  "output": {"level":1,"kind":"aggregate-only","fields":["equipment_id","fault_hours","covered_hours","active_hours","fault_pct"],"numericWire":"exact PostgreSQL decimal strings/null","sampleProjection":false,"groupAtomicity":true},
-  "originalEvidence": {"handAndFirstSource":68,"laterOriginalFan":4,"laterOriginalUnicode":1,"typedUnicodeControls":6,"epochsMustRemainSeparate":true,"literalPublicVectorsNotYetAuthored":true},
-  "requestAdapters": ["bound-series-v1","source-history-v1"],
-  "unitAdapters": ["source-units-v1","canonical-si-v1"],
+  "output": {
+    "level": 1,
+    "kind": "aggregate-only",
+    "fields": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "active_hours",
+      "fault_pct"
+    ],
+    "numericWire": "exact PostgreSQL decimal strings/null",
+    "sampleProjection": false,
+    "groupAtomicity": true
+  },
+  "originalEvidence": {
+    "handAndFirstSource": 68,
+    "laterOriginalFan": 4,
+    "laterOriginalUnicode": 1,
+    "typedUnicodeControls": 6,
+    "epochsMustRemainSeparate": true,
+    "literalPublicVectorsNotYetAuthored": true
+  },
+  "requestAdapters": [
+    "bound-series-v1",
+    "source-history-v1"
+  ],
+  "unitAdapters": [
+    "source-units-v1",
+    "canonical-si-v1"
+  ],
   "parameterAdapter": "source-tuner-v1 initially; no inferred SI parameter equivalence",
-  "csvProposal": {"historyIdentityCell":"strict JSON string-or-NULL token, preserving NULL/empty/literal-null","clock":"exact text","numericCell":"strict original JSON-number or explicit NULL token","mapping":"closed, decoded duplicate keys refused recursively before CSV access","status":"requires reviewed independent ingress controls before implementation"},
+  "csvProposal": {
+    "historyIdentityCell": "strict JSON string-or-NULL token, preserving NULL/empty/literal-null",
+    "clock": "exact text",
+    "numericCell": "strict original JSON-number or explicit NULL token",
+    "mapping": "closed, decoded duplicate keys refused recursively before CSV access",
+    "status": "requires reviewed independent ingress controls before implementation"
+  },
   "futureAuthorityCategories": [
     "three complete cards with original notes and equipment/logic/timing figures",
     "versioned profile/registry/capability/membership and closed request/response/diagnostic/case/binding/parameter schemas",
@@ -33,7 +83,26 @@
   ],
   "futureAuthorityCount": null,
   "futureAuthorityDigest": null,
-  "sharedResourceDependencies": ["existing OA/CHW schema+roles authority recuts","CHW complete registry hash recut","exact historical inverse/postimage guards","fresh final-source installed/extracted proof and authorized report refresh"],
-  "laterPositivePhysicalNormativeOverlay": ["three selected capability card records","one registry profile record","one closed membership manifest; any generated mirrors listed separately"],
-  "qualificationNotBorrowed": ["public root/gates unavailable before payload","strict JSON/CSV diagnostics and clock domain","canonical conversion controls","actual noneditable Python wheel from sdist","actual extracted Rust core/CLI","default unavailable/malformed/missing/stale physical artifacts/build refusals","normal complete-body profile reports","future WASM/UI owner/lifecycle/all-field and performance proofs"]
+  "sharedResourceDependencies": [
+    "OA1251 no direct shared rootVERSION/compatibility/schema/roles/registry; no forced recut when consumed bytes/code untouched",
+    "CHW933 exact four direct shared members require truthful recut if changed",
+    "native P/R named registry reference versus exact full-registry fixture/producer/package inventory coupling",
+    "exact known whole-postimage inverse only; oldpreimages/receipts/SDKs preserved",
+    "fresh changed-consumer qualification; no report restamp"
+  ],
+  "laterPositivePhysicalNormativeOverlay": [
+    "three selected capability card records",
+    "one registry profile record",
+    "one closed membership manifest; any generated mirrors listed separately"
+  ],
+  "qualificationNotBorrowed": [
+    "public root/gates unavailable before payload",
+    "strict JSON/CSV diagnostics and clock domain",
+    "canonical conversion controls",
+    "actual noneditable Python wheel from sdist",
+    "actual extracted Rust core/CLI",
+    "default unavailable/malformed/missing/stale physical artifacts/build refusals",
+    "normal complete-body profile reports",
+    "future WASM/UI owner/lifecycle/all-field and performance proofs"
+  ]
 }

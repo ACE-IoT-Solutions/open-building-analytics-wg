@@ -1,0 +1,136 @@
+{
+  "scope": "SOURCE ONLY; no upstream imports/evaluators/datasets/expected generation",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "builtinCookbookRegistrations": 83,
+  "sqlIdentities": 89,
+  "fc13Alias": {
+    "FC13-SAT-HIGH": "FC13"
+  },
+  "sqlOnly6": [
+    "AVG-ZONE-TEMP",
+    "FAN-RUNTIME-HOURS",
+    "FAULT-ELAPSED-HOURS",
+    "UTIL-INTERVAL",
+    "UTIL-MONTHLY",
+    "ZONE-COMFORT-PCT"
+  ],
+  "cwRegistrations": [
+    {
+      "sourceId": "CW-OPT-1",
+      "registration": {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "start": 2853,
+        "end": 2859
+      },
+      "compute": "cw_opt",
+      "kindExpression": "['chiller', 'cooling_tower']",
+      "requiredRolesExpression": "['supply_condenser_water_temperature']",
+      "parametersExpression": "[CookbookParam('cw_approach', 'Design approach', '°C', 1.666667, 8.333333, 0.277778, 3.888889, direction='stricter'), CookbookParam('cw_slack', 'Slack below target', '°C', 0.277778, 3.333333, 0.277778, 1.111111, direction='fewer'), CONFIRM_PARAM()]",
+      "optionalRolesExpression": "[]",
+      "confirmSecondsExpression": "900"
+    },
+    {
+      "sourceId": "CW-APR-1",
+      "registration": {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "start": 2860,
+        "end": 2876
+      },
+      "compute": "cw_apr",
+      "kindExpression": "['chiller', 'cooling_tower']",
+      "requiredRolesExpression": "['supply_condenser_water_temperature']",
+      "parametersExpression": "[CookbookParam('approach_max', 'Max approach at full fan', '°C', 2.777778, 8.333333, 0.277778, 4.444444), CookbookParam('tower_fan_hi', 'Tower fan full-speed threshold', 'frac', 0.8, 1.0, 0.01, 0.95), CONFIRM_PARAM()]",
+      "optionalRolesExpression": "['cooling_tower_fan_command', 'cooling_tower_fan_command', 'supply_fan_command', 'weather_service_air_wet_bulb_temperature']",
+      "confirmSecondsExpression": "900"
+    },
+    {
+      "sourceId": "CW-FAN-1",
+      "registration": {
+        "path": "open_fdd/rules/cookbook_catalog.py",
+        "start": 2877,
+        "end": 2894
+      },
+      "compute": "cw_fan_excess",
+      "kindExpression": "['chiller', 'cooling_tower']",
+      "requiredRolesExpression": "['supply_condenser_water_temperature']",
+      "parametersExpression": "[CookbookParam('cw_approach', 'Design approach', '°C', 1.666667, 8.333333, 0.277778, 3.888889), CookbookParam('excess_beyond_approach', 'Excess beyond approach', '°C', 1.111111, 11.111111, 0.277778, 2.777778), CookbookParam('tower_fan_hi', 'Tower fan full-speed threshold', 'frac', 0.8, 1.0, 0.01, 0.95), CONFIRM_PARAM()]",
+      "optionalRolesExpression": "['cooling_tower_fan_command', 'cooling_tower_fan_command', 'supply_fan_command', 'weather_service_air_wet_bulb_temperature']",
+      "confirmSecondsExpression": "900"
+    }
+  ],
+  "existingCwSqlHand68Counts": {
+    "CW-APR-1": 24,
+    "CW-FAN-1": 22,
+    "CW-OPT-1": 22
+  },
+  "laterSourceEpoch": {
+    "APRfan": 4,
+    "APRvalidUnicode": 1
+  },
+  "newPandasExecutionCases": 0,
+  "historicalBaseline": {
+    "_doc": "The pandas == SQL verdicts pinned for two dataset sizes (basic profile, seed 0, Policy.default('basic', stress=True)). Every engine path (PGlite, SQLite, Timescale through the core tables, a downstream app's own database) must reproduce them; a change here is a deliberate decision, not a drift. The 8 x 7 run is the CI stress size (the longer window adds the stress_only differences).",
+    "datasets": [
+      {
+        "equips": 8,
+        "days": 7,
+        "profile": "basic",
+        "seed": 0,
+        "verdict": {
+          "compared": 83,
+          "matched": 78,
+          "known_divergent": 5,
+          "unexpected": 0
+        }
+      },
+      {
+        "equips": 4,
+        "days": 3,
+        "profile": "basic",
+        "seed": 0,
+        "verdict": {
+          "compared": 83,
+          "matched": 79,
+          "known_divergent": 4,
+          "unexpected": 0
+        }
+      }
+    ]
+  },
+  "pinnedSourceFiles": 108,
+  "staticModules": 79,
+  "missingGitBlobs": [],
+  "externalImportsNotRuntimeQualified": [
+    "__future__",
+    "app",
+    "argparse",
+    "collections",
+    "copy",
+    "dataclasses",
+    "datetime",
+    "enum",
+    "functools",
+    "hashlib",
+    "importlib",
+    "json",
+    "math",
+    "numpy",
+    "openpyxl",
+    "os",
+    "pandas",
+    "pathlib",
+    "rdflib",
+    "re",
+    "shutil",
+    "struct",
+    "subprocess",
+    "typing",
+    "warnings",
+    "xml",
+    "yaml",
+    "zipfile",
+    "zlib"
+  ],
+  "dynamicImportsNotResolvedByExecution": [],
+  "closureLimit": "conservative static imports/shippedJSON, not external package/custom hook/environment qualification"
+}

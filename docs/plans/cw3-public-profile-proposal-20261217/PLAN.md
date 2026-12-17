@@ -200,17 +200,22 @@ coverage per rule, full reference freshness and slug-specific hand/source attrib
 The typed six-key controls stay separately labelled; new admission/SI/CSV cases
 need their own frozen namespace/counts, not synthetic73 source credit.
 
-Shared-resource migration is an explicit dependency, not a local-only edit. OA/CHW
-authorities include shared schema/roles and CHW additionally pins the complete profile
-registry. New roles/schema/registry entries can therefore invalidate existing native
-gates even with unchanged scientific kernels. Inventory those consumers before applying
-anything; preserve old closure/preimages and require reviewed exact inverse projection
-for historical checks plus a new honest authority/contract recut and current artifact
-qualification where needed. Never overwrite an old ledger, exempt arbitrary schema
-edits, reuse stale SDK claims or restamp reports. Generated mirrors/type declarations
-follow only the approved metadata migration. Existing global/profile reports may remain
-visibly stale until actual final-source refreshes are authorized; spec-policy breaking
-changes require all reports/matrix rebuilt. No refresh is authorized by this proposal.
+Actual shared-consumer inspection corrects the initial broad coupling assumption.
+OA1251 directly pins none of root VERSION/compatibility/schema/oba-roles/full
+registry. CHW933 directly pins exactly VERSION, compatibility.json, oba-roles and
+root rule-card.schema. Each profile separately lists its own card, membership and
+full registry as three mutable qualification files. Both P/R native gates check
+the exact named registry reference, not a whole-registry hash. Do not force an OA
+recut for untouched immutable/code inputs merely because a new profile is added.
+
+Changes to CHW's four direct shared members require a new honest index/contract
+recut and changed-consumer proof. Complete registry bytes are coupled separately
+by exact fixture/preparation/normal-producer postimage ledgers and Rust package
+inventory. Preserve all old preimages/receipts/SDKs. Historical inverse projection
+may restore only exact reviewed whole known postimages to exact old bytes; unknown
+edits must remain rejected. Never broaden schema peeling, restamp a report or
+claim old packages qualify new source. The independently copied Root receipt
+records these distinctions. No live migration/report refresh is performed here.
 
 The future closed authority must enumerate three actual cards, original notes and
 figures, profile/diagnostic/request/response/binding/parameter/case schemas, canonical
