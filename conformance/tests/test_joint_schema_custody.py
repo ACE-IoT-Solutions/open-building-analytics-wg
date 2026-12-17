@@ -71,7 +71,7 @@ def old_context(tmp_path):
     return context
 
 
-def test_actual_physical_snapshot_epoch_is_exact_v1_or_reviewed_v2():
+def test_actual_physical_snapshot_epoch_is_exact_v1_v2_or_reviewed_v3():
     current = (ROOT / NATIVE[0] / "source/_generated/contract.json").read_bytes()
     if sha(current) == OLD_CONTRACT:
         expected = (ROOT / EVIDENCE / "registered-v1/contract.json").read_bytes()
@@ -79,9 +79,14 @@ def test_actual_physical_snapshot_epoch_is_exact_v1_or_reviewed_v2():
         for row in json.loads(authority)["files"]:
             assert sha((ROOT / row["path"]).read_bytes()) == row["sha256"]
     else:
-        expected, authority = snapshots(ROOT)
+        from scripts.chilled_water import authority_v3
+
+        current_v3 = sha(current) == authority_v3.V3_CONTRACT
+        current_snapshots = authority_v3.snapshots if current_v3 else snapshots
+        current_prepared = authority_v3.prepared if current_v3 else prepared
+        expected, authority = current_snapshots(ROOT)
         assert current == expected
-        _, _, _, _, ledger = prepared(ROOT)
+        _, _, _, _, ledger = current_prepared(ROOT)
         assert ledger["immutableAuthorityFiles"] == 933
         pins = json.loads((ROOT / EVIDENCE / "native-v1-preimages.json").read_bytes())
         for name, digest in pins.items():
@@ -89,9 +94,15 @@ def test_actual_physical_snapshot_epoch_is_exact_v1_or_reviewed_v2():
                 continue
             before = (ROOT / EVIDENCE / "native-v1-preimages" / name).read_bytes()
             assert sha(before) == digest
-            assert (ROOT / name).read_bytes() == before.replace(
-                OLD_CONTRACT.encode(), sha(expected).encode()
-            )
+            restored = before.replace(OLD_CONTRACT.encode(), sha(expected).encode())
+            if current_v3 and name == "conformance/chilled_water.py":
+                restored = restored.replace(
+                    b'            "scripts/chilled_water/prepare_resources.py",\n',
+                    b'            "scripts/chilled_water/prepare_resources.py",\n'
+                    b'            "scripts/chilled_water/authority_v3.py",\n'
+                    b'            "scripts/chilled_water/recut.py",\n',
+                )
+            assert (ROOT / name).read_bytes() == restored
     for directory in NATIVE:
         assert (ROOT / directory / "source/_generated/contract.json").read_bytes() == expected
         assert (

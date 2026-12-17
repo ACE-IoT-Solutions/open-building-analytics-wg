@@ -1,0 +1,23 @@
+............F............                                                [100%]
+=================================== FAILURES ===================================
+________ test_actual_physical_snapshot_epoch_is_exact_v1_or_reviewed_v2 ________
+
+    def test_actual_physical_snapshot_epoch_is_exact_v1_or_reviewed_v2():
+        current = (ROOT / NATIVE[0] / "source/_generated/contract.json").read_bytes()
+        if sha(current) == OLD_CONTRACT:
+            expected = (ROOT / EVIDENCE / "registered-v1/contract.json").read_bytes()
+            authority = (ROOT / EVIDENCE / "registered-v1/authority-index.json").read_bytes()
+            for row in json.loads(authority)["files"]:
+                assert sha((ROOT / row["path"]).read_bytes()) == row["sha256"]
+        else:
+            expected, authority = snapshots(ROOT)
+>           assert current == expected
+E           assert b'{\n  "profi...e."\n  }\n}\n' == b'{\n  "profi...3f8c103"\n}\n'
+E             
+E             At index 433 diff: b'8' != b'6'
+E             Use -v to get more diff
+
+conformance/tests/test_joint_schema_custody.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_joint_schema_custody.py::test_actual_physical_snapshot_epoch_is_exact_v1_or_reviewed_v2
+1 failed, 24 passed in 5.76s

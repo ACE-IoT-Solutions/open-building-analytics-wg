@@ -33,7 +33,7 @@ def expected(root: Path) -> dict[str, bytes]:
     # Full named closures are literal byte copies, never generated kernels.
     profiles = {
         "minimum_oa": "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
-        "chilled_water": "73103ee110446cf3bad8d1e0a884b9b32adc477484e3936827e33adb6a1db448",
+        "chilled_water": "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b",
     }
     for module, pinned in profiles.items():
         native_source = root / CRATE / "src" / module / "source/_generated"

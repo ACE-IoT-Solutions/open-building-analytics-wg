@@ -34,10 +34,18 @@ def encoded(value):
 def prepare(root=ROOT):
     root = Path(root)
     current = (root / RUST / "source/_generated/contract.json").read_bytes()
-    if sha(current) != "cc8382881f8f270c70946750e8664050e45a3321518cf370a1b59003586807f3":
+    from scripts.chilled_water.authority_v3 import V2_CONTRACT, V3_CONTRACT
+
+    if sha(current) == V3_CONTRACT:
+        from scripts.chilled_water.authority_v3 import prepared
+
+        return prepared(root)
+    if sha(current) == V2_CONTRACT:
         from scripts.chilled_water.recut import prepared
 
         return prepared(root)
+    if sha(current) != "cc8382881f8f270c70946750e8664050e45a3321518cf370a1b59003586807f3":
+        raise ValueError("Unknown CHW registered authority contract")
     availability = validate(root)["availability"]
     baseline = unavailable_bytes(root)
     old = root / EVIDENCE / "prototype-v3/python"
@@ -149,6 +157,10 @@ def prepare(root=ROOT):
 
 def write_snapshots(root=ROOT):
     root = Path(root)
+    if sha((root / RUST / "source/_generated/contract.json").read_bytes()) != (
+        "cc8382881f8f270c70946750e8664050e45a3321518cf370a1b59003586807f3"
+    ):
+        raise ValueError("Historical snapshot writer cannot overwrite a registered authority")
     if validate(root)["availability"] != "metadata_only":
         raise ValueError("Preserve the original pre-admission snapshot and recut ledger")
     resources, contract, authority, qualified, ledger = prepare(root)

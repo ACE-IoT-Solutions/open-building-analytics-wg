@@ -1,0 +1,41 @@
+..........F.                                                             [100%]
+=================================== FAILURES ===================================
+____ test_current_v3_resource_assembly_and_original_qualification_are_exact ____
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1698/test_current_v3_resource_assem0')
+
+    def test_current_v3_resource_assembly_and_original_qualification_are_exact(context):
+>       resources, contract, index, qualified, ledger = prepare(context)
+                                                        ^^^^^^^^^^^^^^^^
+
+conformance/tests/test_chw_authority_v3.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/chilled_water/prepare_resources.py:42: in prepare
+    return prepared(root)
+           ^^^^^^^^^^^^^^
+scripts/chilled_water/authority_v3.py:128: in prepared
+    body = resource(root, (QUALIFIED / name).as_posix())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1698/test_current_v3_resource_assem0')
+name = 'docs/evidence/chw1-registered-sdk-recut-20261217/_generated/qualified-postimages/rules/openfdd/chw-1/card.yaml'
+
+    def resource(root, name):
+        """Read actual bytes; the newly classified witness cannot borrow a symlink."""
+        relative = PurePosixPath(name)
+        if relative.is_absolute() or ".." in relative.parts or "\\" in name:
+            raise ValueError("Unsafe CHW authority path")
+        target = Path(root).resolve()
+        for part in relative.parts:
+            target = target / part
+            if name == SCHEMA_WITNESS and target.is_symlink():
+                raise ValueError("CHW authority must not borrow a symlink target")
+        if not target.is_file():
+>           raise ValueError("Missing CHW authority file: " + name)
+E           ValueError: Missing CHW authority file: docs/evidence/chw1-registered-sdk-recut-20261217/_generated/qualified-postimages/rules/openfdd/chw-1/card.yaml
+
+scripts/chilled_water/authority_v3.py:45: ValueError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_chw_authority_v3.py::test_current_v3_resource_assembly_and_original_qualification_are_exact
+1 failed, 11 passed in 3.50s
