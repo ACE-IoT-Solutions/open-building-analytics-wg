@@ -156,6 +156,15 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language, [])
         paths.extend(root / name for name in manifests if (root / name).exists())
     if language == "sql":
+        # Installed native APAR uses these explicit JSON source inputs. The runtime
+        # artifact manifest/report are outputs and must not create a digest cycle.
+        apar = root / "docs/evidence/apar-sql-native-20261217/_generated"
+        if (root / "packages/sql/apar").is_dir():
+            paths.extend(
+                [apar / "authority-before.json", apar / "integration-proposal/cards-proposal.json"]
+            )
+            paths.extend((apar / "integration-proposal/card-preimages").rglob("card.yaml"))
+            paths.extend((apar / "integration-proposal/card-proposed").rglob("card.yaml"))
         # Fixed-six original source/compiler and copied codec metadata are runtime inputs,
         # including upstream data/ JSON that ordinary package scanning deliberately skips.
         screening = root / "packages/sql/source_screening"

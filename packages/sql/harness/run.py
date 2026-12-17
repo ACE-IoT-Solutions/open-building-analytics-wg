@@ -16,7 +16,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
-from packages.sql.harness import independent, source_profile, source_screening  # noqa: E402
+from packages.sql.harness import apar, independent, source_profile, source_screening  # noqa: E402
 from packages.sql.harness.classifier_config import csv_number  # noqa: E402
 
 SQL = ROOT / "packages/sql"
@@ -256,6 +256,7 @@ def main() -> int:
     metadata.add_argument("--describe", metavar="RULE_ID")
     parser.add_argument("--engine", choices=["duckdb", "postgres"], default="duckdb")
     parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
+    parser.add_argument("--apar-python", default=os.environ.get("OBA_APAR_SQL_PYTHON"))
     args = parser.parse_args()
     if args.list or args.describe:
         print(json.dumps(catalog_cards() if args.list else describe(args.describe), indent=2))
@@ -263,9 +264,28 @@ def main() -> int:
     if args.out is None:
         parser.error("--out is required for conformance")
         return 2
-    args.out.unlink(missing_ok=True)
-    # Fixed-six capability preflight is deliberately before the historical runtime probe.
     selected = [card for card in catalog_cards() if fnmatch.fnmatchcase(card["id"], args.rules)]
+    if args.rules.startswith("apar.") and not selected:
+        print("not_implemented: unknown APAR selector", file=sys.stderr)
+        return 2
+    apar_cards = [card for card in selected if apar.matches(card)]
+    apar_installed = None
+    if apar_cards:
+        try:
+            phase = apar.validate_batch(ROOT)
+            if phase == "default" and len(apar_cards) == len(selected):
+                print("not_implemented: selected APAR SQL is unavailable", file=sys.stderr)
+                return 2
+            if phase == "positive":
+                if args.out.exists() or Path(str(args.out) + ".apar-first.jsonl").exists():
+                    raise FileExistsError("Refuse an existing APAR result or first-body sidecar")
+                apar_installed = apar.Installed(ROOT, args.apar_python, args.engine, args.dsn)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"not_implemented: APAR installed/source gate refused: {error}", file=sys.stderr)
+            return 2
+    if apar_installed is None:
+        args.out.unlink(missing_ok=True)
+    # Fixed-six capability preflight is deliberately before the historical runtime probe.
     screening = [card for card in selected if source_screening.matches(card)]
     if screening and len(screening) == len(selected):
         try:
@@ -292,6 +312,13 @@ def main() -> int:
             runtime_version = f"PostgreSQL {version // 10000}.{version % 10000}"
     results = []
     unsupported_source = []
+    apar_stream = None
+    stop_apar = False
+    if apar_installed is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        apar_stream = Path(str(args.out) + ".apar-first.jsonl").open("x")
+        apar_stream.write(json.dumps({"installedArtifact": apar_installed.evidence}) + "\n")
+        apar_stream.flush()
     for path in sorted((ROOT / "rules").rglob("card.yaml")):
         card = json.loads(path.read_text())
         if (
@@ -309,16 +336,51 @@ def main() -> int:
             continue
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
             case = json.loads(case_path.read_text())
-            expected = json.loads((case_path.parent / "expected.json").read_text())
+            expected_raw = (case_path.parent / "expected.json").read_bytes()
+            expected = (
+                json.loads(expected_raw, parse_int=float)
+                if apar.matches(card)
+                else json.loads(expected_raw)
+            )
             try:
                 if (
                     card["id"] not in RULES
+                    and not apar.matches(card)
                     and not source_profile.is_source(card)
                     and not source_screening.matches(card)
                 ):
                     raise NotImplementedError(
                         "not_implemented: claimed SQL capability lacks a native kernel"
                     )
+                if apar.matches(card):
+                    if apar_installed is None or apar_stream is None:
+                        raise NotImplementedError(
+                            "not_implemented: missing installed APAR artifact"
+                        )
+                    actual = apar_installed.evaluate(card, case, case_path, apar_stream)
+                    errors = apar.compare(actual, expected)
+                    if type(actual) is not dict or actual.get("ruleId") != card["id"]:
+                        errors.append("APAR public envelope rule identity differs")
+                    results.append(
+                        {
+                            "ruleId": card["id"],
+                            "caseId": case["id"],
+                            "level": 2,
+                            "pass": not errors,
+                            "differences": errors,
+                            "implementationVersion": "0.1.0",
+                            "runtimeVersion": (
+                                "DuckDB "
+                                + apar_installed.evidence["runtimeDistributions"]["duckdb"]
+                                if args.engine == "duckdb"
+                                else runtime_version
+                            ),
+                        }
+                    )
+                    if errors:
+                        stop_apar = True
+                        break
+                    continue
                 rows = load_rows(case_path.parent / "input.csv", card)
                 parameters = dict(case.get("params", {}))
                 if (source_profile.is_source(card) or source_screening.matches(card)) and case.get(
@@ -353,6 +415,13 @@ def main() -> int:
                     "runtimeVersion": runtime_version,
                 }
             )
+            if apar.matches(card) and errors:
+                stop_apar = True
+                break
+        if stop_apar:
+            break
+    if apar_stream is not None:
+        apar_stream.close()
     if not results:
         print(
             "unsupported_engine: selected Source profiles require PostgreSQL 17"

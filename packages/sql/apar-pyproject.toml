@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oba-native-apar-sql"
+version = "0.1.0"
+description = "Native SQL APAR educational reference screening"
+requires-python = ">=3.13"
+dependencies = ["duckdb==2.0.1", "psycopg[binary]>=3.2"]
+
+[project.scripts]
+oba-apar-sql = "apar.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["apar"]
+
+[tool.hatch.build.targets.sdist]
+include = ["apar", "pyproject.toml", "tools/prepare_apar_artifact.py"]

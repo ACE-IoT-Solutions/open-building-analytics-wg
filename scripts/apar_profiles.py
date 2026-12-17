@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 from scripts.apar_axon_custody import NOTES as AXON_NOTES, PATH as AXON_PATH
+from scripts.apar_sql_custody import IDS as SQL_IDS, NOTES as SQL_NOTES, query_path
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = "oba-apar-table-v1"
@@ -51,11 +52,14 @@ def symbol_errors(card):
 
 
 def validate_apar(card, root=ROOT):
+    sql_errors = sql_capability_errors(card, root)
     try:
         rule = definition(card, root)
     except (OSError, ValueError, KeyError) as error:
         return [str(error)]
     if rule is None:
+        if sql_errors:
+            return sql_errors
         implementations = card.get("implementations")
         target = implementations.get("axon") if isinstance(implementations, dict) else None
         if isinstance(target, dict) and target.get("path") == AXON_PATH:
@@ -65,7 +69,7 @@ def validate_apar(card, root=ROOT):
         if any("aparOperand" in s for s in card["math"]["symbols"]):
             return ["APAR symbols require an explicit APAR pipeline"]
         return []
-    errors = symbol_errors(card) + axon_capability_errors(card, root)
+    errors = symbol_errors(card) + axon_capability_errors(card, root) + sql_errors
     if card["id"] != rule["cardId"] or card["family"] != "apar":
         errors.append("APAR identity/family differs from the rule registry")
     if {r["name"] for r in card["roles"]["required"]} != set(rule["requiredRoles"]):
@@ -118,6 +122,41 @@ def axon_capability_errors(card, root):
         or not (root / AXON_PATH).is_file()
     ):
         return ["APAR Axon capability requires the exact reviewed native declaration"]
+    return []
+
+
+def sql_capability_errors(card, root=ROOT):
+    """Exact declared SQL path/identity policy; never open data or a backend."""
+    implementations = card.get("implementations")
+    target = implementations.get("sql") if type(implementations) is dict else None
+    if type(target) is not dict:
+        return ["APAR SQL capability must be an object"] if card.get("family") == "apar" else []
+    path = target.get("path")
+    is_path = type(path) is str and path.startswith("packages/sql/apar/")
+    pipeline = card.get("pipeline")
+    selected = pipeline.get("apar") if type(pipeline) is dict else None
+    if selected is None:
+        return ["APAR SQL path requires its exact APAR pipeline"] if is_path else []
+    if target.get("status") == "not_implemented":
+        return [] if path is None else ["Unavailable APAR SQL capability must have null path"]
+    identifier = card.get("id")
+    if type(identifier) is not str or identifier not in SQL_IDS:
+        return ["APAR SQL requires its exact28 registered identities"]
+    number = int(identifier.removeprefix("apar.r"))
+    if (
+        card.get("family") != "apar"
+        or type(selected) is not dict
+        or type(selected.get("ruleNumber")) is not int
+        or selected != {"policyId": POLICY, "ruleNumber": number}
+        or type(target.get("status")) is not str
+        or target.get("status") not in {"implemented", "verified"}
+        or path != query_path(number)
+        or target.get("expressible") is not True
+        or target.get("reason") is not None
+        or target.get("notes") != SQL_NOTES
+        or not (root / query_path(number)).is_file()
+    ):
+        return ["APAR SQL capability requires the exact reviewed native declaration"]
     return []
 
 

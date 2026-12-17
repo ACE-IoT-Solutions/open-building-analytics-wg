@@ -78,6 +78,9 @@ def before_axon_bytes(root, relative, current):
     """Return an authenticated Root preimage; older R states remain R's obligation."""
     if relative not in CARDS or not (root / INDEX).exists():
         return current
+    from scripts.apar_sql_custody import before_sql_bytes
+
+    current = before_sql_bytes(root, relative, current)
     record = inventory(root)[relative]
     before = (root / PLAN / "root-preimages" / relative).read_bytes()
     if current == before:
@@ -110,8 +113,13 @@ def preserves_card(root, relative, original_sha):
 
 def custody_paths(root):
     rows = inventory(root)
-    return [root / INDEX] + [
+    paths = [root / INDEX] + [
         root / PLAN / lane / relative
         for relative in sorted(rows)
         for lane in ("root-preimages", "proposed-production-postimages")
     ]
+    from scripts.apar_sql_custody import INDEX as SQL_INDEX, custody_paths as sql_paths
+
+    if (root / SQL_INDEX).is_file():
+        paths.extend(sql_paths(root))
+    return paths
