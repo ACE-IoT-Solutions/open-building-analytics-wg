@@ -41,3 +41,5 @@ pin postimages. First expanded context12PASS/1FAIL exposed missing preserved NIM
 metadata, fixed by completing that transitive fixture closure. Corrected13PASS,
 types0. Future actual-v2 branch has not run before apply; no source claim says it
 has. Both first outcomes and the host-Python missing-jsonschema setup are retained.
+
+The subsequent actual update and first verification results are recorded in [APPLIED.md](APPLIED.md). The draft statements above describe the retained pre-apply checkpoint.

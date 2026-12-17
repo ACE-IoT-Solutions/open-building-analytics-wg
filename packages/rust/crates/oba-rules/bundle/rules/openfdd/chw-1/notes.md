@@ -4,7 +4,8 @@
 
 This educational reference screens a low measured chilled-water temperature rise.
 It supplies an investigation clue, not commissioned controls or a diagnosis of a
-specific component. This draft card has no available language implementation.
+specific component. Qualified Python and Rust profiles expose this aggregate;
+global rule interfaces and other language profiles remain unavailable.
 
 ## 2. Source and review scope
 
@@ -97,11 +98,11 @@ an invented deterministic source ordering.
 
 ## 13. Availability and next checks
 
-All six global and profile capability records remain not implemented. Source
-presence, private test readers and successful development comparisons do not
-qualify installed artifacts. Default physical gates, full package closure and
-independent installed Python/extracted Rust qualification must precede any future
-profile-only availability change. Other interfaces and languages remain separate.
+Python and Rust expose the qualified profile through their installed package
+and extracted native CLI routes. All six global rule interfaces remain
+unavailable, as do profiles for other languages. The qualification covers this
+exact aggregate and its pinned physical artifact gates; it does not admit other
+interfaces, prove commissioned controls or establish Pandas equivalence.
 
 ## 14. Attribution and use
 
