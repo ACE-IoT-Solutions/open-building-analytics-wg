@@ -1,6 +1,8 @@
 # Workplan implementation and verification audit
 
-The [2026-12-16 integration delta](../plan-verification-integration-20261216/README.md)
+The [later source qualification snapshot](../workplan-source-delta-20261216/README.md)
+records the 117-card source and explicitly stale saved reports. The
+[2026-12-16 integration delta](../plan-verification-integration-20261216/README.md)
 records later native/browser qualification and remaining timing failures. It is
 scoped to a separate integration branch; this audit's original base is preserved.
 
