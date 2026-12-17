@@ -59,3 +59,33 @@ Missing authority/compiled-helper mutation controls are actual build refusals,
 not fabricated runtime outputs. Use unique environment, owned reusable target,
 --offline/--locked, free-space guard and source/artifact before/post inventories.
 No positive build,66/29/5/12 evaluation, timing, global refresh or publication.
+
+## Actual unavailable artifacts complete
+
+Fresh source4b4c0e16 produced an actual Python3.13 sdist and wheel installed
+noneditably beneath a fully qualified hostile ancestor. All191 normal importable
+Python source files and936 CHW closure files match authoritative bytes. Thirty-six
+public API controls cover default, missing, symlinked and partial own bundles,
+with0caller operations and no native evaluator module import. A real nested-sdist
+build with its own CHW closure removed refuses instead of borrowing the ancestor.
+The first sdist succeeded; the following metadata-only preparation used a minimal
+builder lacking jsonschema and stopped. Its original trace is retained; only the
+pending helper stage resumed with the existing full metadata interpreter. The
+original sdist was retained, and no product/dependency/expectation was changed.
+
+The actual Rust1.85 .crate was extracted outside the workspace and consumed by a
+fresh external public-API program:10default unavailable controls passed. Missing
+an authority member and changing an actual compiled helper each caused a real
+build refusal101; no nonexistent runtime artifact was attributed a diagnostic.
+The executed consumer is preserved separately. Strict1.85 all-target clippy
+-Dwarnings passes. Source inventories and canonical Cargo.lock are unchanged.
+
+Portable proof: `_generated/unavailable-artifacts/proof.tar.gz`, exact hash
+627b22ca371e3cde7741164984faccdd9675da029caa78cf32587fdf560baa14,
+39,373,209compressed bytes,2597regular members /56,888,885uncompressed bytes.
+It includes actual packages, installed own files, consumers/locks/used binary,
+all first logs and complete source/artifact inventories. Older owned target
+executables/.crates remain independently preserved externally, with their ledger
+inside the proof; they are not duplicated here or claimed as current results.
+No66/29/5/12 scientific evaluation, positive artifact, timing or live promotion
+occurred. Additional positive qualification is a separate source/physical epoch.
