@@ -99,10 +99,22 @@ def run_hand_stages(repository: Path, output: Path) -> dict:
         if errors:
             raise ValueError("FIRST hand-stage mismatch: " + identity + ": " + str(errors[:3]))
 
+    elapsed = {
+        row["id"]: row["expected"]
+        for row in json.loads(
+            (
+                repository
+                / "docs/evidence/apar-axon-private-source-20261216/literal-elapsed-supplement.json"
+            ).read_text()
+        )["cases"]
+    }
     packet = json.loads((base / "temporal-oracles.json").read_text())
     for row in packet["cases"]:
         actual = evaluate(repository, output, row["id"], fixture(row, packet["parameters"]))
-        retain(row["id"], actual, check_fields(actual, row["expected"]))
+        errors = check_fields(actual, row["expected"])
+        for key, expected in elapsed.get(row["id"], {}).items():
+            errors.extend(compare(actual["diagnostics"][key], expected, "/" + key))
+        retain(row["id"], actual, errors)
     packet = json.loads((base / "default-timing-oracles.json").read_text())
     for row in packet["cases"]:
         actual = evaluate(repository, output, row["id"], fixture(row, packet["parameters"]))
