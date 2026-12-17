@@ -7,6 +7,7 @@ import subprocess
 from typing import Any
 
 from conformance.build_matrix import build_matrix, load_reports
+from conformance.profiles import load_profile_reports
 from scripts.vpacc_fixture import input_filename
 from scripts.reset_trim_presentation import catalog_case
 
@@ -52,6 +53,9 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
         matrix = build_matrix(
             load_reports(sorted((root / "conformance/results").glob("*.json")), root=root),
             root=root,
+            profile_reports=load_profile_reports(
+                sorted((root / "conformance/profile-results").glob("*.json")), root
+            ),
         )
         # Retain the recorded matrix build provenance when its evidence is still fresh.
         previous = root / "web/public/conformance.json"

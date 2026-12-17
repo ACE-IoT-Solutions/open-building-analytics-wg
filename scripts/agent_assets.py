@@ -25,7 +25,15 @@ def build_agent_assets(root: Path, catalog, site):
         if path.is_file():
             assets["spec/" + name] = path.read_bytes()
             documents.append({"name": name, "href": "./" + name})
-    for directory in ("profiles", "apar", "vpacc", "unitary", "aircx"):
+    for directory in (
+        "profiles",
+        "apar",
+        "vpacc",
+        "unitary",
+        "aircx",
+        "evaluation-profiles",
+        "minimum-oa",
+    ):
         for path in sorted((root / "spec" / directory).rglob("*")):
             if path.is_file() and path.suffix in {".json", ".md"}:
                 relative = path.relative_to(root / "spec").as_posix()
@@ -66,6 +74,18 @@ def build_agent_assets(root: Path, catalog, site):
         schema_names.append(path.name)
     assets["schemas/results.schema.json"] = (root / "conformance/results.schema.json").read_bytes()
     schema_names.append("results.schema.json")
+    profile_schema = root / "conformance/profile-results.schema.json"
+    if profile_schema.is_file():
+        assets["schemas/profile-results.schema.json"] = profile_schema.read_bytes()
+        schema_names.append("profile-results.schema.json")
+    # Publish exact current report bytes beside their matrix references. Stale
+    # evidence remains in repository history instead of becoming a broken link.
+    from conformance.profiles import load_profile_reports
+
+    report_paths = sorted((root / "conformance/profile-results").glob("*.json"))
+    for path, report in zip(report_paths, load_profile_reports(report_paths, root)):
+        if not report["_stale"]:
+            assets["conformance/profile-results/" + path.name] = path.read_bytes()
     assets["schemas/catalog.schema.json"] = (root / "web/catalog.schema.json").read_bytes()
     schema_names.append("catalog.schema.json")
     assets["schemas/index.json"] = encoded(
