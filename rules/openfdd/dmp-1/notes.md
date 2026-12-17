@@ -96,10 +96,10 @@ not a new OBA kernel or proof of field diagnostic accuracy.
 
 ### Current native admission
 
-Python, Rust (including the compiled browser worker) and native PostgreSQL SQL
-implement this fixed screening profile with an explicit qualified binding. DuckDB
-is unsupported. R, Axon and CDL remain unavailable for this profile. The historical
-paragraph above records the earlier checkpoint; current per-target availability
-appears in the implementation table.
+Python, Rust (including the compiled browser worker), native PostgreSQL SQL and
+native R implement this fixed screening profile with explicit qualified bindings.
+DuckDB, Axon and CDL remain unavailable for this profile. The historical paragraph
+above records the earlier checkpoint; current per-target availability appears in
+the implementation table.
 The authored examples use native evaluation. They do not infer proof, optional
 point bindings or equipment identity, and do not establish field diagnostic accuracy.

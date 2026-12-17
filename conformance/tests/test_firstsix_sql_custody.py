@@ -11,6 +11,7 @@ from scripts.firstsix_sql_custody import CARD_PINS, PREIMAGES, preserves_card, r
 from scripts.schedule_runtime_metadata import validate_custody
 from scripts.unitary_profile_custody import preserves_global_card
 from scripts.source_screening import validate_card
+from scripts.r_screening_admission import before_card as before_r_screening_card
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -19,10 +20,11 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_exact_six_projection_is_separate_from_fourteen_unitary_profiles(relative):
     assert preserves_card(ROOT, relative, CARD_PINS[relative])
     assert not preserves_global_card(ROOT, relative, CARD_PINS[relative])
-    card = json.loads((ROOT / relative).read_bytes())
+    current_body = (ROOT / relative).read_bytes()
+    card = json.loads(before_r_screening_card(ROOT, relative, current_body))
     assert card["revision"] == 3 and card["status"] == "draft"
-    assert not validate_card(card, ROOT)
-    assert (ROOT / relative).read_bytes() == (
+    assert not validate_card(json.loads(current_body), ROOT)
+    assert current_body == (
         ROOT / "packages/sql/source_screening/catalog" / (card["id"][8:] + ".json")
     ).read_bytes()
 

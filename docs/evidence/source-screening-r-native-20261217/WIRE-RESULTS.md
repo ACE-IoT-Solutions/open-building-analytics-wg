@@ -81,8 +81,8 @@ runtime proof. No private-positive package check is implied by the successful
 default checks: positive artifacts have actual build/install/runtime evidence.
 
 All positive artifacts alter only the six R capability statuses and implementation
-paths in isolated canonical/packaged metadata. Real repository cards remain
-unavailable for these six R rules. Both installed runtimes also passed 268 public
+paths in isolated canonical/packaged metadata. The six real repository R capabilities are now
+implemented locally after qualification; final fresh report/matrix acceptance is pending. Both installed runtimes also passed 268 public
 JSON/CSV rejection controls each: 16 selectors, 84 streaming values, 84 physical
 metadata mutations and 84 malformed configuration/parameter/binding combinations.
 All full raw refusals were captured before assertions, with zero payload touches.
