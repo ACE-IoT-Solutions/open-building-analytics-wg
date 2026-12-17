@@ -1,0 +1,93 @@
+[
+  {
+    "token": "0001-01-01T00:00:00Z",
+    "expectedMicroseconds": "-62135596800000000",
+    "scope": "primitive; no aggregate output inferred"
+  },
+  {
+    "token": "1969-12-31T23:59:59.999999Z",
+    "expectedMicroseconds": "-1",
+    "scope": "primitive; no aggregate output inferred"
+  },
+  {
+    "token": "1970-01-01T00:00:00+00:00",
+    "expectedMicroseconds": "0",
+    "scope": "primitive; no aggregate output inferred"
+  },
+  {
+    "token": "1970-01-01T00:00:00.000001Z",
+    "expectedMicroseconds": "1",
+    "scope": "primitive; no aggregate output inferred"
+  },
+  {
+    "token": "1970-01-01T00:00:00.0000010Z",
+    "expectedMicroseconds": "1",
+    "scope": "primitive; no aggregate output inferred"
+  },
+  {
+    "token": "2000-02-29T00:00:00Z",
+    "expectedMicroseconds": "951782400000000",
+    "scope": "primitive; no aggregate output inferred"
+  },
+  {
+    "token": "9999-12-31T23:59:59.999999Z",
+    "expectedMicroseconds": "253402300799999999",
+    "scope": "primitive; no aggregate output inferred"
+  },
+  {
+    "token": "0000-01-01T00:00:00Z",
+    "expected": {
+      "code": "timestamp",
+      "path": "/rows/0/timestamp_utc"
+    },
+    "basis": "no year zero"
+  },
+  {
+    "token": "10000-01-01T00:00:00Z",
+    "expected": {
+      "code": "timestamp",
+      "path": "/rows/0/timestamp_utc"
+    },
+    "basis": "deliberate four-digit wire range, source PG supports wider"
+  },
+  {
+    "token": "1900-02-29T00:00:00Z",
+    "expected": {
+      "code": "timestamp",
+      "path": "/rows/0/timestamp_utc"
+    },
+    "basis": "Gregorian1900notleap"
+  },
+  {
+    "token": "2000-01-01T00:00:00+01:00",
+    "expected": {
+      "code": "timestamp",
+      "path": "/rows/0/timestamp_utc"
+    },
+    "basis": "explicit UTC only; source offset grammar broader"
+  },
+  {
+    "token": "1970-01-01T00:00:00.0000001Z",
+    "expected": {
+      "code": "timestamp",
+      "path": "/rows/0/timestamp_utc"
+    },
+    "basis": "non-microsecond fraction not rounded"
+  },
+  {
+    "token": "2016-12-31T23:59:60Z",
+    "expected": {
+      "code": "timestamp",
+      "path": "/rows/0/timestamp_utc"
+    },
+    "basis": "explicit no leap-second normalization"
+  },
+  {
+    "token": "infinity",
+    "expected": {
+      "code": "timestamp",
+      "path": "/rows/0/timestamp_utc"
+    },
+    "basis": "source special timestamp deliberately outside finite commissioned wire"
+  }
+]
