@@ -25,3 +25,22 @@ Additional empty-case assertions prevent input errors masquerading as empty succ
 Scoped Ruff/format, Pyrefly and Rust1.85 strict workspace/all-target clippy pass.
 Initial static findings were a test lambda style warning and a JSON-envelope type
 inference error; fixes changed neither native arithmetic nor expectations.
+
+Independent review found two additional boundaries. Four later original-only SQL
+controls confirm that fan0/just-below0.5 and NULL avoid an otherwise overflowing
+APR subtraction on PostgreSQL17.12; fan equality0.5 executes it and raises22003.
+Both native ports pass those four complete-output controls without arithmetic edits.
+This is an observed pinned-backend result, not a universal SQL AND-order guarantee.
+
+Python additionally accepted surrogate codepoints in typed source keys. Four
+invalid-key controls initially failed, while existing NUL rejection and a valid
+JSON-pair-to-scalar case passed. Explicit scalar rejection fixes all six controls.
+An independent original SQL query accepts the decoded rocket scalar key; Python
+and Rust preserve its complete group. Direct typed surrogate pairs are rejected,
+while a JSON escape pair decoded to one scalar remains valid. No labels are trimmed
+or normalized. These are later supplements, not the original pre-candidate freeze.
+
+The initial native/source archives remain unchanged. Separate boundary evidence
+retains the additional original queries, native outputs, first failure log and
+corrected checks. Typed clock range and raw JSON override-order qualification are
+not established by these private kernel comparisons.

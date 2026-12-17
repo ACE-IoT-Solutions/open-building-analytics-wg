@@ -109,6 +109,8 @@ def evaluate(
             or len(row.cells) != 8
         ):
             raise CwError("invalid_input", "Exact typed source row required")
+        if row.source is not None and any(0xD800 <= ord(char) <= 0xDFFF for char in row.source):
+            raise CwError("invalid_input", "Unicode scalar source key required")
         if row.source is not None and "\x00" in row.source:
             raise CwError("invalid_input", "PostgreSQL text cannot contain NUL")
         if (row.source, row.tick) in seen:

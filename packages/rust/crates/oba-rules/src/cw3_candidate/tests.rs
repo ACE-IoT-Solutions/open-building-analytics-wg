@@ -19,15 +19,7 @@ fn ordered(value: &Value) -> Vec<Value> {
     rows.sort_by(|a, b| a["equipment_id"].as_str().cmp(&b["equipment_id"].as_str()));
     rows
 }
-#[test]
-fn complete_original_source68() {
-    let hand: Value =
-        serde_json::from_slice(&fs::read(packet().join("hand-index.json")).unwrap()).unwrap();
-    let oracles: Value = serde_json::from_slice(
-        &fs::read(packet().join("_generated/source-observations/index.json")).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(hand["records"].as_array().unwrap().len(), 68);
+fn exercise(hand: Value, oracles: Value) {
     let roles = [
         "supply_condenser_water_temperature",
         "weather_service_air_wet_bulb_temperature",
@@ -115,4 +107,33 @@ fn complete_original_source68() {
             record["id"]
         );
     }
+}
+
+fn read(name: &str) -> Value {
+    serde_json::from_slice(&fs::read(packet().join(name)).unwrap()).unwrap()
+}
+#[test]
+fn complete_original_source68() {
+    let hand = read("hand-index.json");
+    assert_eq!(hand["records"].as_array().unwrap().len(), 68);
+    exercise(hand, read("_generated/source-observations/index.json"));
+}
+#[test]
+fn fan_overflow_source4() {
+    let hand = read("supplement/fan-overflow/index.json");
+    assert_eq!(hand["records"].as_array().unwrap().len(), 4);
+    exercise(
+        hand,
+        read("supplement/fan-overflow/_generated/oracle-index.json"),
+    );
+}
+
+#[test]
+fn unicode_scalar_source_key() {
+    let hand = read("supplement/typed-keys/index.json");
+    assert_eq!(hand["records"].as_array().unwrap().len(), 1);
+    exercise(
+        hand,
+        read("supplement/typed-keys/_generated/oracle-index.json"),
+    );
 }

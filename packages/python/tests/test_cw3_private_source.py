@@ -19,6 +19,14 @@ ORACLE = {
         "records"
     ]
 }
+SUPPLEMENT = PACKET / "supplement/fan-overflow"
+HAND += json.loads((SUPPLEMENT / "index.json").read_bytes())["records"]
+ORACLE.update(
+    {
+        (r["ruleId"], r["id"]): r
+        for r in json.loads((SUPPLEMENT / "_generated/oracle-index.json").read_bytes())["records"]
+    }
+)
 ROLES = [
     "supply_condenser_water_temperature",
     "weather_service_air_wet_bulb_temperature",
