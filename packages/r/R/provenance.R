@@ -17,8 +17,16 @@
     method = "radix"
   )
   helpers <- unlist(lapply(c("conformance", "tools"), function(folder) {
-    list.files(file.path(package, folder), pattern = "[.]R$", full.names = TRUE, recursive = TRUE)
+    list.files(file.path(package, folder), pattern = "[.](R|py)$", full.names = TRUE, recursive = TRUE)
   }), use.names = FALSE)
+  snapshot <- file.path(package, "conformance/_generated/source-profile-fixtures.json")
+  if (file.exists(file.path(package, "R/schedule-reset-api.R"))) {
+    if (!file.exists(snapshot) || digest::digest(file = snapshot, algo = "sha256") !=
+        "d9646a2bacef9f1013ae66ebe42d40899c9525108ac220a6f47241ddad2bd53e") {
+      stop("R original source-comparison snapshot differs", call. = FALSE)
+    }
+    helpers <- c(helpers, snapshot)
+  }
   packaged <- list.files(file.path(package, "inst/cards"), pattern = "[.]json$", full.names = TRUE)
   available <- list.files(file.path(root, "rules"),
     pattern = "^card[.]yaml$",
@@ -81,6 +89,25 @@
         digest::digest(file = file.path(directory, name), algo = "sha256"), pins[[name]]
       )) {
         stop("R economizer resource differs", call. = FALSE)
+      }
+    }
+    resources <- c(resources, assets)
+  }
+  if (file.exists(file.path(package, "R/schedule-reset-api.R"))) {
+    directory <- file.path(package, "inst/schedule-reset/_generated")
+    manifest <- file.path(directory, "manifest.json")
+    pin <- "e83a2b7b5e9b83620b115c3e8564b79e54f776c4f42ce1cd947360bdf999172c"
+    if (!file.exists(manifest) || digest::digest(file = manifest, algo = "sha256") != pin) {
+      stop("R schedule/RESET metadata manifest differs", call. = FALSE)
+    }
+    pins <- jsonlite::fromJSON(manifest, simplifyVector = FALSE)$files
+    assets <- list.files(directory, full.names = TRUE, recursive = TRUE)
+    if (!setequal(substring(assets, nchar(directory) + 2L), c("manifest.json", names(pins)))) {
+      stop("incomplete R schedule/RESET metadata closure", call. = FALSE)
+    }
+    for (name in names(pins)) {
+      if (!identical(digest::digest(file = file.path(directory, name), algo = "sha256"), pins[[name]])) {
+        stop("R schedule/RESET metadata bytes differ", call. = FALSE)
       }
     }
     resources <- c(resources, assets)

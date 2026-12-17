@@ -8,7 +8,7 @@ oba_rules <- function() {
     sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline",
     vapply(.oba_source_registry()$rules, `[[`, "", "cardId"), .oba_apar_available_rules(),
     .oba_vp_available_rules(), .oba_ac_available_rules(), .oba_s6_available_rules(),
-    .oba_econ_available_rules()
+    .oba_econ_available_rules(), .oba_sr_available()
   )
 }
 
@@ -90,6 +90,8 @@ oba_describe <- function(rule_id) {
 oba_run <- function(rule_id, data, params = list(), streaming = FALSE, apar_binding = NULL,
                     screening_binding = NULL) {
   if (rule_id %in% .oba_econ_ids()) .oba_econ_generic(rule_id)
+  if (rule_id %in% .oba_sr_ids()) .oba_sr_generic(rule_id)
+  if (rule_id %in% .oba_sr_ids(FALSE)) .oba_sr_generic(rule_id, FALSE)
   card <- oba_describe(rule_id)
   if (rule_id %in% .oba_s6_ids()) {
     return(.oba_s6_public_frame(card, data, params, streaming, screening_binding))
