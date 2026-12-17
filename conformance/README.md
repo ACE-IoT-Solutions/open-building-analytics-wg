@@ -36,7 +36,11 @@ See the [R](../packages/r/README.md), [Axon](../packages/axon/README.md) and
 [CDL](../packages/cdl/README.md) setup instructions before running these commands: R card
 metadata must be synchronized, Axon requires its pinned runtime and compiled library, and CDL
 requires its generated execution artifacts. CI imports their actual reports from their package
-jobs; `make conformance` refreshes Python, Rust and both SQL engines before rebuilding the matrix.
+jobs; `make conformance` refreshes Python, Rust and both SQL engines, then runs
+`make conformance-profiles` before rebuilding the matrix with all six named-profile reports.
+The profile target runs Python and Rust for the registered SZVAV, minimum outdoor air and
+chilled water contracts. PostgreSQL must be available through `OBA_POSTGRES_DSN` for the full
+target; the profile target alone does not require a database.
 These seven reports represent six language columns. Native coverage differs by family and engine;
 the [matrix](matrix.md) is authoritative. In particular, Source PostgreSQL profiles do not imply
 DuckDB support, and draft cards with unavailable implementations remain explicit gaps. The
@@ -44,7 +48,9 @@ DuckDB support, and draft cards with unavailable implementations remain explicit
 coverage from metadata, source review and release acceptance.
 
 Level 1 compares summary status, reason and durations; Level 2 also compares raw and confirmed
-arrays. Every currently implemented runner produces series, so the slice requires Level 2.
+arrays. The global slice requires Level 2. Named profiles have separate manifests and reports:
+SZVAV requires Level 2, while minimum outdoor air and chilled water require aggregate Level 1.
+Their reports establish only those named contracts, never global rule coverage or sample faults.
 Duration tolerances come from each case; booleans, nulls, status and reasons compare exactly.
 The portable SQL profile requires both DuckDB and PostgreSQL reports; cards declaring a bounded
 engine-specific profile require the engines named by that profile. A future summary-only
