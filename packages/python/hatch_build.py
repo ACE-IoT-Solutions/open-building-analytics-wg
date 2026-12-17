@@ -16,7 +16,7 @@ PROFILES = {
     "chilled_water": (
         "bundled-chilled-water",
         "chw-1",
-        "cc8382881f8f270c70946750e8664050e45a3321518cf370a1b59003586807f3",
+        "73103ee110446cf3bad8d1e0a884b9b32adc477484e3936827e33adb6a1db448",
     ),
 }
 

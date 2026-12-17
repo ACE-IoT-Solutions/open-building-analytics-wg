@@ -130,6 +130,7 @@ def prepared(root):
             "registeredContractSha256": sha(contract_body),
             "immutableAuthorityFiles": 933,
             "expectedCaseIdsUnchanged": True,
+            "allLiveCapabilitiesNIM": availability == "metadata_only",
             "liveProfileAvailability": availability,
             "noEvaluatorExecution": True,
             "originalLedgerPreserved": True,
