@@ -8,27 +8,34 @@
   }
   fail <- function(message) .oba_s6_wire_error("invalid_input", message, "/csv")
   if (is.null(points)) fail("Expected scalar-Unicode UTF8 CSV bytes or plain text")
-  cursor <- 1L
+  cursor <- new.env(parent = emptyenv())
+  cursor$at <- 1L
   count <- length(points)
   read_record <- function() {
-    if (cursor > count) return(NULL)
+    if (cursor$at > count) {
+      return(NULL)
+    }
     state <- "record"
-    fields <- list()
-    buffer <- integer(256L)
-    used <- 0L
+    record <- new.env(parent = emptyenv())
+    record$fields <- list()
+    record$buffer <- integer(256L)
+    record$used <- 0L
     append <- function(point) {
-      if (used >= 131072L) fail("CSV field exceeds the source 131072-character limit")
-      used <<- used + 1L
-      if (used > length(buffer)) length(buffer) <<- min(131072L, length(buffer) * 2L)
-      buffer[used] <<- point
+      if (record$used >= 131072L) fail("CSV field exceeds the source 131072-character limit")
+      record$used <- record$used + 1L
+      if (record$used > length(record$buffer)) {
+        length(record$buffer) <- min(131072L, length(record$buffer) * 2L)
+      }
+      record$buffer[record$used] <- point
     }
     field <- function() {
-      fields[[length(fields) + 1L]] <<- .oba_ac_string(head(buffer, used))
-      used <<- 0L
+      record$fields[[length(record$fields) + 1L]] <-
+        .oba_ac_string(head(record$buffer, record$used))
+      record$used <- 0L
     }
-    while (cursor <= count) {
-      point <- points[cursor]
-      cursor <<- cursor + 1L
+    while (cursor$at <= count) {
+      point <- points[cursor$at]
+      cursor$at <- cursor$at + 1L
       if (state == "quoted") {
         if (point == 34L) state <- "after_quote" else append(point)
         next
@@ -40,10 +47,10 @@
       }
       if (point %in% c(10L, 13L)) {
         if (state != "record") field()
-        if (point == 13L && cursor <= count && points[cursor] == 10L) {
-          cursor <<- cursor + 1L
+        if (point == 13L && cursor$at <= count && points[cursor$at] == 10L) {
+          cursor$at <- cursor$at + 1L
         }
-        return(fields)
+        return(record$fields)
       }
       if (point == 44L) {
         field()
@@ -57,7 +64,7 @@
     }
     # Default strict=FALSE accepts an unterminated quoted field at EOF.
     field()
-    fields
+    record$fields
   }
   list(read_record = read_record)
 }
@@ -66,12 +73,18 @@
   points <- .oba_ac_points(value, TRUE)
   whitespace <- c(9:13, 28:32, 133, 160, 5760, 8192:8202, 8232, 8233, 8239, 8287, 12288)
   content <- which(!points %in% whitespace)
-  if (!length(content)) return(NULL)
+  if (!length(content)) {
+    return(NULL)
+  }
   points <- points[seq.int(content[1L], tail(content, 1L))]
-  if (any(points == 0L | points > 127L)) return(NULL)
+  if (any(points == 0L | points > 127L)) {
+    return(NULL)
+  }
   token <- intToUtf8(points)
   pattern <- "\\A[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\z"
-  if (!grepl(pattern, token, perl = TRUE)) return(NULL)
+  if (!grepl(pattern, token, perl = TRUE)) {
+    return(NULL)
+  }
   value <- structure(list(token = token), class = "oba_aircx_number")
   if (is.finite(.oba_ac_number(value, TRUE))) value else NULL
 }
@@ -86,7 +99,9 @@
     for (i in seq_along(header)) {
       if (i > 1L && any(vapply(header[seq_len(i - 1L)], function(key) {
         .oba_ac_equal(header[[i]], key)
-      }, FALSE))) valid <- FALSE
+      }, FALSE))) {
+        valid <- FALSE
+      }
     }
   }
   stamp_index <- which(vapply(header, function(key) .oba_ac_equal(key, "timestamp_utc"), FALSE))
@@ -116,7 +131,9 @@
     for (i in seq_along(keys)) {
       value <- if (.oba_ac_equal(keys[[i]], "equipment_id")) {
         cells[[i]]
-      } else .oba_s6_wire_csv_number(cells[[i]])
+      } else {
+        .oba_s6_wire_csv_number(cells[[i]])
+      }
       columns[[i]][row] <- list(value)
     }
   }

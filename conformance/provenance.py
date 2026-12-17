@@ -89,6 +89,7 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         screening_bindings = {
             "python": package / "src/open_building_analytics/source_screening/_bindings",
             "rust": package / "crates/oba-rules/src/source_screening/bindings",
+            "r": package / "inst/source-screening",
         }.get(language)
         if screening_bindings is not None:
             paths.extend(screening_bindings.glob("*.json"))

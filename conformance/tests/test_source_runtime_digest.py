@@ -15,6 +15,18 @@ from conformance.provenance import corpus_digest
         ("rust", "crates/oba-rules/src/openfdd_profile/provenance.json"),
         ("sql", "openfdd_profile/registry.json"),
         ("r", "inst/openfdd-profile/bindings.json"),
+        *[
+            ("r", f"inst/source-screening/{name}.json")
+            for name in (
+                "manifest",
+                "ahu-ducthi",
+                "ahu-satdev",
+                "ahu-simul",
+                "cmd-1",
+                "dmp-1",
+                "vlv-1",
+            )
+        ],
         ("axon", "native/openfdd_profile/bindings.json"),
         *[
             (

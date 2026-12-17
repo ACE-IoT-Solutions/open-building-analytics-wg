@@ -16,7 +16,9 @@
 .oba_s6_wire_has <- function(value, key) .oba_ac_has(value, key, TRUE)
 
 .oba_s6_wire_shape <- function(value, required, optional = character()) {
-  if (!.oba_ac_object(value, TRUE)) return(FALSE)
+  if (!.oba_ac_object(value, TRUE)) {
+    return(FALSE)
+  }
   keys <- .oba_s6_wire_keys(value)
   allowed <- c(required, optional)
   all(vapply(required, function(key) .oba_s6_wire_has(value, key), FALSE)) &&
@@ -39,7 +41,9 @@
 
 .oba_s6_wire_cell <- function(value) {
   # CP strings are integer-backed; never pass them to the typed numeric-cell helper.
-  if (!.oba_ac_owned(value, "oba_aircx_number", TRUE)) return(NA_real_)
+  if (!.oba_ac_owned(value, "oba_aircx_number", TRUE)) {
+    return(NA_real_)
+  }
   number <- .oba_ac_number(value, TRUE)
   if (is.finite(number)) number else NA_real_
 }

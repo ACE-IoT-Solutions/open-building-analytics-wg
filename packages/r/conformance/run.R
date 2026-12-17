@@ -12,6 +12,12 @@ option <- function(name, default = NULL) {
 root <- normalizePath(option("--root", "."), mustWork = TRUE)
 out <- option("--out")
 if (is.null(out)) stop("--out is required")
+diagnostics_out <- option("--diagnostics-out")
+if (!is.null(diagnostics_out) && identical(
+  normalizePath(out, mustWork = FALSE), normalizePath(diagnostics_out, mustWork = FALSE)
+)) {
+  stop("--out and --diagnostics-out must use different paths")
+}
 if (file.exists(out)) unlink(out)
 namespace <- asNamespace("openbuildinganalytics")
 if (!exists(".oba_assert_source", envir = namespace, inherits = FALSE)) {
@@ -38,10 +44,14 @@ if (length(setdiff(claimed, native_rules()))) {
 if (!length(claimed)) stop("not_implemented: selected catalog cards have no native R capability")
 ids <- native_rules()[native_rules() %in% claimed]
 folders <- stats::setNames(
-  c(sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline", sprintf("openfdd/fc%d", 1:15),
-    sprintf("apar/r%02d", 1:28)),
-  c(sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline", sprintf("openfdd.fc%d", 1:15),
-    sprintf("apar.r%02d", 1:28))
+  c(
+    sprintf("g36.mzvav/fc%02d", 1:15), "oba/sensor-flatline", sprintf("openfdd/fc%d", 1:15),
+    sprintf("apar/r%02d", 1:28)
+  ),
+  c(
+    sprintf("g36.mzvav.fc%02d", 1:15), "oba.sensor.flatline", sprintf("openfdd.fc%d", 1:15),
+    sprintf("apar.r%02d", 1:28)
+  )
 )
 load <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)
 logical_series <- function(values) {
@@ -49,11 +59,26 @@ logical_series <- function(values) {
 }
 results <- list()
 identities <- character()
+screening_actuals <- list()
+source(file.path(root, "packages/r/conformance/screening-compare.R"))
+source(file.path(root, "packages/r/conformance/screening.R"))
 source(file.path(root, "packages/r/conformance/vpacc.R"))
 source(file.path(root, "packages/r/conformance/aircx-codec.R"))
 source(file.path(root, "packages/r/conformance/aircx-authority.R"))
 source(file.path(root, "packages/r/conformance/aircx.R"))
 for (id in ids) {
+  if (!is.null(native_describe(id)$pipeline$sourceScreening)) {
+    batch <- screening_conformance(root, id, namespace)
+    keys <- vapply(batch, function(row) paste(row$ruleId, row$caseId, sep = "/"), "")
+    if (anyDuplicated(keys) || any(keys %in% identities)) {
+      stop("duplicate source-screening conformance identity")
+    }
+    identities <- c(identities, keys)
+    screening_actuals <- c(screening_actuals, attr(batch, "screeningActuals"))
+    attr(batch, "screeningActuals") <- NULL
+    results <- c(results, batch)
+    next
+  }
   if (!is.null(native_describe(id)$pipeline$aircx)) {
     batch <- aircx_conformance(root, id, namespace)
     keys <- vapply(batch, function(row) paste(row$ruleId, row$caseId, sep = "/"), "")
@@ -88,8 +113,11 @@ for (id in ids) {
     identity <- paste(id, test$id, sep = "/")
     if (identity %in% identities) stop("duplicate conformance case identity")
     identities <- c(identities, identity)
-    expected <- if (apar) apar_load(file.path(folder, "expected.json")) else
+    expected <- if (apar) {
+      apar_load(file.path(folder, "expected.json"))
+    } else {
       load(file.path(folder, "expected.json"))
+    }
     source_profile <- !is.null(native_describe(id)$pipeline$profile)
     apar <- !is.null(native_describe(id)$pipeline$apar)
     params <- test$params
@@ -99,7 +127,8 @@ for (id in ids) {
       base::get(".oba_apar_binding", envir = namespace)(test$aparBinding, contract)
       inputs <- base::get(".oba_apar_csv", envir = namespace)(file.path(folder, "input.csv"))
       actual <- base::get(
-        ".oba_apar_transport_evaluate", envir = namespace
+        ".oba_apar_transport_evaluate",
+        envir = namespace
       )(
         id, inputs, test$aparBinding, params
       )
@@ -146,6 +175,13 @@ base::get(".oba_assert_source", envir = namespace, inherits = FALSE)(root)
 report <- list(language = "r", corpusDigest = initial_digest, results = results)
 dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
 jsonlite::write_json(report, out, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
+if (!is.null(diagnostics_out)) {
+  dir.create(dirname(diagnostics_out), recursive = TRUE, showWarnings = FALSE)
+  jsonlite::write_json(screening_actuals, diagnostics_out,
+    auto_unbox = TRUE,
+    pretty = TRUE, null = "null", na = "null", digits = NA
+  )
+}
 passed <- sum(vapply(results, `[[`, FALSE, "pass"))
 cat(sprintf("R conformance: %d/%d passed\n", passed, length(results)))
 if (!length(results) || passed != length(results)) quit(status = 1L)

@@ -48,7 +48,7 @@ test_that("S6 deferred clocks retain integer tokens beyond binary64", {
   for (control in .oba_ac_array(.oba_s6_wire_get(packet, "invalidClockTokens"), TRUE)) {
     kind <- .oba_s6_wire_get(control, "kind")
     token <- .oba_ac_character(.oba_s6_wire_get(control, "valueToken"), TRUE)
-    stamp <- .oba_ac_json_parse(paste0('{"kind":', .oba_ac_quote(kind), ',"value":', token, '}'))
+    stamp <- .oba_ac_json_parse(paste0('{"kind":', .oba_ac_quote(kind), ',"value":', token, "}"))
     code <- if (.oba_ac_equal(kind, "Utc")) "timestamp_precision" else "invalid_timestamp"
     s6_wire_refusal(.oba_s6_wire_tick(stamp, 1L), code, "/rows/0/timestamp_utc")
   }
@@ -73,7 +73,8 @@ test_that("S6 scalar UTF8 and shadowed invalid JSON strings are validated", {
   for (text in c('{"x":"\\ud800","x":1}', '"\\udfff"', "[1,]")) {
     s6_wire_refusal(.oba_s6_wire_parse(text, "/request"), "invalid_input", "/request")
   }
-  s6_wire_refusal(.oba_s6_wire_parse(as.raw(c(192L, 128L)), "/request"),
+  s6_wire_refusal(
+    .oba_s6_wire_parse(as.raw(c(192L, 128L)), "/request"),
     "invalid_input", "/request"
   )
   value <- .oba_s6_wire_parse('"\\u0000\\ud83d\\ude00"', "/request")
@@ -83,11 +84,11 @@ test_that("S6 scalar UTF8 and shadowed invalid JSON strings are validated", {
   expect_equal(.oba_s6_wire_cell(.oba_s6_wire_parse(
     structure("2", class = "json"), "/request"
   )), 2)
-  s6_wire_refusal(.oba_s6_wire_parse(structure(list(token = "2"),
-    class = "oba_aircx_number"
-  ), "/request"), "invalid_input", "/request")
+  forged <- structure(list(token = "2"), class = "oba_aircx_number")
+  s6_wire_refusal(.oba_s6_wire_parse(forged, "/request"), "invalid_input", "/request")
   expect_silent(.oba_s6_wire_parse(paste0(strrep("[", 127L), strrep("]", 127L)), "/request"))
-  s6_wire_refusal(.oba_s6_wire_parse(paste0(strrep("[", 128L), strrep("]", 128L)),
+  s6_wire_refusal(.oba_s6_wire_parse(
+    paste0(strrep("[", 128L), strrep("]", 128L)),
     "/request"
   ), "invalid_input", "/request")
 })
@@ -96,8 +97,10 @@ test_that("S6 NUL identities and pointer keys remain owned codepoints", {
   definition <- .oba_s6_definition("openfdd.ahu-ducthi")
   roles <- vapply(definition$roles$required, function(x) x$name, "")
   mapping <- paste0('"', roles, '":"', roles, '"', collapse = ",")
-  text <- paste0('{"equipmentId":"\\u0000","resolvedProofProvenance":"p\\u0000",',
-    '"sourceRoleColumns":{', mapping, '}}')
+  text <- paste0(
+    '{"equipmentId":"\\u0000","resolvedProofProvenance":"p\\u0000",',
+    '"sourceRoleColumns":{', mapping, "}}"
+  )
   binding <- .oba_s6_wire_binding(definition, .oba_ac_json_parse(text))
   expect_identical(.oba_ac_points(.oba_s6_wire_get(binding, "equipmentId"), TRUE), 0L)
   key <- .oba_ac_string(c(47L, 0L, 126L))
@@ -108,10 +111,16 @@ test_that("S6 NUL identities and pointer keys remain owned codepoints", {
 
 test_that("S6 configuration refusals precede forcing CSV bytes", {
   touched <- FALSE
-  s6_wire_refusal(.oba_s6_wire_csv("openfdd.ahu-ducthi", {
-    touched <- TRUE
-    stop("CSV must remain lazy")
-  }, '{"params":{"unknown\\u0000":1},"screeningBinding":null}'),
-  "invalid_parameter", .oba_ac_string(c(utf8ToInt("/params/unknown"), 0L)))
+  s6_wire_refusal(
+    .oba_s6_wire_csv(
+      "openfdd.ahu-ducthi",
+      {
+        touched <- TRUE
+        stop("CSV must remain lazy")
+      },
+      '{"params":{"unknown\\u0000":1},"screeningBinding":null}'
+    ),
+    "invalid_parameter", .oba_ac_string(c(utf8ToInt("/params/unknown"), 0L))
+  )
   expect_false(touched)
 })

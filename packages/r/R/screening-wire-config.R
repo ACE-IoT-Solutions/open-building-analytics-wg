@@ -1,5 +1,7 @@
 .oba_s6_wire_parameters <- function(definition, value) {
-  if (is.null(value)) return(.oba_s6_parameters(definition, list()))
+  if (is.null(value)) {
+    return(.oba_s6_parameters(definition, list()))
+  }
   if (!.oba_ac_object(value, TRUE)) {
     .oba_s6_wire_error("invalid_parameter", "Expected a parameter mapping", "/params")
   }

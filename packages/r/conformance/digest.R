@@ -4,10 +4,14 @@ corpus_digest <- function(root) {
   cards <- files(file.path(root, "rules"))
   cards <- cards[basename(cards) == "card.yaml"]
   for (card in cards) {
-    paths <- c(paths, card, files(file.path(dirname(card), "vectors")),
-               files(file.path(dirname(card), "native-vectors")))
+    paths <- c(
+      paths, card, files(file.path(dirname(card), "vectors")),
+      files(file.path(dirname(card), "native-vectors"))
+    )
   }
-  paths <- c(paths, file.path(root, c("conformance/provenance.py", "conformance/results.schema.json")))
+  paths <- c(paths, file.path(root, c(
+    "conformance/provenance.py", "conformance/results.schema.json"
+  )))
   common_aircx <- file.path(root, "conformance/aircx.py")
   if (file.exists(common_aircx)) paths <- c(paths, common_aircx)
   common_economizer <- file.path(root, "conformance/economizer.py")
@@ -19,7 +23,10 @@ corpus_digest <- function(root) {
   inventory <- file.path(root, "conformance/schedule_runtime_authority.json")
   if (!file.exists(inventory)) stop("Missing shared schedule authority context")
   pins <- jsonlite::fromJSON(inventory, simplifyVector = FALSE)
-  if (digest::digest(file = inventory, algo = "sha256") != "8b7ac80b6180bd2283f142be5d03fb661dbf3ad1fa49b326064b0e23b2f628be") {
+  if (
+    digest::digest(file = inventory, algo = "sha256") !=
+      "8b7ac80b6180bd2283f142be5d03fb661dbf3ad1fa49b326064b0e23b2f628be"
+  ) {
     stop("Schedule authority inventory checksum mismatch")
   }
   for (name in names(pins)) {
@@ -28,8 +35,10 @@ corpus_digest <- function(root) {
       stop(paste("Schedule authority checksum mismatch:", name))
     }
   }
-  paths <- c(paths, inventory, file.path(root, names(pins)),
-             file.path(root, "conformance/schedule_runtime.py"))
+  paths <- c(
+    paths, inventory, file.path(root, names(pins)),
+    file.path(root, "conformance/schedule_runtime.py")
+  )
   if (!file.exists(tail(paths, 1))) stop("Missing shared schedule authority helper")
   for (name in c("vpacc-rich-hand-contracts", "vpacc-rich-supplement")) {
     directory <- file.path(root, "docs/evidence", name, "_generated")
@@ -40,9 +49,13 @@ corpus_digest <- function(root) {
   }
   package <- files(file.path(root, "packages/r"))
   package <- package[grepl("[.](py|sql|rs|R|r|axon|fan|xeto|mo|cxf|toml)$", package)]
-  package <- package[!grepl("/(target|node_modules|__pycache__|[.]venv|build|dist|[.]Rcheck|pkg|data)/", package)]
+  package <- package[!grepl(
+    "/(target|node_modules|__pycache__|[.]venv|build|dist|[.]Rcheck|pkg|data)/", package
+  )]
   source_binding <- file.path(root, "packages/r/inst/openfdd-profile/bindings.json")
   if (file.exists(source_binding)) paths <- c(paths, source_binding)
+  screening <- file.path(root, "packages/r/inst/source-screening")
+  paths <- c(paths, list.files(screening, pattern = "[.]json$", full.names = TRUE))
   source(file.path(root, "packages/r/conformance/unitary-authority.R"), local = TRUE)
   paths <- c(paths, package, unitary_authority_paths(root))
   paths <- paths[!grepl("/__pycache__/", paths)]

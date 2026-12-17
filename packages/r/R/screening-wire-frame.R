@@ -49,7 +49,9 @@
   selected <- lapply(roles, function(role) {
     if (.oba_s6_wire_has(mapping, role)) {
       .oba_ac_array(.oba_s6_wire_get(columns, role), TRUE)
-    } else rep(list(NULL), length(stamps))
+    } else {
+      rep(list(NULL), length(stamps))
+    }
   })
   rows <- lapply(seq_along(stamps), function(i) {
     stats::setNames(lapply(selected, function(column) .oba_s6_wire_cell(column[[i]])), roles)
