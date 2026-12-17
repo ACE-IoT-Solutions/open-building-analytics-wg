@@ -34,7 +34,9 @@ test_that("catalog and actual native dispatch include admitted Source and APAR f
   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
   expect_setequal(
     setdiff(catalog, native),
-    c("openfdd.oa-1", "openfdd.chw-1", unitary, screening, aircx, economizer, reset_trim, schedule)
+    c(
+      "openfdd.oa-1", "openfdd.chw-1", unitary, screening, aircx, economizer, reset_trim, schedule
+    )
   )
   expect_true(all(native %in% catalog))
   expect_true(all(apar %in% native))
