@@ -41,6 +41,10 @@ def canonical_sha(document):
 
 def before_schedule(document, kind):
     """Reject every unreviewed mutation before projecting a historical proof."""
+    if kind == "roles":
+        from scripts.chilled_water.custody import before_chilled_water_roles
+
+        document = before_chilled_water_roles(document)
     filename, prior, admitted = PINS[kind]
     actual = canonical_sha(document)
     if actual == prior:
@@ -55,6 +59,17 @@ def preceding_cards(root, cards):
     """Peel validated OA metadata, then only the four pinned schedule additions."""
     from scripts.minimum_oa.validate import validate
 
+    chw = root / "rules/openfdd/chw-1/card.yaml"
+    if chw in cards:
+        from scripts.chilled_water.validate import validate as validate_chw
+
+        assert (
+            hashlib.sha256(chw.read_bytes()).hexdigest()
+            == "ab678d40c82f0a49cea69ab4e05db655516fad646a9d1cf2200d251d99ba8f07"
+        )
+        result = validate_chw(root)
+        assert result["cases"] == 66 and result["availability"] == "metadata_only"
+        cards = [path for path in cards if path != chw]
     oa = root / "rules/openfdd/oa-1/card.yaml"
     if oa in cards:
         assert hashlib.sha256(oa.read_bytes()).hexdigest() in {
@@ -122,6 +137,10 @@ def copy_custody_inputs(source, target):
         preimage = source / PREIMAGES / relative
         if preimage.is_file():
             paths.add(preimage)
+    if (source / "rules/openfdd/chw-1/card.yaml").is_file():
+        from scripts.chilled_water.validate import metadata_paths
+
+        paths.update(metadata_paths(source))
     for path in paths:
         destination = target / path.relative_to(source)
         if destination.is_file() and destination.read_bytes() == path.read_bytes():

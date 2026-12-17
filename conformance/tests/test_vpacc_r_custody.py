@@ -94,7 +94,9 @@ def test_schema_projection_is_exact_and_unknown_mutations_remain_visible():
     from scripts.vpacc_r_custody import SCHEMA_BEFORE, before_vpacc_r, canonical_sha
 
     current = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
-    assert canonical_sha(before_vpacc_r(current)) == SCHEMA_BEFORE
+    from scripts.chilled_water.custody import before_chilled_water
+
+    assert canonical_sha(before_vpacc_r(before_chilled_water(current))) == SCHEMA_BEFORE
     changed = deepcopy(current)
     changed["title"] = "Unreviewed"
     assert before_vpacc_r(changed) == changed

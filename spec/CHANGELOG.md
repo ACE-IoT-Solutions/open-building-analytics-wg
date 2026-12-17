@@ -1,5 +1,17 @@
 # Specification changes
 
+## 0.6.0 — additive unavailable CHW-1 exact aggregate metadata
+
+Adds the separately named CHW low-temperature-rise Level 1 profile, ten explicit
+transport/binding/result schemas, a closed case schema and 66 byte-exact independent
+case projections. The new numeric chilled-water vocabulary keeps existing Boolean
+roles and Celsius source roles unchanged. Source-history grouping/sorting and
+nullable source keys remain separate from qualified hardware identity. No sample
+states, commissioned controls, source-unit/SI universal equivalence or language
+availability are inferred. All six global and profile records start unavailable;
+Python/Rust schema alternatives permit later exact qualified profile entrypoints.
+Every older schema branch is preserved by an exact reversible migration guard.
+
 ## Unreleased — portable VPACC lexical input boundaries
 
 The [transport amendment](vpacc/transport.md) requires lossless Unicode-scalar

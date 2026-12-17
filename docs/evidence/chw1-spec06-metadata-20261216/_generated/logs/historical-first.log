@@ -1,0 +1,47 @@
+........................................................................ [ 13%]
+...F.................................................................... [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 96%]
+............F...                                                         [100%]
+=================================== FAILURES ===================================
+__ test_metadata_catalogs_include_all_definitions_with_explicit_capabilities ___
+
+    def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
+        from conformance.tests.reset_trim_admission_support import prove_admission
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_source_catalog_admission.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-oa1-contract-draft-20261216')
+
+    def prove_admission(root):
+        """Prove all old content plus exactly two reviewed new procedural source cards."""
+        cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+        documents = {read(path)["id"]: path for path in cards}
+>       assert len(cards) == len(documents) == 112 and IDS <= documents.keys()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+conformance/tests/reset_trim_admission_support.py:191: AssertionError
+_____ test_schema_projection_is_exact_and_unknown_mutations_remain_visible _____
+
+    def test_schema_projection_is_exact_and_unknown_mutations_remain_visible():
+        from scripts.vpacc_r_custody import SCHEMA_BEFORE, before_vpacc_r, canonical_sha
+    
+        current = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+>       assert canonical_sha(before_vpacc_r(current)) == SCHEMA_BEFORE
+E       AssertionError: assert '3560a4ac97f0...81c4502369030' == '5e31b43a5b9c...85cffa517d965'
+E         
+E         - 5e31b43a5b9cdf7f74bebf884e8e7af8cd92227f37c85e42e5c85cffa517d965
+E         + 3560a4ac97f00e68eece2d2b4e493d893250c6afe0c798a9bd781c4502369030
+
+conformance/tests/test_vpacc_r_custody.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_source_catalog_admission.py::test_metadata_catalogs_include_all_definitions_with_explicit_capabilities
+FAILED conformance/tests/test_vpacc_r_custody.py::test_schema_projection_is_exact_and_unknown_mutations_remain_visible
+2 failed, 518 passed in 159.31s (0:02:39)

@@ -61,6 +61,7 @@ export type CanonicalRule = Rule & {
     | { resetTrim: unknown }
     | { scheduleRuntime: unknown }
     | { minimumOutdoorAir: unknown }
+    | { chilledWaterLowDelta: unknown }
   >;
 };
 /** Metadata distinction only; never evaluate source AST or timing in the browser. */
@@ -73,6 +74,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
     !("aircx" in rule.pipeline) &&
     !("scheduleRuntime" in rule.pipeline) &&
     !("resetTrim" in rule.pipeline) &&
-    !("minimumOutdoorAir" in rule.pipeline)
+    !("minimumOutdoorAir" in rule.pipeline) &&
+    !("chilledWaterLowDelta" in rule.pipeline)
   );
 }
