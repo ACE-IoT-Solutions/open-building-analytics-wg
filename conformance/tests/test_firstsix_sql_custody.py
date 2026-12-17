@@ -24,9 +24,12 @@ def test_exact_six_projection_is_separate_from_fourteen_unitary_profiles(relativ
     card = json.loads(before_r_screening_card(ROOT, relative, current_body))
     assert card["revision"] == 3 and card["status"] == "draft"
     assert not validate_card(json.loads(current_body), ROOT)
-    assert current_body == (
-        ROOT / "packages/sql/source_screening/catalog" / (card["id"][8:] + ".json")
-    ).read_bytes()
+    assert (
+        current_body
+        == (
+            ROOT / "packages/sql/source_screening/catalog" / (card["id"][8:] + ".json")
+        ).read_bytes()
+    )
 
 
 @pytest.mark.parametrize(
