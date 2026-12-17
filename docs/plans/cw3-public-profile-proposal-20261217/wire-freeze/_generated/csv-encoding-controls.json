@@ -1,0 +1,54 @@
+[
+  {
+    "id": "null-key",
+    "decodedCell": "null",
+    "expectedSourceKey": null
+  },
+  {
+    "id": "empty-key",
+    "decodedCell": "\"\"",
+    "expectedSourceKey": ""
+  },
+  {
+    "id": "literal-null-key",
+    "decodedCell": "\"null\"",
+    "expectedSourceKey": "null"
+  },
+  {
+    "id": "literal-backslash-N-key",
+    "decodedCell": "\"\\\\N\"",
+    "expectedSourceKey": "\\N"
+  },
+  {
+    "id": "unicode-key",
+    "decodedCell": "\"\\ud83d\\ude80\"",
+    "expectedSourceKey": "🚀"
+  },
+  {
+    "id": "number-key-refusal",
+    "decodedCell": "1",
+    "expected": {
+      "code": "csv_cell",
+      "path": "/csv/rows/0/sourceEquipmentKey"
+    }
+  },
+  {
+    "id": "numeric-text-refusal",
+    "decodedCell": "\"1\"",
+    "numericColumn": true,
+    "expected": {
+      "code": "csv_cell",
+      "path": "/csv/rows/0/supply_condenser_water_temperature"
+    }
+  },
+  {
+    "id": "mapping-escaped-duplicate-before-missing-csv",
+    "mappingRaw": "{\"columns\":{\"x\":1,\"\\u0078\":2}}",
+    "csvPath": "owned-does-not-exist.csv",
+    "expected": {
+      "code": "mapping_json",
+      "path": ""
+    },
+    "csvTouches": 0
+  }
+]

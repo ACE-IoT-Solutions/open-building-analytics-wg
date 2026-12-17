@@ -1,0 +1,101 @@
+[
+  {
+    "id": "healthy-bound-full",
+    "request": "bound/healthy-bound-full/request.json",
+    "sha256": "68014d577fb83e42f75c4c2b160c8d73cef50096bfcf2f04435e87f56f1a08e4",
+    "expected": {
+      "profileId": "openfdd-condenser-water-postgres-16b34032-v1",
+      "ruleId": "openfdd.cw-apr-1",
+      "equipmentId": "cw3-public-hand-cw-apr-1-healthy-0",
+      "sourceEquipmentId": "CW-HAND",
+      "aggregate": {
+        "equipment_id": "CW-HAND",
+        "fault_hours": "0.00000000000000000000",
+        "covered_hours": "0.41666666666666666667",
+        "active_hours": "0.41666666666666666667",
+        "fault_pct": "0.00000000000000000000"
+      }
+    },
+    "scope": "full bound wrapper of original healthy aggregate, no new science",
+    "sourceReference": "source-wire/cw-apr-1/healthy/expected.json"
+  },
+  {
+    "id": "empty-bound-full",
+    "request": "bound/empty-bound-full/request.json",
+    "sha256": "d1b537ff5ef4865490545391b7b23df7e0e60cd5d0c70a99c018a137a7f69929",
+    "expected": {
+      "profileId": "openfdd-condenser-water-postgres-16b34032-v1",
+      "ruleId": "openfdd.cw-apr-1",
+      "equipmentId": "cw3-public-hand-cw-apr-1-healthy-0",
+      "sourceEquipmentId": "CW-HAND",
+      "aggregate": null
+    },
+    "scope": "source empty has no group; one explicit physical bound wrapper, no zero aggregate fabricated",
+    "sourceReference": "source-wire/cw-apr-1/empty/expected.json"
+  },
+  {
+    "id": "reverse-clock",
+    "request": "bound/reverse-clock/request.json",
+    "sha256": "d169ee67ef4879ed9196dbd29a23f70c5e983d2344c63be6f572b9073beed045",
+    "expected": {
+      "code": "timestamp",
+      "path": "/timestampUtc/1"
+    },
+    "scope": "code/path only; no aggregate output assertion",
+    "sourceReference": "source-wire/cw-apr-1/healthy/expected.json"
+  },
+  {
+    "id": "duplicate-clock",
+    "request": "bound/duplicate-clock/request.json",
+    "sha256": "c821c61c7533b9d441ccc33b923d0029618b25a0cc931bc5dbef80de8de23021",
+    "expected": {
+      "code": "timestamp",
+      "path": "/timestampUtc/1"
+    },
+    "scope": "code/path only; no aggregate output assertion",
+    "sourceReference": "source-wire/cw-apr-1/healthy/expected.json"
+  },
+  {
+    "id": "unequal-column",
+    "request": "bound/unequal-column/request.json",
+    "sha256": "44334d5b59e499fbf3bbd86d5adfc15b442d550bcc62625b78cf27d9338719f8",
+    "expected": {
+      "code": "columns",
+      "path": "/columns/supply_condenser_water_temperature"
+    },
+    "scope": "code/path only; no aggregate output assertion",
+    "sourceReference": "source-wire/cw-apr-1/healthy/expected.json"
+  },
+  {
+    "id": "missing-required-binding",
+    "request": "bound/missing-required-binding/request.json",
+    "sha256": "44ed46c6fb0a0505bd0f6f5e4d5ea7bd445e4ba165b2b8674d436f36eae51496",
+    "expected": {
+      "code": "binding",
+      "path": "/binding/roles/supply_condenser_water_temperature"
+    },
+    "scope": "code/path only; no aggregate output assertion",
+    "sourceReference": "source-wire/cw-apr-1/healthy/expected.json"
+  },
+  {
+    "id": "unbound-nonnull-proof",
+    "request": "bound/unbound-nonnull-proof/request.json",
+    "sha256": "ed9642256d667280b8330e3326a9a06a2293bf7dd93fd8353e30f5b0d8f70983",
+    "expected": {
+      "code": "columns",
+      "path": "/columns/pump_operating_status/0"
+    },
+    "scope": "code/path only; no aggregate output assertion",
+    "sourceReference": "source-wire/cw-apr-1/healthy/expected.json"
+  },
+  {
+    "id": "optional-explicit-unbound-null",
+    "request": "bound/optional-explicit-unbound-null/request.json",
+    "sha256": "9d8b4fd67e39fec8b74dcb7c51ac0a0904b97cd7d0237a580612856fabf85d36",
+    "expected": {
+      "admitted": true
+    },
+    "scope": "explicit optional NULL binding and allNULL column, admission only",
+    "sourceReference": "source-wire/cw-apr-1/healthy/expected.json"
+  }
+]

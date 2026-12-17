@@ -1,7 +1,7 @@
 # CW3 public aggregate profile proposal
 
-Proposal only. No card, schema, role, native code, authority, expected result or
-capability changes are authorized by this checkpoint. The existing three private
+Proposal only. This checkpoint itself changes no card, schema, role, native code, authority,
+expected science result or capability; already authorized plan work continues. The existing three private
 kernels and every original hand/source/probe epoch remain immutable. This advances
 C3/M4 after its C2/F5/M1 prerequisites; it does not replace their acceptance gates.
 The present35 represented Open-FDD cards still leave54 missing identities. Registering
@@ -153,8 +153,8 @@ upstream ambiguity is explicitly excluded, not given an invented golden. Bound
 clocks are strictly increasing; histories preserve source grouping/sorting.
 
 Predeclare priority: fixed physical profile availability, exact selector, raw
-transport/strict decode, closed request identity/adapter/units, physical bindings
-and all per-key identities, clocks/column shape/kinds, ordered tuner adapter,
+transport/strict decode, closed request identity/adapter/units, physical bindings,
+then original-order per-row shape/source identity/clocks/column kinds, ordered tuner adapter,
 SI conversion, then source arithmetic. Within data admission preserve row/role
 order and original paths. The tuner adapter separately preserves original
 alias/new-name precedence and retired/unknown/multi-error order. Public diagnostic
