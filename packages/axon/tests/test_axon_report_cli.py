@@ -32,18 +32,34 @@ def selected(tmp_path):
     from conformance.schedule_runtime import copy_context
 
     copy_context(ROOT, target)
+    apar_paths = {ROOT / f"rules/apar/r{number:02}/card.yaml" for number in range(1, 29)}
+    assert all(path.is_file() for path in apar_paths)
     for path in (ROOT / "rules").rglob("card.yaml"):
         out = target / path.relative_to(ROOT)
         out.parent.mkdir(parents=True, exist_ok=True)
+        if path in apar_paths:
+            # Whole APAR declarations remain byte-exact to the compiled card witness.
+            shutil.copy2(path, out)
+            continue
         card = json.loads(path.read_text())
         card["implementations"]["axon"]["status"] = "not_implemented"
         out.write_text(json.dumps(card))
     return target
 
 
-def call(root, out):
+def call(root, out, pattern="g36.mzvav.*"):
     return subprocess.run(
-        [sys.executable, "-m", "packages.axon.runner", "--root", str(root), "--out", str(out)],
+        [
+            sys.executable,
+            "-m",
+            "packages.axon.runner",
+            "--root",
+            str(root),
+            "--rules",
+            pattern,
+            "--out",
+            str(out),
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -68,7 +84,7 @@ def test_unknown_implemented_claim_is_red(selected, tmp_path):
     case.parent.mkdir(parents=True)
     case.write_text('{"id":"one"}')
     out = tmp_path / "report.json"
-    process = call(selected, out)
+    process = call(selected, out, "test.*")
     assert process.returncode == 1, process.stderr
     rows = json.loads(out.read_text())["results"]
     assert len(rows) == 1 and rows[0]["pass"] is False
@@ -156,7 +172,16 @@ def test_altered_executing_copy_cannot_borrow_imported_runtime_identity(selected
     out = tmp_path / "report.json"
     out.write_text("stale success")
     process = subprocess.run(
-        [sys.executable, str(copied), "--root", str(selected), "--out", str(out)],
+        [
+            sys.executable,
+            str(copied),
+            "--root",
+            str(selected),
+            "--rules",
+            "g36.mzvav.*",
+            "--out",
+            str(out),
+        ],
         cwd=ROOT,
         env=dict(os.environ, PYTHONPATH=str(ROOT)),
         capture_output=True,
