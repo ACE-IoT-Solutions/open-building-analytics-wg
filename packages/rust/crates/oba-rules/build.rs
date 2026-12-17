@@ -19,6 +19,7 @@ fn main() {
     let mut paths = std::collections::BTreeSet::new();
     let mut oa_files = std::collections::BTreeMap::new();
     let (mut oa_card, mut oa_registry) = (None, None);
+    let (mut chw_card, mut chw_manifest) = (None, None);
     for item in inventory["files"].as_array().expect("bundle files") {
         let relative = item["path"].as_str().expect("bundle path");
         assert!(
@@ -48,6 +49,13 @@ fn main() {
             item["sha256"].as_str().unwrap().to_owned(),
         );
         match source {
+            "rules/openfdd/chw-1/card.yaml" => {
+                chw_card = Some(String::from_utf8(bytes.clone()).expect("UTF-8 CHW card"));
+            }
+            "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json" => {
+                chw_manifest =
+                    Some(String::from_utf8(bytes.clone()).expect("UTF-8 CHW membership"));
+            }
             "rules/openfdd/oa-1/card.yaml" => {
                 oa_card = Some(String::from_utf8(bytes.clone()).expect("UTF-8 OA card"));
             }
@@ -97,6 +105,10 @@ fn main() {
         .unwrap(),
     )
     .unwrap();
+    fs::write(
+        PathBuf::from(env::var("OUT_DIR").unwrap()).join("chw1-resources.json"),
+        serde_json::to_vec(&serde_json::json!({"card":chw_card,"registry":&oa_registry,"manifest":chw_manifest,"files":&oa_files})).unwrap(),
+    ).unwrap();
     assert!(!cards.is_empty(), "empty bundled catalog");
     cards.sort_by_key(|card| card["id"].as_str().expect("card id").to_owned());
     for pair in cards.windows(2) {
