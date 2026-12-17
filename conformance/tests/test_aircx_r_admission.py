@@ -46,9 +46,7 @@ def test_semantic_guard_refuses_wrong_r_native_path(tmp_path, status):
 @pytest.mark.parametrize("language", ["sql", "axon", "cdl"])
 def test_other_unimplemented_languages_stay_closed(tmp_path, language):
     path = changed_card(tmp_path, language, "implemented", R_PATH)
-    assert f"C6 native path is not admitted for {language}" in validate_aircx(
-        path, ROOT
-    )
+    assert f"C6 native path is not admitted for {language}" in validate_aircx(path, ROOT)
 
 
 def test_semantic_guard_refuses_nim_nonnull_r_path(tmp_path):

@@ -5,9 +5,7 @@ import json
 from pathlib import Path
 
 R_PATH = "packages/r/R/aircx-api.R"
-PROPOSAL = (
-    "docs/evidence/aircx-r-native-20261216/_generated/combined-card-proposal-lexical"
-)
+PROPOSAL = "docs/evidence/aircx-r-native-20261216/_generated/combined-card-proposal-lexical"
 
 
 def member_span(text, start, wanted):
