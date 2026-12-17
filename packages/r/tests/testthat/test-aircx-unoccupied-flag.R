@@ -1,5 +1,9 @@
 test_that("original unoccupied no-data calendar retains its hand-required quality flag", {
   path <- test_path("fixtures/aircx/_generated/f.json")
+  expect_identical(
+    digest::digest(file = path, algo = "sha256"),
+    "763fe91aa6f487f9826d8be5471c44862c968841875a390c6a02169fe8f26e3a"
+  )
   value <- .oba_ac_json_parse(readBin(path, "raw", n = file.info(path)$size))
   request <- .oba_ac_get(value, "request", TRUE)
   result <- .oba_ac_evaluate(
