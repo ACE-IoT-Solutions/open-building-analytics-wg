@@ -124,3 +124,41 @@ After successful both-version qualification, prepare portable member/hash custod
 and independent saved-body verification, then a separate production admission
 proposal. Root alone integrates and refreshes global reports. This plan grants
 no package/cohort execution or metadata mutation by itself.
+
+## Shared-schema dependency correction and proposed guard bytes
+
+CHW's closed933 authority includes the complete spec/rule-card.schema.json:
+scripts/chilled_water/prepare_resources.py explicitly sources that member.
+Therefore the R17 schema amendment invalidates the old CHW closure even though
+its projection leaves every CHW schema branch and all numerical code unchanged.
+Before any new combined package qualification, Root must review the exact schema
+projection, recut CHW authority metadata/resources and their gate references, and
+exercise the actual new default artifacts' preaccess/custody refusal gates. Do
+not label the old compiled artifact qualified for these new authority bytes.
+This dependency inspection alone requires no repeated CHW scientific histories.
+All old933 proofs/artifacts remain historical and preserved, not restamped.
+
+OA's qualified1251 dependency policy differs: do not infer its closure from CHW.
+Inspect its actual custody list and prove its untouched members and card/mirror
+pair remain exact. Both CHW and OA use the shared schema in their metadata
+validators, so their real metadata fixtures/all-card validation must still run.
+Also review scripts/firstsix_sql_custody.py and generated web RuleCard types for
+schema consumers; regenerate types if the schema output changes, then read-only
+check. Preserve historical-schema fixtures instead of modifying old witnesses.
+
+The proposal-only `_generated/r17-guard-proposal` directory retains exact current
+before/proposed schema bytes, semantic-validator bytes, a unified proposed.patch
+and a structural receipt. Only the R node at
+/allOf/0/else/then/properties/implementations/properties/r changes; restoring that
+old node gives the complete old parsed schema. The semantic validator adds one
+exact R path. No canonical source was changed. This proposal is based on the
+retained pre-CHW checkout; recut it against Root's final incoming CHW schema and
+prove the same one-node projection before applying anything.
+
+Affected test scopes include conformance/tests/test_aircx_metadata_schema.py,
+test_aircx_content.py, test_chilled_water_metadata.py, test_minimum_oa_metadata.py,
+the actual schema/custody negative controls, generated type checks and all-card
+validation. The existing AIRCx historical-schema test currently observes the
+family branch directly, so a new explicit R-admission projection helper/negative
+controls may be needed; retain old assertions after the reviewed projection.
+No blanket expected-fixture update or scientific expected rewrite is allowed.
