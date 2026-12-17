@@ -1,4 +1,4 @@
-/** Actual immutable downloads and explicit physical-NIM teaching UI; no evaluator substituted. */
+/** Actual immutable downloads and explicit global-NIM/profile-available teaching UI; no evaluator substituted. */
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -71,7 +71,7 @@ test("published schema and v3 contract downloads preserve source bytes", async (
 });
 for (const n of Array.from({ length: 14 }, (_, i) => i + 2)) {
   const id = `g36.szvav.fc${String(n).padStart(2, "0")}`;
-  test(`${id} explicit readonly profile hides legacy defaults and creates no worker`, async ({
+  test(`${id} profile source browsing hides legacy defaults and creates no worker`, async ({
     page,
   }) => {
     let workers = 0;
@@ -88,7 +88,7 @@ for (const n of Array.from({ length: 14 }, (_, i) => i + 2)) {
       exact: true,
     });
     await expect(section).toContainText(
-      "Native Rust SZVAV evaluation is unavailable",
+      "Global status remains not implemented",
     );
     await expect(section).toContainText(
       "Supplied-state execution is unsupported",
@@ -102,8 +102,16 @@ for (const n of Array.from({ length: 14 }, (_, i) => i + 2)) {
         exact: true,
       }),
     ).toHaveCount(0);
-    await expect(page.locator("textarea,input[type=file]")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Evaluate/ })).toHaveCount(0);
+    await expect(section.getByLabel("Original SZVAV request JSON")).toHaveValue(
+      "",
+    );
+    await expect(section.getByLabel("Local SZVAV JSON file")).toBeVisible();
+    await expect(
+      section.getByRole("button", {
+        name: "Evaluate native SZVAV",
+        exact: true,
+      }),
+    ).toBeDisabled();
     await section
       .getByText("All original native examples and downloads", { exact: true })
       .click();
@@ -124,7 +132,7 @@ for (const n of Array.from({ length: 14 }, (_, i) => i + 2)) {
   });
 }
 
-test("readonly source links remain keyboard accessible at mobile200percent", async ({
+test("source links remain keyboard accessible at mobile200percent", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -142,9 +150,7 @@ test("readonly source links remain keyboard accessible at mobile200percent", asy
     name: "SZVAV derived profile source examples",
     exact: true,
   });
-  await expect(section).toContainText(
-    "Native Rust SZVAV evaluation is unavailable",
-  );
+  await expect(section).toContainText("Global status remains not implemented");
   await section
     .getByText("Recursive schemas, diagnostic policies and authority pins", {
       exact: true,

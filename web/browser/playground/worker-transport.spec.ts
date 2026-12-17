@@ -23,7 +23,10 @@ const profiles = cards.map((c) => ({
 const workerPath = `/assets/${readdirSync("dist/assets").find((p) => /^playground\.worker-.*\.js$/.test(p))!}`;
 let diagnostics: ReturnType<typeof pythonDiagnostics>;
 test.beforeAll(() => {
-  diagnostics = pythonDiagnostics();
+  diagnostics = [
+    ...pythonDiagnostics("g36.mzvav.*"),
+    ...pythonDiagnostics("oba.sensor.flatline"),
+  ];
 });
 test("992 nonempty literal cases preserve native outcomes/diagnostics via CSV; 13 empty datasets fail closed", async ({
   page,

@@ -44,11 +44,10 @@ make conformance
 make web
 ```
 
-The native [R package](packages/r/README.md) implements all fifteen multi-zone G36 conditions
-and flatline, plus operating-state classification and independent-window utilities. Both pinned
-current and previous-minor runtimes pass clean package checks and the shared vectors;
-[local evidence](docs/evidence/r/r2/native-r2.md) records the exact scope. Further families and
-package distribution retain their own gates.
+The native [R package](packages/r/README.md) currently passes 2,455 normal cases across
+85 rules. The same source package passes checks and installed consumers on both pinned current
+and previous R versions; [qualification evidence](docs/evidence/r-screening-admission-20261217/CANONICAL-QUALIFICATION.md)
+records the exact scope. Further families and package distribution retain their own gates.
 
 The cross-engine conformance gate needs PostgreSQL 14 or later and `OBA_POSTGRES_DSN`;
 see the [SQL setup](packages/sql/README.md). The browser gate also needs the pinned WASM

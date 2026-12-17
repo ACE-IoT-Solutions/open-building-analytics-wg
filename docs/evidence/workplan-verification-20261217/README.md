@@ -36,8 +36,9 @@ packages remain untested. Broader family completion and registry publication
 remain separate requirements.
 
 The current portal production build, unit/type/lint/format and worker-boundary
-checks pass; full browser and mounted-path verification are ongoing. Initial
-browser setup failures and the subsequently corrected table selector are retained.
+checks pass. The [browser recovery receipt](../web-build-recovery-20261217/README.md)
+records 341 passing main browser tests and separately passing corrected mounted-path
+acceptance. Initial setup and test failures remain retained.
 No browser timing admission is inferred from package tests. Earlier SZVAV timing
 failures retain their original scope and cannot be closed by unrelated cohorts.
 

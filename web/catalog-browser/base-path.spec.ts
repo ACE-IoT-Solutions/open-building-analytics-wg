@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import type { Catalog } from "../src/lib/catalog";
 
 test("stable machine assets resolve under a mounted base with exact definitions", async ({
@@ -25,10 +27,65 @@ test("stable machine assets resolve under a mounted base with exact definitions"
     );
     const vectors = await indexResponse.json();
     expect(vectors.vectors.length).toBe(rule.vectorCount);
-    for (const href of Object.values(vectors.vectors[0].links) as string[])
+    if (vectors.vectors.length) {
+      for (const href of Object.values(vectors.vectors[0].links) as string[])
+        expect(
+          (await request.get(new URL(href, indexResponse.url()).href)).ok(),
+        ).toBeTruthy();
+    } else if (rule.id === "openfdd.oa-1") {
+      expect(definition.pipeline.minimumOutdoorAir.conformanceLevel).toBe(1);
+      const profile = await (
+        await request.get("/mounted/minimum-oa/index.json")
+      ).json();
+      expect(profile.profileId).toBe(
+        definition.pipeline.minimumOutdoorAir.profileId,
+      );
+      expect(profile.examples).toHaveLength(101);
+      for (const name of ["case", "request", "expected"]) {
+        const asset = profile.examples[0][name];
+        const actual = await request.get(
+          new URL(asset.url, response.url()).href,
+        );
+        expect(actual.ok()).toBe(true);
+        expect(await actual.body()).toEqual(
+          readFileSync(resolve("..", asset.path)),
+        );
+      }
+    } else {
+      const counts: Record<string, number> = {
+        "openfdd.chw-1": 66,
+        "openfdd.sched-1": 109,
+        "openfdd.sched-247": 118,
+        "openfdd.sched-motor-offhrs": 147,
+        "openfdd.short-cycle": 151,
+      };
+      expect(Object.keys(counts)).toContain(rule.id);
+      const aggregate = rule.id === "openfdd.chw-1";
       expect(
-        (await request.get(new URL(href, indexResponse.url()).href)).ok(),
-      ).toBeTruthy();
+        aggregate
+          ? definition.pipeline.chilledWaterLowDelta.conformanceLevel
+          : definition.pipeline.scheduleRuntime.profileId,
+      ).toBe(aggregate ? 1 : "openfdd-schedule-runtime-pg17.12-source-v1");
+      const directory = resolve(
+        "../rules/openfdd",
+        rule.id.slice("openfdd.".length),
+        aggregate ? "native-vectors" : "vectors",
+      );
+      const cases = readdirSync(directory).sort();
+      expect(cases).toHaveLength(counts[rule.id]);
+      for (const name of [
+        "request.json",
+        "expected.json",
+        aggregate ? "case.json" : "authority.json",
+      ]) {
+        const href = `/mounted/vectors/${rule.id}/${aggregate ? "native/" : ""}${cases[0]}/${name}`;
+        const actual = await request.get(href);
+        expect(actual.ok(), href).toBe(true);
+        expect(await actual.body()).toEqual(
+          readFileSync(resolve(directory, cases[0], name)),
+        );
+      }
+    }
   }
   for (const name of [
     "llms.txt",

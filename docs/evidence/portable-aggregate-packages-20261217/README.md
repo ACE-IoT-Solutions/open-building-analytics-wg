@@ -44,6 +44,16 @@ identical contents before merging. Neither correction changed library behavior.
 SZVAV wrapper setup failures are separate from its subsequent 253 passing cases.
 
 All seven normal and six named-profile reports have current source digests and
-passing rows. Browser qualification is a separate ongoing step. This receipt
+passing rows. The separate [browser receipt](../web-build-recovery-20261217/README.md)
+records the passing production checks, 341 main tests and corrected mounted test. This receipt
 neither completes every workplan feature nor claims publication or deployment.
 Rules remain educational screening references, not commissioned controls.
+
+Final proof archives are sealed in `/tmp/oba-portable-final-proof-archive-20261217`.
+Both were fully reread with safe unique regular membership, size and SHA256 checks;
+receipts and the archive script are in `_generated/portable-*`. Exact previously
+executed Rust unit/SDK/global-consumer binaries were copied before omitting Cargo
+target caches; the installed CLI is also retained. Python includes installed
+package payloads but omits three environment interpreter symlinks and bytecode.
+These are artifact/source proofs with external runtimes, not hermetic OS images.
+All original directories and caches remain unchanged.

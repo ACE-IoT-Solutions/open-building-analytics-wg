@@ -10,7 +10,7 @@ const cards = readdirSync(directory)
     JSON.parse(readFileSync(resolve(directory, name, "card.yaml"), "utf8")),
   );
 
-test("all 28 APAR draft definitions expose native Python/Rust and explicit remaining gaps", async ({
+test("all 28 APAR draft definitions expose native Python/Rust/R/Axon and explicit remaining gaps", async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -29,7 +29,7 @@ test("all 28 APAR draft definitions expose native Python/Rust and explicit remai
     for (const [language, implementation] of Object.entries(
       card.implementations,
     ) as [string, { status: string; path: string | null }][]) {
-      if (["python", "rust"].includes(language)) {
+      if (["python", "rust", "r", "axon"].includes(language)) {
         expect(implementation.status).toBe("implemented");
         expect(implementation.path).not.toBeNull();
       } else {
@@ -106,7 +106,7 @@ test("APAR availability filters retain definitions without inventing verificatio
     apar.every(
       (rule: { verifiedLanguages: string[] }) =>
         JSON.stringify([...rule.verifiedLanguages].sort()) ===
-        JSON.stringify(["python", "rust"]),
+        JSON.stringify(["axon", "python", "r", "rust"]),
     ),
   ).toBe(true);
   await page.goto("/#rules");

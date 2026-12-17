@@ -18,7 +18,12 @@ interface Matrix {
 
 /** Check every cell in one snapshot; browser round trips must not grow with the catalog. */
 export async function expectEveryConformanceReason(page: Page, matrix: Matrix) {
-  const rows = page.locator("tbody tr");
+  const rows = page
+    .getByRole("table", {
+      name: "Rule by language; inspect a status for the evidence or missing work.",
+      exact: true,
+    })
+    .locator("tbody tr");
   await expect(rows).toHaveCount(matrix.rules.length);
   const observed = await rows.evaluateAll((elements) =>
     elements.map((row) => ({

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-export function pythonDiagnostics(pattern = "*"): {
+export function pythonDiagnostics(pattern: string): {
   ruleId: string;
   caseId: string;
   diagnostics: Record<string, (number | null)[]>;

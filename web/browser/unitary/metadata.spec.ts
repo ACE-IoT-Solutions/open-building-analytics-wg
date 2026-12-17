@@ -74,17 +74,18 @@ test("compiled worker refuses unitary metadata before invalid numerical input", 
   }
 });
 
-test("draft FCU metadata shows its own diagrams and exact hand downloads without native execution", async ({
+test("draft FCU metadata and exact hand downloads remain read-only", async ({
   page,
 }) => {
+  let workers = 0;
+  page.on("worker", () => workers++);
   await page.goto("./#rules/g36.fcu.fc04");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "cooling",
   );
+  await expect(page.getByRole("tabpanel")).toContainText("not implemented");
   await expect(
-    page.getByText("All native implementations are unavailable", {
-      exact: false,
-    }),
+    page.getByRole("region", { name: "FCU native workspace", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByLabel("Qualified physical measurements diagram viewer"),
@@ -100,7 +101,13 @@ test("draft FCU metadata shows its own diagrams and exact hand downloads without
   await expect(
     page.getByRole("heading", { name: "Hand vectors (native unavailable)" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Evaluate" })).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "FCU native workspace", exact: true }),
+  ).toContainText("Native Rust FCU evaluation is unavailable");
+  await expect(
+    page.getByRole("button", { name: "Evaluate native FCU", exact: true }),
+  ).toHaveCount(0);
+  expect(workers).toBe(0);
   const response = await page.request.get(
     "./vectors/g36.fcu.fc04/threshold/expected.json",
   );

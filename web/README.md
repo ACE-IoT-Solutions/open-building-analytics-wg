@@ -1,7 +1,8 @@
 # Learning portal
 
 Vue 3, TypeScript, Vite and SCSS. Workstream W in [the portal plan](../docs/plans/03-learning-portal.md).
-The current slice contains three reviewed rule cards; wider lessons, catalog and playground work
+The current catalog and scoped implementation evidence are listed in the
+[conformance matrix](../conformance/matrix.md). Wider catalog, source review and publication work
 remain on the roadmap. Browser evaluation uses the native Rust engine in a Web Worker.
 
 ## Setup
@@ -33,8 +34,10 @@ The complete repository gate also needs a PostgreSQL service and its `OBA_POSTGR
 make lint cards test conformance web
 ```
 
-`make conformance` refreshes all four current result reports and the six-language matrix.
-Cards retain source-review state separately from implementation conformance.
+`make conformance` refreshes Python, Rust, both SQL engines and six named Python/Rust profile
+reports, then rebuilds the six-language matrix. R, Axon and CDL reports have their own runtime
+commands; their saved reports must also match the current corpus. Cards retain source-review
+state separately from implementation conformance.
 
 For local UI iteration after `make wasm`:
 
@@ -64,9 +67,23 @@ The provenance check records that no ACE stylesheet is distributed.
 
 ## Browser evidence and deployment
 
-`npx playwright test --workers=1` exercises all shared vectors in the actual production worker,
-fresh Python diagnostic parity, both themes, serious/critical axe checks, keyboard language tabs,
-copy/download actions, symbol links, sparse timer bands and conformance metadata. The warm worker
+`make web` prepares the source-pinned browser fixtures before running Playwright serially against
+the production build. Preparation checks all 253 original SZVAV responses with the matching native
+CLI, expands frozen independent hand data, and restores hash-checked historical diagnostic and
+complete-response byte witnesses. Historical native bytes establish regression parity; they do not
+supply new independent expected values. The owned fixture directory is printed in the build log
+and retained for inspection. The preview uses the already validated dist without rebuilding it.
+
+To run browser acceptance separately after a current production build and `cargo build -p oba-cli --locked`,
+run from `web/`:
+
+```sh
+OBA_PLAYWRIGHT_USE_DIST=1 uv run python ../scripts/szvav_package/browser_inputs.py --rust-cli ../target/debug/oba-cli --playwright
+```
+
+The acceptance suite covers actual production workers, fresh scoped Python diagnostic parity,
+both themes, serious/critical axe checks, keyboard language tabs, copy/download actions, symbol
+links, sparse timer bands and conformance metadata. The warm worker
 benchmark keeps its 5 ms p95 budget for 2,000 samples; run timing-sensitive checks serially.
 
 The deploy workflow builds from the `deploy` branch and publishes a GitHub Pages artifact.
