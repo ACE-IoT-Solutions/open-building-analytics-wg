@@ -74,15 +74,15 @@ that checker required no evaluation or expected-body changes.
 
 R4.5.3 installed the identical current-built source archives. Its default package
 check also reports Status OK, and all 30 unavailable guards, five 183-case lexical
-carrier campaigns and 90 transform calls passed. Its full 85 producer is still
-running; those previous-runtime captures are retained separately from the current
+carrier campaigns and 90 transform calls passed. Its full 85 producer also completed
+2455/2455 with identical ordered membership and digest. Those previous-runtime captures
+are retained separately from the current
 runtime proof. No private-positive package check is implied by the successful
 default checks: positive artifacts have actual build/install/runtime evidence.
 
 All positive artifacts alter only the six R capability statuses and implementation
 paths in isolated canonical/packaged metadata. Real repository cards remain
-unavailable for these six R rules. Previous-release full 85 execution,
-remaining public boundary controls, complete
+unavailable for these six R rules. Remaining public boundary controls, complete
 portable custody, schema/compatibility review and final admission remain open.
 The shared digest helper now includes all seven R screening JSON resources; this
 invalidates older reports. Affected global reports require execution, not restamping.
