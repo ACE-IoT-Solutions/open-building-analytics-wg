@@ -84,12 +84,12 @@ A language cell verifies vector behavior, not source review or guideline complia
 | g36.szvav.fc14 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | g36.szvav.fc15 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | oba.sensor.flatline | reviewed | verified | verified | verified | verified | verified | verified |
-| openfdd.ahu-ducthi | draft | verified | verified | verified | not implemented | not implemented | not expressible |
-| openfdd.ahu-satdev | draft | verified | verified | verified | not implemented | not implemented | not expressible |
-| openfdd.ahu-simul | draft | verified | verified | verified | not implemented | not implemented | not expressible |
+| openfdd.ahu-ducthi | draft | verified | verified | verified | verified | not implemented | not expressible |
+| openfdd.ahu-satdev | draft | verified | verified | verified | verified | not implemented | not expressible |
+| openfdd.ahu-simul | draft | verified | verified | verified | verified | not implemented | not expressible |
 | openfdd.chw-1 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
-| openfdd.cmd-1 | draft | verified | verified | verified | not implemented | not implemented | not expressible |
-| openfdd.dmp-1 | draft | verified | verified | verified | not implemented | not implemented | not expressible |
+| openfdd.cmd-1 | draft | verified | verified | verified | verified | not implemented | not expressible |
+| openfdd.dmp-1 | draft | verified | verified | verified | verified | not implemented | not expressible |
 | openfdd.econ-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | openfdd.econ-2 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
 | openfdd.econ-3 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
@@ -118,7 +118,7 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.sched-motor-offhrs | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
 | openfdd.short-cycle | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
 | openfdd.trim-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| openfdd.vlv-1 | draft | verified | verified | verified | not implemented | not implemented | not expressible |
+| openfdd.vlv-1 | draft | verified | verified | verified | verified | not implemented | not expressible |
 | vpacc.airflow | draft | verified | verified | not implemented | verified | not implemented | not expressible |
 | vpacc.reheat-differential | draft | verified | verified | not implemented | verified | not implemented | not expressible |
 | vpacc.zone-temperature | draft | verified | verified | not implemented | verified | not implemented | not expressible |

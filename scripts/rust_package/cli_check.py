@@ -108,7 +108,20 @@ def main() -> None:
         shutil.copyfile(card_path, target)
         vectors = card_path.with_name("vectors")
         if vectors.is_dir():
-            shutil.copytree(vectors, target.with_name("vectors"))
+            vector_target = target.with_name("vectors")
+            if vector_target.exists():
+                if vector_target.is_symlink():
+                    raise ValueError("Symlinked pre-copied CLI fixture directory")
+                for existing in vector_target.rglob("*"):
+                    if existing.is_symlink():
+                        raise ValueError("Symlinked pre-copied CLI fixture")
+                    if existing.is_file():
+                        original = vectors / existing.relative_to(vector_target)
+                        if not original.is_file() or (
+                            existing.read_bytes() != original.read_bytes()
+                        ):
+                            raise ValueError("Conflicting pre-copied CLI fixture")
+            shutil.copytree(vectors, vector_target, dirs_exist_ok=True)
         if card["implementations"]["rust"]["status"] in {"implemented", "verified"}:
             filename = "request.json" if "scheduleRuntime" in card["pipeline"] else "case.json"
             expected_cases += len(list(vectors.glob("*/" + filename)))
