@@ -4,6 +4,8 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+
+from scripts.r12_schema_admission import R12_PATHS
 from typing import Any, cast
 
 import jsonschema
@@ -49,6 +51,8 @@ def validate_economizer(path: Path, root: Path) -> list[str]:
         "python": "packages/python/src/open_building_analytics/economizer_screening/public.py",
         "rust": "packages/rust/crates/oba-rules/src/economizer_screening/mod.rs",
     }
+    if card["id"] in R12_PATHS:
+        native_paths["r"] = R12_PATHS[card["id"]]
     for language, cap in card["implementations"].items():
         unavailable = cap["path"] is None and cap["status"] == "not_implemented"
         admitted = (

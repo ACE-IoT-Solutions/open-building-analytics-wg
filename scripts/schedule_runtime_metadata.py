@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from scripts.r12_schema_admission import R12_PATHS
+
 from scripts.schedule_runtime_source_locations import source_path
 
 PROFILE = "openfdd-schedule-runtime-pg17.12-source-v1"
@@ -46,6 +48,8 @@ def validate_schedule_runtime(path: Path, root: Path) -> list[str]:
         "python": "packages/python/src/open_building_analytics/schedule_runtime/public.py",
         "rust": "packages/rust/crates/oba-rules/src/schedule_runtime/mod.rs",
     }
+    if card["id"] in R12_PATHS:
+        native["r"] = R12_PATHS[card["id"]]
     for language, impl in card["implementations"].items():
         unavailable = impl["status"] == "not_implemented" and impl["path"] is None
         implemented = (
@@ -123,6 +127,7 @@ def validate_custody(root: Path) -> list[str]:
 
     from scripts.vpacc_r_custody import preserves_card as preserves_vpacc_r_card
     from scripts.r_screening_admission import preserves_notes as preserves_screening_notes
+    from scripts.r12_card_custody import preserves_metadata as preserves_r12_metadata
 
     new = before_profiles(before_sql(new))
     new["properties"]["pipeline"]["oneOf"] = new["properties"]["pipeline"]["oneOf"][:-1]
@@ -145,6 +150,7 @@ def validate_custody(root: Path) -> list[str]:
             and not preserves_aircx_r_card(root, path, expected)
             and not preserves_vpacc_r_card(root, path, expected)
             and not preserves_screening_notes(root, path, expected)
+            and not preserves_r12_metadata(root, path, expected)
             and not preserves_generated_index(root, path, expected)
         ):
             errors.append(f"Preexisting protected file changed: {path}")

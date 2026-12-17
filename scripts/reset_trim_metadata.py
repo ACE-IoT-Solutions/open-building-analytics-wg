@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from scripts.r12_schema_admission import R12_PATHS
+
 PROFILE = "openfdd-reset-trim-pg17.12-fixed-v1"
 EVIDENCE = "docs/evidence/openfdd-reset-trim-authority-20261215"
 KINDS = {"healthy", "fault", "boundary", "missing", "gap", "gate-off", "irregular"}
@@ -28,6 +30,8 @@ def validate_reset_trim(path: Path, root: Path) -> list[str]:
         "python": "packages/python/src/open_building_analytics/reset_trim/public.py",
         "rust": "packages/rust/crates/oba-rules/src/reset_trim/mod.rs",
     }
+    if card["id"] in R12_PATHS:
+        native["r"] = R12_PATHS[card["id"]]
     for language, capability in card["implementations"].items():
         unavailable = capability["path"] is None and capability["status"] == "not_implemented"
         implemented = (
