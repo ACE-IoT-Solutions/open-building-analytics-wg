@@ -7,6 +7,7 @@ import pytest
 
 from open_building_analytics.chilled_water import gate
 from open_building_analytics.chilled_water.errors import ChilledWaterError
+from scripts.chilled_water.admission import unavailable_bytes
 from scripts.chilled_water.historical_fixture import restore
 from scripts.chilled_water.prepare_resources import (
     CARD,
@@ -25,7 +26,9 @@ from scripts.minimum_oa.validate import validator
 
 def test_registered_authority_is_complete_and_has_no_mutable_member():
     resources, contract_body, index_body, _, ledger = prepare()
-    assert ledger["expectedCaseIdsUnchanged"] and ledger["allLiveCapabilitiesNIM"]
+    assert ledger["expectedCaseIdsUnchanged"]
+    live = json.loads((ROOT / MANIFEST).read_bytes())["availability"]
+    assert ledger["allLiveCapabilitiesNIM"] == (live == "metadata_only")
     contract = json.loads(contract_body)
     index = json.loads(index_body)
     assert len(resources) == len(index["files"]) == 933
@@ -55,7 +58,7 @@ def test_registered_authority_is_complete_and_has_no_mutable_member():
 def test_full_card_postimages_change_only_reviewed_metadata():
     _, contract_body, _, qualified, _ = prepare()
     contract = json.loads(contract_body)
-    before = {name: json.loads((ROOT / name).read_bytes()) for name in MUTABLE}
+    before = {name: json.loads(body) for name, body in unavailable_bytes(ROOT).items()}
     after = {name: json.loads(body) for name, body in qualified.items()}
     reference = {"path": MANIFEST, "sha256": hashlib.sha256(qualified[MANIFEST]).hexdigest()}
     manifest = before[MANIFEST]
@@ -78,11 +81,10 @@ def test_full_card_postimages_change_only_reviewed_metadata():
     assert after[CARD]["pipeline"]["chilledWaterLowDelta"]["roleBindings"].endswith(
         "role-bindings.json"
     )
-    # These are metadata blueprints, never used as live qualification in this test.
+    # The mutation recipe always starts from the preserved unavailable preimage.
+    original_card = json.loads(unavailable_bytes(ROOT)[CARD])
     assert (
-        json.loads((ROOT / CARD).read_bytes())["implementations"]["python"]["profiles"][PROFILE][
-            "status"
-        ]
+        original_card["implementations"]["python"]["profiles"][PROFILE]["status"]
         == "not_implemented"
     )
 
