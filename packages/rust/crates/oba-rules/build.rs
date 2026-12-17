@@ -7,6 +7,21 @@ use std::{
 
 fn main() {
     let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    // Native source snapshots are part of the crate source, not caller-controlled admission.
+    let oa_source = root.join("src/minimum_oa/source/_generated");
+    let contract_bytes = fs::read(oa_source.join("contract.json")).unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&contract_bytes)),
+        "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652",
+        "OA native contract snapshot drift"
+    );
+    let contract: serde_json::Value = serde_json::from_slice(&contract_bytes).unwrap();
+    let historical: std::collections::BTreeSet<&str> = contract["historicalAuthoringRefs"]
+        .as_array()
+        .expect("exact historical OA refs")
+        .iter()
+        .map(|item| item["path"].as_str().unwrap())
+        .collect();
     let manifest = root.join("bundle/manifest.json");
     println!("cargo:rerun-if-changed={}", manifest.display());
     let inventory: serde_json::Value =
@@ -32,13 +47,23 @@ fn main() {
         assert!(paths.insert(relative), "duplicate bundle path");
         let path = root.join(relative);
         println!("cargo:rerun-if-changed={}", path.display());
+        let source = item["source"].as_str().expect("bundle source");
+        if historical.contains(source) {
+            let mut target = root.clone();
+            for part in Path::new(relative).components() {
+                target.push(part.as_os_str());
+                assert!(
+                    !target.is_symlink(),
+                    "historical OA witness alias: {relative}"
+                );
+            }
+        }
         let bytes = fs::read(path).expect("bundled metadata file");
         assert_eq!(
             format!("{:x}", Sha256::digest(&bytes)),
             item["sha256"].as_str().unwrap(),
             "bundled metadata checksum mismatch: {relative}"
         );
-        let source = item["source"].as_str().expect("bundle source");
         assert_eq!(
             relative,
             format!("bundle/{source}"),
@@ -73,15 +98,6 @@ fn main() {
         }
     }
     verify_chw_closure(&root, &oa_files);
-    // Native source snapshots are part of the crate source, not caller-controlled admission.
-    let oa_source = root.join("src/minimum_oa/source/_generated");
-    let contract_bytes = fs::read(oa_source.join("contract.json")).unwrap();
-    assert_eq!(
-        format!("{:x}", Sha256::digest(&contract_bytes)),
-        "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
-        "OA native contract snapshot drift"
-    );
-    let contract: serde_json::Value = serde_json::from_slice(&contract_bytes).unwrap();
     for (name, key) in [
         ("definition.json", "definitionSha256"),
         ("authority-index.json", "authorityIndexSha256"),

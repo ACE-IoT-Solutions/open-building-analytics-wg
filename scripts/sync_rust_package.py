@@ -32,7 +32,7 @@ def expected(root: Path) -> dict[str, bytes]:
     sources.extend(root / name for name in EXTRA)
     # Full named closures are literal byte copies, never generated kernels.
     profiles = {
-        "minimum_oa": "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
+        "minimum_oa": "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652",
         "chilled_water": "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b",
     }
     for module, pinned in profiles.items():
@@ -44,10 +44,17 @@ def expected(root: Path) -> dict[str, bytes]:
         index_body = (native_source / "authority-index.json").read_bytes()
         if hashlib.sha256(index_body).hexdigest() != contract["authorityIndexSha256"]:
             raise ValueError(f"{module} authority index snapshot drift")
+        historical = {ref["path"] for ref in contract.get("historicalAuthoringRefs", [])}
         for ref in json.loads(index_body)["files"]:
             path = Path(ref["path"])
             if path.is_absolute() or ".." in path.parts:
                 raise ValueError(f"Unsafe {module} authority path")
+            if ref["path"] in historical:
+                target = root.resolve()
+                for part in path.parts:
+                    target = target / part
+                    if target.is_symlink():
+                        raise ValueError("Historical OA witness must not borrow a symlink target")
             if hashlib.sha256((root / path).read_bytes()).hexdigest() != ref["sha256"]:
                 raise ValueError(f"Stale {module} authority resource: {path}")
             sources.append(root / path)

@@ -205,7 +205,9 @@ def validate(root=ROOT, card_path=None) -> dict[str, Any]:
     if manifest["sourcePreservation"]["sha256"] != PRESERVATION_SHA:
         raise ValueError("Independent preservation authority changed")
     preserved = checked(root, manifest["sourcePreservation"])
-    for item in preserved["files"]:
+    from scripts.minimum_oa.authority_v2 import preservation_refs
+
+    for item in preservation_refs(root, preserved):
         checked(root, item, False)
     freeze_path = root / "docs/evidence/oa1-hand-authority-20261216/_generated/hand-freeze.json"
     for pin in loads(freeze_path.read_bytes())["files"]:

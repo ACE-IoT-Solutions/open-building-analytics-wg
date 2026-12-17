@@ -1,0 +1,101 @@
+"""Bundle complete named profile resources without modifying the source checkout."""
+
+import hashlib
+import json
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+from hatchling.builders.hooks.plugin.interface import BuildHookInterface
+
+PROFILES = {
+    "minimum_oa": (
+        "bundled-minimum-oa",
+        "oa-1",
+        "b27ed9cd538549b8ea0bd919a7dcf8b11e02327e159467fd884494b06ec3982a",
+    ),
+    "chilled_water": (
+        "bundled-chilled-water",
+        "chw-1",
+        "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b",
+    ),
+}
+
+
+def owned_resource_root(package, repository, source_layout, bundled, source):
+    """Prefer artifact closure; only the exact canonical source layout may fall back."""
+    own = package / bundled
+    if own.is_dir():
+        return own
+    if source_layout:
+        return repository / source
+    raise RuntimeError(f"Missing artifact-owned resource closure: {bundled}")
+
+
+class CustomBuildHook(BuildHookInterface):
+    def initialize(self, version: str, build_data: dict) -> None:
+        package = Path(self.root)
+        repository = package.parents[1]
+        source_layout = package.resolve() == repository.resolve() / "packages/python"
+        source_layout = source_layout and (repository / "spec/VERSION").is_file()
+        if source_layout:
+            if (package / "LICENSE").read_bytes() != (repository / "LICENSE").read_bytes():
+                raise RuntimeError("Python LICENSE differs from canonical root MIT license")
+        rules = owned_resource_root(package, repository, source_layout, "bundled-cards", "rules")
+        cards = sorted(rules.rglob("card.yaml"))
+        if not cards:
+            raise RuntimeError("cannot build a rule package without canonical cards")
+        includes = build_data.setdefault("force_include", {})
+        self._oa_resource_stage = TemporaryDirectory(prefix="oba-profile-package-")
+        for card in cards:
+            relative = card.relative_to(rules)
+            destination = (
+                f"bundled-cards/{relative}"
+                if self.target_name == "sdist"
+                else f"open_building_analytics/data/{relative}"
+            )
+            includes[str(card)] = destination
+        for module, (bundled, slug, pinned) in PROFILES.items():
+            self.bundle_profile(
+                package, repository, source_layout, rules, includes, module, bundled, slug, pinned
+            )
+
+    def bundle_profile(
+        self, package, repository, source_layout, rules, includes, module, bundled, slug, pinned
+    ):
+        native_source = package / "src/open_building_analytics" / module / "source/_generated"
+        contract_body = (native_source / "contract.json").read_bytes()
+        if hashlib.sha256(contract_body).hexdigest() != pinned:
+            raise RuntimeError(f"{module} package contract snapshot drift")
+        contract = json.loads(contract_body)
+        index_body = (native_source / "authority-index.json").read_bytes()
+        if hashlib.sha256(index_body).hexdigest() != contract["authorityIndexSha256"]:
+            raise RuntimeError(f"{module} authority index snapshot drift")
+        refs = {item["path"]: item["sha256"] for item in json.loads(index_body)["files"]}
+        for name in contract["mutableQualificationFiles"]:
+            refs[name] = None
+        resources = owned_resource_root(package, repository, source_layout, bundled, ".")
+        if (rules / f"openfdd/{slug}/card.yaml").read_bytes() != (
+            resources / f"rules/openfdd/{slug}/card.yaml"
+        ).read_bytes():
+            raise RuntimeError(f"{module} physical card and own resource closure differ")
+        for name, expected in sorted(refs.items()):
+            relative = Path(name)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise RuntimeError(f"Unsafe {module} package resource path")
+            body = (resources / relative).read_bytes()
+            if expected is not None and hashlib.sha256(body).hexdigest() != expected:
+                raise RuntimeError(f"Stale {module} authority resource: {name}")
+            destination = (
+                f"{bundled}/{name}"
+                if self.target_name == "sdist"
+                else f"open_building_analytics/{module}/bundle/{name}"
+            )
+            # ALL inputs are staged; automatic importable src selection stays intact.
+            # Family prefix prevents shared helper paths colliding across closures.
+            include_source = Path(self._oa_resource_stage.name) / module / relative
+            include_source.parent.mkdir(parents=True, exist_ok=True)
+            include_source.write_bytes(body)
+            includes[str(include_source)] = destination
+
+    def finalize(self, version: str, build_data: dict, artifact_path: str) -> None:
+        self._oa_resource_stage.cleanup()

@@ -1,0 +1,227 @@
+{
+  "id": "openfdd.ahu-ducthi",
+  "family": "openfdd",
+  "title": "Open-FDD SQL screen: High duct static pressure",
+  "revision": 3,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/ahu_ducthi.sql; original renderer/tuning/runtime and pinned first-six checkpoint 155fc32.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Independent pre-native input/manual contracts; exact source replay attribution; source-screening SI projection and explicit binding contract.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD AHU-DUCTHI PostgreSQL template 16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "Original Open-FDD code is MIT-attributed. OBA teaching prose and figures use CC BY 4.0; no licensed guideline text is reproduced.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "control",
+  "applicability": {
+    "operatingStates": [
+      "Literal source screening branches; no G36 state input"
+    ],
+    "requiredGates": [
+      "none in this SQL template",
+      "Explicit own/resolved proof bindings, where consumed by the original SQL"
+    ],
+    "limitations": "Draft source content. Independent source/corpus review covers the original 163 cases and 20 additional controls; source-content review and native conformance have separate scopes. Python and Rust exact batch APIs and Rust/WASM examples are available with an explicit qualified screening binding. SQL, R, Axon and CDL remain unavailable for this fixed profile. Current values and literal SQL missing-as-false behavior differ from canonical G36. Forward holds are labeled retrospectively; source covered time is not sensor completeness. Source summaries retain their original counters and nullable decimal strings; a passing source screen is not proof of healthy equipment."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_static_pressure",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "discharge_air_static_pressure_setpoint",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirmationSeconds",
+      "label": "confirmationSeconds",
+      "description": "binary64(seconds / 60); original renderer then multiplies admitted wire minutes by60; original wire key confirm_min.",
+      "unit": "s",
+      "default": 300.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "ductHighMargin",
+      "label": "ductHighMargin",
+      "description": "identity finite binary64; original wire key duct_high_margin.",
+      "unit": "Pa",
+      "default": 62.21,
+      "min": 12.442,
+      "max": 248.84,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pressureOnMinimum",
+      "label": "pressureOnMinimum",
+      "description": "identity finite binary64; original wire key pressure_on_min.",
+      "unit": "Pa",
+      "default": 49.768,
+      "min": 12.442,
+      "max": 248.84,
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "pollSeconds",
+      "label": "Declared poll cadence",
+      "description": "Fixed source row-window cadence; not inferred from timestamps. OBA upper bound 86400 seconds.",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Bind the declared own-AHU columns and explicit resolved-proof provenance. Missing cells retain literal SQL CASE/COALESCE behavior; no canonical measurement-validity gate.",
+      "Apply the exact original source fan/proof/startup branches documented in the notes.",
+      "P > Psp + margin, with fan on; unknown fan instead requires abs(P) > pressureOnMinimum",
+      "Compute eligible completed forward holds up to 3600 seconds, with last hold zero. Long gaps break confirmation.",
+      "Apply the original retrospective current-forward-held confirmation and source summary; preserve nullable exact decimals and pre-hour common counters."
+    ],
+    "cdlReason": "This draft documents literal SQL gates, forward confirmation and nullable source summaries; no admitted CDL compiler or numerical AST for this profile."
+  },
+  "math": {
+    "latex": "\\text{SQL screening procedure}",
+    "symbols": []
+  },
+  "pipeline": {
+    "sourceScreening": {
+      "id": "openfdd-ahu-screening-postgres-16b34032-v1",
+      "sourceRuleId": "AHU-DUCTHI",
+      "pollSecondsParameter": "pollSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      }
+    ],
+    "summary": [
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "P > Psp + margin, with fan on; unknown fan instead requires abs(P) > pressureOnMinimum. This attributed screen is not a healthy-equipment verdict.",
+  "whyItMatters": "A source screening result can guide binding checks and an engineering investigation; it does not diagnose a component by itself.",
+  "likelyCauses": [
+    "Control or setpoint behavior, incorrect point binding, or a physical fault requires separate investigation."
+  ],
+  "falsePositiveNotes": [
+    "Missing comparisons can become raw false while held time remains covered.",
+    "Source run-proof denominators and startup rows differ from canonical G36."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/source_screening/public.py",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native fixed-profile batch screening; independently reviewed source vectors and implementation. Explicit screening binding required. Exact five-field API preserves UTC microseconds; plotting adapters refuse unsupported absolute Float64 clocks. No streaming implementation."
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/screening_profile.rs",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native fixed-profile batch screening; independently reviewed source vectors and implementation. Explicit screening binding required. Exact five-field API preserves UTC microseconds; plotting adapters refuse unsupported absolute Float64 clocks. No streaming implementation."
+    },
+    "sql": {
+      "path": "packages/sql/source_screening/upstream/sql/fdd/postgres/rules/ahu_ducthi.sql",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native PostgreSQL source-reference screening for this fixed six-rule profile; DuckDB is unsupported. Educational screening, not commissioned controls."
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Draft metadata only; independent source/corpus review is complete, and a separate native implementation is required."
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Draft metadata only; independent source/corpus review is complete, and a separate native implementation is required."
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": false,
+      "reason": "The current CDL expression backend has no typed representation for retrospective SQL grouping and nullable PostgreSQL NUMERIC summary results.",
+      "notes": "Draft metadata only; independent source/corpus review is complete, and a separate native implementation is required."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Implement each native target separately after approval; preserve exact original SQL behavior."
+  ]
+}

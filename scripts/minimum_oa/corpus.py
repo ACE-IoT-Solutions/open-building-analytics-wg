@@ -69,6 +69,11 @@ def append(records, slug, source_request, expected, kind, hand_path, locator, so
 
 
 def main():
+    from scripts.minimum_oa.authority_v2 import V1_CONTRACT, checked_contract, encoded, sha
+
+    if sha(encoded(checked_contract(ROOT))) != V1_CONTRACT:
+        raise ValueError("Historical OA corpus writer cannot overwrite registered authority-v2")
+
     records = []
     hand_root = ROOT / "docs/evidence/oa1-hand-authority-20261216/_generated"
     for record in json.loads((DRAFT / "_generated/all-bound-index.json").read_bytes())["cases"]:
