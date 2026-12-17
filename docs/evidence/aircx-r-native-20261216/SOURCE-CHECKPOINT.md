@@ -61,9 +61,12 @@ their new R tests are authored but unexecuted because they require the actual
 new installed resource closure. Root is reconciling these additional combined
 invalid-binding corners before R qualification:
 
-* Python aggregates profile/condition/group issues with schema issues; Rust
-  originally exits early. Root selected escaped-pointer aggregation within that
-  static category; the R draft now follows that decision.
+* Both Python and Rust currently return early for profile/condition/group
+  mismatches, before their schema issue collection. The first checkpoint
+  incorrectly inferred Python aggregation from later duplicate, unreachable
+  checks. Root selected escaped-pointer aggregation within that static category;
+  the R draft follows that normative decision. Both existing ports still need
+  the frozen combined-defect controls and correction before qualification.
 * Python's invalid string proof kind still validates its cohort as percent unless
   the kind is exactly status-any. That invalid selector must not silently define
   an executable unit policy. The schema branch/source question remains explicit;
