@@ -19,7 +19,9 @@ from packages.axon.harness.run import (  # noqa: E402
 FUNCTION = re.compile(r"^([A-Za-z][A-Za-z0-9]*):\s*\(([^)]*)\)\s*=>", re.M)
 
 
-def generated(repository):
+def generated(repository, *, apar_repository=None):
+    if apar_repository is None:
+        apar_repository = repository
     declarations = []
     public = {}
     bindings = "// Generated canonical card data only; no predicate or stage expressions.\n"
@@ -70,7 +72,7 @@ def generated(repository):
     declarations.extend(source_declarations())
     from packages.axon.harness.apar_metadata import declarations as apar_declarations
 
-    declarations.extend(apar_declarations(repository))
+    declarations.extend(apar_declarations(apar_repository))
     functions = (
         "// Generated metadata; numerical bodies originate in handwritten Axon.\n+Funcs {\n"
         + "\n\n".join(declarations)

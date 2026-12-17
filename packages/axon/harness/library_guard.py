@@ -107,9 +107,12 @@ def verify_library(package, repository=None, isolated_inputs=False):
     if repository is not None:
         if not isolated_inputs:
             verify_source_mirror(package, Path(repository))
-        from packages.axon.harness.generate_lib import generated
+        from packages.axon.harness.generate_lib import ROOT, generated
 
-        for path, expected in generated(Path(repository)).items():
+        # Existing canonical input-only debug mode does not select APAR metadata.
+        # APAR public/private proof routes always require the full selected mirror.
+        context = ROOT if isolated_inputs else None
+        for path, expected in generated(Path(repository), apar_repository=context).items():
             if not path.exists() or path.read_text() != expected:
                 raise ValueError("Compiled Axon card/source metadata drift: " + str(path))
 
