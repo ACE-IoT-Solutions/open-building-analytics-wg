@@ -157,3 +157,23 @@ POSIXct and inferred occupancy/equipment are not accepted. Number output uses
 locale-independent exact binary64 decimal values; text can exceed 17 digits.
 These educational reference screens are not commissioned controls or field
 qualification. See `spec/vpacc/transport.md` and the owned-codec R evidence.
+
+
+## Staged AIRCx completed-window API
+
+The private native AIRCx draft exposes `oba_run_aircx` and
+`oba_run_aircx_json` for the seventeen fixed conditions. Configuration-only
+`oba_validate_aircx_config` and `_json` do not fabricate an observation table.
+All seventeen production R cards remain `not_implemented`; these dedicated APIs
+return availability refusals before reading payloads. Package qualification and
+physical capability admission remain separate from this source draft.
+
+The draft accepts explicit ordered cohorts and original UTC calendar or decimal
+microsecond strings. It retains complete records, observation eligibility,
+calendar quality, sensor qualifications, real pending banks and interruptions.
+It has no canonical raw/confirmed, timeline or implicit POSIXct projection.
+The lexical route uses owned UTF8/scalar strings, decoded duplicate-last keys,
+deferred numbers and a 127-container budget, following the pinned Rust transport;
+this does not claim arbitrary external Python JSON parity. Pinned IANA2025b
+resources cover all 598 declared zones without the host calendar database.
+Results remain educational screening references, not commissioned controls.

@@ -1,0 +1,11 @@
+test_that("AIRCx native empty objects and arrays retain their distinct JSON kinds", {
+  object <- .oba_ac_empty_object()
+  expect_true(.oba_ac_object(object))
+  expect_identical(.oba_ac_json_write(object), "{}")
+  expect_false(.oba_ac_object(list()))
+  expect_identical(.oba_ac_json_write(list()), "[]")
+  expect_identical(.oba_ac_hex(1L), "0x1.0000000000000p+0")
+  expect_false(.oba_ac_object(structure(list(1), names = NA_character_)))
+  expect_true(.oba_ac_has(stats::setNames(list(NULL), ""), ""))
+  expect_null(.oba_ac_get(stats::setNames(list(NULL), ""), ""))
+})

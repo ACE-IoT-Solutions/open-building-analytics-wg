@@ -1,0 +1,115 @@
+{
+  "scope": "Read-only five frozen administrative controls; no evaluator/probe",
+  "source": "c9ea622f",
+  "status": "CLEAR matches adopted priority/shape",
+  "summary": [
+    {
+      "id": "escaped-missing-order",
+      "frameKeys": [
+        "columns",
+        "rows"
+      ],
+      "columns": [
+        "dampers",
+        "equipment_id",
+        "pressure",
+        "reheat"
+      ],
+      "rowsKind": "list",
+      "expected": {
+        "error": {
+          "code": "missing_column",
+          "path": "/input/columns/a~0b"
+        }
+      },
+      "basis": "Existing error-contract selection: escaped a~0b precedes a~1b; raw-name order reverses this.",
+      "sha256": "3fc928bd061118afdff3daec6a144276401bd589fc6b84d34ed5605fc94b9dcd"
+    },
+    {
+      "id": "missing-before-malformed-rows",
+      "frameKeys": [
+        "columns",
+        "rows"
+      ],
+      "columns": [
+        "dampers",
+        "equipment_id",
+        "pressure",
+        "reheat",
+        "supply"
+      ],
+      "rowsKind": "dict",
+      "expected": {
+        "error": {
+          "code": "missing_column",
+          "path": "/input/columns/proof"
+        }
+      },
+      "basis": "Same static category: escaped /input/columns/proof precedes /input/rows.",
+      "sha256": "f949a3119403721990748f059247bb5697aa1368a52acfa2db53df81ae70df10"
+    },
+    {
+      "id": "missing-root-rows",
+      "frameKeys": [
+        "columns"
+      ],
+      "columns": [
+        "dampers",
+        "equipment_id",
+        "pressure",
+        "proof",
+        "reheat",
+        "supply"
+      ],
+      "rowsKind": "NoneType",
+      "expected": {
+        "error": {
+          "code": "invalid_shape",
+          "path": "/input"
+        }
+      },
+      "basis": "Whole frame requires exactly columns and rows before field admission; /input is the prefix.",
+      "sha256": "5dce1829f3c6b3c61fe57bff86755d3b104be2e204d71e54fa1d0975cca3f166"
+    },
+    {
+      "id": "missing-root-columns",
+      "frameKeys": [
+        "rows"
+      ],
+      "columns": null,
+      "rowsKind": "list",
+      "expected": {
+        "error": {
+          "code": "invalid_shape",
+          "path": "/input"
+        }
+      },
+      "basis": "Whole frame requires exactly columns and rows before field admission; /input is the prefix.",
+      "sha256": "10daef59a695c5fd96902b19690cba60a04b3e0ac8ee3112493827f605c690df"
+    },
+    {
+      "id": "malformed-rows-only",
+      "frameKeys": [
+        "columns",
+        "rows"
+      ],
+      "columns": [
+        "dampers",
+        "equipment_id",
+        "pressure",
+        "proof",
+        "reheat",
+        "supply"
+      ],
+      "rowsKind": "dict",
+      "expected": {
+        "error": {
+          "code": "invalid_shape",
+          "path": "/input/rows"
+        }
+      },
+      "basis": "All required columns are present; reject invalid rows container.",
+      "sha256": "152b3f7debc90275ba4b046995df1151bdb86538fbdf9d6f16889599ce8d2ce7"
+    }
+  ]
+}
