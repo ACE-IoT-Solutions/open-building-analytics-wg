@@ -25,9 +25,12 @@ def membership(root):
     validate(root)
     contract_body = (root / NATIVE_SOURCE / "contract.json").read_bytes()
     if hashlib.sha256(contract_body).hexdigest() != (
-        "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b"
+        "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72"
     ):
         raise ValueError("CHW native contract snapshot drift")
+    from scripts.chilled_water.authority_v4 import source_tooling
+
+    source_tooling(root)
     contract = loads(contract_body)
     index = checked(
         root,
@@ -92,6 +95,8 @@ def authority_paths(root):
             "scripts/chilled_water/validate.py",
             "scripts/chilled_water/prepare_resources.py",
             "scripts/chilled_water/authority_v3.py",
+            "scripts/chilled_water/authority_v4.py",
+            "packages/rust/crates/oba-rules/src/chw1_candidate/tests.rs",
             "scripts/chilled_water/recut.py",
             "scripts/chilled_water/historical_fixture.py",
             "packages/rust/crates/oba-cli/src/chilled_water.rs",

@@ -26,7 +26,7 @@ def membership(root):
     validate(root)
     contract_body = (root / NATIVE_SOURCE / "contract.json").read_bytes()
     if hashlib.sha256(contract_body).hexdigest() != (
-        "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652"
+        "51e1f8acd143cd7ab28ca70c1865225ce89be05a57493dbc15328691077a752e"
     ):
         raise ValueError("OA native contract snapshot drift")
     contract = loads(contract_body)
@@ -92,6 +92,8 @@ def authority_paths(root):
             "scripts/minimum_oa/identity.py",
             "scripts/minimum_oa/validate.py",
             "scripts/minimum_oa/authority_v2.py",
+            "scripts/minimum_oa/authority_v3.py",
+            "packages/rust/crates/oba-rules/src/oa1_candidate/tests.rs",
             "scripts/minimum_oa/card_checks.py",
             "scripts/minimum_oa/case_checks.py",
             "packages/rust/crates/oba-cli/src/minimum_oa.rs",

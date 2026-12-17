@@ -29,7 +29,9 @@ def context(tmp_path):
         target = tmp_path / path.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
-    return tmp_path
+    from conformance.tests.chw_authority_v4_support import restore_v3_context
+
+    return restore_v3_context(tmp_path)
 
 
 def test_exact_v2_to_v3_moves_only_the_schema_member():
@@ -125,6 +127,9 @@ def test_actual_python_gate_rejects_internal_same_hash_witness_alias(context):
     from open_building_analytics.chilled_water import gate
     from open_building_analytics.chilled_water.errors import ChilledWaterError
 
+    from conformance.tests.chw_authority_v4_support import current_context
+
+    context = current_context(context)
     gate._ensure_at_root(context)
     witness = context / v3.SCHEMA_WITNESS
     alias = context / "same-hash-internal-witness.json"

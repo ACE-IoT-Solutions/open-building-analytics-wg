@@ -89,7 +89,7 @@ fn compare_fold(id: &str, raw: &str) {
 }
 fn cases() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../docs/unitary-native/_generated/szvav-hand-v2/cases")
+        .join("_generated/test-fixtures/docs/unitary-native/_generated/szvav-hand-v2/cases")
 }
 #[test]
 fn all_frozen_native_success_cases_match_original_full_fold() {

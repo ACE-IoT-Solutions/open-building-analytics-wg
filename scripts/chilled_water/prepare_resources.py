@@ -35,6 +35,12 @@ def prepare(root=ROOT):
     root = Path(root)
     current = (root / RUST / "source/_generated/contract.json").read_bytes()
     from scripts.chilled_water.authority_v3 import V2_CONTRACT, V3_CONTRACT
+    from scripts.chilled_water.authority_v4 import CONTRACT_SHA as V4_CONTRACT
+
+    if sha(current) == V4_CONTRACT:
+        from scripts.chilled_water.authority_v4 import prepared
+
+        return prepared(root)
 
     if sha(current) == V3_CONTRACT:
         from scripts.chilled_water.authority_v3 import prepared

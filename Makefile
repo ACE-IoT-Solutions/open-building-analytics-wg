@@ -5,6 +5,7 @@ PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python ru
 
 lint:
 	uv run python scripts/sync_rust_package.py --check
+	uv run python -m scripts.rust_package.test_fixtures --check
 	uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
 	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
 	uv run python scripts/check_types.py

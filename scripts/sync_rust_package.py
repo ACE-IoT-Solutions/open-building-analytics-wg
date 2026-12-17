@@ -32,8 +32,8 @@ def expected(root: Path) -> dict[str, bytes]:
     sources.extend(root / name for name in EXTRA)
     # Full named closures are literal byte copies, never generated kernels.
     profiles = {
-        "minimum_oa": "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652",
-        "chilled_water": "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b",
+        "minimum_oa": "51e1f8acd143cd7ab28ca70c1865225ce89be05a57493dbc15328691077a752e",
+        "chilled_water": "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72",
     }
     for module, pinned in profiles.items():
         native_source = root / CRATE / "src" / module / "source/_generated"
@@ -45,6 +45,9 @@ def expected(root: Path) -> dict[str, bytes]:
         if hashlib.sha256(index_body).hexdigest() != contract["authorityIndexSha256"]:
             raise ValueError(f"{module} authority index snapshot drift")
         historical = {ref["path"] for ref in contract.get("historicalAuthoringRefs", [])}
+        historical.update(ref["path"] for ref in contract.get("historicalTestRefs", []))
+        if "historicalAuthoringSchemaRef" in contract:
+            historical.add(contract["historicalAuthoringSchemaRef"]["path"])
         for ref in json.loads(index_body)["files"]:
             path = Path(ref["path"])
             if path.is_absolute() or ".." in path.parts:

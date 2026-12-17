@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .errors import PROFILE, unavailable
 
-CONTRACT_SHA = "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b"
+CONTRACT_SHA = "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72"
 SOURCE = Path(__file__).parent / "source/_generated"
 
 
@@ -146,9 +146,11 @@ def _ensure_at_root(root):
         seen = set()
         package = Path(__file__).resolve().parent.parent
         runtime_prefix = "packages/python/src/open_building_analytics/"
+        historical = {contract["historicalAuthoringSchemaRef"]["path"]}
+        historical.update(ref["path"] for ref in contract["historicalTestRefs"])
         for item in authority["files"]:
             path = item["path"]
-            witness = path == contract["historicalAuthoringSchemaRef"]["path"]
+            witness = path in historical
             if path in seen or _sha(_resource(root, path, no_symlinks=witness)) != item["sha256"]:
                 raise ValueError("Duplicate/stale/missing authority resource")
             seen.add(path)

@@ -82,7 +82,11 @@ def checked_contract(root):
     """Exactly recognized physical native pairs; unknown or split epochs cannot project."""
     body = resource(root, (NATIVE[0] / "contract.json").as_posix())
     version = sha(body)
-    expected_index = {V1_CONTRACT: V1_INDEX, V2_CONTRACT: V2_INDEX}.get(version)
+    from scripts.minimum_oa.authority_v3 import CONTRACT_SHA, INDEX_SHA
+
+    expected_index = {V1_CONTRACT: V1_INDEX, V2_CONTRACT: V2_INDEX, CONTRACT_SHA: INDEX_SHA}.get(
+        version
+    )
     if expected_index is None:
         raise ValueError("Unknown OA authority contract")
     contract = json.loads(body)
@@ -98,9 +102,15 @@ def checked_contract(root):
 def preservation_refs(root, preserved):
     """Preservation manifest stays exact; only declared original members change read location."""
     contract = checked_contract(root)
-    refs = contract.get("historicalAuthoringRefs", [])
+    authoring = contract.get("historicalAuthoringRefs", [])
+    tests = contract.get("historicalTestRefs", [])
+    refs = authoring + tests
     mapping = {row["originalPath"]: row for row in refs}
-    if refs and (len(refs) != 21 or len(mapping) != 21):
+    if (
+        (authoring and len(authoring) != 21)
+        or (tests and len(tests) != 1)
+        or len(mapping) != len(refs)
+    ):
         raise ValueError("Historical OA refs differ")
     seen = set()
     output = []
@@ -126,6 +136,7 @@ def resources(root):
     source = NATIVE[0]
     index = json.loads(resource(root, (source / "authority-index.json").as_posix()))
     historical = {row["path"] for row in contract.get("historicalAuthoringRefs", [])}
+    historical.update(row["path"] for row in contract.get("historicalTestRefs", []))
     result = {}
     for item in index["files"]:
         name = item["path"]

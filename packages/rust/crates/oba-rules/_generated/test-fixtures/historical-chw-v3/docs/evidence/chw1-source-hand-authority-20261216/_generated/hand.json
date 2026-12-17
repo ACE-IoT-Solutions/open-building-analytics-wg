@@ -1,0 +1,4381 @@
+{
+  "status": "FROZEN HAND EXPECTATIONS BEFORE ANY CANDIDATE OR UPSTREAM EXECUTION",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "target": "SQL-primary CHW-1; pandas equivalence explicitly not assumed",
+  "rationalEncoding": "[numerator,denominator], reduced; hours and percent, not JSON numeric wire or PG scale text",
+  "physical": {
+    "equipment": "one explicitly qualified chilled-water loop",
+    "temperature": "source DEG_C",
+    "flow": "source L/s",
+    "power": "source kW",
+    "current": "A",
+    "command": "declared dimensionless source command; no magnitude-based normalization",
+    "resolvedProof": "explicit operating_status column, not inferred from model or physical proof"
+  },
+  "sourceLocator": "sql/fdd/postgres/rules/chw1_low_dt.sql:7-144; original renderer:133-207",
+  "cases": [
+    {
+      "id": "healthy",
+      "kind": "healthy",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 10,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 10,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 10,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 10,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 10,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 10,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "R-S=10-6=4 >=2.222222. Five300s holds=1500s; no fault.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "fault",
+      "kind": "fault",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "R-S=1<2.222222. Startup admits row2. Fault prefix300,600,900 reaches900 at row4; only row4 has300s confirmed hold.300/1500=20%.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "boundary-delta-equal",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "min_dt": 2
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "8-6=2, equal min_dt2; strict < is false.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "missing-temperature-null",
+      "kind": "missing",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": null,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": null,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": null,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": null,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": null,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": null,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "All return temperatures NULL makes raw0, but SQL still covers all1500s and resolved-on denominator1500s.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "gap-breaks-confirmation-not-startup",
+      "kind": "gap",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:30:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:35:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:40:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "900→5100 is4200s>3600, so its hold0 and next row starts a new confirmation streak. Row-count startup does not reset. Only row6 holds300s confirmed; six300s holds=1800s, percentage50/3.",
+        "rawBits": "00111111",
+        "confirmedBits": "00000011",
+        "startupOkBits": "00111111",
+        "physicalProofBits": "11111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          0,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1800,
+        "activeSeconds": 1800,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          1,
+          2
+        ],
+        "active_hours": [
+          1,
+          2
+        ],
+        "fault_pct": [
+          50,
+          3
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "gate-off",
+      "kind": "gate_off",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "Resolved operating_status0 is present, so no_run_proof0; mandatory gate suppresses all raw. Coverage1500s, active0; SQL COALESCE gives0%.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 0,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          0,
+          1
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "irregular",
+      "kind": "irregular",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:01:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:02:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:07:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:17:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:22:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:27:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "Third sample at120s passes row-count startup. Eligible fault holds300+600 reach900 at row3; its full600s and next300+300 count. Fault1200s/active1620s gives2000/27%.",
+        "rawBits": "0011111",
+        "confirmedBits": "0001111",
+        "startupOkBits": "0011111",
+        "physicalProofBits": "1111111",
+        "heldSeconds": [
+          60,
+          60,
+          300,
+          600,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 1200,
+        "coveredSeconds": 1620,
+        "activeSeconds": 1620,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          3
+        ],
+        "covered_hours": [
+          9,
+          20
+        ],
+        "active_hours": [
+          9,
+          20
+        ],
+        "fault_pct": [
+          2000,
+          27
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "resolved-proof-all-null",
+      "kind": "missing",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "COUNT(operating_status)=0 with gate1 triggers group-wide NULL fault/pct and covered=active0, even with physical pump1.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 0,
+        "activeSeconds": 0,
+        "noRunProof": true
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": null,
+        "covered_hours": [
+          0,
+          1
+        ],
+        "active_hours": [
+          0,
+          1
+        ],
+        "fault_pct": null
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "physical-proof-known-off",
+      "kind": "gate_off",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 0,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 0,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 0,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 0,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 0,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 0,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present pump status0 suppresses later chiller status1. Resolved status1 still gives active1500s; physical proof never on.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "000000",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "rowwise-null-proof-fallback",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": 1,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "Pump NULL at rows1,2 falls through to chiller1 on those rows; pump1 wins elsewhere. SQL physical proof is1 throughout; default fault300s.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "resolved-only-proof-fallback",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "No separate physical proof; SQL falls back to operating_status1 and preserves default300s fault.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chiller_electric_current-equal",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.5,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.5,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.5,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.5,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.5,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.5,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chiller_electric_current equals0.5; strict > is false and suppresses later resolved status1. Fault0, covered=active1500s.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "000000",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chiller_electric_current-above",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.500001,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.500001,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.500001,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.500001,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.500001,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": 0.500001,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chiller_electric_current=0.500001>0.5, so on continuously; default300s fault.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chiller_electric_power-equal",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.5,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.5,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.5,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.5,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.5,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.5,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chiller_electric_power equals0.5; strict > is false and suppresses later resolved status1. Fault0, covered=active1500s.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "000000",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chiller_electric_power-above",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.500001,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.500001,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.500001,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.500001,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.500001,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": 0.500001,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chiller_electric_power=0.500001>0.5, so on continuously; default300s fault.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chilled_water_volume_flow_rate-equal",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630902,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630902,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630902,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630902,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630902,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630902,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chilled_water_volume_flow_rate equals0.0630902; strict > is false and suppresses later resolved status1. Fault0, covered=active1500s.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "000000",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chilled_water_volume_flow_rate-above",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630903,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630903,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630903,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630903,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630903,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.0630903,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chilled_water_volume_flow_rate=0.0630903>0.0630902, so on continuously; default300s fault.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chilled_water_pump_command-equal",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.5,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.5,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.5,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.5,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.5,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.5,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chilled_water_pump_command equals0.5; strict > is false and suppresses later resolved status1. Fault0, covered=active1500s.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "000000",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "chilled_water_pump_command-above",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.500001,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.500001,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.500001,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.500001,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.500001,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.500001,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "First present chilled_water_pump_command=0.500001>0.5, so on continuously; default300s fault.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "flow-between-pandas-and-sql-thresholds",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.06,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.06,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.06,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.06,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.06,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": 0.06,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "Flow0.06 is below SQL0.0630902 but above pandas hydronic0.05; SQL fault0, all1500s covered/active.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "000000",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "command-between-pandas-and-sql-thresholds",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.1,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.1,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.1,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.1,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.1,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": 0.1,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "Command fraction0.1 is below SQL0.5 but above pandas0.05; no percent normalization is assumed. SQL fault0.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "000000",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "gate-disabled-no-physical-proof",
+      "kind": "gate_off",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "require_run_proof": 0
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": null,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": null
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "require_run_proof0 bypasses resolved gate and no-run-proof group override, but physical NULL still forces raw0. SQL coverage=active1500s.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "000000",
+        "physicalProofBits": "??????",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "gate-disabled-physical-on",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "require_run_proof": 0
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "require_run_proof0 permits resolved status0; physical pump1 and startup still required. Default300s fault, active1500s.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "legacy-gate-disabled",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "require_operational_gate": 0
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "SQL legacy require_operational_gate0 becomes require_run_proof0; it does NOT remove physical proof/startup. Default300s fault. Pandas legacy switch is separate.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "new-name-wins-legacy",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "require_operational_gate": 1,
+          "require_run_proof": 0
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 0
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "SQL discards legacy1 when explicit new0 exists; resolved status0 permitted but physical startup remains. Default300s fault.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "confirm-zero",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "confirm_min": 0
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "confirm_min0 gives threshold0. Every raw1 counts, including last zero-held row; three300s eligible holds=900s,60%.",
+        "rawBits": "001111",
+        "confirmedBits": "001111",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 900,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          4
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          60,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "confirm-sixty-minutes",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "confirm_min": 60
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "confirm_min60 gives3600s; fault streak has only900s eligible hold. No confirmed rows.",
+        "rawBits": "001111",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "delta-just-below",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "min_dt": 2
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7.99999,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7.99999,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7.99999,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7.99999,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7.99999,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7.99999,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "7.99999-6 is strictly below min_dt2 by a wide representable margin; default300s fault.",
+        "rawBits": "001111",
+        "confirmedBits": "000011",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 300,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          12
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          20,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "delta-just-above",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {
+          "min_dt": 2
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8.00001,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8.00001,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8.00001,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8.00001,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8.00001,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:25:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 8.00001,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "8.00001-6 is strictly above min_dt2; raw false.",
+        "rawBits": "000000",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          300,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1500,
+        "activeSeconds": 1500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          5,
+          12
+        ],
+        "active_hours": [
+          5,
+          12
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "gap-exact-limit",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "600→4200=3600s exactly is covered, not a gap. Row2 immediately credits its full3600s at threshold900; next300+300 yield fault4200s,covered4800s,87.5%.",
+        "rawBits": "001111",
+        "confirmedBits": "001111",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          3600,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 4200,
+        "coveredSeconds": 4800,
+        "activeSeconds": 4800,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          7,
+          6
+        ],
+        "covered_hours": [
+          4,
+          3
+        ],
+        "active_hours": [
+          4,
+          3
+        ],
+        "fault_pct": [
+          175,
+          2
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "gap-over-limit",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:05:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:10:01+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:15:01+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:20:01+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "600→4201=3601s exceeds limit. Fault prefix is0 before gap, then300+300<900; fault0. Four300s holds cover1200s.",
+        "rawBits": "001111",
+        "confirmedBits": "000000",
+        "startupOkBits": "001111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          300,
+          300,
+          0,
+          300,
+          300,
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 1200,
+        "activeSeconds": 1200,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          1,
+          3
+        ],
+        "active_hours": [
+          1,
+          3
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "poll-six-hundred",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 600,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:10:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:20:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:30:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:40:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:50:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "Nominal600s cadence gives ceil900/600=2 startup rows; raw starts row1. Prefix600 then1200 crosses900 at row2, and rows2–4 each hold600: fault1800s/covered3000s=60%.",
+        "rawBits": "011111",
+        "confirmedBits": "001111",
+        "startupOkBits": "011111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          600,
+          600,
+          600,
+          600,
+          600,
+          0
+        ],
+        "faultSeconds": 1800,
+        "coveredSeconds": 3000,
+        "activeSeconds": 3000,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          1,
+          2
+        ],
+        "covered_hours": [
+          5,
+          6
+        ],
+        "active_hours": [
+          5,
+          6
+        ],
+        "fault_pct": [
+          60,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "poll-nine-hundred",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 900,
+        "sourceTunerOverrides": {},
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:30:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:45:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          },
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T01:15:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "Nominal900s gives one startup row; row0 is eligible and its900s hold reaches confirmation. All five900s holds fault:4500s,100%.",
+        "rawBits": "111111",
+        "confirmedBits": "111111",
+        "startupOkBits": "111111",
+        "physicalProofBits": "111111",
+        "heldSeconds": [
+          900,
+          900,
+          900,
+          900,
+          900,
+          0
+        ],
+        "faultSeconds": 4500,
+        "coveredSeconds": 4500,
+        "activeSeconds": 4500,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          5,
+          4
+        ],
+        "covered_hours": [
+          5,
+          4
+        ],
+        "active_hours": [
+          5,
+          4
+        ],
+        "fault_pct": [
+          100,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "singleton-zero-hold",
+      "kind": "boundary",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 900,
+        "sourceTunerOverrides": {
+          "confirm_min": 0
+        },
+        "rows": [
+          {
+            "equipment_id": "CHW-HAND",
+            "timestamp_utc": "2026-01-01T00:00:00+00:00",
+            "supply_chilled_water_temperature": 6,
+            "return_chilled_water_temperature": 7,
+            "chilled_water_pump_command": null,
+            "pump_operating_status": 1,
+            "chiller_operating_status": null,
+            "chiller_electric_current": null,
+            "chiller_electric_power": null,
+            "chilled_water_volume_flow_rate": null,
+            "operating_status": 1
+          }
+        ]
+      },
+      "hand": {
+        "arithmetic": "One sample, nominal900s, confirmation0: raw/confirmed1 but held0. A group exists with five zero/identity outputs; zero hours is not a physical-health verdict.",
+        "rawBits": "1",
+        "confirmedBits": "1",
+        "startupOkBits": "1",
+        "physicalProofBits": "1",
+        "heldSeconds": [
+          0
+        ],
+        "faultSeconds": 0,
+        "coveredSeconds": 0,
+        "activeSeconds": 0,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": {
+        "equipment_id": "CHW-HAND",
+        "fault_hours": [
+          0,
+          1
+        ],
+        "covered_hours": [
+          0,
+          1
+        ],
+        "active_hours": [
+          0,
+          1
+        ],
+        "fault_pct": [
+          0,
+          1
+        ]
+      },
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    },
+    {
+      "id": "empty",
+      "kind": "missing",
+      "scope": "single-equipment SQL-primary admitted-domain draft",
+      "request": {
+        "pollSeconds": 300,
+        "sourceTunerOverrides": {},
+        "rows": []
+      },
+      "hand": {
+        "arithmetic": "No rows means no SQL GROUP BY result, not an equipment row of zeroes.",
+        "rawBits": "",
+        "confirmedBits": "",
+        "startupOkBits": "",
+        "physicalProofBits": "",
+        "heldSeconds": [],
+        "faultSeconds": 0,
+        "coveredSeconds": 0,
+        "activeSeconds": 0,
+        "noRunProof": false
+      },
+      "expectedSourceAggregateRational": null,
+      "expectedDecimalWire": "Pending separately authorized original PG probe; no invented scale text."
+    }
+  ]
+}

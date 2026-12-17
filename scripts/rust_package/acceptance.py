@@ -178,6 +178,8 @@ def main() -> None:
     destination = args.out.resolve()
     destination.mkdir(parents=True, exist_ok=False)
     archive = args.archive or ROOT / "target/package/oba-rules-0.1.0.crate"
+    if archive.stat().st_size > 10 * 1024 * 1024:
+        raise ValueError("Crate archive exceeds the 10 MiB registry budget")
     shutil.copyfile(archive, destination / archive.name)
     with tarfile.open(destination / archive.name) as package:
         package.extractall(destination, filter="data")

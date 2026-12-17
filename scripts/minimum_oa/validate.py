@@ -209,6 +209,11 @@ def validate(root=ROOT, card_path=None) -> dict[str, Any]:
 
     for item in preservation_refs(root, preserved):
         checked(root, item, False)
+    from scripts.minimum_oa.authority_v2 import checked_contract
+    from scripts.minimum_oa import authority_v3
+
+    if checked_contract(root).get("authorityContractVersion") == authority_v3.VERSION:
+        authority_v3.source_tooling(root)
     freeze_path = root / "docs/evidence/oa1-hand-authority-20261216/_generated/hand-freeze.json"
     for pin in loads(freeze_path.read_bytes())["files"]:
         if sha((root / pin["path"]).read_bytes()) != pin["sha256"]:

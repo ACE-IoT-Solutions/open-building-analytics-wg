@@ -6,20 +6,25 @@ use std::{
     path::{Path, PathBuf},
 };
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("_generated/test-fixtures")
 }
 fn packet() -> PathBuf {
     root().join("docs/evidence/chw1-public-contract-proposal-20261216/_generated")
 }
-fn fixture_python() -> std::ffi::OsString {
-    std::env::var_os("OBA_CHW_FIXTURE_PYTHON").unwrap_or_else(|| {
-        let installed = root().join(".venv/bin/python");
-        if installed.is_file() {
-            installed.into_os_string()
+// Immutable source and hand-authored fixtures are shipped with the crate. No
+// Python interpreter or repository checkout is needed for extracted-crate tests.
+fn copy_fixture(source: &Path, destination: &Path) {
+    fs::create_dir_all(destination).unwrap();
+    for entry in fs::read_dir(source).unwrap() {
+        let entry = entry.unwrap();
+        assert!(!entry.file_type().unwrap().is_symlink());
+        let target = destination.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_fixture(&entry.path(), &target);
         } else {
-            "python3".into()
+            fs::copy(entry.path(), target).unwrap();
         }
-    })
+    }
 }
 fn metadata() -> PathBuf {
     static ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
@@ -32,47 +37,22 @@ fn metadata() -> PathBuf {
             "oba-chw1-rust-development-{}-{nonce}",
             std::process::id()
         ));
-        fs::create_dir_all(&base).unwrap();
         let destination = base.join("positive");
-        let python = fixture_python();
-        let output = std::process::Command::new(python)
-            .arg(root().join("scripts/chilled_water/prepare_resources.py"))
-            .arg("--fixture-root")
-            .arg(&destination)
-            .output()
-            .unwrap();
-        fs::write(base.join("preparation.stdout"), &output.stdout).unwrap();
-        fs::write(base.join("preparation.stderr"), &output.stderr).unwrap();
-        assert!(
-            output.status.success(),
-            "Fixture preparation failed: {}",
-            base.display()
+        copy_fixture(
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("bundle"),
+            &destination,
         );
         destination
     })
     .clone()
 }
 fn prototype_metadata() -> PathBuf {
-    let destination = metadata().parent().unwrap().join("prototype-v3");
-    if !destination.exists() {
-        let python = fixture_python();
-        let output = std::process::Command::new(python)
-            .arg(root().join("scripts/chilled_water/prepare_resources.py"))
-            .arg("--prototype-root")
-            .arg(&destination)
-            .output()
-            .unwrap();
-        assert!(
-            output.status.success(),
-            "Historical prototype preparation failed"
-        );
-    }
-    destination
+    root().join("historical-chw-v3")
 }
 fn legacy_metadata() -> PathBuf {
     use sha2::{Digest, Sha256};
     let positive = prototype_metadata();
-    let destination = positive.parent().unwrap().join("prior-v2-closure");
+    let destination = metadata().parent().unwrap().join("prior-v2-closure");
     let index=read(root().join("docs/evidence/chw1-public-facade-development-20261216/_generated/history-v2/authority-index.json"));
     for item in index["files"].as_array().unwrap() {
         let name = item["path"].as_str().unwrap();

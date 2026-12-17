@@ -1,0 +1,373 @@
+{
+  "scope": "independent source-only alias/priority hand controls before renderer execution",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "pollSeconds": 300,
+  "cases": [
+    {
+      "id": "old-only-zero",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          0
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 0
+      }
+    },
+    {
+      "id": "old-only-one",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          1
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 1
+      }
+    },
+    {
+      "id": "old-invalid-discarded",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          "bad"
+        ],
+        [
+          "require_run_proof",
+          0
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 0
+      }
+    },
+    {
+      "id": "old-null-discarded",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          null
+        ],
+        [
+          "require_run_proof",
+          1
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 1
+      }
+    },
+    {
+      "id": "old-bool-discarded",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          true
+        ],
+        [
+          "require_run_proof",
+          0.49
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 0.49
+      }
+    },
+    {
+      "id": "old-range-discarded",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          2
+        ],
+        [
+          "require_run_proof",
+          0.5
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 0.5
+      }
+    },
+    {
+      "id": "new-invalid-retained",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          0
+        ],
+        [
+          "require_run_proof",
+          "bad"
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "new-null-retained",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          1
+        ],
+        [
+          "require_run_proof",
+          null
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "both-invalid",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          "old bad"
+        ],
+        [
+          "require_run_proof",
+          "new bad"
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "both-null",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          null
+        ],
+        [
+          "require_run_proof",
+          null
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "new-range-retained",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          1
+        ],
+        [
+          "require_run_proof",
+          2
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof outside [0.0, 1.0]"
+      }
+    },
+    {
+      "id": "old-null-alone",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          null
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "old-bool-alone",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          false
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "differing-old-first",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          0
+        ],
+        [
+          "require_run_proof",
+          1
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 1
+      }
+    },
+    {
+      "id": "differing-new-first",
+      "orderedOverrides": [
+        [
+          "require_run_proof",
+          0
+        ],
+        [
+          "require_operational_gate",
+          1
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 0
+      }
+    },
+    {
+      "id": "fraction-new-first",
+      "orderedOverrides": [
+        [
+          "require_run_proof",
+          0.51
+        ],
+        [
+          "require_operational_gate",
+          0.49
+        ]
+      ],
+      "expected": {
+        "requireRunProof": 0.51
+      }
+    },
+    {
+      "id": "new-invalid-before-min",
+      "orderedOverrides": [
+        [
+          "require_run_proof",
+          null
+        ],
+        [
+          "min_oa_frac",
+          0
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "min-invalid-before-new",
+      "orderedOverrides": [
+        [
+          "min_oa_frac",
+          0
+        ],
+        [
+          "require_run_proof",
+          null
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "min_oa_frac outside [5.0, 40.0]"
+      }
+    },
+    {
+      "id": "popped-old-moves-validation-after-min",
+      "orderedOverrides": [
+        [
+          "require_operational_gate",
+          null
+        ],
+        [
+          "min_oa_frac",
+          0
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "min_oa_frac outside [5.0, 40.0]"
+      }
+    },
+    {
+      "id": "unknown-before-new",
+      "orderedOverrides": [
+        [
+          "unknown_control",
+          0
+        ],
+        [
+          "require_run_proof",
+          null
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "Unknown tuner unknown_control for OA-1; use catalog keys (confirm_min is minutes)"
+      }
+    },
+    {
+      "id": "new-before-unknown",
+      "orderedOverrides": [
+        [
+          "require_run_proof",
+          null
+        ],
+        [
+          "unknown_control",
+          0
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "require_run_proof must be a finite number"
+      }
+    },
+    {
+      "id": "retired-precedes-new",
+      "orderedOverrides": [
+        [
+          "require_run_proof",
+          null
+        ],
+        [
+          "startup_delay_min",
+          1
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "OA-1.startup_delay_min was retired:"
+      }
+    },
+    {
+      "id": "retired-precedes-unknown",
+      "orderedOverrides": [
+        [
+          "unknown_control",
+          0
+        ],
+        [
+          "minimum_active_coverage_pct",
+          1
+        ]
+      ],
+      "expected": {
+        "type": "ValueError",
+        "messageContains": "OA-1.minimum_active_coverage_pct was retired:"
+      }
+    }
+  ]
+}

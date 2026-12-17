@@ -8,7 +8,7 @@ from .errors import PROFILE, unavailable
 
 SOURCE = Path(__file__).parent / "source/_generated"
 # Filled from the reviewed metadata snapshot, not caller input or a runtime fixture flag.
-CONTRACT_SHA = "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652"
+CONTRACT_SHA = "51e1f8acd143cd7ab28ca70c1865225ce89be05a57493dbc15328691077a752e"
 IMPLEMENTATION = "packages/python/src/open_building_analytics/minimum_oa/public.py"
 LANGUAGES = ("python", "rust", "sql", "r", "axon", "cdl")
 
@@ -177,6 +177,7 @@ def ensure_available() -> None:
             raise ValueError("Physical catalog and own bundle card differ")
         index = _snapshot("authority-index.json", contract["authorityIndexSha256"])
         historical = {ref["path"] for ref in contract["historicalAuthoringRefs"]}
+        historical.update(ref["path"] for ref in contract["historicalTestRefs"])
         for ref in index["files"]:
             if (
                 _sha(_resource(root, ref["path"], historical=ref["path"] in historical))

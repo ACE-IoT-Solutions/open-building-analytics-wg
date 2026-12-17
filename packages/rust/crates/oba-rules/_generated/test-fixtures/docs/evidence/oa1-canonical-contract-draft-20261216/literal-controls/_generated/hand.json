@@ -1,0 +1,21 @@
+{
+  "scope": "independent ordinary original Python renderer formatting controls, no detector result",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "cases": [
+    {"id":"positive-zero","value":0.0,"literal":"0"},
+    {"id":"negative-zero","value":-0.0,"literal":"0"},
+    {"id":"integer-one","value":1.0,"literal":"1"},
+    {"id":"integer-delay","value":900.0,"literal":"900"},
+    {"id":"fixed-notation-boundary","value":0.0001,"literal":"0.0001"},
+    {"id":"exponent-below-boundary","value":0.00001,"literal":"1e-05"},
+    {"id":"exponent-mantissa","value":0.000012,"literal":"1.2e-05"},
+    {"id":"negative-exponent","value":-0.00001,"literal":"-1e-05"},
+    {"id":"fraction-roundtrip","value":0.30000000000000004,"literal":"0.30000000000000004"},
+    {"id":"i32-largest","value":2147483647.0,"literal":"2147483647"},
+    {"id":"i32-crossing","value":2147483648.0,"literal":"2147483648"},
+    {"id":"integer-scientific-magnitude","value":10000000000000000.0,"literal":"10000000000000000"},
+    {"id":"large-integer-no-exponent","value":100000000000000000000.0,"literal":"100000000000000000000"},
+    {"id":"i64-positive-crossing","value":9223372036854775808.0,"literal":"9223372036854775808"}
+  ],
+  "reasoning": "Original renderer explicitly converts integral binary64 to integer decimal, including both zero signs and values beyond native signed integer range. Fractional repr uses fixed notation at exponent-4 and padded scientific notation below it; shortest roundtrip digits retain the0.30000000000000004 distinction. These static literals precede original formatter/helper execution."
+}

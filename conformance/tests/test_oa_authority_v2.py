@@ -20,7 +20,8 @@ def qualified_context(tmp_path):
 
 
 def witnesses(root):
-    return v2.checked_contract(root)["historicalAuthoringRefs"]
+    contract = v2.checked_contract(root)
+    return contract["historicalAuthoringRefs"] + contract.get("historicalTestRefs", [])
 
 
 def test_exact_1251_migration_preserves_every_member_byte_and_101_contract():
@@ -167,8 +168,11 @@ def test_historical_corpus_writer_refuses_v2_before_mutation(monkeypatch):
 def test_historical_build_hook_inverse_is_exact_and_unknown_changes_remain_visible():
     from conformance.tests.oa_authority_v2_support import LEDGER, before_oa_build_hook
 
+    from conformance.tests.chw_authority_v4_support import before_chw_v4_build_hook
+
     for name, record in json.loads(LEDGER.read_bytes()).items():
         body = (ROOT / name).read_bytes()
+        body = before_chw_v4_build_hook(name, body)
         assert before_oa_build_hook(name, body) == (ROOT / record["preimagePath"]).read_bytes()
         assert before_oa_build_hook(name, body + b"\n") == body + b"\n"
     assert before_oa_build_hook("unrelated", b"unknown") == b"unknown"
