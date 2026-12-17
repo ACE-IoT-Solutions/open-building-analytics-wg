@@ -1,0 +1,370 @@
+{
+  "id": "openfdd.chw-1",
+  "family": "openfdd",
+  "title": "Open-FDD CHW-1: low chilled-water temperature rise — exact source aggregate",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.6.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "Exact Git16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/chw1_low_dt.sql1–144, original renderer and CHW-1 tuning; the repository source ID is not a replacement for this exact pin.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Independent frozen35+8+6+8+10source observations, original hand rationals and raw PostgreSQL17.12 decimal/error bodies; original physical-binding, transport and SI bit controls.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD CHW-1 PostgreSQL template16b34032; pandas equivalence is not assumed"
+  ],
+  "variants": [],
+  "licenceNote": "Pinned Open-FDD witnesses retain MIT. Native code MIT; original OBA prose and figures CC BY4.0. No licensed guideline prose or figures are copied.",
+  "equipment": [
+    "chiller",
+    "chilled-water-plant"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Exact source proof/startup branches; no supplied or derived operating-state input"
+    ],
+    "requiredGates": [
+      "Explicit source-equipment-key to qualified physical water-boundary binding for every group.",
+      "Supply leaving and return entering the same declared chilled-water analysis boundary, with explicit units and temperature-station evidence.",
+      "Optional physical proof indicators and resolved operating_status provenance are explicitly bound; no model/topology inference."
+    ],
+    "limitations": "Level1 aggregate screening only. Source covered/active counters are not sensor completeness or physical-health grades. Language availability is read from explicit profile records, not source presence. Synthetic qualification metadata does not commission a real site."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "supply_chilled_water_temperature",
+        "quantityKind": "temperature",
+        "unit": "K"
+      },
+      {
+        "name": "return_chilled_water_temperature",
+        "quantityKind": "temperature",
+        "unit": "K"
+      }
+    ],
+    "optional": [
+      {
+        "name": "chilled_water_screening_pump_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "chilled_water_screening_pump_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "chilled_water_screening_chiller_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "chiller_electric_current",
+        "quantityKind": "electricCurrent",
+        "unit": "A"
+      },
+      {
+        "name": "chiller_electric_power",
+        "quantityKind": "power",
+        "unit": "W"
+      },
+      {
+        "name": "chilled_water_volume_flow_rate",
+        "quantityKind": "volumeFlowRate",
+        "unit": "m3/s"
+      },
+      {
+        "name": "chilled_water_screening_resolved_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "pollSeconds",
+      "label": "Declared cadence",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 1.7976931348623157e+308,
+      "description": "SI card teaching metadata. Exact source-tuner-v1 also declares pollSeconds; startup remains a row-count safeguard, not inferred cadence.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Confirmation duration",
+      "unit": "s",
+      "default": 900,
+      "min": 0,
+      "max": 3600,
+      "description": "SI teaching metadata for the unavailable global interface. The exact profile accepts confirm_min minutes only; this does not create or imply a canonical-seconds native adapter.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "minimumDeltaK",
+      "label": "Minimum temperature rise",
+      "unit": "K",
+      "default": 2.222222,
+      "min": 0.555556,
+      "max": 6.666667,
+      "description": "Temperature difference parameter. Raw source-tuner-v1 uses min_dt. Do not subtract273.15 from a temperature difference or silently remap canonical parameter objects.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "Require resolved run proof",
+      "unit": "1",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "description": "Numeric gate enabled at>=0.5. Raw source-tuner-v1 uses require_run_proof with explicit legacy alias precedence; no Boolean or percentage coercion.",
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Admit strict UTF8 JSON, exact selected identity, explicit physical role/unit bindings, unique UTC microsecond clocks and finite numeric/null source cells.",
+      "Preserve source-tuner defaults, legacy removal/new-name precedence and override insertion priority; perform explicitly selected SI cell conversion once before the source fold.",
+      "For source-history adapter, partition nullable/text source keys and sort unique clocks independently; bound-series input must already increase. Do not merge source keys or invent groups from unused bindings.",
+      "Select physical proof rowwise by pump status, chiller status, current, power, flow, pump command, resolved status priority; known off blocks lower proof.",
+      "Use fixed900-second nominal cadence-derived startup rows. Apply resolved gate, missing temperature, physical proof and startup lazily before binary64 return-minus-supply comparison.",
+      "Integrate positive forward holds<=3600seconds, last hold0; following long gap resets confirmation. Include current hold before comparing exact elapsed time to actual rendered confirm_min*60 literal.",
+      "Accumulate exact source NUMERIC fault/covered/active/percent strings. Preserve NULL source-key correlation and nullable proof override; return all groups atomically with no sample-state inference."
+    ],
+    "cdlReason": "No reviewed executable aggregate-procedural CDL contract. No kernel is generated from this teaching description."
+  },
+  "math": {
+    "latex": "\\Delta T_{src}=T_{return,src}-T_{supply,src},\\qquad \\Delta T_{src}<\\Delta T_{min}",
+    "symbols": [
+      {
+        "symbol": "T_{return,src}",
+        "meaning": "Exact source Celsius return-water operand after any explicitly selected one-operation Kelvin conversion; not a claim that canonicalK equals source°C.",
+        "unit": "°C"
+      },
+      {
+        "symbol": "T_{supply,src}",
+        "meaning": "Exact source Celsius supply-water operand at the same declared water boundary; physical canonical-role binding is in the separate role table.",
+        "unit": "°C"
+      },
+      {
+        "symbol": "\\Delta T_{src}",
+        "meaning": "Source binary64 subtraction result only after earlier lazy CASE gates.",
+        "unit": "K"
+      },
+      {
+        "symbol": "\\Delta T_{min}",
+        "meaning": "Source min_dt threshold, with strict equality false; canonical card teaching name minimumDeltaK is not a raw parameter alias.",
+        "unit": "K"
+      }
+    ]
+  },
+  "pipeline": {
+    "chilledWaterLowDelta": {
+      "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+      "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+      "transportId": "oba-openfdd-chw-low-dt-json-v1",
+      "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "requestSchema": "chw-low-delta/v1/request.schema.json",
+      "responseSchema": "chw-low-delta/v1/response.schema.json",
+      "diagnosticSchema": "chw-low-delta/v1/diagnostic.schema.json",
+      "caseSchema": "chw-low-delta/v1/case.schema.json",
+      "roleBindings": "chw-low-delta/v1/role-bindings.json",
+      "conformanceLevel": 1
+    }
+  },
+  "outputs": {
+    "kind": "exact-source-aggregate",
+    "schema": "chw-low-delta/v1/response.schema.json",
+    "conformanceLevel": 1,
+    "fieldsByAdapter": {
+      "source-history-v1": [
+        "profileId",
+        "groups"
+      ],
+      "bound-series-v1": [
+        "profileId",
+        "equipmentId",
+        "aggregate"
+      ]
+    }
+  },
+  "summary": "Source-faithful aggregate screen for a low chilled-water temperature rise under explicit physical proof and exact source timing, NULL and decimal semantics.",
+  "whyItMatters": "A low water temperature rise can guide investigation of heat pickup or measurement/binding context. It does not identify a valve defect or select a commissioned control action.",
+  "likelyCauses": [
+    "Water movement without intended heat pickup requiring independent investigation.",
+    "Sensor station/calibration or physical boundary mismatch producing the same measured difference."
+  ],
+  "falsePositiveNotes": [
+    "Supply and return must describe the same explicit water boundary; no pump/chiller port order, condenser circuit, feeder or served load is inferred.",
+    "Covered time may include off/startup/missing-temperature observations; active follows resolved proof independently of physical startup.",
+    "NULL source equipment identity has the original SQL correlation quirk. Zero fault time or zero percent is not evidence of physical health.",
+    "Pandas uses different proof/quality/output behavior. SI conversion is explicit and not universally aggregate-equivalent to source-unit input."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/water-boundary.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/source-flow.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/confirmation-timing.json"
+    }
+  ],
+  "workedExample": "Six observations300s apart, source supply6°C/return7°C and pump/resolved proof1. Startup admits the third consecutive on row; the source900s confirmation counts the crossing row's300s hold. Fault300s, covered1500s, active1500s gives20%; last hold0. Exact source decimal strings remain in the frozen fault vector.",
+  "reviewers": [],
+  "nextChecks": [
+    "Complete the reviewed0.6 schema-compatible metadata/closed-corpus migration with all languages unavailable first.",
+    "Independent source/artifact checks are bounded evidence, not human or organization endorsement; retain draft status.",
+    "Qualify actual default installed/extracted P/R APIs and physical negative artifacts before any profile-only promotion.",
+    "No global sample/three-state, other-language, browser or timing acceptance follows from aggregate source comparison."
+  ],
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Availability is explicit in the separate Level 1 profile; source presence is not global numeric admission.",
+      "profiles": {
+        "openfdd-chw-low-dt-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-chw-low-dt-hand-source-20261216",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json",
+            "sha256": "4978c13510ce3feff5e3b3691b248775da28ff170d4b07773bcaff6563f8c103"
+          }
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Availability is explicit in the separate Level 1 profile; source presence is not global numeric admission.",
+      "profiles": {
+        "openfdd-chw-low-dt-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-chw-low-dt-hand-source-20261216",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json",
+            "sha256": "4978c13510ce3feff5e3b3691b248775da28ff170d4b07773bcaff6563f8c103"
+          }
+        }
+      }
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Availability is explicit in the separate Level 1 profile; source presence is not global numeric admission.",
+      "profiles": {
+        "openfdd-chw-low-dt-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-chw-low-dt-hand-source-20261216",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json",
+            "sha256": "4978c13510ce3feff5e3b3691b248775da28ff170d4b07773bcaff6563f8c103"
+          }
+        }
+      }
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Availability is explicit in the separate Level 1 profile; source presence is not global numeric admission.",
+      "profiles": {
+        "openfdd-chw-low-dt-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-chw-low-dt-hand-source-20261216",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json",
+            "sha256": "4978c13510ce3feff5e3b3691b248775da28ff170d4b07773bcaff6563f8c103"
+          }
+        }
+      }
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Availability is explicit in the separate Level 1 profile; source presence is not global numeric admission.",
+      "profiles": {
+        "openfdd-chw-low-dt-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-chw-low-dt-hand-source-20261216",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json",
+            "sha256": "4978c13510ce3feff5e3b3691b248775da28ff170d4b07773bcaff6563f8c103"
+          }
+        }
+      }
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Availability is explicit in the separate Level 1 profile; source presence is not global numeric admission.",
+      "profiles": {
+        "openfdd-chw-low-dt-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-chw-low-dt-hand-source-20261216",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/chw1-aggregate-v1.json",
+            "sha256": "4978c13510ce3feff5e3b3691b248775da28ff170d4b07773bcaff6563f8c103"
+          }
+        }
+      }
+    }
+  }
+}

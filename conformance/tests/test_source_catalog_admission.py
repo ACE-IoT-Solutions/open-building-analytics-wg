@@ -38,7 +38,7 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
 
     prove_admission(ROOT)
     identifiers = set(list_rules())
-    assert len(identifiers) == 117
+    assert len(identifiers) == 118
     maintained = {
         json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
     }

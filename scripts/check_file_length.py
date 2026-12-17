@@ -91,6 +91,13 @@ def main() -> int:
             # triples (native_cases verifies identity) and machine-written hash indexes.
             # Exact fourteen IDs/paths only; generators, prose and schemas stay checked.
             or generated_szvav_public_literal(relative)
+            # Byte-exact copy of this one 527-line independent CHW request. The
+            # closed CHW validator pins it to the original public projection.
+            or relative.as_posix()
+            == (
+                "rules/openfdd/chw-1/native-vectors/"
+                "null-empty-ordinary-all-resolved-null/request.json"
+            )
             # Byte-exact runtime resource copies of the pinned generated definitions.
             or relative.as_posix()
             in {
