@@ -1,0 +1,181 @@
+{
+  "registryParameters": {
+    "confirm_seconds": {
+      "default": 1800.0,
+      "frontend_control": "slider",
+      "kind": "duration_seconds",
+      "label": "Confirm time",
+      "max": 3600.0,
+      "min": 0.0,
+      "sql_placeholder": "CONFIRM_SECONDS",
+      "step": 300.0,
+      "unit": "SEC"
+    },
+    "zone_sat_fraction": {
+      "default": 0.5,
+      "frontend_control": "slider",
+      "kind": "fraction",
+      "label": "Zones satisfied fraction",
+      "max": 1.0,
+      "min": 0.1,
+      "sql_placeholder": "ZONE_SAT_FRACTION",
+      "step": 0.05,
+      "unit": "frac"
+    }
+  },
+  "registryEquipmentKinds": [
+    "ahu",
+    "chiller"
+  ],
+  "declaredRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "condenser_water_pump_command",
+    "cooling_tower_fan_command",
+    "occupancy_status",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_satisfied_fraction"
+  ],
+  "actualSqlRoles": [
+    "chilled_water_pump_command",
+    "chilled_water_pump_operating_status",
+    "chiller_operating_status",
+    "compressor_operating_status",
+    "condenser_water_pump_command",
+    "cooling_tower_fan_command",
+    "occupancy_status",
+    "pump_operating_status",
+    "supply_fan_command",
+    "supply_fan_operating_status",
+    "zone_satisfied_fraction"
+  ],
+  "undeclaredSqlRoles": [],
+  "sourceRoleUnits": {
+    "chilled_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chilled_water_pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "chiller_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "compressor_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "condenser_water_pump_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "cooling_tower_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "occupancy_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "pump_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_command": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "supply_fan_operating_status": {
+      "scale": "boolean",
+      "type": "double"
+    },
+    "zone_satisfied_fraction": {
+      "scale": "PERCENT",
+      "type": "double"
+    }
+  },
+  "tuning": {
+    "confirm_seconds": 1800,
+    "controls_without_sql_effect": [],
+    "delete_python_candidate": false,
+    "description": "Motor on while unoccupied and zones satisfied.",
+    "equipment_kinds": [
+      "ahu",
+      "chiller",
+      "boiler",
+      "heatpump"
+    ],
+    "optional_roles": [
+      "occupancy_status",
+      "zone_satisfied_fraction",
+      "supply_fan_operating_status",
+      "pump_operating_status",
+      "chilled_water_pump_operating_status",
+      "chiller_operating_status",
+      "compressor_operating_status",
+      "supply_fan_command",
+      "chilled_water_pump_command",
+      "condenser_water_pump_command",
+      "cooling_tower_fan_command"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "sched_motor_offhrs",
+    "parameters": {
+      "confirm_min": {
+        "control": "slider",
+        "default": 30.0,
+        "effect": "branch_sensitive",
+        "effect_in_sql": true,
+        "key": "confirm_min",
+        "kind": "duration_minutes",
+        "label": "Fault confirm delay",
+        "max": 60.0,
+        "min": 0.0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 5.0,
+        "unit": "MIN"
+      },
+      "zone_sat_fraction": {
+        "control": "slider",
+        "default": 0.5,
+        "effect": "branch_sensitive",
+        "effect_in_sql": true,
+        "frontend_control": "slider",
+        "key": "zone_sat_fraction",
+        "kind": "fraction",
+        "label": "Zones satisfied fraction",
+        "max": 1.0,
+        "min": 0.1,
+        "sql_placeholder": "ZONE_SAT_FRACTION",
+        "step": 0.05,
+        "unit": "unit"
+      }
+    },
+    "parity_status": "sql_screening",
+    "placeholders": [
+      "CONFIRM_ROWS",
+      "FAN_ON_MIN",
+      "MAX_GAP_HOURS",
+      "POLL_SECONDS",
+      "ZONE_SAT_FRACTION"
+    ],
+    "port_status": "adapted_not_postgresql_execution_qualified",
+    "priority": "P0",
+    "required_roles": [],
+    "rule_id": "SCHED-MOTOR-OFFHRS",
+    "sql_file": "sched_motor_offhrs.sql",
+    "operating_status": "exempt",
+    "run_proof_note": "runtime outside the schedule: the proof is the signal"
+  }
+}
