@@ -92,21 +92,16 @@ def main() -> int:
             # Exact fourteen IDs/paths only; generators, prose and schemas stay checked.
             or generated_szvav_public_literal(relative)
             # Byte-exact copy of this one 527-line independent CHW request. The
-            # closed CHW validator pins it to the original public projection.
+            # closed CHW validator pins it to the original public projection; the
+            # Rust synchronizer checks the exact standalone mirror bytes.
             or relative.as_posix()
-            == (
-                "rules/openfdd/chw-1/native-vectors/"
-                "null-empty-ordinary-all-resolved-null/request.json"
-            )
-            # Portal download is the byte-exact copy of that same pinned request.
-            # The presentation test verifies all198 published CHW source bodies.
-            or relative.as_posix()
-            == (
-                "web/public/vectors/openfdd.chw-1/native/"
-                "null-empty-ordinary-all-resolved-null/request.json"
-            )
-            # Generated101-case OA download index, checked against every manifest
-            # reference by test_minimum_oa_presentation; no authored prose exemption.
+            in {
+                "rules/openfdd/chw-1/native-vectors/null-empty-ordinary-all-resolved-null/request.json",
+                "packages/rust/crates/oba-rules/bundle/rules/openfdd/chw-1/native-vectors/null-empty-ordinary-all-resolved-null/request.json",
+                # Exact portal download; publication test verifies all198 bodies.
+                "web/public/vectors/openfdd.chw-1/native/null-empty-ordinary-all-resolved-null/request.json",
+            }
+            # Generated101-case OA index; tested against every manifest reference.
             or relative.as_posix() == "web/public/minimum-oa/index.json"
             # Byte-exact runtime resource copies of the pinned generated definitions.
             or relative.as_posix()
@@ -158,6 +153,10 @@ def main() -> int:
             # Exact51-member MIT source/compiler snapshot; validated by its fixed manifest.
             or relative.parts[:4] == ("packages", "sql", "source_screening", "upstream")
             or relative.parts[:3] == ("spec", "roles", "upstream")
+            # Exact CHW standalone mirror of the Git16b role witness (45938c32…);
+            # authority pins and the Rust synchronizer verify every original byte.
+            or relative.as_posix()
+            == "packages/rust/crates/oba-rules/bundle/spec/roles/upstream/openfdd-roles.json"
             or relative.parts[:2] == ("spec", "ontologies")
             or relative.parts[:2] == ("web", "pkg")
             # AX runtime archives, extracted upstream distribution and local build witnesses.

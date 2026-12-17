@@ -26,10 +26,8 @@ fn metadata() -> PathBuf {
         let destination = base.join("positive");
         let python = std::env::var_os("OBA_CHW_FIXTURE_PYTHON").unwrap_or_else(|| "python3".into());
         let output = std::process::Command::new(python)
-            .arg(root().join(
-                "docs/evidence/chw1-public-facade-development-20261216/prepare_metadata_fixture.py",
-            ))
-            .arg("--output")
+            .arg(root().join("scripts/chilled_water/prepare_resources.py"))
+            .arg("--fixture-root")
             .arg(&destination)
             .output()
             .unwrap();
@@ -44,9 +42,26 @@ fn metadata() -> PathBuf {
     })
     .clone()
 }
+fn prototype_metadata() -> PathBuf {
+    let destination = metadata().parent().unwrap().join("prototype-v3");
+    if !destination.exists() {
+        let python = std::env::var_os("OBA_CHW_FIXTURE_PYTHON").unwrap_or_else(|| "python3".into());
+        let output = std::process::Command::new(python)
+            .arg(root().join("scripts/chilled_water/prepare_resources.py"))
+            .arg("--prototype-root")
+            .arg(&destination)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "Historical prototype preparation failed"
+        );
+    }
+    destination
+}
 fn legacy_metadata() -> PathBuf {
     use sha2::{Digest, Sha256};
-    let positive = metadata();
+    let positive = prototype_metadata();
     let destination = positive.parent().unwrap().join("prior-v2-closure");
     let index=read(root().join("docs/evidence/chw1-public-facade-development-20261216/_generated/history-v2/authority-index.json"));
     for item in index["files"].as_array().unwrap() {

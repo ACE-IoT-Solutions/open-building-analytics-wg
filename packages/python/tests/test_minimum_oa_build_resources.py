@@ -16,7 +16,8 @@ def hook_module():
 
 
 @pytest.mark.parametrize(
-    "bundled,source", [("bundled-cards", "rules"), ("bundled-minimum-oa", ".")]
+    "bundled,source",
+    [("bundled-cards", "rules"), ("bundled-minimum-oa", "."), ("bundled-chilled-water", ".")],
 )
 def test_sdist_inside_checkout_owns_its_resources(tmp_path, bundled, source):
     hook = hook_module()
