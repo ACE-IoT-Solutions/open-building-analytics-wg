@@ -24,6 +24,9 @@ mod oa1_candidate;
 // Private CHW-1 source candidate is not compiled into shipped APIs.
 #[cfg(test)]
 mod chw1_candidate;
+// Private condenser-water source science; no shipped API or capability.
+#[cfg(test)]
+mod cw3_candidate;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
 pub mod openfdd_profile;
