@@ -1,6 +1,7 @@
 # Original inputs/expectations only; this observer contains no detector equations.
 args <- commandArgs(TRUE)
-stopifnot(length(args) == 2L)
+stopifnot(length(args) %in% c(2L, 3L))
+installed <- length(args) == 3L && identical(args[3], "installed")
 root <- normalizePath(args[1], mustWork = TRUE)
 output <- args[2]
 stopifnot(!file.exists(output))
@@ -21,9 +22,15 @@ before <- pin(paths)
 save(list(version = R.version.string, platform = R.version$platform,
           source = before, jsonlite = as.character(utils::packageVersion("jsonlite")),
           digest = as.character(utils::packageVersion("digest"))), "before.json")
-environment <- new.env(parent = baseenv())
-for (path in paths) sys.source(path, envir = environment)
-candidate <- get(".oba_screening_candidate", environment)
+environment <- if (installed) asNamespace("openbuildinganalytics") else new.env(parent = baseenv())
+if (installed) {
+  manifest <- get(".oba_assert_package", environment, inherits = FALSE)(root)
+  save(list(functions = length(manifest$functions), resources =
+              system.file("source-screening", package = "openbuildinganalytics")), "installed.json")
+} else {
+  for (path in paths) sys.source(path, envir = environment)
+}
+candidate <- get(".oba_screening_candidate", environment, inherits = FALSE)
 index_path <- file.path(root, "docs/evidence/source-screening-native-admission/_generated/requests.jsonl")
 requests <- lapply(readLines(index_path, warn = FALSE), function(line) read(line))
 stopifnot(length(requests) == 183L)
@@ -55,7 +62,8 @@ for (i in seq_along(requests)) {
                       input$columns), class = "data.frame", row.names = seq_along(input$timestamps))
   observed <- tryCatch(
     list(value = candidate(request$ruleId, data, request$params,
-                           screening_binding = request$screeningBinding, root = root)),
+                           screening_binding = request$screeningBinding,
+                           root = if (installed) NULL else root)),
     oba_screening_error = function(error) list(error = list(
       code = error$code, path = error$path, message = error$message,
       sourceSqlState = error$sourceSqlState, classification = error$classification

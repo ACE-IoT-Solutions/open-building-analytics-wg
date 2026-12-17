@@ -1,4 +1,6 @@
-.oba_screening_candidate <- function(rule_id, data, params = list(), screening_binding, root) {
+.oba_screening_candidate <- function(
+  rule_id, data, params = list(), screening_binding, root = NULL
+) {
   definition <- .oba_s6_definition(rule_id, root)
   p <- .oba_s6_parameters(definition, params)
   binding <- .oba_s6_binding(definition, screening_binding)

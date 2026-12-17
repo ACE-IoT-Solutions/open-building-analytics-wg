@@ -18,7 +18,7 @@
   paste0(prefix, "/", gsub("/", "~1", gsub("~", "~0", key, fixed = TRUE), fixed = TRUE))
 }
 
-.oba_s6_definition <- function(rule_id, root) {
+.oba_s6_definition <- function(rule_id, root = NULL) {
   names <- c("ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1")
   if (
     !is.character(rule_id) || length(rule_id) != 1 || is.na(rule_id) ||
@@ -26,7 +26,11 @@
   ) {
     .oba_s6_error("unknown_rule", "Unknown fixed source-screening rule", "/ruleId")
   }
-  folder <- file.path(root, "packages/r/inst/source-screening")
+  folder <- if (is.null(root)) {
+    system.file("source-screening", package = "openbuildinganalytics", mustWork = TRUE)
+  } else {
+    file.path(root, "packages/r/inst/source-screening")
+  }
   manifest_path <- file.path(folder, "manifest.json")
   pin <- "30ebd6ca1b813d60410eb6ab8089d37ee5bd272dd3bb10c4c89613c0bf0b5ad7"
   if (!identical(digest::digest(file = manifest_path, algo = "sha256"), pin)) {
@@ -50,6 +54,16 @@
   }
   !is.null(names(value)) && !anyNA(names(value)) &&
     all(nzchar(names(value))) && !anyDuplicated(names(value))
+}
+
+.oba_s6_nonempty <- function(value) {
+  if (!is.character(value) || length(value) != 1 || is.na(value)) {
+    return(FALSE)
+  }
+  # CPython's str.strip whitespace, pinned by the original source's runtime.
+  whitespace <- c(9:13, 28:32, 133, 160, 5760, 8192:8202, 8232, 8233, 8239, 8287, 12288)
+  points <- tryCatch(utf8ToInt(value), error = function(e) NA_integer_)
+  !anyNA(points) && any(!points %in% whitespace)
 }
 
 .oba_s6_parameters <- function(definition, overrides) {
@@ -114,10 +128,7 @@
   }
   for (key in c("equipmentId", "resolvedProofProvenance")) {
     text <- value[[key]]
-    if (
-      !is.character(text) || length(text) != 1 || is.na(text) ||
-        !nzchar(trimws(text))
-    ) {
+    if (!.oba_s6_nonempty(text)) {
       .oba_s6_error(
         "invalid_binding", "Expected a nonempty explicit binding",
         paste0("/screeningBinding/", key)

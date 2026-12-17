@@ -44,6 +44,26 @@
       stop("incomplete R AIRCx resource closure", call. = FALSE)
     }
   }
+  if (file.exists(file.path(package, "R/screening-engine.R"))) {
+    directory <- file.path(package, "inst/source-screening")
+    manifest <- file.path(directory, "manifest.json")
+    pin <- "30ebd6ca1b813d60410eb6ab8089d37ee5bd272dd3bb10c4c89613c0bf0b5ad7"
+    if (!file.exists(manifest) || digest::digest(file = manifest, algo = "sha256") != pin) {
+      stop("R screening resource manifest differs", call. = FALSE)
+    }
+    bindings <- jsonlite::fromJSON(manifest, simplifyVector = FALSE)$bindings
+    assets <- list.files(directory, full.names = TRUE, recursive = TRUE)
+    relative <- substring(assets, nchar(directory) + 2L)
+    expected <- c("manifest.json", vapply(bindings, function(x) x$file, ""))
+    if (length(assets) != length(expected) || !setequal(relative, expected)) {
+      stop("incomplete R screening resource closure", call. = FALSE)
+    }
+    for (binding in bindings) {
+      actual <- digest::digest(file = file.path(directory, binding$file), algo = "sha256")
+      if (!identical(actual, binding$sha256)) stop("R screening resource differs", call. = FALSE)
+    }
+    resources <- c(resources, assets)
+  }
   paths <- sort(c(
     runtime, helpers, cards, packaged, resources,
     file.path(package, "inst/openfdd-profile/bindings.json"),
@@ -110,12 +130,14 @@
       stop("installed R card does not match source manifest", call. = FALSE)
     }
   }
-  resources <- grep("^packages/r/inst/aircx/", names(installed$files), value = TRUE)
+  resources <- grep(
+    "^packages/r/inst/(aircx|source-screening)/", names(installed$files), value = TRUE
+  )
   for (relative in resources) {
     path <- system.file(sub("^packages/r/inst/", "", relative),
                         package = "openbuildinganalytics", mustWork = TRUE)
     if (.oba_sha(readBin(path, "raw", n = file.info(path)$size)) != installed$files[[relative]]) {
-      stop("installed R AIRCx resource differs from source manifest", call. = FALSE)
+      stop("installed R resource differs from source manifest", call. = FALSE)
     }
   }
   invisible(installed)

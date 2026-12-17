@@ -1,6 +1,7 @@
 # Configuration/type observer only; never computes expected fault outputs.
 args <- commandArgs(TRUE)
-stopifnot(length(args) == 2L, !file.exists(args[2]))
+stopifnot(length(args) %in% c(2L, 3L), !file.exists(args[2]))
+installed <- length(args) == 3L && identical(args[3], "installed")
 root <- normalizePath(args[1])
 output <- args[2]
 dir.create(output, recursive = TRUE)
@@ -8,13 +9,17 @@ read <- function(p) jsonlite::fromJSON(p, simplifyVector = FALSE)
 save <- function(x, name) jsonlite::write_json(
   x, file.path(output, name), auto_unbox = TRUE, null = "null", na = "null", digits = NA
 )
-environment <- new.env(parent = baseenv())
+environment <- if (installed) asNamespace("openbuildinganalytics") else new.env(parent = baseenv())
 old <- paste0("openfdd_profile_", c("bigint", "numeric", "float", "clock", "summary", "temporal"), ".R")
 paths <- file.path(root, "packages/r/R", c(old, list.files(
   file.path(root, "packages/r/R"), "^screening-.*[.]R$"
 )))
 pins <- stats::setNames(lapply(paths, function(p) digest::digest(file = p, algo = "sha256")), paths)
-for (p in paths) sys.source(p, envir = environment)
+if (installed) {
+  get(".oba_assert_package", environment, inherits = FALSE)(root)
+} else {
+  for (p in paths) sys.source(p, envir = environment)
+}
 function_named <- function(name) get(paste0(".oba_s6_", name), environment, inherits = FALSE)
 packet <- read(file.path(root, "docs/evidence/source-screening-r-native-20261217/_generated/boundary-inputs.json"))
 requests <- readLines(file.path(root, "docs/evidence/source-screening-native-admission/_generated/requests.jsonl"))
@@ -26,7 +31,7 @@ decode <- function(control) switch(control$valueKind,
 observe <- function(control) {
   value <- if (is.null(control$valueKind)) NULL else decode(control)
   if (control$scope == "parameter") {
-    definition <- function_named("definition")(control$ruleId, root)
+    definition <- function_named("definition")(control$ruleId, if (installed) NULL else root)
     overrides <- stats::setNames(list(value), control$key)
     function_named("parameters")(definition, overrides)
     return(list(ok = TRUE))
@@ -34,7 +39,7 @@ observe <- function(control) {
   if (control$scope == "cell") {
     return(list(missing = is.na(function_named("cell")(value))))
   }
-  definition <- function_named("definition")(base$ruleId, root)
+  definition <- function_named("definition")(base$ruleId, if (installed) NULL else root)
   binding <- base$screeningBinding
   if (control$scope == "binding-blank") {
     binding[[control$field]] <- control$value
