@@ -19,11 +19,14 @@ def fixture_root(root: Path) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"source {name}\n")
     source = Path(__file__).resolve().parents[2]
-    native = CRATE / "src/minimum_oa/source/_generated"
-    shutil.copytree(source / native, root / native)
-    contract = json.loads((source / native / "contract.json").read_bytes())
-    index = json.loads((source / native / "authority-index.json").read_bytes())
-    resources = {ref["path"] for ref in index["files"]} | set(contract["mutableQualificationFiles"])
+    resources = set()
+    for module in ["minimum_oa", "chilled_water"]:
+        native = CRATE / "src" / module / "source/_generated"
+        shutil.copytree(source / native, root / native)
+        contract = json.loads((source / native / "contract.json").read_bytes())
+        index = json.loads((source / native / "authority-index.json").read_bytes())
+        resources.update(ref["path"] for ref in index["files"])
+        resources.update(contract["mutableQualificationFiles"])
     for name in resources:
         destination = root / name
         destination.parent.mkdir(parents=True, exist_ok=True)
