@@ -10,17 +10,34 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINATION = ROOT / "packages/rust/crates/oba-rules/_generated/test-fixtures"
-DIRECTORIES = (
-    "docs/evidence/aircx-input-priority-20261216",
-    "docs/evidence/aircx-static-priority-20261217",
-    "docs/evidence/aircx-known-proof-units-20261217",
-    "docs/evidence/cw3-source-intake-20261216",
-    "docs/evidence/chw1-private-native-20261216/_generated",
-    "docs/evidence/chw1-public-contract-proposal-20261216/_generated",
-    "docs/evidence/chw1-public-facade-development-20261216/_generated/history-v2",
-    "docs/evidence/oa1-canonical-contract-draft-20261216",
-    "docs/evidence/oa1-alias-controls-20261216/_generated",
-    "docs/unitary-native/_generated/szvav-hand-v2/cases",
+# Exact data readers used by the shipped tests; archive/source-intake scaffolding
+# stays in docs and is not duplicated into a registry package.
+PATTERNS = (
+    "docs/evidence/aircx-input-priority-20261216/*.json",
+    "docs/evidence/aircx-static-priority-20261217/*.json",
+    "docs/evidence/aircx-known-proof-units-20261217/*.json",
+    "docs/evidence/cw3-source-intake-20261216/hand-index.json",
+    "docs/evidence/cw3-source-intake-20261216/hand/**/*.json",
+    "docs/evidence/cw3-source-intake-20261216/_generated/source-observations/**/*.json",
+    "docs/evidence/cw3-source-intake-20261216/supplement/**/*.json",
+    "docs/evidence/chw1-private-native-20261216/_generated/source-fixtures-index.json",
+    "docs/evidence/chw1-private-native-20261216/_generated/source-observations/**/*.json",
+    "docs/evidence/chw1-public-contract-proposal-20261216/_generated/*-index.json",
+    "docs/evidence/chw1-public-contract-proposal-20261216/_generated/conversion-hand.json",
+    "docs/evidence/chw1-public-contract-proposal-20261216/_generated/projected-source-corpus/*/*.json",
+    "docs/evidence/chw1-public-contract-proposal-20261216/_generated/public-controls/*/*.json",
+    "docs/evidence/chw1-public-contract-proposal-20261216/_generated/public-controls/*/request.bin",
+    "docs/evidence/chw1-public-contract-proposal-20261216/_generated/batch-controls/*/*.json",
+    "docs/evidence/chw1-public-facade-development-20261216/_generated/history-v2/*.json",
+    "docs/evidence/oa1-canonical-contract-draft-20261216/_generated/all-bound-index.json",
+    "docs/evidence/oa1-canonical-contract-draft-20261216/_generated/all-bound/*/request.json",
+    "docs/evidence/oa1-canonical-contract-draft-20261216/_generated/all-bound/*/expected.json",
+    "docs/evidence/oa1-canonical-contract-draft-20261216/_generated/initial-seven/healthy/*.json",
+    "docs/evidence/oa1-canonical-contract-draft-20261216/*-controls/_generated/hand.json",
+    "docs/evidence/oa1-canonical-contract-draft-20261216/depth-v2-controls/_generated/*.json",
+    "docs/evidence/oa1-alias-controls-20261216/_generated/hand.json",
+    "docs/evidence/oa1-alias-controls-20261216/_generated/first-api/receipt.json",
+    "docs/unitary-native/_generated/szvav-hand-v2/cases/*/request.json",
 )
 
 
@@ -28,10 +45,11 @@ def expected() -> dict[str, bytes]:
     from scripts.chilled_water.historical_fixture import restore
 
     files = {}
-    for directory in DIRECTORIES:
-        for path in sorted((ROOT / directory).rglob("*")):
-            if not path.is_file() or path.suffix not in {".json", ".bin"}:
-                continue
+    for pattern in PATTERNS:
+        paths = sorted(ROOT.glob(pattern))
+        if not paths:
+            raise ValueError(f"Missing shipped test-fixture pattern: {pattern}")
+        for path in paths:
             if path.is_symlink():
                 raise ValueError(f"Fixture cannot be a symlink: {path}")
             files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
@@ -59,6 +77,7 @@ def expected() -> dict[str, bytes]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--prune-generated", action="store_true")
     args = parser.parse_args()
     desired = expected()
     actual = {
@@ -73,8 +92,18 @@ def main() -> None:
         if drift:
             raise SystemExit(f"Crate test-fixture drift: {drift}")
     else:
-        if actual.keys() - desired.keys():
-            raise ValueError("Preserve unexpected existing fixture files")
+        obsolete = actual.keys() - desired.keys()
+        if obsolete:
+            if not args.prune_generated:
+                raise ValueError("Preserve unexpected existing fixture files")
+            prior = {
+                row["path"]: row["sha256"] for row in json.loads(actual["manifest.json"])["files"]
+            }
+            for name in obsolete:
+                if hashlib.sha256(actual[name]).hexdigest() != prior.get(name):
+                    raise ValueError(f"Preserve changed or unowned generated fixture: {name}")
+            for name in obsolete:
+                (DESTINATION / name).unlink()
         for name, body in desired.items():
             path = DESTINATION / name
             path.parent.mkdir(parents=True, exist_ok=True)
