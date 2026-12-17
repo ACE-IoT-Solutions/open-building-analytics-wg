@@ -39,7 +39,8 @@ identify 85 native rules, 460 unchanged runtime functions and 976 source files.
 Full current/previous 85-rule producer runs are still live at this checkpoint.
 
 Rust bundle synchronization and the complete card gate exposed a separate old
-minimum-OA authority coupling to the six changed R capability cards. Its immutable
-historical-witness repair is in progress; package and report acceptance remain
+minimum-OA authority coupling to the six changed R capability cards. Its reviewed immutable
+historical-witness repair is now integrated and Rust bundle synchronization and
+the complete 118-card gate pass; package and report acceptance remain
 open until that repair and fresh runtime qualification pass. No stale report is
 restamped or accepted.
