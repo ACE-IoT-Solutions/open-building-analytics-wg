@@ -61,6 +61,7 @@
     ))
   )
   if (is.null(reason) && !length(rows)) {
+    record$calendar$qualityIssues <- c(record$calendar$qualityIssues, list("no_unoccupied_data"))
     record$reason <- "no_unoccupied_data"
     record$components[[1L]] <- .oba_ac_component(
       "runFractionAbove", reason = "no_unoccupied_data"
