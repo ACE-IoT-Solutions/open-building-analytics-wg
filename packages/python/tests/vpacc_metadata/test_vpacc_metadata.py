@@ -32,11 +32,36 @@ def test_three_registry_bound_procedures_and_scoped_capabilities(path):
     assert not validate_vpacc(card, ROOT)
     assert card["status"] == "draft" and card["logic"]["kind"] == "procedural"
     for language, item in card["implementations"].items():
-        if language in {"python", "rust"}:
+        if language in {"python", "rust", "r"}:
             assert item["status"] == "implemented" and (ROOT / item["path"]).is_file()
         else:
             assert item["path"] is None and item["status"] == "not_implemented"
     assert not analyse(card, ROOT)["errors"]
+
+
+@pytest.mark.parametrize("path", CARDS, ids=lambda path: path.parent.name)
+def test_r_admission_preserves_exact_paths_and_unavailable_targets(path):
+    card = read(path)
+    schema = validator("rule-card.schema.json", ROOT)
+    assert card["implementations"]["r"]["path"] == "packages/r/R/vpacc-api.R"
+    assert schema.is_valid(card) and not validate_vpacc(card, ROOT)
+    unavailable = deepcopy(card)
+    unavailable["implementations"]["r"].update(status="not_implemented", path=None)
+    assert schema.is_valid(unavailable) and not validate_vpacc(unavailable, ROOT)
+    for status, entrypoint in (
+        ("implemented", None),
+        ("implemented", "packages/r/R/api.R"),
+        ("not_implemented", "packages/r/R/vpacc-api.R"),
+    ):
+        invalid = deepcopy(card)
+        invalid["implementations"]["r"].update(status=status, path=entrypoint)
+        assert not schema.is_valid(invalid) and validate_vpacc(invalid, ROOT)
+    for language in ("sql", "axon", "cdl"):
+        invalid = deepcopy(card)
+        invalid["implementations"][language].update(
+            status="implemented", path="packages/r/R/vpacc-api.R"
+        )
+        assert not schema.is_valid(invalid) and validate_vpacc(invalid, ROOT)
 
 
 @pytest.mark.parametrize("path", VECTORS, ids=lambda path: str(path.relative_to(ROOT / "rules")))

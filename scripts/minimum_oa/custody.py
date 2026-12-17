@@ -18,7 +18,9 @@ def canonical_sha(value):
 
 def before_minimum_oa(document):
     """Unknown mutations remain untouched and fail older custody checks."""
-    result = deepcopy(document)
+    from scripts.vpacc_r_custody import before_vpacc_r
+
+    result = before_vpacc_r(deepcopy(document))
     if canonical_sha(result) not in {SCHEMA_PHASE1, SCHEMA_OPERANDS}:
         return result
     for language in result["properties"]["implementations"]["properties"].values():

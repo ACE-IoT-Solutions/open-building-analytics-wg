@@ -16,11 +16,13 @@ NOTES = (
 def historical_bytes(root, path):
     """Restore only three capability preimages and the single typed-input discriminator."""
     relative = path.relative_to(root).as_posix()
+    current = path.read_bytes()
     if relative.startswith("rules/") and path.name == "card.yaml":
         from conformance.tests.reset_trim_admission_support import preceding_card_bytes
 
         prior = preceding_card_bytes(root, path)
-        if prior != path.read_bytes():
+        current = prior
+        if prior != path.read_bytes() and not relative.startswith("rules/vpacc/"):
             return prior
     if relative.startswith("rules/vpacc/") and path.name == "card.yaml":
         before = (
@@ -33,7 +35,7 @@ def historical_bytes(root, path):
             expected["implementations"][language].update(
                 path=target, status="implemented", notes=NOTES
             )
-        assert json.loads(path.read_bytes()) == expected, relative
+        assert json.loads(current) == expected, relative
         return before
     if relative == "rules/vpacc/reheat-differential/vectors/invalid-command-0/case.json":
         before = (

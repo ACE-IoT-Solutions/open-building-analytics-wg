@@ -99,8 +99,10 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["status"] == "draft" and card["specVersion"] == "0.4.0"
         for language, entry in card["implementations"].items():
-            if language in {"python", "rust"}:
+            if language in {"python", "rust"} or (language == "r" and identifier in VPACC_IDS):
                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
+                if language == "r":
+                    assert entry["path"] == "packages/r/R/vpacc-api.R"
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
     for identifier in APAR_IDS:
