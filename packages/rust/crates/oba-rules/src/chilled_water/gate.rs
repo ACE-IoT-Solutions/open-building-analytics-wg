@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 const CONTRACT: &str = include_str!("source/_generated/contract.json");
 const AUTHORITY: &str = include_str!("source/_generated/authority-index.json");
-const CONTRACT_SHA: &str = "700664ffcc82407a13a38c39277fa87e98f5f968f46c470518d6902d1ccdbecb";
+const CONTRACT_SHA: &str = "cc8382881f8f270c70946750e8664050e45a3321518cf370a1b59003586807f3";
 const RESOURCES: &str = include_str!(concat!(env!("OUT_DIR"), "/chw1-resources.json"));
 fn sha(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))

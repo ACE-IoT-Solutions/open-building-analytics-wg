@@ -176,6 +176,10 @@ watch(
           cohorts, collectors and local dates. Read-only labels describe stored
           evidence; they are not an executable Boolean or browser evaluator.
         </p>
+        <p v-else-if="'chilledWaterLowDelta' in rule.pipeline">
+          This profile returns aggregates without sample states. History and
+          bound series use separate adapters; availability appears below.
+        </p>
         <p v-else-if="'minimumOutdoorAir' in rule.pipeline">
           This outdoor-air procedure produces one exact source aggregate. Its
           separate Level 1 profile retains complete aggregate and refusal
@@ -330,6 +334,7 @@ watch(
           !('resetTrim' in rule.pipeline) &&
           !('scheduleRuntime' in rule.pipeline) &&
           !('minimumOutdoorAir' in rule.pipeline) &&
+          !('chilledWaterLowDelta' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !('vpacc' in rule.pipeline) &&
           rule.vectors.length &&
@@ -345,6 +350,7 @@ watch(
           !('resetTrim' in rule.pipeline) &&
           !('scheduleRuntime' in rule.pipeline) &&
           !('minimumOutdoorAir' in rule.pipeline) &&
+          !('chilledWaterLowDelta' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !(
             'vpacc' in rule.pipeline &&
@@ -361,6 +367,10 @@ watch(
         This source profile retains declared tuner units, including confirm_min
         minutes and RESET slope percent. Poll cadence is a separate request
         field; display units do not change the raw request.
+      </p>
+      <p v-else-if="'chilledWaterLowDelta' in rule.pipeline">
+        SI teaching defaults differ from raw source-tuner-v1 names/minutes.
+        Display preferences never rewrite raw inputs or decimal outputs.
       </p>
       <p v-else-if="'minimumOutdoorAir' in rule.pipeline">
         This profile retains the source units declared in its full request.

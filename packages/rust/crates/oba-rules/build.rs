@@ -72,6 +72,7 @@ fn main() {
             );
         }
     }
+    verify_chw_closure(&root, &oa_files);
     // Native source snapshots are part of the crate source, not caller-controlled admission.
     let oa_source = root.join("src/minimum_oa/source/_generated");
     let contract_bytes = fs::read(oa_source.join("contract.json")).unwrap();
@@ -119,4 +120,47 @@ fn main() {
         serde_json::to_string(&cards).unwrap(),
     )
     .unwrap();
+}
+
+fn verify_chw_closure(root: &Path, files: &std::collections::BTreeMap<String, String>) {
+    let source = root.join("src/chilled_water/source/_generated");
+    let contract_path = source.join("contract.json");
+    let authority_path = source.join("authority-index.json");
+    for path in [&contract_path, &authority_path] {
+        println!("cargo:rerun-if-changed={}", path.display());
+    }
+    let contract_body = fs::read(contract_path).expect("registered CHW contract");
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&contract_body)),
+        "cc8382881f8f270c70946750e8664050e45a3321518cf370a1b59003586807f3",
+        "registered CHW contract snapshot drift"
+    );
+    let contract: serde_json::Value = serde_json::from_slice(&contract_body).unwrap();
+    let authority_body = fs::read(authority_path).expect("registered CHW authority");
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&authority_body)),
+        contract["authorityIndexSha256"].as_str().unwrap(),
+        "registered CHW authority snapshot drift"
+    );
+    let authority: serde_json::Value = serde_json::from_slice(&authority_body).unwrap();
+    for item in authority["files"].as_array().unwrap() {
+        let name = item["path"].as_str().unwrap();
+        assert_eq!(
+            files.get(name).map(String::as_str),
+            item["sha256"].as_str(),
+            "missing/stale CHW authority: {name}"
+        );
+        if let Some(relative) = name.strip_prefix("packages/rust/crates/oba-rules/") {
+            let path = root.join(relative);
+            println!("cargo:rerun-if-changed={}", path.display());
+            assert_eq!(
+                format!(
+                    "{:x}",
+                    Sha256::digest(fs::read(path).expect("compiled CHW helper"))
+                ),
+                item["sha256"].as_str().unwrap(),
+                "compiled Rust helper differs from CHW authority: {name}"
+            );
+        }
+    }
 }

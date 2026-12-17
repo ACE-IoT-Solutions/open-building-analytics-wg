@@ -1,0 +1,133 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ruleId": {
+      "const": "openfdd.chw-1"
+    },
+    "profileId": {
+      "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+    },
+    "kind": {
+      "enum": [
+        "healthy",
+        "fault",
+        "boundary",
+        "missing",
+        "gate_off",
+        "gap",
+        "irregular"
+      ]
+    },
+    "level": {
+      "const": 1
+    },
+    "resultKind": {
+      "enum": [
+        "aggregate",
+        "diagnostic"
+      ]
+    },
+    "comparison": {
+      "const": "complete-envelope"
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "hand-and-source-oracle",
+            "oba-original-source-diagnostic-projection"
+          ]
+        },
+        "source": {
+          "const": "openfdd-5.1.0"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "originalHand": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "sourceEvidence": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "publicProjection": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "locator",
+        "originalHand",
+        "sourceEvidence",
+        "publicProjection"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "ruleId",
+    "profileId",
+    "kind",
+    "level",
+    "resultKind",
+    "comparison",
+    "basis"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbuildinganalytics.org/spec/chw-low-delta/v1/case.schema.json",
+  "title": "CHW-1 closed source projection case v1"
+}

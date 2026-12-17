@@ -77,3 +77,12 @@ and profile capabilities remain unavailable. A registry/card is inspectable
 metadata, not an executable kernel. See minimum-oa/v1/README.md and the0.5changelog.
 A future production/SDK admission requires separate review; canonical native0.2,
 fixed-six and SZ profile/policy scopes do not change.
+
+## CHW-1 metadata 0.6
+
+The separate [CHW-1 exact aggregate profile](chw-low-delta/v1/README.md) introduces
+Level 1 source aggregates and nine explicit numeric SI roles. Existing Boolean
+roles, Celsius source roles and every older card/schema branch remain readable.
+The initial CHW card is metadata-only, with all global/profile language records
+unavailable. Schema alternatives for later qualified Python/Rust profile paths
+do not themselves grant availability or sample-level conformance.

@@ -2,6 +2,23 @@ import type { Rule as GeneratedRule } from "./generated/cards";
 export type { RuleIndex } from "./generated/cards";
 
 export type Rule = GeneratedRule & {
+  chilledWaterPresentation?: {
+    profileId: string;
+    examples: {
+      id: string;
+      kind: string;
+      files: { name: string; url: string; sha256: string }[];
+    }[];
+    figures: {
+      kind: string;
+      title: string;
+      alt: string;
+      graph: {
+        nodes: { id: string; label: string }[];
+        edges: { from: string; to: string }[];
+      };
+    }[];
+  };
   unitarySZVAVNative?: {
     legacyConditionCount: number;
     profileId: string;
@@ -61,6 +78,7 @@ export type CanonicalRule = Rule & {
     | { resetTrim: unknown }
     | { scheduleRuntime: unknown }
     | { minimumOutdoorAir: unknown }
+    | { chilledWaterLowDelta: unknown }
   >;
 };
 /** Metadata distinction only; never evaluate source AST or timing in the browser. */
@@ -73,6 +91,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
     !("aircx" in rule.pipeline) &&
     !("scheduleRuntime" in rule.pipeline) &&
     !("resetTrim" in rule.pipeline) &&
-    !("minimumOutdoorAir" in rule.pipeline)
+    !("minimumOutdoorAir" in rule.pipeline) &&
+    !("chilledWaterLowDelta" in rule.pipeline)
   );
 }

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CHW-1 exact aggregate diagnostic v1",
+  "description": "Exact explicit CHW-1 profile; semantic identity/clock/kind/unit/closure checks are mandatory. Aggregate Level1, no supplied state or controls.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "profileId": {
+      "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+    },
+    "ruleId": {
+      "const": "openfdd.chw-1"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "profile_unavailable",
+            "rule_identity",
+            "request_shape",
+            "strict_json",
+            "request_identity",
+            "binding",
+            "columns",
+            "timestamp",
+            "numeric_cell",
+            "source_parameters",
+            "unit_conversion",
+            "source_execution_error"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sqlState": {
+          "const": "22003"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_execution_error"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sqlState"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "sqlState"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "profileId",
+    "ruleId",
+    "error"
+  ],
+  "$id": "https://openbuildinganalytics.org/spec/chw-low-delta/v1/diagnostic.schema.json"
+}

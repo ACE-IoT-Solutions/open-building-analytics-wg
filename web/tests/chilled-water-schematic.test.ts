@@ -168,3 +168,51 @@ test("proposal diagram preserves nine real roles, two station meanings and seven
     await server.close();
   }
 });
+
+test("registered CHW card routes all nine real bindings to water context", async () => {
+  const card = JSON.parse(
+    readFileSync(
+      new URL("../../rules/openfdd/chw-1/card.yaml", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.equal(card.id, "openfdd.chw-1");
+  assert.equal(card.specVersion, "0.6.0");
+  const roles = [...card.roles.required, ...card.roles.optional];
+  assert.equal(roles.length, 9);
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    server: { middlewareMode: true, hmr: false },
+    appType: "custom",
+    optimizeDeps: { noDiscovery: true, entries: [] },
+  });
+  try {
+    const { default: Context } = await server.ssrLoadModule(
+      "/src/components/RuleMeasurementContext.vue",
+    );
+    for (const role of roles) {
+      const html = await renderToString(
+        h(Context, { rule: card, highlighted: role.name }),
+      );
+      assert.match(html, /Chilled-water measurement context/);
+      assert.doesNotMatch(
+        html,
+        /ahu-schematic|Unregistered chilled-water|Highlighted proposed binding/,
+      );
+      assert.equal([...html.matchAll(/data-point-role="/g)].length, 9);
+      assert.equal(
+        [
+          ...html.matchAll(
+            /data-point-role="[^"]+"[^>]*point-highlighted|point-highlighted[^>]*data-point-role="[^"]+"/g,
+          ),
+        ].length,
+        1,
+      );
+      assert.ok(html.includes(`data-point-role="${role.name}"`));
+      assert.match(html, new RegExp(`id="chilled-water-[^" ]+-${role.name}"`));
+      assert.ok(html.includes(`Highlighted binding: ${role.name}`));
+    }
+  } finally {
+    await server.close();
+  }
+});

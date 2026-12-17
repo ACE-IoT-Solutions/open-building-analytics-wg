@@ -8,13 +8,26 @@ import math
 import subprocess
 from typing import Any
 
-from conformance.profiles import MINIMUM_OA, SZVAV, membership, capability, profile_digest
+from conformance.profiles import (
+    MINIMUM_OA,
+    CHILLED_WATER,
+    SZVAV,
+    membership,
+    capability,
+    profile_digest,
+)
 from conformance.unitary_szvav import native_cases, compare
 
 
 def run(
     root, profile_id, language, *, rust_cli=None, evaluator=None
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if profile_id == CHILLED_WATER:
+        if evaluator is not None:
+            raise ValueError("CHW profile requires its actual native public API")
+        from conformance.chilled_water import run as run_chw
+
+        return run_chw(root, language, rust_cli=rust_cli)
     if profile_id == MINIMUM_OA:
         if evaluator is not None:
             raise ValueError("OA profile requires its actual native public API")

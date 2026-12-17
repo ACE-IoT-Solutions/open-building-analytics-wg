@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UNREGISTERED CHW-1 request draft",
+  "description": "Proposal only. Semantic requirements in PROPOSAL.md remain mandatory; no live registration.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+        },
+        "ruleId": {
+          "const": "openfdd.chw-1"
+        },
+        "units": {
+          "enum": [
+            "source-units-v1",
+            "canonical-si-v1"
+          ]
+        },
+        "parameterization": {
+          "$ref": "parameterization.schema.json"
+        },
+        "adapter": {
+          "const": "bound-series-v1"
+        },
+        "binding": {
+          "$ref": "binding.schema.json"
+        },
+        "timestampUtc": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6}0*)?(?:Z|\\+00:00)$"
+          }
+        },
+        "columns": {
+          "$ref": "columns.schema.json"
+        }
+      },
+      "required": [
+        "profileId",
+        "ruleId",
+        "units",
+        "parameterization",
+        "adapter",
+        "binding",
+        "timestampUtc",
+        "columns"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+        },
+        "ruleId": {
+          "const": "openfdd.chw-1"
+        },
+        "units": {
+          "enum": [
+            "source-units-v1",
+            "canonical-si-v1"
+          ]
+        },
+        "parameterization": {
+          "$ref": "parameterization.schema.json"
+        },
+        "adapter": {
+          "const": "source-history-v1"
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "binding.schema.json"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "row.schema.json"
+          }
+        }
+      },
+      "required": [
+        "profileId",
+        "ruleId",
+        "units",
+        "parameterization",
+        "adapter",
+        "bindings",
+        "rows"
+      ]
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "units": {
+            "const": "source-units-v1"
+          }
+        },
+        "required": [
+          "units"
+        ]
+      },
+      "then": {
+        "properties": {
+          "binding": {
+            "$ref": "source-binding.schema.json"
+          },
+          "bindings": {
+            "items": {
+              "$ref": "source-binding.schema.json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "units": {
+            "const": "canonical-si-v1"
+          }
+        },
+        "required": [
+          "units"
+        ]
+      },
+      "then": {
+        "properties": {
+          "binding": {
+            "$ref": "canonical-binding.schema.json"
+          },
+          "bindings": {
+            "items": {
+              "$ref": "canonical-binding.schema.json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

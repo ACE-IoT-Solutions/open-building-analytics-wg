@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "profileId": {
+      "const": "openfdd-minimum-oa-postgres-16b34032-v1"
+    },
+    "equipmentId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000]+$"
+    },
+    "aggregate": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "equipment_id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\u0000]+$"
+            },
+            "fault_hours": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "covered_hours": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "active_hours": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fault_pct": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "equipment_id",
+            "fault_hours",
+            "covered_hours",
+            "active_hours",
+            "fault_pct"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "profileId",
+    "equipmentId",
+    "aggregate"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OA-1 exact aggregate response v1",
+  "description": "Exact source decimal text including scale; no raw/confirmed/status projection. Aggregate equipment_id must equal outer/bound equipmentId. Empty source group is aggregate:null.",
+  "$id": "https://openbuildinganalytics.org/spec/minimum-oa/v1/response.schema.json"
+}

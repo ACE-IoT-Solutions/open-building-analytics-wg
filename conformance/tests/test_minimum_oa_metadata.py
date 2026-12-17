@@ -54,7 +54,9 @@ def test_v1_branches_preserved():
     old = load(folder + "rule-card-schema-before.json")
     from scripts.vpacc_r_custody import before_vpacc_r
 
-    new = before_vpacc_r(load("spec/rule-card.schema.json"))
+    from scripts.chilled_water.custody import before_chilled_water
+
+    new = before_vpacc_r(before_chilled_water(load("spec/rule-card.schema.json")))
     for lang in old["properties"]["implementations"]["properties"]:
         old_cap = old["properties"]["implementations"]["properties"][lang]["properties"][
             "profiles"

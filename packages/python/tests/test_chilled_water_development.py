@@ -29,17 +29,27 @@ def metadata():
     destination = base / "positive"
     command = [
         sys.executable,
-        str(
-            ROOT
-            / "docs/evidence/chw1-public-facade-development-20261216/prepare_metadata_fixture.py"
-        ),
-        "--output",
+        str(ROOT / "scripts/chilled_water/prepare_resources.py"),
+        "--fixture-root",
         str(destination),
     ]
     result = subprocess.run(command, capture_output=True, check=False)
     (base / "preparation.stdout").write_bytes(result.stdout)
     (base / "preparation.stderr").write_bytes(result.stderr)
     assert result.returncode == 0, str(base)
+    return destination
+
+
+@lru_cache(maxsize=1)
+def prototype_metadata():
+    """Keep the historical v3 root separate from the registered full card."""
+    destination = metadata().parent / "prototype-v3"
+    script = ROOT / "scripts/chilled_water/prepare_resources.py"
+    subprocess.run(
+        [sys.executable, str(script), "--prototype-root", str(destination)],
+        check=True,
+        capture_output=True,
+    )
     return destination
 
 
@@ -53,7 +63,7 @@ def legacy_metadata():
         ).read_bytes()
     )
     for item in index["files"]:
-        body = (metadata() / item["path"]).read_bytes()
+        body = (prototype_metadata() / item["path"]).read_bytes()
         assert hashlib.sha256(body).hexdigest() == item["sha256"]
         path = destination / item["path"]
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +74,7 @@ def legacy_metadata():
         ).read_bytes()
     )
     for name, digest in ledger["threePostimages"].items():
-        body = (metadata() / name).read_bytes()
+        body = (prototype_metadata() / name).read_bytes()
         assert hashlib.sha256(body).hexdigest() == digest
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +105,16 @@ def positive(monkeypatch):
         yield
 
 
-def test_default_real_profile_unavailable_before_poison():
+def test_registered_unavailable_lab_metadata_before_poison(monkeypatch, tmp_path):
+    from scripts.chilled_water.admission import unavailable_bytes
+
+    for name, body in unavailable_bytes(ROOT).items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+    # Source-unit lab reader, distinct from retained actual unavailable SDK proof.
+    monkeypatch.setattr(gate, "_roots", lambda: tmp_path)
+
     class Poison:
         def __str__(self):
             raise AssertionError("payload touched")
@@ -105,7 +124,9 @@ def test_default_real_profile_unavailable_before_poison():
             chilled_water.evaluate_exact(selector, Poison())
         assert caught.value.code == "profile_unavailable"
     keep(
-        "preaccess", "default-unavailable", {"code": "profile_unavailable", "payloadOperations": 0}
+        "preaccess",
+        "registered-unavailable-lab",
+        {"code": "profile_unavailable", "payloadOperations": 0},
     )
 
 

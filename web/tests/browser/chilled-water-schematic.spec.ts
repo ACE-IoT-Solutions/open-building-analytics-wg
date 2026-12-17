@@ -1,4 +1,4 @@
-/** Static actual-proposal fixture only; no registered card, native API or WASM. */
+/** Static proposal, registered-card and full-route publication checks; no fault evaluation. */
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
@@ -160,3 +160,133 @@ for (const units of ["source", "canonical"])
         });
       });
     }
+
+for (const [width, theme] of [
+  [1440, "dark"],
+  [390, "light"],
+] as const) {
+  test(`registered card ${width} ${theme}: actual water context and canonical role selection`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const workers: string[] = [];
+    page.on("worker", (worker) => workers.push(worker.url()));
+    await page.goto(
+      `/tests/fixtures/chilled-water-schematic.html?registered=true&theme=${theme}`,
+    );
+    const context = page.getByRole("region", {
+      name: "Chilled-water measurement context",
+      exact: true,
+    });
+    await expect(context).toBeVisible();
+    await expect(page.locator(".ahu-schematic")).toHaveCount(0);
+    await expect(
+      page.getByText("Proposed contract only:", { exact: false }),
+    ).toHaveCount(0);
+    const buttons = context.locator("button[data-role]");
+    await expect(buttons).toHaveCount(9);
+    for (const role of proposal.roles) {
+      const button = context.locator(
+        `button[data-role="${role.canonicalRole}"]`,
+      );
+      await expect(button.locator("xpath=ancestor::tr/td")).toHaveText(
+        role.canonicalUnit,
+      );
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        context.locator(`[data-point-role="${role.canonicalRole}"]`),
+      ).toHaveClass(/point-highlighted/);
+      await expect(context.getByRole("status")).toContainText(
+        `Highlighted binding: ${role.canonicalRole}`,
+      );
+      await page.keyboard.press("Space");
+      await expect(context.locator(".point-highlighted")).toHaveCount(0);
+    }
+    expect(
+      (await new AxeBuilder({ page }).include("article").analyze()).violations,
+    ).toEqual([]);
+    expect(workers).toEqual([]);
+  });
+}
+
+for (const [width, theme] of [
+  [1440, "dark"],
+  [390, "light"],
+] as const) {
+  test(`full CHW rule route ${width} ${theme}: literal corpus and source diagrams`, async ({
+    page,
+  }, info) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(
+      (value) => localStorage.setItem("oba-theme", value),
+      theme,
+    );
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/#rules/openfdd.chw-1");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Open-FDD CHW-1",
+    );
+    const cases = page.getByRole("region", {
+      name: "Literal chilled-water source cases",
+    });
+    await expect(cases.locator("li")).toHaveCount(66);
+    await expect(cases.locator("a[download]")).toHaveCount(198);
+    await expect(
+      page.getByRole("region", {
+        name: "Chilled-water logic diagram",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", {
+        name: "Chilled-water timing diagram",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", {
+        name: "Chilled-water diagram viewer",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.locator(".temperature-station")).toHaveCount(2);
+    await expect(page.getByText("Golden vectors", { exact: true })).toHaveCount(
+      0,
+    );
+    await expect(
+      page.getByText("Aggregate coverage is not a sensor", { exact: false }),
+    ).toBeVisible();
+    if (width === 1440) {
+      for (const link of await cases.locator("a[download]").all()) {
+        const href = (await link.getAttribute("href"))!;
+        const response = await page.request.get(href);
+        expect(response.ok(), href).toBe(true);
+        const original = readFileSync(
+          new URL(
+            `../../../rules/openfdd/chw-1/native-vectors/${href.split("/native/")[1]}`,
+            import.meta.url,
+          ),
+        );
+        const body = await response.body();
+        expect(body, href).toEqual(original);
+        await info.attach(href.split("/native/")[1].replaceAll("/", "-"), {
+          body,
+          contentType: "application/json",
+        });
+      }
+    }
+    expect(errors).toEqual([]);
+    const axe = await new AxeBuilder({ page })
+      .include('[aria-labelledby="chw-source-cases"]')
+      .include(".logic-scroll")
+      .include(".chilled-scroll")
+      .analyze();
+    expect(axe.violations).toEqual([]);
+    await page.screenshot({
+      path: info.outputPath("full-chw-rule.png"),
+      fullPage: true,
+    });
+  });
+}

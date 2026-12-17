@@ -1,0 +1,446 @@
+{
+  "id": "openfdd.oa-1",
+  "family": "openfdd",
+  "title": "Open-FDD OA-1: low outdoor-air fraction — exact source aggregate",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.5.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: sql/fdd/postgres/rules/oa1_low_oa_frac.sql 1–137; original renderer 135–205 and OA-1 tuning.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Frozen hand 86, original raw PG 74, separate source 15+11 and explicit 101 singular mapping; original notes, figure and diagnostic contract.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD OA-1 PostgreSQL template 16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "Original Open-FDD witnesses retain MIT. Native code MIT; original OBA prose/figures CC BY 4.0. No licensed guideline text copied.",
+  "equipment": [
+    "air-handling-unit"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Exact source branches; no supplied-state input"
+    ],
+    "requiredGates": [
+      "Explicit own mixing-box MAT/RAT/intake OAT stations, source units and physical qualification.",
+      "Explicit own fan status/command and resolved operating_status provenance."
+    ],
+    "limitations": "Metadata-only, all languages unavailable. Level 1 aggregate, not sample raw/confirmed or a health verdict. Covered/active are source counters, not sensor completeness. Synthetic fixture context does not qualify a physical site."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "mixed_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "return_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "outdoor_air_intake_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      }
+    ],
+    "optional": [
+      {
+        "name": "outdoor_air_intake_minimum",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      },
+      {
+        "name": "supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "pollSeconds",
+      "label": "Declared source cadence",
+      "unit": "s",
+      "default": 300,
+      "min": 1,
+      "max": 1.7976931348623157e+308,
+      "description": "Explicit cadence for startup ROWS; finite >=1, not inferred from timestamps.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Confirmation delay",
+      "unit": "s",
+      "default": 900,
+      "min": 0,
+      "max": 3600,
+      "description": "Canonical seconds /60 then source minutes *60 with binary64 rounding; source-tuner confirm_min is a distinct adapter.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "minimumOutdoorAirPercent",
+      "label": "Fallback minimum",
+      "unit": "%",
+      "default": 15,
+      "min": 5,
+      "max": 40,
+      "description": "Used without margin when bound minimum is unbound, NULL or outside 0..100; source percent, not a fraction.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "minimumMarginPercentPoints",
+      "label": "Bound-minimum margin",
+      "unit": "percentage points",
+      "default": 5,
+      "min": 0,
+      "max": 20,
+      "description": "Positive bound minimum minus margin, floored at 0; bound 0 instead gives NULL threshold.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "outdoorReturnGuardK",
+      "label": "Outdoor/return separation",
+      "unit": "K",
+      "default": 1.222222,
+      "min": 0.277778,
+      "max": 3.333333,
+      "description": "Ratio is considered only when abs(return-outdoor) is strictly above guard.",
+      "defaultSource": "openfdd-5.1.0"
+    },
+    {
+      "name": "requireRunProof",
+      "label": "Require resolved proof",
+      "unit": "1",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "description": "Numeric control enabled at>=0.5; proof is explicitly resolved. Boolean parameter objects refuse.",
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Bind one equipment and explicit source columns; strict unique UTC microseconds and finite numeric/null cells.",
+      "Construct source threshold: fallback for NULL/outside 0..100, bound 0 to NULL, positive bound minimum minus margin floored at 0.",
+      "Apply global proof/fan presence and per-row proof, status-prioritized fan, fixed startup ROWS, missing-temperature and separation CASE gates.",
+      "Compute 100*(MAT-RAT)/(OAT-RAT) unclamped, compare strictly below threshold. NULL/zero threshold is not an earlier arithmetic gate; source errors remain refusals.",
+      "Integrate completed forward holds<=3600s; last hold 0; long gaps break confirmation, not startup ROWS. Confirmation includes the current hold retrospectively.",
+      "Return original equipment_id and exact decimal/null fault_hours, covered_hours, active_hours, fault_pct; no group gives aggregate:null."
+    ],
+    "cdlReason": "No reviewed executable procedural aggregate CDL contract; no kernel generated."
+  },
+  "math": {
+    "latex": "f=100\\frac{T_{ma}-T_{ra}}{T_{oa}-T_{ra}},\\quad f<\\theta(t)",
+    "symbols": [
+      {
+        "symbol": "f",
+        "meaning": "Unclamped source fraction estimate after prior gates.",
+        "unit": "%"
+      },
+      {
+        "symbol": "T_{ma}",
+        "meaning": "Own mixed stream, not SAT.",
+        "unit": "°C",
+        "role": "mixed_air_temperature"
+      },
+      {
+        "symbol": "T_{ra}",
+        "meaning": "Return stream feeding the same box.",
+        "unit": "°C",
+        "role": "return_air_temperature"
+      },
+      {
+        "symbol": "T_{oa}",
+        "meaning": "Own intake stream, not web weather.",
+        "unit": "°C",
+        "role": "outdoor_air_intake_temperature"
+      },
+      {
+        "symbol": "\\theta(t)",
+        "meaning": "Conditional source threshold, possiblyNULL; see notes.",
+        "unit": "%"
+      }
+    ]
+  },
+  "pipeline": {
+    "minimumOutdoorAir": {
+      "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+      "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+      "requestSchema": "minimum-oa/v1/request.schema.json",
+      "responseSchema": "minimum-oa/v1/response.schema.json",
+      "diagnosticSchema": "minimum-oa/v1/diagnostic.schema.json",
+      "conformanceLevel": 1
+    }
+  },
+  "outputs": {
+    "kind": "exact-source-aggregate",
+    "schema": "minimum-oa/v1/response.schema.json",
+    "conformanceLevel": 1,
+    "fields": [
+      "profileId",
+      "equipmentId",
+      "aggregate"
+    ]
+  },
+  "summary": "Exact source screen for low estimated outdoor-air fraction with explicit mixing-box bindings and source timing/NULL/decimal behavior.",
+  "whyItMatters": "A low estimate can guide an outdoor-air delivery investigation when stream temperatures are sufficiently separated. It does not establish ventilation adequacy.",
+  "likelyCauses": [
+    "Outdoor-air delivery or damper problems requiring independent investigation.",
+    "Sensor location/calibration or incomplete mixing can mimic the same result."
+  ],
+  "falsePositiveNotes": [
+    "MAT is not SAT; intake OAT is not weather. Fan/coil heat or incomplete mixing can invalidate interpretation.",
+    "Covered time includes off/startup/missing intervals; active may include known fan-off intervals.",
+    "ECON-4 is a near-duplicate, not an admitted equivalence. SQL adoption does not establish pandas parity."
+  ],
+  "figures": [
+    {
+      "kind": "logic",
+      "path": "figures/source-flow.json"
+    }
+  ],
+  "workedExample": "Seven observations 300 s apart, MAT 19°C/RAT 20°C/OAT 0°C, fan/proof 1 and minimum NULL: fraction 5%<fallback 15%. Two-row startup, then 900 s current-inclusive confirmation counts 900 fault of 1800 covered/active seconds: 0.25 h/0.5 h/0.5 h/50%. Exact original decimal text is retained in the fault vector.",
+  "implementations": {
+    "python": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Metadata-only. Private source tests do not admit a public API or installed artifact.",
+      "expressible": true,
+      "reason": "Public profile qualification pending.",
+      "profiles": {
+        "openfdd-minimum-oa-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "implemented",
+          "path": "packages/python/src/open_building_analytics/minimum_oa/public.py",
+          "authorityId": "oba-openfdd-oa1-hand-source-20261216-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/oa1-aggregate-v1.json",
+            "sha256": "8aec5a684cdcf06924db26b3f03e93bf6555885419988e09932cd678e4533186"
+          }
+        }
+      }
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Metadata-only. Private source tests do not admit a public API or installed artifact.",
+      "expressible": true,
+      "reason": "Public profile qualification pending.",
+      "profiles": {
+        "openfdd-minimum-oa-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "implemented",
+          "path": "packages/rust/crates/oba-rules/src/minimum_oa/mod.rs",
+          "authorityId": "oba-openfdd-oa1-hand-source-20261216-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/oa1-aggregate-v1.json",
+            "sha256": "8aec5a684cdcf06924db26b3f03e93bf6555885419988e09932cd678e4533186"
+          }
+        }
+      }
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Metadata-only. Private source tests do not admit a public API or installed artifact.",
+      "expressible": true,
+      "reason": "Public profile qualification pending.",
+      "profiles": {
+        "openfdd-minimum-oa-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-oa1-hand-source-20261216-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/oa1-aggregate-v1.json",
+            "sha256": "8aec5a684cdcf06924db26b3f03e93bf6555885419988e09932cd678e4533186"
+          }
+        }
+      }
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Metadata-only. Private source tests do not admit a public API or installed artifact.",
+      "expressible": true,
+      "reason": "Public profile qualification pending.",
+      "profiles": {
+        "openfdd-minimum-oa-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-oa1-hand-source-20261216-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/oa1-aggregate-v1.json",
+            "sha256": "8aec5a684cdcf06924db26b3f03e93bf6555885419988e09932cd678e4533186"
+          }
+        }
+      }
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Metadata-only. Private source tests do not admit a public API or installed artifact.",
+      "expressible": true,
+      "reason": "Public profile qualification pending.",
+      "profiles": {
+        "openfdd-minimum-oa-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-oa1-hand-source-20261216-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/oa1-aggregate-v1.json",
+            "sha256": "8aec5a684cdcf06924db26b3f03e93bf6555885419988e09932cd678e4533186"
+          }
+        }
+      }
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Metadata-only. Private source tests do not admit a public API or installed artifact.",
+      "expressible": false,
+      "reason": "No reviewed executable CDL aggregate representation.",
+      "profiles": {
+        "openfdd-minimum-oa-postgres-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "openfdd-minimum-oa-postgres-16b34032-v1",
+          "outputContractId": "oba-openfdd-minimum-oa-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-oa1-hand-source-20261216-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/oa1-aggregate-v1.json",
+            "sha256": "8aec5a684cdcf06924db26b3f03e93bf6555885419988e09932cd678e4533186"
+          }
+        }
+      }
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Agent source/artifact reviews are bounded evidence, not human/org endorsement; card remains draft.",
+    "Approve public error/API signatures, production APIs and actual installed SDK/WASM/runner proofs before promotion.",
+    "Preserve aggregate Level 1 scope; any future sample/three-state interface needs independent authority."
+  ],
+  "vectors": [],
+  "figureData": {
+    "logic": {
+      "schemaVersion": "oba-minimum-oa-figure-v1",
+      "title": "From qualified mixing-box observations to source aggregates",
+      "alt": "Explicit own-equipment streams feed the threshold and source CASE gates. Ratio comparison feeds completed holds, retrospective confirmation and an exact aggregate. No row verdict or control action is produced.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "binding",
+            "label": "Explicit own-box MAT/RAT/intake OAT, own fan and resolved proof"
+          },
+          {
+            "id": "minimum",
+            "label": "Source threshold: fallback, NULL at bound0, or margin/floor"
+          },
+          {
+            "id": "gates",
+            "label": "Global presence and per-row proof/fan/startup/missing/separation gates"
+          },
+          {
+            "id": "ratio",
+            "label": "Unclamped ratio and strict comparison; source errors remain refusals"
+          },
+          {
+            "id": "hold",
+            "label": "Completed holds<=1h; last0; long gap breaks confirmation"
+          },
+          {
+            "id": "confirm",
+            "label": "Current-inclusive retrospective confirmation"
+          },
+          {
+            "id": "aggregate",
+            "label": "Exact decimal/null aggregate only, no sample/health verdict"
+          }
+        ],
+        "edges": [
+          {
+            "from": "binding",
+            "to": "minimum"
+          },
+          {
+            "from": "minimum",
+            "to": "gates"
+          },
+          {
+            "from": "gates",
+            "to": "ratio"
+          },
+          {
+            "from": "ratio",
+            "to": "hold"
+          },
+          {
+            "from": "hold",
+            "to": "confirm"
+          },
+          {
+            "from": "confirm",
+            "to": "aggregate"
+          }
+        ]
+      }
+    }
+  },
+  "code": {},
+  "notes": "# OA-1: read the mixing-box screen as a source aggregate\n\nThis draft describes the exact Open-FDD PostgreSQL procedure at commit16b34032.\nEvery public language/profile capability is unavailable. Private hand/source\ncomparisons are evidence for the stated scope, not a released API, human or\norganization endorsement, ventilation adequacy claim or commissioned control.\n\nMAT, RAT and intake OAT must describe the actual mixed, return and outdoor streams\nof one qualified mixing box, in Celsius. MAT is not supply-air temperature and\nintake OAT is not a weather observation. Sensor location, calibration, incomplete\nmixing and intervening fan/coil heat can invalidate the physical interpretation.\nThe synthetic examples explicitly assume their stations; they do not qualify a\nsite. Fan status/command belong to the same equipment. operating_status is an\nexplicitly resolved proof with provenance; the evaluator does not infer topology,\nfeeding equipment, occupied state or running from temperatures.\n\nWhen outdoor and return temperatures are sufficiently separated, the source uses\n100*(MAT-RAT)/(OAT-RAT), without clamping negative or above100% estimates. Separation\nmust be strictly greater than the guard. Equality stops the comparison. This is\nscreening logic: a numerically small estimate may deserve investigation, but does\nnot by itself prove low delivered outdoor airflow or a building requirement.\n\nThe threshold has three source branches. An unbound/NULL/out-of-range bound minimum\nuses the fallback15% without subtracting margin. A bound0 means a NULL threshold.\nA positive bound minimum uses max(minimum-margin,0). Source minimum is percent,\nnot a0..1 fraction; margin is percentage points. A NULL/zero threshold is not an\nearlier arithmetic gate. The fraction arguments can still overflow/underflow and\nrefuse after proof/fan/startup/missing/separation checks. Eleven separately frozen\nsource controls verify that distinction, including strict equality at zero-floor.\n\nFan status, when nonNULL, wins over command even when status is0. Command fills\nonly a NULL status. The source on threshold is strict>.05. With proof required,\nper-row NULL/low operating_status suppresses the comparison. Globally allNULL\nproof skips the group; globally unknown status and command also skip even with\nproof disabled. One known0 prevents this global missing-data skip without proving\nrunning. Required columns missing from the declared binding refuse; present NULL\nsamples retain the literal source CASE behavior. Unbound optionals are declared\nexplicitly and materialized as NULL by this profile adapter.\n\nStartup is a fixed600seconds translated into a ROWS count from declared poll:\nmax(1,ceil(600/pollSeconds)) consecutive fan-on rows, current row included. At\n300seconds that means two rows, not600elapsed seconds. A long timestamp gap does\nnot reset this earlier ROWS window. Confirmation is different: accepted forward\nholds are positive and at most3600seconds, last row has no hold, and long gaps\nbreak the confirmation streak. The source adds the current hold before checking\nthe delay and counts the whole interval that reaches it. It is retrospective\nbatch labeling, not a real-time alarm/actuation promise.\n\nCovered time includes accepted holds even during startup/off/missing-temperature/\nseparation/no-minimum comparisons. Active time uses resolved proof and known fan\npresence, and can include known fan-off time. Fault percentage uses the original\nactive denominator. Neither counter is sensor completeness. Global skip returns\nNULLfault/pct with literal0.0covered/active; an empty input has no group instead.\nZero fault must not be called healthy, assessed ventilation or a per-row false.\n\nThe public contract is Level1 aggregate only: profile/equipment identity and the\nfive original source columns. Decimal fields stay exact source strings including\nscale, or NULL. There is no public raw/confirmed/state array to plot. Aggregate\nhours/percentage cannot reconstruct true/false/unknown samples. Any later series\ncontract needs independent sample authority and its own version/admission.\n\nCanonical controls and the source-tuner object are separate. Canonical seconds\nare divided by60 in binary64 before the source multiplies minutes by60; tiny\nvalues can round to0. Original confirm_min is minutes, not registry confirm_seconds.\nThe old require_operational_gate alias is popped; the new name wins and discarded\nold values are not validated. Ordered source errors retain renderer precedence.\nRetired startup/coverage controls remain refused; the source runtime coverage-floor\nconstant is unused by OA-1. None of this introduces a hidden user timer.\n\nThe101-case membership includes the seven minimum kinds and additional source\nbranches. Exact source arithmetic/rationals preceded original SQL comparisons;\nfirst source raw bytes and disagreements are preserved. A draft CSV-null projection\nbug was corrected only from the pinned COPY NULL '\\N' witness, keeping its first\nfailed comparison and original expected/source bytes. Agent source/artifact reviews\nare bounded technical reviews; no human reviewer is invented in this draft card.\n\nECON-4 is a source near-duplicate with its own context. This SQL adoption does not\nassert parity with the upstream pandas/notebook variant or absorb that rule.\nThe fixed-six and SZVAV scopes/obligations remain unchanged. Code is MIT; original\nteaching prose/figures are CC BY4.0; original upstream/PostgreSQL terms are retained.\n",
+  "notesSourcePath": "rules/openfdd/oa-1/notes.md",
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>f</mi><mo>=</mo><mn>100</mn><mfrac><mrow><msub><mi>T</mi><mrow><mi>m</mi><mi>a</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>r</mi><mi>a</mi></mrow></msub></mrow><mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>a</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>r</mi><mi>a</mi></mrow></msub></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>f</mi><mo>&lt;</mo><mi>θ</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">f=100\\frac{T_{ma}-T_{ra}}{T_{oa}-T_{ra}},\\quad f&lt;\\theta(t)</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8889em;vertical-align:-0.1944em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1076em;\">f</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">=</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1.3335em;vertical-align:-0.4451em;\"></span><span class=\"mord\">100</span><span class=\"mord\"><span class=\"mopen nulldelimiter\"></span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8884em;\"><span style=\"top:-2.655em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1645em;\"><span style=\"top:-2.357em;margin-left:-0.1389em;margin-right:0.0714em;\"><span class=\"pstrut\" style=\"height:2.5em;\"></span><span class=\"sizing reset-size3 size1 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">o</span><span class=\"mord mathnormal mtight\">a</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.143em;\"><span></span></span></span></span></span></span><span class=\"mbin mtight\">−</span><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1645em;\"><span style=\"top:-2.357em;margin-left:-0.1389em;margin-right:0.0714em;\"><span class=\"pstrut\" style=\"height:2.5em;\"></span><span class=\"sizing reset-size3 size1 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">r</span><span class=\"mord mathnormal mtight\">a</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.143em;\"><span></span></span></span></span></span></span></span></span></span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.4101em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1645em;\"><span style=\"top:-2.357em;margin-left:-0.1389em;margin-right:0.0714em;\"><span class=\"pstrut\" style=\"height:2.5em;\"></span><span class=\"sizing reset-size3 size1 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.143em;\"><span></span></span></span></span></span></span><span class=\"mbin mtight\">−</span><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1645em;\"><span style=\"top:-2.357em;margin-left:-0.1389em;margin-right:0.0714em;\"><span class=\"pstrut\" style=\"height:2.5em;\"></span><span class=\"sizing reset-size3 size1 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">r</span><span class=\"mord mathnormal mtight\">a</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.143em;\"><span></span></span></span></span></span></span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.4451em;\"><span></span></span></span></span></span><span class=\"mclose nulldelimiter\"></span></span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:1em;\"></span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1076em;\">f</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&lt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">θ</span><span class=\"mopen\">(</span><span class=\"mord mathnormal\">t</span><span class=\"mclose\">)</span></span></span></span>",
+  "symbolHtml": {
+    "f": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>f</mi></mrow><annotation encoding=\"application/x-tex\">f</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8889em;vertical-align:-0.1944em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1076em;\">f</span></span></span></span>",
+    "T_{ma}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mrow><mi>m</mi><mi>a</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">T_{ma}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "T_{ra}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mrow><mi>r</mi><mi>a</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">T_{ra}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">r</span><span class=\"mord mathnormal mtight\">a</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "T_{oa}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mrow><mi>o</mi><mi>a</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">T_{oa}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">o</span><span class=\"mord mathnormal mtight\">a</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "\\theta(t)": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>θ</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">\\theta(t)</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">θ</span><span class=\"mopen\">(</span><span class=\"mord mathnormal\">t</span><span class=\"mclose\">)</span></span></span></span>"
+  },
+  "notesHtml": "<h1>OA-1: read the mixing-box screen as a source aggregate</h1>\n<p>This draft describes the exact Open-FDD PostgreSQL procedure at commit16b34032.\nEvery public language/profile capability is unavailable. Private hand/source\ncomparisons are evidence for the stated scope, not a released API, human or\norganization endorsement, ventilation adequacy claim or commissioned control.</p>\n<p>MAT, RAT and intake OAT must describe the actual mixed, return and outdoor streams\nof one qualified mixing box, in Celsius. MAT is not supply-air temperature and\nintake OAT is not a weather observation. Sensor location, calibration, incomplete\nmixing and intervening fan/coil heat can invalidate the physical interpretation.\nThe synthetic examples explicitly assume their stations; they do not qualify a\nsite. Fan status/command belong to the same equipment. operating_status is an\nexplicitly resolved proof with provenance; the evaluator does not infer topology,\nfeeding equipment, occupied state or running from temperatures.</p>\n<p>When outdoor and return temperatures are sufficiently separated, the source uses\n100*(MAT-RAT)/(OAT-RAT), without clamping negative or above100% estimates. Separation\nmust be strictly greater than the guard. Equality stops the comparison. This is\nscreening logic: a numerically small estimate may deserve investigation, but does\nnot by itself prove low delivered outdoor airflow or a building requirement.</p>\n<p>The threshold has three source branches. An unbound/NULL/out-of-range bound minimum\nuses the fallback15% without subtracting margin. A bound0 means a NULL threshold.\nA positive bound minimum uses max(minimum-margin,0). Source minimum is percent,\nnot a0..1 fraction; margin is percentage points. A NULL/zero threshold is not an\nearlier arithmetic gate. The fraction arguments can still overflow/underflow and\nrefuse after proof/fan/startup/missing/separation checks. Eleven separately frozen\nsource controls verify that distinction, including strict equality at zero-floor.</p>\n<p>Fan status, when nonNULL, wins over command even when status is0. Command fills\nonly a NULL status. The source on threshold is strict&gt;.05. With proof required,\nper-row NULL/low operating_status suppresses the comparison. Globally allNULL\nproof skips the group; globally unknown status and command also skip even with\nproof disabled. One known0 prevents this global missing-data skip without proving\nrunning. Required columns missing from the declared binding refuse; present NULL\nsamples retain the literal source CASE behavior. Unbound optionals are declared\nexplicitly and materialized as NULL by this profile adapter.</p>\n<p>Startup is a fixed600seconds translated into a ROWS count from declared poll:\nmax(1,ceil(600/pollSeconds)) consecutive fan-on rows, current row included. At\n300seconds that means two rows, not600elapsed seconds. A long timestamp gap does\nnot reset this earlier ROWS window. Confirmation is different: accepted forward\nholds are positive and at most3600seconds, last row has no hold, and long gaps\nbreak the confirmation streak. The source adds the current hold before checking\nthe delay and counts the whole interval that reaches it. It is retrospective\nbatch labeling, not a real-time alarm/actuation promise.</p>\n<p>Covered time includes accepted holds even during startup/off/missing-temperature/\nseparation/no-minimum comparisons. Active time uses resolved proof and known fan\npresence, and can include known fan-off time. Fault percentage uses the original\nactive denominator. Neither counter is sensor completeness. Global skip returns\nNULLfault/pct with literal0.0covered/active; an empty input has no group instead.\nZero fault must not be called healthy, assessed ventilation or a per-row false.</p>\n<p>The public contract is Level1 aggregate only: profile/equipment identity and the\nfive original source columns. Decimal fields stay exact source strings including\nscale, or NULL. There is no public raw/confirmed/state array to plot. Aggregate\nhours/percentage cannot reconstruct true/false/unknown samples. Any later series\ncontract needs independent sample authority and its own version/admission.</p>\n<p>Canonical controls and the source-tuner object are separate. Canonical seconds\nare divided by60 in binary64 before the source multiplies minutes by60; tiny\nvalues can round to0. Original confirm_min is minutes, not registry confirm_seconds.\nThe old require_operational_gate alias is popped; the new name wins and discarded\nold values are not validated. Ordered source errors retain renderer precedence.\nRetired startup/coverage controls remain refused; the source runtime coverage-floor\nconstant is unused by OA-1. None of this introduces a hidden user timer.</p>\n<p>The101-case membership includes the seven minimum kinds and additional source\nbranches. Exact source arithmetic/rationals preceded original SQL comparisons;\nfirst source raw bytes and disagreements are preserved. A draft CSV-null projection\nbug was corrected only from the pinned COPY NULL '\\N' witness, keeping its first\nfailed comparison and original expected/source bytes. Agent source/artifact reviews\nare bounded technical reviews; no human reviewer is invented in this draft card.</p>\n<p>ECON-4 is a source near-duplicate with its own context. This SQL adoption does not\nassert parity with the upstream pandas/notebook variant or absorb that rule.\nThe fixed-six and SZVAV scopes/obligations remain unchanged. Code is MIT; original\nteaching prose/figures are CC BY4.0; original upstream/PostgreSQL terms are retained.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "844796e9147881293092979da94be794f315572228061b30590cbdb55390ef24"
+}

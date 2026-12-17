@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UNREGISTERED CHW-1 diagnostic draft",
+  "description": "Proposal only. Semantic requirements in PROPOSAL.md remain mandatory; no live registration.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "profileId": {
+      "const": "openfdd-chw-low-dt-postgres-16b34032-v1"
+    },
+    "ruleId": {
+      "const": "openfdd.chw-1"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "profile_unavailable",
+            "rule_identity",
+            "request_shape",
+            "strict_json",
+            "request_identity",
+            "binding",
+            "columns",
+            "timestamp",
+            "numeric_cell",
+            "source_parameters",
+            "unit_conversion",
+            "source_execution_error"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sqlState": {
+          "const": "22003"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_execution_error"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sqlState"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "sqlState"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "profileId",
+    "ruleId",
+    "error"
+  ]
+}
