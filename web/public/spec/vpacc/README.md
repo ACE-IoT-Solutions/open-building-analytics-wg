@@ -6,6 +6,9 @@ batch APIs with the complete signed CUSUM diagnostics ABI. The cards remain draf
 SQL, R, Axon and CDL remain unimplemented. Generic streaming APIs refuse this family.
 Existing canonical 0.2 and faithful Source 0.3 meanings are unchanged.
 
+The [portable lexical transport](transport.md) defines Unicode preservation,
+the container budget and cross-language text boundaries separately from typed admission.
+
 Python callers use `evaluate_vpacc(id, frame, params, vpacc_binding=binding)` with
 original-order UTC index and exact equipment labels. Rust callers use
 `vpacc::evaluate`; the CLI `vpacc --rule ID --request JSON` and WASM `run_vpacc`

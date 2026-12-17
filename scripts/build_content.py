@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "web/src/data/generated"
 PUBLIC_VECTORS = ROOT / "web/public/vectors"
 sys.path.insert(0, str(ROOT))
+from scripts.chilled_water_presentation import presentation as chilled_water_presentation  # noqa: E402
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
 from scripts.unitary_fcu_presentation import presentation as fcu_presentation  # noqa: E402
 from scripts.unitary_szvav_presentation import presentation as szvav_presentation  # noqa: E402
@@ -107,6 +108,8 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        if "chilledWaterLowDelta" in card["pipeline"]:
+            payload["chilledWaterPresentation"] = chilled_water_presentation(path, public_files)
         if "scheduleRuntime" in card["pipeline"]:
             payload["scheduleRuntimePresentation"] = schedule_presentation(
                 path.parent, card["id"], public_files

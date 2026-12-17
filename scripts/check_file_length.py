@@ -98,6 +98,16 @@ def main() -> int:
                 "rules/openfdd/chw-1/native-vectors/"
                 "null-empty-ordinary-all-resolved-null/request.json"
             )
+            # Portal download is the byte-exact copy of that same pinned request.
+            # The presentation test verifies all198 published CHW source bodies.
+            or relative.as_posix()
+            == (
+                "web/public/vectors/openfdd.chw-1/native/"
+                "null-empty-ordinary-all-resolved-null/request.json"
+            )
+            # Generated101-case OA download index, checked against every manifest
+            # reference by test_minimum_oa_presentation; no authored prose exemption.
+            or relative.as_posix() == "web/public/minimum-oa/index.json"
             # Byte-exact runtime resource copies of the pinned generated definitions.
             or relative.as_posix()
             in {

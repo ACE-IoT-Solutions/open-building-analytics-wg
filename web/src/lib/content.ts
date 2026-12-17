@@ -2,6 +2,23 @@ import type { Rule as GeneratedRule } from "./generated/cards";
 export type { RuleIndex } from "./generated/cards";
 
 export type Rule = GeneratedRule & {
+  chilledWaterPresentation?: {
+    profileId: string;
+    examples: {
+      id: string;
+      kind: string;
+      files: { name: string; url: string; sha256: string }[];
+    }[];
+    figures: {
+      kind: string;
+      title: string;
+      alt: string;
+      graph: {
+        nodes: { id: string; label: string }[];
+        edges: { from: string; to: string }[];
+      };
+    }[];
+  };
   unitarySZVAVNative?: {
     legacyConditionCount: number;
     profileId: string;

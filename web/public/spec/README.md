@@ -55,7 +55,7 @@ opt-in state applicability stage introduced in0.2.0. Its independent examples li
 
 ## Additive source-profile card compatibility
 
-Current schema 0.3 also reads the original canonical 0.2 cards without editing their bytes.
+Schema 0.3 introduced reading the original canonical 0.2 cards without editing their bytes.
 [compatibility.json](compatibility.json) records the readable versions. The new
 [Open-FDD PostgreSQL source profile](profiles/openfdd-postgres-16b34032-v1/README.md) is an explicit
 separate pipeline and family, with qualified source operands and an SI adapter. Its row/time,
@@ -66,3 +66,23 @@ Catalog/list/describe support does not establish a numeric kernel. Definitions w
 capabilities remain inspectable; evaluation refuses them explicitly. The source cards remain
 draft until their own source review and native acceptance steps are admitted. Package metadata
 separates current readable card schemas from the unchanged native canonical 0.2 behavior.
+
+
+## Additive aggregate metadata 0.5
+
+Spec0.5 reads original0.2/0.3/0.4cards unchanged. A separate OA-1 aggregate-only
+profile uses explicitly versioned capability/membership-v2 without invented
+classifier/state fields; v1 branches retain their exact contracts. All OA global
+and profile capabilities remain unavailable. A registry/card is inspectable
+metadata, not an executable kernel. See minimum-oa/v1/README.md and the0.5changelog.
+A future production/SDK admission requires separate review; canonical native0.2,
+fixed-six and SZ profile/policy scopes do not change.
+
+## CHW-1 metadata 0.6
+
+The separate [CHW-1 exact aggregate profile](chw-low-delta/v1/README.md) introduces
+Level 1 source aggregates and nine explicit numeric SI roles. Existing Boolean
+roles, Celsius source roles and every older card/schema branch remain readable.
+The initial CHW card is metadata-only, with all global/profile language records
+unavailable. Schema alternatives for later qualified Python/Rust profile paths
+do not themselves grant availability or sample-level conformance.
