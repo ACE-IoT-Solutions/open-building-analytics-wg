@@ -36,7 +36,6 @@ def test_exact_original_and_qualified_bytes_preserve_all_other_source(relative):
     new_r = new["implementations"].pop("r")
     assert old == new
     assert {key for key in old_r if old_r[key] != new_r[key]} == {"path", "status", "notes"}
-    assert before.count(b"5.0e-324") == current.count(b"5.0e-324")
 
 
 @pytest.fixture

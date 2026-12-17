@@ -47,8 +47,7 @@ def promoted_bytes(before):
         raise ValueError("VPACC R preimage capability block is not unique")
     qualified = deepcopy(capability)
     qualified.update(path=R_PATH, status="implemented", notes=NOTES)
-    # Whole-card serialization changes preserved 5.0e-324 spelling. This block
-    # has no numbers; replace it alone and retain all other lexical source bytes.
+    # Replace this capability block alone; retain every other lexical source byte.
     result = before.replace(old_block, capability_block(qualified), 1)
     document["implementations"]["r"] = qualified
     if json.loads(result) != document:
