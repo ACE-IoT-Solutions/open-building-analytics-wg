@@ -82,8 +82,17 @@ default checks: positive artifacts have actual build/install/runtime evidence.
 
 All positive artifacts alter only the six R capability statuses and implementation
 paths in isolated canonical/packaged metadata. Real repository cards remain
-unavailable for these six R rules. Remaining public boundary controls, complete
-portable custody, schema/compatibility review and final admission remain open.
+unavailable for these six R rules. Both installed runtimes also passed 268 public
+JSON/CSV rejection controls each: 16 selectors, 84 streaming values, 84 physical
+metadata mutations and 84 malformed configuration/parameter/binding combinations.
+All full raw refusals were captured before assertions, with zero payload touches.
+Only disposable library clones were mutated; all 757 original and cloned library
+files matched after restoration. Both owned containers stopped after becoming idle.
+The first stop observer expected sleep without its absolute path and stopped
+before container shutdown; accepting the observed /bin/sleep path required no
+control replay. Further carrier controls, schema/compatibility review and final
+admission remain open. Complete current and previous portable custody has now
+received independent saved-body, artifact and archive review.
 The shared digest helper now includes all seven R screening JSON resources; this
 invalidates older reports. Affected global reports require execution, not restamping.
 

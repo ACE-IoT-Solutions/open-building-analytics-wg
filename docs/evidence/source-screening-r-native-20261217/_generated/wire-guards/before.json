@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "075cf18d",
+  "observerSha256": "edcde465e1cc78b2c3d811c9f1aceb1f211235e7f962db7a035821faa825e637",
+  "container": "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe",
+  "commands": [
+    [
+      "podman",
+      "start",
+      "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe"
+    ],
+    [
+      "podman",
+      "cp",
+      "/tmp/oba-native-profiles-sql-portal-integration-20261216/docs/evidence/source-screening-r-native-20261217/wire_guards.R",
+      "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe:/wire-guards-268-first.R"
+    ],
+    [
+      "podman",
+      "exec",
+      "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe",
+      "sh",
+      "-ec",
+      "test ! -e /r-s6-wire-guards-current-library; cp -a /r-s6-wire-positive-library /r-s6-wire-guards-current-library; find /r-s6-wire-positive-library -type f -print0 | sort -z | xargs -0 sha256sum > /r-s6-wire-guards-current-before.sha256; sha256sum /wire-guards-268-first.R; Rscript --version; R_LIBS=/r-s6-wire-guards-current-library Rscript /wire-guards-268-first.R /oba-r-s6-wire-positive-current /r-s6-wire-guards-current-first"
+    ]
+  ]
+}
