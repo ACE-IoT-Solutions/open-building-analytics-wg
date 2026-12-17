@@ -52,18 +52,24 @@ The full annual members and source PDF are not bundled.</p>
 
 <!--begin.rcode read-observations
 read_observations <- function(name) {
-  read.csv(file.path(folder, name), check.names = FALSE, stringsAsFactors = FALSE,
-           colClasses = c("character", rep("numeric", 8L)))
+  read.csv(file.path(folder, name),
+    check.names = FALSE, stringsAsFactors = FALSE,
+    colClasses = c("character", rep("numeric", 8L))
+  )
 }
 reference <- read_observations("baseline-plot-observations.csv")
 scenario <- read_observations("fault-plot-observations.csv")
 stopifnot(nrow(reference) == 240L, nrow(scenario) == 240L)
-stopifnot(identical(reference$source_timestamp_unqualified,
-                    scenario$source_timestamp_unqualified))
+stopifnot(identical(
+  reference$source_timestamp_unqualified,
+  scenario$source_timestamp_unqualified
+))
 stopifnot(identical(reference$elapsed_seconds, scenario$elapsed_seconds))
-head(scenario[c("source_timestamp_unqualified", "elapsed_seconds",
-                "supply_temperature_C", "cooling_command_percent",
-                "cooling_feedback_percent")])
+head(scenario[c(
+  "source_timestamp_unqualified", "elapsed_seconds",
+  "supply_temperature_C", "cooling_command_percent",
+  "cooling_feedback_percent"
+)])
 end.rcode-->
 
 <p><strong>The source clock has no declared UTC offset.</strong> The Chicago
@@ -78,24 +84,33 @@ fallback for controller command; FC13 does not itself compare those two channels
 
 <!--begin.rcode temperature, echo=TRUE, fig.cap="Pinned simulation crop: supply temperature and target on a relative source-clock axis.", fig.alt="Supply temperature in the published stuck-position scenario is above its target, while the paired reference source tracks the target. No detector output is shown."
 minutes <- scenario$elapsed_seconds / 60
-limits <- range(c(scenario$supply_temperature_C, reference$supply_temperature_C,
-                  scenario$supply_setpoint_C))
-plot(minutes, scenario$supply_temperature_C, type = "l", col = "#9a3412",
-     ylim = limits, xlab = "Elapsed source-clock minutes", ylab = "Temperature (degC)")
+limits <- range(c(
+  scenario$supply_temperature_C, reference$supply_temperature_C,
+  scenario$supply_setpoint_C
+))
+plot(minutes, scenario$supply_temperature_C,
+  type = "l", col = "#9a3412",
+  ylim = limits, xlab = "Elapsed source-clock minutes", ylab = "Temperature (degC)"
+)
 lines(minutes, reference$supply_temperature_C, col = "#1d4ed8", lty = 2)
 lines(minutes, scenario$supply_setpoint_C, col = "#111827", lty = 3)
 legend("topright", c("Published stuck-position scenario", "Reference source", "Target"),
-       col = c("#9a3412", "#1d4ed8", "#111827"), lty = c(1, 2, 3), bty = "n")
+  col = c("#9a3412", "#1d4ed8", "#111827"), lty = c(1, 2, 3), bty = "n"
+)
 end.rcode-->
 
 <!--begin.rcode actuator, echo=TRUE, fig.cap="Command and recorded position remain distinct quantities; scenario names are source labels.", fig.alt="The published scenario has 100 percent cooling command and recorded position at 25 percent. The reference command and position modulate together. This is observational evidence, not a rule result."
-plot(minutes, scenario$cooling_command_percent, type = "l", ylim = c(0, 105),
-     col = "#9a3412", xlab = "Elapsed source-clock minutes", ylab = "Command / position (%)")
+plot(minutes, scenario$cooling_command_percent,
+  type = "l", ylim = c(0, 105),
+  col = "#9a3412", xlab = "Elapsed source-clock minutes", ylab = "Command / position (%)"
+)
 lines(minutes, scenario$cooling_feedback_percent, col = "#9a3412", lty = 2)
 lines(minutes, reference$cooling_command_percent, col = "#1d4ed8", lty = 3)
 lines(minutes, reference$cooling_feedback_percent, col = "#1d4ed8", lty = 4)
-legend("right", c("Scenario command", "Scenario position", "Reference command", "Reference position"),
-       col = c("#9a3412", "#9a3412", "#1d4ed8", "#1d4ed8"), lty = 1:4, bty = "n")
+legend("right",
+  c("Scenario command", "Scenario position", "Reference command", "Reference position"),
+  col = c("#9a3412", "#9a3412", "#1d4ed8", "#1d4ed8"), lty = 1:4, bty = "n"
+)
 end.rcode-->
 
 <h2>3. Check whether a native assessment is justified</h2>
@@ -106,9 +121,11 @@ illustrate FC13's named operands, but they do not establish all assessment gates
 
 <!--begin.rcode assessment-closure
 assessment_evidence <- data.frame(
-  requirement = c("Own supply temperature and target", "Own cooling command",
-                  "Own fan status", "Qualified UTC clock", "Supported operating-state evidence",
-                  "Latest actual mode changes across all served groups"),
+  requirement = c(
+    "Own supply temperature and target", "Own cooling command",
+    "Own fan status", "Qualified UTC clock", "Supported operating-state evidence",
+    "Latest actual mode changes across all served groups"
+  ),
   available = c(TRUE, TRUE, TRUE, FALSE, FALSE, FALSE)
 )
 assessment_evidence
@@ -140,8 +157,10 @@ stopifnot(card$implementations$r$status %in% c("implemented", "verified"))
 fixture_folder <- file.path(folder, "independent-fc13-fault")
 case <- jsonlite::fromJSON(file.path(fixture_folder, "case.json"), simplifyVector = FALSE)
 expected <- jsonlite::fromJSON(file.path(fixture_folder, "expected.json"), simplifyVector = FALSE)
-input <- read.csv(file.path(fixture_folder, "input.csv"), check.names = FALSE,
-                  stringsAsFactors = FALSE)
+input <- read.csv(file.path(fixture_folder, "input.csv"),
+  check.names = FALSE,
+  stringsAsFactors = FALSE
+)
 input$timestamp_utc <- as.POSIXct(input$timestamp_utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 stopifnot(!anyNA(input$timestamp_utc))
 result <- oba_run_with_diagnostics(id, input, params = case$params)
@@ -173,13 +192,19 @@ for (name in names(expected$summary)) {
 end.rcode-->
 
 <!--begin.rcode fixture-result, fig.cap="Separate authored four-row contract example; these Boolean series are not LBNL assessments.", fig.alt="Independent fixture only: raw is true at all four rows; confirmation becomes true at minute two after the declared 120 second delay."
-fixture_minutes <- as.numeric(difftime(result$timestamp_utc, result$timestamp_utc[1], units = "mins"))
-plot(fixture_minutes, as.integer(result$raw), type = "s", ylim = c(-0.1, 1.1),
-     xlab = "Authored fixture elapsed minutes (not LBNL)", ylab = "Boolean result",
-     yaxt = "n", col = "#111827")
+fixture_minutes <- as.numeric(difftime(
+  result$timestamp_utc, result$timestamp_utc[1], units = "mins"
+))
+plot(fixture_minutes, as.integer(result$raw),
+  type = "s", ylim = c(-0.1, 1.1),
+  xlab = "Authored fixture elapsed minutes (not LBNL)", ylab = "Boolean result",
+  yaxt = "n", col = "#111827"
+)
 axis(2, at = c(0, 1), labels = c("FALSE", "TRUE"))
 lines(fixture_minutes, as.integer(result$confirmed), type = "s", col = "#166534", lty = 2)
-legend("bottomright", c("Raw", "Confirmed"), col = c("#111827", "#166534"), lty = c(1, 2), bty = "n")
+legend("bottomright", c("Raw", "Confirmed"),
+  col = c("#111827", "#166534"), lty = c(1, 2), bty = "n"
+)
 end.rcode-->
 
 <h2>Source, license and reuse</h2>
