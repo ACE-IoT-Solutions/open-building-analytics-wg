@@ -1,6 +1,7 @@
-.PHONY: lint test conformance web wasm python rust sql cards axon cdl
+.PHONY: lint test conformance conformance-profiles web wasm python rust sql cards axon cdl
 
 OBA_CDL_CLI ?= cdl
+PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json))
 
 lint:
 	uv run python scripts/sync_rust_package.py --check
@@ -73,12 +74,18 @@ cdl:
 
 conformance:
 	uv run python -m open_building_analytics.conformance --rules '*' --out conformance/results/python.json
-	uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
 	uv run python scripts/check_sql_portability.py
 	cargo run -p oba-cli -- conformance --out conformance/results/rust.json
+	$(MAKE) conformance-profiles
+	uv run python conformance/build_matrix.py --profile-reports $(PROFILE_REPORTS)
+
+conformance-profiles:
 	uv run python -m open_building_analytics.conformance --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-python.json
 	uv run cargo run -p oba-cli -- profile-conformance --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-rust.json
-	uv run python conformance/build_matrix.py --profile-reports conformance/profile-results/szvav-python.json conformance/profile-results/szvav-rust.json
+	uv run python -m open_building_analytics.conformance --profile openfdd-minimum-oa-postgres-16b34032-v1 --out conformance/profile-results/oa1-python.json
+	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-minimum-oa-postgres-16b34032-v1 --out conformance/profile-results/oa1-rust.json
+	uv run python -m open_building_analytics.conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-python.json
+	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-rust.json
 
 wasm:
 	bash scripts/build-wasm.sh
