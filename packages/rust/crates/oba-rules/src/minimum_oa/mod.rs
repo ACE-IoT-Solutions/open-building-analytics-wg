@@ -50,27 +50,30 @@ pub fn evaluate_raw(
 }
 
 #[cfg(test)]
-mod unavailable_tests {
+mod qualified_boundary_tests {
+    fn expected(code: &str, message: &str) -> serde_json::Value {
+        serde_json::json!({
+            "profileId":super::PROFILE,"ruleId":super::RULE,
+            "error":{"code":code,"path":"","message":message,"sourceSqlState":null}
+        })
+    }
     #[test]
-    fn physical_nim_precedes_unknown_selector() {
-        let error = super::preflight("poison-unknown-selector").unwrap_err();
-        assert_eq!(error.code, "profile_unavailable");
+    fn actual_qualified_preflight_and_selector_before_poison() {
+        super::preflight(super::RULE).unwrap();
+        let error = super::evaluate_raw("poison-unknown-selector", b"\xff{not-json").unwrap_err();
         assert_eq!(
             error.envelope(),
-            serde_json::json!({
-                "profileId":super::PROFILE,"ruleId":super::RULE,
-                "error":{"code":"profile_unavailable","path":"",
-                    "message":"OA-1 profile is unavailable.","sourceSqlState":null}
-            })
+            expected("rule_identity", "Expected exact OA-1 rule selector.")
         );
     }
     #[test]
-    fn physical_nim_precedes_invalid_utf8_and_json_payload() {
-        // Predeclared poison: reaching the strict decoder would instead yield strict_json.
-        let poison = b"\xff{not-json";
-        for selector in [super::RULE, "poison-unknown-selector"] {
-            let error = super::evaluate_raw(selector, poison).unwrap_err();
-            assert_eq!(error.code, "profile_unavailable");
+    fn actual_qualified_decoder_refuses_utf8_and_invalid_json() {
+        for poison in [b"\xff{not-json".as_slice(), b"{not-json".as_slice()] {
+            let error = super::evaluate_raw(super::RULE, poison).unwrap_err();
+            assert_eq!(
+                error.envelope(),
+                expected("strict_json", "Request must be strict UTF-8 JSON.")
+            );
         }
     }
 }

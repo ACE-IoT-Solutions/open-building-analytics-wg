@@ -1,4 +1,4 @@
-"""Dedicated source-aggregate facade; catalog/profile capability stays unavailable."""
+"""Dedicated source-aggregate facade; profile availability is separate from global scope."""
 
 from .errors import MinimumOaError, RULE
 from .gate import ensure_available
