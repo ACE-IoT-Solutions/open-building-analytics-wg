@@ -15,9 +15,11 @@ source_profiles_conformance <- function(root, id, namespace) {
     stop("Unknown literal source snapshot format")
   }
   pins <- context$get(frozen, "sourceFiles", TRUE)
-  for (key in context$keys(pins, TRUE)) {
-    name <- context$text(key)
-    expected <- context$text(context$get(pins, key, TRUE))
+  keys <- context$keys(pins, TRUE)
+  hashes <- context$values(pins, TRUE)
+  for (i in seq_along(keys)) {
+    name <- context$text(keys[[i]])
+    expected <- context$text(hashes[[i]])
     if (is.null(name) || is.null(expected) || !file.exists(file.path(root, name)) ||
         digest::digest(file = file.path(root, name), algo = "sha256") != expected) {
       stop("Original source decoder/input witness differs")

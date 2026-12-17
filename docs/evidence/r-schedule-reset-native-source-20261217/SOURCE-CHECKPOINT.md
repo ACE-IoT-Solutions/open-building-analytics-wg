@@ -70,3 +70,23 @@ Pending before first native calls: Root source/hand review; static parse/style/t
 roxygen/NAMESPACE/Rd/manifest generation; literal/poison/physical controls; both actual R
 versions on complete950 independent cases and then source-bound normal97/3405 in current
 Root context. Preserve all first failures and stop numerical/source mismatches.
+
+## Root-selected LOWER clarification and current baseline
+
+Root explicitly selected PostgreSQL C/POSIX ASCII LOWER for this profile; unknown Unicode
+keywords and identities retain their codepoints. The Python source port's Unicode .lower
+behavior differs on the Kelvin-sign setback spelling; do not claim arbitrary-Unicode twin
+parity. bb4dbb28 froze eight literal built-in controls before any call. An owned PG17.12
+no-locale cluster confirmed all eight original/returned UTF8 byte pairs with actual server
+and client UTF8, datctypeC and datcollateC. No original FDD query or evaluator ran. The first
+metadata observer incorrectly queried removed lc_ctype/lc_collate GUCs, before any LOWER;
+original server/actor/stop logs remain. Only the metadata query was corrected to catalog
+fields; the first eight LOWER calls then passed, ownserver stopped0, tools zero drift.
+
+04da783c merges the committed Rootcdd R85 context. Canonical118 cards and85 R admissions,
+with all12 newR cards NIM, are verified. All2713 frozen595-source pins still match. Conflicts
+were exclusively prior non-R OA2 versus qualified RootOA3/CHW4 files and resolved to exact
+Root bytes; no R12 or other non-R science was rewritten. Final artifact qualification uses
+this current R85 baseline, not retained pre-R6 metadata. The catalog tests accept each new
+closed six-card batch only as allNIM/null or allimplemented/exact per-rule source paths;
+no arbitrary partial or path-widened admission is accepted.
