@@ -123,3 +123,16 @@ reference pins and both CSV routes' original decoded cells. It performs no fold.
 The initial static check found one unused import and one assigned-lambda style
 violation; narrow style corrections retain that first lint log and change no
 frozen data or source math.
+
+## Additional independent numeric-kind review
+
+Root's distinct offline checker and receipt are preserved verbatim under
+_generated/root-peer. It verifies all73 original projections,71 full successes,
+two error projections and2094 numeric source cells with explicit JSON kind as
+well as original lexemes, ordered tuner members and exact integer clocks. My
+check_saved.py Number(str) comparison alone can equate a numeric wrapper to an
+ordinary string with equal text; it does not independently establish that kind
+property. This extra strict peer closes the current frozen packet's numeric-kind
+review without changing source expectations or claiming a new evaluator run.
+Original author checks and first logs remain unchanged. Future candidate
+comparisons must use explicit primitive-kind checks, never that equality alone.
