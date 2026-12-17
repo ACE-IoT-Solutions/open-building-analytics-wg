@@ -14,6 +14,7 @@ from conformance import chilled_water as chw, profiles
 from conformance.profile_runner import run
 from conformance.profile_matrix import profile_cells
 from scripts.chilled_water.validate import metadata_paths
+from scripts.chilled_water.admission import unavailable_bytes
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUT_REFUSALS: tuple[type[Exception], ...] = (ValueError, OSError)
@@ -35,21 +36,23 @@ def context(tmp_path):
         target = tmp_path / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
+    for name, body in unavailable_bytes(ROOT).items():
+        (tmp_path / name).write_bytes(body)
     return tmp_path
 
 
-def test_real_unavailable_membership_and_six_disjoint_cells():
-    manifest, reference = profiles.membership(ROOT, chw.PROFILE)
+def test_real_unavailable_membership_and_six_disjoint_cells(context):
+    manifest, reference = profiles.membership(context, chw.PROFILE)
     assert len(manifest["cases"]) == 66
     assert manifest["availability"] == "metadata_only"
-    card = read(ROOT / chw.CARD)
+    card = read(context / chw.CARD)
     before = deepcopy(card)
     for language in ("python", "rust"):
         with pytest.raises(ValueError, match="metadata-only"):
-            profiles.capability(card, language, chw.PROFILE, reference, ROOT)
+            profiles.capability(card, language, chw.PROFILE, reference, context)
         with pytest.raises(ValueError, match="metadata-only"):
-            run(ROOT, chw.PROFILE, language)
-    cells = profile_cells(ROOT, card, [])[chw.PROFILE]
+            run(context, chw.PROFILE, language)
+    cells = profile_cells(context, card, [])[chw.PROFILE]
     assert cells["conformanceLevel"] == 1
     assert set(cells["languages"]) == {"python", "rust", "sql", "r", "axon", "cdl"}
     assert all(cell["status"] == "not implemented" for cell in cells["languages"].values())
