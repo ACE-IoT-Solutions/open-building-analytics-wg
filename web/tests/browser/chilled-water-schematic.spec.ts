@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const proposal = JSON.parse(
   readFileSync(
     new URL(
-      "../../../docs/evidence/chw1-public-contract-proposal-20261216/roles-proposed.json",
+      "../../../docs/evidence/chw1-public-facade-development-20261216/roles-amended.json",
       import.meta.url,
     ),
     "utf8",

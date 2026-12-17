@@ -21,9 +21,19 @@ assert.equal(
     (row: { path: string }) => row.path === "roles-proposed.json",
   ).sha256,
 );
-const proposal = JSON.parse(bytes.toString()) as {
+const original = JSON.parse(bytes.toString());
+const proposal = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../docs/evidence/chw1-public-facade-development-20261216/roles-amended.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as {
   unregistered: boolean;
   roles: {
+    sourceRole: string;
     canonicalRole: string;
     canonicalUnit: string;
     sourceUnit: string;
@@ -32,6 +42,31 @@ const proposal = JSON.parse(bytes.toString()) as {
 };
 test("proposal diagram preserves nine real roles, two station meanings and seven separate numeric evidence bindings", async () => {
   assert.equal(proposal.unregistered, true);
+  const amended = structuredClone(original);
+  const command = amended.roles.find(
+    (role: { canonicalRole: string }) =>
+      role.canonicalRole === "chilled_water_pump_command",
+  );
+  assert.ok(command);
+  command.canonicalRole = "chilled_water_screening_pump_command";
+  const concepts = (roles: typeof proposal.roles) =>
+    roles.map(
+      ({
+        sourceRole,
+        canonicalRole,
+        sourceUnit,
+        canonicalUnit,
+        valueType,
+      }) => ({
+        sourceRole,
+        canonicalRole,
+        sourceUnit,
+        canonicalUnit,
+        valueType,
+      }),
+    );
+  assert.deepEqual(concepts(proposal.roles), concepts(amended.roles));
+
   assert.equal(proposal.roles.length, 9);
   assert.equal(
     new Set(proposal.roles.map((role) => role.canonicalRole)).size,

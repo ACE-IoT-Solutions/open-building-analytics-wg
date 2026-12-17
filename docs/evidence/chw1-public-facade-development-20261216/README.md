@@ -37,3 +37,20 @@ Full future0.6 normative migration and schema-compatible card, real default-entr
 installed/extracted positive/negative package proof, CLI/runner/matrix, global
 coexistence, browser/WASM and capacity/timing remain pending. All public/global
 availability remains closed until those reviewed steps complete.
+
+Root subsequently integrated this source and exercised the v3/779-file development
+fixture: ten Python tests and three Rust checkpoints pass, including the complete
+66 source envelopes, 29 transport controls, five batch controls, twelve conversion
+controls and physical admission refusals in each language. Root independently
+compared all 132 saved source envelopes against their pinned complete expectations.
+Eight fresh browser checks verify the amended command role across source/SI units,
+light/dark and desktop/mobile layouts. These use private development metadata;
+default installed package admission and the full production card remain pending.
+
+The [integrated receipt](_generated/root-integrated-v3-review.json) and portable
+proof retain all first attempts, corrected checks, full saved bodies and screenshots.
+Initial setup failures were the Rust manifest path, an assertion that omitted the
+intentional mapping rationale/provenance amendment, and types selecting the old
+ignored WASM package. Types pass with the actual qualified `81709cea…` package;
+all old ignored package files were preserved in a separate backup. No primary
+checkout package, service or shared cache was changed.

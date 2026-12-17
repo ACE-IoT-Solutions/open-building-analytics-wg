@@ -54,3 +54,9 @@ reviewed. Primary oldpkg/dist before/after hashes match exactly. This remains
 unregistered fixture evidence only; native conformance and live-rule W4 admission
 were not attempted. Complete first logs/results/screenshots/source custody remain
 external under `/tmp/oba-w4-chilled-water-proof-20261216`.
+
+Root later integrated the canonical vocabulary amendment: the numeric pump-command
+anchor now uses `chilled_water_screening_pump_command`. The original eight-browser
+proof remains tied to its original proposal. A fresh eight-check run covers the
+amended mapping, both unit contexts/themes/widths and all nine keyboard selections;
+see [the integrated review](../chw1-public-facade-development-20261216/_generated/root-integrated-v3-review.json).
