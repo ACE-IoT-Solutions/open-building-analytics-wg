@@ -1,4 +1,4 @@
-// Dedicated private batch boundary. Actual maintained APAR Axon cards remain NIM.
+// Dedicated batch boundary. Actual card availability precedes request/config/data access.
 obaAparPreflight: (identity) => do
   if (not isStr(identity) or not obaAparIds().contains(identity)) obaAparFail("not_implemented","/ruleId","Unknown exact APAR selector")
   card: obaAparDeclared(identity)
@@ -7,7 +7,8 @@ obaAparPreflight: (identity) => do
   baseline: obaAparBaseline(identity)
   originalTarget: baseline["implementations"]["axon"]
   permitted: originalTarget.set("status",target["status"]).set("path",target["path"])
-  if (not obaAparEqual(target,permitted)) obaAparFail("invalid_configuration","/card/implementations/axon","Only the declared Axon availability/path may differ in the private fixture")
+  if (target["notes"] == obaAparAdmissionNotes()) permitted = permitted.set("notes",target["notes"])
+  if (not obaAparEqual(target,permitted)) obaAparFail("invalid_configuration","/card/implementations/axon","Only reviewed Axon capability metadata may differ from authority")
   peeled: card.set("implementations",card["implementations"].set("axon",originalTarget))
   if (not obaAparEqual(peeled,baseline)) obaAparFail("invalid_configuration","/card","Compiled APAR definition differs from immutable authority")
   return {card:card,record:obaAparRecord(identity)}

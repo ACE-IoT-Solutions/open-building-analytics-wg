@@ -28,8 +28,8 @@ obaAparNanosecondToken: (token,path) => do
   if (obaSourceNumCompare(number,obaSourceNumParse("-170141183460469231731687303715884105728")) < 0 or obaSourceNumCompare(number,obaSourceNumParse("170141183460469231731687303715884105727")) > 0) obaAparFail("invalid_timestamp",path,"Nanoseconds exceed signed128 domain")
   return number
 end
-// Year0000 is provisional source only: R/Rust UTC-domain discrepancy remains Root-held.
-// Do not execute/qualify this edge until a normative-domain decision and fixed witness.
+// UTC text uses proleptic Gregorian0000..9999. The separately frozen year0000
+// witness does not extend Python CSV/R UTC domains or narrow raw/i128 coordinates.
 obaAparUtcNanoseconds: (token,path) => do
   if (not isStr(token)) obaAparFail("invalid_timestamp",path,"Original UTC token required")
   fields: reGroups(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|\+00:00)",token)

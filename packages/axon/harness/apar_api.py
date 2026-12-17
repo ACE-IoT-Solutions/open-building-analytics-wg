@@ -8,10 +8,10 @@ from pathlib import Path
 from typing import Any
 
 from packages.axon.harness.apar_metadata import authority, strict_card
+from packages.axon.harness.apar_policy import NOTES, PATH
 from packages.axon.harness.run import csv_number, execute_script
-from packages.axon.harness.source_transport import literal
+from packages.axon.harness.source_transport import SourceError, literal
 
-PATH = "packages/axon/native/apar/api.axon"
 IDS = tuple(f"apar.r{number:02}" for number in range(1, 29))
 
 
@@ -62,6 +62,8 @@ def selected_card(repository: Path, rule_id: Any) -> dict:
     baseline = authority()["cards"][rule_id]
     old = baseline["implementations"]["axon"]
     permitted = {**old, "status": target["status"], "path": target["path"]}
+    if target.get("notes") == NOTES:
+        permitted["notes"] = NOTES
     peeled = {**card, "implementations": {**implementations, "axon": old}}
     if not same(target, permitted) or not same(peeled, baseline):
         raise APARError("invalid_configuration", "/card", "Physical card differs from authority")
@@ -134,7 +136,10 @@ def invoke(repository: Path, function: str, request: dict) -> dict:
     }:
         raise APARError("invalid_configuration", "", "Unknown fixed APAR API function")
     verify_card_witness(repository)
-    script = "request: " + literal(request) + "\n"
+    try:
+        script = "request: " + literal(request) + "\n"
+    except SourceError as error:
+        raise APARError(error.code, error.path, str(error)) from error
     script += f"result: {function}(request)\n"
     script += 'echo("OBA_BEGIN"); echo(obaAparJson(result)); echo("OBA_END")\n'
     stdout = execute_script(
@@ -219,7 +224,7 @@ def evaluate_apar_csv(
 ):
     selected_card(repository, rule_id)
     batch(streaming)
-    params = read_configuration(Path(params_path))
+    params = {} if params_path is None else read_configuration(Path(params_path))
     binding = read_configuration(Path(binding_path))
     config = preflight_config(repository, rule_id, params, binding, streaming)
     data = csv_input(Path(input_path))

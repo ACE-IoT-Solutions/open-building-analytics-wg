@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from packages.axon.harness.source_transport import literal
+from packages.axon.harness.apar_policy import NOTES
 
 PACKAGE = Path(__file__).resolve().parents[1]
 NATIVE = PACKAGE / "native/apar"
@@ -55,6 +56,7 @@ def metadata_source(repository: Path) -> str:
     frozen = authority()
     lines = ["// Generated metadata only; handwritten APAR bodies are copied unchanged."]
     lines.append("obaAparIds: () => " + literal(list(frozen["cards"])))
+    lines.append("obaAparAdmissionNotes: () => " + literal(NOTES))
     for index in range(1, 29):
         identity = f"apar.r{index:02}"
         card = strict_card(repository / f"rules/apar/r{index:02}/card.yaml")

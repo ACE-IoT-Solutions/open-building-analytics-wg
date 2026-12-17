@@ -127,6 +127,10 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
             # Exact runtime metadata/registry/notices shipped in the standalone crate.
             paths.extend((package / "crates/oba-rules/bundle").rglob("*"))
         if language == "axon":
+            apar_authority = root / "conformance/apar_axon_authority.py"
+            if apar_authority.exists():
+                shared = runpy.run_path(str(apar_authority))
+                paths.extend(shared["authority_paths"](root))
             # Maintained runtime pins/bootstrap markers and hand input fixtures only.
             paths.extend(
                 package / name
