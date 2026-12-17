@@ -1,0 +1,11 @@
+# Pre-execution hand paging review
+
+CLEAR for the proposed functional paging fixture, with no native execution or performance claim. Independently checked request cfa764d3cb3c585da6458239a6e466c06a6c4019d64c086a6a4807e973ae11bd and expected 8a18463089bb4f65c6742c18ff4b044c7476f7a820f4edc4bbe77dc524ed94da against all three frozen original healthy file pins.
+
+All 403 groups have exactly six original scientific rows and clocks, with only source identity renamed. All parameterization, source-unit role columns/units and nonidentity physical evidence match the frozen original. Hardware, source-key and analysis-boundary identities are explicit and unique; the site and qualification remain synthetic hand declarations, not commissioned evidence. All 2,418 row identities are covered exactly once by bindings. No NULL/empty identity is introduced. Reverse ASCII equipment order interleaves the six clock positions; per-key clocks remain unique and sorting recovers the original six rows.
+
+The pinned SQL partitions startup, lead/lag, streak and confirmation windows by equipment_id and groups the final aggregate by that key. The run-proof subquery correlates the same non-NULL key. Thus these independent non-NULL groups cannot exchange holds, proof state, counters or aggregates. The original healthy 10−6=4 °C delta, literal pump/resolved on evidence and unchanged parameters preserve zero fault. Each group has five 300-second holds and final zero: active=covered=1,500 seconds=5/12 hour. Expected NUMERIC decimal strings are copied exactly from the original independently pinned source oracle, without candidate evaluation or new decimal-format inference.
+
+Every full expected group equals the original expected group after only the three declared identity substitutions. Ascending ASCII group order matches the public deterministic group projection; it is not an assertion about unordered upstream SQL SELECT output. Pagination is exactly 200,200,3, with all 403 groups retained in the full result/export. This is a functional all-page/export fixture, not a 2,000/100,000-row latency cohort.
+
+Independent check.py, first.log and receipt.json are adjacent. No implementation module was imported or executed by the checker.
