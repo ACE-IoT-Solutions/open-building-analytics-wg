@@ -32,6 +32,7 @@ DIAGNOSTICS = {
     "coolingMean": "averagedCoolingCommand",
     "inputEligibility": "inputEligibility",
     "unrepresentableArithmetic": "unrepresentableArithmetic",
+    "trueElapsedSeconds": "trueElapsedSeconds",
 }
 ALIASES = {"damperAllowance": "damperTolerance", "coolingAllowance": "coolingTolerance"}
 
@@ -120,6 +121,15 @@ def run_science_controls(repository: Path, output: Path) -> dict:
     for row in packet["cases"]:
         actual = evaluate(repository, output, row["id"], science_fixture(row, row["rule"]))
         retain(row["id"], actual, check(actual, expected_fields(row)))
+    supplement = json.loads(
+        (
+            repository
+            / "docs/evidence/apar-axon-private-source-20261216/literal-two-bank-supplement.json"
+        ).read_text()
+    )
+    for row in supplement["cases"]:
+        actual = evaluate(repository, output, row["id"], science_fixture(row, row["rule"]))
+        retain(row["id"], actual, check(actual, row["expected"]))
     packet = json.loads(
         (
             repository / "docs/evidence/apar-rust-candidate/boolean-controls/controls.json"
