@@ -177,8 +177,8 @@ watch(
           evidence; they are not an executable Boolean or browser evaluator.
         </p>
         <p v-else-if="'chilledWaterLowDelta' in rule.pipeline">
-          Unavailable Level 1 chilled-water aggregate; no sample states or
-          browser evaluator. History and bound series are distinct adapters.
+          This profile returns aggregates without sample states. History and
+          bound series use separate adapters; availability appears below.
         </p>
         <p v-else-if="'minimumOutdoorAir' in rule.pipeline">
           This outdoor-air procedure produces one exact source aggregate. Its

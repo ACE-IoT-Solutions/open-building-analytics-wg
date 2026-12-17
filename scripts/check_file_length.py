@@ -98,7 +98,11 @@ def main() -> int:
             in {
                 "rules/openfdd/chw-1/native-vectors/null-empty-ordinary-all-resolved-null/request.json",
                 "packages/rust/crates/oba-rules/bundle/rules/openfdd/chw-1/native-vectors/null-empty-ordinary-all-resolved-null/request.json",
+                # Exact portal download; publication test verifies all198 bodies.
+                "web/public/vectors/openfdd.chw-1/native/null-empty-ordinary-all-resolved-null/request.json",
             }
+            # Generated101-case OA index; tested against every manifest reference.
+            or relative.as_posix() == "web/public/minimum-oa/index.json"
             # Byte-exact runtime resource copies of the pinned generated definitions.
             or relative.as_posix()
             in {

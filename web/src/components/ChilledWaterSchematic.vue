@@ -2,6 +2,7 @@
 import { computed, useId } from "vue";
 const props = defineProps<{
   roles: string[];
+  registered?: boolean;
   highlighted?: string;
   textAlternative?: string;
 }>();
@@ -124,6 +125,7 @@ const description = computed(() =>
         </g>
         <g
           v-for="point in shownStations"
+          :id="`${uid}-${point.role}`"
           :key="point.role"
           :data-point-role="point.role"
           :class="[
@@ -146,6 +148,7 @@ const description = computed(() =>
         </text>
         <g
           v-for="point in shownEvidence"
+          :id="`${uid}-${point.role}`"
           :key="point.role"
           :data-point-role="point.role"
           :class="[
@@ -163,13 +166,14 @@ const description = computed(() =>
       </svg>
     </div>
     <figcaption>
-      This unregistered proposal illustrates a declared analysis boundary, not
-      an installed plant. Supply-leaving and return-entering temperature
-      stations must describe that same boundary. The other seven bindings
-      provide logical evidence; their tiles do not locate sensors, pumps,
-      chillers, feeders or flow stations. No pump order, chiller-port or
-      served-load topology is inferred. Unit labels belong to the explicitly
-      selected input contract; no unit conversion is performed here.
+      {{ registered ? "This diagram" : "This unregistered proposal" }}
+      illustrates a declared analysis boundary, not an installed plant.
+      Supply-leaving and return-entering temperature stations must describe that
+      same boundary. The other seven bindings provide logical evidence; their
+      tiles do not locate sensors, pumps, chillers, feeders or flow stations. No
+      pump order, chiller-port or served-load topology is inferred. Unit labels
+      belong to the explicitly selected input contract; no unit conversion is
+      performed here.
     </figcaption>
     <details>
       <summary>Chilled-water diagram as text</summary>

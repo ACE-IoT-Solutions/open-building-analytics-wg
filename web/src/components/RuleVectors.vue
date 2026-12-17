@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChilledWaterVectors from "./ChilledWaterVectors.vue";
 import type { Rule } from "../lib/content";
 defineProps<{ rule: Rule }>();
 function download(value: unknown, filename: string) {
@@ -13,7 +14,11 @@ function download(value: unknown, filename: string) {
 }
 </script>
 <template>
-  <template v-if="rule.resetTrimVectors"
+  <ChilledWaterVectors
+    v-if="rule.chilledWaterPresentation"
+    :presentation="rule.chilledWaterPresentation"
+  />
+  <template v-else-if="rule.resetTrimVectors"
     ><h2>Literal composite source cases</h2>
     <ul>
       <li v-for="item in rule.resetTrimVectors" :key="item.case.case_id">

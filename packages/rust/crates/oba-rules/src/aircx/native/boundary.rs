@@ -51,18 +51,18 @@ pub fn configure(id: &str, b: &Value, params: Option<&Value>) -> Result<Configur
     if !b.is_object() {
         return Err(fail("invalid_configuration", "/binding"));
     }
-    if b["profileId"] != PROFILE {
-        return Err(fail("unsupported_profile", "/binding/profileId"));
-    }
-    if b["conditionId"] != id {
-        return Err(fail("condition_group_mismatch", "/binding/conditionId"));
-    }
-    if b["groupId"] != spec["groupId"] {
-        return Err(fail("condition_group_mismatch", "/binding/groupId"));
-    }
     let group = spec["groupId"].as_str().unwrap();
     let schema: Value = serde_json::from_str(include_str!("../data/binding.json")).unwrap();
     let mut issues = vec![];
+    for (field, expected) in [
+        ("profileId", Value::String(PROFILE.into())),
+        ("conditionId", Value::String(id.into())),
+        ("groupId", spec["groupId"].clone()),
+    ] {
+        if b[field] != expected {
+            issues.push(format!("/binding/{field}"));
+        }
+    }
     let branch = match group {
         "airside" => 0,
         "economizer" => 1,
@@ -124,7 +124,31 @@ pub fn configure(id: &str, b: &Value, params: Option<&Value>) -> Result<Configur
     }
     if !issues.is_empty() {
         issues.sort();
-        return Err(fail("invalid_configuration", issues.remove(0)));
+        let path = issues.remove(0);
+        let code = match path.as_str() {
+            "/binding/profileId" if b.get("profileId").is_some() && b["profileId"] != PROFILE => {
+                "unsupported_profile"
+            }
+            "/binding/conditionId" if b["conditionId"] != id => "condition_group_mismatch",
+            "/binding/groupId" if b["groupId"] != spec["groupId"] => "condition_group_mismatch",
+            "/binding/reportingTimezone"
+                if b["reportingTimezone"]
+                    .as_str()
+                    .is_some_and(|zone| !zone.is_empty())
+                    && tz.is_none() =>
+            {
+                "unsupported_clock"
+            }
+            "/binding/proof/kind"
+                if b["proof"]["kind"].as_str().is_some_and(|kind| {
+                    kind != "status-any" && (kind != "mean-speed" || group == "hot-water")
+                }) =>
+            {
+                "unsupported_topology"
+            }
+            _ => "invalid_configuration",
+        };
+        return Err(fail(code, path));
     }
     let (parameters, evidence) = parameters(&spec, b, params, group)?;
     Ok(Configuration {

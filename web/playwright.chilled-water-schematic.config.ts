@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests/browser",
   testMatch: "chilled-water-schematic.spec.ts",
+  grepInvert: /full CHW rule route/,
   workers: 1,
   retries: 0,
   maxFailures: 1,

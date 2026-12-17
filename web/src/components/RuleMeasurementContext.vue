@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Rule } from "../lib/content";
+import ChilledWaterDefinition from "./ChilledWaterDefinition.vue";
 import AhuSchematic from "./AhuSchematic.vue";
 import AircxDefinition from "./AircxDefinition.vue";
 import ScheduleRuntimeDefinition from "./ScheduleRuntimeDefinition.vue";
@@ -13,8 +14,16 @@ import FanCoilDefinition from "./FanCoilDefinition.vue";
 defineProps<{ rule: Rule; highlighted: string }>();
 </script>
 <template>
+  <ChilledWaterDefinition
+    v-if="'chilledWaterLowDelta' in rule.pipeline"
+    :registered="true"
+    :roles="[...rule.roles.required, ...rule.roles.optional]"
+    :highlighted="highlighted"
+    :text-alternative="rule.applicability.limitations"
+    unit-context="Canonical SI role units"
+  />
   <AircxDefinition
-    v-if="rule.aircxPresentation"
+    v-else-if="rule.aircxPresentation"
     :rule="rule"
     :highlighted="highlighted"
   />

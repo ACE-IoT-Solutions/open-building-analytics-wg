@@ -1,10 +1,34 @@
 <script setup lang="ts">
 import type { Rule } from "../lib/content";
+import LogicDiagram from "./LogicDiagram.vue";
 import SourceScreeningTiming from "./SourceScreeningTiming.vue";
 defineProps<{ rule: Rule }>();
 </script>
 <template>
-  <template v-if="'scheduleRuntime' in rule.pipeline">
+  <template v-if="'chilledWaterLowDelta' in rule.pipeline">
+    <p>
+      Startup counts consecutive proven-on rows, including an explicitly
+      declared resolved-proof fallback. The fixed 900-second safeguard and
+      declared cadence determine a row count rather than observed elapsed time.
+      Positive forward holds through one hour contribute coverage; longer gaps
+      hold zero and break confirmation. Confirmation includes the current hold
+      before its threshold test, and the final observation has no forward hold.
+      Aggregate coverage is not a sensor completeness or health verdict.
+    </p>
+    <template
+      v-for="figure in rule.chilledWaterPresentation?.figures"
+      :key="figure.kind"
+    >
+      <h3>{{ figure.title }}</h3>
+      <p>{{ figure.alt }}</p>
+      <LogicDiagram
+        :graph="figure.graph"
+        :viewer-id="`${rule.id}-${figure.kind}`"
+        :viewer-label="`Chilled-water ${figure.kind} diagram`"
+      />
+    </template>
+  </template>
+  <template v-else-if="'scheduleRuntime' in rule.pipeline">
     <p>
       Original UTC timestamp strings and native held/counting/confirmation
       traces define this completed batch. No browser clock conversion or timing
