@@ -1,7 +1,7 @@
 test_that("catalog and actual native dispatch include admitted Source and APAR families", {
   native <- oba_rules()
   catalog <- oba_catalog()
-  expect_length(native, 59L)
+  expect_length(native, 62L)
   apar <- sprintf("apar.r%02d", 1:28)
   vpacc <- paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))
   aircx <- c(
@@ -24,7 +24,7 @@ test_that("catalog and actual native dispatch include admitted Source and APAR f
     "aircx.hw.no-supply-water-target-reset"
   )
   expect_length(aircx, 17L)
-  expect_length(catalog, 116L)
+  expect_length(catalog, 117L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
@@ -34,10 +34,11 @@ test_that("catalog and actual native dispatch include admitted Source and APAR f
   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
   expect_setequal(
     setdiff(catalog, native),
-    c(vpacc, unitary, screening, aircx, economizer, reset_trim, schedule)
+    c("openfdd.oa-1", unitary, screening, aircx, economizer, reset_trim, schedule)
   )
   expect_true(all(native %in% catalog))
   expect_true(all(apar %in% native))
+  expect_true(all(vpacc %in% native))
   for (id in c(aircx, schedule)) {
     card <- oba_describe(id)
     expect_identical(card$implementations$r$status, "not_implemented")
@@ -73,12 +74,16 @@ test_that("APAR0.4 metadata admits only qualified native R batch dispatch", {
 })
 
 
-test_that("VPACC metadata refuses before input or commissioning preprocessing", {
+test_that("VPACC metadata admits only the dedicated batch API", {
   for (id in paste0("vpacc.", c("airflow", "zone-temperature", "reheat-differential"))) {
     card <- oba_describe(id)
     expect_identical(card$pipeline$vpacc$policyId, "oba-vpacc-6964-corrected-60s-v1")
-    expect_identical(card$implementations$r$status, "not_implemented")
-    expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")
+    expect_identical(card$implementations$r$status, "implemented")
+    expect_identical(card$implementations$r$path, "packages/r/R/vpacc-api.R")
+    expect_error(oba_run(id, stop("frame forced"), stop("params forced")),
+                 class = "oba_vpacc_batch_only")
+    expect_error(oba_run_with_diagnostics(id, stop("frame forced")),
+                 class = "oba_vpacc_batch_only")
   }
 })
 

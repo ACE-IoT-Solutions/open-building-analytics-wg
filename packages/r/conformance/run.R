@@ -45,7 +45,16 @@ load <- function(path) jsonlite::fromJSON(path, simplifyVector = FALSE)
 logical_series <- function(values) vapply(values, function(x) if (is.null(x)) NA else as.logical(x), NA)
 results <- list()
 identities <- character()
+source(file.path(root, "packages/r/conformance/vpacc.R"))
 for (id in ids) {
+  if (!is.null(native_describe(id)$pipeline$vpacc)) {
+    batch <- vpacc_conformance(root, id, namespace)
+    keys <- vapply(batch, function(row) paste(row$ruleId, row$caseId, sep = "/"), "")
+    if (anyDuplicated(keys) || any(keys %in% identities)) stop("duplicate VPACC conformance case identity")
+    identities <- c(identities, keys)
+    results <- c(results, batch)
+    next
+  }
   vector_path <- file.path(root, "rules", folders[[id]], "vectors")
   cases <- sort(list.files(vector_path, pattern = "^case.json$", recursive = TRUE, full.names = TRUE))
   for (path in cases) {
