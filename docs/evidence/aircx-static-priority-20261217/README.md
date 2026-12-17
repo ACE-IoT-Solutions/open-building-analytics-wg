@@ -30,3 +30,29 @@ Python already aggregated them was incorrect and is preserved/corrected in the
 R checkpoint. This packet tests the normative decision rather than claiming
 existing implementations agree. No candidate or upstream science generated the
 expected code/path pairs.
+
+## Actual observations and correction
+
+FIRST Python results are7pass/7fail; FIRST Rust results are6pass/8fail. Every
+actual code/path envelope is retained. Python initially masked earlier static
+fields behind identity exits and assumed percent units for unknown proof kinds.
+Rust additionally classified an otherwise valid unknown timezone and unknown
+string proof kind as ordinary configuration errors. Both now collect identity
+issues with other static fields and select the smallest escaped pointer.
+An invalid proof kind does not establish executable unit semantics; cohort shape
+and otherwise valid group indicator units remain independently checked. A known
+valid kind retains its original exact unit restriction.
+
+The corrected14 controls pass in each language. All80 scoped Python boundary
+tests and37 Rust AIRCx tests pass. Each language also reran all454 original
+scientific cases with zero differences and unchanged original case/expected bytes.
+These are regression reports, not new independent vectors or installed-package
+qualification. Scoped Ruff/format/Pyrefly and Rust1.85 strict workspace/all-target
+clippy pass, as do the source-length and standalone bundle checks. Global reports
+are not updated or restamped.
+
+The original failing Rust test executable was rebuilt; its source preimages,
+compiler/test log and14 full refusal bodies remain. Corrected used test/CLI
+executables are retained in the proof archive. No absent original executable is
+reconstructed or claimed. The new controls qualify their stated airside cases,
+not arbitrary malformed combinations in every group, transport or calendar.
