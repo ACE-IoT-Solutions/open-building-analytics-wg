@@ -68,10 +68,15 @@ def old_context(tmp_path):
         target = context / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(body)
+    from scripts.chilled_water import authority_v4
+
+    body = (ROOT / authority_v4.TEST_WITNESS).read_bytes()
+    assert sha(body) == authority_v4.OLD_TEST_SHA
+    (context / authority_v4.TEST_SOURCE).write_bytes(body)
     return context
 
 
-def test_actual_physical_snapshot_epoch_is_exact_v1_v2_or_reviewed_v3():
+def test_actual_physical_snapshot_epoch_is_exact_v1_v2_v3_or_reviewed_v4():
     current = (ROOT / NATIVE[0] / "source/_generated/contract.json").read_bytes()
     if sha(current) == OLD_CONTRACT:
         expected = (ROOT / EVIDENCE / "registered-v1/contract.json").read_bytes()
@@ -79,11 +84,20 @@ def test_actual_physical_snapshot_epoch_is_exact_v1_v2_or_reviewed_v3():
         for row in json.loads(authority)["files"]:
             assert sha((ROOT / row["path"]).read_bytes()) == row["sha256"]
     else:
-        from scripts.chilled_water import authority_v3
+        from scripts.chilled_water import authority_v3, authority_v4
 
-        current_v3 = sha(current) == authority_v3.V3_CONTRACT
-        current_snapshots = authority_v3.snapshots if current_v3 else snapshots
-        current_prepared = authority_v3.prepared if current_v3 else prepared
+        current_v4 = sha(current) == authority_v4.CONTRACT_SHA
+        current_v3 = sha(current) == authority_v3.V3_CONTRACT or current_v4
+        current_snapshots = (
+            authority_v4.snapshots
+            if current_v4
+            else (authority_v3.snapshots if current_v3 else snapshots)
+        )
+        current_prepared = (
+            authority_v4.prepared
+            if current_v4
+            else (authority_v3.prepared if current_v3 else prepared)
+        )
         expected, authority = current_snapshots(ROOT)
         assert current == expected
         _, _, _, _, ledger = current_prepared(ROOT)
@@ -94,7 +108,8 @@ def test_actual_physical_snapshot_epoch_is_exact_v1_v2_or_reviewed_v3():
                 continue
             before = (ROOT / EVIDENCE / "native-v1-preimages" / name).read_bytes()
             assert sha(before) == digest
-            restored = before.replace(OLD_CONTRACT.encode(), sha(expected).encode())
+            anchor = authority_v3.V3_CONTRACT if current_v4 else sha(expected)
+            restored = before.replace(OLD_CONTRACT.encode(), anchor.encode())
             if current_v3 and name == "conformance/chilled_water.py":
                 restored = restored.replace(
                     b'            "scripts/chilled_water/prepare_resources.py",\n',
@@ -130,7 +145,10 @@ def test_actual_physical_snapshot_epoch_is_exact_v1_v2_or_reviewed_v3():
                 )
             from conformance.tests.oa_authority_v2_support import before_oa_build_hook
 
-            assert before_oa_build_hook(name, (ROOT / name).read_bytes()) == restored
+            from conformance.tests.chw_authority_v4_support import before_chw_v4_build_hook
+
+            normalized = before_chw_v4_build_hook(name, (ROOT / name).read_bytes())
+            assert before_oa_build_hook(name, normalized) == restored
     for directory in NATIVE:
         assert (ROOT / directory / "source/_generated/contract.json").read_bytes() == expected
         assert (

@@ -54,6 +54,8 @@ def build_qualified_context(tmp_path):
             "scripts/minimum_oa/identity.py",
             "scripts/minimum_oa/validate.py",
             "scripts/minimum_oa/authority_v2.py",
+            "scripts/minimum_oa/authority_v3.py",
+            "packages/rust/crates/oba-rules/src/oa1_candidate/tests.rs",
             "scripts/minimum_oa/card_checks.py",
             "scripts/minimum_oa/case_checks.py",
         ]

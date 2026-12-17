@@ -11,12 +11,12 @@ PROFILES = {
     "minimum_oa": (
         "bundled-minimum-oa",
         "oa-1",
-        "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652",
+        "51e1f8acd143cd7ab28ca70c1865225ce89be05a57493dbc15328691077a752e",
     ),
     "chilled_water": (
         "bundled-chilled-water",
         "chw-1",
-        "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b",
+        "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72",
     ),
 }
 
@@ -81,6 +81,33 @@ class CustomBuildHook(BuildHookInterface):
         ).read_bytes():
             raise RuntimeError(f"{module} physical card and own resource closure differ")
         historical = {ref["path"] for ref in contract.get("historicalAuthoringRefs", [])}
+        historical.update(ref["path"] for ref in contract.get("historicalTestRefs", []))
+        if "historicalAuthoringSchemaRef" in contract:
+            historical.add(contract["historicalAuthoringSchemaRef"]["path"])
+        tooling_refs = contract.get("currentSourceToolingRefs", [])
+        if tooling_refs:
+            tooling = owned_resource_root(
+                package, repository, source_layout, bundled + "-source-tooling", "."
+            )
+            for ref in tooling_refs:
+                relative = Path(ref["path"])
+                if relative.is_absolute() or ".." in relative.parts:
+                    raise RuntimeError("Unsafe source-tooling path")
+                target = tooling.resolve()
+                for part in relative.parts:
+                    target = target / part
+                    if target.is_symlink():
+                        raise RuntimeError("Source tooling must not borrow a symlink")
+                body = target.read_bytes()
+                if hashlib.sha256(body).hexdigest() != ref["sha256"]:
+                    raise RuntimeError("Source-tooling guard differs")
+                if self.target_name == "sdist":
+                    stage = (
+                        Path(self._oa_resource_stage.name) / module / "source-tooling" / relative
+                    )
+                    stage.parent.mkdir(parents=True, exist_ok=True)
+                    stage.write_bytes(body)
+                    includes[str(stage)] = f"{bundled}-source-tooling/{relative}"
         for name, expected in sorted(refs.items()):
             relative = Path(name)
             if relative.is_absolute() or ".." in relative.parts:

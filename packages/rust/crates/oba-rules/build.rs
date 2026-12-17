@@ -12,7 +12,7 @@ fn main() {
     let contract_bytes = fs::read(oa_source.join("contract.json")).unwrap();
     assert_eq!(
         format!("{:x}", Sha256::digest(&contract_bytes)),
-        "8c6ffb4badedf4a23f16b42ac7ece8b8b705c20c4d1a7193f35b380728d7d652",
+        "51e1f8acd143cd7ab28ca70c1865225ce89be05a57493dbc15328691077a752e",
         "OA native contract snapshot drift"
     );
     let contract: serde_json::Value = serde_json::from_slice(&contract_bytes).unwrap();
@@ -20,8 +20,10 @@ fn main() {
         .as_array()
         .expect("exact historical OA refs")
         .iter()
+        .chain(contract["historicalTestRefs"].as_array().unwrap().iter())
         .map(|item| item["path"].as_str().unwrap())
         .collect();
+    verify_source_tooling(&root, &contract);
     let manifest = root.join("bundle/manifest.json");
     println!("cargo:rerun-if-changed={}", manifest.display());
     let inventory: serde_json::Value =
@@ -148,7 +150,7 @@ fn verify_chw_closure(root: &Path, files: &std::collections::BTreeMap<String, St
     let contract_body = fs::read(contract_path).expect("registered CHW contract");
     assert_eq!(
         format!("{:x}", Sha256::digest(&contract_body)),
-        "6eb3d0996c5a070e9ca827eaf7897676ae481882baa6173b62b0bd126880a41b",
+        "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72",
         "registered CHW contract snapshot drift"
     );
     let contract: serde_json::Value = serde_json::from_slice(&contract_body).unwrap();
@@ -158,9 +160,23 @@ fn verify_chw_closure(root: &Path, files: &std::collections::BTreeMap<String, St
         contract["authorityIndexSha256"].as_str().unwrap(),
         "registered CHW authority snapshot drift"
     );
+    verify_source_tooling(root, &contract);
     let authority: serde_json::Value = serde_json::from_slice(&authority_body).unwrap();
     for item in authority["files"].as_array().unwrap() {
         let name = item["path"].as_str().unwrap();
+        let historical = contract["historicalAuthoringSchemaRef"]["path"].as_str() == Some(name)
+            || contract["historicalTestRefs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|item| item["path"].as_str() == Some(name));
+        if historical {
+            let mut path = root.join("bundle");
+            for part in Path::new(name).components() {
+                path.push(part.as_os_str());
+                assert!(!path.is_symlink(), "historical CHW witness alias: {name}");
+            }
+        }
         assert_eq!(
             files.get(name).map(String::as_str),
             item["sha256"].as_str(),
@@ -178,5 +194,32 @@ fn verify_chw_closure(root: &Path, files: &std::collections::BTreeMap<String, St
                 "compiled Rust helper differs from CHW authority: {name}"
             );
         }
+    }
+}
+
+fn verify_source_tooling(root: &Path, contract: &serde_json::Value) {
+    for item in contract["currentSourceToolingRefs"].as_array().unwrap() {
+        let name = item["path"].as_str().unwrap();
+        let relative = name
+            .strip_prefix("packages/rust/crates/oba-rules/")
+            .unwrap();
+        let mut path = root.to_path_buf();
+        for part in Path::new(relative).components() {
+            assert!(
+                matches!(part, Component::Normal(_)),
+                "unsafe source-tooling path"
+            );
+            path.push(part.as_os_str());
+            assert!(!path.is_symlink(), "CHW source-tooling alias");
+        }
+        println!("cargo:rerun-if-changed={}", path.display());
+        assert_eq!(
+            format!(
+                "{:x}",
+                Sha256::digest(fs::read(path).expect("CHW source tooling"))
+            ),
+            item["sha256"].as_str().unwrap(),
+            "CHW source-tooling guard differs"
+        );
     }
 }

@@ -1,7 +1,7 @@
 use super::*;
 use std::{fs, path::PathBuf};
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("_generated/test-fixtures")
 }
 fn fixtures() -> PathBuf {
     root().join("docs/evidence/chw1-private-native-20261216/_generated")
