@@ -1,0 +1,650 @@
+--- a/scripts/economizer_metadata.py
++++ b/scripts/economizer_metadata.py
+@@ -4,6 +4,8 @@
+ import hashlib
+ import json
+ from pathlib import Path
++
++from scripts.r12_schema_admission import R12_PATHS
+ from typing import Any, cast
+ 
+ import jsonschema
+@@ -49,6 +51,8 @@
+         "python": "packages/python/src/open_building_analytics/economizer_screening/public.py",
+         "rust": "packages/rust/crates/oba-rules/src/economizer_screening/mod.rs",
+     }
++    if card["id"] in R12_PATHS:
++        native_paths["r"] = R12_PATHS[card["id"]]
+     for language, cap in card["implementations"].items():
+         unavailable = cap["path"] is None and cap["status"] == "not_implemented"
+         admitted = (
+--- a/scripts/schedule_runtime_metadata.py
++++ b/scripts/schedule_runtime_metadata.py
+@@ -3,6 +3,8 @@
+ import hashlib
+ import json
+ from pathlib import Path
++
++from scripts.r12_schema_admission import R12_PATHS
+ 
+ from scripts.schedule_runtime_source_locations import source_path
+ 
+@@ -46,6 +48,8 @@
+         "python": "packages/python/src/open_building_analytics/schedule_runtime/public.py",
+         "rust": "packages/rust/crates/oba-rules/src/schedule_runtime/mod.rs",
+     }
++    if card["id"] in R12_PATHS:
++        native["r"] = R12_PATHS[card["id"]]
+     for language, impl in card["implementations"].items():
+         unavailable = impl["status"] == "not_implemented" and impl["path"] is None
+         implemented = (
+--- a/scripts/reset_trim_metadata.py
++++ b/scripts/reset_trim_metadata.py
+@@ -3,6 +3,8 @@
+ import hashlib
+ import json
+ from pathlib import Path
++
++from scripts.r12_schema_admission import R12_PATHS
+ 
+ PROFILE = "openfdd-reset-trim-pg17.12-fixed-v1"
+ EVIDENCE = "docs/evidence/openfdd-reset-trim-authority-20261215"
+@@ -28,6 +30,8 @@
+         "python": "packages/python/src/open_building_analytics/reset_trim/public.py",
+         "rust": "packages/rust/crates/oba-rules/src/reset_trim/mod.rs",
+     }
++    if card["id"] in R12_PATHS:
++        native["r"] = R12_PATHS[card["id"]]
+     for language, capability in card["implementations"].items():
+         unavailable = capability["path"] is None and capability["status"] == "not_implemented"
+         implemented = (
+--- a/scripts/joint_schema_custody.py
++++ b/scripts/joint_schema_custody.py
+@@ -8,6 +8,7 @@
+ from scripts.chilled_water.schema_migration import canonical
+ from scripts.r_screening_admission import before_schema as before_r_screening
+ from scripts.cw_primary.custody import before_primary_cw
++from scripts.r12_schema_admission import before_r12_schema
+ 
+ EVIDENCE = Path("docs/evidence/joint-r17-apar-schema-chw-recut-20261217/_generated")
+ RAW_BEFORE = "defbe0c8a5580782f86aaab792b3b5d1ceca36ecb27de2fbee8e780ea9c3ce0f"
+@@ -24,7 +25,7 @@
+ 
+ def before_joint_schema(document):
+     """Unknown full-document changes stay untouched and fail historical custody."""
+-    result = before_r_screening(before_primary_cw(deepcopy(document)))
++    result = before_r_screening(before_primary_cw(before_r12_schema(deepcopy(document))))
+     if canonical(result) != CANON_AFTER:
+         return result
+     after = witness("rule-card-proposed.json", RAW_AFTER)
+--- a/spec/rule-card.schema.json
++++ b/spec/rule-card.schema.json
+@@ -6512,14 +6512,38 @@
+                 }
+               },
+               "r": {
+-                "properties": {
+-                  "path": {
+-                    "type": "null"
+-                  },
+-                  "status": {
+-                    "const": "not_implemented"
+-                  }
+-                }
++                "oneOf": [
++                  {
++                    "properties": {
++                      "path": {
++                        "type": "null"
++                      },
++                      "status": {
++                        "const": "not_implemented"
++                      }
++                    }
++                  },
++                  {
++                    "properties": {
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "path": {
++                        "enum": [
++                          "packages/r/R/econ-1.R",
++                          "packages/r/R/econ-2.R",
++                          "packages/r/R/econ-3.R",
++                          "packages/r/R/econ-4.R",
++                          "packages/r/R/econ-5.R",
++                          "packages/r/R/econ-6.R"
++                        ]
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                ]
+               },
+               "axon": {
+                 "properties": {
+@@ -6652,14 +6676,34 @@
+                 }
+               },
+               "r": {
+-                "properties": {
+-                  "status": {
+-                    "const": "not_implemented"
+-                  },
+-                  "path": {
+-                    "type": "null"
+-                  }
+-                }
++                "oneOf": [
++                  {
++                    "properties": {
++                      "status": {
++                        "const": "not_implemented"
++                      },
++                      "path": {
++                        "type": "null"
++                      }
++                    }
++                  },
++                  {
++                    "properties": {
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "path": {
++                        "enum": [
++                          "packages/r/R/reset-1.R",
++                          "packages/r/R/trim-1.R"
++                        ]
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                ]
+               },
+               "axon": {
+                 "properties": {
+@@ -6857,14 +6901,36 @@
+                 }
+               },
+               "r": {
+-                "properties": {
+-                  "status": {
+-                    "const": "not_implemented"
+-                  },
+-                  "path": {
+-                    "type": "null"
+-                  }
+-                }
++                "oneOf": [
++                  {
++                    "properties": {
++                      "status": {
++                        "const": "not_implemented"
++                      },
++                      "path": {
++                        "type": "null"
++                      }
++                    }
++                  },
++                  {
++                    "properties": {
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "path": {
++                        "enum": [
++                          "packages/r/R/sched-1.R",
++                          "packages/r/R/sched-247.R",
++                          "packages/r/R/sched-motor-offhrs.R",
++                          "packages/r/R/short-cycle.R"
++                        ]
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                ]
+               },
+               "axon": {
+                 "properties": {
+@@ -10813,6 +10879,433 @@
+           }
+         }
+       }
++    },
++    {
++      "if": {
++        "required": [
++          "implementations"
++        ],
++        "properties": {
++          "implementations": {
++            "required": [
++              "r"
++            ],
++            "properties": {
++              "r": {
++                "required": [
++                  "path"
++                ],
++                "properties": {
++                  "path": {
++                    "enum": [
++                      "packages/r/R/econ-1.R",
++                      "packages/r/R/econ-2.R",
++                      "packages/r/R/econ-3.R",
++                      "packages/r/R/econ-4.R",
++                      "packages/r/R/econ-5.R",
++                      "packages/r/R/econ-6.R",
++                      "packages/r/R/reset-1.R",
++                      "packages/r/R/trim-1.R",
++                      "packages/r/R/sched-1.R",
++                      "packages/r/R/sched-247.R",
++                      "packages/r/R/sched-motor-offhrs.R",
++                      "packages/r/R/short-cycle.R"
++                    ]
++                  }
++                }
++              }
++            }
++          }
++        }
++      },
++      "then": {
++        "oneOf": [
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.econ-1"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "economizerScreening"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/econ-1.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.econ-2"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "economizerScreening"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/econ-2.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.econ-3"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "economizerScreening"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/econ-3.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.econ-4"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "economizerScreening"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/econ-4.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.econ-5"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "economizerScreening"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/econ-5.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.econ-6"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "economizerScreening"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/econ-6.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.reset-1"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "resetTrim"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/reset-1.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.trim-1"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "resetTrim"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/trim-1.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.sched-1"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "scheduleRuntime"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/sched-1.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.sched-247"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "scheduleRuntime"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/sched-247.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.sched-motor-offhrs"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "scheduleRuntime"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/sched-motor-offhrs.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          },
++          {
++            "properties": {
++              "id": {
++                "const": "openfdd.short-cycle"
++              },
++              "family": {
++                "const": "openfdd"
++              },
++              "pipeline": {
++                "required": [
++                  "scheduleRuntime"
++                ]
++              },
++              "implementations": {
++                "properties": {
++                  "r": {
++                    "properties": {
++                      "path": {
++                        "const": "packages/r/R/short-cycle.R"
++                      },
++                      "status": {
++                        "const": "implemented"
++                      },
++                      "expressible": {
++                        "const": true
++                      }
++                    }
++                  }
++                }
++              }
++            }
++          }
++        ]
++      }
+     }
+   ],
+   "$schema": "https://json-schema.org/draft/2020-12/schema"

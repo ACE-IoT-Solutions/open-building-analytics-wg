@@ -1,0 +1,18 @@
+--- a/scripts/schedule_runtime_metadata.py
++++ b/scripts/schedule_runtime_metadata.py
+@@ -127,6 +127,7 @@
+ 
+     from scripts.vpacc_r_custody import preserves_card as preserves_vpacc_r_card
+     from scripts.r_screening_admission import preserves_notes as preserves_screening_notes
++    from scripts.r12_card_custody import preserves_metadata as preserves_r12_metadata
+ 
+     new = before_profiles(before_sql(new))
+     new["properties"]["pipeline"]["oneOf"] = new["properties"]["pipeline"]["oneOf"][:-1]
+@@ -149,6 +150,7 @@
+             and not preserves_aircx_r_card(root, path, expected)
+             and not preserves_vpacc_r_card(root, path, expected)
+             and not preserves_screening_notes(root, path, expected)
++            and not preserves_r12_metadata(root, path, expected)
+             and not preserves_generated_index(root, path, expected)
+         ):
+             errors.append(f"Preexisting protected file changed: {path}")
