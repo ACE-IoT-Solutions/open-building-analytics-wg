@@ -30,8 +30,9 @@ def execute(repository: Path, output: Path, identity: str, script: str):
 def emit(expression: str, inputs: str) -> str:
     return (
         inputs
-        + "\nresult: "
+        + "\ncontrolWitness: () => "
         + expression
+        + "\nresult: controlWitness()"
         + '\necho("OBA_BEGIN"); echo(obaAparJson(result)); echo("OBA_END")\n'
     )
 
@@ -145,6 +146,19 @@ def run_initial_controls(repository: Path, output: Path) -> dict:
         if compare(actual, row["expected"]):
             raise ValueError("FIRST supplied-context mismatch: " + row["id"])
         records.append({"group": "suppliedContext", "id": row["id"], "pass": True})
+    records.extend(run_clock_controls(repository, output))
+    result = {
+        "schemaVersion": "oba-apar-axon-private-controls-v1",
+        "scope": "Representation/scalar/context/original-clock primitives only, not temporal/fullAPI/vector admission",
+        "records": records,
+    }
+    (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result
+
+
+def run_clock_controls(repository: Path, output: Path) -> list[dict]:
+    """Clock-only continuation; preserve the original143 successes without replay."""
+    records = []
     clocks = json.loads(
         (repository / "docs/evidence/apar-rust-candidate/clock-controls/controls.json").read_text()
     )["controls"]
@@ -173,10 +187,4 @@ def run_initial_controls(repository: Path, output: Path) -> dict:
                 "expectedScope": "Acceptance/link and declared code/path/projected fields only",
             }
         )
-    result = {
-        "schemaVersion": "oba-apar-axon-private-controls-v1",
-        "scope": "Representation/scalar/context/original-clock primitives only, not temporal/fullAPI/vector admission",
-        "records": records,
-    }
-    (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
-    return result
+    return records
