@@ -8,6 +8,11 @@ from pathlib import Path
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 PROFILES = {
+    "condenser_water": (
+        "bundled-condenser-water",
+        "cw-apr-1",
+        "645840af8fdc87976019d1eee2af0d725ccba1dd1298e5fae71480373bbb717f",
+    ),
     "minimum_oa": (
         "bundled-minimum-oa",
         "oa-1",
@@ -16,7 +21,7 @@ PROFILES = {
     "chilled_water": (
         "bundled-chilled-water",
         "chw-1",
-        "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72",
+        "aa13ed16f30428876a5c1e34401244f9c4e0080191f5cddcd3a47436f743bc85",
     ),
 }
 
@@ -76,10 +81,13 @@ class CustomBuildHook(BuildHookInterface):
         for name in contract["mutableQualificationFiles"]:
             refs[name] = None
         resources = owned_resource_root(package, repository, source_layout, bundled, ".")
-        if (rules / f"openfdd/{slug}/card.yaml").read_bytes() != (
-            resources / f"rules/openfdd/{slug}/card.yaml"
-        ).read_bytes():
-            raise RuntimeError(f"{module} physical card and own resource closure differ")
+        for relative in contract.get("cardPaths", [f"rules/openfdd/{slug}/card.yaml"]):
+            if not relative.startswith("rules/"):
+                raise RuntimeError(f"Unsafe {module} physical card reference")
+            if (rules / relative.removeprefix("rules/")).read_bytes() != (
+                resources / relative
+            ).read_bytes():
+                raise RuntimeError(f"{module} physical card and own resource closure differ")
         historical = {ref["path"] for ref in contract.get("historicalAuthoringRefs", [])}
         historical.update(ref["path"] for ref in contract.get("historicalTestRefs", []))
         if "historicalAuthoringSchemaRef" in contract:

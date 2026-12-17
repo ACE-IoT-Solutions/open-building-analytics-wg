@@ -1,0 +1,94 @@
+{
+  "scope": "two original source-derived scalar values +predeclared clipping/missing properties; no new original/native calls",
+  "cases": [
+    {
+      "id": "dewpoint-20c-50pct",
+      "function": "dewpoint",
+      "drySourceDegC": 20.0,
+      "humiditySourcePct": 50.0,
+      "expectedOriginal": {
+        "type": "float",
+        "hex": "0x1.285afc4add39cp+3",
+        "decimal": "9.261106630534236",
+        "finite": true
+      },
+      "originalSourceBodySha256": "66763f27e3044d59b88a1b91562b67c62802555263bc540881e2b953d2605075",
+      "originalLocator": [
+        "stageResults",
+        "merged",
+        "value",
+        "columns",
+        "weather_service_air_dew_point_temperature",
+        "series",
+        "values",
+        0
+      ]
+    },
+    {
+      "id": "wetbulb-20c-50pct",
+      "function": "wetbulb",
+      "drySourceDegC": 20.0,
+      "humiditySourcePct": 50.0,
+      "expectedOriginal": {
+        "type": "float",
+        "hex": "0x1.b6610268b0c70p+3",
+        "decimal": "13.699341968988136",
+        "finite": true
+      },
+      "originalSourceBodySha256": "66763f27e3044d59b88a1b91562b67c62802555263bc540881e2b953d2605075",
+      "originalLocator": [
+        "stageResults",
+        "merged",
+        "value",
+        "columns",
+        "weather_service_air_wet_bulb_temperature",
+        "series",
+        "values",
+        0
+      ]
+    }
+  ],
+  "handProperties": [
+    {
+      "function": "wetbulb",
+      "dryDegC": 20,
+      "humidityPairPct": [
+        0,
+        5
+      ],
+      "relation": "same full binary64 output"
+    },
+    {
+      "function": "wetbulb",
+      "dryDegC": 20,
+      "humidityPairPct": [
+        100,
+        99
+      ],
+      "relation": "same full binary64 output"
+    },
+    {
+      "function": "dewpoint",
+      "dryDegC": 20,
+      "humidityPairPct": [
+        0,
+        0.1
+      ],
+      "relation": "same full binary64 output"
+    },
+    {
+      "function": "dewpoint",
+      "dryDegC": 20,
+      "humidityPairPct": [
+        101,
+        100
+      ],
+      "relation": "same full binary64 output"
+    },
+    {
+      "function": "both",
+      "inputs": "missing dry OR missing humidity",
+      "expected": "missing output"
+    }
+  ]
+}

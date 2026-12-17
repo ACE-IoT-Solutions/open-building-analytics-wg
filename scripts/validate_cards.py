@@ -94,6 +94,11 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "condenserWaterPrimary" in card["pipeline"]:
+            from scripts.cw_primary.validate import validate_card as validate_cw_primary
+
+            errors.extend(f"{label}: CW primary: {e}" for e in validate_cw_primary(path, root))
+            continue
         if "chilledWaterLowDelta" in card["pipeline"]:
             from scripts.chilled_water.validate import validate_card as validate_chilled_water
 

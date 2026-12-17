@@ -9,6 +9,7 @@ REGISTRY = "spec/evaluation-profiles/registry.json"
 SZVAV = "oba-unitary-szvav-json-v1"
 CHILLED_WATER = "openfdd-chw-low-dt-postgres-16b34032-v1"
 MINIMUM_OA = "openfdd-minimum-oa-postgres-16b34032-v1"
+CONDENSER_WATER = "openfdd-condenser-water-pandas-16b34032-v1"
 SZVAV_CONDITIONS = {f"g36.szvav.fc{n:02}": n for n in range(2, 16)}
 
 
@@ -49,6 +50,10 @@ def preservation(root, reference):
 
 
 def membership(root, profile_id):
+    if profile_id == CONDENSER_WATER:
+        from conformance.condenser_water_protocol import membership as cw_membership
+
+        return cw_membership(root)
     if profile_id == CHILLED_WATER:
         from conformance.chilled_water import membership as chw_membership
 
@@ -89,6 +94,10 @@ def membership(root, profile_id):
 
 def profile_digest(root, language, profile_id):
     """Domain-separated profile provenance; a global digest cannot substitute."""
+    if profile_id == CONDENSER_WATER:
+        from conformance.condenser_water import profile_digest as cw_digest
+
+        return cw_digest(root, language)
     if profile_id == CHILLED_WATER:
         from conformance.chilled_water import profile_digest as chw_profile_digest
 
@@ -138,6 +147,10 @@ def profile_digest(root, language, profile_id):
 
 
 def capability(card, language, profile_id, reference, root):
+    if profile_id == CONDENSER_WATER:
+        from conformance.condenser_water_protocol import capability as cw_capability
+
+        return cw_capability(root, card, language, reference)
     if profile_id == CHILLED_WATER:
         from conformance.chilled_water import capability as chw_capability
 
@@ -206,6 +219,14 @@ def validate_report(report, root):
         type(row["level"]) is not int or row["level"] != expected_level for row in report["results"]
     ):
         raise ValueError("Profile result has a different conformance level")
+    if profile == CONDENSER_WATER:
+        from conformance.condenser_water_protocol import RULES
+
+        for rule in RULES:
+            card = loads(
+                (root / "rules/openfdd" / rule.removeprefix("openfdd.") / "card.yaml").read_bytes()
+            )
+            capability(card, report["language"], profile, reference, root)
     if profile == CHILLED_WATER:
         card = loads((root / "rules/openfdd/chw-1/card.yaml").read_bytes())
         capability(card, report["language"], profile, reference, root)

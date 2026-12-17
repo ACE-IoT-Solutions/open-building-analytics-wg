@@ -1,6 +1,7 @@
 """Enforce the authored-source limit; preserve historical evidence without rewriting it."""
 
 from pathlib import Path
+import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {
@@ -47,6 +48,25 @@ def generated_szvav_public_literal(relative: Path) -> bool:
         return False
     return (len(parts) == 6 and parts[5] == "index.json") or (
         len(parts) == 7 and parts[6] in {"request.json", "expected.json", "authority.json"}
+    )
+
+
+# Generated0.7 metadata, scripts/cw_primary/migration_draft.py at84610f1d.
+# Exact reviewed bytes only; authored generators remain checked.
+CW_METADATA = {
+    "spec/rule-card.schema.json": "ff610b3ab599ede9885a6c06016664f7b89ee191e30554d4fc7ccc85b66ef1fc",
+    "spec/roles/oba-roles.json": "0a0fae6aab0ea5f5449b881d82278afc5ec9dd8100ebb1fb316aece6a0df824f",
+}
+
+
+def generated_cw_metadata(path: Path, relative: Path) -> bool:
+    prefix = "packages/rust/crates/oba-rules/bundle/"
+    name = relative.as_posix()
+    if name not in set(CW_METADATA) | {prefix + key for key in CW_METADATA}:
+        return False
+    return (
+        path.is_file()
+        and hashlib.sha256(path.read_bytes()).hexdigest() == CW_METADATA[name.removeprefix(prefix)]
     )
 
 
@@ -102,6 +122,7 @@ def main() -> int:
             # triples (native_cases verifies identity) and machine-written hash indexes.
             # Exact fourteen IDs/paths only; generators, prose and schemas stay checked.
             or generated_szvav_public_literal(relative)
+            or generated_cw_metadata(path, relative)
             # Byte-exact copy of this one 527-line independent CHW request. The
             # closed CHW validator pins it to the original public projection; the
             # Rust synchronizer checks the exact standalone mirror bytes.
@@ -135,6 +156,9 @@ def main() -> int:
                 # Byte-exact runtime copies of the reviewed generated six-rule registry.
                 "packages/python/src/open_building_analytics/economizer_screening/_registry.json",
                 "packages/rust/crates/oba-rules/src/economizer_screening/bindings/registry.json",
+                # Same byte-exact trusted registry copy; native admission and package
+                # provenance verify its fixed digest before use. Handwritten R is checked.
+                "packages/r/inst/economizer/registry.json",
                 "web/public/spec/profiles/openfdd-economizer-postgres-16b34032-v1/registry.json",
                 "web/public/rules.json",
                 "web/public/catalog-assets.json",

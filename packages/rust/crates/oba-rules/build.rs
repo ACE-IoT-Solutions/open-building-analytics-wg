@@ -34,6 +34,8 @@ fn main() {
     );
     let mut cards = Vec::new();
     let mut paths = std::collections::BTreeSet::new();
+    let mut cw_primary_cards = std::collections::BTreeMap::new();
+    let mut cw_primary_manifest = None;
     let mut oa_files = std::collections::BTreeMap::new();
     let (mut oa_card, mut oa_registry) = (None, None);
     let (mut chw_card, mut chw_manifest) = (None, None);
@@ -75,6 +77,22 @@ fn main() {
             source.to_owned(),
             item["sha256"].as_str().unwrap().to_owned(),
         );
+        if [
+            "rules/openfdd/cw-apr-1/card.yaml",
+            "rules/openfdd/cw-fan-1/card.yaml",
+            "rules/openfdd/cw-opt-1/card.yaml",
+        ]
+        .contains(&source)
+        {
+            cw_primary_cards.insert(
+                source.to_owned(),
+                String::from_utf8(bytes.clone()).expect("UTF8 primary card"),
+            );
+        }
+        if source == "spec/evaluation-profiles/_generated/cw3-primary-v1.json" {
+            cw_primary_manifest =
+                Some(String::from_utf8(bytes.clone()).expect("UTF8 primary membership"));
+        }
         match source {
             "rules/openfdd/chw-1/card.yaml" => {
                 chw_card = Some(String::from_utf8(bytes.clone()).expect("UTF-8 CHW card"));
@@ -128,6 +146,15 @@ fn main() {
         PathBuf::from(env::var("OUT_DIR").unwrap()).join("chw1-resources.json"),
         serde_json::to_vec(&serde_json::json!({"card":chw_card,"registry":&oa_registry,"manifest":chw_manifest,"files":&oa_files})).unwrap(),
     ).unwrap();
+    fs::write(
+        PathBuf::from(env::var("OUT_DIR").unwrap()).join("cw-primary-resources.json"),
+        serde_json::to_vec(
+            &serde_json::json!({"cards":cw_primary_cards,"registry":&oa_registry,
+            "manifest":cw_primary_manifest,"files":&oa_files}),
+        )
+        .unwrap(),
+    )
+    .unwrap();
     assert!(!cards.is_empty(), "empty bundled catalog");
     cards.sort_by_key(|card| card["id"].as_str().expect("card id").to_owned());
     for pair in cards.windows(2) {
@@ -150,7 +177,7 @@ fn verify_chw_closure(root: &Path, files: &std::collections::BTreeMap<String, St
     let contract_body = fs::read(contract_path).expect("registered CHW contract");
     assert_eq!(
         format!("{:x}", Sha256::digest(&contract_body)),
-        "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72",
+        "aa13ed16f30428876a5c1e34401244f9c4e0080191f5cddcd3a47436f743bc85",
         "registered CHW contract snapshot drift"
     );
     let contract: serde_json::Value = serde_json::from_slice(&contract_body).unwrap();

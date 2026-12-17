@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-14",
+  "status": "Source-integrity-checked observational illustration candidate; not a native rule assessment or conformance oracle",
+  "dataset": "LBNL/PNNL simulated single-duct AHU, EnergyPlus-Modelica co-simulation; not measured field telemetry",
+  "source": {
+    "landing": "https://faultdetection.lbl.gov/dataset/simulated-sd-ahu/",
+    "inventory": "https://fdddata.lbl.gov/data/Simulated_LBNL_FDD_Data_Sets_SDAHU/LBNL_FDD_Data_Sets_SDAHU.pdf",
+    "inventorySha256": "fd439082e4f7c33bec6d440999730fd97b5c0222284e29f71290415b0ca8790b",
+    "archive": "https://fdddata.lbl.gov/data/Simulated_LBNL_FDD_Data_Sets_SDAHU/LBNL_FDD_Data_Sets_SDAHU.zip",
+    "doi": "10.25984/1881324",
+    "inventoryPrintedDoi": "10.25984/1881321 (different inventory frontmatter; preserved, not silently harmonized)",
+    "license": "CC BY 4.0, federal catalog record https://catalog.data.gov/dataset/lbnl-fault-detection-and-diagnostics-datasets",
+    "retrieval": "Full selected member via byte ranges; ZIP CRC and SHA256 verified; whole archive hash not claimed"
+  },
+  "faultMember": {
+    "member": "LBNL_FDD_Dataset_SDAHU/coi_stuck_025_annual.csv",
+    "bytes": 135891846,
+    "compressedBytes": 29255698,
+    "crc32": "635bf309",
+    "sha256": "e2e7eb27f1bc22f666e43c3ca31cea4000b9344c74046469dc530d7dcf500b21",
+    "retrieval": "Complete selected member via HTTP ranges; zipfile CRC validated; no whole-archive hash"
+  },
+  "baselineMember": {
+    "member": "LBNL_FDD_Dataset_SDAHU/AHU_annual.csv",
+    "sha256": "13a61e5b3e62dcf214b387dc57632073a8044c794eb8102d90d074aa80702d8b",
+    "bytes": 140571390
+  },
+  "integrity": {
+    "faultRows": 525540,
+    "faultValvePositionMinimum": 0.25,
+    "faultValvePositionMaximum": 0.25,
+    "faultValvePositionDistinctValues": 1,
+    "sameTimestampStringsAsBaseline": true,
+    "claim": "Published stuck 25% scenario is independently supported by exported position exactly 0.25 for every row, with varying controller command. No claim that ambiguous OA bias scenarios are corrected."
+  },
+  "window": {
+    "startSourceTimestamp": "2018-07-05 06:01:00",
+    "endSourceTimestamp": "2018-07-05 10:00:00",
+    "rowsPerFile": 240,
+    "sourceIntervalSeconds": 60,
+    "selection": "Inspected summer capacity-deficit example selected after observing data; descriptive illustration, not blind detection benchmark or threshold calibration",
+    "sourceTimezone": "Undeclared; Chicago location does not establish UTC, CST/CDT, DST or absolute instant",
+    "displayAxis": "Seconds from first source-local timestamp, all observed increments60; no fabricated timestamp_utc or offset",
+    "changes": "Raw slices retain literal complete source rows/header. Plot derivatives crop rows, select columns, add relative time and explicit SI/display conversions; no interpolation, missing-data fill or synthetic measurements."
+  },
+  "bindings": {
+    "discharge_air_temperature": {
+      "column": "SA_TEMP",
+      "sourceUnit": "degF",
+      "conversion": "(F-32)*5/9 to degC",
+      "evidence": "Inventory Table2 printedp5, Figure2 printedp4: own-AHU downstream supply temperature"
+    },
+    "discharge_air_temperature_setpoint": {
+      "column": "SA_TEMPSPT",
+      "sourceUnit": "degF",
+      "conversion": "(F-32)*5/9 to degC",
+      "evidence": "Table2 printedp5: own-AHU supply temperature setpoint"
+    },
+    "cooling_valve_position_command": {
+      "column": "CHWC_VLV_DM",
+      "sourceUnit": "fraction 0..1",
+      "conversion": "100*x to percent",
+      "evidence": "Table2 printedp6 item21: cooling coil control signal, not feedback"
+    },
+    "supply_fan_operating_status": {
+      "column": "SF_SPD_DM",
+      "sourceUnit": "0 off / 1 on",
+      "conversion": "identity",
+      "evidence": "Table2 printedp5 item6: status. Do not substitute SF_CS command or SF_SPD feedback."
+    },
+    "coolingValvePositionIllustrationOnly": {
+      "column": "CHWC_VLV",
+      "sourceUnit": "fraction 0..1",
+      "conversion": "100*x to percent",
+      "evidence": "Table2 printedp6 item22: actual valve position; independently validates stuck 25% label, never command fallback"
+    },
+    "operating_state": {
+      "available": false,
+      "reason": "No heating-command export or declared MaxRA-P endpoint binding; RA command 0.9 and OA command 0.1 do not independently establish state 4. Figure omits heating coil but prose lists it; omission is not proof of structural absence."
+    },
+    "zone_group_mode_last_changed_at": {
+      "available": false,
+      "reason": "SYS_CTL is occupancy only (Table2 printedp7), not the latest actual mode change across all served groups; no inferred historical0 or mode timestamps."
+    }
+  },
+  "observedStatistics": {
+    "fault": {
+      "rows": 240,
+      "sha256": "5290a9fdb5deb091ba38640d122cef42f57680e5ea2ec1dbcadc316d58a6784b",
+      "first": "2018-07-05 06:01:00",
+      "last": "2018-07-05 10:00:00",
+      "fanProofValues": [
+        1.0
+      ],
+      "coolingCommandRange01": [
+        1.0,
+        1.0
+      ],
+      "valveFeedbackRange01": [
+        0.25,
+        0.25
+      ],
+      "supplyTemperatureFRange": [
+        72.18282,
+        83.86749
+      ],
+      "supplySetpointFRange": [
+        55.184006,
+        55.184006
+      ],
+      "returnDamperCommandRange01": [
+        0.9,
+        0.9
+      ],
+      "outdoorDamperCommandRange01": [
+        0.1,
+        0.1
+      ]
+    },
+    "baseline": {
+      "rows": 240,
+      "sha256": "7dde9e5c7a5f65904283e7b8092113ca51a2523bc4e6b6f649393c711178f399",
+      "first": "2018-07-05 06:01:00",
+      "last": "2018-07-05 10:00:00",
+      "fanProofValues": [
+        1.0
+      ],
+      "coolingCommandRange01": [
+        0.6072452,
+        0.82309777
+      ],
+      "valveFeedbackRange01": [
+        0.6076142,
+        0.8231711
+      ],
+      "supplyTemperatureFRange": [
+        54.99109,
+        55.31392
+      ],
+      "supplySetpointFRange": [
+        55.184006,
+        55.184006
+      ],
+      "returnDamperCommandRange01": [
+        0.9,
+        0.9
+      ],
+      "outdoorDamperCommandRange01": [
+        0.1,
+        0.1
+      ]
+    }
+  },
+  "fullFc13Assessment": "Not available without qualified time/state/served-group mode evidence. No raw/confirmed/faultSeconds/expected.json is authored; supports an observed command-versus-position and supply-temperature/setpoint teaching illustration only.",
+  "artifacts": {
+    "fault-raw-source-slice.csv": "5290a9fdb5deb091ba38640d122cef42f57680e5ea2ec1dbcadc316d58a6784b",
+    "baseline-plot-observations.csv": "1ffb31a2b70284e10bd890fb9b542a8a772e290ddf821e86ec1568ff8f76d4e5",
+    "baseline-raw-source-slice.csv": "7dde9e5c7a5f65904283e7b8092113ca51a2523bc4e6b6f649393c711178f399",
+    "fault-plot-observations.csv": "a6eb09ad9138faaddd70a79c8042e81bb4118fdcc732ced678dd81351e94c2e0"
+  },
+  "modificationsToProject": "Curated source bundle integrated as a labelled observational illustration. Canonical cards, kernels, conformance vectors and expected outputs are unchanged.",
+  "historicalInspectionScripts": [
+    "/tmp/oba-fetch-lbnl-candidate.py",
+    "/tmp/oba-lbnl-candidate-scan.py",
+    "/tmp/oba-lbnl-curate-illustration.py"
+  ],
+  "reproduction": {
+    "script": "scripts/curate_lbnl_sdahu.py",
+    "command": "uv run python scripts/curate_lbnl_sdahu.py --baseline /path/AHU_annual.csv --fault /path/coi_stuck_025_annual.csv --out /tmp/oba-lbnl-reproduced",
+    "checker": "scripts/check_lbnl_illustration.py",
+    "scope": "Reproduces the four byte-pinned crops from complete SHA256-matched selected members; no whole-archive hash, absolute timezone or rule output is inferred."
+  }
+}

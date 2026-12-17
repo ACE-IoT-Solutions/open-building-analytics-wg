@@ -1,0 +1,1 @@
+Separate post-seal final-renderer source parse/lintr0 only. Owned current container restarted for metadata source-only check then stopped afteridle; no Rpackage/kernel/vignette/backend evaluation. Original48c archive unchanged; additive custody, not rewrap.

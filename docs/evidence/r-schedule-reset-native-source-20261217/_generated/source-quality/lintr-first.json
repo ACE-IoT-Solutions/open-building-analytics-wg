@@ -1,0 +1,14 @@
+{
+  "command": [
+    "podman",
+    "exec",
+    "--workdir",
+    "/work/source",
+    "oba-r12-source-quality-first-20261217",
+    "Rscript",
+    "--vanilla",
+    "-e",
+    "p<-unlist(jsonlite::fromJSON(\"/work/selected.json\"));n<-0L;for(x in p){z<-lintr::lint(x);if(length(z)){print(z);n<-n+length(z)}};cat(\"LINT COUNT\",n,\"\\n\");stopifnot(n==0L)"
+  ],
+  "exit": 1
+}

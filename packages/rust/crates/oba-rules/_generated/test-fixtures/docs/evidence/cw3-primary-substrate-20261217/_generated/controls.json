@@ -1,0 +1,1777 @@
+{
+  "format": "cw3-independent-primary-substrate-v1",
+  "scope": "pre-execution hand/source controls; no original/native calls",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "cases": [
+    {
+      "id": "decimal-round-00",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.0000000000000p-3",
+          "decimal": "0.125"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "0x1.eb851eb851eb8p-4",
+        "decimal": "0.12"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          1,
+          8
+        ],
+        "scaledFloor": 12,
+        "scaledRemainder": 1,
+        "scaledDenominator": 2,
+        "tie": true,
+        "selectedInteger": 12,
+        "outputRational": [
+          3,
+          25
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-01",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.8000000000000p-2",
+          "decimal": "0.375"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "0x1.851eb851eb852p-2",
+        "decimal": "0.38"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          3,
+          8
+        ],
+        "scaledFloor": 37,
+        "scaledRemainder": 1,
+        "scaledDenominator": 2,
+        "tie": true,
+        "selectedInteger": 38,
+        "outputRational": [
+          19,
+          50
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-02",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.5666666666666p+1",
+          "decimal": "2.675"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "0x1.55c28f5c28f5cp+1",
+        "decimal": "2.67"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          3011782250804019,
+          1125899906842624
+        ],
+        "scaledFloor": 267,
+        "scaledRemainder": 140737488355323,
+        "scaledDenominator": 281474976710656,
+        "tie": false,
+        "selectedInteger": 267,
+        "outputRational": [
+          267,
+          100
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-03",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "-0x1.5666666666666p+1",
+          "decimal": "-2.675"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "-0x1.55c28f5c28f5cp+1",
+        "decimal": "-2.67"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          -3011782250804019,
+          1125899906842624
+        ],
+        "scaledFloor": 267,
+        "scaledRemainder": 140737488355323,
+        "scaledDenominator": 281474976710656,
+        "tie": false,
+        "selectedInteger": -267,
+        "outputRational": [
+          -267,
+          100
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-04",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.0147ae147ae14p+0",
+          "decimal": "1.005"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "0x1.0000000000000p+0",
+        "decimal": "1.0"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          1131529406376837,
+          1125899906842624
+        ],
+        "scaledFloor": 100,
+        "scaledRemainder": 140737488355325,
+        "scaledDenominator": 281474976710656,
+        "tie": false,
+        "selectedInteger": 100,
+        "outputRational": [
+          1,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-05",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "-0x1.0624dd2f1a9fcp-8",
+          "decimal": "-0.004"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "-0x0.0p+0",
+        "decimal": "-0.0"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          -1152921504606847,
+          288230376151711744
+        ],
+        "scaledFloor": 0,
+        "scaledRemainder": 28823037615171175,
+        "scaledDenominator": 72057594037927936,
+        "tie": false,
+        "selectedInteger": 0,
+        "outputRational": [
+          0,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-06",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "-0x0.0p+0",
+          "decimal": "-0.0"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "-0x0.0p+0",
+        "decimal": "-0.0"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          0,
+          1
+        ],
+        "scaledFloor": 0,
+        "scaledRemainder": 0,
+        "scaledDenominator": 1,
+        "tie": false,
+        "selectedInteger": 0,
+        "outputRational": [
+          0,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-07",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.0c6f7a0b5ed8dp-21",
+          "decimal": "5e-07"
+        },
+        "digits": 6
+      },
+      "expected": {
+        "hex": "0x0.0p+0",
+        "decimal": "0.0"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          4722366482869645,
+          9444732965739290427392
+        ],
+        "scaledFloor": 0,
+        "scaledRemainder": 73786976294838203125,
+        "scaledDenominator": 147573952589676412928,
+        "tie": false,
+        "selectedInteger": 0,
+        "outputRational": [
+          0,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-08",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.92a737110e454p-20",
+          "decimal": "1.5e-06"
+        },
+        "digits": 6
+      },
+      "expected": {
+        "hex": "0x1.0c6f7a0b5ed8dp-19",
+        "decimal": "2e-06"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          1770887431076117,
+          1180591620717411303424
+        ],
+        "scaledFloor": 1,
+        "scaledRemainder": 9223372036854776509,
+        "scaledDenominator": 18446744073709551616,
+        "tie": false,
+        "selectedInteger": 2,
+        "outputRational": [
+          1,
+          500000
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-09",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.1c37937e08000p+53",
+          "decimal": "1e+16"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "0x1.1c37937e08000p+53",
+        "decimal": "1e+16"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          10000000000000000,
+          1
+        ],
+        "scaledFloor": 1000000000000000000,
+        "scaledRemainder": 0,
+        "scaledDenominator": 1,
+        "tie": false,
+        "selectedInteger": 1000000000000000000,
+        "outputRational": [
+          10000000000000000,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-10",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "0x1.1ccf385ebc8a0p+1023",
+          "decimal": "1e+308"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "0x1.1ccf385ebc8a0p+1023",
+        "decimal": "1e+308"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          100000000000000001097906362944045541740492309677311846336810682903157585404911491537163328978494688899061249669721172515611590283743140088328307009198146046031271664502933027185697489699588559043338384466165001178426897626212945177628091195786707458122783970171784415105291802893207873272974885715430223118336,
+          1
+        ],
+        "scaledFloor": 10000000000000000109790636294404554174049230967731184633681068290315758540491149153716332897849468889906124966972117251561159028374314008832830700919814604603127166450293302718569748969958855904333838446616500117842689762621294517762809119578670745812278397017178441510529180289320787327297488571543022311833600,
+        "scaledRemainder": 0,
+        "scaledDenominator": 1,
+        "tie": false,
+        "selectedInteger": 10000000000000000109790636294404554174049230967731184633681068290315758540491149153716332897849468889906124966972117251561159028374314008832830700919814604603127166450293302718569748969958855904333838446616500117842689762621294517762809119578670745812278397017178441510529180289320787327297488571543022311833600,
+        "outputRational": [
+          100000000000000001097906362944045541740492309677311846336810682903157585404911491537163328978494688899061249669721172515611590283743140088328307009198146046031271664502933027185697489699588559043338384466165001178426897626212945177628091195786707458122783970171784415105291802893207873272974885715430223118336,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "decimal-round-11",
+      "originalMethod": "CPython round(x,ndigits)",
+      "input": {
+        "value": {
+          "hex": "-0x0.0000000000001p-1022",
+          "decimal": "-5e-324"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "hex": "-0x0.0p+0",
+        "decimal": "-0.0"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          -1,
+          202402253307310618352495346718917307049556649764142118356901358027430339567995346891960383701437124495187077864316811911389808737385793476867013399940738509921517424276566361364466907742093216341239767678472745068562007483424692698618103355649159556340810056512358769552333414615230502532186327508646006263307707741093494784
+        ],
+        "scaledFloor": 0,
+        "scaledRemainder": 25,
+        "scaledDenominator": 50600563326827654588123836679729326762389162441035529589225339506857584891998836722990095925359281123796769466079202977847452184346448369216753349985184627480379356069141590341116726935523304085309941919618186267140501870856173174654525838912289889085202514128089692388083353653807625633046581877161501565826926935273373696,
+        "tie": false,
+        "selectedInteger": 0,
+        "outputRational": [
+          0,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-00",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "0x1.999999999999ap-5",
+          "decimal": "0.05"
+        }
+      },
+      "expected": {
+        "text": "0.1"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          3602879701896397,
+          72057594037927936
+        ],
+        "scaledFloor": 0,
+        "scaledRemainder": 18014398509481985,
+        "scaledDenominator": 36028797018963968,
+        "tie": false,
+        "selectedInteger": 1,
+        "outputRational": [
+          1,
+          10
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-01",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "0x1.3333333333333p-3",
+          "decimal": "0.15"
+        }
+      },
+      "expected": {
+        "text": "0.1"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          5404319552844595,
+          36028797018963968
+        ],
+        "scaledFloor": 1,
+        "scaledRemainder": 9007199254740991,
+        "scaledDenominator": 18014398509481984,
+        "tie": false,
+        "selectedInteger": 1,
+        "outputRational": [
+          1,
+          10
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-02",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "0x1.0000000000000p-2",
+          "decimal": "0.25"
+        }
+      },
+      "expected": {
+        "text": "0.2"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          1,
+          4
+        ],
+        "scaledFloor": 2,
+        "scaledRemainder": 1,
+        "scaledDenominator": 2,
+        "tie": true,
+        "selectedInteger": 2,
+        "outputRational": [
+          1,
+          5
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-03",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "-0x1.999999999999ap-5",
+          "decimal": "-0.05"
+        }
+      },
+      "expected": {
+        "text": "-0.1"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          -3602879701896397,
+          72057594037927936
+        ],
+        "scaledFloor": 0,
+        "scaledRemainder": 18014398509481985,
+        "scaledDenominator": 36028797018963968,
+        "tie": false,
+        "selectedInteger": -1,
+        "outputRational": [
+          -1,
+          10
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-04",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "0x1.4000000000000p+0",
+          "decimal": "1.25"
+        }
+      },
+      "expected": {
+        "text": "1.2"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          5,
+          4
+        ],
+        "scaledFloor": 12,
+        "scaledRemainder": 1,
+        "scaledDenominator": 2,
+        "tie": true,
+        "selectedInteger": 12,
+        "outputRational": [
+          6,
+          5
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-05",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "0x1.599999999999ap+0",
+          "decimal": "1.35"
+        }
+      },
+      "expected": {
+        "text": "1.4"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          3039929748475085,
+          2251799813685248
+        ],
+        "scaledFloor": 13,
+        "scaledRemainder": 562949953421313,
+        "scaledDenominator": 1125899906842624,
+        "tie": false,
+        "selectedInteger": 14,
+        "outputRational": [
+          7,
+          5
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-06",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "0x1.2000000000000p+1",
+          "decimal": "2.25"
+        }
+      },
+      "expected": {
+        "text": "2.2"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          9,
+          4
+        ],
+        "scaledFloor": 22,
+        "scaledRemainder": 1,
+        "scaledDenominator": 2,
+        "tie": true,
+        "selectedInteger": 22,
+        "outputRational": [
+          11,
+          5
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "notes-one-decimal-07",
+      "originalMethod": "CPython format(x,'.1f')",
+      "input": {
+        "value": {
+          "hex": "-0x1.47ae147ae147bp-5",
+          "decimal": "-0.04"
+        }
+      },
+      "expected": {
+        "text": "-0.0"
+      },
+      "independentHandOrSourceBasis": {
+        "inputExactRatio": [
+          -5764607523034235,
+          144115188075855872
+        ],
+        "scaledFloor": 0,
+        "scaledRemainder": 28823037615171175,
+        "scaledDenominator": 72057594037927936,
+        "tie": false,
+        "selectedInteger": 0,
+        "outputRational": [
+          0,
+          1
+        ],
+        "rounding": "nearest decimal lattice, ties to even; then nearest binary64, preserve negative zero"
+      }
+    },
+    {
+      "id": "round-positive-inf",
+      "originalMethod": "CPython round(x,2)",
+      "input": {
+        "value": {
+          "hex": "inf",
+          "decimal": "inf"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "classification": "positive-inf"
+      },
+      "independentHandOrSourceBasis": "floatobject.c float___round___impl explicitly returns NaN/infinity unchanged when ndigits is supplied"
+    },
+    {
+      "id": "round-nan",
+      "originalMethod": "CPython round(x,2)",
+      "input": {
+        "value": {
+          "hex": "nan",
+          "decimal": "nan"
+        },
+        "digits": 2
+      },
+      "expected": {
+        "classification": "nan"
+      },
+      "independentHandOrSourceBasis": "floatobject.c float___round___impl explicitly returns NaN/infinity unchanged when ndigits is supplied"
+    },
+    {
+      "id": "group-cumsum-compensation",
+      "originalMethod": "pandas Series.groupby(labels).cumsum",
+      "input": {
+        "values": [
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "-0x1.1c37937e08000p+53",
+            "decimal": "-1e+16"
+          }
+        ],
+        "labels": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "values": [
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.1c37937e08001p+53",
+            "decimal": "1.0000000000000002e+16"
+          },
+          {
+            "hex": "0x1.0000000000000p+1",
+            "decimal": "2.0"
+          }
+        ]
+      },
+      "independentHandOrSourceBasis": "Pinned group_cumsum Kahan: after lost first1 compensation=-1; second1 uses y=2, creates1e16+2; cancellation leaves2. Binary64 integer spacing at1e16 is2."
+    },
+    {
+      "id": "group-cumsum-reset",
+      "originalMethod": "pandas Series.groupby(labels).cumsum",
+      "input": {
+        "values": [
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "-0x1.1c37937e08000p+53",
+            "decimal": "-1e+16"
+          }
+        ],
+        "labels": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "expected": {
+        "values": [
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "-0x1.1c37937e08000p+53",
+            "decimal": "-1e+16"
+          }
+        ]
+      },
+      "independentHandOrSourceBasis": "Compensation is per group. Group1 startsat1;1-1e16 ties between representable neighbors and chooses-even -1e16."
+    },
+    {
+      "id": "pairwise-small-four",
+      "originalMethod": "NumPy sum and pandas Series.sum",
+      "input": {
+        "values": [
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "-0x1.1c37937e08000p+53",
+            "decimal": "-1e+16"
+          }
+        ]
+      },
+      "expected": {
+        "value": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        }
+      },
+      "independentHandOrSourceBasis": "n<8 pairwise helper runs linear; both1 increments lost at spacing2. Reduction identity positive0 yields positive0, unlike Kahan cumsum2."
+    },
+    {
+      "id": "pairwise-eight",
+      "originalMethod": "NumPy sum and pandas Series.sum",
+      "input": {
+        "values": [
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "-0x1.1c37937e08000p+53",
+            "decimal": "-1e+16"
+          }
+        ]
+      },
+      "expected": {
+        "value": {
+          "hex": "0x1.0000000000000p+2",
+          "decimal": "4.0"
+        }
+      },
+      "independentHandOrSourceBasis": "Pinned8-lane tree: (1e16+1)+(1+1) becomes1e16+2; (1+1)+(1-1e16) becomes-1e16+2; final4, not exact total6."
+    },
+    {
+      "id": "pairwise-recursive-129",
+      "originalMethod": "NumPy sum and pandas Series.sum",
+      "input": {
+        "values": [
+          {
+            "hex": "0x1.1c37937e08000p+53",
+            "decimal": "1e+16"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "-0x1.1c37937e08000p+53",
+            "decimal": "-1e+16"
+          }
+        ]
+      },
+      "expected": {
+        "value": {
+          "hex": "0x1.e000000000000p+6",
+          "decimal": "120.0"
+        }
+      },
+      "independentHandOrSourceBasis": "PW_BLOCKSIZE128 splits129 at64. First64 loses7 increments in large lane, retains56. Second65 sums64 ones before -1e16, retains64. Final120, not exact127."
+    },
+    {
+      "id": "negative-zero-reduction",
+      "originalMethod": "NumPy sum and pandas Series.sum",
+      "input": {
+        "values": [
+          {
+            "hex": "-0x0.0p+0",
+            "decimal": "-0.0"
+          }
+        ]
+      },
+      "expected": {
+        "value": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        }
+      },
+      "independentHandOrSourceBasis": "Helper begins-0 but whole add.reduce uses positive additive identity, then += helper(-0), giving+0. Distinguish helper from top-level reduction."
+    },
+    {
+      "id": "hours-divide-before-sum",
+      "originalMethod": "open_fdd.rules.base.hours_true",
+      "input": {
+        "indexEpochSeconds": [
+          0,
+          1,
+          3
+        ],
+        "mask": [
+          true,
+          true,
+          true
+        ],
+        "pollSeconds": {
+          "hex": "0x1.2c00000000000p+8",
+          "decimal": "300.0"
+        }
+      },
+      "expected": {
+        "value": {
+          "hex": "0x1.b4e81b4e81b4ep-11",
+          "decimal": "0.0008333333333333333"
+        }
+      },
+      "independentHandOrSourceBasis": {
+        "heldSeconds": [
+          1,
+          2,
+          0
+        ],
+        "quotients": [
+          {
+            "hex": "0x1.23456789abcdfp-12",
+            "decimal": "0.0002777777777777778"
+          },
+          {
+            "hex": "0x1.23456789abcdfp-11",
+            "decimal": "0.0005555555555555556"
+          }
+        ],
+        "sumExactBinaryRatios": [
+          [
+            5124095576030431,
+            18446744073709551616
+          ],
+          [
+            5124095576030431,
+            9223372036854775808
+          ]
+        ],
+        "basis": "Round each seconds/3600 quotient to binary64 BEFORE sum; not round exact3/3600"
+      }
+    },
+    {
+      "id": "range-hours-count-before-divide",
+      "originalMethod": "open_fdd.rules.base.hours_true",
+      "input": {
+        "rangeRows": 4,
+        "mask": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "pollSeconds": {
+          "hex": "0x1.2492492492492p-3",
+          "decimal": "0.14285714285714285"
+        }
+      },
+      "expected": {
+        "value": {
+          "hex": "0x1.f3526859b8cecp-14",
+          "decimal": "0.00011904761904761905"
+        }
+      },
+      "independentHandOrSourceBasis": {
+        "count": 3,
+        "product": {
+          "hex": "0x1.b6db6db6db6dbp-2",
+          "decimal": "0.42857142857142855"
+        },
+        "basis": "Non-datetime path float(count)*poll/3600; no per-row datetime quotient"
+      }
+    },
+    {
+      "id": "nat-hold-and-confirm",
+      "originalMethod": "base._eligible_hold_seconds and confirm_fault",
+      "input": {
+        "utcEpochSeconds": [
+          0,
+          null,
+          2,
+          3
+        ],
+        "noneMeans": "pd.NaT",
+        "raw": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmSeconds": 1
+      },
+      "expected": {
+        "heldSeconds": [
+          {
+            "hex": "0x0.0p+0",
+            "decimal": "0.0"
+          },
+          {
+            "hex": "0x0.0p+0",
+            "decimal": "0.0"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          },
+          {
+            "hex": "0x0.0p+0",
+            "decimal": "0.0"
+          }
+        ],
+        "confirmed": [
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "independentHandOrSourceBasis": "NaT differences become0hold; gap_after NaT comparisonFalse, so no forced new streak. The valid1s interval confirms; last0 retains confirmation."
+    },
+    {
+      "id": "nat-weather-bound",
+      "originalMethod": "runner._weather_asof",
+      "input": {
+        "targetUtcEpochMicroseconds": [
+          0,
+          null,
+          1500000000,
+          1500000001
+        ],
+        "noneMeans": "pd.NaT",
+        "weatherUtcEpochMicroseconds": [
+          0
+        ],
+        "weatherValues": [
+          {
+            "hex": "0x1.4000000000000p+2",
+            "decimal": "5.0"
+          }
+        ]
+      },
+      "expected": {
+        "known": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "knownValues": [
+          {
+            "hex": "0x1.4000000000000p+2",
+            "decimal": "5.0"
+          },
+          null,
+          {
+            "hex": "0x1.4000000000000p+2",
+            "decimal": "5.0"
+          },
+          null
+        ]
+      },
+      "independentHandOrSourceBasis": "NaT target search position<0 invalid;1500s inclusive,1500s+1us stale. No borrowed UTC-domain rejection."
+    },
+    {
+      "id": "old09-proof1",
+      "originalMethod": "original pandas_rule_result CW-APR-1",
+      "input": {
+        "rows": 6,
+        "stepSeconds": 300,
+        "water": 15,
+        "wetbulb": 5,
+        "fan": 1,
+        "physicalPump": 0,
+        "resolvedProof": 1.0,
+        "resolvedMarker": true,
+        "confirm_min": 15,
+        "require_operational_gate": 0.9
+      },
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "independentHandOrSourceBasis": "Old physical flag bool(int(float)) disables for0.9/0.49, enables for-1.1. Legacy copy into require_run_proof uses>=0.5; pump0 prevents active rows only when physical flag enabled."
+    },
+    {
+      "id": "old09-proof0",
+      "originalMethod": "original pandas_rule_result CW-APR-1",
+      "input": {
+        "rows": 6,
+        "stepSeconds": 300,
+        "water": 15,
+        "wetbulb": 5,
+        "fan": 1,
+        "physicalPump": 0,
+        "resolvedProof": 0.0,
+        "resolvedMarker": true,
+        "confirm_min": 15,
+        "require_operational_gate": 0.9
+      },
+      "expected": {
+        "raw": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "independentHandOrSourceBasis": "Old physical flag bool(int(float)) disables for0.9/0.49, enables for-1.1. Legacy copy into require_run_proof uses>=0.5; pump0 prevents active rows only when physical flag enabled."
+    },
+    {
+      "id": "old049-proof0",
+      "originalMethod": "original pandas_rule_result CW-APR-1",
+      "input": {
+        "rows": 6,
+        "stepSeconds": 300,
+        "water": 15,
+        "wetbulb": 5,
+        "fan": 1,
+        "physicalPump": 0,
+        "resolvedProof": 0.0,
+        "resolvedMarker": true,
+        "confirm_min": 15,
+        "require_operational_gate": 0.49
+      },
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "independentHandOrSourceBasis": "Old physical flag bool(int(float)) disables for0.9/0.49, enables for-1.1. Legacy copy into require_run_proof uses>=0.5; pump0 prevents active rows only when physical flag enabled."
+    },
+    {
+      "id": "negative-old-proof1",
+      "originalMethod": "original pandas_rule_result CW-APR-1",
+      "input": {
+        "rows": 6,
+        "stepSeconds": 300,
+        "water": 15,
+        "wetbulb": 5,
+        "fan": 1,
+        "physicalPump": 0,
+        "resolvedProof": 1.0,
+        "resolvedMarker": true,
+        "confirm_min": 15,
+        "require_operational_gate": -1.1
+      },
+      "expected": {
+        "status": "SKIPPED_EQUIPMENT_OFF"
+      },
+      "independentHandOrSourceBasis": "Old physical flag bool(int(float)) disables for0.9/0.49, enables for-1.1. Legacy copy into require_run_proof uses>=0.5; pump0 prevents active rows only when physical flag enabled."
+    },
+    {
+      "id": "object-numeric-coercion",
+      "originalMethod": "pandas.to_numeric(errors='coerce')",
+      "input": {
+        "dtype": "object",
+        "values": [
+          "15",
+          "bad",
+          null,
+          true
+        ]
+      },
+      "expected": {
+        "values": [
+          {
+            "hex": "0x1.e000000000000p+3",
+            "decimal": "15.0"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "hex": "0x1.0000000000000p+0",
+            "decimal": "1.0"
+          }
+        ],
+        "dtype": "float64"
+      },
+      "independentHandOrSourceBasis": "Numeric string15 andboolTrue convert15/1; invalid string andNone become missing, requiring float64 dtype."
+    },
+    {
+      "id": "fraction-command-no-magnitude-guess",
+      "originalMethod": "cookbook.norm_cmd(representation='fraction')",
+      "input": {
+        "dtype": "float64",
+        "values": [
+          {
+            "hex": "0x1.0000000000000p-1",
+            "decimal": "0.5"
+          },
+          {
+            "hex": "0x1.9000000000000p+5",
+            "decimal": "50.0"
+          },
+          {
+            "classification": "nan"
+          }
+        ]
+      },
+      "expected": {
+        "values": [
+          {
+            "hex": "0x1.0000000000000p-1",
+            "decimal": "0.5"
+          },
+          {
+            "hex": "0x1.9000000000000p+5",
+            "decimal": "50.0"
+          },
+          {
+            "classification": "nan"
+          }
+        ]
+      },
+      "independentHandOrSourceBasis": "Explicit source fraction path returns numeric values unchanged; does not divide50 by100."
+    },
+    {
+      "id": "nullable-boolean-proof",
+      "originalMethod": "operational_gate._series_on",
+      "input": {
+        "dtype": "boolean",
+        "values": [
+          true,
+          null,
+          false
+        ]
+      },
+      "expected": {},
+      "independentHandOrSourceBasis": "Observe original pd.to_numeric plus fillna0 on nullable BooleanDtype. Exact failure/dtype behavior left unasserted until pinned implementation observation, never guess bool-to-float coercion."
+    },
+    {
+      "id": "quality-reason-priority",
+      "originalMethod": "quality.normalize_role_series",
+      "input": {
+        "role": "pump-power",
+        "dtype": "float64",
+        "values": [
+          -1.0,
+          0.0,
+          600.0,
+          999.0
+        ]
+      },
+      "expected": {
+        "valid": [
+          false,
+          true,
+          false,
+          false
+        ],
+        "reasons": [
+          "IMPOSSIBLE_FOR_ROLE",
+          "",
+          "OUT_OF_RANGE",
+          "SENTINEL"
+        ]
+      },
+      "independentHandOrSourceBasis": "Pinned pump-power bounds0..500; negative power has impossible priority,600 out-of-range,999 sentinel set beforebounds;0valid."
+    },
+    {
+      "id": "celsius-role-family-source",
+      "originalMethod": "quality._role_family",
+      "input": {
+        "roles": [
+          "zone_air_temperature",
+          "zone-temp"
+        ]
+      },
+      "expected": {
+        "families": [
+          "zone-air-temperature",
+          "zone-temp"
+        ]
+      },
+      "independentHandOrSourceBasis": "Source first replaces underscores with hyphens; do not repair table/alias matching while porting. This asserts classification strings, not invented quality limits."
+    }
+  ],
+  "nonClaim": "substrate source and hand expectations, not a native implementation or new public contract"
+}

@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "podman",
+    "exec",
+    "oba-r-lbnl-vignette-current-20261217",
+    "Rscript",
+    "--vanilla",
+    "-e",
+    "R.cache::setCacheRootPath(\"/tmp/r-cache\");blocks<-jsonlite::fromJSON(\"/work/chunks-before.json\",simplifyVector=FALSE);out<-list();n<-0L;dir.create(\"/work/qa-chunks\");for(i in seq_along(blocks)){old<-parse(text=blocks[[i]],keep.source=FALSE);styled<-paste(styler::style_text(blocks[[i]]),collapse=\"\\n\");stopifnot(identical(old,parse(text=styled,keep.source=FALSE)));path<-paste0(\"/work/qa-chunks/\",i,\".R\");writeLines(styled,path);z<-lintr::lint(path,linters=lintr::linters_with_defaults(line_length_linter=lintr::line_length_linter(100L),object_usage_linter=NULL));if(length(z)){print(z);n<-n+length(z)};out[[i]]<-styled};jsonlite::write_json(out,\"/work/chunks-styled.json\",auto_unbox=TRUE,pretty=TRUE);cat(\"PARSE8 ASTequal;LINT\",n,\"\\n\");stopifnot(n==0L)"
+  ],
+  "exit": 1
+}

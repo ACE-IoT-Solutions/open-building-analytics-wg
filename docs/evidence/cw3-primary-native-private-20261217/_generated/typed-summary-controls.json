@@ -1,0 +1,345 @@
+{
+  "scope": "private finalization-stage hand/source arithmetic; no evaluator/source calls; masks are independent stage INPUTS, not public request fields",
+  "cases": [
+    {
+      "id": "regular-startup-proof-denominator",
+      "ticks": [
+        0,
+        300000000,
+        600000000,
+        900000000,
+        1200000000,
+        1500000000
+      ],
+      "ticksPerSecond": 1000000,
+      "rawInput": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "active": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "assessed": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "confirmSeconds": {
+        "hex": "0x1.c200000000000p+9",
+        "decimal": "900.0"
+      },
+      "pollSeconds": {
+        "hex": "0x1.2c00000000000p+8",
+        "decimal": "300.0"
+      },
+      "handHeldRationals": [
+        [
+          300,
+          1
+        ],
+        [
+          300,
+          1
+        ],
+        [
+          300,
+          1
+        ],
+        [
+          300,
+          1
+        ],
+        [
+          300,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": {
+        "raw": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "status": "FAULT",
+        "tupleFaultHours": {
+          "hex": "0x1.5555555555555p-3",
+          "decimal": "0.16666666666666666"
+        },
+        "faultHours": {
+          "hex": "0x1.5c28f5c28f5c3p-3",
+          "decimal": "0.17"
+        },
+        "faultPct": {
+          "hex": "0x1.4000000000000p+5",
+          "decimal": "40.0"
+        },
+        "activeHoursMetric": {
+          "hex": "0x1.aaaac1094a2bap-2",
+          "decimal": "0.416667"
+        },
+        "sampleCount": 5,
+        "totalSampleCount": 6,
+        "faultSampleCount": 3,
+        "activeSampleCount": 5,
+        "notes": "0.2h fault (40.0% of active)"
+      }
+    },
+    {
+      "id": "last-only-zero-hours-fault",
+      "ticks": [
+        0
+      ],
+      "ticksPerSecond": 1000000,
+      "rawInput": [
+        true
+      ],
+      "active": [
+        true
+      ],
+      "assessed": [
+        true
+      ],
+      "confirmSeconds": {
+        "hex": "0x0.0p+0",
+        "decimal": "0.0"
+      },
+      "pollSeconds": {
+        "hex": "0x1.2c00000000000p+8",
+        "decimal": "300.0"
+      },
+      "handHeldRationals": [
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": {
+        "raw": [
+          true
+        ],
+        "confirmed": [
+          true
+        ],
+        "status": "FAULT",
+        "tupleFaultHours": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "faultHours": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "faultPct": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "activeHoursMetric": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "sampleCount": 1,
+        "totalSampleCount": 1,
+        "faultSampleCount": 1,
+        "activeSampleCount": 1,
+        "notes": "0.0h fault (0.0% of active)"
+      }
+    },
+    {
+      "id": "gap-reset-confirmation",
+      "ticks": [
+        0,
+        60000000,
+        4000000000,
+        4060000000
+      ],
+      "ticksPerSecond": 1000000,
+      "rawInput": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "active": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "assessed": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "confirmSeconds": {
+        "hex": "0x1.e000000000000p+6",
+        "decimal": "120.0"
+      },
+      "pollSeconds": {
+        "hex": "0x1.2c00000000000p+8",
+        "decimal": "300.0"
+      },
+      "handHeldRationals": [
+        [
+          60,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "status": "PASS",
+        "tupleFaultHours": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "faultHours": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "faultPct": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "activeHoursMetric": {
+          "hex": "0x1.11105e1c15098p-5",
+          "decimal": "0.033333"
+        },
+        "sampleCount": 4,
+        "totalSampleCount": 4,
+        "faultSampleCount": 0,
+        "activeSampleCount": 4,
+        "notes": "No confirmed faults"
+      }
+    },
+    {
+      "id": "modern-one-us-exact-clock",
+      "ticks": [
+        1704067200000000,
+        1704067200000001,
+        1704067200000002
+      ],
+      "ticksPerSecond": 1000000,
+      "rawInput": [
+        true,
+        true,
+        true
+      ],
+      "active": [
+        true,
+        true,
+        true
+      ],
+      "assessed": [
+        true,
+        true,
+        true
+      ],
+      "confirmSeconds": {
+        "hex": "0x1.0c6f7a0b5ed8dp-19",
+        "decimal": "2e-06"
+      },
+      "pollSeconds": {
+        "hex": "0x1.2c00000000000p+8",
+        "decimal": "300.0"
+      },
+      "handHeldRationals": [
+        [
+          1,
+          1000000
+        ],
+        [
+          1,
+          1000000
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": {
+        "raw": [
+          true,
+          true,
+          true
+        ],
+        "confirmed": [
+          false,
+          true,
+          true
+        ],
+        "status": "FAULT",
+        "tupleFaultHours": {
+          "hex": "0x1.316b7e5807ca5p-32",
+          "decimal": "2.7777777777777777e-10"
+        },
+        "faultHours": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "faultPct": {
+          "hex": "0x1.9000000000000p+5",
+          "decimal": "50.0"
+        },
+        "activeHoursMetric": {
+          "hex": "0x0.0p+0",
+          "decimal": "0.0"
+        },
+        "sampleCount": 3,
+        "totalSampleCount": 3,
+        "faultSampleCount": 2,
+        "activeSampleCount": 3,
+        "notes": "0.0h fault (50.0% of active)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "status": "FROZEN_BEFORE_NEW_R_SOURCE_OR_CALLS",
+  "scope": "Literal predicate/weather/priority lemmas, not complete FDD goldens; original355 complete independent fixtures remain unchanged.",
+  "predicateControls": [
+    {
+      "id": "econ1-true",
+      "rule": 1,
+      "row": {
+        "outdoor_air_intake_damper_position_command": 4,
+        "outdoor_air_intake_temperature": 13
+      },
+      "parameters": {
+        "econ1_damper_max": 5,
+        "econ1_oat_min": 12.777778
+      },
+      "expected": true
+    },
+    {
+      "id": "econ1-damper-equal",
+      "rule": 1,
+      "row": {
+        "outdoor_air_intake_damper_position_command": 5,
+        "outdoor_air_intake_temperature": 13
+      },
+      "parameters": {
+        "econ1_damper_max": 5,
+        "econ1_oat_min": 12.777778
+      },
+      "expected": false
+    },
+    {
+      "id": "econ2-true",
+      "rule": 2,
+      "row": {
+        "outdoor_air_intake_damper_position_command": 43,
+        "outdoor_air_intake_temperature": 18
+      },
+      "parameters": {
+        "econ2_damper": 42,
+        "econ2_oat_hi": 17.222222
+      },
+      "expected": true
+    },
+    {
+      "id": "econ2-oat-equal",
+      "rule": 2,
+      "row": {
+        "outdoor_air_intake_damper_position_command": 43,
+        "outdoor_air_intake_temperature": 17.222222
+      },
+      "parameters": {
+        "econ2_damper": 42,
+        "econ2_oat_hi": 17.222222
+      },
+      "expected": false
+    },
+    {
+      "id": "econ3-true",
+      "rule": 3,
+      "row": {
+        "weather_service_air_temperature": 20,
+        "weather_service_air_dew_point_temperature": 10,
+        "cooling_valve_position_command": 2,
+        "outdoor_air_intake_damper_position_command": 89
+      },
+      "parameters": {
+        "econ3_db_min": 15.555556,
+        "econ3_db_max": 22.222222,
+        "econ3_dp_max": 15.555556,
+        "clg_open_min": 1,
+        "econ3_damper_hi": 90
+      },
+      "expected": true
+    },
+    {
+      "id": "econ3-upper-equal",
+      "rule": 3,
+      "row": {
+        "weather_service_air_temperature": 22.222222,
+        "weather_service_air_dew_point_temperature": 10,
+        "cooling_valve_position_command": 2,
+        "outdoor_air_intake_damper_position_command": 89
+      },
+      "parameters": {
+        "econ3_db_min": 15.555556,
+        "econ3_db_max": 22.222222,
+        "econ3_dp_max": 15.555556,
+        "clg_open_min": 1,
+        "econ3_damper_hi": 90
+      },
+      "expected": false
+    },
+    {
+      "id": "econ4-true",
+      "rule": 4,
+      "row": {
+        "mixed_air_temperature": 23.5,
+        "return_air_temperature": 24,
+        "outdoor_air_intake_temperature": 16,
+        "outdoor_air_intake_minimum": 17.5
+      },
+      "parameters": {
+        "oat_rat_delta_min": 1.222222,
+        "oa_min_pct": 21,
+        "oa_min_margin_pct": 5
+      },
+      "expected": true
+    },
+    {
+      "id": "econ4-ratio-equal",
+      "rule": 4,
+      "row": {
+        "mixed_air_temperature": 23,
+        "return_air_temperature": 24,
+        "outdoor_air_intake_temperature": 16,
+        "outdoor_air_intake_minimum": 17.5
+      },
+      "parameters": {
+        "oat_rat_delta_min": 1.222222,
+        "oa_min_pct": 21,
+        "oa_min_margin_pct": 5
+      },
+      "expected": false
+    },
+    {
+      "id": "econ5-true",
+      "rule": 5,
+      "row": {
+        "preheat_heating_coil_outlet_air_temperature": 25,
+        "discharge_air_temperature_setpoint": 20,
+        "outdoor_air_intake_temperature": 22,
+        "heating_valve_position_command": 2
+      },
+      "parameters": {
+        "htg_open_min": 1,
+        "preheat_over": 1.222222
+      },
+      "expected": true
+    },
+    {
+      "id": "econ5-oat-target-equal",
+      "rule": 5,
+      "row": {
+        "preheat_heating_coil_outlet_air_temperature": 25,
+        "discharge_air_temperature_setpoint": 20,
+        "outdoor_air_intake_temperature": 20,
+        "heating_valve_position_command": 2
+      },
+      "parameters": {
+        "htg_open_min": 1,
+        "preheat_over": 1.222222
+      },
+      "expected": false
+    },
+    {
+      "id": "econ6-true",
+      "rule": 6,
+      "row": {
+        "weather_service_air_temperature": -4,
+        "outdoor_air_intake_damper_position_command": 26
+      },
+      "parameters": {
+        "econ6_oat_max": -3.888889,
+        "econ6_damper_max": 25
+      },
+      "expected": true
+    },
+    {
+      "id": "econ6-oat-equal",
+      "rule": 6,
+      "row": {
+        "weather_service_air_temperature": -3.888889,
+        "outdoor_air_intake_damper_position_command": 26
+      },
+      "parameters": {
+        "econ6_oat_max": -3.888889,
+        "econ6_damper_max": 25
+      },
+      "expected": false
+    }
+  ],
+  "ratioArithmetic": "ECON4 (-0.5)/(-8)*100=6.25 <12.5; boundary (-1)/(-8)*100=12.5 equality false; all operations exact binary64.",
+  "weatherControl": {
+    "weatherSeconds": [
+      0,
+      0,
+      60
+    ],
+    "db": [
+      2,
+      3,
+      null
+    ],
+    "dp": [
+      4,
+      5,
+      6
+    ],
+    "historySeconds": [
+      0,
+      60,
+      1500,
+      1500.000001
+    ],
+    "expectedDB": [
+      3,
+      3,
+      3,
+      null
+    ],
+    "expectedDP": [
+      5,
+      6,
+      6,
+      6
+    ],
+    "basis": "Per-variable null discard, duplicate MAX, latest nonfuture nonnull, inclusive age1500; DB expires beyond1500, DP60 still valid."
+  },
+  "preaccessOrder": [
+    "exact selector",
+    "physical availability/card",
+    "streaming",
+    "parameters",
+    "binding/qualification",
+    "history shape/mapped columns/identity/clock",
+    "weather frame",
+    "science"
+  ],
+  "nativeDefaults": "All six real cards remain NIM and refuse before any other caller argument."
+}

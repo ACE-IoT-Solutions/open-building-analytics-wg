@@ -1,0 +1,243 @@
+{
+  "scope": "hand/source finite numeric quality assessment only; no source/native calls; normalizationOFF",
+  "source": "OpenFDD16b quality.py25-352, exact name normalization/source policy retained",
+  "cases": [
+    {
+      "id": "water-source-family-quirk",
+      "role": "supply_condenser_water_temperature",
+      "values": [
+        15,
+        null,
+        999,
+        1e+308
+      ],
+      "expected": {
+        "valid": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "reasons": [
+          "",
+          "NULL",
+          "SENTINEL",
+          ""
+        ],
+        "validSampleCount": 2,
+        "invalidSampleCount": 2,
+        "validCoverage": 0.5,
+        "qualityConfidence": 0.4375,
+        "reasonCounts": {
+          "NULL": 1,
+          "SENTINEL": 1
+        },
+        "firstValidIndex": 0,
+        "lastValidIndex": 3
+      }
+    },
+    {
+      "id": "numeric-status-not-enumeration",
+      "role": "pump_operating_status",
+      "values": [
+        0,
+        2,
+        999,
+        null
+      ],
+      "expected": {
+        "valid": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "reasons": [
+          "",
+          "",
+          "SENTINEL",
+          "NULL"
+        ],
+        "validSampleCount": 2,
+        "invalidSampleCount": 2,
+        "validCoverage": 0.5,
+        "qualityConfidence": 0.4375,
+        "reasonCounts": {
+          "SENTINEL": 1,
+          "NULL": 1
+        },
+        "firstValidIndex": 0,
+        "lastValidIndex": 1
+      }
+    },
+    {
+      "id": "canonical-command-family-quirk",
+      "role": "cooling_tower_fan_command",
+      "values": [
+        -1,
+        101,
+        999,
+        null
+      ],
+      "expected": {
+        "valid": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "reasons": [
+          "",
+          "",
+          "SENTINEL",
+          "NULL"
+        ],
+        "validSampleCount": 2,
+        "invalidSampleCount": 2,
+        "validCoverage": 0.5,
+        "qualityConfidence": 0.4375,
+        "reasonCounts": {
+          "SENTINEL": 1,
+          "NULL": 1
+        },
+        "firstValidIndex": 0,
+        "lastValidIndex": 1
+      }
+    },
+    {
+      "id": "legacy-command-bounds",
+      "role": "pump-cmd",
+      "values": [
+        -1,
+        101,
+        50,
+        null
+      ],
+      "expected": {
+        "valid": [
+          false,
+          false,
+          true,
+          false
+        ],
+        "reasons": [
+          "OUT_OF_RANGE",
+          "OUT_OF_RANGE",
+          "",
+          "NULL"
+        ],
+        "validSampleCount": 1,
+        "invalidSampleCount": 3,
+        "validCoverage": 0.25,
+        "qualityConfidence": 0.25,
+        "reasonCounts": {
+          "OUT_OF_RANGE": 2,
+          "NULL": 1
+        },
+        "firstValidIndex": 2,
+        "lastValidIndex": 2
+      }
+    },
+    {
+      "id": "legacy-flow-priority",
+      "role": "water-flow",
+      "values": [
+        -1,
+        1261.804,
+        1261.8040000000003,
+        999
+      ],
+      "expected": {
+        "valid": [
+          false,
+          true,
+          false,
+          false
+        ],
+        "reasons": [
+          "IMPOSSIBLE_FOR_ROLE",
+          "",
+          "OUT_OF_RANGE",
+          "SENTINEL"
+        ],
+        "validSampleCount": 1,
+        "invalidSampleCount": 3,
+        "validCoverage": 0.25,
+        "qualityConfidence": 0.2188,
+        "reasonCounts": {
+          "IMPOSSIBLE_FOR_ROLE": 1,
+          "OUT_OF_RANGE": 1,
+          "SENTINEL": 1
+        },
+        "firstValidIndex": 1,
+        "lastValidIndex": 1
+      }
+    },
+    {
+      "id": "canonical-flow-family-quirk",
+      "role": "chilled_water_volume_flow_rate",
+      "values": [
+        -1,
+        2000,
+        999,
+        null
+      ],
+      "expected": {
+        "valid": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "reasons": [
+          "",
+          "",
+          "SENTINEL",
+          "NULL"
+        ],
+        "validSampleCount": 2,
+        "invalidSampleCount": 2,
+        "validCoverage": 0.5,
+        "qualityConfidence": 0.4375,
+        "reasonCounts": {
+          "SENTINEL": 1,
+          "NULL": 1
+        },
+        "firstValidIndex": 0,
+        "lastValidIndex": 1
+      }
+    },
+    {
+      "id": "empty-role",
+      "role": "supply_condenser_water_temperature",
+      "values": [],
+      "expected": {
+        "valid": [],
+        "reasons": [],
+        "validSampleCount": 0,
+        "invalidSampleCount": 0,
+        "validCoverage": 0.0,
+        "qualityConfidence": 0.0,
+        "reasonCounts": {},
+        "firstValidIndex": null,
+        "lastValidIndex": null
+      }
+    }
+  ],
+  "frameHand": {
+    "roleCaseIds": [
+      "water-source-family-quirk",
+      "numeric-status-not-enumeration"
+    ],
+    "validSampleCount": 4,
+    "invalidSampleCount": 4,
+    "validCoverage": 0.5,
+    "qualityConfidence": 0.4375,
+    "firstValidIndex": 0,
+    "lastValidIndex": 3,
+    "reasonCounts": {
+      "NULL": 2,
+      "SENTINEL": 2
+    }
+  }
+}

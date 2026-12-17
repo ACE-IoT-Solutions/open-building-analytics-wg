@@ -1,0 +1,192 @@
+{
+  "policyVersion": "openfdd-schedule-runtime-message-policy-v2",
+  "profile": "openfdd-schedule-runtime-pg17.12-source-v1",
+  "authority": "Original proposed adapter contract; additive message closure, no rule/pin/domain changes and no oracle or case mapping",
+  "publicEnvelope": "Failure exactly {profile,ruleId,error}; error exactly {kind,path,message}; code is catalog metadata and is NOT a public field.",
+  "messagePolicy": "Exact UTF-8 strings including capitalization, spaces and final punctuation; no interpolation into message. Only pathTemplate variables interpolate using RFC6901 escaping; index is base10 without leading zeros.",
+  "sourceErrorPolicy": "Public source failure is always kind source_execution, path empty, message Source execution failed. Actual SQLSTATE and database diagnostic text are separate private diagnostics, never extra public fields or message suffixes. Do not invent SQLSTATE; absence is null in diagnostics. Source success cannot be replaced with a source_execution error.",
+  "entries": [
+    {
+      "code": "json.syntax",
+      "kind": "request_shape",
+      "pathTemplate": "",
+      "message": "Request must be strict JSON.",
+      "condition": "The transport bytes cannot be decoded as strict JSON; nonstandard bare NaN/Infinity tokens are included."
+    },
+    {
+      "code": "request.object",
+      "kind": "request_shape",
+      "pathTemplate": "",
+      "message": "Request must be an object.",
+      "condition": "The decoded root is not an object."
+    },
+    {
+      "code": "request.unknown_member",
+      "kind": "request_shape",
+      "pathTemplate": "/{member}",
+      "message": "Unknown request member.",
+      "condition": "An unknown top-level member; also an unknown equipment object member at /equipment/{member}."
+    },
+    {
+      "code": "request.missing_member",
+      "kind": "request_shape",
+      "pathTemplate": "/{member}",
+      "message": "Required request member is missing.",
+      "condition": "A required top-level member is absent."
+    },
+    {
+      "code": "profile.unknown",
+      "kind": "request_shape",
+      "pathTemplate": "/profile",
+      "message": "Unknown source profile.",
+      "condition": "Present profile differs from the exact required profile string, including the wrong JSON type."
+    },
+    {
+      "code": "rule.unknown",
+      "kind": "request_shape",
+      "pathTemplate": "/ruleId",
+      "message": "Unknown rule identifier.",
+      "condition": "Present ruleId is not one of the four exact inventory strings, including the wrong JSON type."
+    },
+    {
+      "code": "equipment.object",
+      "kind": "binding",
+      "pathTemplate": "/equipment",
+      "message": "equipment must be an object.",
+      "condition": "The equipment member is not an object."
+    },
+    {
+      "code": "equipment.id",
+      "kind": "binding",
+      "pathTemplate": "/equipment/id",
+      "message": "A nonempty equipment identifier is required.",
+      "condition": "Equipment id is absent, not a string, or empty."
+    },
+    {
+      "code": "equipment.kind",
+      "kind": "binding",
+      "pathTemplate": "/equipment/kind",
+      "message": "Equipment kind is outside this rule registry scope.",
+      "condition": "Equipment kind is absent, not a string, or outside this rule registry kinds."
+    },
+    {
+      "code": "equipment.site",
+      "kind": "binding",
+      "pathTemplate": "/equipment/siteId",
+      "message": "A nonempty site identifier is required.",
+      "condition": "siteId is absent, not a string, or empty."
+    },
+    {
+      "code": "equipment.binding",
+      "kind": "binding",
+      "pathTemplate": "/equipment/bindingWitness",
+      "message": "A nonempty binding witness is required.",
+      "condition": "bindingWitness is absent, not a string, or empty."
+    },
+    {
+      "code": "clock.array",
+      "kind": "timestamp",
+      "pathTemplate": "/timestampsUtc",
+      "message": "timestampsUtc must be an array.",
+      "condition": "timestampsUtc is not an array."
+    },
+    {
+      "code": "clock.empty",
+      "kind": "timestamp",
+      "pathTemplate": "/timestampsUtc",
+      "message": "At least one UTC timestamp is required.",
+      "condition": "The timestamp array is empty."
+    },
+    {
+      "code": "clock.instant",
+      "kind": "timestamp",
+      "pathTemplate": "/timestampsUtc/{index}",
+      "message": "Timestamp must be a valid UTC Z instant exactly representable in microseconds.",
+      "condition": "A timestamp cell has a wrong JSON type, invalid calendar/syntax, offset, leap second, unsupported year, or a nonzero submicrosecond tail. Extra zero tails remain accepted."
+    },
+    {
+      "code": "clock.order",
+      "kind": "timestamp",
+      "pathTemplate": "/timestampsUtc/{index}",
+      "message": "Timestamps must strictly increase within one equipment request.",
+      "condition": "A valid timestamp at index>0 is no later than the previous instant in this equipment request."
+    },
+    {
+      "code": "columns.object",
+      "kind": "column_shape",
+      "pathTemplate": "/columns",
+      "message": "columns must be an object.",
+      "condition": "columns is not an object."
+    },
+    {
+      "code": "column.unknown",
+      "kind": "column_shape",
+      "pathTemplate": "/columns/{role}",
+      "message": "Unknown column for this rule profile.",
+      "condition": "The column name is outside this rule permitted role union."
+    },
+    {
+      "code": "column.array",
+      "kind": "column_shape",
+      "pathTemplate": "/columns/{role}",
+      "message": "Column must be an array.",
+      "condition": "A known role value is not an array."
+    },
+    {
+      "code": "column.length",
+      "kind": "column_shape",
+      "pathTemplate": "/columns/{role}",
+      "message": "Column length must equal timestamp count.",
+      "condition": "A known column array has the wrong length."
+    },
+    {
+      "code": "cell.numeric",
+      "kind": "value",
+      "pathTemplate": "/columns/{role}/{index}",
+      "message": "Numeric role cells must be finite float8 numbers or null.",
+      "condition": "A numeric role cell violates the existing finite-float8-or-null admission rule; booleans are not numbers."
+    },
+    {
+      "code": "cell.occupancy",
+      "kind": "value",
+      "pathTemplate": "/columns/occupancy_status/{index}",
+      "message": "Occupancy cells must be numbers, strings, or null.",
+      "condition": "An occupancy cell has a JSON type outside numbers, strings, or null; booleans are excluded. This does not change the existing numeric domain or source string parsing."
+    },
+    {
+      "code": "params.object",
+      "kind": "parameter",
+      "pathTemplate": "/params",
+      "message": "params must be an object.",
+      "condition": "params is not an object."
+    },
+    {
+      "code": "parameter.unknown",
+      "kind": "parameter",
+      "pathTemplate": "/params/{parameter}",
+      "message": "Unknown parameter for this rule profile.",
+      "condition": "A parameter name is not a registry parameter for this rule."
+    },
+    {
+      "code": "parameter.value",
+      "kind": "parameter",
+      "pathTemplate": "/params/{parameter}",
+      "message": "Parameter must be a finite number within its inclusive registry range.",
+      "condition": "A parameter is boolean, nonnumeric, nonfinite, or outside its inclusive registry range; slider steps remain metadata."
+    },
+    {
+      "code": "poll.value",
+      "kind": "value",
+      "pathTemplate": "/pollSeconds",
+      "message": "pollSeconds must be a finite number at least 1.",
+      "condition": "pollSeconds is boolean, nonnumeric, nonfinite or less than1."
+    },
+    {
+      "code": "source.failure",
+      "kind": "source_execution",
+      "pathTemplate": "",
+      "message": "Source execution failed.",
+      "condition": "The governing source execution actually fails. An unsupported candidate path is not a conforming substitute for a successful source result."
+    }
+  ]
+}

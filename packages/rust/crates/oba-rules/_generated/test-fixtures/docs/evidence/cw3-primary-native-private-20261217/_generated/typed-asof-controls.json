@@ -1,0 +1,276 @@
+{
+  "scope": "hand calendar/integer offsets; no source/native calls; exact microticks, no epoch-float subtraction",
+  "boundMicros": 1500000000,
+  "cases": [
+    {
+      "id": "modern-1500-bound",
+      "originUtc": "2024-01-01T00:00:00Z",
+      "weatherTicks": [
+        1704067200000000
+      ],
+      "columns": {
+        "wetbulb": [
+          5.0
+        ]
+      },
+      "targetTicks": [
+        1704067200000000,
+        1704068700000000,
+        1704068700000001
+      ],
+      "expected": {
+        "wetbulb": {
+          "usable": [
+            5.0,
+            5.0,
+            null
+          ],
+          "latest": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "ageMicros": [
+            0,
+            1500000000,
+            1500000001
+          ]
+        }
+      }
+    },
+    {
+      "id": "lower-utc-bound-1500-bound",
+      "originUtc": "0001-01-01T00:00:00Z",
+      "weatherTicks": [
+        -62135596800000000
+      ],
+      "columns": {
+        "wetbulb": [
+          5.0
+        ]
+      },
+      "targetTicks": [
+        -62135596800000000,
+        -62135595300000000,
+        -62135595299999999
+      ],
+      "expected": {
+        "wetbulb": {
+          "usable": [
+            5.0,
+            5.0,
+            null
+          ],
+          "latest": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "ageMicros": [
+            0,
+            1500000000,
+            1500000001
+          ]
+        }
+      }
+    },
+    {
+      "id": "upper-utc-bound-1us",
+      "originUtc": "9999-12-31T23:59:59.999999Z",
+      "weatherTicks": [
+        253402299299999999
+      ],
+      "columns": {
+        "wetbulb": [
+          5.0
+        ]
+      },
+      "targetTicks": [
+        253402299299999999,
+        253402299300000000,
+        253402300799999999
+      ],
+      "expected": {
+        "wetbulb": {
+          "usable": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "latest": [
+            5.0,
+            5.0,
+            5.0
+          ],
+          "ageMicros": [
+            0,
+            1,
+            1500000000
+          ]
+        }
+      }
+    },
+    {
+      "id": "no-future-backfill",
+      "weatherTicks": [
+        1704067200000001
+      ],
+      "columns": {
+        "wetbulb": [
+          5.0
+        ]
+      },
+      "targetTicks": [
+        1704067200000000,
+        1704067200000001
+      ],
+      "expected": {
+        "wetbulb": {
+          "usable": [
+            null,
+            5.0
+          ],
+          "latest": [
+            null,
+            5.0
+          ],
+          "ageMicros": [
+            null,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "per-variable-last-nonnull",
+      "weatherTicks": [
+        1704067200000000,
+        1704067800000000,
+        1704068400000000
+      ],
+      "columns": {
+        "wetbulb": [
+          5.0,
+          null,
+          7.0
+        ],
+        "drybulb": [
+          20.0,
+          21.0,
+          null
+        ]
+      },
+      "targetTicks": [
+        1704067800000000,
+        1704068400000000,
+        1704068700000000,
+        1704069300000000,
+        1704069300000001
+      ],
+      "expected": {
+        "wetbulb": {
+          "usable": [
+            5.0,
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ],
+          "latest": [
+            5.0,
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ],
+          "ageMicros": [
+            600000000,
+            0,
+            300000000,
+            900000000,
+            900000001
+          ]
+        },
+        "drybulb": {
+          "usable": [
+            21.0,
+            21.0,
+            21.0,
+            21.0,
+            null
+          ],
+          "latest": [
+            21.0,
+            21.0,
+            21.0,
+            21.0,
+            21.0
+          ],
+          "ageMicros": [
+            0,
+            600000000,
+            900000000,
+            1500000000,
+            1500000001
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty-weather",
+      "weatherTicks": [],
+      "columns": {
+        "wetbulb": []
+      },
+      "targetTicks": [
+        1704067200000000
+      ],
+      "expected": {
+        "wetbulb": {
+          "usable": [
+            null
+          ],
+          "latest": [
+            null
+          ],
+          "ageMicros": [
+            null
+          ]
+        }
+      }
+    },
+    {
+      "id": "full-span-stale-age-exact",
+      "weatherTicks": [
+        -62135596800000000
+      ],
+      "columns": {
+        "wetbulb": [
+          5.0
+        ]
+      },
+      "targetTicks": [
+        253402300799999999
+      ],
+      "expected": {
+        "wetbulb": {
+          "usable": [
+            null
+          ],
+          "latest": [
+            5.0
+          ],
+          "ageMicros": [
+            315537897599999999
+          ]
+        }
+      }
+    }
+  ],
+  "structuralControls": [
+    "duplicate-weather-clock",
+    "decreasing-target-clock",
+    "column-length-mismatch",
+    "duplicate-weather-column"
+  ]
+}

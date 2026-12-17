@@ -1,0 +1,204 @@
+{
+  "status": "FROZEN_BEFORE_NEW_R_SCHEDULE_OR_RESET_TRIM_SOURCE_OR_CALLS",
+  "scope": "Separate literal stage controls, not replacement full525/70 authority or candidate-derived expected",
+  "controls": [
+    {
+      "id": "sched1-forward-prefix",
+      "rule": "SCHED-1",
+      "seconds": [
+        0,
+        600,
+        1200,
+        1800
+      ],
+      "fan": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "occupancy": [
+        "unoccupied",
+        "unoccupied",
+        "unoccupied",
+        "unoccupied"
+      ],
+      "temperature": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "confirmationSeconds": 1800,
+      "raw": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "confirmed": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "heldSeconds": [
+        600,
+        600,
+        600,
+        0
+      ],
+      "faultSeconds": 600,
+      "coveredSeconds": 1800,
+      "basis": "Current hold enters streak before confirmation; source fan is known/on and null zone temperature does not inhibit."
+    },
+    {
+      "id": "occupancy-space-vs-tab",
+      "input": [
+        "unoccupied",
+        "  OFF  ",
+        "\toff\t",
+        "-Infinity",
+        "NaN",
+        "-0x1p-1075"
+      ],
+      "unoccupied": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "basis": "Source trims literal ASCII space around names; native PG try_double accepts named negative infinity but nonnumeric tab-off and rounded-to-zero underflow return no numeric proof."
+    },
+    {
+      "id": "proof-priority",
+      "sourceRoles": [
+        "supply_fan_operating_status",
+        "pump_operating_status",
+        "supply_fan_command"
+      ],
+      "values": [
+        0,
+        1,
+        1
+      ],
+      "expected": false,
+      "basis": "First nonnull status wins; no OR across equipment evidence."
+    },
+    {
+      "id": "always-on-full-day",
+      "rule": "SCHED-247",
+      "firstSecond": 0,
+      "stepSeconds": 3600,
+      "rowCount": 25,
+      "proof": true,
+      "confirmationSeconds": 0,
+      "windowSeconds": 86400,
+      "onSeconds": 86400,
+      "offSeconds": 0,
+      "unknownSeconds": 0,
+      "assessment": "assessed",
+      "rawAll": true,
+      "basis": "24 inclusive-hour holds cover full24h and meet90% proof floor;100% on meets95% cutoff."
+    },
+    {
+      "id": "short-one-closed-cycle",
+      "rule": "SHORT-CYCLE",
+      "seconds": [
+        0,
+        60,
+        120
+      ],
+      "compressor": [
+        0,
+        1,
+        0
+      ],
+      "minimumOnSeconds": 180,
+      "minimumShortCycles": 1,
+      "maximumStarts": 6,
+      "raw": [
+        false,
+        true,
+        true
+      ],
+      "confirmed": [
+        false,
+        true,
+        true
+      ],
+      "heldSeconds": [
+        60,
+        60,
+        0
+      ],
+      "countedSeconds": [
+        60,
+        60,
+        0
+      ],
+      "faultSeconds": 60,
+      "basis": "One witnessed off-to-on then off closure;60s on is short; event remains in trailing window at third row."
+    },
+    {
+      "id": "short-inclusive-3599p999",
+      "eventSecond": 0,
+      "querySeconds": [
+        3599.998999,
+        3599.999,
+        3599.999001
+      ],
+      "eventCounts": [
+        1,
+        1,
+        0
+      ],
+      "basis": "Literal source RANGE3599.999 seconds includes equality; integer microticks distinguish the next microsecond."
+    },
+    {
+      "id": "reset-affine-native-order",
+      "rule": "RESET-1",
+      "referenceOAT": 20,
+      "referenceSAT": 10,
+      "slopePercent": 25,
+      "measuredOAT": 24,
+      "observedSAT": 13,
+      "errorLimit": 1,
+      "expectedSAT": 11,
+      "rawFault": 1,
+      "basis": "Exact25/100 NUMERIC first, then double10+0.25*(24-20)=11;abs(13-11)=2>1."
+    },
+    {
+      "id": "trim-missing-fan-not-stop",
+      "rule": "TRIM-1",
+      "fanStatus": null,
+      "fanCommand": null,
+      "runProof": 1,
+      "pressure": 400,
+      "highLimit": 335.934,
+      "requests": 0.75,
+      "lowLimit": 1,
+      "rawFault": 1,
+      "proofActive": 1,
+      "basis": "TRIM permits absent own fan evidence; numeric fractional upstream request count remains0.75, not integer-coerced."
+    },
+    {
+      "id": "reset-not-trim-fan-null",
+      "rule": "RESET-1",
+      "fanStatus": null,
+      "fanCommand": null,
+      "runProof": 1,
+      "rawFault": 0,
+      "proofActive": 0,
+      "globalSkip": true,
+      "basis": "RESET requires own known fan for raw/active and whole-partition all-null fan evidence suppresses summary."
+    }
+  ],
+  "unchangedFullAuthorities": {
+    "scheduleCases": 525,
+    "resetTrimCases": 70
+  },
+  "policy": "No new MAX signedzero sign oracle, no event-time/sampling policy change, no foreign evaluator or source SQL execution"
+}

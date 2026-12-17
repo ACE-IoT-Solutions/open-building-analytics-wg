@@ -47,7 +47,34 @@ fn metadata() -> PathBuf {
     .clone()
 }
 fn prototype_metadata() -> PathBuf {
-    root().join("historical-chw-v3")
+    use sha2::{Digest, Sha256};
+    static HISTORICAL: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    HISTORICAL.get_or_init(|| {
+        let relative = "historical-chw-v3/docs/evidence/chw1-original-postgresql-probe-20261216/_generated/first-original-probes.tar.gz";
+        let source = "bundle/docs/evidence/chw1-original-postgresql-probe-20261216/_generated/first-original-probes.tar.gz";
+        let digest = "1a299ce6fa13a6b22798ac875826961aef9743d512746d040d340e2bf51f26a9";
+        let manifest = read(root().join("manifest.json"));
+        assert_eq!(manifest["formatVersion"], 2);
+        assert_eq!(manifest["reuses"], json!([{
+            "path": relative, "source": source, "bytes": 372298, "sha256": digest
+        }]));
+        let logical = manifest["files"].as_array().unwrap().iter()
+            .filter(|row| row["path"] == relative).collect::<Vec<_>>();
+        assert_eq!(logical.len(), 1);
+        assert_eq!(logical[0]["sha256"], digest);
+        assert!(!root().join(relative).exists(), "Duplicate owner is not permitted");
+        let bundled = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(source);
+        assert!(!fs::symlink_metadata(&bundled).unwrap().file_type().is_symlink());
+        let body = fs::read(&bundled).unwrap();
+        assert_eq!(body.len(), 372298);
+        assert_eq!(format!("{:x}", Sha256::digest(&body)), digest);
+        let destination = metadata().parent().unwrap().join("historical-chw-v3-owned");
+        copy_fixture(&root().join("historical-chw-v3"), &destination);
+        let target = destination.join("docs/evidence/chw1-original-postgresql-probe-20261216/_generated/first-original-probes.tar.gz");
+        fs::create_dir_all(target.parent().unwrap()).unwrap();
+        fs::write(target, body).unwrap();
+        destination
+    }).clone()
 }
 fn legacy_metadata() -> PathBuf {
     use sha2::{Digest, Sha256};

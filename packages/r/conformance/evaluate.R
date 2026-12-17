@@ -17,10 +17,47 @@ if (is.null(out) || is.null(rule) || is.null(input)) stop("--rule --input --out 
 apar_selector <- startsWith(rule, "apar.")
 vpacc_selector <- startsWith(rule, "vpacc.")
 aircx_selector <- startsWith(rule, "aircx.")
-if (!apar_selector && !vpacc_selector && !aircx_selector && file.exists(out)) unlink(out)
+economizer_selector <- startsWith(rule, "openfdd.econ-")
+schedule_selector <- startsWith(rule, "openfdd.sched-") || rule == "openfdd.short-cycle"
+reset_selector <- rule %in% c("openfdd.reset-1", "openfdd.trim-1")
+if (!apar_selector && !vpacc_selector && !aircx_selector && !economizer_selector &&
+      !schedule_selector && !reset_selector && file.exists(out)) {
+  unlink(out)
+}
 namespace <- asNamespace("openbuildinganalytics")
 lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
 lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+if (schedule_selector || reset_selector) {
+  lookup(".oba_sr_admission")(rule, schedule_selector)
+  if ("--streaming" %in% args || "--diagnostics" %in% args) {
+    lookup(".oba_sr_generic")(rule, schedule_selector)
+  }
+  if (file.exists(out)) stop("refusing an existing source-profile result")
+  if (!is.null(option("--params"))) {
+    stop("Source-profile parameters belong in the complete JSON request")
+  }
+  public <- lookup(if (schedule_selector) {
+    "oba_run_schedule_runtime_json"
+  } else {
+    "oba_run_reset_trim_json"
+  })
+  actual <- public(rule, readBin(input, "raw", file.info(input)$size))
+  lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+  connection <- file(out, open = "wx", encoding = "UTF-8")
+  tryCatch(writeLines(actual, connection, useBytes = TRUE), finally = close(connection))
+  quit(status = 0L)
+}
+if (economizer_selector) {
+  lookup(".oba_econ_admission")(rule)
+  if ("--streaming" %in% args || "--diagnostics" %in% args) lookup(".oba_econ_generic")(rule)
+  if (file.exists(out)) stop("refusing an existing economizer result")
+  if (!is.null(option("--params"))) stop("Economizer configuration belongs in the JSON request")
+  actual <- lookup("oba_run_economizer_json")(rule, readBin(input, "raw", file.info(input)$size))
+  lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+  connection <- file(out, open = "wx", encoding = "UTF-8")
+  tryCatch(writeLines(actual, connection, useBytes = TRUE), finally = close(connection))
+  quit(status = 0L)
+}
 if (aircx_selector) {
   lookup(".oba_ac_admission")(rule)
   if ("--streaming" %in% args || "--diagnostics" %in% args) lookup(".oba_ac_generic")(rule)
@@ -65,9 +102,13 @@ if (apar) {
   }
 }
 params_path <- option("--params")
-params <- if (is.null(params_path)) list() else if (apar)
-  lookup(".oba_apar_read_json")(params_path, "/parameters") else
+params <- if (is.null(params_path)) {
+  list()
+} else if (apar) {
+  lookup(".oba_apar_read_json")(params_path, "/parameters")
+} else {
   jsonlite::fromJSON(params_path, simplifyVector = FALSE)
+}
 if (apar) {
   binding_path <- option("--apar-binding")
   binding <- if (is.null(binding_path)) NULL else lookup(".oba_apar_read_json")(binding_path)

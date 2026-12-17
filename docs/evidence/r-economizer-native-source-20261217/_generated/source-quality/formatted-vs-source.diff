@@ -1,0 +1,949 @@
+diff --git a/packages/r/R/econ-4.R b/packages/r/R/econ-4.R
+index 239bde75..86609f6e 100644
+--- a/packages/r/R/econ-4.R
++++ b/packages/r/R/econ-4.R
+@@ -4,8 +4,12 @@
+   mixed <- row$mixed_air_temperature
+   return_air <- row$return_air_temperature
+   outdoor <- row$outdoor_air_intake_temperature
+-  if (anyNA(c(mixed, return_air, outdoor))) return(FALSE)
+-  if (abs(.oba_econ_op(return_air, outdoor, "-")) <= p$oat_rat_delta_min) return(FALSE)
++  if (anyNA(c(mixed, return_air, outdoor))) {
++    return(FALSE)
++  }
++  if (abs(.oba_econ_op(return_air, outdoor, "-")) <= p$oat_rat_delta_min) {
++    return(FALSE)
++  }
+   minimum <- row$outdoor_air_intake_minimum
+   threshold <- if (is.na(minimum) || minimum < 0 || minimum > 100) {
+     p$oa_min_pct
+@@ -16,7 +20,9 @@
+   }
+   numerator <- .oba_econ_op(mixed, return_air, "-")
+   denominator <- .oba_econ_op(outdoor, return_air, "-")
+-  if (denominator == 0) return(FALSE)
++  if (denominator == 0) {
++    return(FALSE)
++  }
+   ratio <- .oba_econ_op(numerator, denominator, "/")
+   estimate <- .oba_econ_op(ratio, 100, "*")
+   !is.na(threshold) && estimate < threshold
+diff --git a/packages/r/R/econ-5.R b/packages/r/R/econ-5.R
+index aa0f58ff..2e9d7cda 100644
+--- a/packages/r/R/econ-5.R
++++ b/packages/r/R/econ-5.R
+@@ -5,8 +5,14 @@
+   outdoor <- row$outdoor_air_intake_temperature
+   heating <- row$heating_valve_position_command
+   if (is.na(heating)) heating <- 0
+-  if (anyNA(c(preheat, target, outdoor)) || heating <= p$htg_open_min) return(FALSE)
+-  if (outdoor > target) return(.oba_econ_op(preheat, outdoor, "-") > p$preheat_over)
+-  if (outdoor < target) return(.oba_econ_op(preheat, target, "-") > p$preheat_over)
++  if (anyNA(c(preheat, target, outdoor)) || heating <= p$htg_open_min) {
++    return(FALSE)
++  }
++  if (outdoor > target) {
++    return(.oba_econ_op(preheat, outdoor, "-") > p$preheat_over)
++  }
++  if (outdoor < target) {
++    return(.oba_econ_op(preheat, target, "-") > p$preheat_over)
++  }
+   FALSE
+ }
+diff --git a/packages/r/R/economizer-api.R b/packages/r/R/economizer-api.R
+index 50538325..8c05e16e 100644
+--- a/packages/r/R/economizer-api.R
++++ b/packages/r/R/economizer-api.R
+@@ -14,13 +14,17 @@
+     .oba_econ_error("invalid_input", "Expected request object", "/input")
+   }
+   if (.oba_ac_has(value, "ruleId", TRUE) &&
+-      !.oba_econ_equal(.oba_ac_get(value, "ruleId", TRUE),
+-        paste0("openfdd.econ-", definition$number), TRUE)) {
++    !.oba_econ_equal(
++      .oba_ac_get(value, "ruleId", TRUE),
++      paste0("openfdd.econ-", definition$number), TRUE
++    )) {
+     .oba_econ_error("invalid_input", "Selected rule differs from request", "/ruleId")
+   }
+   .oba_econ_candidate(definition, .oba_ac_get(value, "frame", TRUE),
+     .oba_ac_get(value, "params", TRUE), .oba_ac_get(value, "economizerBinding", TRUE),
+-    .oba_ac_get(value, "weather", TRUE), lexical = TRUE)
++    .oba_ac_get(value, "weather", TRUE),
++    lexical = TRUE
++  )
+ }
+ 
+ #' Evaluate a fixed-source economizer screening batch
+@@ -35,8 +39,10 @@
+ #'   Source decimal summaries are strings. No trailing hold is invented. These
+ #'   are educational reference screening rules, not commissioned controls.
+ #' @export
+-oba_run_economizer <- function(rule_id, data, params = NULL, economizer_binding = NULL,
+-  weather = NULL, streaming = FALSE) {
++oba_run_economizer <- function(
++  rule_id, data, params = NULL, economizer_binding = NULL,
++  weather = NULL, streaming = FALSE
++) {
+   definition <- .oba_econ_admission(rule_id)
+   .oba_econ_batch_only(streaming)
+   .oba_econ_candidate(definition, data, params, economizer_binding, weather)
+diff --git a/packages/r/R/economizer-binding.R b/packages/r/R/economizer-binding.R
+index 90cc5970..eb80c24b 100644
+--- a/packages/r/R/economizer-binding.R
++++ b/packages/r/R/economizer-binding.R
+@@ -18,33 +18,49 @@
+   }
+   proof <- get("resolvedProofProvenance")
+   if (!.oba_econ_shape(proof, c("role", "basis"), lexical) ||
+-      !.oba_econ_equal(.oba_ac_get(proof, "role", lexical), "operating_status", lexical) ||
+-      !.oba_econ_nonblank(.oba_ac_get(proof, "basis", lexical), lexical)) {
+-    .oba_econ_error("invalid_binding", "Explicit proof provenance required",
+-      paste0(path, "/resolvedProofProvenance"))
++    !.oba_econ_equal(.oba_ac_get(proof, "role", lexical), "operating_status", lexical) ||
++    !.oba_econ_nonblank(.oba_ac_get(proof, "basis", lexical), lexical)) {
++    .oba_econ_error(
++      "invalid_binding", "Explicit proof provenance required",
++      paste0(path, "/resolvedProofProvenance")
++    )
+   }
+   if (number %in% c(3L, 6L)) {
+     association <- get("weatherAssociation")
+     keys <- c("siteId", "historyEquipmentId", "source")
+     valid <- .oba_econ_shape(association, keys, lexical)
+-    if (valid) valid <- all(vapply(keys, function(key) {
+-      .oba_econ_nonblank(.oba_ac_get(association, key, lexical), lexical)
+-    }, FALSE)) && .oba_econ_equal(.oba_ac_get(association, "historyEquipmentId", lexical), equipment, lexical)
+-    if (!valid) .oba_econ_error("invalid_binding", "Explicit weather association required",
+-      paste0(path, "/weatherAssociation"))
++    if (valid) {
++      valid <- all(vapply(keys, function(key) {
++        .oba_econ_nonblank(.oba_ac_get(association, key, lexical), lexical)
++      }, FALSE)) && .oba_econ_equal(.oba_ac_get(association, "historyEquipmentId", lexical), equipment, lexical)
++    }
++    if (!valid) {
++      .oba_econ_error(
++        "invalid_binding", "Explicit weather association required",
++        paste0(path, "/weatherAssociation")
++      )
++    }
+   }
+   if (number == 5L) {
+     coil <- get("preheatCoilBinding")
+     keys <- c("coilId", "heatingCommandRole", "leavingAirTemperatureRole", "sameCoil", "evidenceRef")
+     valid <- .oba_econ_shape(coil, keys, lexical)
+-    if (valid) valid <- .oba_econ_nonblank(.oba_ac_get(coil, "coilId", lexical), lexical) &&
+-      .oba_econ_nonblank(.oba_ac_get(coil, "evidenceRef", lexical), lexical) &&
+-      identical(.oba_ac_get(coil, "sameCoil", lexical), TRUE) &&
+-      .oba_econ_equal(.oba_ac_get(coil, "heatingCommandRole", lexical), "heating_valve_position_command", lexical) &&
+-      .oba_econ_equal(.oba_ac_get(coil, "leavingAirTemperatureRole", lexical),
+-        "preheat_heating_coil_outlet_air_temperature", lexical)
+-    if (!valid) .oba_econ_error("invalid_binding", "Qualified same-preheat-coil assertion required",
+-      paste0(path, "/preheatCoilBinding"))
++    if (valid) {
++      valid <- .oba_econ_nonblank(.oba_ac_get(coil, "coilId", lexical), lexical) &&
++        .oba_econ_nonblank(.oba_ac_get(coil, "evidenceRef", lexical), lexical) &&
++        identical(.oba_ac_get(coil, "sameCoil", lexical), TRUE) &&
++        .oba_econ_equal(.oba_ac_get(coil, "heatingCommandRole", lexical), "heating_valve_position_command", lexical) &&
++        .oba_econ_equal(
++          .oba_ac_get(coil, "leavingAirTemperatureRole", lexical),
++          "preheat_heating_coil_outlet_air_temperature", lexical
++        )
++    }
++    if (!valid) {
++      .oba_econ_error(
++        "invalid_binding", "Qualified same-preheat-coil assertion required",
++        paste0(path, "/preheatCoilBinding")
++      )
++    }
+   }
+   roles <- get("sourceRoleColumns")
+   if (!.oba_econ_object(roles, lexical)) {
+@@ -54,15 +70,21 @@
+   for (key in .oba_ac_keys(roles, lexical)) {
+     name <- .oba_ac_character(key, TRUE, ascii = TRUE)
+     if (is.null(name) || !name %in% definition$roles ||
+-        !.oba_econ_equal(.oba_ac_get(roles, key, lexical), key, lexical)) {
+-      .oba_econ_error("invalid_binding", "Only declared identity roles may be bound",
+-        .oba_econ_pointer(paste0(path, "/sourceRoleColumns"), key))
++      !.oba_econ_equal(.oba_ac_get(roles, key, lexical), key, lexical)) {
++      .oba_econ_error(
++        "invalid_binding", "Only declared identity roles may be bound",
++        .oba_econ_pointer(paste0(path, "/sourceRoleColumns"), key)
++      )
+     }
+     mapped <- c(mapped, name)
+   }
+   for (name in unlist(definition$config$required)) {
+-    if (!name %in% mapped) .oba_econ_error("invalid_binding", "Required role is not bound",
+-      paste0(path, "/sourceRoleColumns/", name))
++    if (!name %in% mapped) {
++      .oba_econ_error(
++        "invalid_binding", "Required role is not bound",
++        paste0(path, "/sourceRoleColumns/", name)
++      )
++    }
+   }
+   list(equipment = equipment, roles = mapped)
+ }
+diff --git a/packages/r/R/economizer-contract.R b/packages/r/R/economizer-contract.R
+index fb48df62..04520072 100644
+--- a/packages/r/R/economizer-contract.R
++++ b/packages/r/R/economizer-contract.R
+@@ -7,45 +7,55 @@
+     .oba_econ_error("invalid_configuration", "Missing own economizer resources", "/card")
+   }
+   manifest <- file.path(folder, "manifest.json")
+-  if (!file.exists(manifest) || !identical(digest::digest(file = manifest, algo = "sha256"),
+-    "17939f06555d5d6fc1497ae1802c8837abbf7b418ef30faf5a819319b4206c9f")) {
++  if (!file.exists(manifest) || !identical(
++    digest::digest(file = manifest, algo = "sha256"),
++    "17939f06555d5d6fc1497ae1802c8837abbf7b418ef30faf5a819319b4206c9f"
++  )) {
+     .oba_econ_error("invalid_configuration", "Economizer resource manifest differs", "/card")
+   }
+   pins <- jsonlite::fromJSON(manifest, simplifyVector = FALSE)$files
+   for (name in names(pins)) {
+     if (!file.exists(file.path(folder, name)) ||
+-        !identical(digest::digest(file = file.path(folder, name), algo = "sha256"), pins[[name]])) {
++      !identical(digest::digest(file = file.path(folder, name), algo = "sha256"), pins[[name]])) {
+       .oba_econ_error("invalid_configuration", "Economizer resource bytes differ", "/card")
+     }
+   }
+   registry <- jsonlite::fromJSON(file.path(folder, "registry.json"), simplifyVector = FALSE)
+   config <- jsonlite::fromJSON(file.path(folder, "config.json"), simplifyVector = FALSE)[[rule_id]]
+-  list(number = index, metadata = registry$rules[[index]], config = config,
+-    roles = unique(c(unlist(config$required), unlist(config$optional))))
++  list(
++    number = index, metadata = registry$rules[[index]], config = config,
++    roles = unique(c(unlist(config$required), unlist(config$optional)))
++  )
+ }
+ 
+ .oba_econ_metadata_get <- function(value, key) {
+-  if (typeof(value) != "list") return(NULL)
++  if (typeof(value) != "list") {
++    return(NULL)
++  }
+   value[[key, exact = TRUE]]
+ }
+ 
+ .oba_econ_admission <- function(rule_id, card = NULL) {
+   if (typeof(rule_id) != "character" || !is.null(attributes(rule_id)) ||
+-      length(rule_id) != 1L || is.na(rule_id) || !rule_id %in% .oba_econ_ids()) {
++    length(rule_id) != 1L || is.na(rule_id) || !rule_id %in% .oba_econ_ids()) {
+     .oba_econ_error("unknown_rule", "Unknown economizer rule", "/ruleId")
+   }
+   if (is.null(card)) card <- oba_describe(rule_id)
+   capability <- .oba_econ_metadata_get(.oba_econ_metadata_get(card, "implementations"), "r")
+   status <- .oba_econ_metadata_get(capability, "status")
+   if (typeof(status) != "character" || length(status) != 1L || is.na(status) ||
+-      !is.null(attributes(status)) || !status %in% c("implemented", "verified")) {
++    !is.null(attributes(status)) || !status %in% c("implemented", "verified")) {
+     .oba_econ_error("not_implemented", "Native R economizer is unavailable", "/ruleId")
+   }
+   definition <- .oba_econ_definition(rule_id)
+-  expected <- list(id = rule_id, family = "openfdd", specVersion = "0.4.0",
+-    pipeline = list(economizerScreening = list(profileId = .oba_econ_profile(),
+-      sourceId = paste0("ECON-", definition$number), pollSecondsParameter = "pollSeconds")),
+-    roles = definition$metadata$roles, parameters = definition$metadata$parameters)
++  expected <- list(
++    id = rule_id, family = "openfdd", specVersion = "0.4.0",
++    pipeline = list(economizerScreening = list(
++      profileId = .oba_econ_profile(),
++      sourceId = paste0("ECON-", definition$number), pollSecondsParameter = "pollSeconds"
++    )),
++    roles = definition$metadata$roles, parameters = definition$metadata$parameters
++  )
+   for (key in names(expected)) {
+     if (!.oba_s6_metadata_equal(card[[key, exact = TRUE]], expected[[key]])) {
+       .oba_econ_error("invalid_configuration", "Card differs from fixed profile", paste0("/card/", key))
+@@ -53,13 +63,15 @@
+   }
+   logic <- .oba_econ_metadata_get(card, "logic")
+   if (!identical(.oba_econ_metadata_get(logic, "kind"), "procedural") ||
+-      !.oba_s6_metadata_equal(.oba_econ_metadata_get(logic, "steps"), definition$metadata$steps)) {
++    !.oba_s6_metadata_equal(.oba_econ_metadata_get(logic, "steps"), definition$metadata$steps)) {
+     .oba_econ_error("invalid_configuration", "Card procedure differs", "/card/logic")
+   }
+-  if (!identical(.oba_econ_metadata_get(capability, "path"),
+-      paste0("packages/r/R/econ-", definition$number, ".R")) ||
+-      !identical(.oba_econ_metadata_get(capability, "expressible"), TRUE) ||
+-      !"reason" %in% names(capability) || !is.null(.oba_econ_metadata_get(capability, "reason"))) {
++  if (!identical(
++    .oba_econ_metadata_get(capability, "path"),
++    paste0("packages/r/R/econ-", definition$number, ".R")
++  ) ||
++    !identical(.oba_econ_metadata_get(capability, "expressible"), TRUE) ||
++    !"reason" %in% names(capability) || !is.null(.oba_econ_metadata_get(capability, "reason"))) {
+     .oba_econ_error("invalid_configuration", "Native per-rule R capability differs", "/card")
+   }
+   invisible(definition)
+@@ -67,7 +79,13 @@
+ 
+ .oba_econ_available_rules <- function() {
+   .oba_econ_ids()[vapply(.oba_econ_ids(), function(id) {
+-    tryCatch({ .oba_econ_admission(id); TRUE }, oba_economizer_error = function(e) FALSE)
++    tryCatch(
++      {
++        .oba_econ_admission(id)
++        TRUE
++      },
++      oba_economizer_error = function(e) FALSE
++    )
+   }, FALSE)]
+ }
+ 
+diff --git a/packages/r/R/economizer-csv.R b/packages/r/R/economizer-csv.R
+index 16fe4a5f..a271897c 100644
+--- a/packages/r/R/economizer-csv.R
++++ b/packages/r/R/economizer-csv.R
+@@ -1,47 +1,54 @@
+ # Only the codepoint CSV scanner and scalar-number conversion are reused from S6.
+ # ECON framing follows its own pinned DictReader adapter (unmapped empty headers allowed).
+ .oba_econ_csv_frame <- function(bytes, identities = TRUE, path = "/csv") {
+-  tryCatch({
+-    reader <- .oba_s6_wire_csv_reader(bytes)
+-    header <- reader$read_record()
+-    stamp <- which(vapply(header, function(key) .oba_ac_equal(key, "timestamp_utc"), FALSE))
+-    valid <- length(header) > 0L && length(stamp) == 1L
+-    if (valid) for (i in seq_along(header)) {
+-      if (i > 1L && any(vapply(header[seq_len(i - 1L)], function(key) {
+-        .oba_ac_equal(header[[i]], key)
+-      }, FALSE))) valid <- FALSE
+-    }
+-    if (!valid) .oba_econ_error("invalid_input", "Expected unique headers and timestamp_utc", path)
+-    identity <- which(vapply(header, function(key) .oba_ac_equal(key, "equipment_id"), FALSE))
+-    selected <- setdiff(seq_along(header), c(stamp, identity))
+-    columns <- lapply(selected, function(i) list())
+-    times <- ids <- list()
+-    at <- 0L
+-    repeat {
+-      row <- reader$read_record()
+-      if (is.null(row)) break
+-      if (!length(row)) next
+-      if (length(row) != length(header)) {
+-        .oba_econ_error("invalid_input", "CSV row width differs from header", path)
++  tryCatch(
++    {
++      reader <- .oba_s6_wire_csv_reader(bytes)
++      header <- reader$read_record()
++      stamp <- which(vapply(header, function(key) .oba_ac_equal(key, "timestamp_utc"), FALSE))
++      valid <- length(header) > 0L && length(stamp) == 1L
++      if (valid) {
++        for (i in seq_along(header)) {
++          if (i > 1L && any(vapply(header[seq_len(i - 1L)], function(key) {
++            .oba_ac_equal(header[[i]], key)
++          }, FALSE))) {
++            valid <- FALSE
++          }
++        }
+       }
+-      at <- at + 1L
+-      times[[at]] <- row[[stamp]]
+-      if (identities && length(identity)) ids[[at]] <- row[[identity]]
+-      for (i in seq_along(selected)) {
+-        columns[[i]][at] <- list(.oba_s6_wire_csv_number(row[[selected[i]]]))
++      if (!valid) .oba_econ_error("invalid_input", "Expected unique headers and timestamp_utc", path)
++      identity <- which(vapply(header, function(key) .oba_ac_equal(key, "equipment_id"), FALSE))
++      selected <- setdiff(seq_along(header), c(stamp, identity))
++      columns <- lapply(selected, function(i) list())
++      times <- ids <- list()
++      at <- 0L
++      repeat {
++        row <- reader$read_record()
++        if (is.null(row)) break
++        if (!length(row)) next
++        if (length(row) != length(header)) {
++          .oba_econ_error("invalid_input", "CSV row width differs from header", path)
++        }
++        at <- at + 1L
++        times[[at]] <- row[[stamp]]
++        if (identities && length(identity)) ids[[at]] <- row[[identity]]
++        for (i in seq_along(selected)) {
++          columns[[i]][at] <- list(.oba_s6_wire_csv_number(row[[selected[i]]]))
++        }
+       }
++      array <- function(values) structure(values, class = "oba_aircx_array")
++      keys <- lapply(c("timestamps", "columns"), function(key) .oba_ac_string(utf8ToInt(key)))
++      values <- list(array(times), .oba_ac_map(header[selected], lapply(columns, array)))
++      if (identities && length(identity)) {
++        keys[[3L]] <- .oba_ac_string(utf8ToInt("equipment_ids"))
++        values[[3L]] <- array(ids)
++      }
++      .oba_ac_map(keys, values)
++    },
++    oba_screening_error = function(error) {
++      .oba_econ_error("invalid_input", unclass(error)$message, path)
+     }
+-    array <- function(values) structure(values, class = "oba_aircx_array")
+-    keys <- lapply(c("timestamps", "columns"), function(key) .oba_ac_string(utf8ToInt(key)))
+-    values <- list(array(times), .oba_ac_map(header[selected], lapply(columns, array)))
+-    if (identities && length(identity)) {
+-      keys[[3L]] <- .oba_ac_string(utf8ToInt("equipment_ids"))
+-      values[[3L]] <- array(ids)
+-    }
+-    .oba_ac_map(keys, values)
+-  }, oba_screening_error = function(error) {
+-    .oba_econ_error("invalid_input", unclass(error)$message, path)
+-  })
++  )
+ }
+ 
+ .oba_econ_csv_candidate <- function(definition, csv, configuration, weather_csv = NULL) {
+@@ -52,14 +59,24 @@
+   p <- .oba_econ_parameters(definition, .oba_ac_get(value, "params", TRUE), TRUE)
+   # Configuration presence is checked before either caller CSV promise is opened.
+   weather <- .oba_ac_get(value, "weather", TRUE)
+-  bound <- .oba_econ_binding(definition, .oba_ac_get(value, "economizerBinding", TRUE),
+-    if (definition$number %in% c(3L, 6L)) NULL else {
++  bound <- .oba_econ_binding(
++    definition, .oba_ac_get(value, "economizerBinding", TRUE),
++    if (definition$number %in% c(3L, 6L)) {
++      NULL
++    } else {
+       if (is.null(weather)) weather_csv else weather
+-    }, TRUE)
++    }, TRUE
++  )
+   history <- .oba_econ_frame(.oba_econ_csv_frame(csv), definition, bound, TRUE)
+   if (definition$number %in% c(3L, 6L)) {
+-    points <- if (is.null(weather_csv)) NULL else .oba_econ_frame(
+-      .oba_econ_csv_frame(weather_csv, FALSE, "/weather"), definition, lexical = TRUE)
++    points <- if (is.null(weather_csv)) {
++      NULL
++    } else {
++      .oba_econ_frame(
++        .oba_econ_csv_frame(weather_csv, FALSE, "/weather"), definition,
++        lexical = TRUE
++      )
++    }
+     history <- .oba_econ_fill_weather(history, .oba_econ_weather(points))
+   }
+   .oba_econ_fold(definition, history, p)
+@@ -75,8 +92,10 @@
+ #' @return Exact result or typed error as JSON text. Parameter and binding checks
+ #'   precede forcing csv. History validation precedes forcing weather_csv.
+ #' @export
+-oba_run_economizer_csv_json <- function(rule_id, csv, configuration, weather_csv = NULL,
+-  streaming = FALSE) {
++oba_run_economizer_csv_json <- function(
++  rule_id, csv, configuration, weather_csv = NULL,
++  streaming = FALSE
++) {
+   .oba_econ_json_result({
+     definition <- .oba_econ_admission(rule_id)
+     .oba_econ_batch_only(streaming)
+diff --git a/packages/r/R/economizer-engine.R b/packages/r/R/economizer-engine.R
+index 38a5d4db..64930d41 100644
+--- a/packages/r/R/economizer-engine.R
++++ b/packages/r/R/economizer-engine.R
+@@ -6,8 +6,12 @@
+   rule <- definition$number
+   p <- parameters$values
+   predicate <- switch(rule,
+-    .oba_econ_predicate_1, .oba_econ_predicate_2, .oba_econ_predicate_3,
+-    .oba_econ_predicate_4, .oba_econ_predicate_5, .oba_econ_predicate_6
++    .oba_econ_predicate_1,
++    .oba_econ_predicate_2,
++    .oba_econ_predicate_3,
++    .oba_econ_predicate_4,
++    .oba_econ_predicate_5,
++    .oba_econ_predicate_6
+   )
+   require <- p$require_run_proof >= 0.5
+   raw <- active <- logical(count)
+@@ -31,16 +35,22 @@
+   intervals <- history$intervals
+   confirmed <- .oba_source_confirm(raw, intervals$holds, intervals$gaps, parameters)
+   summaries <- .oba_econ_summary(intervals$holds, active, confirmed, no_proof)
+-  list(profileId = .oba_econ_profile(), raw = as.list(raw), confirmed = as.list(confirmed),
+-    summary = summaries$summary, sourceSummary = summaries$sourceSummary)
++  list(
++    profileId = .oba_econ_profile(), raw = as.list(raw), confirmed = as.list(confirmed),
++    summary = summaries$summary, sourceSummary = summaries$sourceSummary
++  )
+ }
+ 
+-.oba_econ_candidate <- function(definition, frame, params, economizer_binding,
+-  weather = NULL, lexical = FALSE) {
++.oba_econ_candidate <- function(
++  definition, frame, params, economizer_binding,
++  weather = NULL, lexical = FALSE
++) {
+   p <- .oba_econ_parameters(definition, params, lexical)
+   # Do not force a weather promise for rules whose contract has no weather input.
+-  bound <- .oba_econ_binding(definition, economizer_binding,
+-    if (definition$number %in% c(3L, 6L)) NULL else weather, lexical)
++  bound <- .oba_econ_binding(
++    definition, economizer_binding,
++    if (definition$number %in% c(3L, 6L)) NULL else weather, lexical
++  )
+   history <- .oba_econ_frame(frame, definition, bound, lexical)
+   if (definition$number %in% c(3L, 6L)) {
+     points <- if (is.null(weather)) NULL else .oba_econ_frame(weather, definition, lexical = lexical)
+diff --git a/packages/r/R/economizer-frame.R b/packages/r/R/economizer-frame.R
+index 08256678..3944efac 100644
+--- a/packages/r/R/economizer-frame.R
++++ b/packages/r/R/economizer-frame.R
+@@ -1,18 +1,22 @@
+ .oba_econ_array <- function(value, lexical) {
+   array <- .oba_ac_array(value, lexical)
+-  if (!is.null(array)) return(array)
++  if (!is.null(array)) {
++    return(array)
++  }
+   if (!lexical && is.null(attr(value, "class")) && is.null(dim(value)) &&
+-      typeof(value) %in% c("integer", "double", "logical", "character", "complex")) {
++    typeof(value) %in% c("integer", "double", "logical", "character", "complex")) {
+     return(unname(as.list(value)))
+   }
+   NULL
+ }
+ 
+ .oba_econ_dataframe <- function(value, path = "/input") {
+-  if (!identical(attr(value, "class", exact = TRUE), "data.frame")) return(value)
++  if (!identical(attr(value, "class", exact = TRUE), "data.frame")) {
++    return(value)
++  }
+   fields <- unclass(value)
+   if (is.null(names(fields)) || anyNA(names(fields)) || anyDuplicated(names(fields)) ||
+-      !"timestamp_utc" %in% names(fields)) {
++    !"timestamp_utc" %in% names(fields)) {
+     .oba_econ_error("invalid_input", "Expected unique data-frame columns and timestamp_utc", path)
+   }
+   array <- function(column, clock = FALSE) {
+@@ -42,31 +46,40 @@
+ }
+ 
+ .oba_econ_tick <- function(value, path, lexical) {
+-  tryCatch({
+-    text <- .oba_ac_character(value, lexical, ascii = TRUE)
+-    if (!is.null(text)) return(.oba_source_clock_parse(text))
+-    if (!lexical && identical(attr(value, "class", exact = TRUE), c("POSIXct", "POSIXt"))) {
+-      zone <- attr(value, "tzone", exact = TRUE)
+-      if (typeof(zone) != "character" || !is.null(attr(zone, "class")) || !length(zone) ||
++  tryCatch(
++    {
++      text <- .oba_ac_character(value, lexical, ascii = TRUE)
++      if (!is.null(text)) {
++        return(.oba_source_clock_parse(text))
++      }
++      if (!lexical && identical(attr(value, "class", exact = TRUE), c("POSIXct", "POSIXt"))) {
++        zone <- attr(value, "tzone", exact = TRUE)
++        if (typeof(zone) != "character" || !is.null(attr(zone, "class")) || !length(zone) ||
+           is.na(zone[1]) || !zone[1] %in% c("UTC", "GMT", "Etc/UTC")) {
+-        .oba_econ_error("invalid_timestamp", "POSIXct clock must explicitly be UTC", path)
++          .oba_econ_error("invalid_timestamp", "POSIXct clock must explicitly be UTC", path)
++        }
++        value <- unclass(value)
++        attributes(value) <- NULL
+       }
+-      value <- unclass(value)
+-      attributes(value) <- NULL
++      number <- .oba_ac_number(value, lexical)
++      if (!is.finite(number)) .oba_econ_error("invalid_timestamp", "Expected exact UTC coordinate", path)
++      .oba_source_clock_float(number)
++    },
++    oba_source_error = function(e) {
++      .oba_econ_error("invalid_timestamp", "Clock is not an exact unique UTC microtick", path)
+     }
+-    number <- .oba_ac_number(value, lexical)
+-    if (!is.finite(number)) .oba_econ_error("invalid_timestamp", "Expected exact UTC coordinate", path)
+-    .oba_source_clock_float(number)
+-  }, oba_source_error = function(e) {
+-    .oba_econ_error("invalid_timestamp", "Clock is not an exact unique UTC microtick", path)
+-  })
++  )
+ }
+ 
+ .oba_econ_frame <- function(value, definition, binding = NULL, lexical = FALSE) {
+   weather <- is.null(binding)
+   prefix <- if (weather) "/weather" else ""
+-  bad <- function() .oba_econ_error("invalid_input", "Malformed exact frame",
+-    if (weather) prefix else "/input")
++  bad <- function() {
++    .oba_econ_error(
++      "invalid_input", "Malformed exact frame",
++      if (weather) prefix else "/input"
++    )
++  }
+   if (!lexical) value <- .oba_econ_dataframe(value, if (weather) prefix else "/input")
+   if (!.oba_econ_object(value, lexical)) bad()
+   times <- .oba_econ_array(.oba_ac_get(value, "timestamps", lexical), lexical)
+@@ -79,17 +92,22 @@
+   if (!weather) {
+     for (role in binding$roles) {
+       if (!.oba_ac_has(columns, role, lexical)) {
+-        .oba_econ_error("invalid_binding", "Mapped role column is absent",
+-          paste0("/economizerBinding/sourceRoleColumns/", role))
++        .oba_econ_error(
++          "invalid_binding", "Mapped role column is absent",
++          paste0("/economizerBinding/sourceRoleColumns/", role)
++        )
+       }
+     }
+     if (.oba_ac_has(value, "equipment_ids", lexical)) {
+       ids <- .oba_econ_array(.oba_ac_get(value, "equipment_ids", lexical), lexical)
+       if (is.null(ids) || length(ids) != length(times)) bad()
+       if (any(!vapply(ids, .oba_econ_equal, FALSE,
+-        expected = binding$equipment, lexical = lexical))) {
+-        .oba_econ_error("invalid_binding", "Equipment identity differs",
+-          "/economizerBinding/equipmentId")
++        expected = binding$equipment, lexical = lexical
++      ))) {
++        .oba_econ_error(
++          "invalid_binding", "Equipment identity differs",
++          "/economizerBinding/equipmentId"
++        )
+       }
+     }
+   }
+@@ -104,7 +122,9 @@
+   roles <- if (weather) c("weather_service_air_temperature", "weather_service_air_dew_point_temperature") else definition$roles
+   admitted <- stats::setNames(lapply(roles, function(role) {
+     include <- .oba_ac_has(columns, role, lexical) && (weather || role %in% binding$roles)
+-    if (!include) return(rep(NA_real_, length(times)))
++    if (!include) {
++      return(rep(NA_real_, length(times)))
++    }
+     values <- .oba_econ_array(.oba_ac_get(columns, role, lexical), lexical)
+     vapply(values, .oba_econ_cell, NA_real_, lexical = lexical)
+   }), roles)
+diff --git a/packages/r/R/economizer-parameters.R b/packages/r/R/economizer-parameters.R
+index 4616d12e..070ce2a6 100644
+--- a/packages/r/R/economizer-parameters.R
++++ b/packages/r/R/economizer-parameters.R
+@@ -10,8 +10,10 @@
+       .oba_ac_equal(key, name)
+     }, FALSE))
+     if (!allowed) {
+-      .oba_econ_error("invalid_parameter", "Unknown canonical parameter",
+-        .oba_econ_pointer("/params", key))
++      .oba_econ_error(
++        "invalid_parameter", "Unknown canonical parameter",
++        .oba_econ_pointer("/params", key)
++      )
+     }
+   }
+   chosen <- list()
+@@ -20,25 +22,31 @@
+     value <- if (.oba_ac_has(supplied, name, lexical)) {
+       .oba_ac_get(supplied, name, lexical)
+     } else if (name == "require_run_proof" &&
+-        .oba_ac_has(supplied, "require_operational_gate", lexical)) {
++      .oba_ac_has(supplied, "require_operational_gate", lexical)) {
+       .oba_ac_get(supplied, "require_operational_gate", lexical)
+     } else {
+       entry$default
+     }
+     number <- .oba_ac_number(value, lexical)
+     if (!is.finite(number) || number < entry$min || number > entry$max) {
+-      .oba_econ_error("invalid_parameter", "Expected finite parameter within bounds",
+-        paste0("/params/", name))
++      .oba_econ_error(
++        "invalid_parameter", "Expected finite parameter within bounds",
++        paste0("/params/", name)
++      )
+     }
+     chosen[[name]] <- number
+   }
+   minutes <- chosen$confirmationSeconds / 60
+   effective <- minutes * 60
+   if (!is.finite(minutes) || !is.finite(effective) ||
+-      (chosen$confirmationSeconds != 0 && minutes == 0)) {
+-    .oba_econ_error("invalid_parameter", "Confirmation wire conversion refusal",
+-      "/params/confirmationSeconds")
++    (chosen$confirmationSeconds != 0 && minutes == 0)) {
++    .oba_econ_error(
++      "invalid_parameter", "Confirmation wire conversion refusal",
++      "/params/confirmationSeconds"
++    )
+   }
+-  list(values = chosen, confirmation = .oba_source_literal(effective)$numeric,
+-    startup_rows = max(1, ceiling(600 / chosen$pollSeconds)))
++  list(
++    values = chosen, confirmation = .oba_source_literal(effective)$numeric,
++    startup_rows = max(1, ceiling(600 / chosen$pollSeconds))
++  )
+ }
+diff --git a/packages/r/R/economizer-summary.R b/packages/r/R/economizer-summary.R
+index 8ad3b2b7..39b1eed8 100644
+--- a/packages/r/R/economizer-summary.R
++++ b/packages/r/R/economizer-summary.R
+@@ -19,13 +19,17 @@
+   source <- NULL
+   if (length(holds)) {
+     if (suppressed) {
+-      source <- list(faultHours = NULL, coveredHours = "0.0", activeHours = "0.0",
+-        faultPercent = NULL)
++      source <- list(
++        faultHours = NULL, coveredHours = "0.0", activeHours = "0.0",
++        faultPercent = NULL
++      )
+     } else {
+       hour <- .oba_source_num_parse("3600.0")
+       percent <- if (activity$c$s != 0) {
+         .oba_source_num_mul(.oba_source_num_parse("100.0"), fault)
+-      } else zero
++      } else {
++        zero
++      }
+       if (activity$c$s != 0) percent <- .oba_source_num_div(percent, activity)
+       source <- list(
+         faultHours = .oba_source_num_text(.oba_source_num_div(fault, hour)),
+@@ -42,8 +46,10 @@
+     status <- if (fault_ticks$s > 0) "fault" else "pass"
+     reason <- NULL
+   }
+-  list(summary = list(status = status, reason = reason,
++  list(summary = list(
++    status = status, reason = reason,
+     faultSeconds = .oba_source_seconds(fault_ticks),
+     coveredSeconds = .oba_source_seconds(covered_ticks),
+-    activeSeconds = .oba_source_seconds(active_ticks)), sourceSummary = source)
++    activeSeconds = .oba_source_seconds(active_ticks)
++  ), sourceSummary = source)
+ }
+diff --git a/packages/r/R/economizer-values.R b/packages/r/R/economizer-values.R
+index fbda72c0..5d470a94 100644
+--- a/packages/r/R/economizer-values.R
++++ b/packages/r/R/economizer-values.R
+@@ -4,8 +4,10 @@
+ .oba_econ_error <- function(code, message, path = "", sqlstate = NULL) {
+   stop(structure(list(
+     message = message, call = NULL, code = code, path = path, sqlstate = sqlstate
+-  ), class = c("oba_economizer_error", if (code == "not_implemented") "oba_not_implemented",
+-    "error", "condition")))
++  ), class = c(
++    "oba_economizer_error", if (code == "not_implemented") "oba_not_implemented",
++    "error", "condition"
++  )))
+ }
+ 
+ .oba_econ_envelope <- function(error) {
+diff --git a/packages/r/R/provenance.R b/packages/r/R/provenance.R
+index 389150be..25137dc3 100644
+--- a/packages/r/R/provenance.R
++++ b/packages/r/R/provenance.R
+@@ -150,11 +150,13 @@
+     }
+   }
+   resources <- grep(
+-    "^packages/r/inst/(aircx|source-screening)/", names(installed$files), value = TRUE
++    "^packages/r/inst/(aircx|source-screening)/", names(installed$files),
++    value = TRUE
+   )
+   for (relative in resources) {
+     path <- system.file(sub("^packages/r/inst/", "", relative),
+-                        package = "openbuildinganalytics", mustWork = TRUE)
++      package = "openbuildinganalytics", mustWork = TRUE
++    )
+     if (.oba_sha(readBin(path, "raw", n = file.info(path)$size)) != installed$files[[relative]]) {
+       stop("installed R resource differs from source manifest", call. = FALSE)
+     }
+diff --git a/packages/r/conformance/economizer.R b/packages/r/conformance/economizer.R
+index b4523e36..bfba4643 100644
+--- a/packages/r/conformance/economizer.R
++++ b/packages/r/conformance/economizer.R
+@@ -5,7 +5,8 @@ economizer_conformance <- function(root, id, namespace) {
+   get <- lookup(".oba_ac_get")
+   directory <- file.path(root, "rules", "openfdd", sub("^openfdd[.]", "", id), "vectors")
+   cases <- sort(list.files(directory, "^case[.]json$", recursive = TRUE, full.names = TRUE),
+-    method = "radix")
++    method = "radix"
++  )
+   if (!length(cases)) stop("No canonical economizer cases")
+   public <- getExportedValue("openbuildinganalytics", "oba_run_economizer_csv_json")
+   results <- actuals <- list()
+@@ -21,8 +22,12 @@ economizer_conformance <- function(root, id, namespace) {
+       keys <- lookup(".oba_ac_keys")(params, TRUE)
+       values <- lookup(".oba_ac_values")(params, TRUE)
+       index <- which(vapply(keys, lookup(".oba_ac_equal"), FALSE, right = "pollSeconds"))
+-      if (length(index) && !identical(lookup(".oba_ac_number")(values[[index]], TRUE),
+-        lookup(".oba_ac_number")(poll, TRUE))) stop("Conflicting fixture pollSeconds")
++      if (length(index) && !identical(
++        lookup(".oba_ac_number")(values[[index]], TRUE),
++        lookup(".oba_ac_number")(poll, TRUE)
++      )) {
++        stop("Conflicting fixture pollSeconds")
++      }
+       if (!length(index)) index <- length(keys) + 1L
+       keys[index] <- list("pollSeconds")
+       values[index] <- list(poll)
+@@ -32,20 +37,28 @@ economizer_conformance <- function(root, id, namespace) {
+       list("params", "economizerBinding"), list(params, get(case, "economizerBinding", TRUE))))
+     csv_path <- file.path(dirname(path), "input.csv")
+     weather_path <- file.path(dirname(path), "weather.csv")
+-    text <- public(id, csv = readBin(csv_path, "raw", file.info(csv_path)$size),
++    text <- public(id,
++      csv = readBin(csv_path, "raw", file.info(csv_path)$size),
+       configuration = configuration, weather_csv = if (file.exists(weather_path)) {
+         readBin(weather_path, "raw", file.info(weather_path)$size)
+-      } else NULL)
++      } else {
++        NULL
++      }
++    )
+     actual <- jsonlite::fromJSON(text, simplifyVector = FALSE)
+     expected <- jsonlite::fromJSON(file.path(dirname(path), "expected.json"), simplifyVector = FALSE)
+     # Existing comparator is recursive typed/binary64 field comparison, never S6 science.
+     differences <- screening_differences(actual, expected)
+-    results[[length(results) + 1L]] <- list(ruleId = id, caseId = case_id, level = 2L,
++    results[[length(results) + 1L]] <- list(
++      ruleId = id, caseId = case_id, level = 2L,
+       pass = !length(differences), differences = I(differences),
+       implementationVersion = as.character(utils::packageVersion("openbuildinganalytics")),
+-      runtimeVersion = R.version.string)
+-    actuals[[length(actuals) + 1L]] <- list(ruleId = id, caseId = case_id,
+-      economizerExecution = actual, rawJson = text, configurationJson = configuration)
++      runtimeVersion = R.version.string
++    )
++    actuals[[length(actuals) + 1L]] <- list(
++      ruleId = id, caseId = case_id,
++      economizerExecution = actual, rawJson = text, configurationJson = configuration
++    )
+     if (length(differences)) message(id, "/", case_id, ": ", paste(differences, collapse = ", "))
+   }
+   attr(results, "economizerActuals") <- actuals
+diff --git a/packages/r/conformance/evaluate.R b/packages/r/conformance/evaluate.R
+index d40950e6..bf0b409c 100644
+--- a/packages/r/conformance/evaluate.R
++++ b/packages/r/conformance/evaluate.R
+@@ -19,7 +19,9 @@ vpacc_selector <- startsWith(rule, "vpacc.")
+ aircx_selector <- startsWith(rule, "aircx.")
+ economizer_selector <- startsWith(rule, "openfdd.econ-")
+ if (!apar_selector && !vpacc_selector && !aircx_selector && !economizer_selector &&
+-    file.exists(out)) unlink(out)
++  file.exists(out)) {
++  unlink(out)
++}
+ namespace <- asNamespace("openbuildinganalytics")
+ lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
+ lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+@@ -78,9 +80,13 @@ if (apar) {
+   }
+ }
+ params_path <- option("--params")
+-params <- if (is.null(params_path)) list() else if (apar)
+-  lookup(".oba_apar_read_json")(params_path, "/parameters") else
++params <- if (is.null(params_path)) {
++  list()
++} else if (apar) {
++  lookup(".oba_apar_read_json")(params_path, "/parameters")
++} else {
+   jsonlite::fromJSON(params_path, simplifyVector = FALSE)
++}
+ if (apar) {
+   binding_path <- option("--apar-binding")
+   binding <- if (is.null(binding_path)) NULL else lookup(".oba_apar_read_json")(binding_path)
+diff --git a/packages/r/tests/testthat/test-economizer-csv.R b/packages/r/tests/testthat/test-economizer-csv.R
+index 98cdd738..560ad6b9 100644
+--- a/packages/r/tests/testthat/test-economizer-csv.R
++++ b/packages/r/tests/testthat/test-economizer-csv.R
+@@ -1,7 +1,8 @@
+ test_that("ECON CSV framing keeps its own independently frozen source dialect", {
+   packet <- .oba_ac_json_parse(readBin(
+     test_path("..", "fixtures", "economizer", "csv-literal-controls.json"), "raw",
+-    n = file.info(test_path("..", "fixtures", "economizer", "csv-literal-controls.json"))$size))
++    n = file.info(test_path("..", "fixtures", "economizer", "csv-literal-controls.json"))$size
++  ))
+   for (control in .oba_ac_array(.oba_ac_get(packet, "controls", TRUE), TRUE)) {
+     csv <- .oba_ac_get(control, "csv", TRUE)
+     if (is.null(csv)) next
+@@ -15,17 +16,29 @@ test_that("ECON CSV framing keeps its own independently frozen source dialect",
+     }
+     expect_false(inherits(actual, "oba_economizer_error"))
+     rows <- .oba_ac_get(control, "expectedRows", TRUE)
+-    if (!is.null(rows)) expect_length(.oba_ac_array(.oba_ac_get(actual, "timestamps", TRUE), TRUE),
+-      .oba_ac_number(rows, TRUE))
++    if (!is.null(rows)) {
++      expect_length(
++        .oba_ac_array(.oba_ac_get(actual, "timestamps", TRUE), TRUE),
++        .oba_ac_number(rows, TRUE)
++      )
++    }
+     header <- .oba_ac_get(control, "expectedUnmappedColumn", TRUE)
+     if (!is.null(header)) expect_true(.oba_ac_has(.oba_ac_get(actual, "columns", TRUE), header, TRUE))
+     identity <- .oba_ac_get(control, "expectedEquipmentId", TRUE)
+-    if (!is.null(identity)) expect_true(.oba_ac_equal(
+-      .oba_ac_array(.oba_ac_get(actual, "equipment_ids", TRUE), TRUE)[[1]], identity))
++    if (!is.null(identity)) {
++      expect_true(.oba_ac_equal(
++        .oba_ac_array(.oba_ac_get(actual, "equipment_ids", TRUE), TRUE)[[1]], identity
++      ))
++    }
+     points <- .oba_ac_array(.oba_ac_get(control, "expectedEquipmentCodepoints", TRUE), TRUE)
+-    if (!is.null(points)) expect_identical(.oba_ac_points(
+-      .oba_ac_array(.oba_ac_get(actual, "equipment_ids", TRUE), TRUE)[[1]], TRUE),
+-      as.integer(vapply(points, .oba_ac_number, 0, lexical = TRUE)))
++    if (!is.null(points)) {
++      expect_identical(
++        .oba_ac_points(
++          .oba_ac_array(.oba_ac_get(actual, "equipment_ids", TRUE), TRUE)[[1]], TRUE
++        ),
++        as.integer(vapply(points, .oba_ac_number, 0, lexical = TRUE))
++      )
++    }
+   }
+ })
+ 
+@@ -34,8 +47,10 @@ test_that("ECON CSV numeric and field-limit controls retain source kinds", {
+   expect_identical(1 / .oba_ac_number(negative_zero, TRUE), -Inf)
+   expect_null(.oba_s6_wire_csv_number(.oba_ac_string(1633L)))
+   expect_length(.oba_s6_wire_csv_reader(strrep("x", 131072L))$read_record(), 1L)
+-  actual <- tryCatch(.oba_econ_csv_frame(paste0("timestamp_utc,x\n",
+-    "2026-01-01T00:00:00Z,", strrep("x", 131073L))), oba_economizer_error = identity)
++  actual <- tryCatch(.oba_econ_csv_frame(paste0(
++    "timestamp_utc,x\n",
++    "2026-01-01T00:00:00Z,", strrep("x", 131073L)
++  )), oba_economizer_error = identity)
+   expect_s3_class(actual, "oba_economizer_error")
+   expect_identical(unclass(actual)$code, "invalid_input")
+ })
+diff --git a/packages/r/tests/testthat/test-economizer-native.R b/packages/r/tests/testthat/test-economizer-native.R
+index 33ad1a6c..175d3e93 100644
+--- a/packages/r/tests/testthat/test-economizer-native.R
++++ b/packages/r/tests/testthat/test-economizer-native.R
+@@ -1,14 +1,18 @@
+ econ_literal_packet <- function() {
+   jsonlite::fromJSON(test_path("..", "fixtures", "economizer", "hand-controls.json"),
+-    simplifyVector = FALSE)
++    simplifyVector = FALSE
++  )
+ }
+ 
+ test_that("six handwritten predicates satisfy preimplementation hand lemmas", {
+-  predicates <- list(.oba_econ_predicate_1, .oba_econ_predicate_2, .oba_econ_predicate_3,
+-    .oba_econ_predicate_4, .oba_econ_predicate_5, .oba_econ_predicate_6)
++  predicates <- list(
++    .oba_econ_predicate_1, .oba_econ_predicate_2, .oba_econ_predicate_3,
++    .oba_econ_predicate_4, .oba_econ_predicate_5, .oba_econ_predicate_6
++  )
+   for (control in econ_literal_packet()$predicateControls) {
+     expect_identical(predicates[[control$rule]](control$row, control$parameters), control$expected,
+-      info = control$id)
++      info = control$id
++    )
+   }
+ })
+ 
+@@ -17,10 +21,14 @@ test_that("passive weather reduces independently and respects inclusive source a
+   ticks <- function(values) lapply(values, .oba_source_clock_float)
+   numbers <- function(values) vapply(values, function(x) if (is.null(x)) NA_real_ else x, 0)
+   roles <- c("weather_service_air_temperature", "weather_service_air_dew_point_temperature")
+-  frame <- list(ticks = ticks(control$weatherSeconds),
+-    columns = stats::setNames(list(numbers(control$db), numbers(control$dp)), roles))
+-  history <- list(ticks = ticks(control$historySeconds),
+-    columns = stats::setNames(rep(list(rep(NA_real_, 4L)), 2L), roles))
++  frame <- list(
++    ticks = ticks(control$weatherSeconds),
++    columns = stats::setNames(list(numbers(control$db), numbers(control$dp)), roles)
++  )
++  history <- list(
++    ticks = ticks(control$historySeconds),
++    columns = stats::setNames(rep(list(rep(NA_real_, 4L)), 2L), roles)
++  )
+   actual <- .oba_econ_fill_weather(history, .oba_econ_weather(frame))
+   expect_identical(actual$columns[[roles[1]]], numbers(control$expectedDB))
+   expect_identical(actual$columns[[roles[2]]], numbers(control$expectedDP))

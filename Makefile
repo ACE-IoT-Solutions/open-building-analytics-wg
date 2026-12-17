@@ -1,7 +1,7 @@
-.PHONY: lint test conformance conformance-profiles web wasm python rust sql cards axon cdl
+.PHONY: lint test conformance conformance-profiles conformance-cw-primary web wasm python rust sql cards axon cdl
 
 OBA_CDL_CLI ?= cdl
-PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json))
+PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json)) $(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json)
 
 lint:
 	uv run python scripts/sync_rust_package.py --check
@@ -87,6 +87,12 @@ conformance-profiles:
 	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-minimum-oa-postgres-16b34032-v1 --out conformance/profile-results/oa1-rust.json
 	uv run python -m open_building_analytics.conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-python.json
 	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-rust.json
+
+	uv run python scripts/cw_primary/profile_availability.py --run
+
+conformance-cw-primary:
+	uv run python -m open_building_analytics.conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-python.json
+	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-rust.json
 
 wasm:
 	bash scripts/build-wasm.sh

@@ -10,6 +10,7 @@ from typing import Any
 
 from conformance.profiles import (
     MINIMUM_OA,
+    CONDENSER_WATER,
     CHILLED_WATER,
     SZVAV,
     membership,
@@ -22,6 +23,12 @@ from conformance.unitary_szvav import native_cases, compare
 def run(
     root, profile_id, language, *, rust_cli=None, evaluator=None
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if profile_id == CONDENSER_WATER:
+        if evaluator is not None:
+            raise ValueError("CW primary requires its actual native public API")
+        from conformance.condenser_water import run as run_cw
+
+        return run_cw(root, language, rust_cli=rust_cli)
     if profile_id == CHILLED_WATER:
         if evaluator is not None:
             raise ValueError("CHW profile requires its actual native public API")

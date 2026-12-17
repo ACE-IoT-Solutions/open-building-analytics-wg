@@ -1,0 +1,331 @@
+{
+  "format": "cw3-pinned-parser-dtype-hand-v1",
+  "scope": "BEFORE any new original/native calls; no detector/generator/83 replay",
+  "pandasSourceGit": "3dcc6fbbbebc5e85dd3e83fe49b382ca7735cae1",
+  "fastFloatArchiveSha256": "76f958dd97b1cf4d8862d1f0986a47d4bdfa8845252bae15ef0f40de3b95961f",
+  "cases": [
+    {
+      "id": "plus-legacy-versus-standard",
+      "target": "pandas.to_numeric",
+      "dtype": "object",
+      "values": [
+        "0.100000000000000014",
+        "+0.100000000000000014"
+      ],
+      "expected": {
+        "dtype": "float64",
+        "values": [
+          {
+            "hex": "0x1.999999999999bp-4",
+            "decimal": "0.10000000000000002"
+          },
+          {
+            "hex": "0x1.999999999999ap-4",
+            "decimal": "0.1"
+          }
+        ]
+      },
+      "basis": {
+        "source": "tokenizer.cpp2087\u20132145/2180\u20132304; fast_float general lacks allow_leading_plus",
+        "exactInputRatio": [
+          50000000000000007,
+          500000000000000000
+        ],
+        "legacyFirst17Digits": 10000000000000001,
+        "legacyNumeratorBinary64": {
+          "hex": "0x1.1c37937e08000p+53",
+          "decimal": "1e+16"
+        },
+        "legacyDenominatorBinary64": {
+          "hex": "0x1.6345785d8a000p+56",
+          "decimal": "1e+17"
+        },
+        "rounding": "nearest exact rational for fast path; nearest integer-to-binary64 then source division for plus fallback"
+      }
+    },
+    {
+      "id": "parameter-float-plus-remains-correctly-rounded",
+      "target": "CPython.float",
+      "values": [
+        "0.100000000000000014",
+        "+0.100000000000000014"
+      ],
+      "expected": {
+        "values": [
+          {
+            "hex": "0x1.999999999999bp-4",
+            "decimal": "0.10000000000000002"
+          },
+          {
+            "hex": "0x1.999999999999bp-4",
+            "decimal": "0.10000000000000002"
+          }
+        ]
+      },
+      "basis": "CPython correctly-rounded decimal conversion accepts plus; distinct from pandas leading-plus legacy fallback"
+    },
+    {
+      "id": "ascii-space-versus-inf-untrimmed-special",
+      "target": "pandas.to_numeric",
+      "dtype": "object",
+      "values": [
+        " \t1.5\r\n",
+        "\u00a01.5",
+        "1.5\u00a0",
+        "Inf",
+        " Inf",
+        "Inf ",
+        "+infinity",
+        "-INF"
+      ],
+      "expected": {
+        "dtype": "float64",
+        "values": [
+          {
+            "hex": "0x1.8000000000000p+0",
+            "decimal": "1.5"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "hex": "inf",
+            "decimal": "inf"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "hex": "inf",
+            "decimal": "inf"
+          },
+          {
+            "hex": "-inf",
+            "decimal": "-inf"
+          }
+        ]
+      },
+      "basis": "ASCII whitespace in precise parser; floatify special fallback checks ORIGINAL full raw bytes/length, with optional sign, case-insensitive inf/infinity only"
+    },
+    {
+      "id": "embedded-nul-unicode-digits-other-syntax",
+      "target": "pandas.to_numeric",
+      "dtype": "object",
+      "values": [
+        "12\u0000bad",
+        "12\u0000",
+        "\u0661\u0662",
+        "\uff11\uff12",
+        "1_2",
+        "0x1",
+        "NaN"
+      ],
+      "expected": {
+        "dtype": "float64",
+        "values": [
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          },
+          {
+            "classification": "nan"
+          }
+        ]
+      },
+      "basis": "to_double requires p_end==full supplied end including NUL; ascii-digit grammar; no underscores/hex; failed floatify coerce\u2192NaN"
+    },
+    {
+      "id": "range-overflow-underflow-retains-IEEE-class",
+      "target": "pandas.to_numeric",
+      "dtype": "object",
+      "values": [
+        "1e400",
+        "-1e400",
+        "1e-1000",
+        "-1e-1000"
+      ],
+      "expected": {
+        "dtype": "float64",
+        "values": [
+          {
+            "hex": "inf",
+            "decimal": "inf"
+          },
+          {
+            "hex": "-inf",
+            "decimal": "-inf"
+          },
+          {
+            "hex": "0x0.0p+0",
+            "decimal": "0.0"
+          },
+          {
+            "hex": "-0x0.0p+0",
+            "decimal": "-0.0"
+          }
+        ]
+      },
+      "basis": "fast_float_strtod treats result_out_of_range as valid; correctly rounded infinity/signed-zero results remain; no global finite rejection"
+    },
+    {
+      "id": "integer-text-zero-kind-and-sign",
+      "target": "pandas.to_numeric",
+      "dtype": "object",
+      "values": [
+        "-0",
+        "0"
+      ],
+      "expected": {
+        "dtype": "int64",
+        "values": [
+          0,
+          0
+        ]
+      },
+      "basis": "maybe_int set with no decimal/exponent; int(text) and selected integer buffer discard sign"
+    },
+    {
+      "id": "float-seen-retains-negative-zero-buffer",
+      "target": "pandas.to_numeric",
+      "dtype": "object",
+      "values": [
+        "-0",
+        "0.0"
+      ],
+      "expected": {
+        "dtype": "float64",
+        "values": [
+          {
+            "hex": "-0x0.0p+0",
+            "decimal": "-0.0"
+          },
+          {
+            "hex": "0x0.0p+0",
+            "decimal": "0.0"
+          }
+        ]
+      },
+      "basis": "second decimal token sets seen.float; returns float buffer with first negative-zero fval"
+    },
+    {
+      "id": "integer-object-overflow-is-not-text-inf",
+      "target": "pandas.to_numeric",
+      "dtype": "object",
+      "values": [
+        114813069527425452423283320117768198402231770208869520047764273682576626139237031385665948631650626991844596463898746277344711896086305533142593135616665318539129989145312280000688779148240044871428926990063486244781615463646388363947317026040466353970904996558162398808944629605623311649536164221970332681344168908984458505602379484807914058900934776500429002716706625830522008132236281291761267883317206598995396418127021779858404042159853183251540889433902091920554957783589672039160081957216630582755380425583726015528348786419432054508915275783882625175435528800822842770817965453762184851149029376
+      ],
+      "expected": {
+        "exceptionClass": "OverflowError"
+      },
+      "basis": "lib.pyx integer branch assigns directly into double array outside floatify/coerce exception handling; CPython integer\u2192binary64 overflow; unlike text fast_float range result"
+    },
+    {
+      "id": "nullable-boolean-no-missing",
+      "target": "original._series_on",
+      "dtype": "boolean",
+      "values": [
+        true,
+        false
+      ],
+      "expected": {},
+      "basis": "Observation-only: close fillna0 no-missing validation/dtype boundary before implementing native BooleanArray behavior"
+    },
+    {
+      "id": "nullable-boolean-physical-whole-priority",
+      "target": "original.pandas_rule_result",
+      "frame": {
+        "rows": 6,
+        "stepSeconds": 300,
+        "water": 15.0,
+        "wetbulb": 5.0,
+        "fan": 1.0,
+        "parameters": {
+          "confirm_min": 15
+        },
+        "runProofResolved": true,
+        "sourceRuleId": "CW-APR-1",
+        "pumpDtype": "boolean",
+        "pump": [
+          true,
+          null,
+          true,
+          true,
+          true,
+          true
+        ],
+        "resolvedDtype": "float64",
+        "resolved": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "expected": {},
+      "basis": "Observation-only whole boundary: quality runs before inner scientific try; do not infer whole ERROR/escaping ABI from isolated _series_on TypeError"
+    },
+    {
+      "id": "nullable-boolean-resolved-inside-try",
+      "target": "original.pandas_rule_result",
+      "frame": {
+        "rows": 6,
+        "stepSeconds": 300,
+        "water": 15.0,
+        "wetbulb": 5.0,
+        "fan": 1.0,
+        "parameters": {
+          "confirm_min": 15
+        },
+        "runProofResolved": true,
+        "sourceRuleId": "CW-APR-1",
+        "pumpDtype": "float64",
+        "pump": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resolvedDtype": "boolean",
+        "resolved": [
+          true,
+          null,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "expected": {
+        "runnerStatus": "ERROR",
+        "notesContains": "TypeError: Invalid value '0' for dtype 'boolean'"
+      },
+      "basis": "operating_status absent from q_roles; healthy float physical gate leaves5/6 active; resolved proof fillna0 inside try reproduces independently observed isolated BooleanArray fill refusal and is caught"
+    }
+  ],
+  "declaredCases": 9,
+  "observationOnly": 2
+}

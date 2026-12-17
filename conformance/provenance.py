@@ -109,15 +109,21 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         economizer_runtime = {
             "python": package / "src/open_building_analytics/economizer_screening",
             "rust": package / "crates/oba-rules/src/economizer_screening",
+            "r": package / "inst/economizer",
         }.get(language)
         if economizer_runtime is not None:
             paths.extend(economizer_runtime.rglob("*.json"))
         schedule_runtime = {
             "python": package / "src/open_building_analytics/schedule_runtime",
             "rust": package / "crates/oba-rules/src/schedule_runtime",
+            "r": package / "inst/schedule-reset",
         }.get(language)
         if schedule_runtime is not None:
             paths.extend(schedule_runtime.rglob("*.json"))
+        if language == "r":
+            snapshot = package / "conformance/_generated/source-profile-fixtures.json"
+            if snapshot.is_file():
+                paths.append(snapshot)
         fcu_runtime = {
             "python": package / "src/open_building_analytics/unitary_fcu",
             "rust": package / "crates/oba-rules/src/unitary_fcu",

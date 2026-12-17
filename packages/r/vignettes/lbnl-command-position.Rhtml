@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read an AHU illustration, check its limits, and run a separate native example</title>
+<!--
+%\VignetteIndexEntry{LBNL AHU observations and a separate native FC13 walkthrough}
+%\VignetteEngine{knitr::knitr}
+%\VignetteEncoding{UTF-8}
+-->
+</head>
+<body>
+<h1>AHU observations and a native R walkthrough</h1>
+<p>This example reads the packaged LBNL/PNNL simulation extract, checks its source
+pins, and plots supply temperature and cooling command versus recorded position.
+It then checks what evidence a complete FC13 assessment would require. That check
+stops the LBNL workflow before native evaluation. A separate original independent
+FC13 example demonstrates the R API from input to result.</p>
+<p>These are educational reference screening examples, not commissioned controls,
+a detector benchmark, or field validation. The published stuck-position scenario
+is a source label, not an output computed by this package.</p>
+
+<!--begin.rcode setup, include=FALSE
+knitr::opts_chunk$set(cache = FALSE, dev = "svg", fig.width = 8, fig.height = 4)
+# Keep the actual SVG bytes inside installed HTML; no figure directory is required.
+escape_attribute <- function(value) {
+  value <- gsub("&", "&amp;", value, fixed = TRUE)
+  value <- gsub("<", "&lt;", value, fixed = TRUE)
+  value <- gsub(">", "&gt;", value, fixed = TRUE)
+  gsub('"', "&quot;", value, fixed = TRUE)
+}
+knitr::knit_hooks$set(plot = function(path, options) {
+  stopifnot(length(path) == 1L, grepl("[.]svg$", path))
+  alternative <- options$fig.alt
+  caption <- options$fig.cap
+  stopifnot(is.character(alternative), length(alternative) == 1L, !is.na(alternative))
+  stopifnot(is.character(caption), length(caption) == 1L, !is.na(caption))
+  uri <- knitr::image_uri(path)
+  pin <- digest::digest(file = path, algo = "sha256")
+  paste0(
+    '<figure><img src="', uri, '" alt="', escape_attribute(alternative),
+    '" data-source-svg-sha256="', pin, '"/><figcaption>',
+    escape_attribute(caption), "</figcaption></figure>\n"
+  )
+})
+library(openbuildinganalytics)
+folder <- system.file("extdata", "lbnl-sdahu", package = "openbuildinganalytics", mustWork = TRUE)
+provenance_path <- file.path(folder, "provenance.json")
+stopifnot(identical(
+  digest::digest(file = provenance_path, algo = "sha256"),
+  "3c78258cf855fb3e1acb5d1d202b98e976755eb761496cc5b4984708ea96e45e"
+))
+provenance <- jsonlite::fromJSON(provenance_path, simplifyVector = FALSE)
+for (name in names(provenance$files)) {
+  path <- file.path(folder, name)
+  stopifnot(identical(
+    digest::digest(file = path, algo = "sha256"), provenance$files[[name]]$sha256
+  ))
+}
+end.rcode-->
+
+<h2>1. Read the attributed observations</h2>
+<p>The crop contains 240 one-minute observations from July 5, 2018, selected after
+inspection for a visible command/position pattern. It is simulated single-duct
+AHU data, not measured field telemetry. The paired member is a reference source
+scenario; no native healthy/pass label is inferred from it.</p>
+<p>The raw CSVs retain complete literal source rows and headers. The plot CSVs are
+existing pinned derivatives: they select channels, retain source-clock strings,
+add an elapsed axis, convert Fahrenheit with (F - 32) * 5 / 9, and convert actuator
+fractions to percent with 100 * x. No interpolation or missing-data fill is added.
+The full annual members and source PDF are not bundled.</p>
+
+<!--begin.rcode read-observations
+read_observations <- function(name) {
+  read.csv(file.path(folder, name),
+    check.names = FALSE, stringsAsFactors = FALSE,
+    colClasses = c("character", rep("numeric", 8L))
+  )
+}
+reference <- read_observations("baseline-plot-observations.csv")
+scenario <- read_observations("fault-plot-observations.csv")
+stopifnot(nrow(reference) == 240L, nrow(scenario) == 240L)
+stopifnot(identical(
+  reference$source_timestamp_unqualified,
+  scenario$source_timestamp_unqualified
+))
+stopifnot(identical(reference$elapsed_seconds, scenario$elapsed_seconds))
+head(scenario[c(
+  "source_timestamp_unqualified", "elapsed_seconds",
+  "supply_temperature_C", "cooling_command_percent",
+  "cooling_feedback_percent"
+)])
+end.rcode-->
+
+<p><strong>The source clock has no declared UTC offset.</strong> The Chicago
+location does not establish CST/CDT, DST, or an absolute instant. We retain the
+literal source strings and plot elapsed minutes from the first source row.
+There is no fabricated <code>timestamp_utc</code> column.</p>
+
+<h2>2. Plot the quantities that are actually present</h2>
+<p>The first plot compares supply temperature with its target. The second separates
+the cooling command from recorded valve position. Recorded position is not a
+fallback for controller command; FC13 does not itself compare those two channels.</p>
+
+<!--begin.rcode temperature, echo=TRUE, fig.cap="Pinned simulation crop: supply temperature and target on a relative source-clock axis.", fig.alt="Supply temperature in the published stuck-position scenario is above its target, while the paired reference source tracks the target. No detector output is shown."
+minutes <- scenario$elapsed_seconds / 60
+limits <- range(c(
+  scenario$supply_temperature_C, reference$supply_temperature_C,
+  scenario$supply_setpoint_C
+))
+plot(minutes, scenario$supply_temperature_C,
+  type = "l", col = "#9a3412",
+  ylim = limits, xlab = "Elapsed source-clock minutes", ylab = "Temperature (degC)"
+)
+lines(minutes, reference$supply_temperature_C, col = "#1d4ed8", lty = 2)
+lines(minutes, scenario$supply_setpoint_C, col = "#111827", lty = 3)
+legend("topright", c("Published stuck-position scenario", "Reference source", "Target"),
+  col = c("#9a3412", "#1d4ed8", "#111827"), lty = c(1, 2, 3), bty = "n"
+)
+end.rcode-->
+
+<!--begin.rcode actuator, echo=TRUE, fig.cap="Command and recorded position remain distinct quantities; scenario names are source labels.", fig.alt="The published scenario has 100 percent cooling command and recorded position at 25 percent. The reference command and position modulate together. This is observational evidence, not a rule result."
+plot(minutes, scenario$cooling_command_percent,
+  type = "l", ylim = c(0, 105),
+  col = "#9a3412", xlab = "Elapsed source-clock minutes", ylab = "Command / position (%)"
+)
+lines(minutes, scenario$cooling_feedback_percent, col = "#9a3412", lty = 2)
+lines(minutes, reference$cooling_command_percent, col = "#1d4ed8", lty = 3)
+lines(minutes, reference$cooling_feedback_percent, col = "#1d4ed8", lty = 4)
+legend("right",
+  c("Scenario command", "Scenario position", "Reference command", "Reference position"),
+  col = c("#9a3412", "#9a3412", "#1d4ed8", "#1d4ed8"), lty = 1:4, bty = "n"
+)
+end.rcode-->
+
+<h2>3. Check whether a native assessment is justified</h2>
+<p>The manifest identifies <code>SF_SPD_DM</code> as fan status,
+<code>CHWC_VLV_DM</code> as cooling command and <code>CHWC_VLV</code> as recorded
+position. Do not substitute fan command for status. The available channels can
+illustrate FC13's named operands, but they do not establish all assessment gates.</p>
+
+<!--begin.rcode assessment-closure
+assessment_evidence <- data.frame(
+  requirement = c(
+    "Own supply temperature and target", "Own cooling command",
+    "Own fan status", "Qualified UTC clock", "Supported operating-state evidence",
+    "Latest actual mode changes across all served groups"
+  ),
+  available = c(TRUE, TRUE, TRUE, FALSE, FALSE, FALSE)
+)
+assessment_evidence
+assessment_ready <- all(assessment_evidence$available)
+stopifnot(!assessment_ready)
+end.rcode-->
+
+<p>This table is an authoring-evidence check, not an output from a native detector.
+The vignette does not call <code>oba_run()</code> on these LBNL observations.
+Heating-command and qualified MaxRA-P evidence are absent; present damper values
+alone do not establish the required operating state. <code>SYS_CTL</code> is
+occupancy, not each served group's latest mode-change time. We do not infer
+structural absence from the simplified source schematic.</p>
+<p>No LBNL raw/confirmed series, fault duration, or complete assessment is supplied.
+Missing evidence is not healthy FALSE. Wider matching-condition field evidence,
+blind detection performance and threshold calibration remain open.</p>
+
+<h2>4. Run the same rule on a separate independent hand example</h2>
+<p>The following four-row input is the existing canonical
+<code>g36.mzvav.fc13/fault</code> vector. It is <strong>not LBNL data</strong>.
+Its original authors explicitly supplied UTC, state 3, fan proof, mode-change
+facts and parameter overrides. Those facts are not copied into the LBNL crop.
+The original input, parameters and expected file are bundled byte-for-byte.</p>
+
+<!--begin.rcode native-fixture
+id <- "g36.mzvav.fc13"
+card <- oba_describe(id)
+stopifnot(card$implementations$r$status %in% c("implemented", "verified"))
+fixture_folder <- file.path(folder, "independent-fc13-fault")
+case <- jsonlite::fromJSON(file.path(fixture_folder, "case.json"), simplifyVector = FALSE)
+expected <- jsonlite::fromJSON(file.path(fixture_folder, "expected.json"), simplifyVector = FALSE)
+input <- read.csv(file.path(fixture_folder, "input.csv"),
+  check.names = FALSE,
+  stringsAsFactors = FALSE
+)
+input$timestamp_utc <- as.POSIXct(input$timestamp_utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+stopifnot(!anyNA(input$timestamp_utc))
+result <- oba_run_with_diagnostics(id, input, params = case$params)
+result
+attr(result, "summary")
+end.rcode-->
+
+<p>The original hand derivation uses supply temperature 30 degC, target 20 degC,
+allowance 1 K and current cooling command 100%. It sets the supply smoothing
+window to zero for this small example. Raw is true from the first row; 120 seconds
+of confirmation first completes at the third row. Only the next supported interval
+contributes fault duration. The final observation invents no trailing hold.</p>
+
+<!--begin.rcode original-expectations
+stopifnot(identical(as.logical(result$raw), unlist(expected$raw)))
+stopifnot(identical(as.logical(result$confirmed), unlist(expected$confirmed)))
+actual_summary <- attr(result, "summary")
+stopifnot(is.list(actual_summary), setequal(names(actual_summary), names(expected$summary)))
+stopifnot(!anyDuplicated(names(actual_summary)))
+for (name in names(expected$summary)) {
+  actual <- actual_summary[[name]]
+  original <- expected$summary[[name]]
+  if (is.numeric(actual) && is.numeric(original)) {
+    stopifnot(identical(as.double(actual), as.double(original), num.eq = FALSE))
+  } else {
+    stopifnot(identical(actual, original))
+  }
+}
+end.rcode-->
+
+<!--begin.rcode fixture-result, fig.cap="Separate authored four-row contract example; these Boolean series are not LBNL assessments.", fig.alt="Independent fixture only: raw is true at all four rows; confirmation becomes true at minute two after the declared 120 second delay."
+fixture_minutes <- as.numeric(difftime(
+  result$timestamp_utc, result$timestamp_utc[1], units = "mins"
+))
+plot(fixture_minutes, as.integer(result$raw),
+  type = "s", ylim = c(-0.1, 1.1),
+  xlab = "Authored fixture elapsed minutes (not LBNL)", ylab = "Boolean result",
+  yaxt = "n", col = "#111827"
+)
+axis(2, at = c(0, 1), labels = c("FALSE", "TRUE"))
+lines(fixture_minutes, as.integer(result$confirmed), type = "s", col = "#166534", lty = 2)
+legend("bottomright", c("Raw", "Confirmed"),
+  col = c("#111827", "#166534"), lty = c(1, 2), bty = "n"
+)
+end.rcode-->
+
+<h2>Source, license and reuse</h2>
+<p>Lawrence Berkeley National Laboratory / Pacific Northwest National Laboratory,
+LBNL FDD Data Sets, DOI <a href="https://doi.org/10.25984/1881324">10.25984/1881324</a>,
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+The original inventory prints a different DOI (10.25984/1881321); the pinned
+manifest preserves that discrepancy. The source landing page is
+<a href="https://faultdetection.lbl.gov/dataset/simulated-sd-ahu/">Simulated single-duct AHU</a>.
+Crops, relative-axis addition, column selection and unit conversions are described
+above and in the bundled manifest. The window was selected after inspection.
+Original OBA teaching prose and the separate hand vector retain their existing
+attribution. No upstream download is performed while building this vignette.</p>
+</body>
+</html>

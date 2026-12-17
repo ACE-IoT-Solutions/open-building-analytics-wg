@@ -41,7 +41,8 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
     expect_null(cards[[i]]$implementations$r$reason)
   }
   unavailable_aircx <- if (admitted) character() else aircx
-  expect_length(catalog, 118L)
+  cw3 <- paste0("openfdd.", c("cw-fan-1", "cw-apr-1", "cw-opt-1"))
+  expect_length(catalog, 121L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
@@ -57,18 +58,53 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
   expect_true(screening_staged || screening_admitted,
     info = "Screening admission must be one exact complete batch"
   )
-  expect_length(native, (if (admitted) 79L else 62L) + if (screening_admitted) 6L else 0L)
   unavailable_screening <- if (screening_admitted) character() else screening
   economizer <- paste0("openfdd.econ-", 1:6)
   reset_trim <- paste0("openfdd.", c("reset-1", "trim-1"))
   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
+  closed_source_batch <- function(ids) {
+    records <- lapply(ids, oba_describe)
+    statuses <- vapply(records, function(card) card$implementations$r$status, "")
+    staged <- all(statuses == "not_implemented") &&
+      all(vapply(records, function(card) is.null(card$implementations$r$path), FALSE))
+    active <- all(statuses == "implemented") && all(vapply(seq_along(ids), function(i) {
+      capability <- records[[i]]$implementations$r
+      identical(capability$path, paste0("packages/r/R/", sub("^openfdd[.]", "", ids[i]), ".R")) &&
+        identical(capability$expressible, TRUE) && "reason" %in% names(capability) &&
+        is.null(capability$reason)
+    }, FALSE))
+    expect_true(staged || active,
+                info = "New source admission requires a closed exact six-card batch")
+    if (active) ids else character()
+  }
+  active_economizer <- closed_source_batch(economizer)
+  active_schedule_reset <- closed_source_batch(c(schedule, reset_trim))
+  unavailable_economizer <- setdiff(economizer, active_economizer)
+  unavailable_schedule_reset <- setdiff(c(schedule, reset_trim), active_schedule_reset)
+  expected_count <- (if (admitted) 79L else 62L) + (if (screening_admitted) 6L else 0L) +
+    length(active_economizer) + length(active_schedule_reset)
+  expect_length(native, expected_count)
   expect_setequal(
     setdiff(catalog, native),
     c(
-      "openfdd.oa-1", "openfdd.chw-1", unitary, unavailable_screening, unavailable_aircx,
-      economizer, reset_trim, schedule
+      "openfdd.oa-1", "openfdd.chw-1", cw3, unitary, unavailable_screening, unavailable_aircx,
+      unavailable_economizer, unavailable_schedule_reset
     )
   )
+  for (id in cw3) {
+    card <- oba_describe(id)
+    capability <- card$implementations$r
+    expect_identical(card$specVersion, "0.7.0")
+    expect_identical(capability$status, "not_implemented")
+    expect_null(capability$path)
+    selected <- capability$profiles[["openfdd-condenser-water-pandas-16b34032-v1"]]
+    expect_identical(selected$status, "not_implemented")
+    expect_null(selected$path)
+    expect_identical(selected$outputContractId, "oba-cw3-primary-source-samples-v1")
+    expect_error(oba_run(id, stop("payload forced"), stop("params forced")),
+      class = "oba_not_implemented"
+    )
+  }
   expect_true(all(native %in% catalog))
   expect_true(all(apar %in% native))
   expect_true(all(vpacc %in% native))
@@ -81,7 +117,9 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
       )
     }
   }
-  for (id in c(unavailable_aircx, schedule, "openfdd.chw-1")) {
+  unavailable_batch <- c(unavailable_aircx, unavailable_economizer,
+                         unavailable_schedule_reset, "openfdd.chw-1", cw3)
+  for (id in unavailable_batch) {
     card <- oba_describe(id)
     expect_identical(card$implementations$r$status, "not_implemented")
     expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")

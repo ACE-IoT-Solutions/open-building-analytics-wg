@@ -5,6 +5,7 @@ mod aircx_conformance;
 mod apar;
 mod artifact;
 mod chilled_water;
+mod condenser_water;
 mod economizer;
 mod economizer_conformance;
 mod mapping_json;
@@ -131,6 +132,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) == Some("aircx") {
         aircx::run(option);
+        return Ok(());
+    }
+    if args.get(1).map(String::as_str) == Some("condenser-water") {
+        let id = option("--rule").ok_or("condenser-water requires --rule")?;
+        condenser_water::run(&id, option("--request").as_deref())?;
         return Ok(());
     }
     if args.get(1).map(String::as_str) == Some("chilled-water") {
@@ -268,7 +274,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.get(1).map(String::as_str) != Some("conformance") {
         return Err(
-            "Usage: oba-cli run --rule ID --input CSV --map JSON | list | describe --rule ID | chilled-water --rule ID --request JSON | schedule-runtime --rule ID [--request JSONL] | reset-trim --rule ID --request JSON | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
+            "Usage: oba-cli run --rule ID --input CSV --map JSON | list | describe --rule ID | condenser-water --rule ID --request JSON | chilled-water --rule ID --request JSON | schedule-runtime --rule ID [--request JSONL] | reset-trim --rule ID --request JSON | vpacc --rule ID --request JSON | aircx --rule ID --request JSON | apar --rule ID --input CSV --binding JSON [--params JSON] | screening --rule ID --input CSV --binding JSON [--params JSON] | conformance --rules GLOB --out FILE".into(),
         );
     }
     let pattern = glob::Pattern::new(&option("--rules").unwrap_or("*".into()))?;

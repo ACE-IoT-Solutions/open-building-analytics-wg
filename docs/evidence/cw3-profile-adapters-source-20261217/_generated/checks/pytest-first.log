@@ -1,0 +1,642 @@
+F.......FFFFFFFFF..                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_unavailable_closed21_seven_own_each_six_disjoint_cells __________
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_unavailable_closed21_seve0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b476520>
+
+    def test_unavailable_closed21_seven_own_each_six_disjoint_cells(context, monkeypatch):
+>       manifest, reference = membership(context)
+                              ^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_unavailable_closed21_seve0')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+_______ test_report_metadata_positive_disjoint_scopes_and_real_freshness _______
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_report_metadata_positive_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b4763f0>
+
+    def test_report_metadata_positive_disjoint_scopes_and_real_freshness(context, monkeypatch):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_report_metadata_positive_0')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+__ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[missing] __
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3d8830>
+change = 'missing'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete0')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+_ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[duplicate] _
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b6456a0>
+change = 'duplicate'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete1')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+__ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[foreign] __
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b645bf0>
+change = 'foreign'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete2')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+_ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[wrong-level] _
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b64da50>
+change = 'wrong-level'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete3')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+_ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[bool-level] _
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b64e350>
+change = 'bool-level'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete4')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+_ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[pass-with-diff] _
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b5936b0>
+change = 'pass-with-diff'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete5')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+_ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[foreign-profile] _
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b593110>
+change = 'foreign-profile'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete6')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+____ test_reports_reject_incomplete_cross_profile_or_inflated_evidence[sql] ____
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3c6970>
+change = 'sql'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "missing",
+            "duplicate",
+            "foreign",
+            "wrong-level",
+            "bool-level",
+            "pass-with-diff",
+            "foreign-profile",
+            "sql",
+        ],
+    )
+    def test_reports_reject_incomplete_cross_profile_or_inflated_evidence(context, monkeypatch, change):
+>       report = mechanics_report(context, monkeypatch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_condenser_water_profiles.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/test_condenser_water_profiles.py:122: in mechanics_report
+    manifest, reference = membership(root)
+                          ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1748/test_reports_reject_incomplete7')
+
+    def membership(root: Path):
+        """Accept exact unavailable or qualified metadata; neither implies execution."""
+        native = contract(root)
+        registry = loads((root / REGISTRY).read_bytes())
+        jsonschema.validate(registry, loads((root / "spec/profile-registry.schema.json").read_bytes()))
+        reference = registry["profiles"].get(PROFILE)
+        if not isinstance(reference, dict) or reference.get("path") != MANIFEST:
+            raise ValueError("CW primary named registry reference differs")
+        raw = checked(root, reference, False)
+        if sha(raw) not in {UNAVAILABLE_MANIFEST, native["qualifiedMembership"]["sha256"]}:
+            raise ValueError("CW primary exact closed manifest drift")
+        manifest = loads(raw)
+        jsonschema.validate(
+            manifest, loads((root / "spec/profile-membership-v3.schema.json").read_bytes())
+        )
+        expected = {
+            (rule, rule.removeprefix("openfdd.") + "--" + kind) for rule in RULES for kind in KINDS
+        }
+        keys = [(item["ruleId"], item["caseId"]) for item in manifest["cases"]]
+        if (
+            manifest["profileId"] != PROFILE
+            or manifest["transportId"] != TRANSPORT
+            or manifest["authorityId"] != AUTHORITY
+            or manifest["outputContractId"] != OUTPUT
+            or manifest["conformanceLevel"] != 2
+            or manifest["seriesSemantics"] != SERIES
+            or manifest["family"] != "openfdd"
+            or len(keys) != 21
+            or set(keys) != expected
+        ):
+>           raise ValueError("CW primary missing/duplicate/cross-profile membership")
+E           ValueError: CW primary missing/duplicate/cross-profile membership
+
+conformance/condenser_water_protocol.py:107: ValueError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_condenser_water_profiles.py::test_unavailable_closed21_seven_own_each_six_disjoint_cells
+FAILED conformance/tests/test_condenser_water_profiles.py::test_report_metadata_positive_disjoint_scopes_and_real_freshness
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[missing]
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[duplicate]
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[foreign]
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[wrong-level]
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[bool-level]
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[pass-with-diff]
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[foreign-profile]
+FAILED conformance/tests/test_condenser_water_profiles.py::test_reports_reject_incomplete_cross_profile_or_inflated_evidence[sql]
+10 failed, 9 passed in 0.89s

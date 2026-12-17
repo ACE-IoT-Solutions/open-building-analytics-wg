@@ -9,6 +9,7 @@ pub mod classifier;
 // Preserve the reviewed primitive implementation; production entry points are documented below.
 /// Dedicated explicit-binding CHW-1 aggregate facade; physical profile unavailable by default.
 pub mod chilled_water;
+pub mod condenser_water;
 pub mod core;
 /// Exact explicit-binding economizer batches; no plotting or streaming projection.
 #[allow(missing_docs)]
@@ -27,6 +28,7 @@ mod chw1_candidate;
 // Private condenser-water source science; no shipped API or capability.
 #[cfg(test)]
 mod cw3_candidate;
+mod cw3_primary_candidate;
 #[allow(missing_docs)]
 /// Reviewed immutable Source batch implementation and primitive evidence APIs.
 pub mod openfdd_profile;
