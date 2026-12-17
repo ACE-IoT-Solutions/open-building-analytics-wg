@@ -155,3 +155,41 @@ def run_hand_stages(repository: Path, output: Path) -> dict:
     }
     (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
+
+
+def run_transition_witness(repository: Path, output: Path) -> dict:
+    """Capture complete original internal counts with the actual production helper."""
+    output.mkdir()
+    packet = json.loads(
+        (repository / "docs/evidence/apar-intake/transition-hour-oracles.json").read_text()
+    )
+    records = []
+    for row in packet["cases"]:
+        if "expectedCount" not in row:
+            continue  # Original unknown-reset case is owned by the full-fold lane.
+        data = {"times": expand(row["times"]), "mode": expand(row["mode"])}
+        expression = """do
+          changes: []; previousMode: null; counts: []
+          data["times"].each((now,index) => do
+            mode: data["mode"][index]
+            changes = obaAparTransitionStep(changes,previousMode,mode,now)
+            previousMode = mode
+            counts = counts.add(changes.size)
+          end)
+          return counts
+        end"""
+        actual = execute(repository, output, row["id"], emit(expression, "data: " + literal(data)))
+        expected = expand(row["expectedCount"])
+        errors = compare(actual, expected)
+        (output / row["id"] / "actual-counts.json").write_text(json.dumps(actual) + "\n")
+        records.append({"id": row["id"], "values": len(actual), "errors": errors})
+        (output / "progress.json").write_text(json.dumps(records, indent=2) + "\n")
+        if errors:
+            raise ValueError("FIRST production transition helper mismatch: " + row["id"])
+    result = {
+        "format": "oba-apar-axon-private-internal-transition-witness-v1",
+        "records": records,
+        "scope": "Both complete original62-value expectedCount arrays; unchanged production diagnostics remain null before3600. Surrounding unknown/reset/cadence behavior belongs to the full-fold hand lane.",
+    }
+    (output / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result

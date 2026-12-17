@@ -46,15 +46,13 @@ obaAparFold: (record,p,binding,frame) => do
       end
       else do
         if (knownSince == null) knownSince = now
+        changes = obaAparTransitionStep(changes,previousMode,mode,now)
         if (previousMode != mode) do
-          if (previousMode != null) changes = changes.add(now)
           modeSince = now
           streakSince = null
           banks = {}
         end
         previousMode = mode
-        cutoff: now - 3600
-        changes = changes.findAll((event) => event > cutoff)
         update: obaAparBankStep(record,p,columns,normalized,index,banks)
         banks = update["banks"]
         values = update["values"]

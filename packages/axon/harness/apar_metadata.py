@@ -21,6 +21,7 @@ ORDER = (
     "predicates_a",
     "predicates_b",
     "banks",
+    "transitions",
     "summary",
     "diagnostics",
     "engine",
