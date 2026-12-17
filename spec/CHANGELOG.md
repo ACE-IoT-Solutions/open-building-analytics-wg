@@ -1,5 +1,21 @@
 # Specification changes
 
+## Unreleased — portable VPACC lexical input boundaries
+
+The [transport amendment](vpacc/transport.md) requires lossless Unicode-scalar
+strings, strict UTF-8, a root-inclusive 127-container budget and the explicit
+25-point White_Space definition. Python previously accepted lone surrogates,
+additional nesting and four extra blank C0 separators. Those inputs now follow
+the shared contract. Valid escaped NUL remains supported; an R host limitation
+cannot redefine it. Typed admission stays lazy and all channel equations remain
+unchanged. R codec qualification is still pending.
+
+This is an explicit lexical compatibility change, not a new card schema or
+response ABI. Retain readable card versions and historical entries below; they
+describe version introduction, not current implementation availability. Before
+the next versioned release, assign its release version and regenerate every
+result report and the matrix. The current reports are not restamped for it.
+
 ## 0.5.0 — additive unavailable minimum-outdoor-air aggregate metadata
 
 Adds an exact OA-1 Level 1 source-aggregate profile with separately versioned
