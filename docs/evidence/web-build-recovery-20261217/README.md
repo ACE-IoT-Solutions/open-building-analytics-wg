@@ -61,3 +61,12 @@ External evidence:
 This is local build/acceptance evidence. It does not publish or deploy the portal,
 close old SZVAV timing failures, or complete the broader workplans. Rules remain
 educational screening references, not commissioned controls.
+
+The exact compiled pkg/dist, all 341 main results, corrected mounted results,
+matching executed native CLI, fixture captures and preparation source are sealed
+in `/tmp/oba-web-shipping-proof-archive-20261217/web-proof.tar.gz`. The archive
+receipt is alongside the logs. All 14,629 payloads were fully reread for
+safe unique regular membership, size and SHA256; the original directories remain.
+Large hand-data expansions remain reproducible from their unchanged pinned
+authority; original native byte witnesses remain in their historical archive.
+No detector was rerun to assemble this proof.
