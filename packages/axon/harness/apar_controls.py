@@ -2,11 +2,12 @@
 
 import json
 from pathlib import Path
+import uuid
 
 from packages.axon.harness.apar_api import APARError, parse_native, verify_card_witness
 from packages.axon.harness.apar_conformance import compare
 from packages.axon.harness.apar_metadata import authority
-from packages.axon.harness.run import execute_script
+from packages.axon.harness.run import ARTIFACTS, execute_script
 from packages.axon.harness.source_transport import literal
 
 
@@ -15,14 +16,22 @@ def execute(repository: Path, output: Path, identity: str, script: str):
     target = output / identity
     target.mkdir()
     (target / "request.axon").write_text(script)
-    stdout = execute_script(
-        script,
-        label="apar-control-" + identity,
-        library=True,
-        repository=repository,
-        isolated_inputs=False,
-        output_error_parser=parse_native,
-    )
+    label = "apar-control-" + identity + "-" + uuid.uuid4().hex
+    (target / "invocation.json").write_text(json.dumps({"label": label}) + "\n")
+    try:
+        stdout = execute_script(
+            script,
+            label=label,
+            library=True,
+            repository=repository,
+            isolated_inputs=False,
+            output_error_parser=parse_native,
+        )
+    finally:
+        for suffix in ("stdout", "stderr"):
+            saved = ARTIFACTS / "generated" / (label + "-" + suffix + ".log")
+            if saved.is_file():
+                (target / (suffix + ".txt")).write_bytes(saved.read_bytes())
     (target / "stdout.txt").write_text(stdout)
     return parse_native(stdout)
 
