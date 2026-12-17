@@ -1,0 +1,19 @@
+{
+  "status": "FROZEN_BEFORE_ECON_CSV_SOURCE_OR_CALLS",
+  "authority": "conformance/economizer.py read_frame/number; source CSV dialect reused from the owned S6 scanner only",
+  "controls": [
+    {"id":"empty-unmapped-header","csv":"timestamp_utc,\n2026-01-01T00:00:00Z,7\n","expectedHeaderAccepted":true,"expectedUnmappedColumn":""},
+    {"id":"blank-record-skipped","csv":"timestamp_utc,x\n\n2026-01-01T00:00:00Z,1\n","expectedRows":1},
+    {"id":"empty-terminal-cell","csv":"timestamp_utc,x\n2026-01-01T00:00:00Z,\n","expectedNumericCell":null},
+    {"id":"duplicate-header","csv":"timestamp_utc,x,x\n","expectedCode":"invalid_input"},
+    {"id":"short-row","csv":"timestamp_utc,x\n2026-01-01T00:00:00Z\n","expectedCode":"invalid_input"},
+    {"id":"extra-row-cell","csv":"timestamp_utc\n2026-01-01T00:00:00Z,1\n","expectedCode":"invalid_input"},
+    {"id":"bom-not-stripped","csv":"﻿timestamp_utc,x\n","expectedCode":"invalid_input"},
+    {"id":"identity-text-not-number","csv":"timestamp_utc,equipment_id\n2026-01-01T00:00:00Z,01\n","expectedEquipmentId":"01"},
+    {"id":"nul-identity","csv":"timestamp_utc,equipment_id\n2026-01-01T00:00:00Z,a\u0000b\n","expectedEquipmentCodepoints":[97,0,98]},
+    {"id":"python-c0-strip","token":"\u001c-0\u001f","expectedBinary64":"8000000000000000"},
+    {"id":"nonascii-number","token":"١","expectedNumericCell":null},
+    {"id":"source-field-limit","maximumCharacters":131072,"acceptedAtMaximum":true,"refusedAboveMaximum":true}
+  ],
+  "scope":"CSV framing/numeric/identity literals only, not new detector expected outputs; prospective raw JSON container127 policy stays separate from native frame domain"
+}
