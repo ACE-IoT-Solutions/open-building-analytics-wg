@@ -1,0 +1,17 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+.......................................................F...............  [100%]
+=================================== FAILURES ===================================
+_______ test_registered_authority_is_complete_and_has_no_mutable_member ________
+
+    def test_registered_authority_is_complete_and_has_no_mutable_member():
+        resources, contract_body, index_body, _, ledger = prepare()
+        assert ledger["expectedCaseIdsUnchanged"]
+        live = json.loads((ROOT / MANIFEST).read_bytes())["availability"]
+>       assert ledger["allLiveCapabilitiesNIM"] == (live == "metadata_only")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'allLiveCapabilitiesNIM'
+
+packages/python/tests/test_chilled_water_registered_resources.py:31: KeyError
+=========================== short test summary info ============================
+FAILED packages/python/tests/test_chilled_water_registered_resources.py::test_registered_authority_is_complete_and_has_no_mutable_member
+1 failed, 70 passed in 30.39s
