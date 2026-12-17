@@ -275,19 +275,42 @@ fn explicit_bound_facade_no_sort_or_unit_inference() {
 
 #[test]
 fn bound_hardware_unicode25_and_identity_kind() {
-    let mut roles=serde_json::Map::new();
-    for (role,unit) in input::ROLES.iter().zip(["DEG_C","DEG_C","1","1","1","A","kW","L/s","1"]) {
-        roles.insert((*role).into(),json!({"sourceColumn":role,"sourceUnit":unit}));
+    let mut roles = serde_json::Map::new();
+    for (role, unit) in input::ROLES
+        .iter()
+        .zip(["DEG_C", "DEG_C", "1", "1", "1", "A", "kW", "L/s", "1"])
+    {
+        roles.insert(
+            (*role).into(),
+            json!({"sourceColumn":role,"sourceUnit":unit}),
+        );
     }
-    let mut binding=json!({"hardwareRef":"\u{001c}","sourceIdentity":null,"roles":roles});
-    let mut request=healthy();request["rows"]=json!([]);
-    let parsed=json::parse(&bytes(&binding)).unwrap();
-    assert_eq!(bound::evaluate(RULE,&bytes(&request),&parsed,Some(&admission())).unwrap()["equipmentId"],"\u{001c}");
-    for blank in ["\u{0085}","\u{3000}"] {
-        binding["hardwareRef"]=json!(blank);let parsed=json::parse(&bytes(&binding)).unwrap();
-        assert_eq!(bound::evaluate(RULE,&bytes(&request),&parsed,Some(&admission())).unwrap_err().path,"/binding/hardwareRef");
+    let mut binding = json!({"hardwareRef":"\u{001c}","sourceIdentity":null,"roles":roles});
+    let mut request = healthy();
+    request["rows"] = json!([]);
+    let parsed = json::parse(&bytes(&binding)).unwrap();
+    assert_eq!(
+        bound::evaluate(RULE, &bytes(&request), &parsed, Some(&admission())).unwrap()
+            ["equipmentId"],
+        "\u{001c}"
+    );
+    for blank in ["\u{0085}", "\u{3000}"] {
+        binding["hardwareRef"] = json!(blank);
+        let parsed = json::parse(&bytes(&binding)).unwrap();
+        assert_eq!(
+            bound::evaluate(RULE, &bytes(&request), &parsed, Some(&admission()))
+                .unwrap_err()
+                .path,
+            "/binding/hardwareRef"
+        );
     }
-    binding["hardwareRef"]=json!("valid");binding["sourceIdentity"]=json!({});
-    let parsed=json::parse(&bytes(&binding)).unwrap();
-    assert_eq!(bound::evaluate(RULE,&bytes(&request),&parsed,Some(&admission())).unwrap_err().path,"/binding/sourceIdentity");
+    binding["hardwareRef"] = json!("valid");
+    binding["sourceIdentity"] = json!({});
+    let parsed = json::parse(&bytes(&binding)).unwrap();
+    assert_eq!(
+        bound::evaluate(RULE, &bytes(&request), &parsed, Some(&admission()))
+            .unwrap_err()
+            .path,
+        "/binding/sourceIdentity"
+    );
 }
