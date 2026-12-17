@@ -184,7 +184,9 @@ def csv_input(path: Path) -> dict:
                 raise APARError("invalid_input", "/columns", "Unique nonempty CSV headers required")
             if "timestamp_utc" not in headers:
                 raise APARError("missing_column", "/columns/timestamp_utc", "UTC column required")
-            rows = list(reader)
+            # Match the original DictReader record domain: ignore physical blank lines,
+            # retain quoted-empty, whitespace and explicit empty-field records.
+            rows = [row for row in reader if row]
     except (csv.Error, UnicodeError) as error:
         raise APARError("invalid_input", "/columns", "Malformed UTF8 CSV records") from error
     for index, row in enumerate(rows):
