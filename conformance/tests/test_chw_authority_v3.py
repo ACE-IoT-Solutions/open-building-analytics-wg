@@ -119,3 +119,19 @@ def test_unknown_native_version_and_historical_writer_do_not_fall_back(context):
     path.write_bytes(b"{}\n")
     with pytest.raises(ValueError, match="Unknown CHW registered authority"):
         prepare(context)
+
+
+def test_actual_python_gate_rejects_internal_same_hash_witness_alias(context):
+    from open_building_analytics.chilled_water import gate
+    from open_building_analytics.chilled_water.errors import ChilledWaterError
+
+    gate._ensure_at_root(context)
+    witness = context / v3.SCHEMA_WITNESS
+    alias = context / "same-hash-internal-witness.json"
+    alias.write_bytes(witness.read_bytes())
+    witness.unlink()
+    witness.symlink_to(alias)
+    assert v3.sha(witness.read_bytes()) == v3.SCHEMA_SHA
+    with pytest.raises(ChilledWaterError) as caught:
+        gate._ensure_at_root(context)
+    assert caught.value.code == "profile_unavailable"

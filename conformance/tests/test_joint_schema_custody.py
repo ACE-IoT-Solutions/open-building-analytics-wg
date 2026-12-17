@@ -102,6 +102,32 @@ def test_actual_physical_snapshot_epoch_is_exact_v1_v2_or_reviewed_v3():
                     b'            "scripts/chilled_water/authority_v3.py",\n'
                     b'            "scripts/chilled_water/recut.py",\n',
                 )
+            if current_v3 and name.endswith("chilled_water/gate.py"):
+                # Preserve the exact previously reviewed anchor-only preimage; the
+                # following source epoch adds the witness-only physical alias guard.
+                restored_gate = (
+                    ROOT / authority_v3.EVIDENCE / "python-gate-before-witness-symlink.py"
+                )
+                assert restored_gate.read_bytes() == restored
+                restored = (
+                    restored.replace(
+                        b"def _resource(root, relative):",
+                        b"def _resource(root, relative, *, no_symlinks=False):",
+                    )
+                    .replace(
+                        b"    return (root / path).read_bytes()",
+                        b"    if no_symlinks:\n        target = root.resolve()\n"
+                        b"        for part in path.parts:\n            target = target / part\n"
+                        b"            if target.is_symlink():\n"
+                        b'                raise ValueError("Historical schema witness must not borrow a symlink target")\n'
+                        b"    return (root / path).read_bytes()",
+                    )
+                    .replace(
+                        b'            if path in seen or _sha(_resource(root, path)) != item["sha256"]:',
+                        b'            witness = path == contract["historicalAuthoringSchemaRef"]["path"]\n'
+                        b'            if path in seen or _sha(_resource(root, path, no_symlinks=witness)) != item["sha256"]:',
+                    )
+                )
             assert (ROOT / name).read_bytes() == restored
     for directory in NATIVE:
         assert (ROOT / directory / "source/_generated/contract.json").read_bytes() == expected

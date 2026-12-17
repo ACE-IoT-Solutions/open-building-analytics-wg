@@ -79,7 +79,7 @@ def _roots():
     raise ValueError("Missing own shipped CHW metadata closure")
 
 
-def _resource(root, relative):
+def _resource(root, relative, *, no_symlinks=False):
     path = Path(relative)
     if (
         path.is_absolute()
@@ -87,6 +87,12 @@ def _resource(root, relative):
         or not (root / path).resolve().is_relative_to(root.resolve())
     ):
         raise ValueError("Unsafe resource reference")
+    if no_symlinks:
+        target = root.resolve()
+        for part in path.parts:
+            target = target / part
+            if target.is_symlink():
+                raise ValueError("Historical schema witness must not borrow a symlink target")
     return (root / path).read_bytes()
 
 
@@ -142,7 +148,8 @@ def _ensure_at_root(root):
         runtime_prefix = "packages/python/src/open_building_analytics/"
         for item in authority["files"]:
             path = item["path"]
-            if path in seen or _sha(_resource(root, path)) != item["sha256"]:
+            witness = path == contract["historicalAuthoringSchemaRef"]["path"]
+            if path in seen or _sha(_resource(root, path, no_symlinks=witness)) != item["sha256"]:
                 raise ValueError("Duplicate/stale/missing authority resource")
             seen.add(path)
             # Resource copies alone cannot stand in for importable runtime helper modules.

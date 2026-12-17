@@ -58,10 +58,21 @@ and formatting observations are retained under `_generated/source-checks`.
 ## Review and qualification boundary
 
 Root approved this bounded historical-witness design before implementation and independently
-reviews this source checkpoint. Native source arithmetic and all original 933 scientific-source
+reviews this source checkpoint. Native source arithmetic and all original 933 authority byte witnesses
 and 66 expected-case obligations remain preserved; this is not a fresh 933-case execution claim.
 After review/integration, fresh actual Python/Rust installed/public 66-case qualification and
 changed-resource negatives must bind the new contract, packages and source. Current live-authoring
 validation must pass independently, and changed-source reports require actual executions.
 No availability status, registry, shared schema, role catalog, or unrelated dependency changes
 are included. Root owns the separate R6 metadata/schema admission.
+
+## Installed Python witness-alias follow-up
+
+Root source review identified that development assembly refused a witness symlink while the
+actual Python SDK resource reader allowed an alias to another same-hash file inside its bundle.
+The follow-up uses only the hash-checked contract historical-schema reference to reject symlink
+components for that single authority member. Other 932 readers retain their previous behavior.
+A focused metadata-preaccess test first accepts the exact physical context, then replaces only
+the witness with an internal alias of identical d419 bytes and requires profile_unavailable.
+The prior anchor-only Python gate source is retained verbatim for historical compatibility tests.
+No scientific payload/evaluator is invoked by this test.
