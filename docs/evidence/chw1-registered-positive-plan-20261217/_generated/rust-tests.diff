@@ -1,0 +1,20 @@
+--- actual-extracted/src/chilled_water/tests.rs
++++ primitive-only/src/chilled_water/tests.rs
+@@ -6,7 +6,7 @@
+     path::{Path, PathBuf},
+ };
+ fn root() -> PathBuf {
+-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..")
++    PathBuf::from(std::env::var_os("OBA_CHW_PRIMITIVE_DATA_ROOT").expect("frozen primitive test data root"))
+ }
+ fn packet() -> PathBuf {
+     root().join("docs/evidence/chw1-public-contract-proposal-20261216/_generated")
+@@ -345,3 +345,8 @@
+         &json!({"currentRole":"chilled_water_screening_pump_command","currentAuthorityFiles":779,"priorClosureCode":error.code,"scientificEvaluations":0,"scope":"Gate-only amendment proof; historical66science results remainv2"}),
+     );
+ }
++
++#[test]
++fn packaged_primitive_conversion12_only() {
++    conversion12();
++}

@@ -138,3 +138,6 @@ mod input_priority_controls;
 
 #[cfg(test)]
 mod static_priority_controls;
+
+#[cfg(test)]
+mod known_proof_unit_controls;
