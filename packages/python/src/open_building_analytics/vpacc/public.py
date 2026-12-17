@@ -1,12 +1,12 @@
 """Card availability and exact public VPACC batch transport."""
 
 from collections.abc import Mapping
-import json
 from typing import Any
 
 from ..cards import describe
-from .admission import CHANNELS, POLICY, NumberToken, VPACCError
+from .admission import CHANNELS, POLICY, VPACCError
 from .evaluate import evaluate_candidate, evaluate_wire
+from .transport import loads
 
 
 def _available(rule_id: object) -> None:
@@ -41,10 +41,6 @@ def evaluate_vpacc(
     return evaluate_candidate(canonical_id, frame, params, vpacc_binding=vpacc_binding)
 
 
-def _invalid_constant(value: str) -> None:
-    raise ValueError("Non-JSON identifier")
-
-
 def evaluate_request(request: object) -> dict[str, Any]:
     """Evaluate one exact JSON request or decoded request mapping.
 
@@ -55,12 +51,7 @@ def evaluate_request(request: object) -> dict[str, Any]:
     """
     if isinstance(request, (str, bytes, bytearray)):
         try:
-            request = json.loads(
-                request,
-                parse_int=NumberToken,
-                parse_float=NumberToken,
-                parse_constant=_invalid_constant,
-            )
+            request = loads(request)
         except (ValueError, TypeError):
             return {"policyId": POLICY, "error": {"code": "invalid_configuration", "path": ""}}
     if not isinstance(request, Mapping):
