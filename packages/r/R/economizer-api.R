@@ -14,13 +14,17 @@
     .oba_econ_error("invalid_input", "Expected request object", "/input")
   }
   if (.oba_ac_has(value, "ruleId", TRUE) &&
-      !.oba_econ_equal(.oba_ac_get(value, "ruleId", TRUE),
-        paste0("openfdd.econ-", definition$number), TRUE)) {
+    !.oba_econ_equal(
+      .oba_ac_get(value, "ruleId", TRUE),
+      paste0("openfdd.econ-", definition$number), TRUE
+    )) {
     .oba_econ_error("invalid_input", "Selected rule differs from request", "/ruleId")
   }
   .oba_econ_candidate(definition, .oba_ac_get(value, "frame", TRUE),
     .oba_ac_get(value, "params", TRUE), .oba_ac_get(value, "economizerBinding", TRUE),
-    .oba_ac_get(value, "weather", TRUE), lexical = TRUE)
+    .oba_ac_get(value, "weather", TRUE),
+    lexical = TRUE
+  )
 }
 
 #' Evaluate a fixed-source economizer screening batch
@@ -35,8 +39,10 @@
 #'   Source decimal summaries are strings. No trailing hold is invented. These
 #'   are educational reference screening rules, not commissioned controls.
 #' @export
-oba_run_economizer <- function(rule_id, data, params = NULL, economizer_binding = NULL,
-  weather = NULL, streaming = FALSE) {
+oba_run_economizer <- function(
+  rule_id, data, params = NULL, economizer_binding = NULL,
+  weather = NULL, streaming = FALSE
+) {
   definition <- .oba_econ_admission(rule_id)
   .oba_econ_batch_only(streaming)
   .oba_econ_candidate(definition, data, params, economizer_binding, weather)

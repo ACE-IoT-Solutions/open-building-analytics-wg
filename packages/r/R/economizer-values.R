@@ -4,8 +4,10 @@
 .oba_econ_error <- function(code, message, path = "", sqlstate = NULL) {
   stop(structure(list(
     message = message, call = NULL, code = code, path = path, sqlstate = sqlstate
-  ), class = c("oba_economizer_error", if (code == "not_implemented") "oba_not_implemented",
-    "error", "condition")))
+  ), class = c(
+    "oba_economizer_error", if (code == "not_implemented") "oba_not_implemented",
+    "error", "condition"
+  )))
 }
 
 .oba_econ_envelope <- function(error) {
@@ -21,7 +23,7 @@
 
 .oba_econ_object <- function(value, lexical) {
   .oba_ac_object(value, lexical) || (!lexical && typeof(value) == "list" &&
-    is.null(attributes(value)) && length(value) == 0L)
+                                       is.null(attributes(value)) && length(value) == 0L)
 }
 
 .oba_econ_shape <- function(value, fields, lexical) {

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "podman",
+    "exec",
+    "--workdir",
+    "/work/source",
+    "oba-r-economizer-source-quality-first-20261217",
+    "Rscript",
+    "--vanilla",
+    "-e",
+    "pins<-jsonlite::fromJSON(\"/work/eco-pins.json\",simplifyVector=FALSE)$sourceFiles; paths<-names(pins); paths<-paths[grepl(\"[.]R$\",paths)]; before<-lapply(paths,parse,keep.source=FALSE); styler::style_file(paths); after<-lapply(paths,parse,keep.source=FALSE); stopifnot(identical(before,after)); cat(\"AST exact before/after style; no scientific calls\n\")"
+  ],
+  "exit": 1
+}

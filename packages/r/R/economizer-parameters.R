@@ -10,8 +10,10 @@
       .oba_ac_equal(key, name)
     }, FALSE))
     if (!allowed) {
-      .oba_econ_error("invalid_parameter", "Unknown canonical parameter",
-        .oba_econ_pointer("/params", key))
+      .oba_econ_error(
+        "invalid_parameter", "Unknown canonical parameter",
+        .oba_econ_pointer("/params", key)
+      )
     }
   }
   chosen <- list()
@@ -20,25 +22,31 @@
     value <- if (.oba_ac_has(supplied, name, lexical)) {
       .oba_ac_get(supplied, name, lexical)
     } else if (name == "require_run_proof" &&
-        .oba_ac_has(supplied, "require_operational_gate", lexical)) {
+                 .oba_ac_has(supplied, "require_operational_gate", lexical)) {
       .oba_ac_get(supplied, "require_operational_gate", lexical)
     } else {
       entry$default
     }
     number <- .oba_ac_number(value, lexical)
     if (!is.finite(number) || number < entry$min || number > entry$max) {
-      .oba_econ_error("invalid_parameter", "Expected finite parameter within bounds",
-        paste0("/params/", name))
+      .oba_econ_error(
+        "invalid_parameter", "Expected finite parameter within bounds",
+        paste0("/params/", name)
+      )
     }
     chosen[[name]] <- number
   }
   minutes <- chosen$confirmationSeconds / 60
   effective <- minutes * 60
   if (!is.finite(minutes) || !is.finite(effective) ||
-      (chosen$confirmationSeconds != 0 && minutes == 0)) {
-    .oba_econ_error("invalid_parameter", "Confirmation wire conversion refusal",
-      "/params/confirmationSeconds")
+        (chosen$confirmationSeconds != 0 && minutes == 0)) {
+    .oba_econ_error(
+      "invalid_parameter", "Confirmation wire conversion refusal",
+      "/params/confirmationSeconds"
+    )
   }
-  list(values = chosen, confirmation = .oba_source_literal(effective)$numeric,
-    startup_rows = max(1, ceiling(600 / chosen$pollSeconds)))
+  list(
+    values = chosen, confirmation = .oba_source_literal(effective)$numeric,
+    startup_rows = max(1, ceiling(600 / chosen$pollSeconds))
+  )
 }

@@ -135,6 +135,9 @@ def main() -> int:
                 # Byte-exact runtime copies of the reviewed generated six-rule registry.
                 "packages/python/src/open_building_analytics/economizer_screening/_registry.json",
                 "packages/rust/crates/oba-rules/src/economizer_screening/bindings/registry.json",
+                # Same byte-exact trusted registry copy; native admission and package
+                # provenance verify its fixed digest before use. Handwritten R is checked.
+                "packages/r/inst/economizer/registry.json",
                 "web/public/spec/profiles/openfdd-economizer-postgres-16b34032-v1/registry.json",
                 "web/public/rules.json",
                 "web/public/catalog-assets.json",

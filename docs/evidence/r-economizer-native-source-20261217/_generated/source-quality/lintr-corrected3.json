@@ -1,0 +1,14 @@
+{
+  "command": [
+    "podman",
+    "exec",
+    "--workdir",
+    "/work/source",
+    "oba-r-economizer-source-quality-first-20261217",
+    "Rscript",
+    "--vanilla",
+    "-e",
+    "pins<-jsonlite::fromJSON(\"/work/eco-pins.json\",simplifyVector=FALSE)$sourceFiles; paths<-names(pins); paths<-paths[grepl(\"[.]R$\",paths)]; issues<-unlist(lapply(paths,function(p) lintr::lint(p)),recursive=FALSE); print(issues); stopifnot(length(issues)==0)"
+  ],
+  "exit": 0
+}

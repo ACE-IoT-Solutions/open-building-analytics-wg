@@ -6,8 +6,12 @@
   rule <- definition$number
   p <- parameters$values
   predicate <- switch(rule,
-    .oba_econ_predicate_1, .oba_econ_predicate_2, .oba_econ_predicate_3,
-    .oba_econ_predicate_4, .oba_econ_predicate_5, .oba_econ_predicate_6
+    .oba_econ_predicate_1,
+    .oba_econ_predicate_2,
+    .oba_econ_predicate_3,
+    .oba_econ_predicate_4,
+    .oba_econ_predicate_5,
+    .oba_econ_predicate_6
   )
   require <- p$require_run_proof >= 0.5
   raw <- active <- logical(count)
@@ -31,19 +35,29 @@
   intervals <- history$intervals
   confirmed <- .oba_source_confirm(raw, intervals$holds, intervals$gaps, parameters)
   summaries <- .oba_econ_summary(intervals$holds, active, confirmed, no_proof)
-  list(profileId = .oba_econ_profile(), raw = as.list(raw), confirmed = as.list(confirmed),
-    summary = summaries$summary, sourceSummary = summaries$sourceSummary)
+  list(
+    profileId = .oba_econ_profile(), raw = as.list(raw), confirmed = as.list(confirmed),
+    summary = summaries$summary, sourceSummary = summaries$sourceSummary
+  )
 }
 
-.oba_econ_candidate <- function(definition, frame, params, economizer_binding,
-  weather = NULL, lexical = FALSE) {
+.oba_econ_candidate <- function(
+  definition, frame, params, economizer_binding,
+  weather = NULL, lexical = FALSE
+) {
   p <- .oba_econ_parameters(definition, params, lexical)
   # Do not force a weather promise for rules whose contract has no weather input.
-  bound <- .oba_econ_binding(definition, economizer_binding,
-    if (definition$number %in% c(3L, 6L)) NULL else weather, lexical)
+  bound <- .oba_econ_binding(
+    definition, economizer_binding,
+    if (definition$number %in% c(3L, 6L)) NULL else weather, lexical
+  )
   history <- .oba_econ_frame(frame, definition, bound, lexical)
   if (definition$number %in% c(3L, 6L)) {
-    points <- if (is.null(weather)) NULL else .oba_econ_frame(weather, definition, lexical = lexical)
+    points <- if (is.null(weather)) {
+      NULL
+    } else {
+      .oba_econ_frame(weather, definition, lexical = lexical)
+    }
     history <- .oba_econ_fill_weather(history, .oba_econ_weather(points))
   }
   .oba_econ_fold(definition, history, p)

@@ -23,7 +23,9 @@
       }
     }
     keys <- sort(ls(points, all.names = TRUE), method = "radix")
-    result[[role]] <- list(keys = keys, points = lapply(keys, get, envir = points, inherits = FALSE))
+    result[[role]] <- list(
+      keys = keys, points = lapply(keys, get, envir = points, inherits = FALSE)
+    )
   }
   result
 }

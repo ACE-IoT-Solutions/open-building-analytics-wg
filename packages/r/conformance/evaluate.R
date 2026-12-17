@@ -19,7 +19,9 @@ vpacc_selector <- startsWith(rule, "vpacc.")
 aircx_selector <- startsWith(rule, "aircx.")
 economizer_selector <- startsWith(rule, "openfdd.econ-")
 if (!apar_selector && !vpacc_selector && !aircx_selector && !economizer_selector &&
-    file.exists(out)) unlink(out)
+      file.exists(out)) {
+  unlink(out)
+}
 namespace <- asNamespace("openbuildinganalytics")
 lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
 lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
@@ -78,9 +80,13 @@ if (apar) {
   }
 }
 params_path <- option("--params")
-params <- if (is.null(params_path)) list() else if (apar)
-  lookup(".oba_apar_read_json")(params_path, "/parameters") else
+params <- if (is.null(params_path)) {
+  list()
+} else if (apar) {
+  lookup(".oba_apar_read_json")(params_path, "/parameters")
+} else {
   jsonlite::fromJSON(params_path, simplifyVector = FALSE)
+}
 if (apar) {
   binding_path <- option("--apar-binding")
   binding <- if (is.null(binding_path)) NULL else lookup(".oba_apar_read_json")(binding_path)

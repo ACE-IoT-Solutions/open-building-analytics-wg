@@ -59,3 +59,28 @@ Next: Root independent source/hand review; then authorized parse/style/export/ma
 first primitive/boundary controls, both actual installed R versions355 complete independent
 cases, physical NIM/bad metadata/preaccess/resource checks, full source-bound normal report
 and portable evidence. Genuine first numeric/source mismatches stop and remain preserved.
+
+## Authorized mechanical source-quality follow-up
+
+R4.6.2 parsing of171 R files and scoped lintr on25 files now pass. Roxygen generated only
+three new Rd files and three exports; metadata generation records503 functions: all456
+unchanged original functions remain exact, four intended catalog/dispatcher/provenance
+functions differ and43 ECON helpers are new. No new predicate/temporal/summary or tests
+have executed. The owned offline container is stopped after observing only sleep.
+
+All first setup/style observations are retained in _generated/source-quality. Styler first
+attempted a read-only default cache; owned/tmp cache fixed it. The strict AST assertion then
+rejected singleton braces inserted by the formatter, so that failed assertion is preserved.
+Token comparison passed excluding comments, braces and semicolon/newline separators; it
+is not an assertion of complete AST identity. Later lint-only wrapping and one data-only
+producer map/write temporary assignment remain explicit source diffs. Lintr went30→7→2→0;
+no scientific expected body changed. Python Ruff's first E731 and the initial misspelled
+file-length launcher are preserved; corrected Ruff and500-line checks pass. The660-line R
+registry is the exact existing trusted metadata copy, added beside the other exact registry
+copies in the length allowlist with its digest-validation reason; handwritten R stays capped.
+
+The opposite-signed-zero duplicate-weather MAX edge has no invented cross-port bit oracle:
+keep idiomatic max(), exact ingress bits and scientific zero decision, observe the resulting
+sign unless the source explicitly fixes it. This does not weaken any original355 full expected
+comparison. Root authorized frozen controls/installed355 after quality; completing the remaining
+schedule/RESET/TRIM source before final combined R12 artifact qualification is preferred.

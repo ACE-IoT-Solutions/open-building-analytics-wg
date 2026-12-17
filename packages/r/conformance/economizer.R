@@ -5,7 +5,8 @@ economizer_conformance <- function(root, id, namespace) {
   get <- lookup(".oba_ac_get")
   directory <- file.path(root, "rules", "openfdd", sub("^openfdd[.]", "", id), "vectors")
   cases <- sort(list.files(directory, "^case[.]json$", recursive = TRUE, full.names = TRUE),
-    method = "radix")
+    method = "radix"
+  )
   if (!length(cases)) stop("No canonical economizer cases")
   public <- getExportedValue("openbuildinganalytics", "oba_run_economizer_csv_json")
   results <- actuals <- list()
@@ -21,31 +22,47 @@ economizer_conformance <- function(root, id, namespace) {
       keys <- lookup(".oba_ac_keys")(params, TRUE)
       values <- lookup(".oba_ac_values")(params, TRUE)
       index <- which(vapply(keys, lookup(".oba_ac_equal"), FALSE, right = "pollSeconds"))
-      if (length(index) && !identical(lookup(".oba_ac_number")(values[[index]], TRUE),
-        lookup(".oba_ac_number")(poll, TRUE))) stop("Conflicting fixture pollSeconds")
+      if (length(index) && !identical(
+        lookup(".oba_ac_number")(values[[index]], TRUE),
+        lookup(".oba_ac_number")(poll, TRUE)
+      )) {
+        stop("Conflicting fixture pollSeconds")
+      }
       if (!length(index)) index <- length(keys) + 1L
       keys[index] <- list("pollSeconds")
       values[index] <- list(poll)
       params <- lookup(".oba_ac_map")(keys, values)
     }
-    configuration <- lookup(".oba_ac_json_write")(lookup(".oba_ac_map")(
-      list("params", "economizerBinding"), list(params, get(case, "economizerBinding", TRUE))))
+    configuration <- lookup(".oba_ac_map")(
+      list("params", "economizerBinding"), list(params, get(case, "economizerBinding", TRUE))
+    )
+    configuration <- lookup(".oba_ac_json_write")(configuration)
     csv_path <- file.path(dirname(path), "input.csv")
     weather_path <- file.path(dirname(path), "weather.csv")
-    text <- public(id, csv = readBin(csv_path, "raw", file.info(csv_path)$size),
+    text <- public(id,
+      csv = readBin(csv_path, "raw", file.info(csv_path)$size),
       configuration = configuration, weather_csv = if (file.exists(weather_path)) {
         readBin(weather_path, "raw", file.info(weather_path)$size)
-      } else NULL)
+      } else {
+        NULL
+      }
+    )
     actual <- jsonlite::fromJSON(text, simplifyVector = FALSE)
-    expected <- jsonlite::fromJSON(file.path(dirname(path), "expected.json"), simplifyVector = FALSE)
+    expected <- jsonlite::fromJSON(
+      file.path(dirname(path), "expected.json"), simplifyVector = FALSE
+    )
     # Existing comparator is recursive typed/binary64 field comparison, never S6 science.
     differences <- screening_differences(actual, expected)
-    results[[length(results) + 1L]] <- list(ruleId = id, caseId = case_id, level = 2L,
+    results[[length(results) + 1L]] <- list(
+      ruleId = id, caseId = case_id, level = 2L,
       pass = !length(differences), differences = I(differences),
       implementationVersion = as.character(utils::packageVersion("openbuildinganalytics")),
-      runtimeVersion = R.version.string)
-    actuals[[length(actuals) + 1L]] <- list(ruleId = id, caseId = case_id,
-      economizerExecution = actual, rawJson = text, configurationJson = configuration)
+      runtimeVersion = R.version.string
+    )
+    actuals[[length(actuals) + 1L]] <- list(
+      ruleId = id, caseId = case_id,
+      economizerExecution = actual, rawJson = text, configurationJson = configuration
+    )
     if (length(differences)) message(id, "/", case_id, ": ", paste(differences, collapse = ", "))
   }
   attr(results, "economizerActuals") <- actuals

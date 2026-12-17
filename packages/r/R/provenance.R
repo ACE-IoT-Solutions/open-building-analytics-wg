@@ -77,7 +77,9 @@
       stop("incomplete R economizer resource closure", call. = FALSE)
     }
     for (name in names(pins)) {
-      if (!identical(digest::digest(file = file.path(directory, name), algo = "sha256"), pins[[name]])) {
+      if (!identical(
+        digest::digest(file = file.path(directory, name), algo = "sha256"), pins[[name]]
+      )) {
         stop("R economizer resource differs", call. = FALSE)
       }
     }
@@ -150,11 +152,13 @@
     }
   }
   resources <- grep(
-    "^packages/r/inst/(aircx|source-screening)/", names(installed$files), value = TRUE
+    "^packages/r/inst/(aircx|source-screening)/", names(installed$files),
+    value = TRUE
   )
   for (relative in resources) {
     path <- system.file(sub("^packages/r/inst/", "", relative),
-                        package = "openbuildinganalytics", mustWork = TRUE)
+      package = "openbuildinganalytics", mustWork = TRUE
+    )
     if (.oba_sha(readBin(path, "raw", n = file.info(path)$size)) != installed$files[[relative]]) {
       stop("installed R resource differs from source manifest", call. = FALSE)
     }

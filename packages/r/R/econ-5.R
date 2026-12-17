@@ -5,8 +5,14 @@
   outdoor <- row$outdoor_air_intake_temperature
   heating <- row$heating_valve_position_command
   if (is.na(heating)) heating <- 0
-  if (anyNA(c(preheat, target, outdoor)) || heating <= p$htg_open_min) return(FALSE)
-  if (outdoor > target) return(.oba_econ_op(preheat, outdoor, "-") > p$preheat_over)
-  if (outdoor < target) return(.oba_econ_op(preheat, target, "-") > p$preheat_over)
+  if (anyNA(c(preheat, target, outdoor)) || heating <= p$htg_open_min) {
+    return(FALSE)
+  }
+  if (outdoor > target) {
+    return(.oba_econ_op(preheat, outdoor, "-") > p$preheat_over)
+  }
+  if (outdoor < target) {
+    return(.oba_econ_op(preheat, target, "-") > p$preheat_over)
+  }
   FALSE
 }

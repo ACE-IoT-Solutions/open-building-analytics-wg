@@ -1,0 +1,14 @@
+{
+  "command": [
+    "podman",
+    "exec",
+    "--workdir",
+    "/work/source",
+    "oba-r-economizer-source-quality-first-20261217",
+    "Rscript",
+    "--vanilla",
+    "-e",
+    "pins<-jsonlite::fromJSON(\"/work/eco-pins.json\",simplifyVector=FALSE)$sourceFiles; paths<-names(pins); paths<-paths[grepl(\"[.]R$\",paths)]; tokens<-function(p){d<-getParseData(parse(p,keep.source=TRUE));d<-d[d$terminal & !d$token %in% c(\"COMMENT\",\"'{'\",\"'}'\"),];d<-d[order(d$line1,d$col1),c(\"token\",\"text\")];rownames(d)<-NULL;d}; for(p in paths){a<-tokens(file.path(\"/work/before\",p));b<-tokens(p);stopifnot(identical(a,b));cat(p,\"EXACT tokens except braces/comments\\n\")}; cat(\"Tool-added singleton braces require source review; no claim AST byte identity\\n\")"
+  ],
+  "exit": 1
+}
