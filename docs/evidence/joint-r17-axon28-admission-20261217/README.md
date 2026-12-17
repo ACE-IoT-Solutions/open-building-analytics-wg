@@ -1,0 +1,11 @@
+# Joint R and Axon production admission
+
+The exact reviewed capability blocks for 17 AIRCx R rules and 28 APAR Axon rules are applied to the canonical 118-card catalog. Card status, scientific definitions, independent vectors, numerical literals, lexical spelling and all other language capabilities remain unchanged. The schema remains the previously reviewed joint schema. These are educational batch reference implementations, not commissioned controls.
+
+The applied-plan receipt pins every whole-card preimage and postimage. The independent source review reconstructs each whole postimage by replacing only its original capability object. Historical APAR custody composes the strictly frozen Axon overlay before the original R projection. The updated R custody test checks that composition, rather than assuming the later Axon capability is unavailable. It still rejects unknown source changes.
+
+Qualification before admission remains dated evidence: R passed both supported runtime versions, 454 independent public cases each, the 79-rule/2,296-case normal suite each, typed list inputs and package checks. Axon passed its isolated positive 59-rule/1,769-case suite. Those runs do not prove the combined default package artifacts. Fresh builds and current default normal reports from the combined committed source are pending; existing reports must not be restamped.
+
+First integration checks preserved the predictable R-only custody assertion failures and authored-length failures. Generated CHW report mirrors receive only two exact path exemptions; authored frontend code is split by responsibility. No numerical implementation changes were made in these corrections.
+
+Current integration checks pass: all118 card/vector validations, full lint, Vue types and the complete Rust1.85.1 workspace suite. The integration receipt counts actual Rust test results. Strict R17 historical custody accepts only the previously pinned whole-card byte pairs and rejects unknown changes. Rust metadata tests now require the exact admitted R/Axon paths. Source-only fixture preparation uses the explicitly selected Python or the synchronized repository environment. CLI diagnostics enforce the schema’s complete shape and nonempty native prose. Fresh default R and Axon package qualification is the next gate.

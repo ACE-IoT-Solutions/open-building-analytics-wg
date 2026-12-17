@@ -18,9 +18,15 @@ fn physically_declared() -> bool {
         _ => panic!("Normal source must have a reviewed exact profile state"),
     }
 }
-fn expected(code: &str, message: &str) -> Value {
-    json!({"profileId":PROFILE,"ruleId":RULE,
-        "error":{"code":code,"path":"","message":message}})
+fn assert_refusal(actual: Value, code: &str) {
+    // The diagnostic schema fixes identity, code and shape; native prose is free text.
+    let message = actual["error"]["message"].as_str().unwrap();
+    assert!(!message.is_empty());
+    assert_eq!(
+        actual,
+        json!({"profileId":PROFILE,"ruleId":RULE,
+            "error":{"code":code,"path":"","message":message}})
+    );
 }
 #[test]
 fn unknown_selector_never_opens_a_missing_raw_file() {
@@ -36,12 +42,12 @@ fn unknown_selector_never_opens_a_missing_raw_file() {
         .unwrap();
     assert_eq!(output.status.code(), Some(1));
     let actual: Value = serde_json::from_slice(&output.stdout).unwrap();
-    let wanted = if physically_declared() {
-        expected("rule_identity", "Expected exact CHW-1 rule selector.")
+    let code = if physically_declared() {
+        "rule_identity"
     } else {
-        expected("profile_unavailable", "CHW-1 profile is unavailable.")
+        "profile_unavailable"
     };
-    assert_eq!(actual, wanted);
+    assert_refusal(actual, code);
     assert!(output.stderr.is_empty());
 }
 #[test]
@@ -66,11 +72,11 @@ fn physical_availability_precedes_exact_utf8_refusal() {
     fs::remove_file(path).unwrap();
     assert_eq!(output.status.code(), Some(1));
     let actual: Value = serde_json::from_slice(&output.stdout).unwrap();
-    let wanted = if physically_declared() {
-        expected("strict_json", "Request must be strict UTF-8 JSON.")
+    let code = if physically_declared() {
+        "strict_json"
     } else {
-        expected("profile_unavailable", "CHW-1 profile is unavailable.")
+        "profile_unavailable"
     };
-    assert_eq!(actual, wanted);
+    assert_refusal(actual, code);
     assert!(output.stderr.is_empty());
 }

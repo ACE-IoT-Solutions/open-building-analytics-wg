@@ -7,6 +7,7 @@ import shutil
 
 import pytest
 
+from scripts.apar_axon_custody import before_axon_bytes
 from scripts.apar_r_custody import (
     AUTHORITY,
     CARDS,
@@ -27,7 +28,9 @@ FIRST = "rules/apar/r01/card.yaml"
 def test_exact_original_and_qualified_bytes_preserve_all_other_source(relative):
     pins = inventory(ROOT)[relative]
     before = (ROOT / PREIMAGES / relative).read_bytes()
-    current = (ROOT / relative).read_bytes()
+    # Authenticate and peel only the separately frozen Axon capability block.
+    # R's older witness must still reconstruct the entire remaining card exactly.
+    current = before_axon_bytes(ROOT, relative, (ROOT / relative).read_bytes())
     assert preserves_card(ROOT, relative, pins["before"])
     assert not preserves_card(ROOT, relative, "forged")
     assert promoted_bytes(before) == current

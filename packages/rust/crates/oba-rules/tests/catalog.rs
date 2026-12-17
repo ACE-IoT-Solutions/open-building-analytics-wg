@@ -110,11 +110,14 @@ fn catalog_separates_definitions_from_native_capabilities() {
         assert_eq!(card["status"], "draft");
         assert_eq!(card["specVersion"], "0.4.0");
         for (language, entry) in card["implementations"].as_object().unwrap() {
-            if language == "rust" || language == "python" || language == "r" {
+            if matches!(language.as_str(), "rust" | "python" | "r" | "axon") {
                 assert_eq!(entry["status"], "implemented");
                 assert!(root.join(entry["path"].as_str().unwrap()).is_file());
                 if language == "r" {
                     assert_eq!(entry["path"], "packages/r/R/apar-api.R");
+                }
+                if language == "axon" {
+                    assert_eq!(entry["path"], "packages/axon/native/apar/api.axon");
                 }
             } else {
                 assert_eq!(entry["status"], "not_implemented");

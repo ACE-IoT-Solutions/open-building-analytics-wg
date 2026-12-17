@@ -14,9 +14,12 @@ fn all_seventeen_native_c6_definitions_refuse_canonical_and_streaming_projection
         assert_eq!(card["status"], "draft");
         assert_eq!(card["specVersion"], "0.4.0");
         for (language, entry) in card["implementations"].as_object().unwrap() {
-            if language == "python" || language == "rust" {
+            if language == "python" || language == "rust" || language == "r" {
                 assert_eq!(entry["status"], "implemented");
                 assert!(entry["path"].is_string());
+                if language == "r" {
+                    assert_eq!(entry["path"], "packages/r/R/aircx-api.R");
+                }
             } else {
                 assert_eq!(entry["status"], "not_implemented");
                 assert!(entry["path"].is_null());
