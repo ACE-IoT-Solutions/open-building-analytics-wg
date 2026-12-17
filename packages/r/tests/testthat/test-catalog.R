@@ -24,7 +24,7 @@ test_that("catalog and actual native dispatch include admitted Source and APAR f
     "aircx.hw.no-supply-water-target-reset"
   )
   expect_length(aircx, 17L)
-  expect_length(catalog, 117L)
+  expect_length(catalog, 118L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
@@ -34,12 +34,14 @@ test_that("catalog and actual native dispatch include admitted Source and APAR f
   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
   expect_setequal(
     setdiff(catalog, native),
-    c("openfdd.oa-1", unitary, screening, aircx, economizer, reset_trim, schedule)
+    c(
+      "openfdd.oa-1", "openfdd.chw-1", unitary, screening, aircx, economizer, reset_trim, schedule
+    )
   )
   expect_true(all(native %in% catalog))
   expect_true(all(apar %in% native))
   expect_true(all(vpacc %in% native))
-  for (id in c(aircx, schedule)) {
+  for (id in c(aircx, schedule, "openfdd.chw-1")) {
     card <- oba_describe(id)
     expect_identical(card$implementations$r$status, "not_implemented")
     expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")

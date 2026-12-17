@@ -84,7 +84,7 @@
     state$record$reason <- "unreliable_fraction"
   } else {
     state$record$status <- if (outcome) "fault" else "pass"
-    state$record$reason <- NULL
+    state$record["reason"] <- list(NULL)
   }
   state$record$companions <- .oba_ac_tracking(rows, config, parameters, spec)
   state$record
@@ -139,7 +139,7 @@
       percent <- .oba_ac_checked(.oba_ac_checked(difference / mean_target) * 100)
       state$result$metrics$trackingPercent <- .oba_ac_metric(percent, "%")
       state$result$state <- if (percent > parameters$trackingAllowance) "fault" else "pass"
-      state$result$reason <- NULL
+      state$result["reason"] <- list(NULL)
     },
     oba_aircx_arithmetic = function(error) {
       metric_unit <- if (next_name == "trackingPercent") {

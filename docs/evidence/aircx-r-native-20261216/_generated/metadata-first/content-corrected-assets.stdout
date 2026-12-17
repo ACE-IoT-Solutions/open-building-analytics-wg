@@ -1,0 +1,48 @@
+F
+=================================== FAILURES ===================================
+____________ test_all_c6_payloads_are_readonly_with_exact_downloads ____________
+
+    def test_all_c6_payloads_are_readonly_with_exact_downloads():
+>       files, public = build()
+                        ^^^^^^^
+
+conformance/tests/test_aircx_content.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/build_content.py:124: in build
+    payload["unitaryFCUNative"] = fcu_presentation(ROOT, path, public_files)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/unitary_fcu_presentation.py:10: in presentation
+    list(native_cases(root, json.loads(card.read_text())["id"]))
+conformance/unitary_fcu.py:116: in native_cases
+    originals = {case["id"]: case for case in cases(root, rule_id)}
+                                              ^^^^^^^^^^^^^^^^^^^^
+conformance/unitary_fcu.py:71: in cases
+    authority_paths(root)
+conformance/unitary_fcu.py:57: in authority_paths
+    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                      ^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/tmp/oba-apar-r-native-20261216/docs/evidence/fcu-numeric-hand-20261215/_generated/full-responses/constant-max-300/request.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/oba-apar-r-native-20261216/docs/evidence/fcu-numeric-hand-20261215/_generated/full-responses/constant-max-300/request.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_aircx_content.py::test_all_c6_payloads_are_readonly_with_exact_downloads
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.32s
