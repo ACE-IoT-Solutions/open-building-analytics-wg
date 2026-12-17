@@ -41,9 +41,29 @@ the original source bytes and verifies all 101 index identities and URLs.
 The browser scope is desktop, with zero axe violations in the OA workspace and
 a file-input-to-textarea Tab check. It does not establish mobile/theme, complete
 keyboard, 200% zoom, screen-reader, performance or final broader-source acceptance.
-Physical-negative builds and existing SZVAV compatibility remain separate lanes.
-The retained working proof is `/tmp/oba-oa1-browser-first-qualification-20261216`;
-portable archive custody is a further deliverable. No deployment or publication
+The subsequent physical-negative lane completed twelve real negative packages,
+each with 212 unavailable responses and sixteen native guards, plus two actual
+build refusals. Root checked all 2,544 complete negative bodies, 192 native guard
+bodies, exact metadata mutations and both build-failure causes.
+
+Existing SZVAV compatibility passed 277 raw comparisons, 258 snapshots and 1,533
+pages plus invalid reads. That driver retained an aggregate comparison receipt;
+it did **not** retain 277 new individual response bodies. Frozen original inputs
+remain retained, as the [storage supplement](_generated/sz277-storage-scope-supplement.json)
+explains. A separate large-history lane retained all 36 new compressed bodies,
+which Root compared against the original CLI output and hand expectations.
+No new performance campaign was run.
+
+The [portable review](_generated/root-portable-review.json) records Root's full
+independent reread of 47,277 payload members, 641,952,697 uncompressed bytes,
+inside the external 202,533,938-byte archive. Its SHA-256 is
+`914041701cc4a47482ac2ddd36d986097d0a7d9f0e138e74ef1600225dcc1f7a`;
+the compressed member ledger and archive receipt are retained here. The archive
+remains at `/tmp/oba-oa1-browser-portable-proof-20261216/proof.tar.gz`.
+The retained working proof is `/tmp/oba-oa1-browser-first-qualification-20261216`.
+Two exclusively owned Cargo targets were reclaimed after ownership, process,
+evidence and archived-binary checks, freeing 428,428,869 file bytes. Shared
+caches and source/package/dist/proof files were preserved. No deployment or publication
 is claimed. Aggregate-only Level 1 remains separate from global capabilities.
 
 The checked-in `web/playwright.minimum-oa-first.config.ts` runs the six checks
