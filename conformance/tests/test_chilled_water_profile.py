@@ -3,7 +3,6 @@
 from copy import deepcopy
 import json
 from pathlib import Path
-import shutil
 from typing import Any
 
 import jsonschema
@@ -13,7 +12,7 @@ import pytest
 from conformance import chilled_water as chw, profiles
 from conformance.profile_runner import run
 from conformance.profile_matrix import profile_cells
-from scripts.chilled_water.validate import metadata_paths
+from conformance.tests.chw_authority_v4_support import current_context
 from scripts.chilled_water.admission import unavailable_bytes
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,15 +26,8 @@ def read(path):
 
 @pytest.fixture
 def context(tmp_path):
-    # Materialize the complete validator and native933 closure in a single batch.
-    paths = set(metadata_paths(ROOT))
-    index = read(ROOT / chw.NATIVE_SOURCE / "authority-index.json")
-    paths.update(ROOT / row["path"] for row in index["files"])
-    paths.update((ROOT / chw.NATIVE_SOURCE).glob("*.json"))
-    for source in paths:
-        target = tmp_path / source.relative_to(ROOT)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+    # Own complete source mirror/tooling/validator closure before isolated NIM state.
+    current_context(tmp_path)
     for name, body in unavailable_bytes(ROOT).items():
         (tmp_path / name).write_bytes(body)
     return tmp_path

@@ -1,0 +1,49 @@
+F....................                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_real_unavailable_membership_and_six_disjoint_cells ____________
+
+context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1769/test_real_unavailable_membersh0')
+
+    def test_real_unavailable_membership_and_six_disjoint_cells(context):
+>       manifest, reference = profiles.membership(context, chw.PROFILE)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_chilled_water_profile.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/profiles.py:60: in membership
+    return chw_membership(root)
+           ^^^^^^^^^^^^^^^^^^^^
+conformance/chilled_water.py:32: in membership
+    helper.source_tooling(root)
+scripts/chilled_water/authority_v6.py:32: in source_tooling
+    contract, _ = pair(root)
+                  ^^^^^^^^^^
+scripts/chilled_water/authority_v6.py:22: in pair
+    body = v4.resource(root, (prefix / "contract.json").as_posix(), source_tooling=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/chilled_water/authority_v4.py:25: in resource
+    return v3.resource(root, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1769/test_real_unavailable_membersh0')
+name = 'packages/python/src/open_building_analytics/chilled_water/source/_generated/contract.json'
+
+    def resource(root, name):
+        """Read actual bytes; the newly classified witness cannot borrow a symlink."""
+        relative = PurePosixPath(name)
+        if relative.is_absolute() or ".." in relative.parts or "\\" in name:
+            raise ValueError("Unsafe CHW authority path")
+        target = Path(root).resolve()
+        for part in relative.parts:
+            target = target / part
+            if name == SCHEMA_WITNESS and target.is_symlink():
+                raise ValueError("CHW authority must not borrow a symlink target")
+        if not target.is_file():
+>           raise ValueError("Missing CHW authority file: " + name)
+E           ValueError: Missing CHW authority file: packages/python/src/open_building_analytics/chilled_water/source/_generated/contract.json
+
+scripts/chilled_water/authority_v3.py:45: ValueError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_chilled_water_profile.py::test_real_unavailable_membership_and_six_disjoint_cells
+1 failed, 20 passed in 8.33s

@@ -55,6 +55,16 @@ def old_context(tmp_path):
         target = context / path.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
+    # Restore the separately pinned three later0.7 metadata members too.
+    from scripts.chilled_water.authority_v6 import HISTORY, METADATA
+    from scripts.chilled_water import authority_v4
+
+    _, v4_index = authority_v4.snapshots(ROOT)
+    old_pins = {row["path"]: row["sha256"] for row in json.loads(v4_index)["files"]}
+    for name in METADATA:
+        body = (ROOT / HISTORY / name).read_bytes()
+        assert sha(body) == old_pins[name]
+        (context / name).write_bytes(body)
     # Restore exact old two raw resources and ten native/source preimages only.
     for name, (old, _, old_sha, _) in MEMBERS.items():
         body = (ROOT / EVIDENCE / "witnesses" / old).read_bytes()
@@ -78,6 +88,21 @@ def old_context(tmp_path):
 
 def test_actual_physical_snapshot_epoch_is_exact_v1_v2_v3_or_reviewed_v4():
     current = (ROOT / NATIVE[0] / "source/_generated/contract.json").read_bytes()
+    from scripts.chilled_water import authority_v6
+
+    if sha(current) == authority_v6.CONTRACT_SHA:
+        # Later exact epoch owns its complete pair/resources; original inverse
+        # assertions below remain bound to their historical physical contexts.
+        contract, index = authority_v6.pair(ROOT)
+        authority_v6.source_tooling(ROOT)
+        assert len(authority_v6.resources(ROOT)) == 933
+        assert len(contract["caseIds"]) == 66
+        assert contract["authorityIndexSha256"] == authority_v6.INDEX_SHA
+        _, body, authority, _, ledger = prepare(ROOT)
+        assert sha(body) == authority_v6.CONTRACT_SHA
+        assert sha(authority) == authority_v6.INDEX_SHA
+        assert ledger["immutableAuthorityFiles"] == 933
+        return
     if sha(current) == OLD_CONTRACT:
         expected = (ROOT / EVIDENCE / "registered-v1/contract.json").read_bytes()
         authority = (ROOT / EVIDENCE / "registered-v1/authority-index.json").read_bytes()

@@ -330,7 +330,7 @@ def test_registered_validator_checks_all_literal_triples_without_native(context,
         available(context)
 
 
-def test_length_exceptions_are_four_exact_byte_pins_only(context):
+def test_length_exceptions_are_five_exact_byte_pins_only(context):
     from scripts.check_file_length import generated_cw_metadata
 
     for name in ("spec/rule-card.schema.json", "spec/roles/oba-roles.json"):
@@ -344,6 +344,15 @@ def test_length_exceptions_are_four_exact_byte_pins_only(context):
         other = context / "spec/some-other.schema.json"
         other.write_bytes(raw)
         assert not generated_cw_metadata(other, Path("spec/some-other.schema.json"))
+    relative = Path("web/public/roles.json")
+    raw = body("spec/roles/oba-roles.json")
+    write(context, relative, raw)
+    assert generated_cw_metadata(context / relative, relative)
+    (context / relative).write_bytes(raw + b" ")
+    assert not generated_cw_metadata(context / relative, relative)
+    unexpected = Path("packages/rust/crates/oba-rules/bundle/web/public/roles.json")
+    write(context, unexpected, raw)
+    assert not generated_cw_metadata(context / unexpected, unexpected)
 
 
 def test_make_routes_native_only_after_qualified_metadata_and_preserves_prior_commands():

@@ -62,11 +62,17 @@ CW_METADATA = {
 def generated_cw_metadata(path: Path, relative: Path) -> bool:
     prefix = "packages/rust/crates/oba-rules/bundle/"
     name = relative.as_posix()
-    if name not in set(CW_METADATA) | {prefix + key for key in CW_METADATA}:
+    if name not in set(CW_METADATA) | {prefix + key for key in CW_METADATA} | {
+        "web/public/roles.json"
+    }:
         return False
+    canonical = (
+        "spec/roles/oba-roles.json"
+        if name == "web/public/roles.json"
+        else name.removeprefix(prefix)
+    )
     return (
-        path.is_file()
-        and hashlib.sha256(path.read_bytes()).hexdigest() == CW_METADATA[name.removeprefix(prefix)]
+        path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == CW_METADATA[canonical]
     )
 
 

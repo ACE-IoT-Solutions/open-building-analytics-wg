@@ -16,7 +16,6 @@ NATIVE_SOURCE = "packages/rust/crates/oba-rules/src/chilled_water/source/_genera
 QUALIFIED = {
     CARD: "f2b886673a7e5dccfbed77696aaa6b3dd0159aa6532509b70aa225db1bb38ff9",
     MANIFEST: "56d0625cc6448c98cac0935e96202590fa2ae25bc87a1521ce0e6e7ed9029440",
-    "spec/evaluation-profiles/registry.json": "dace71821ce0734c74f4a8f74ca9db41e52ce4d9415a6aadb15bd0f5d7fcfaa3",
 }
 
 
@@ -24,13 +23,13 @@ def membership(root):
     """Validate exact closed independent66, including the actual unavailable state."""
     validate(root)
     contract_body = (root / NATIVE_SOURCE / "contract.json").read_bytes()
-    if hashlib.sha256(contract_body).hexdigest() != (
-        "fb1445802114ab3f1cf3f0d1442c117baf65b242133db90dd097b66789862e72"
-    ):
-        raise ValueError("CHW native contract snapshot drift")
-    from scripts.chilled_water.authority_v4 import source_tooling
+    from scripts.chilled_water import authority_v4, authority_v6
 
-    source_tooling(root)
+    helpers = {authority_v4.CONTRACT_SHA: authority_v4, authority_v6.CONTRACT_SHA: authority_v6}
+    helper = helpers.get(hashlib.sha256(contract_body).hexdigest())
+    if helper is None:
+        raise ValueError("CHW native contract snapshot drift")
+    helper.source_tooling(root)
     contract = loads(contract_body)
     index = checked(
         root,
@@ -61,6 +60,14 @@ def capability(root, card, language, reference):
         for name, digest in QUALIFIED.items()
     ):
         raise ValueError("CHW profile is metadata-only or qualification bytes differ")
+    if (
+        reference != {"path": MANIFEST, "sha256": QUALIFIED[MANIFEST]}
+        or loads((root / "spec/evaluation-profiles/registry.json").read_bytes())["profiles"].get(
+            PROFILE
+        )
+        != reference
+    ):
+        raise ValueError("CHW own qualification reference differs")
     record = card["implementations"][language]["profiles"][PROFILE]
     if (
         record["status"] != "implemented"
@@ -96,6 +103,7 @@ def authority_paths(root):
             "scripts/chilled_water/prepare_resources.py",
             "scripts/chilled_water/authority_v3.py",
             "scripts/chilled_water/authority_v4.py",
+            "scripts/chilled_water/authority_v6.py",
             "packages/rust/crates/oba-rules/src/chw1_candidate/tests.rs",
             "scripts/chilled_water/recut.py",
             "scripts/chilled_water/historical_fixture.py",
