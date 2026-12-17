@@ -38,6 +38,7 @@ def build_agent_assets(root: Path, catalog, site):
         "evaluation-profiles",
         "minimum-oa",
         "chw-low-delta",
+        "cw-primary",
     ):
         for path in sorted((root / "spec" / directory).rglob("*")):
             if path.is_file() and path.suffix in {".json", ".md"}:

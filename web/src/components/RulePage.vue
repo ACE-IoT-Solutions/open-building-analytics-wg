@@ -22,6 +22,7 @@ import RuleVectors from "./RuleVectors.vue";
 import ResetTrimWorkspace from "./ResetTrimWorkspace.vue";
 import MinimumOAWorkspace from "./MinimumOAWorkspace.vue";
 import ChilledWaterWorkspace from "./ChilledWaterWorkspace.vue";
+import CondenserWaterExamples from "./CondenserWaterExamples.vue";
 import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
@@ -177,6 +178,11 @@ watch(
           cohorts, collectors and local dates. Read-only labels describe stored
           evidence; they are not an executable Boolean or browser evaluator.
         </p>
+        <p v-else-if="'condenserWaterPrimary' in rule.pipeline">
+          This condenser-water procedure preserves its own source proof,
+          eligibility and sample outputs. It does not use canonical AHU
+          operating states.
+        </p>
         <p v-else-if="'chilledWaterLowDelta' in rule.pipeline">
           This profile returns aggregates without sample states. History and
           bound series use separate adapters; availability appears below.
@@ -323,6 +329,10 @@ watch(
         :key="rule.id"
         :rule="rule"
       />
+      <CondenserWaterExamples
+        v-if="'condenserWaterPrimary' in rule.pipeline"
+        :rule="rule"
+      />
       <ScheduleRuntimeWorkspace
         v-if="'scheduleRuntime' in rule.pipeline"
         :key="rule.id"
@@ -341,6 +351,7 @@ watch(
           !('scheduleRuntime' in rule.pipeline) &&
           !('minimumOutdoorAir' in rule.pipeline) &&
           !('chilledWaterLowDelta' in rule.pipeline) &&
+          !('condenserWaterPrimary' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !('vpacc' in rule.pipeline) &&
           rule.vectors.length &&
@@ -357,6 +368,7 @@ watch(
           !('scheduleRuntime' in rule.pipeline) &&
           !('minimumOutdoorAir' in rule.pipeline) &&
           !('chilledWaterLowDelta' in rule.pipeline) &&
+          !('condenserWaterPrimary' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !(
             'vpacc' in rule.pipeline &&

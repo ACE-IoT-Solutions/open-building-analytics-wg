@@ -14,8 +14,29 @@ import FanCoilDefinition from "./FanCoilDefinition.vue";
 defineProps<{ rule: Rule; highlighted: string }>();
 </script>
 <template>
+  <section
+    v-if="'condenserWaterPrimary' in rule.pipeline"
+    aria-label="Condenser-water measurement context"
+  >
+    <p>
+      This source profile requires explicit equipment, proof and weather
+      bindings. Declared SI roles and local unit choices do not establish a
+      commissioned point map. Follow this rule's binding qualifications and
+      limitations.
+    </p>
+    <p>{{ rule.applicability.limitations }}</p>
+    <ol>
+      <li
+        v-for="step in rule.condenserWaterPresentation?.flow.steps"
+        :key="step"
+      >
+        {{ step }}
+      </li>
+    </ol>
+    <p>{{ rule.condenserWaterPresentation?.flow.disclosure }}</p>
+  </section>
   <ChilledWaterDefinition
-    v-if="'chilledWaterLowDelta' in rule.pipeline"
+    v-else-if="'chilledWaterLowDelta' in rule.pipeline"
     :registered="true"
     :roles="[...rule.roles.required, ...rule.roles.optional]"
     :highlighted="highlighted"

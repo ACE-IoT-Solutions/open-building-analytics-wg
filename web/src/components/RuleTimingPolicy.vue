@@ -5,7 +5,12 @@ import SourceScreeningTiming from "./SourceScreeningTiming.vue";
 defineProps<{ rule: Rule }>();
 </script>
 <template>
-  <template v-if="'chilledWaterLowDelta' in rule.pipeline">
+  <p v-if="'condenserWaterPrimary' in rule.pipeline">
+    Source eligibility, explicit proof and forward-held samples follow the
+    numbered procedure above. Read the stored traces for each hand case. This
+    page performs no timing calculation or equipment-state inference.
+  </p>
+  <template v-else-if="'chilledWaterLowDelta' in rule.pipeline">
     <p>
       Startup counts consecutive proven-on rows, including an explicitly
       declared resolved-proof fallback. The fixed 900-second safeguard and
