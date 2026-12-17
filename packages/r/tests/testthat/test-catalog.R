@@ -40,21 +40,33 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
     expect_true(cards[[i]]$implementations$r$expressible)
     expect_null(cards[[i]]$implementations$r$reason)
   }
-  expect_length(native, if (admitted) 79L else 62L)
   unavailable_aircx <- if (admitted) character() else aircx
   expect_length(catalog, 118L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
   ))
+  screening_cards <- lapply(screening, oba_describe)
+  screening_statuses <- vapply(screening_cards, function(card) card$implementations$r$status, "")
+  screening_staged <- identical(screening_statuses, rep("not_implemented", 6L)) &&
+    all(vapply(screening_cards, function(card) is.null(card$implementations$r$path), FALSE))
+  screening_admitted <- identical(screening_statuses, rep("implemented", 6L)) &&
+    all(vapply(screening_cards, function(card) {
+      identical(card$implementations$r$path, "packages/r/R/screening-engine.R")
+    }, FALSE))
+  expect_true(screening_staged || screening_admitted,
+    info = "Screening admission must be one exact complete batch"
+  )
+  expect_length(native, (if (admitted) 79L else 62L) + if (screening_admitted) 6L else 0L)
+  unavailable_screening <- if (screening_admitted) character() else screening
   economizer <- paste0("openfdd.econ-", 1:6)
   reset_trim <- paste0("openfdd.", c("reset-1", "trim-1"))
   schedule <- paste0("openfdd.", c("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle"))
   expect_setequal(
     setdiff(catalog, native),
     c(
-      "openfdd.oa-1", "openfdd.chw-1", unitary, screening, unavailable_aircx, economizer,
-      reset_trim, schedule
+      "openfdd.oa-1", "openfdd.chw-1", unitary, unavailable_screening, unavailable_aircx,
+      economizer, reset_trim, schedule
     )
   )
   expect_true(all(native %in% catalog))
@@ -111,9 +123,11 @@ test_that("VPACC metadata admits only the dedicated batch API", {
     expect_identical(card$implementations$r$status, "implemented")
     expect_identical(card$implementations$r$path, "packages/r/R/vpacc-api.R")
     expect_error(oba_run(id, stop("frame forced"), stop("params forced")),
-                 class = "oba_vpacc_batch_only")
+      class = "oba_vpacc_batch_only"
+    )
     expect_error(oba_run_with_diagnostics(id, stop("frame forced")),
-                 class = "oba_vpacc_batch_only")
+      class = "oba_vpacc_batch_only"
+    )
   }
 })
 
@@ -129,7 +143,7 @@ test_that("unitary metadata refuses before input or conditional binding preproce
 })
 
 
-test_that("separate source screening metadata stays unavailable before input", {
+test_that("screening metadata and batch gates precede caller input", {
   ids <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
   ))
@@ -140,8 +154,23 @@ test_that("separate source screening metadata stays unavailable before input", {
       card$pipeline$sourceScreening$id,
       "openfdd-ahu-screening-postgres-16b34032-v1"
     )
-    expect_identical(card$implementations$r$status, "not_implemented")
-    expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")
+    if (.oba_r_admitted(card)) {
+      expect_identical(card$implementations$r$status, "implemented")
+      expect_identical(card$implementations$r$path, "packages/r/R/screening-engine.R")
+      error <- tryCatch(
+        oba_run(id, stop("frame forced"), stop("parameters forced"), streaming = TRUE),
+        oba_screening_error = identity
+      )
+      expect_s3_class(error, "oba_screening_error")
+      expect_identical(error$code, "unsupported_streaming")
+      expect_identical(error$path, "/streaming")
+    } else {
+      expect_identical(card$implementations$r$status, "not_implemented")
+      expect_error(
+        oba_run(id, stop("frame forced"), stop("parameters forced")),
+        class = "oba_not_implemented"
+      )
+    }
   }
 })
 

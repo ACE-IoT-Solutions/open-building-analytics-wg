@@ -122,6 +122,7 @@ def validate_custody(root: Path) -> list[str]:
     from scripts.apar_r_custody import preserves_card as preserves_apar_r_card
 
     from scripts.vpacc_r_custody import preserves_card as preserves_vpacc_r_card
+    from scripts.r_screening_admission import preserves_notes as preserves_screening_notes
 
     new = before_profiles(before_sql(new))
     new["properties"]["pipeline"]["oneOf"] = new["properties"]["pipeline"]["oneOf"][:-1]
@@ -143,6 +144,7 @@ def validate_custody(root: Path) -> list[str]:
             and not preserves_apar_r_card(root, path, expected)
             and not preserves_aircx_r_card(root, path, expected)
             and not preserves_vpacc_r_card(root, path, expected)
+            and not preserves_screening_notes(root, path, expected)
             and not preserves_generated_index(root, path, expected)
         ):
             errors.append(f"Preexisting protected file changed: {path}")
@@ -159,5 +161,6 @@ def preserves_generated_index(root: Path, relative: str, original_sha: str) -> b
         in {
             "2ee7ba5a476b7842c2769c45bd2c37cd1114780ab7cecf11085c98e00b3a3c0a",
             "e314c16af0afaa1be5cdf44394f2db8be0c4d81a4953e72924e8e4721a5e8276",
+            "e66408e91118a02b012b8d2ef7a1e88ba8a62fe51933ff69df27b0db366a5f8b",
         }
     )

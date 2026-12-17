@@ -93,7 +93,12 @@ before container shutdown; accepting the observed /bin/sleep path required no
 control replay. Further carrier controls, schema/compatibility review and final
 admission remain open. Complete current and previous portable custody has now
 received independent saved-body, artifact and archive review.
-The shared digest helper now includes all seven R screening JSON resources; this
+Both R versions additionally passed seven resource-sensitivity checks each in
+isolated copies of the original qualified default source context. Appending one
+newline to each screening JSON resource changed the corpus digest, matched the
+independent Python collector exactly, and restoring the bytes restored the baseline.
+These are collector checks with zero scientific calls. The shared digest helper now
+includes all seven R screening JSON resources; this
 invalidates older reports. Affected global reports require execution, not restamping.
 
 The full original workplans remain active. These are educational reference screening

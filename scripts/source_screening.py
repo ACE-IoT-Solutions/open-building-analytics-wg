@@ -42,6 +42,7 @@ def validate_card(card, root=ROOT):
     paths = {
         "python": "packages/python/src/open_building_analytics/source_screening/public.py",
         "rust": "packages/rust/crates/oba-rules/src/screening_profile.rs",
+        "r": "packages/r/R/screening-engine.R",
     }
     from scripts.firstsix_sql_custody import SQL_PATHS, sql_capability
 

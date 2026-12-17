@@ -1,0 +1,41 @@
+[
+  [
+    "podman",
+    "start",
+    "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe"
+  ],
+  [
+    "podman",
+    "exec",
+    "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe",
+    "sh",
+    "-ec",
+    "test ! -e /r-s6-wire-digest-context-current; test ! -e /wire-digest-controls-first.R; test ! -e /wire-digest-controls-first.json"
+  ],
+  [
+    "podman",
+    "cp",
+    "/tmp/oba-r-s6-wire-digest-controls-20261217/context",
+    "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe:/r-s6-wire-digest-context-current"
+  ],
+  [
+    "podman",
+    "cp",
+    "/tmp/oba-r-s6-wire-digest-controls-20261217/wire_digest_controls.R",
+    "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe:/wire-digest-controls-first.R"
+  ],
+  [
+    "podman",
+    "cp",
+    "/tmp/oba-r-s6-wire-digest-controls-20261217/controls.json",
+    "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe:/wire-digest-controls-first.json"
+  ],
+  [
+    "podman",
+    "exec",
+    "819684808cae7629fbb8a18eb1e9f695595102913a1131f5c3067c35f96e9dbe",
+    "sh",
+    "-ec",
+    "Rscript --version; sha256sum /wire-digest-controls-first.R /wire-digest-controls-first.json; Rscript /wire-digest-controls-first.R /r-s6-wire-digest-context-current /wire-digest-controls-first.json /r-s6-wire-digest-controls-current-first"
+  ]
+]

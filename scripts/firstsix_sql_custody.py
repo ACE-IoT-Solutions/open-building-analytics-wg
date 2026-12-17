@@ -62,7 +62,13 @@ def preserves_card(root: Path, relative: str, original_sha: str) -> bool:
     before = json.loads(body)
     if before["revision"] != 2 or before["implementations"]["sql"]["status"] != "not_implemented":
         return False
-    return current.read_bytes() == render(promoted(before))
+    from scripts.r_screening_admission import before_card as before_r_screening_card
+
+    try:
+        current_body = before_r_screening_card(root, relative, current.read_bytes())
+    except (OSError, ValueError):
+        return False
+    return current_body == render(promoted(before))
 
 
 def canonical_sha(document):
