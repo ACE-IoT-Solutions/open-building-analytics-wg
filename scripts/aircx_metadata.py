@@ -145,6 +145,7 @@ def validate_aircx(card_path: Path, root: Path):
     native_paths = {
         "python": "packages/python/src/open_building_analytics/aircx/__init__.py",
         "rust": "packages/rust/crates/oba-rules/src/aircx/mod.rs",
+        "r": "packages/r/R/aircx-api.R",
     }
     if card["status"] != "draft":
         errors.append("C6 content remains draft")

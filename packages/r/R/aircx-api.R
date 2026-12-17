@@ -156,7 +156,11 @@ oba_run_aircx_json <- function(condition_id, request) {
 }
 
 #' Validate an AIRCx lexical JSON configuration
-#' @inheritParams oba_run_aircx_json
+#' @inheritParams oba_run_aircx
+#' @param request One scalar JSON text, exact scalar class-json carrier, or
+#'   unclassed raw UTF8 bytes. Only aircx_binding and optional parameters are
+#'   accepted; frame is not accepted. The lexical Unicode, duplicate-key and
+#'   127-container policy is the same as oba_run_aircx_json.
 #' @return JSON containing only identityColumn or the code/path error envelope.
 #'   Only aircx_binding and optional parameters are accepted.
 #' @export

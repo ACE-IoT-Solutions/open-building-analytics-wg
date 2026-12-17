@@ -10,10 +10,9 @@ oba_validate_aircx_config_json(condition_id, request)
 \item{condition_id}{One of the seventeen fixed AIRCx condition identifiers.}
 
 \item{request}{One scalar JSON text, exact scalar class-json carrier, or
-unclassed raw UTF8 bytes. Allowed fields are frame, aircx_binding and
-parameters. Unicode scalar strings, escaped NUL, decoded duplicate-last
-keys and deferred numeric tokens are retained within the 127-container
-lexical budget. This lexical policy follows the pinned Rust transport.}
+unclassed raw UTF8 bytes. Only aircx_binding and optional parameters are
+accepted; frame is not accepted. The lexical Unicode, duplicate-key and
+127-container policy is the same as oba_run_aircx_json.}
 }
 \value{
 JSON containing only identityColumn or the code/path error envelope.
