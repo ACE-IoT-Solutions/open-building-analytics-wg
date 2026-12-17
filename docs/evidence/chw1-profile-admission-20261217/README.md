@@ -47,3 +47,36 @@ Fresh normal Python/Rust66-case Level1 reports must be captured before claiming
 current profile verification in the matrix. This checkpoint does not update or
 restamp global conformance reports, execute browser fault math, or complete the
 six workplans. The normal producer and CLI source have their own reviewed scope.
+
+## Normal-report closure
+
+The reviewed standard profile producer and whole-file Rust CLI now execute the
+actual public Python/Rust routes. Both normal66-case runs pass at Level1, with
+132complete schema-validated actual diagnostics and coherent Rust stdout/exit
+status. Root independently checked every response against the unchanged complete
+expected envelope, all963 source hashes before/after and against the merged
+checkout, the actual used CLI hash and both current profile digests. The two
+original reports are copied byte-exact under conformance/profile-results/chw1-*;
+no digest was rewritten and no evaluator was rerun for Root's review.
+The matrix's new profile cells validate as Python/Rust66verified, other4unavailable.
+
+The normal proof archive is committed under `_generated/normal66`: SHA
+316b732bb798337cc022274ea50df07d38ab5dddb205ae66bc7def82e8ac0473,
+3913782bytes/26safe regular members, all reread. It includes reports,132actuals,
+source inventories, commands/logs, used CLI and independent checkers. Root's first
+offline checker guessed a nonexistent convenience validator name; its failure
+is retained. The corrected checker uses independent complete comparisons and the
+registered JSON Schemas without any native execution.
+
+Independent admission-source review inspected cc83418b; b89053ba preserves exactly
+the same reviewed code/metadata and only encodes the original R banner stdout as
+base64 to retain its trailing space without source whitespace noise. The reviewed
+snapshot is retained by a local evidence tag. Root's helper/native snapshots,
+three postimages and R mirror are byte-identical across these inspection epochs.
+
+Remaining work includes the browser WASM/workspace surface and the combined-source
+report refresh. The registration-time canonical notes still contain their original
+unavailable-state sentences. Their truth update must accompany the next reviewed
+metadata authority recut (also required by the planned R17 schema amendment),
+preserving the original notes/cc838 artifact as historical evidence. This is a
+known documentation gap; do not describe the entire card/workplan as complete.
