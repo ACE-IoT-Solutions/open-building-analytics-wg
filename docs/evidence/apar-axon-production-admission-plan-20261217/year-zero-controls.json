@@ -1,0 +1,29 @@
+{
+  "version": "oba-apar-axon-utc-domain-hand-proposal-v1",
+  "status": "PREDECLARED BEFORE FIRST YEAR0000 PROBE; Root policy/source review required, no execution",
+  "chronology": "Later hand supplement after b98 candidate qualification; not original source-first351 authority",
+  "proposal": "Axon ASCII four-digit UTC supports proleptic Gregorian0000..9999, including year0000. Raw finite binary64 and signed-i128 nanosecond domains remain independent and unchanged.",
+  "derivation": [
+    "0001-01-01 is -62135596800 Unix seconds; proleptic Gregorian0000 is a leap year, so subtract366*86400 =31622400 seconds to obtain -62167219200.",
+    "0000-02-29 is59*86400 seconds after0000-01-01: -62162121600. Thirty seconds before/after midnight gives -62162121630 and -62162121570, exactly60 apart.",
+    "All integral seconds below2^53 are exactly representable. Multiply the signed integral-second literals by1000000000 to obtain the declared integer nanoseconds; no candidate generated these expected values.",
+    "At magnitude62167219200, binary64 ULP is2^-17 seconds. Positive1ns and2ns both round to the same second, so an adjacent pair must refuse row1 rather than lose strict chronology."
+  ],
+  "controls": [
+    {"id":"utc-year0000-start", "codec":"utc", "tokens":["0000-01-01T00:00:00Z","0000-01-01T00:01:00+00:00"], "expectedNanoseconds":["-62167219200000000000","-62167219140000000000"], "expectedProjectedSeconds":[-62167219200,-62167219140]},
+    {"id":"utc-year0000-leap", "codec":"utc", "tokens":["0000-02-28T23:59:30Z","0000-02-29T00:00:30Z"], "expectedNanoseconds":["-62162121630000000000","-62162121570000000000"], "expectedProjectedSeconds":[-62162121630,-62162121570]},
+    {"id":"nanoseconds-year0000-equivalent", "codec":"nanoseconds", "tokens":["-62167219200000000000","-62167219140000000000"], "expectedProjectedSeconds":[-62167219200,-62167219140]},
+    {"id":"raw-year0000-equivalent", "codec":"numeric", "tokens":[-62167219200,-62167219140], "expectedProjectedSeconds":[-62167219200,-62167219140]},
+    {"id":"utc-year0001-lower-R-boundary", "codec":"utc", "tokens":["0001-01-01T00:00:00Z","0001-01-01T00:01:00Z"], "expectedProjectedSeconds":[-62135596800,-62135596740]},
+    {"id":"utc-nonleap-year0001", "codec":"utc", "tokens":["0001-02-29T00:00:00Z"], "expectedError":{"code":"invalid_timestamp","path":"/rows/0/timestamp"}},
+    {"id":"utc-year0000-collapsed-nanoseconds", "codec":"utc", "tokens":["0000-01-01T00:00:00.000000001Z","0000-01-01T00:00:00.000000002Z"], "expectedError":{"code":"invalid_timestamp","path":"/rows/1/timestamp"}},
+    {"id":"utc-signed-year-outside-text-grammar", "codec":"utc", "tokens":["-0001-01-01T00:00:00Z"], "expectedError":{"code":"invalid_timestamp","path":"/rows/0/timestamp"}}
+  ],
+  "referenceScope": {
+    "PythonCSV": "Source explicitly requires pd.Timestamp.value exact signed-i64 nanoseconds; this transport is narrower than raw numeric seconds. Year0000 lies outside that nanosecond calendar range, regardless of parser acceptance. No claim it matches Axon outside its declared representability subset.",
+    "RUTC": "Current apar-clock.R explicitly rejects year<1. Keep this source and its domain unchanged; do not call year0000 shared P/R parity.",
+    "RustUTC": "Source parses chrono RFC3339 then constructs i128 nanoseconds; no explicit year<1 gate. Actual wrapper behavior remains unprobed for this edge.",
+    "matched351": "Original351 UTC inputs and nine previously qualified nanosecond witnesses remain frozen; no year0000 case is silently added to351 or replaces its membership.",
+    "decision": "Approve this Axon text-domain extension and qualify it separately, or retain year0000 as an explicit admission blocker. Never repair parity by narrowing raw seconds/nanoseconds or rewriting existing R/P/Rust."
+  }
+}

@@ -1,0 +1,43 @@
+// Original handwritten current APAR context, from the frozen NIST/OBA contract.
+obaAparNormalize: (heating,cooling,mixing,minimum) => do
+  h: obaAparNumber(heating)
+  c: obaAparNumber(cooling)
+  d: obaAparNumber(mixing)
+  endpoint: obaAparNumber(minimum)
+  if (h == null or c == null or d == null) return {values:{},reason:"missing_command"}
+  if (h < 0 or h > 100 or c < 0 or c > 100 or d < 0 or d > 100) return {values:{},reason:"invalid_command"}
+  if (endpoint == null) return {values:{},reason:"missing_endpoint"}
+  if (endpoint < 0 or endpoint >= 100) return {values:{},reason:"invalid_endpoint"}
+  return {values:{h:h / 100,c:c / 100,d:(d - endpoint) / (100 - endpoint)},reason:na()}
+end
+obaAparContext: (occupied,heating,cooling,mixing,minimum,tolerances,supplied,suppliedMode) => do
+  obaAparObject(tolerances,["heating","cooling","mixing"],[],"/tolerances")
+  tolerances.names.each((key) => do
+    n: obaAparNumber(tolerances[key])
+    if (n == null or n < 0 or n >= 0.5) obaAparFail("invalid_configuration","/tolerances","Finite tolerances in [0,.5) required")
+  end)
+  occupancy: obaAparNumber(occupied)
+  if (occupancy == null) return {mode:na(),normalized:{},reason:"unknown_occupancy"}
+  if (occupancy != 0 and occupancy != 1) return {mode:na(),normalized:{},reason:"invalid_occupancy"}
+  if (occupancy == 0) return {mode:na(),normalized:{},reason:"unoccupied"}
+  if (supplied) do
+    mode: obaAparNumber(suppliedMode)
+    if (mode == null) return {mode:na(),normalized:{},reason:"missing_mode"}
+    if (not [1,2,3,4,5].contains(mode)) return {mode:na(),normalized:{},reason:"invalid_mode"}
+    return {mode:mode,normalized:{},reason:na()}
+  end
+  normalized: obaAparNormalize(heating,cooling,mixing,minimum)
+  if (normalized["reason"] != null and normalized["reason"] != na()) return {mode:na(),normalized:{},reason:normalized["reason"]}
+  h: normalized["values"]["h"]
+  c: normalized["values"]["c"]
+  d: normalized["values"]["d"]
+  eh: tolerances["heating"]
+  ec: tolerances["cooling"]
+  ed: tolerances["mixing"]
+  mode: 5
+  if (h > eh and d < ed and c < ec) mode = 1
+  else if (h < eh and ed < d and d < 1 - ed and c < ec) mode = 2
+  else if (h < eh and d > 1 - ed and c > ec) mode = 3
+  else if (h < eh and d < ed and c > ec) mode = 4
+  return {mode:mode,normalized:normalized["values"],reason:na()}
+end

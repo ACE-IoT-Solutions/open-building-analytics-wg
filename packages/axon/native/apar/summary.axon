@@ -1,0 +1,39 @@
+// Only admitted original-row 60s forward links contribute to duration/status.
+obaAparSummary: (times,active,reasons,raw,confirmed) => do
+  admitted: 0
+  activeSeconds: 0
+  coveredSeconds: 0
+  faultSeconds: 0
+  evidence: []
+  times.each((now,index) => do
+    if (index < times.size - 1 and times[index+1] - now == 60) do
+      admitted = admitted + 60
+      if (active[index]) activeSeconds = activeSeconds + 60
+      if (raw[index] != na()) coveredSeconds = coveredSeconds + 60
+      if (confirmed[index] == true) faultSeconds = faultSeconds + 60
+      if (reasons[index] != na()) evidence = evidence.add(reasons[index])
+    end
+  end)
+  status: "not_assessed"
+  reason: null
+  if (times.isEmpty) reason = "no_data"
+  else if (admitted == 0) reason = "no_active_time"
+  else if (faultSeconds > 0) status = "fault"
+  else if (coveredSeconds > 0) status = "pass"
+  else if (activeSeconds > 0) do
+    order: ["unrepresentable_arithmetic","unknown_context","missing_required_input","input_ineligible","occupancy_delay","mode_delay","transition_window_warmup","no_coverage"]
+    reason = "no_coverage"
+    order.eachWhile((candidate) => do
+      if (evidence.contains(candidate)) do reason = candidate; return true end
+      return null
+    end)
+  end
+  else do
+    reason = "no_active_time"
+    ["unknown_occupancy","unsupported_operating_mode","unoccupied"].eachWhile((candidate) => do
+      if (evidence.contains(candidate)) do reason = candidate; return true end
+      return null
+    end)
+  end
+  return {status:status,reason:obaAparSlot(reason),activeSeconds:activeSeconds,coveredSeconds:coveredSeconds,faultSeconds:faultSeconds}
+end

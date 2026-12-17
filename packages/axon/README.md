@@ -6,6 +6,13 @@ in the compiled Xeto library. Rules are educational screening logic, not commiss
 controls. This native breadth does not complete the Axon workstream.
 See [the Haxall usage guide](docs/using-with-haxall.md) for equipment binding and history I/O.
 
+APAR has a separate handwritten batch boundary at `packages.axon.apar`, with explicit
+AHU/context bindings and numeric, UTC-token and signed-nanosecond input APIs. Physical
+card availability controls access; source presence alone does not enable a card.
+The proposed normal APAR dispatcher and admission notes require a fresh reviewed
+library/card witness and normal corpus qualification before any capability promotion.
+The canonical history-grid interface and its DateTime subset below are separate.
+
 The release ZIP SHA256/source commit and multi-platform Java image digest are pinned
 in `container/runtime.json`. The built image's actual digest is recorded separately.
 Only `oba-axon-ahus-20261214` containers are run, capped at1 CPU,768MiB,128 PIDs and no

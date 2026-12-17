@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'.',testMatch:'chw-ui-corrected.spec.ts',grepInvert:/literal66 picker/,workers:1,retries:0,fullyParallel:false,maxFailures:1,timeout:90000,expect:{timeout:15000},outputDir:'browser-corrected-first',reporter:[['list'],['json',{outputFile:'browser-corrected-first.json'}]],use:{baseURL:'http://127.0.0.1:4364',trace:'retain-on-failure',screenshot:'only-on-failure',headless:true}});

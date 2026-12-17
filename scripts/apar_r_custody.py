@@ -68,7 +68,9 @@ def preserves_card(root, relative, original_sha):
     try:
         record = inventory(root)[relative]
         before = (root / PREIMAGES / relative).read_bytes()
-        current = (root / relative).read_bytes()
+        from scripts.apar_axon_custody import before_axon_bytes
+
+        current = before_axon_bytes(root, relative, (root / relative).read_bytes())
         if original_sha != record["before"] or sha(before) != original_sha:
             return False
         if current == before:
@@ -91,6 +93,11 @@ def historical_bytes(root, path):
 def custody_paths(root):
     """Complete frozen dependencies for isolated mutation fixtures, without Git."""
     inventory(root)
-    return [root / AUTHORITY, root / PREIMAGES / "index.json"] + [
+    paths = [root / AUTHORITY, root / PREIMAGES / "index.json"] + [
         root / PREIMAGES / relative for relative in sorted(CARDS)
     ]
+    from scripts.apar_axon_custody import INDEX, custody_paths as axon_paths
+
+    if (root / INDEX).is_file():
+        paths.extend(axon_paths(root))
+    return paths

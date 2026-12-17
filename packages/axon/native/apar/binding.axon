@@ -1,0 +1,76 @@
+// Private APAR binding/configuration. Every static owner is checked before input.
+obaAparParameters: (card,overrides) => do
+  supplied: if (overrides == null or overrides == na()) {} else overrides
+  if (not isDict(supplied)) obaAparFail("invalid_configuration","/parameters","Expected object")
+  definitions: {}
+  result: {}
+  card["parameters"].each((definition) => do
+    definitions = definitions.set(definition["name"],definition)
+    result = result.set(definition["name"],definition["default"])
+  end)
+  unknown: supplied.names.findAll((key) => not definitions.names.contains(key)).sort
+  if (not unknown.isEmpty) obaAparFail("invalid_configuration",obaAparPointer("/parameters",unknown.first),"Unknown parameter")
+  supplied.names.each((key) => do
+    n: obaAparNumber(supplied[key])
+    domain: definitions[key]
+    if (n == null or n < domain["min"] or n > domain["max"]) obaAparFail("invalid_configuration",obaAparPointer("/parameters",key),"Finite number outside parameter domain")
+    result = result.set(key,n)
+  end)
+  return result
+end
+obaAparEndpoint: (source,path) => do
+  if (not isDict(source) or source.names.size != 1 or (not source.names.contains("constant") and not source.names.contains("column"))) obaAparFail("invalid_configuration",path,"Exactly one constant or column source required")
+  if (source.names.contains("column")) obaAparColumn(source["column"],path+"/column")
+  else do
+    n: obaAparNumber(source["constant"])
+    if (n == null or n < 0 or n >= 100) obaAparFail("invalid_configuration",path,"Finite constant minimum in [0,100) required")
+  end
+end
+obaAparTolerances: (actual,expected,path) => do
+  obaAparObject(actual,["heating","cooling","mixing"],[],path)
+  ["heating","cooling","mixing"].each((key) => do
+    n: obaAparNumber(actual[key])
+    if (n == null or n < 0 or n >= 0.5 or n != expected[key]) obaAparFail("invalid_configuration",path+"/"+key,"Exact finite resolved classification tolerance required")
+  end)
+end
+obaAparBinding: (record,parameters,binding) => do
+  obaAparObject(binding,["classifierId","equipmentId","topology","occupancyColumn","tolerances","commands","mode"],[],"")
+  if (binding["classifierId"] != "oba-apar-context-v1") obaAparFail("invalid_configuration","/classifierId","Unknown classifier")
+  if (binding["topology"] != "single-duct-hydronic-ahu") obaAparFail("unsupported_topology","/topology","Unsupported topology")
+  obaAparColumn(binding["equipmentId"],"/equipmentId")
+  obaAparColumn(binding["occupancyColumn"],"/occupancyColumn")
+  tolerances: {heating:parameters["heatingTolerance"],cooling:parameters["coolingTolerance"],mixing:parameters["damperTolerance"]}
+  obaAparTolerances(binding["tolerances"],tolerances,"/tolerances")
+  commandKeys: ["heatingColumn","coolingColumn","mixingColumn","minimumMixingCommand"]
+  commands: obaAparObject(binding["commands"],[],commandKeys,"/commands")
+  commands.names.each((key) => do
+    if (key == "minimumMixingCommand") obaAparEndpoint(commands[key],"/commands/"+key)
+    else obaAparColumn(commands[key],"/commands/"+key)
+  end)
+  mode: binding["mode"]
+  if (not isDict(mode)) obaAparFail("invalid_configuration","/mode","Expected object")
+  if (mode["kind"] == "derived") do
+    obaAparObject(mode,["kind"].addAll(commandKeys),[],"/mode")
+    commandKeys.each((key) => do
+      if (key == "minimumMixingCommand") obaAparEndpoint(mode[key],"/mode/"+key)
+      else obaAparColumn(mode[key],"/mode/"+key)
+    end)
+    commands.names.each((key) => do
+      if (not obaAparEqual(commands[key],mode[key])) obaAparFail("invalid_configuration","/commands/"+key,"Classifier and predicate sources differ")
+    end)
+  end
+  else if (mode["kind"] == "supplied") do
+    obaAparObject(mode,["kind","column","provenance"],[],"/mode")
+    obaAparColumn(mode["column"],"/mode/column")
+    proof: obaAparObject(mode["provenance"],["classifierId","policyId","tolerances"],[],"/mode/provenance")
+    if (proof["classifierId"] != "oba-apar-context-v1") obaAparFail("invalid_configuration","/mode/provenance/classifierId","Unknown provenance classifier")
+    if (proof["policyId"] != "oba-apar-table-v1") obaAparFail("invalid_configuration","/mode/provenance/policyId","Unknown provenance policy")
+    obaAparTolerances(proof["tolerances"],tolerances,"/mode/provenance/tolerances")
+  end
+  else obaAparFail("invalid_configuration","/mode/kind","Unknown context source")
+  ["h","c","d"].each((symbol,index) => do
+    if (record["operands"].names.contains(symbol) and not commands.names.contains(commandKeys[index])) obaAparFail("invalid_configuration","/commands/"+commandKeys[index],"Explicit predicate command binding required")
+  end)
+  if (record["operands"].names.contains("d") and not commands.names.contains("minimumMixingCommand")) obaAparFail("invalid_configuration","/commands/minimumMixingCommand","Explicit minimum binding required")
+  return binding
+end

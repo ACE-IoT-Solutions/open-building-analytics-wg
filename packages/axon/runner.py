@@ -13,6 +13,8 @@ from packages.axon.harness.library_guard import verify_library
 from packages.axon.harness.run import ARTIFACTS, ROOT, RULES, run
 from packages.axon.harness.source_api import source_rule_ids
 from packages.axon.harness.source_conformance import run_source
+from packages.axon.harness.apar_api import IDS as APAR_IDS
+from packages.axon.harness.apar_api import selected_card as apar_card, verify_card_witness
 
 PACKAGE = ROOT / "packages/axon"
 EXECUTING_DRIVER = Path(__file__).resolve()
@@ -37,6 +39,7 @@ def describe(repository, rule_id):
 def collect(repository, pattern):
     matched, claimed = [], []
     seen = set()
+    apar_witness_checked = False
     for path in sorted((repository / "rules").rglob("card.yaml")):
         card = json.loads(path.read_text())
         if not fnmatch.fnmatchcase(card["id"], pattern):
@@ -46,6 +49,22 @@ def collect(repository, pattern):
         seen.add(card["id"])
         matched.append(card["id"])
         if card["implementations"]["axon"]["status"] != "not_implemented":
+            if (
+                card["id"] in APAR_IDS
+                or (type(card["id"]) is str and card["id"].startswith("apar."))
+                or card.get("family") == "apar"
+                or (isinstance(card.get("pipeline"), dict) and "apar" in card["pipeline"])
+            ):
+                apar_card(repository, card["id"])
+                if (
+                    path
+                    != repository / "rules/apar" / card["id"].removeprefix("apar.") / "card.yaml"
+                ):
+                    raise ValueError("APAR card is outside its exact canonical path")
+                if not apar_witness_checked:
+                    verify_library(PACKAGE, repository)
+                    verify_card_witness(repository)
+                    apar_witness_checked = True
             cases = [
                 json.loads(p.read_text())["id"]
                 for p in sorted(path.parent.glob("vectors/*/case.json"))
@@ -101,8 +120,13 @@ def conformance(repository, pattern, out):
     source = {rule for rule, _ in claims if rule in available_source}
     if source:
         rows.extend(run_source(repository, source, pattern))
+    apar = {rule for rule, _ in claims if rule in APAR_IDS}
+    if apar:
+        from packages.axon.harness.apar_normal import run_apar
+
+        rows.extend(run_apar(repository, apar, pattern))
     for rule, cases in claims:
-        if rule not in RULES and rule not in available_source:
+        if rule not in RULES and rule not in available_source and rule not in APAR_IDS:
             rows.extend(failure(rule, case) for case in cases or ["missing-vectors"])
     expected = Counter(
         (rule, case) for rule, cases in claims for case in cases or ["missing-vectors"]

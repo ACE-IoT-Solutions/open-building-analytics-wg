@@ -4,6 +4,8 @@ import json
 import math
 from pathlib import Path
 
+from scripts.apar_axon_custody import NOTES as AXON_NOTES, PATH as AXON_PATH
+
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = "oba-apar-table-v1"
 CLASSIFIER = "oba-apar-context-v1"
@@ -13,8 +15,10 @@ def definition(card, root=ROOT):
     selected = card["pipeline"].get("apar")
     if selected is None:
         return None
-    if selected.get("policyId") != POLICY:
+    if type(selected) is not dict or selected.get("policyId") != POLICY:
         raise ValueError("Unknown APAR assessment policy")
+    if type(selected.get("ruleNumber")) is not int:
+        raise ValueError("APAR rule number must be an exact integer")
     registry = json.loads((root / "spec/apar/registry.json").read_text())
     for rule in registry["rules"]:
         if rule["ruleNumber"] == selected.get("ruleNumber"):
@@ -52,12 +56,16 @@ def validate_apar(card, root=ROOT):
     except (OSError, ValueError, KeyError) as error:
         return [str(error)]
     if rule is None:
+        implementations = card.get("implementations")
+        target = implementations.get("axon") if isinstance(implementations, dict) else None
+        if isinstance(target, dict) and target.get("path") == AXON_PATH:
+            return ["APAR Axon path requires its exact APAR pipeline"]
         if any(k == "aparOperand" for k, _ in references(card["logic"].get("expression", {}))):
             return ["APAR operands require an explicit APAR pipeline"]
         if any("aparOperand" in s for s in card["math"]["symbols"]):
             return ["APAR symbols require an explicit APAR pipeline"]
         return []
-    errors = symbol_errors(card)
+    errors = symbol_errors(card) + axon_capability_errors(card, root)
     if card["id"] != rule["cardId"] or card["family"] != "apar":
         errors.append("APAR identity/family differs from the rule registry")
     if {r["name"] for r in card["roles"]["required"]} != set(rule["requiredRoles"]):
@@ -84,6 +92,33 @@ def validate_apar(card, root=ROOT):
         if key != "aparOperand" or name not in symbols:
             errors.append(f"Undeclared or cross-family APAR operand: {name}")
     return errors
+
+
+def axon_capability_errors(card, root):
+    """Closed native metadata only; no classifier, clock or scientific execution."""
+    implementations = card.get("implementations")
+    target = implementations.get("axon") if isinstance(implementations, dict) else None
+    if (
+        type(target) is not dict
+        or not {"status", "path", "notes", "expressible", "reason"} <= target.keys()
+    ):
+        return ["APAR Axon capability metadata is incomplete"]
+    status, path = target["status"], target["path"]
+    if status == "not_implemented" and path is None:
+        return []
+    if (
+        type(status) is not str
+        or status not in {"implemented", "verified"}
+        or type(path) is not str
+        or path != AXON_PATH
+        or target["expressible"] is not True
+        or target["reason"] is not None
+        or type(target["notes"]) is not str
+        or target["notes"] != AXON_NOTES
+        or not (root / AXON_PATH).is_file()
+    ):
+        return ["APAR Axon capability requires the exact reviewed native declaration"]
+    return []
 
 
 def validate_case_binding(card, case):

@@ -1,0 +1,24 @@
+{
+  "scope": "Python transport/metadata source only; no Axon compilation or evaluator execution",
+  "checks": [
+    {
+      "command": ".venv/bin/ruff check packages/axon/harness/apar_*.py packages/axon/harness/build_lib.py packages/axon/harness/generate_lib.py",
+      "exit": 0
+    },
+    {
+      "command": ".venv/bin/ruff format --check packages/axon/harness/apar_*.py packages/axon/harness/build_lib.py packages/axon/harness/generate_lib.py",
+      "exit": 0,
+      "files": 6
+    },
+    {
+      "command": ".venv/bin/pyrefly check packages/axon/harness/apar_*.py",
+      "exit": 0,
+      "errors": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "firstStaticFailure": "External source-audit/candidate-types-first-failure.json preserves the initial Python narrowing error before an explicit Map-kind guard."
+}

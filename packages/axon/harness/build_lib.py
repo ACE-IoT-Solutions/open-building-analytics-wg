@@ -54,6 +54,9 @@ def main():
                 raise SystemExit("Compiled Xeto source mismatch: " + name)
 
     write_library_witness(PACKAGE)
+    from packages.axon.harness.apar_metadata import write_card_witness
+
+    write_card_witness(ROOT)
 
 
 if __name__ == "__main__":

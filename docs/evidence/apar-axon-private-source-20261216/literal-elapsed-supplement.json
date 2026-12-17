@@ -1,0 +1,220 @@
+{
+  "format": "oba-apar-original-basis-literal-elapsed-supplement-v1",
+  "status": "SOURCE ONLY; Root independent hand review required before execution",
+  "basis": "Original temporal-oracles times, reset events and basis paragraphs; literal subtraction from independently declared occupied/mode/known/streak entry rows. No candidate body was opened or evaluator used to author these numbers. Candidate source/control logic exists, so supplement is explicitly later and distinct from original pre-candidate authority.",
+  "source": "docs/evidence/apar-intake/temporal-oracles.json",
+  "sourceSha256": "35a0c981738aba003f568d7e75ba098b7311898d2ed13e77e924b66b448a5f01",
+  "rules": "Occupied/mode/known clocks use exact row minus start; unknown occupancy/cadence resets all; unknown mode preserves occupancy only; known switch preserves occupancy/known; predicate-only hole preserves clocks but restarts true streak. Null on unavailable/inactive true clock.",
+  "cases": [
+    {
+      "id": "mode-switch-reseeds-and-restarts",
+      "originalCaseSha256": "fac92e776648d1a005ee6d0322b206b5e9160b55288d7aabe9ea29cd59be2a8c",
+      "expected": {
+        "occupancyElapsedSeconds": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          360
+        ],
+        "modeElapsedSeconds": [
+          0,
+          60,
+          120,
+          0,
+          60,
+          120,
+          180
+        ],
+        "knownContextElapsedSeconds": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          360
+        ],
+        "trueElapsedSeconds": [
+          null,
+          null,
+          0,
+          null,
+          0,
+          60,
+          120
+        ]
+      }
+    },
+    {
+      "id": "unknown-mode-preserves-occupancy-clock",
+      "originalCaseSha256": "8776ebb940df7b829f0ac153ffa997ae88fad1e5362b9c62258fafa57724a4d2",
+      "expected": {
+        "occupancyElapsedSeconds": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          360
+        ],
+        "modeElapsedSeconds": [
+          0,
+          60,
+          null,
+          0,
+          60,
+          120,
+          180
+        ],
+        "knownContextElapsedSeconds": [
+          0,
+          60,
+          null,
+          0,
+          60,
+          120,
+          180
+        ],
+        "trueElapsedSeconds": [
+          null,
+          null,
+          null,
+          null,
+          0,
+          60,
+          120
+        ]
+      }
+    },
+    {
+      "id": "missing-occupancy-restarts-both-clocks",
+      "originalCaseSha256": "e06c1f1e515e10be326629d2006b9e82eba3726b6fa9f6ee21fedbd900bff54a",
+      "expected": {
+        "occupancyElapsedSeconds": [
+          0,
+          60,
+          null,
+          0,
+          60,
+          120,
+          180,
+          240
+        ],
+        "modeElapsedSeconds": [
+          0,
+          60,
+          null,
+          0,
+          60,
+          120,
+          180,
+          240
+        ],
+        "knownContextElapsedSeconds": [
+          0,
+          60,
+          null,
+          0,
+          60,
+          120,
+          180,
+          240
+        ],
+        "trueElapsedSeconds": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          0,
+          60,
+          120
+        ]
+      }
+    },
+    {
+      "id": "cadence-gap-restarts-sequence",
+      "originalCaseSha256": "8bd72e13f2c9a53bcf84c181833339036c1372d37bb2c3c24c82dc790709dc23",
+      "expected": {
+        "occupancyElapsedSeconds": [
+          0,
+          60,
+          0,
+          60,
+          120,
+          180,
+          240
+        ],
+        "modeElapsedSeconds": [
+          0,
+          60,
+          0,
+          60,
+          120,
+          180,
+          240
+        ],
+        "knownContextElapsedSeconds": [
+          0,
+          60,
+          0,
+          60,
+          120,
+          180,
+          240
+        ],
+        "trueElapsedSeconds": [
+          null,
+          null,
+          null,
+          null,
+          0,
+          60,
+          120
+        ]
+      }
+    },
+    {
+      "id": "predicate-only-hole-preserves-clocks",
+      "originalCaseSha256": "b1a8f1cee61ff92a1bbe8c4f5cfbeb0a6d0977831ebbe8402e376062dd3c7d61",
+      "expected": {
+        "occupancyElapsedSeconds": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300
+        ],
+        "modeElapsedSeconds": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300
+        ],
+        "knownContextElapsedSeconds": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300
+        ],
+        "trueElapsedSeconds": [
+          null,
+          null,
+          null,
+          0,
+          60,
+          120
+        ]
+      }
+    }
+  ]
+}
