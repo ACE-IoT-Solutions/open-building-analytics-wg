@@ -113,12 +113,15 @@ for (const units of ["source", "canonical"])
             overlaps,
             duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
             pageOverflow: document.documentElement.scrollWidth > innerWidth,
+            viewerOverflow:
+              svg.parentElement!.scrollWidth > svg.parentElement!.clientWidth,
           };
         });
         expect(geometry.clipped).toEqual([]);
         expect(geometry.overlaps).toEqual([]);
         expect(geometry.duplicateIds).toEqual([]);
         expect(geometry.pageOverflow).toBe(false);
+        expect(geometry.viewerOverflow).toBe(width === 390);
         if (width === 390) {
           await viewer.focus();
           await page.keyboard.press("ArrowRight");

@@ -26,3 +26,31 @@ public CHW availability, native evaluation or performance.
 Qualification will run from an ordinary proof copy with the actual8170 package
 only for static application type resolution. Primary oldpkg/dist, user4173,
 OA4362 and retained shipping artifacts remain untouched. No Git worktree is added.
+
+## Subsequent bounded qualification
+
+The initial full frontend run had114 passes and two setup/test failures: an SSR
+assertion assumed a `<td>` without Vue's scoped-style attribute, and the ordinary
+copy omitted the existing CDL source graphs required by a byte-custody test.
+Both first outputs and the original SSR source are retained. Per-role unit cells
+are now extracted without assuming attribute layout, and exact original graph
+files were added to the copy. Full116 tests, static types, frontend lint/format
+and the domain boundary check pass.
+
+The first eight browser cases passed. Visual inspection then found the1060px
+minimum SVG width required horizontal scrolling even in the normal desktop
+content column. A950px minimum and an explicit desktop-no-viewer-overflow check
+correct that presentation issue. Fresh116 tests/types/lint/format/boundary and all
+eight browser cases pass on those exact final source bytes. Both sets of eight
+screenshots/results are retained separately. The desktop diagram fits; mobile
+intentionally scrolls and retains a full text alternative and readable role table.
+
+Actual checks cover all nine role buttons by Enter/Space, explicit clear, both
+unit contexts, two themes, SVG text bounds/overlaps and unique IDs, mobile keyboard
+scrolling, scoped main-landmark axe and zero worker/WASM/foreign requests. SSR
+also covers unknown/empty role lists, supplied escaped text and two simultaneous
+instances' ARIA references. Final dark desktop/mobile screenshots were visually
+reviewed. Primary oldpkg/dist before/after hashes match exactly. This remains
+unregistered fixture evidence only; native conformance and live-rule W4 admission
+were not attempted. Complete first logs/results/screenshots/source custody remain
+external under `/tmp/oba-w4-chilled-water-proof-20261216`.

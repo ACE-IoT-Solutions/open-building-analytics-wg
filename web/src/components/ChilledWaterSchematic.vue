@@ -195,7 +195,7 @@ const description = computed(() =>
 svg {
   display: block;
   width: 100%;
-  min-width: 1060px;
+  min-width: 950px;
   color: var(--oba-text);
 }
 text {

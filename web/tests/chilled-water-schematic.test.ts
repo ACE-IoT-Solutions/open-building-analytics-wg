@@ -88,8 +88,16 @@ test("proposal diagram preserves nine real roles, two station meanings and seven
         1,
       );
       assert.equal([...html.matchAll(/data-role=/g)].length, 9);
-      for (const role of proposal.roles)
-        assert.ok(html.includes(`<td>${role[mode]}</td>`), role.canonicalRole);
+      for (const role of proposal.roles) {
+        const row = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].find(
+          (match) => match[1].includes(`data-role="${role.canonicalRole}"`),
+        );
+        assert.equal(
+          row?.[1].match(/<td[^>]*>([^<]*)<\/td>/)?.[1],
+          role[mode],
+          role.canonicalRole,
+        );
+      }
       assert.match(html, /not registered or a live rule capability/);
       assert.match(html, /Numeric indicator · not Boolean/);
       assert.match(html, /Numeric command · not percent/);
