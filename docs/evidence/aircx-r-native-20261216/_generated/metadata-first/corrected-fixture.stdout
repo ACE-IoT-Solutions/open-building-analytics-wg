@@ -1,0 +1,45 @@
+F
+=================================== FAILURES ===================================
+_______ test_old_87_schema_preserved_after_proven_vpacc_admission_guard ________
+
+    def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
+        before = json.loads(BASE.read_text())
+        after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+        from conformance.tests.vpacc_admission_support import historical_schema
+    
+        from conformance.tests.reset_trim_admission_support import (
+            historical_schema as before_reset_trim,
+        )
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_aircx_metadata_schema.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/reset_trim_admission_support.py:189: in prove_admission
+    cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-apar-r-native-20261216')
+cards = [PosixPath('/private/tmp/oba-apar-r-native-20261216/rules/aircx/air.high-duct-pressure/card.yaml'), PosixPath('/privat...t/card.yaml'), PosixPath('/private/tmp/oba-apar-r-native-20261216/rules/aircx/air.no-sat-target-reset/card.yaml'), ...]
+
+    def preceding_cards(root, cards):
+        """Peel validated OA metadata, then only the four pinned schedule additions."""
+        from scripts.minimum_oa.validate import validate
+    
+        chw = root / "rules/openfdd/chw-1/card.yaml"
+        if chw in cards:
+            from scripts.chilled_water.validate import validate as validate_chw
+    
+            assert (
+>               hashlib.sha256(chw.read_bytes()).hexdigest()
+                == "ab678d40c82f0a49cea69ab4e05db655516fad646a9d1cf2200d251d99ba8f07"
+            )
+E           AssertionError
+
+conformance/tests/schedule_runtime_admission_support.py:67: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_aircx_metadata_schema.py::test_old_87_schema_preserved_after_proven_vpacc_admission_guard
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.09s
