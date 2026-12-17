@@ -43,7 +43,11 @@
   on <- FALSE
   for (member in cohort$members) {
     value <- .oba_ac_number(.oba_ac_get(row$values, member$column, config$lexical), config$lexical)
-    if (!is.finite(value) || value < 0 || value > 1) unknown <- TRUE else if (value == 1) on <- TRUE
+    if (!is.finite(value) || !(value %in% c(0, 1))) {
+      unknown <- TRUE
+    } else if (value == 1) {
+      on <- TRUE
+    }
   }
   list(
     state = if (on) "on" else if (unknown) "unknown" else "off",
