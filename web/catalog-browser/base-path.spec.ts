@@ -51,6 +51,34 @@ test("stable machine assets resolve under a mounted base with exact definitions"
           readFileSync(resolve("..", asset.path)),
         );
       }
+    } else if (
+      ["openfdd.cw-apr-1", "openfdd.cw-fan-1", "openfdd.cw-opt-1"].includes(
+        rule.id,
+      )
+    ) {
+      const policy = definition.pipeline.condenserWaterPrimary;
+      expect(policy.conformanceLevel).toBe(2);
+      const profile = await (
+        await request.get(
+          "/mounted/spec/evaluation-profiles/_generated/cw3-primary-v1.json",
+        )
+      ).json();
+      expect(profile.profileId).toBe(policy.profileId);
+      expect(profile.seriesSemantics).toBe("source-screening-booleans");
+      const own = profile.cases.filter(
+        (row: { ruleId: string }) => row.ruleId === rule.id,
+      );
+      expect(own).toHaveLength(7);
+      for (const name of ["case", "request", "expected"]) {
+        const row = own[0];
+        const actual = await request.get(
+          `/mounted/vectors/${rule.id}/native/${row.caseId}/${name}.json`,
+        );
+        expect(actual.ok()).toBe(true);
+        expect(await actual.body()).toEqual(
+          readFileSync(resolve("..", row[name].path)),
+        );
+      }
     } else {
       const counts: Record<string, number> = {
         "openfdd.chw-1": 66,

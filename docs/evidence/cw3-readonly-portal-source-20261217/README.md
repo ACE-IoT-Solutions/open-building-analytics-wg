@@ -7,3 +7,5 @@ Source verification: 28 metadata/publication tests, TypeScript and ESLint pass. 
 The first content pipeline stopped at an existing CHW normal-producer v4 pin while native metadata is v6. Complete content generation, rendered browser checks, all 63 served download comparisons, accessibility and current matrix/report verification remain pending that tooling repair. The browser test source covers those three pages and requires zero workers; it has not run yet. Do not infer rendered acceptance from source checks.
 
 These are educational reference screening rules, not commissioned controls.
+
+The three browser tests now reside in the configured `web/browser` directory; `playwright --list` discovers all three. An initial source placement under `web/tests/browser` was outside that configuration and was corrected before any execution claim. Mounted-site coverage also checks the three exact new IDs, named profile identity and original download bytes. These rendered checks still await a successful content build.

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
-const root = new URL("../../../", import.meta.url);
+const root = new URL("../../", import.meta.url);
 const manifest = JSON.parse(
   readFileSync(
     new URL("spec/evaluation-profiles/_generated/cw3-primary-v1.json", root),
@@ -26,7 +26,7 @@ for (const slug of ["cw-apr-1", "cw-fan-1", "cw-opt-1"]) {
     });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(`/#rules/openfdd.${slug}`);
+    await page.goto(`/#rules/openfdd.${slug}`);
     const examples = page.getByRole("region", {
       name: "Read-only condenser-water hand examples",
     });
