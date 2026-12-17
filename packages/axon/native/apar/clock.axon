@@ -1,0 +1,93 @@
+// Original APAR clock codecs. Raw binary64 seconds never pass through a micro/millisecond codec.
+obaAparNumericClocks: (timestamps) => do
+  times: []
+  previous: null
+  timestamps.each((value,index) => do
+    now: obaAparNumber(value)
+    path: "/rows/" + index.toStr + "/timestamp"
+    if (now == null or (previous != null and now <= previous)) obaAparFail("invalid_timestamp",path,"Finite increasing UTC seconds required")
+    times = times.add(now)
+    previous = now
+  end)
+  return times
+end
+obaAparNanosecondToken: (token,path) => do
+  if (not isStr(token)) obaAparFail("invalid_timestamp",path,"Signed integer nanosecond token required")
+  groups: reGroups(r"([+-]?)([0-9]+)",token)
+  if (groups == null or groups[0] != token) obaAparFail("invalid_timestamp",path,"ASCII integer nanosecond token required")
+  digits: groups[2]
+  first: 0
+  (0..digits.size-1).eachWhile((index) => do
+    if (digits[index..index] != "0") return true
+    first = index + 1
+    return null
+  end)
+  digits = if (first == digits.size) "0" else digits[first..-1]
+  if (digits.size > 39) obaAparFail("invalid_timestamp",path,"Nanoseconds exceed signed128 domain")
+  number: obaSourceNumParse((if (groups[1] == "-") "-" else "") + digits)
+  if (obaSourceNumCompare(number,obaSourceNumParse("-170141183460469231731687303715884105728")) < 0 or obaSourceNumCompare(number,obaSourceNumParse("170141183460469231731687303715884105727")) > 0) obaAparFail("invalid_timestamp",path,"Nanoseconds exceed signed128 domain")
+  return number
+end
+// Year0000 is provisional source only: R/Rust UTC-domain discrepancy remains Root-held.
+// Do not execute/qualify this edge until a normative-domain decision and fixed witness.
+obaAparUtcNanoseconds: (token,path) => do
+  if (not isStr(token)) obaAparFail("invalid_timestamp",path,"Original UTC token required")
+  fields: reGroups(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|\+00:00)",token)
+  if (fields == null or fields[0] != token) obaAparFail("invalid_timestamp",path,"ASCII UTC token with at most9 fractional digits required")
+  year: parseNumber(fields[1])
+  month: parseNumber(fields[2])
+  day: parseNumber(fields[3])
+  hour: parseNumber(fields[4])
+  minute: parseNumber(fields[5])
+  second: parseNumber(fields[6])
+  if (month < 1 or month > 12 or day < 1 or hour > 23 or minute > 59 or second > 59) obaAparFail("invalid_timestamp",path,"Invalid calendar components")
+  leap: remainder(year,4) == 0 and (remainder(year,100) != 0 or remainder(year,400) == 0)
+  monthDays: [31,if (leap) 29 else 28,31,30,31,30,31,31,30,31,30,31]
+  if (day > monthDays[month-1]) obaAparFail("invalid_timestamp",path,"Invalid calendar day")
+  shiftedYear: year - (if (month <= 2) 1 else 0)
+  era: floor(shiftedYear / 400)
+  yearInEra: shiftedYear - era * 400
+  shiftedMonth: month + (if (month > 2) -3 else 9)
+  dayInYear: floor((153 * shiftedMonth + 2) / 5) + day - 1
+  dayInEra: yearInEra * 365 + floor(yearInEra / 4) - floor(yearInEra / 100) + dayInYear
+  unixDay: era * 146097 + dayInEra - 719468
+  whole: unixDay * 86400 + hour * 3600 + minute * 60 + second
+  fraction: if (fields[7] == null) "000000000" else fields[7].padr(9,"0")
+  seconds: obaSourceNum(whole < 0,obaSourceLimbSmall(abs(whole)),0)
+  nanos: obaSourceNumMul(seconds,obaSourceNumParse("1000000000"))
+  return obaSourceNumAdd(nanos,obaSourceNumParse(fraction))
+end
+obaAparProjectNanoseconds: (tick) => do
+  split: obaSourceLimbDivMod(tick["coefficient"],obaSourceLimbSmall(1000000000))
+  wholeText: obaSourceLimbText(split["quotient"])
+  remainderText: obaSourceLimbText(split["remainder"])
+  whole: parseNumber(wholeText)
+  fraction: parseNumber(remainderText)
+  if (tick["negative"]) do
+    whole = -whole
+    fraction = -fraction
+  end
+  // Signed truncating quotient/remainder; do not use floor seconds plus positive fraction.
+  return whole + fraction / 1000000000
+end
+obaAparExactClocks: (timestamps,utcText) => do
+  times: []
+  prior: null
+  priorSeconds: null
+  timestamps.each((token,index) => do
+    path: "/rows/" + index.toStr + "/timestamp"
+    tick: if (utcText) obaAparUtcNanoseconds(token,path) else obaAparNanosecondToken(token,path)
+    seconds: obaAparProjectNanoseconds(tick)
+    if (obaAparNumber(seconds) == null) obaAparFail("invalid_timestamp",path,"Unrepresentable projected clock")
+    if (prior != null) do
+      delta: obaSourceNumSub(tick,prior)
+      exactLink: obaSourceNumCompare(delta,obaSourceNumParse("60000000000")) == 0
+      projectedLink: seconds - priorSeconds == 60
+      if (obaSourceNumCompare(delta,obaSourceNumParse("0")) <= 0 or seconds <= priorSeconds or exactLink != projectedLink) obaAparFail("invalid_timestamp",path,"Original clock order and exact60 classification must survive projection")
+    end
+    times = times.add(seconds)
+    prior = tick
+    priorSeconds = seconds
+  end)
+  return times
+end

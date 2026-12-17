@@ -1,0 +1,50 @@
+// Column shape and exact own-AHU identity precede native original-clock admission.
+obaAparRequiredColumns: (record,binding) => do
+  required: [binding["occupancyColumn"]]
+  record["operands"].names.each((symbol) => do
+    operand: record["operands"][symbol]
+    if (["EWMA","current-setting"].contains(operand["stage"])) required = required.add(operand["role"])
+  end)
+  [binding["commands"],binding["mode"]].each((owner) => owner.names.each((key) => do
+    if (key.endsWith("Column") or key == "column") required = required.add(owner[key])
+    else if (key == "minimumMixingCommand" and owner[key].names.contains("column")) required = required.add(owner[key]["column"])
+  end))
+  return required.unique.sort
+end
+obaAparFrame: (input,record,binding,clockKind) => do
+  if (not isDict(input) or not isList(input["timestamps"]) or not isDict(input["columns"]) or input.names.size != 2) obaAparFail("invalid_input","/columns","Timestamp list and column dictionary required")
+  times: input["timestamps"]
+  columns: input["columns"]
+  required: obaAparRequiredColumns(record,binding)
+  absent: required.findAll((name) => not columns.names.contains(name))
+  if (not absent.isEmpty) obaAparFail("missing_column",obaAparPointer("/columns",absent.first),"Bound column absent")
+  columns.names.each((name) => do
+    if (not isList(columns[name]) or columns[name].size != times.size) obaAparFail("invalid_input",obaAparPointer("/columns",name),"Every column must match timestamp length")
+  end)
+  if (columns.names.contains("equipment_id")) do
+    labels: columns["equipment_id"]
+    if (labels.any((label) => not isStr(label) or label != binding["equipmentId"])) do
+      code: if (labels.unique.size > 1) "mixed_equipment" else "equipment_identity_mismatch"
+      obaAparFail(code,"/columns/equipment_id","Every label must exactly equal declared hardware ID")
+    end
+  end
+  projected: if (clockKind == "numeric") obaAparNumericClocks(times) else obaAparExactClocks(times,clockKind == "utc")
+  return {times:projected,columns:columns}
+end
+obaAparCell: (columns,name,row) => if (isStr(name) and columns.names.contains(name)) columns[name][row] else null
+obaAparCurrentEndpoint: (owner,columns,row) => do
+  if (not obaAparPresent(owner,"minimumMixingCommand")) return null
+  source: owner["minimumMixingCommand"]
+  return if (source.names.contains("constant")) obaAparNumber(source["constant"]) else obaAparNumber(obaAparCell(columns,source["column"],row))
+end
+obaAparCurrentCommands: (owner,columns,row) => do
+  result: {h:na(),c:na(),d:na()}
+  ["heatingColumn","coolingColumn"].each((key,index) => do
+    n: obaAparNumber(obaAparCell(columns,owner[key],row))
+    if (n != null and n >= 0 and n <= 100) result = result.set(if (index == 0) "h" else "c",n / 100)
+  end)
+  command: obaAparNumber(obaAparCell(columns,owner["mixingColumn"],row))
+  minimum: obaAparCurrentEndpoint(owner,columns,row)
+  if (command != null and command >= 0 and command <= 100 and minimum != null and minimum >= 0 and minimum < 100) result = result.set("d",(command - minimum) / (100 - minimum))
+  return result
+end

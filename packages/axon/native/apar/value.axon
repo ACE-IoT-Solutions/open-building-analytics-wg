@@ -1,0 +1,45 @@
+// Original private APAR typed values and errors. No rule/status registration.
+obaAparJson: (value) => do
+  if (value == null or value == na()) return "null"
+  if (isStr(value)) return obaSourceJsonString(value)
+  if (isBool(value)) return if (value) "true" else "false"
+  if (isNumber(value)) do
+    n: obaAparNumber(value)
+    if (n == null) throw "OBA_APAR_ERROR:{\"code\":\"invalid_output\",\"path\":\"\",\"message\":\"Finite plain output required\"}"
+    if (n == 0 and 1 / n == negInf()) return "-0.0"
+    return n.toStr
+  end
+  if (isList(value)) return "[" + value.map(obaAparJson).concat(",") + "]"
+  if (isDict(value)) return "{" + value.names.map((key) => obaSourceJsonString(key) + ":" + obaAparJson(value[key])).concat(",") + "}"
+  throw "OBA_APAR_ERROR:{\"code\":\"invalid_output\",\"path\":\"\",\"message\":\"Unsupported output kind\"}"
+end
+obaAparFail: (code,path,message) => throw "OBA_APAR_ERROR:" + obaAparJson({code:code,path:path,message:message})
+obaAparPointer: (path,key) => path + "/" + key.replace("~","~0").replace("/","~1")
+obaAparNumber: (value) => do
+  if (not isNumber(value) or unit(value) != null) return null
+  if (value == nan() or value == posInf() or value == negInf()) return null
+  return value
+end
+obaAparSlot: (value) => if (value == null) na() else value
+obaAparPresent: (object,key) => isDict(object) and object.names.contains(key)
+obaAparObject: (value,required,optional,path) => do
+  if (not isDict(value)) obaAparFail("invalid_configuration",path,"Expected object")
+  absent: required.findAll((key) => not value.names.contains(key)).sort
+  if (not absent.isEmpty) obaAparFail("invalid_configuration",obaAparPointer(path,absent.first),"Required field missing")
+  surplus: value.names.findAll((key) => not required.contains(key) and not optional.contains(key)).sort
+  if (not surplus.isEmpty) obaAparFail("invalid_configuration",obaAparPointer(path,surplus.first),"Unknown field")
+  return value
+end
+obaAparColumn: (value,path) => do
+  if (not isStr(value) or value.isEmpty) obaAparFail("invalid_configuration",path,"Expected nonempty column name")
+  return value
+end
+obaAparEqual: (a,b) => do
+  if (a == null or a == na()) return b == null or b == na()
+  if (isNumber(a)) return isNumber(b) and unit(a) == unit(b) and a == b
+  if (isStr(a)) return isStr(b) and a == b
+  if (isBool(a)) return isBool(b) and a == b
+  if (isList(a)) return isList(b) and a.size == b.size and a.all((v,i) => obaAparEqual(v,b[i]))
+  if (isDict(a)) return isDict(b) and a.names.size == b.names.size and a.names.all((key) => b.names.contains(key) and obaAparEqual(a[key],b[key]))
+  return false
+end

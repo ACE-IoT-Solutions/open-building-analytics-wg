@@ -1,0 +1,13 @@
+// Handwritten NIST/OBA table rows21-28. Keep strict threshold order.
+obaAparPredicatesB: (number,v,p,transitionCount) => do
+  if (number == 21) return v["c"] > p["coolingTolerance"] and v["h"] > p["heatingTolerance"] and p["damperTolerance"] < v["d"] and v["d"] < 1 - p["damperTolerance"]
+  if (number == 22) return v["h"] > p["heatingTolerance"] and v["c"] > p["coolingTolerance"]
+  if (number == 23) return v["h"] > p["heatingTolerance"] and v["d"] > p["damperTolerance"]
+  if (number == 24) return p["damperTolerance"] < v["d"] and v["d"] < 1 - p["damperTolerance"] and v["c"] > p["coolingTolerance"]
+  if (number == 25) return obaAparGt(obaAparAbs(obaAparSub(v["S"],v["SP"])),p["temperatureAllowance"])
+  if (number == 26) return obaAparLt(v["M"],obaAparSub(min(v["R"],v["O"]),p["temperatureAllowance"]))
+  if (number == 27) return obaAparGt(v["M"],obaAparAdd(max(v["R"],v["O"]),p["temperatureAllowance"]))
+  if (number == 28) return transitionCount > p["maximumTransitionsPerHour"]
+  obaAparFail("invalid_configuration","/ruleId","Unknown handwritten APAR predicate")
+end
+obaAparPredicate: (number,values,parameters,transitionCount) => if (number <= 20) obaAparPredicatesA(number,values,parameters) else obaAparPredicatesB(number,values,parameters,transitionCount)

@@ -1,0 +1,37 @@
+// Dedicated private batch boundary. Actual maintained APAR Axon cards remain NIM.
+obaAparPreflight: (identity) => do
+  if (not isStr(identity) or not obaAparIds().contains(identity)) obaAparFail("not_implemented","/ruleId","Unknown exact APAR selector")
+  card: obaAparDeclared(identity)
+  target: if (isDict(card["implementations"])) card["implementations"]["axon"] else null
+  if (not isDict(target) or not isStr(target["status"]) or not ["implemented","verified"].contains(target["status"]) or not isStr(target["path"]) or target["path"] != "packages/axon/native/apar/api.axon") obaAparFail("not_implemented","/ruleId","APAR Axon capability unavailable")
+  baseline: obaAparBaseline(identity)
+  originalTarget: baseline["implementations"]["axon"]
+  permitted: originalTarget.set("status",target["status"]).set("path",target["path"])
+  if (not obaAparEqual(target,permitted)) obaAparFail("invalid_configuration","/card/implementations/axon","Only the declared Axon availability/path may differ in the private fixture")
+  peeled: card.set("implementations",card["implementations"].set("axon",originalTarget))
+  if (not obaAparEqual(peeled,baseline)) obaAparFail("invalid_configuration","/card","Compiled APAR definition differs from immutable authority")
+  return {card:card,record:obaAparRecord(identity)}
+end
+obaAparEvaluateClock: (request,clockKind) => do
+  identity: if (isDict(request)) request["ruleId"] else null
+  selected: obaAparPreflight(identity)
+  if (not ["numeric","utc","nanoseconds"].contains(clockKind)) obaAparFail("invalid_configuration","/input","Unknown private clock codec")
+  if (obaAparPresent(request,"streaming") and (not isBool(request["streaming"]) or request["streaming"] != false)) obaAparFail("unsupported_streaming","/streaming","APAR is batch-only")
+  obaAparObject(request,["ruleId","input","aparBinding"],["params","streaming"],"")
+  parameters: obaAparParameters(selected["card"],request["params"])
+  binding: obaAparBinding(selected["record"],parameters,request["aparBinding"])
+  frame: obaAparFrame(request["input"],selected["record"],binding,clockKind)
+  return obaAparFold(selected["record"],parameters,binding,frame)
+end
+obaAparEvaluate: (request) => obaAparEvaluateClock(request,"numeric")
+obaAparEvaluateUtc: (request) => obaAparEvaluateClock(request,"utc")
+obaAparEvaluateNanoseconds: (request) => obaAparEvaluateClock(request,"nanoseconds")
+obaAparPreflightConfig: (request) => do
+  identity: if (isDict(request)) request["ruleId"] else null
+  selected: obaAparPreflight(identity)
+  if (obaAparPresent(request,"streaming") and (not isBool(request["streaming"]) or request["streaming"] != false)) obaAparFail("unsupported_streaming","/streaming","APAR is batch-only")
+  obaAparObject(request,["ruleId","aparBinding"],["params","streaming"],"")
+  parameters: obaAparParameters(selected["card"],request["params"])
+  obaAparBinding(selected["record"],parameters,request["aparBinding"])
+  return {ready:true}
+end

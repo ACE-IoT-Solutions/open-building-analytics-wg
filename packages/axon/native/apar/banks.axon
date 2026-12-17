@@ -1,0 +1,31 @@
+// One request-local independent EWMA bank per declared filtered operand.
+obaAparBankStep: (record,p,columns,normalized,row,banks) => do
+  values: {}
+  next: banks
+  arithmetic: false
+  record["operands"].names.sort.each((symbol) => do
+    definition: record["operands"][symbol]
+    stage: definition["stage"]
+    if (["EWMA","normalized-EWMA","current-setting"].contains(stage)) do
+      current: if (["h","c","d"].contains(symbol)) normalized[symbol] else obaAparNumber(obaAparCell(columns,definition["role"],row))
+      if (symbol == "co") values = values.set(symbol,obaAparSlot(current))
+      else if (current == null or current == na()) do
+        next = next.set(symbol,null)
+        values = values.set(symbol,na())
+      end
+      else do
+        filtered: current
+        if (banks.names.contains(symbol)) do
+          incoming: obaAparMul(p["smoothingWeight"],current)
+          retention: obaAparSub(1,p["smoothingWeight"])
+          historical: obaAparMul(retention,banks[symbol])
+          filtered = obaAparAdd(incoming,historical)
+        end
+        values = values.set(symbol,filtered)
+        if (filtered == na()) do next = next.set(symbol,null); arithmetic = true end
+        else next = next.set(symbol,filtered)
+      end
+    end
+  end)
+  return {banks:next,values:values,arithmetic:arithmetic}
+end
