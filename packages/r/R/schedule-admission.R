@@ -1,6 +1,7 @@
 .oba_sched_policy <- function(definition) {
   entries <- jsonlite::fromJSON(file.path(definition$resources$folder, "message-policy-v2.json"),
-    simplifyVector = FALSE)$entries
+    simplifyVector = FALSE
+  )$entries
   stats::setNames(entries, vapply(entries, function(x) x$code, ""))
 }
 
@@ -8,22 +9,30 @@
   if (!.oba_ac_object(value, TRUE)) fail(paste0(prefix, ".object"), path)
   for (key in .oba_ac_sort_strings(.oba_ac_keys(value, TRUE))) {
     if (!any(vapply(allowed, function(name) .oba_ac_equal(key, name), FALSE))) {
-      code <- if (prefix %in% c("request", "equipment")) "request.unknown_member" else {
+      code <- if (prefix %in% c("request", "equipment")) {
+        "request.unknown_member"
+      } else {
         if (prefix == "columns") "column.unknown" else "parameter.unknown"
       }
       fail(code, .oba_econ_pointer(path, key))
     }
   }
-  if (required) for (key in allowed) {
-    if (!.oba_ac_has(value, key, TRUE)) fail("request.missing_member", paste0(path, "/", key))
+  if (required) {
+    for (key in allowed) {
+      if (!.oba_ac_has(value, key, TRUE)) fail("request.missing_member", paste0(path, "/", key))
+    }
   }
 }
 
 .oba_sched_numeric <- function(value) {
   number <- .oba_ac_number(value, TRUE)
-  if (!is.finite(number)) return(NULL)
+  if (!is.finite(number)) {
+    return(NULL)
+  }
   token <- if (.oba_ac_owned(value, "oba_aircx_number", TRUE)) unclass(value)$token else NULL
-  if (!is.null(token) && number == 0 && grepl("[1-9]", sub("[eE].*", "", token))) return(NULL)
+  if (!is.null(token) && number == 0 && grepl("[1-9]", sub("[eE].*", "", token))) {
+    return(NULL)
+  }
   number
 }
 
@@ -47,17 +56,26 @@
   if (is.null(source) || !source %in% sources) fail("rule.unknown", "/ruleId")
   slug <- sub("^openfdd[.]", "", .oba_sr_ids()[match(source, sources)])
   registry <- jsonlite::fromJSON(file.path(definition$resources$folder, paste0(slug, ".json")),
-    simplifyVector = FALSE)
+    simplifyVector = FALSE
+  )
   equipment <- get("equipment")
-  .oba_sched_keys(equipment, c("id", "kind", "siteId", "bindingWitness"),
-    "equipment", "/equipment", fail)
-  codes <- c(id = "equipment.id", kind = "equipment.kind", siteId = "equipment.site",
-    bindingWitness = "equipment.binding")
+  .oba_sched_keys(
+    equipment, c("id", "kind", "siteId", "bindingWitness"),
+    "equipment", "/equipment", fail
+  )
+  codes <- c(
+    id = "equipment.id", kind = "equipment.kind", siteId = "equipment.site",
+    bindingWitness = "equipment.binding"
+  )
   for (key in names(codes)) {
     value <- .oba_ac_get(equipment, key, TRUE)
     if (!.oba_ac_text(value, TRUE, nonempty = TRUE)) fail(codes[[key]], paste0("/equipment/", key))
-    if (key == "kind" && !any(vapply(registry$registryEquipmentKinds,
-      function(kind) .oba_ac_equal(value, kind), FALSE))) fail(codes[[key]], "/equipment/kind")
+    if (key == "kind" && !any(vapply(
+      registry$registryEquipmentKinds,
+      function(kind) .oba_ac_equal(value, kind), FALSE
+    ))) {
+      fail(codes[[key]], "/equipment/kind")
+    }
   }
   times <- .oba_ac_array(get("timestampsUtc"), TRUE)
   if (is.null(times)) fail("clock.array", "/timestampsUtc")
@@ -68,7 +86,8 @@
     text <- .oba_ac_character(times[[i]], TRUE, ascii = TRUE)
     if (is.null(text) || !endsWith(text, "Z")) fail("clock.instant", path)
     ticks[[i]] <- tryCatch(.oba_source_clock_parse(text),
-      oba_source_error = function(error) fail("clock.instant", path))
+      oba_source_error = function(error) fail("clock.instant", path)
+    )
     if (i > 1L && .oba_source_big_cmp(ticks[[i]], ticks[[i - 1L]]) <= 0) fail("clock.order", path)
   }
   roles <- unique(c(unlist(registry$declaredRoles), unlist(registry$actualSqlRoles)))
@@ -89,15 +108,27 @@
         admitted[i] <- list(value)
       } else {
         number <- .oba_sched_numeric(value)
-        if (is.null(number)) fail(if (name == "occupancy_status" &&
-          !.oba_ac_owned(value, "oba_aircx_number", TRUE)) "cell.occupancy" else "cell.numeric",
-          .oba_ac_join(path, "/", as.character(i - 1L)))
+        if (is.null(number)) {
+          fail(
+            if (name == "occupancy_status" &&
+                  !.oba_ac_owned(value, "oba_aircx_number", TRUE)) {
+              "cell.occupancy"
+            } else {
+              "cell.numeric"
+            },
+            .oba_ac_join(path, "/", as.character(i - 1L))
+          )
+        }
         admitted[i] <- list(if (name == "occupancy_status") {
           .oba_ac_string(utf8ToInt(unclass(value)$token))
-        } else number)
+        } else {
+          number
+        })
       }
     }
-    parsed[[name]] <- if (name == "occupancy_status") admitted else {
+    parsed[[name]] <- if (name == "occupancy_status") {
+      admitted
+    } else {
       vapply(admitted, function(value) if (is.null(value)) NA_real_ else value, 0)
     }
   }
@@ -119,13 +150,17 @@
   chosen <- lapply(names(definitions), function(name) {
     value <- if (.oba_ac_has(params, name, TRUE)) {
       .oba_ac_number(.oba_ac_get(params, name, TRUE), TRUE)
-    } else definitions[[name]]$default
+    } else {
+      definitions[[name]]$default
+    }
     if (name == "confirm_seconds") value <- value / 60 * 60
     .oba_source_literal(value)$numeric
   })
   names(chosen) <- names(definitions)
   poll <- .oba_ac_number(get("pollSeconds"), TRUE)
   if (!is.finite(poll) || poll < 1) fail("poll.value", "/pollSeconds")
-  list(source = source, equipment = .oba_ac_get(equipment, "id", TRUE), timestamps = times,
-    ticks = ticks, columns = parsed, parameters = chosen)
+  list(
+    source = source, equipment = .oba_ac_get(equipment, "id", TRUE), timestamps = times,
+    ticks = ticks, columns = parsed, parameters = chosen
+  )
 }

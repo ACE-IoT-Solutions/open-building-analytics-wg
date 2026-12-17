@@ -2,7 +2,9 @@
   number <- .oba_ac_number(value, TRUE)
   if (!is.finite(number)) fail(code, path)
   if (.oba_ac_owned(value, "oba_aircx_number", TRUE) && number == 0 &&
-      grepl("\\A-?[0-9]+\\z", unclass(value)$token, perl = TRUE)) number <- 0
+        grepl("\\A-?[0-9]+\\z", unclass(value)$token, perl = TRUE)) {
+    number <- 0
+  }
   number
 }
 
@@ -42,7 +44,9 @@
     if (is.null(name) || !name %in% names(definitions)) fail("unknown_parameter", path)
     value <- if (name == "require_run_proof" && !has(name)) {
       .oba_ac_get(params, "require_operational_gate", TRUE)
-    } else .oba_ac_get(params, key, TRUE)
+    } else {
+      .oba_ac_get(params, key, TRUE)
+    }
     number <- .oba_rt_numeric(value, "parameter_number", path, fail)
     bound <- definitions[[name]]
     if (number < bound$min || number > bound$max) fail("parameter_range", path)
@@ -50,11 +54,13 @@
   }
   history <- .oba_ac_array(get("history"), TRUE)
   if (is.null(history)) fail("shape", "/history")
-  roles <- c("operating_status", "supply_fan_operating_status", "supply_fan_command",
+  roles <- c(
+    "operating_status", "supply_fan_operating_status", "supply_fan_command",
     "discharge_air_temperature_setpoint", "outdoor_air_intake_temperature",
     "discharge_air_static_pressure", "discharge_air_static_pressure_reset_request_count",
     "discharge_air_temperature", "weather_service_air_temperature",
-    "discharge_air_static_pressure_setpoint")
+    "discharge_air_static_pressure_setpoint"
+  )
   rows <- vector("list", length(history))
   identities <- character(length(history))
   for (i in seq_along(history)) {
@@ -62,13 +68,18 @@
     row <- history[[i]]
     if (!.oba_rt_shape(row, c("equipment_id", "timestamp_utc", "values"))) fail("shape", path)
     equipment <- .oba_ac_get(row, "equipment_id", TRUE)
-    if (!.oba_ac_text(equipment, TRUE, nonempty = TRUE)) fail("equipment", paste0(path, "/equipment_id"))
+    if (!.oba_ac_text(equipment, TRUE, nonempty = TRUE)) {
+      fail("equipment", paste0(path, "/equipment_id"))
+    }
     timestamp <- .oba_ac_get(row, "timestamp_utc", TRUE)
     text <- .oba_ac_character(timestamp, TRUE, ascii = TRUE)
     pattern <- "\\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z\\z"
-    if (is.null(text) || !grepl(pattern, text, perl = TRUE)) fail("timestamp", paste0(path, "/timestamp_utc"))
+    if (is.null(text) || !grepl(pattern, text, perl = TRUE)) {
+      fail("timestamp", paste0(path, "/timestamp_utc"))
+    }
     tick <- tryCatch(.oba_source_clock_parse(text),
-      oba_source_error = function(error) fail("timestamp", paste0(path, "/timestamp_utc")))
+      oba_source_error = function(error) fail("timestamp", paste0(path, "/timestamp_utc"))
+    )
     values <- .oba_ac_get(row, "values", TRUE)
     if (!.oba_ac_object(values, TRUE)) fail("shape", paste0(path, "/values"))
     admitted <- stats::setNames(as.list(rep(NA_real_, length(roles))), roles)
@@ -87,8 +98,10 @@
     }
     identity <- paste0("e", paste(as.integer(.oba_ac_points(equipment, TRUE)), collapse = "."))
     identities[i] <- paste(identity, .oba_source_big_text(tick), sep = "/")
-    rows[[i]] <- list(equipment = equipment, identity = identity, timestamp = timestamp,
-      tick = tick, values = admitted, index = i)
+    rows[[i]] <- list(
+      equipment = equipment, identity = identity, timestamp = timestamp,
+      tick = tick, values = admitted, index = i
+    )
   }
   # Preserve whole-history validation priority before duplicate-pair refusal.
   seen <- new.env(hash = TRUE, parent = emptyenv())

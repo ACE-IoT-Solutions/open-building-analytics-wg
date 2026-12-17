@@ -59,8 +59,10 @@ corpus_digest <- function(root) {
   economizer <- file.path(root, "packages/r/inst/economizer")
   paths <- c(paths, list.files(economizer, pattern = "[.]json$", full.names = TRUE))
   schedule_reset <- file.path(root, "packages/r/inst/schedule-reset")
-  paths <- c(paths, list.files(schedule_reset, pattern = "[.]json$", full.names = TRUE,
-    recursive = TRUE))
+  paths <- c(paths, list.files(schedule_reset,
+    pattern = "[.]json$", full.names = TRUE,
+    recursive = TRUE
+  ))
   snapshot <- file.path(root, "packages/r/conformance/_generated/source-profile-fixtures.json")
   if (file.exists(snapshot)) paths <- c(paths, snapshot)
   source(file.path(root, "packages/r/conformance/unitary-authority.R"), local = TRUE)

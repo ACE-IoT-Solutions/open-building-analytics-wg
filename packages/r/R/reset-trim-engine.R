@@ -2,7 +2,9 @@
   rows <- input$rows
   timeline <- vector("list", length(rows))
   summaries <- list()
-  if (!length(rows)) return(list(timeline = timeline, source_summary = summaries))
+  if (!length(rows)) {
+    return(list(timeline = timeline, source_summary = summaries))
+  }
   identities <- vapply(rows, function(row) row$identity, "")
   controls <- input$controls
   require <- controls$require_run_proof >= 0.5
@@ -16,7 +18,9 @@
     ticks <- lapply(partition, function(row) row$tick)
     time <- .oba_sched_physical(ticks)
     raw <- active <- logical(length(partition))
-    all_run_missing <- all(vapply(partition, function(row) is.na(row$values$operating_status), FALSE))
+    all_run_missing <- all(vapply(partition, function(row) {
+      is.na(row$values$operating_status)
+    }, FALSE))
     all_fans_missing <- all(vapply(partition, function(row) {
       is.na(row$values$supply_fan_operating_status) && is.na(row$values$supply_fan_command)
     }, FALSE))
@@ -29,7 +33,9 @@
       proven <- !is.na(run) && run > 0.05
       active[i] <- (!require || proven) && (!reset || !is.na(fan))
       if (!require || proven) {
-        raw[i] <- if (reset) .oba_reset_1(values, controls, fan) else {
+        raw[i] <- if (reset) {
+          .oba_reset_1(values, controls, fan)
+        } else {
           .oba_trim_1(values, controls, fan)
         }
       }
@@ -40,13 +46,17 @@
       if (i == 1L || raw[i] != raw[i - 1L] || time$gaps[i - 1L]) streak <- .oba_source_big("0")
       streak <- .oba_source_big_add(streak, .oba_source_big_small(time$holds[i]))
       row <- partition[[i]]
-      timeline[[row$index]] <- list(equipment_id = row$equipment, timestamp_utc = row$timestamp,
+      timeline[[row$index]] <- list(
+        equipment_id = row$equipment, timestamp_utc = row$timestamp,
         raw_fault = as.numeric(raw[i]), proof_active = as.numeric(active[i]),
         held_seconds = time$holds[i] / 1000000, gap_after = as.numeric(time$gaps[i]),
-        streak_elapsed = .oba_source_seconds(streak), confirmed = as.numeric(confirmed[i]))
+        streak_elapsed = .oba_source_seconds(streak), confirmed = as.numeric(confirmed[i])
+      )
     }
-    summaries[[length(summaries) + 1L]] <- .oba_rt_summary(partition[[1L]]$equipment,
-      time$holds, active, confirmed, skip)
+    summaries[[length(summaries) + 1L]] <- .oba_rt_summary(
+      partition[[1L]]$equipment,
+      time$holds, active, confirmed, skip
+    )
   }
   list(timeline = timeline, source_summary = summaries)
 }

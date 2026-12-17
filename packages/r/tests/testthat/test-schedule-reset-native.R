@@ -10,15 +10,19 @@ test_that("schedule source occupancy labels retain literal-space and numeric sem
 })
 
 test_that("ranked motor proof does not OR a later on source over a known off source", {
-  columns <- list(supply_fan_operating_status = 0, pump_operating_status = 1,
-    supply_fan_command = 1)
+  columns <- list(
+    supply_fan_operating_status = 0, pump_operating_status = 1,
+    supply_fan_command = 1
+  )
   expect_identical(.oba_sched_proof(columns, names(columns), 1L), FALSE)
 })
 
 test_that("source current forward hold participates in confirmation", {
   expected <- c(FALSE, FALSE, TRUE, TRUE)
-  actual <- .oba_sched_confirm(rep(TRUE, 4L), c(600, 600, 600, 0) * 1000000,
-    rep(FALSE, 4L), list(confirm_seconds = .oba_source_num_parse("1800")))
+  actual <- .oba_sched_confirm(
+    rep(TRUE, 4L), c(600, 600, 600, 0) * 1000000,
+    rep(FALSE, 4L), list(confirm_seconds = .oba_source_num_parse("1800"))
+  )
   expect_identical(actual, expected)
 })
 
@@ -28,7 +32,8 @@ test_that("RESET affine arithmetic is distinct from TRIM missing-fan policy", {
     "discharge_air_temperature_setpoint", "outdoor_air_intake_temperature",
     "discharge_air_static_pressure", "discharge_air_static_pressure_reset_request_count",
     "discharge_air_temperature", "weather_service_air_temperature",
-    "discharge_air_static_pressure_setpoint"))
+    "discharge_air_static_pressure_setpoint"
+  ))
   row <- missing
   row$discharge_air_temperature_setpoint <- 13
   row$outdoor_air_intake_temperature <- 24
@@ -47,19 +52,25 @@ test_that("six unavailable profiles do not force payload or streaming promises",
     poison <- function() stop("caller promise was touched")
     actual <- if (id %in% .oba_sr_ids()) {
       oba_run_schedule_runtime_json(id, poison(), streaming = poison())
-    } else oba_run_reset_trim_json(id, poison(), streaming = poison())
+    } else {
+      oba_run_reset_trim_json(id, poison(), streaming = poison())
+    }
     error <- .oba_ac_get(.oba_ac_json_parse(actual), "error", TRUE)
     code <- .oba_ac_get(error, if (id %in% .oba_sr_ids()) "kind" else "code", TRUE)
     expect_true(.oba_ac_equal(code, "not_implemented"))
     expect_error(oba_run(id, poison(), poison(), streaming = poison()),
-      class = "oba_not_implemented")
+      class = "oba_not_implemented"
+    )
     expect_error(oba_run_with_diagnostics(id, poison(), poison(), streaming = poison()),
-      class = "oba_not_implemented")
+      class = "oba_not_implemented"
+    )
   }
 })
 
 test_that("canonical source selectors use fixed ASCII IDs without locale case conversion", {
-  expect_identical(.oba_sr_sources(), c("SCHED-1", "SCHED-247", "SCHED-MOTOR-OFFHRS", "SHORT-CYCLE"))
+  expect_identical(
+    .oba_sr_sources(), c("SCHED-1", "SCHED-247", "SCHED-MOTOR-OFFHRS", "SHORT-CYCLE")
+  )
   expect_identical(.oba_sr_sources(FALSE), c("RESET-1", "TRIM-1"))
   expect_identical(.oba_sr_sources(FALSE)[match("openfdd.trim-1", .oba_sr_ids(FALSE))], "TRIM-1")
 })

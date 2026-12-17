@@ -72,15 +72,17 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
         identical(capability$expressible, TRUE) && "reason" %in% names(capability) &&
         is.null(capability$reason)
     }, FALSE))
-    expect_true(staged || active, info = "New source admission requires a closed exact six-card batch")
+    expect_true(staged || active,
+                info = "New source admission requires a closed exact six-card batch")
     if (active) ids else character()
   }
   active_economizer <- closed_source_batch(economizer)
   active_schedule_reset <- closed_source_batch(c(schedule, reset_trim))
   unavailable_economizer <- setdiff(economizer, active_economizer)
   unavailable_schedule_reset <- setdiff(c(schedule, reset_trim), active_schedule_reset)
-  expect_length(native, (if (admitted) 79L else 62L) +
-    (if (screening_admitted) 6L else 0L) + length(active_economizer) + length(active_schedule_reset))
+  expected_count <- (if (admitted) 79L else 62L) + (if (screening_admitted) 6L else 0L) +
+    length(active_economizer) + length(active_schedule_reset)
+  expect_length(native, expected_count)
   expect_setequal(
     setdiff(catalog, native),
     c(
@@ -100,7 +102,9 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
       )
     }
   }
-  for (id in c(unavailable_aircx, unavailable_economizer, unavailable_schedule_reset, "openfdd.chw-1")) {
+  unavailable_batch <- c(unavailable_aircx, unavailable_economizer,
+                         unavailable_schedule_reset, "openfdd.chw-1")
+  for (id in unavailable_batch) {
     card <- oba_describe(id)
     expect_identical(card$implementations$r$status, "not_implemented")
     expect_error(oba_run(id, NULL, list(bad = TRUE)), class = "oba_not_implemented")

@@ -1,7 +1,9 @@
 .oba_sr_generic <- function(id, schedule = TRUE) {
   .oba_sr_admission(id, schedule)
-  .oba_sr_error("batch_only", if (schedule) "/ruleId" else "/rule_id", schedule,
-    .oba_sr_sources(schedule)[match(id, .oba_sr_ids(schedule))])
+  .oba_sr_error(
+    "batch_only", if (schedule) "/ruleId" else "/rule_id", schedule,
+    .oba_sr_sources(schedule)[match(id, .oba_sr_ids(schedule))]
+  )
 }
 
 .oba_sr_json_result <- function(value) {
@@ -13,29 +15,41 @@
     .oba_sr_error("request_shape", "", TRUE, NULL, "Request must be strict JSON.")
   })
   if (.oba_ac_object(value, TRUE) &&
-      .oba_ac_equal(.oba_ac_get(value, "profile", TRUE), .oba_sr_profile())) {
+        .oba_ac_equal(.oba_ac_get(value, "profile", TRUE), .oba_sr_profile())) {
     selected <- .oba_ac_get(value, "ruleId", TRUE)
     known <- .oba_sr_sources()
     if (any(vapply(known, function(id) .oba_ac_equal(selected, id), FALSE)) &&
-        !.oba_ac_equal(selected, definition$source)) {
-      .oba_sr_error("invalid_configuration", "/ruleId", TRUE, definition$source,
-        "Selected rule and request disagree.")
+          !.oba_ac_equal(selected, definition$source)) {
+      .oba_sr_error(
+        "invalid_configuration", "/ruleId", TRUE, definition$source,
+        "Selected rule and request disagree."
+      )
     }
   }
   input <- .oba_sched_admit(definition, value)
-  tryCatch(switch(input$source,
-    "SCHED-1" = .oba_sched_1(input), "SCHED-247" = .oba_sched_247(input),
-    "SCHED-MOTOR-OFFHRS" = .oba_sched_motor(input), "SHORT-CYCLE" = .oba_short_cycle(input)),
+  tryCatch(
+    switch(input$source,
+      "SCHED-1" = .oba_sched_1(input),
+      "SCHED-247" = .oba_sched_247(input),
+      "SCHED-MOTOR-OFFHRS" = .oba_sched_motor(input),
+      "SHORT-CYCLE" = .oba_short_cycle(input)
+    ),
     oba_source_error = function(error) {
-      if (!unclass(error)$code %in% c("float_overflow", "float_underflow",
-        "unsupported_source_scalar", "division_by_zero")) stop(error)
+      if (!unclass(error)$code %in% c(
+        "float_overflow", "float_underflow",
+        "unsupported_source_scalar", "division_by_zero"
+      )) {
+        stop(error)
+      }
       .oba_sr_error("source_execution", "", TRUE, input$source, "Source execution failed.")
-    })
+    }
+  )
 }
 
 .oba_rt_request <- function(definition, request) {
   value <- tryCatch(.oba_ac_json_parse(request),
-    oba_aircx_error = function(error) .oba_sr_error("shape", "", FALSE))
+    oba_aircx_error = function(error) .oba_sr_error("shape", "", FALSE)
+  )
   input <- .oba_rt_admit(definition, value)
   tryCatch(.oba_rt_fold(input), oba_source_error = function(error) {
     if (!unclass(error)$code %in% c("float_overflow", "float_underflow", "division_by_zero")) {

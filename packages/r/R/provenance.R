@@ -17,12 +17,13 @@
     method = "radix"
   )
   helpers <- unlist(lapply(c("conformance", "tools"), function(folder) {
-    list.files(file.path(package, folder), pattern = "[.](R|py)$", full.names = TRUE, recursive = TRUE)
+    list.files(file.path(package, folder), pattern = "[.](R|py)$",
+               full.names = TRUE, recursive = TRUE)
   }), use.names = FALSE)
   snapshot <- file.path(package, "conformance/_generated/source-profile-fixtures.json")
   if (file.exists(file.path(package, "R/schedule-reset-api.R"))) {
     if (!file.exists(snapshot) || digest::digest(file = snapshot, algo = "sha256") !=
-        "d9646a2bacef9f1013ae66ebe42d40899c9525108ac220a6f47241ddad2bd53e") {
+          "d9646a2bacef9f1013ae66ebe42d40899c9525108ac220a6f47241ddad2bd53e") {
       stop("R original source-comparison snapshot differs", call. = FALSE)
     }
     helpers <- c(helpers, snapshot)
@@ -106,7 +107,9 @@
       stop("incomplete R schedule/RESET metadata closure", call. = FALSE)
     }
     for (name in names(pins)) {
-      if (!identical(digest::digest(file = file.path(directory, name), algo = "sha256"), pins[[name]])) {
+      if (!identical(
+        digest::digest(file = file.path(directory, name), algo = "sha256"), pins[[name]]
+      )) {
         stop("R schedule/RESET metadata bytes differ", call. = FALSE)
       }
     }

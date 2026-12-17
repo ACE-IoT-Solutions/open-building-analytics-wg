@@ -70,8 +70,10 @@ source(file.path(root, "packages/r/conformance/aircx.R"))
 source(file.path(root, "packages/r/conformance/source-profiles-compare.R"))
 source(file.path(root, "packages/r/conformance/source-profiles.R"))
 for (id in ids) {
-  if (id %in% c(base::get(".oba_sr_ids", namespace, inherits = FALSE)(),
-      base::get(".oba_sr_ids", namespace, inherits = FALSE)(FALSE))) {
+  if (id %in% c(
+    base::get(".oba_sr_ids", namespace, inherits = FALSE)(),
+    base::get(".oba_sr_ids", namespace, inherits = FALSE)(FALSE)
+  )) {
     batch <- source_profiles_conformance(root, id, namespace)
     keys <- vapply(batch, function(row) paste(row$ruleId, row$caseId, sep = "/"), "")
     if (anyDuplicated(keys) || any(keys %in% identities)) stop("Duplicate source-profile identity")

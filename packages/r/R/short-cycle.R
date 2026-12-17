@@ -2,21 +2,27 @@
 .oba_short_cycle <- function(input) {
   columns <- input$columns
   count <- length(input$ticks)
-  candidates <- columns[c("boiler_operating_status", "compressor_operating_status",
-    "chiller_operating_status")]
+  candidates <- columns[c(
+    "boiler_operating_status", "compressor_operating_status",
+    "chiller_operating_status"
+  )]
   candidates[[4L]] <- ifelse(is.na(columns$chiller_electric_current), NA_real_,
-    as.numeric(columns$chiller_electric_current > 5))
+    as.numeric(columns$chiller_electric_current > 5)
+  )
   # Exact source-profile power is kW; canonical SI carriers adapt W explicitly.
   candidates[[5L]] <- ifelse(is.na(columns$chiller_electric_power), NA_real_,
-    as.numeric(columns$chiller_electric_power > 1))
+    as.numeric(columns$chiller_electric_power > 1)
+  )
   selected <- which(vapply(candidates, function(v) any(!is.na(v) & v > 0.05), FALSE))
   if (!length(selected)) selected <- which(vapply(candidates, function(v) any(!is.na(v)), FALSE))
   time <- .oba_sched_physical(input$ticks)
   raw <- logical(count)
   counted <- numeric(count)
   if (!length(selected)) {
-    return(.oba_sched_response(input, list(fault_hours = NULL, covered_hours = 0,
-      fault_pct = NULL, assessment = "no_run_status"), raw, raw, time$holds, counted))
+    return(.oba_sched_response(input, list(
+      fault_hours = NULL, covered_hours = 0,
+      fault_pct = NULL, assessment = "no_run_status"
+    ), raw, raw, time$holds, counted))
   }
   signal <- candidates[[selected[1L]]]
   indices <- which(!is.na(signal))
@@ -30,7 +36,8 @@
   maximum <- .oba_source_big("3600000000")
   for (j in seq_len(number)) {
     breaks[j] <- j == 1L || .oba_source_big_cmp(.oba_source_big_sub(
-      input$ticks[[indices[j]]], input$ticks[[indices[j - 1L]]]), maximum) > 0
+      input$ticks[[indices[j]]], input$ticks[[indices[j - 1L]]]
+    ), maximum) > 0
     if (j < number) {
       forward <- .oba_source_big_sub(input$ticks[[indices[j + 1L]]], input$ticks[[indices[j]]])
       supported <- .oba_source_big_cmp(forward, maximum) <= 0
@@ -70,7 +77,7 @@
       witnessed_start <- any(starts[members] == 1)
       witnessed_stop <- any(closes[cycles == cycle] | next_off[members])
       if (witnessed_start && witnessed_stop &&
-          on_seconds < .oba_sched_float(input$parameters$min_on_seconds)) {
+            on_seconds < .oba_sched_float(input$parameters$min_on_seconds)) {
         shorts[tail(members, 1L)] <- 1
       }
     }
@@ -83,8 +90,12 @@
   minimum_shorts <- .oba_sched_float(input$parameters$min_short_cycles)
   for (j in seq_len(number)) {
     index <- indices[j]
-    while (.oba_source_big_cmp(.oba_source_big_sub(input$ticks[[index]],
-      input$ticks[[indices[left]]]), range) > 0) left <- left + 1L
+    while (.oba_source_big_cmp(.oba_source_big_sub(
+      input$ticks[[index]],
+      input$ticks[[indices[left]]]
+    ), range) > 0) {
+      left <- left + 1L
+    }
     window <- seq.int(left, j)
     raw[index] <- sum(starts[window]) > maximum_starts || sum(shorts[window]) >= minimum_shorts
     uncertain <- any(coarse[window])
@@ -96,6 +107,8 @@
     summary["fault_hours"] <- list(NULL)
     summary["fault_pct"] <- list(NULL)
     summary$assessment <- "insufficient_trend"
-  } else summary$assessment <- if (floor) "coarse_floor" else "assessed"
+  } else {
+    summary$assessment <- if (floor) "coarse_floor" else "assessed"
+  }
   .oba_sched_response(input, summary, raw, raw, time$holds, counted)
 }

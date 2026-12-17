@@ -13,6 +13,8 @@
   }, FALSE)
   time <- .oba_sched_physical(input$ticks)
   confirmed <- .oba_sched_confirm(raw, time$holds, time$gaps, input$parameters)
-  .oba_sched_response(input, .oba_sched_totals(time$holds, confirmed), raw, confirmed,
-    time$holds, time$holds)
+  .oba_sched_response(
+    input, .oba_sched_totals(time$holds, confirmed), raw, confirmed,
+    time$holds, time$holds
+  )
 }

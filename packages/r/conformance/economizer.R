@@ -1,4 +1,31 @@
 # Installed export and literal canonical files only; no detector arithmetic or oracle writer.
+economizer_differences <- function(actual, expected, profile) {
+  if (!is.null(expected$error)) {
+    if (!setequal(names(actual), "error") || !is.list(actual$error) ||
+          !all(c("code", "path", "message") %in% names(actual$error)) ||
+          !all(names(actual$error) %in% c("code", "path", "message", "sqlstate"))) {
+      return("invalid complete error envelope shape")
+    }
+    for (key in c("code", "path", "message")) {
+      value <- actual$error[[key]]
+      if (typeof(value) != "character" || length(value) != 1L || is.na(value)) {
+        return(paste0("error.", key, ": expected scalar text"))
+      }
+    }
+    if (!nzchar(actual$error$code) || !nzchar(actual$error$message)) {
+      return("empty error code/message")
+    }
+    if ("sqlstate" %in% names(actual$error) && !identical(actual$error$sqlstate, "22003")) {
+      return("invalid source arithmetic SQLSTATE")
+    }
+    if (!all(names(expected) %in% c("profileId", "error"))) stop("Unknown source expectation field")
+    if ("profileId" %in% names(expected) && !identical(expected$profileId, profile)) {
+      stop("Original error profile annotation differs from admitted native profile")
+    }
+  }
+  screening_differences(actual, expected)
+}
+
 economizer_conformance <- function(root, id, namespace) {
   lookup <- function(name) base::get(name, namespace, inherits = FALSE)
   lookup(".oba_econ_admission")(id)
@@ -9,6 +36,8 @@ economizer_conformance <- function(root, id, namespace) {
   )
   if (!length(cases)) stop("No canonical economizer cases")
   public <- getExportedValue("openbuildinganalytics", "oba_run_economizer_csv_json")
+  describe <- getExportedValue("openbuildinganalytics", "oba_describe")
+  profile <- describe(id)$pipeline$economizerScreening$profileId
   results <- actuals <- list()
   for (path in cases) {
     case <- lookup(".oba_ac_json_parse")(readBin(path, "raw", file.info(path)$size))
@@ -49,10 +78,11 @@ economizer_conformance <- function(root, id, namespace) {
     )
     actual <- jsonlite::fromJSON(text, simplifyVector = FALSE)
     expected <- jsonlite::fromJSON(
-      file.path(dirname(path), "expected.json"), simplifyVector = FALSE
+      file.path(dirname(path), "expected.json"),
+      simplifyVector = FALSE
     )
     # Existing comparator is recursive typed/binary64 field comparison, never S6 science.
-    differences <- screening_differences(actual, expected)
+    differences <- economizer_differences(actual, expected, profile)
     results[[length(results) + 1L]] <- list(
       ruleId = id, caseId = case_id, level = 2L,
       pass = !length(differences), differences = I(differences),

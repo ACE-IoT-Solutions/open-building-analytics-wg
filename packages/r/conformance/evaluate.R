@@ -33,8 +33,14 @@ if (schedule_selector || reset_selector) {
     lookup(".oba_sr_generic")(rule, schedule_selector)
   }
   if (file.exists(out)) stop("refusing an existing source-profile result")
-  if (!is.null(option("--params"))) stop("Source-profile parameters belong in the complete JSON request")
-  public <- lookup(if (schedule_selector) "oba_run_schedule_runtime_json" else "oba_run_reset_trim_json")
+  if (!is.null(option("--params"))) {
+    stop("Source-profile parameters belong in the complete JSON request")
+  }
+  public <- lookup(if (schedule_selector) {
+    "oba_run_schedule_runtime_json"
+  } else {
+    "oba_run_reset_trim_json"
+  })
   actual <- public(rule, readBin(input, "raw", file.info(input)$size))
   lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
   connection <- file(out, open = "wx", encoding = "UTF-8")
