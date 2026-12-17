@@ -31,6 +31,7 @@ other semantic fields remain unchanged. Separate libraries preserve both epochs.
 | Source regression assertions | 1823 pass; no failures, warnings or skips |
 | Source lint | No lints |
 | Repository lint | Pass |
+| Existing public 79-rule conformance | 2296/2296 pass |
 
 The three scientific routes reuse one immutable cohort of 183 histories. Each
 compares 179 complete five-field results and four original error projections owned
@@ -50,6 +51,13 @@ The [public package archive receipt](_generated/public-proof-receipt.json) pins
 regular file with verified size and SHA256; the embedded ledger matches the
 [retained manifest](_generated/public-proof-MANIFEST.json). The separate normal79
 conformance execution is intentionally outside this sealed public-API archive.
+
+The later [normal conformance receipt](_generated/public-normal79/receipt.json)
+checks the actual report schema, current R corpus digest and exact ordered,
+unique case membership against the previous 79-rule report. Every row passes at
+level 2 with no differences. This is new execution evidence for the updated package,
+retained separately from global reports. The owned current runtime was stopped
+after all commands completed and its only remaining process was sleep.
 
 ## First observations and correction
 
