@@ -103,3 +103,8 @@ invalidates older reports. Affected global reports require execution, not restam
 
 The full original workplans remain active. These are educational reference screening
 rules, not commissioned controls or a standards compliance claim.
+
+The maintained package manifest has been synchronized with the actual qualified
+default installed artifact: 460 functions and 976 selected source files replace
+the stale 436/967 manifest. Every selected file hash matches the current checkout.
+This refresh changes no runtime function and restamps no conformance report.
