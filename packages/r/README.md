@@ -159,16 +159,18 @@ These educational reference screens are not commissioned controls or field
 qualification. See `spec/vpacc/transport.md` and the owned-codec R evidence.
 
 
-## Staged AIRCx completed-window API
+## Native AIRCx completed-window API
 
-The private native AIRCx draft exposes `oba_run_aircx` and
+The native AIRCx implementation exposes `oba_run_aircx` and
 `oba_run_aircx_json` for the seventeen fixed conditions. Configuration-only
 `oba_validate_aircx_config` and `_json` do not fabricate an observation table.
-All seventeen production R cards remain `not_implemented`; these dedicated APIs
-return availability refusals before reading payloads. Package qualification and
-physical capability admission remain separate from this source draft.
+The seventeen capabilities are admitted together using the exact
+`oba-aircx-pnnl27338-corrected-v1` policy and `packages/r/R/aircx-api.R` path.
+Installed card availability governs execution; an unavailable condition refuses
+before reading payloads. The generic `oba_run` API remains batch-only for these
+conditions and directs callers to the dedicated completed-record APIs.
 
-The draft accepts explicit ordered cohorts and original UTC calendar or decimal
+The APIs accept explicit ordered cohorts and original UTC calendar or decimal
 microsecond strings. It retains complete records, observation eligibility,
 calendar quality, sensor qualifications, real pending banks and interruptions.
 It has no canonical raw/confirmed, timeline or implicit POSIXct projection.
