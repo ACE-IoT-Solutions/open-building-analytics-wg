@@ -9,9 +9,9 @@ pub use reset_trim::{run_reset_trim, ResetTrimBatch};
 mod economizer;
 mod js_transport;
 mod minimum_oa;
-pub use minimum_oa::{preflight_minimum_oa, run_minimum_oa};
 pub use aircx::{preflight_aircx, preflight_aircx_configuration, run_aircx};
 pub use economizer::{preflight_economizer, run_economizer, EconomizerBatch};
+pub use minimum_oa::{preflight_minimum_oa, run_minimum_oa};
 mod unitary_fcu;
 pub use unitary_fcu::{
     evaluate_unitary_fcu_owned, preflight_unitary_fcu, run_unitary_fcu, UnitaryFcuResult,
