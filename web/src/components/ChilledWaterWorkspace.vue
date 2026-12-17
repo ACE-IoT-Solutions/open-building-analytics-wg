@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { status } from "../lib/chilled-water/presentation";
 import type { Rule } from "../lib/content";
 import ChilledWaterNativeResult from "./ChilledWaterNativeResult.vue";
 import { useChilledWaterWorkspace } from "../lib/chilled-water/useWorkspace";
@@ -132,13 +133,7 @@ function file(event: Event) {
       </div>
     </template>
     <p role="status" aria-live="polite">
-      {{
-        busy
-          ? "Working locally…"
-          : snapshot
-            ? "Complete native result ready."
-            : "No current native result."
-      }}
+      {{ status(busy, snapshot) }}
     </p>
     <p v-if="error" role="alert">{{ error }}</p>
     <ChilledWaterNativeResult

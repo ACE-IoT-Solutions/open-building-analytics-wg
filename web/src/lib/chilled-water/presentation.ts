@@ -183,3 +183,14 @@ export function download(name: string, value: string | Uint8Array) {
   link.click();
   URL.revokeObjectURL(url);
 }
+export function status(
+  busy: boolean,
+  snapshot?: import("./protocol").Snapshot,
+): string {
+  if (busy) return "Working locally…";
+  if (snapshot?.mode === "refusal")
+    return `Native request refused${snapshot.error ? ": " + snapshot.error.code : ""}; no partial group result.`;
+  return snapshot
+    ? "Complete native result ready."
+    : "No current native result.";
+}

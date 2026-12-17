@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { createHash } from "node:crypto";
 import {
   available,
+  status,
   examples,
   identity,
   wellFormed,
@@ -101,4 +102,27 @@ test("SHA-checked asset loader preserves every byte including CRLF, Unicode and 
   } finally {
     globalThis.fetch = before;
   }
+});
+
+test("semantic native refusals are announced once by the polite status instead of success", () => {
+  assert.equal(
+    status(false, {
+      token: "native-refusal",
+      mode: "refusal",
+      total: 0,
+      error: {
+        code: "source_execution_error",
+        path: "",
+        message: "source error",
+        sqlState: "22003",
+      },
+    }),
+    "Native request refused: source_execution_error; no partial group result.",
+  );
+  assert.equal(
+    status(false, { token: "success", mode: "batch", total: 1 }),
+    "Complete native result ready.",
+  );
+  assert.equal(status(false), "No current native result.");
+  assert.equal(status(true), "Working locally…");
 });
