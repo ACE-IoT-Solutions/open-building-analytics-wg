@@ -17,10 +17,23 @@ if (is.null(out) || is.null(rule) || is.null(input)) stop("--rule --input --out 
 apar_selector <- startsWith(rule, "apar.")
 vpacc_selector <- startsWith(rule, "vpacc.")
 aircx_selector <- startsWith(rule, "aircx.")
-if (!apar_selector && !vpacc_selector && !aircx_selector && file.exists(out)) unlink(out)
+economizer_selector <- startsWith(rule, "openfdd.econ-")
+if (!apar_selector && !vpacc_selector && !aircx_selector && !economizer_selector &&
+    file.exists(out)) unlink(out)
 namespace <- asNamespace("openbuildinganalytics")
 lookup <- function(name) base::get(name, envir = namespace, inherits = FALSE)
 lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+if (economizer_selector) {
+  lookup(".oba_econ_admission")(rule)
+  if ("--streaming" %in% args || "--diagnostics" %in% args) lookup(".oba_econ_generic")(rule)
+  if (file.exists(out)) stop("refusing an existing economizer result")
+  if (!is.null(option("--params"))) stop("Economizer configuration belongs in the JSON request")
+  actual <- lookup("oba_run_economizer_json")(rule, readBin(input, "raw", file.info(input)$size))
+  lookup(".oba_source_assert_cli")(root, "packages/r/conformance/evaluate.R")
+  connection <- file(out, open = "wx", encoding = "UTF-8")
+  tryCatch(writeLines(actual, connection, useBytes = TRUE), finally = close(connection))
+  quit(status = 0L)
+}
 if (aircx_selector) {
   lookup(".oba_ac_admission")(rule)
   if ("--streaming" %in% args || "--diagnostics" %in% args) lookup(".oba_ac_generic")(rule)

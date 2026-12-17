@@ -62,11 +62,22 @@ identities <- character()
 screening_actuals <- list()
 source(file.path(root, "packages/r/conformance/screening-compare.R"))
 source(file.path(root, "packages/r/conformance/screening.R"))
+source(file.path(root, "packages/r/conformance/economizer.R"))
 source(file.path(root, "packages/r/conformance/vpacc.R"))
 source(file.path(root, "packages/r/conformance/aircx-codec.R"))
 source(file.path(root, "packages/r/conformance/aircx-authority.R"))
 source(file.path(root, "packages/r/conformance/aircx.R"))
 for (id in ids) {
+  if (!is.null(native_describe(id)$pipeline$economizerScreening)) {
+    batch <- economizer_conformance(root, id, namespace)
+    keys <- vapply(batch, function(row) paste(row$ruleId, row$caseId, sep = "/"), "")
+    if (anyDuplicated(keys) || any(keys %in% identities)) stop("Duplicate economizer identity")
+    identities <- c(identities, keys)
+    screening_actuals <- c(screening_actuals, attr(batch, "economizerActuals"))
+    attr(batch, "economizerActuals") <- NULL
+    results <- c(results, batch)
+    next
+  }
   if (!is.null(native_describe(id)$pipeline$sourceScreening)) {
     batch <- screening_conformance(root, id, namespace)
     keys <- vapply(batch, function(row) paste(row$ruleId, row$caseId, sep = "/"), "")

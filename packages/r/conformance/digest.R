@@ -56,6 +56,8 @@ corpus_digest <- function(root) {
   if (file.exists(source_binding)) paths <- c(paths, source_binding)
   screening <- file.path(root, "packages/r/inst/source-screening")
   paths <- c(paths, list.files(screening, pattern = "[.]json$", full.names = TRUE))
+  economizer <- file.path(root, "packages/r/inst/economizer")
+  paths <- c(paths, list.files(economizer, pattern = "[.]json$", full.names = TRUE))
   source(file.path(root, "packages/r/conformance/unitary-authority.R"), local = TRUE)
   paths <- c(paths, package, unitary_authority_paths(root))
   paths <- paths[!grepl("/__pycache__/", paths)]

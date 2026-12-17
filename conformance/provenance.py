@@ -109,6 +109,7 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         economizer_runtime = {
             "python": package / "src/open_building_analytics/economizer_screening",
             "rust": package / "crates/oba-rules/src/economizer_screening",
+            "r": package / "inst/economizer",
         }.get(language)
         if economizer_runtime is not None:
             paths.extend(economizer_runtime.rglob("*.json"))

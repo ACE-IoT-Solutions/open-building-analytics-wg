@@ -64,6 +64,25 @@
     }
     resources <- c(resources, assets)
   }
+  if (file.exists(file.path(package, "R/economizer-engine.R"))) {
+    directory <- file.path(package, "inst/economizer")
+    manifest <- file.path(directory, "manifest.json")
+    pin <- "17939f06555d5d6fc1497ae1802c8837abbf7b418ef30faf5a819319b4206c9f"
+    if (!file.exists(manifest) || digest::digest(file = manifest, algo = "sha256") != pin) {
+      stop("R economizer resource manifest differs", call. = FALSE)
+    }
+    pins <- jsonlite::fromJSON(manifest, simplifyVector = FALSE)$files
+    assets <- list.files(directory, full.names = TRUE, recursive = TRUE)
+    if (!setequal(substring(assets, nchar(directory) + 2L), c("manifest.json", names(pins)))) {
+      stop("incomplete R economizer resource closure", call. = FALSE)
+    }
+    for (name in names(pins)) {
+      if (!identical(digest::digest(file = file.path(directory, name), algo = "sha256"), pins[[name]])) {
+        stop("R economizer resource differs", call. = FALSE)
+      }
+    }
+    resources <- c(resources, assets)
+  }
   paths <- sort(c(
     runtime, helpers, cards, packaged, resources,
     file.path(package, "inst/openfdd-profile/bindings.json"),

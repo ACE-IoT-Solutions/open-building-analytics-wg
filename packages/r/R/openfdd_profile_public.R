@@ -59,6 +59,7 @@
 #' @export
 oba_run_with_diagnostics <- function(rule_id, data, params = list(), streaming = FALSE,
                                      apar_binding = NULL, screening_binding = NULL) {
+  if (rule_id %in% .oba_econ_ids()) .oba_econ_generic(rule_id)
   card <- oba_describe(rule_id)
   if (rule_id %in% .oba_s6_ids()) {
     return(.oba_s6_public_frame(card, data, params, streaming, screening_binding, TRUE))
