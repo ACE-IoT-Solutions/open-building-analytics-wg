@@ -1,0 +1,110 @@
+{
+  "id": "openfdd.chw-1",
+  "family": "openfdd",
+  "title": "Low chilled-water temperature rise",
+  "status": "draft",
+  "specVersion": "0.5.0",
+  "draftOnly": "Not registered; new closed pipeline and role/schema migration require review.",
+  "equipmentKinds": [
+    "chiller",
+    "chwPlant"
+  ],
+  "physicalScope": "Explicit supply/return measurements from one qualified chilled-water loop at the same plant analysis boundary; no condenser loop or inferred pump/chiller port order.",
+  "pipeline": {
+    "chilledWaterLowDelta": {
+      "profileId": "openfdd-chw-low-dt-postgres-16b34032-v1",
+      "outputContractId": "oba-openfdd-chw-low-dt-aggregate-v1",
+      "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "requestSchema": "chw-low-delta/v1/request.schema.json",
+      "responseSchema": "chw-low-delta/v1/response.schema.json",
+      "diagnosticSchema": "chw-low-delta/v1/diagnostic.schema.json"
+    }
+  },
+  "conformanceLevelProposal": 1,
+  "sourceEquation": "returnChilledWaterTemperature - supplyChilledWaterTemperature < minimumDeltaK",
+  "phases": [
+    "resolved group proof",
+    "ranked physical proof",
+    "row-count startup",
+    "lazy float8 temperature predicate",
+    "forward eligible holds and gap breaks",
+    "inclusive elapsed confirmation",
+    "exact five-field NUMERIC aggregate"
+  ],
+  "requiredRoles": [
+    "supply_chilled_water_temperature",
+    "return_chilled_water_temperature"
+  ],
+  "optionalRoles": [
+    "pump_operating_status",
+    "chiller_operating_status",
+    "chiller_electric_current",
+    "chiller_electric_power",
+    "chilled_water_volume_flow_rate",
+    "chilled_water_pump_command",
+    "operating_status"
+  ],
+  "parameters": [
+    {
+      "name": "min_dt",
+      "default": 2.222222,
+      "min": 0.555556,
+      "max": 6.666667,
+      "unit": "K"
+    },
+    {
+      "name": "confirm_min",
+      "default": 15,
+      "min": 0,
+      "max": 60,
+      "unit": "min"
+    },
+    {
+      "name": "require_run_proof",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "unit": "1"
+    }
+  ],
+  "internalConstants": {
+    "startupDelaySeconds": 900,
+    "maximumGapSeconds": 3600
+  },
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null
+    }
+  },
+  "nativeProfileAvailability": "all targets NIM; no live registry entry",
+  "independentKinds": [
+    "healthy",
+    "fault",
+    "boundary",
+    "missing",
+    "gap",
+    "gate_off",
+    "irregular"
+  ]
+}
