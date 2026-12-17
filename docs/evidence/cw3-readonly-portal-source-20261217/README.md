@@ -9,3 +9,7 @@ The first content pipeline stopped at an existing CHW normal-producer v4 pin whi
 These are educational reference screening rules, not commissioned controls.
 
 The three browser tests now reside in the configured `web/browser` directory; `playwright --list` discovers all three. An initial source placement under `web/tests/browser` was outside that configuration and was corrected before any execution claim. Mounted-site coverage also checks the three exact new IDs, named profile identity and original download bytes. These rendered checks still await a successful content build.
+
+## Later rendered campaign
+
+The production build now exits zero. All three configured condenser-water browser tests pass: 63 served hand-case files match their original bytes and SHA-256 values, with zero workers and zero page errors. The [rendered receipt](_generated/rendered-receipt.json) records the external preserved distribution and compressed build/browser logs. The earlier pending statements describe the source checkpoint. This campaign verifies read-only publication only; it does not invoke the existing WASM or close fresh native reports, the full browser suite, accessibility or performance gates.
