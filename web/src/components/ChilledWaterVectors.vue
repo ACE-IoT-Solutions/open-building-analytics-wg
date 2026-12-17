@@ -8,8 +8,9 @@ defineProps<{ presentation: NonNullable<Rule["chilledWaterPresentation"]> }>();
     <p>
       These 66 cases retain complete requests, source evidence references and
       expected aggregate or refusal envelopes. Expected decimal strings remain
-      literal. They do not provide sample fault states or an executable browser
-      example. Consult the implementation records for current availability.
+      literal. These downloads do not provide sample fault-state arrays. The
+      separate aggregate workspace checks its native profile before evaluation.
+      Consult the implementation records for current availability.
     </p>
     <ul>
       <li v-for="example in presentation.examples" :key="example.id">

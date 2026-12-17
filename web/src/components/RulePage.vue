@@ -21,6 +21,7 @@ import ImplementationCode from "./ImplementationCode.vue";
 import RuleVectors from "./RuleVectors.vue";
 import ResetTrimWorkspace from "./ResetTrimWorkspace.vue";
 import MinimumOAWorkspace from "./MinimumOAWorkspace.vue";
+import ChilledWaterWorkspace from "./ChilledWaterWorkspace.vue";
 import sources from "../data/generated/sources.json";
 import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
@@ -314,6 +315,11 @@ watch(
       />
       <MinimumOAWorkspace
         v-if="'minimumOutdoorAir' in rule.pipeline"
+        :key="rule.id"
+        :rule="rule"
+      />
+      <ChilledWaterWorkspace
+        v-if="'chilledWaterLowDelta' in rule.pipeline"
         :key="rule.id"
         :rule="rule"
       />
