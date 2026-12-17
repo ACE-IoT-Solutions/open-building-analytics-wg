@@ -1,0 +1,27 @@
+...........................F......................                       [100%]
+=================================== FAILURES ===================================
+_ test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/apar/r28/card.yaml] _
+
+relative = 'rules/apar/r28/card.yaml'
+
+    @pytest.mark.parametrize("relative", sorted(CARDS))
+    def test_exact_original_and_qualified_bytes_preserve_all_other_source(relative):
+        pins = inventory(ROOT)[relative]
+        before = (ROOT / PREIMAGES / relative).read_bytes()
+        current = (ROOT / relative).read_bytes()
+        assert preserves_card(ROOT, relative, pins["before"])
+        assert not preserves_card(ROOT, relative, "forged")
+        assert promoted_bytes(before) == current
+        assert historical_bytes(ROOT, ROOT / relative) == before
+        old, new = json.loads(before), json.loads(current)
+        old_r = old["implementations"].pop("r")
+        new_r = new["implementations"].pop("r")
+        assert old == new
+        assert {key for key in old_r if old_r[key] != new_r[key]} == {"path", "status", "notes"}
+>       assert b"5.0e-324" in before and b"5.0e-324" in current
+E       assert (b'5.0e-324' in b'{\n  "id": "apar.r28",\n  "family": "apar",\n  "title": "Operating context changes too often",\n  "revision": 1,\n  ...ng/cadence cases.",\n    "Native implementations remain unavailable pending independent card/vector review."\n  ]\n}\n')
+
+conformance/tests/test_apar_r_custody.py:40: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_apar_r_custody.py::test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/apar/r28/card.yaml]
+1 failed, 49 passed in 0.28s
