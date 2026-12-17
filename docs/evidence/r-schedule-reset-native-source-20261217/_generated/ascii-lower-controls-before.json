@@ -1,0 +1,17 @@
+{
+  "scope":"Built-in LOWER calibration only; no source rule/evaluator/oracle replay; frozen before any call",
+  "profilePolicy":"Explicit PostgreSQL C/POSIX ASCII LOWER; Unicode identities and unknown keyword text are preserved",
+  "controls":[
+    {"id":"ascii-setback","input":"SETBACK","expectedCLower":"setback","expectedUnoccupied":true},
+    {"id":"kelvin-keyword","input":"setbac\u212a","expectedCLower":"setbac\u212a","expectedUnoccupied":false,"unicodeLowerReference":"setback","pythonUnicodeLowerDifference":true},
+    {"id":"kelvin-alone","input":"\u212a","expectedCLower":"\u212a"},
+    {"id":"ascii-k","input":"K","expectedCLower":"k"},
+    {"id":"ascii-off","input":"OFF","expectedCLower":"off","expectedUnoccupied":true},
+    {"id":"ascii-unoccupied","input":"UnOccupied","expectedCLower":"unoccupied","expectedUnoccupied":true},
+    {"id":"capital-dotted-i","input":"\u0130","expectedCLower":"\u0130"},
+    {"id":"mixed-cyrillic","input":"ABC\u0416","expectedCLower":"abc\u0416"}
+  ],
+  "unchangedOriginals":{"schedule525":true,"resetTrim70":true,"economizer355":true},
+  "requiredRuntimeWitness":["PostgreSQL17.12","serverEncodingUTF8","clientEncodingUTF8","LC_CTYPE=C","LC_COLLATE=C","originalAndReturnedUtf8Hex"],
+  "stop":"Any contradiction stops before scientific calls; no expected rewrite"
+}
