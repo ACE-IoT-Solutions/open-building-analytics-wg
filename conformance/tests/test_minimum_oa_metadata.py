@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -28,10 +29,10 @@ def metadata():
     return load("rules/openfdd/oa-1/card.yaml"), load(MANIFEST), expected_sources(ROOT)
 
 
-def test_complete_unavailable_metadata():
+def test_complete_default_qualified_metadata():
     result = validate(ROOT)
     assert (result["cases"], result["aggregateCases"], result["sourceRefusals"]) == (101, 89, 12)
-    assert result["availability"] == "metadata_only" and result["evaluatorsExecuted"] is False
+    assert result["availability"] == "qualified" and result["evaluatorsExecuted"] is False
     assert set(result["kinds"]) == {
         "healthy",
         "fault",
@@ -103,9 +104,14 @@ def test_closed_membership_identity(metadata, mutation):
 )
 def test_manifest_contract_binding(metadata, key, value):
     manifest = deepcopy(metadata[1])
-    manifest[key] = value
+    reference = {
+        "path": MANIFEST,
+        "sha256": hashlib.sha256((ROOT / MANIFEST).read_bytes()).hexdigest(),
+    }
+    manifest_identity(manifest, reference)
+    manifest[key] = "metadata_only" if key == "availability" else value
     with pytest.raises(ValueError):
-        manifest_identity(manifest)
+        manifest_identity(manifest, reference)
 
 
 @pytest.mark.parametrize(
@@ -124,9 +130,10 @@ def test_manifest_contract_binding(metadata, key, value):
 def test_capability_unavailable_and_not_classifier_contract(metadata, key, value):
     record = deepcopy(metadata[0]["implementations"]["python"]["profiles"][PROFILE])
     reference = record["membershipManifest"]
+    capability_identity(record, reference, "python")
     record[key] = value
     with pytest.raises(ValueError):
-        capability_identity(record, reference)
+        capability_identity(record, reference, "python")
     if key in ("classifierId", "stateScope"):
         assert not validator("profile-capability.schema.json", ROOT).is_valid(record)
 

@@ -1,4 +1,4 @@
-"""Exact metadata scope of the unavailable OA-1 aggregate profile."""
+"""Exact metadata scope of the independently qualified OA-1 aggregate profile."""
 
 PROFILE = "openfdd-minimum-oa-postgres-16b34032-v1"
 RULE = "openfdd.oa-1"
