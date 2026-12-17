@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "mode": "hand/source-only, frozen before implementation or probes",
+  "csvPolicy": "CPython csv.reader default strict=False; UTF8 no BOM stripping; field_size_limit default 131072 decoded characters",
+  "csv": [
+    {
+      "id": "empty",
+      "text": "",
+      "records": []
+    },
+    {
+      "id": "blank",
+      "text": "\n",
+      "records": [
+        []
+      ]
+    },
+    {
+      "id": "comma",
+      "text": ",",
+      "records": [
+        [
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "crlf",
+      "text": "a,b\r\nx,y\r\n",
+      "records": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "x",
+          "y"
+        ]
+      ]
+    },
+    {
+      "id": "embedded",
+      "text": "\"a\r\nb\",c\n",
+      "records": [
+        [
+          "a\r\nb",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "doubled",
+      "text": "\"a\"\"b\",c",
+      "records": [
+        [
+          "a\"b",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "unquoted-quote",
+      "text": "a\"b,c",
+      "records": [
+        [
+          "a\"b",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "after-quote",
+      "text": "\"a\"b,c",
+      "records": [
+        [
+          "ab",
+          "c"
+        ]
+      ]
+    },
+    {
+      "id": "open-quote",
+      "text": "\"a,b",
+      "records": [
+        [
+          "a,b"
+        ]
+      ]
+    },
+    {
+      "id": "bom",
+      "text": "\ufefftimestamp_utc,x\n",
+      "records": [
+        [
+          "\ufefftimestamp_utc",
+          "x"
+        ]
+      ]
+    },
+    {
+      "id": "nul",
+      "text": "x\u0000y,z\n",
+      "records": [
+        [
+          "x\u0000y",
+          "z"
+        ]
+      ]
+    },
+    {
+      "id": "trailing",
+      "text": "a,b,",
+      "records": [
+        [
+          "a",
+          "b",
+          ""
+        ]
+      ]
+    },
+    {
+      "id": "bare-cr",
+      "text": "a\rb",
+      "records": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ]
+    },
+    {
+      "id": "space-before-quote",
+      "text": " \"a\",b",
+      "records": [
+        [
+          " \"a\"",
+          "b"
+        ]
+      ]
+    }
+  ],
+  "csvFieldLimit": [
+    {
+      "characters": 131072,
+      "accepted": true
+    },
+    {
+      "characters": 131073,
+      "accepted": false
+    }
+  ],
+  "clocks": [
+    {
+      "id": "seconds-zero",
+      "timestamp": {
+        "kind": "Seconds",
+        "value": 0
+      },
+      "tick": "0"
+    },
+    {
+      "id": "seconds-unit",
+      "timestamp": {
+        "kind": "Seconds",
+        "value": 1
+      },
+      "tick": "1000000"
+    },
+    {
+      "id": "seconds-micro",
+      "timestamp": {
+        "kind": "Seconds",
+        "value": 1e-06
+      },
+      "tick": "1"
+    },
+    {
+      "id": "micro-beyond-binary64",
+      "timestamp": {
+        "kind": "Microseconds",
+        "value": 9007199254740993
+      },
+      "tick": "9007199254740993"
+    },
+    {
+      "id": "micro-min",
+      "timestamp": {
+        "kind": "Microseconds",
+        "value": -62135596800000000
+      },
+      "tick": "-62135596800000000"
+    },
+    {
+      "id": "micro-max",
+      "timestamp": {
+        "kind": "Microseconds",
+        "value": 253402300799999999
+      },
+      "tick": "253402300799999999"
+    },
+    {
+      "id": "utc-epoch",
+      "timestamp": {
+        "kind": "Utc",
+        "value": "1970-01-01T00:00:00Z"
+      },
+      "tick": "0"
+    },
+    {
+      "id": "utc-zero-excess",
+      "timestamp": {
+        "kind": "Utc",
+        "value": "1970-01-01T00:00:00.000001000Z"
+      },
+      "tick": "1"
+    }
+  ],
+  "invalidClockTokens": [
+    {
+      "kind": "Microseconds",
+      "valueToken": "1.0"
+    },
+    {
+      "kind": "Microseconds",
+      "valueToken": "1e0"
+    },
+    {
+      "kind": "Microseconds",
+      "valueToken": "\"1\""
+    },
+    {
+      "kind": "Microseconds",
+      "valueToken": "253402300800000000"
+    },
+    {
+      "kind": "Utc",
+      "valueToken": "\"1970-01-01T00:00:00.0000001Z\""
+    }
+  ],
+  "wireRefusals": {
+    "lexicalJson": {
+      "code": "invalid_input",
+      "path": "/request"
+    },
+    "lexicalConfiguration": {
+      "code": "invalid_input",
+      "path": "/configuration"
+    },
+    "lexicalCsv": {
+      "code": "invalid_input",
+      "path": "/csv"
+    },
+    "csvFieldLimit": {
+      "code": "invalid_input",
+      "path": "/csv"
+    }
+  },
+  "scientificExpectedChanges": 0
+}
