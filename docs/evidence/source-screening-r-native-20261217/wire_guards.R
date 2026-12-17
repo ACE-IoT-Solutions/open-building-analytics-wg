@@ -20,8 +20,9 @@ save <- function(value, path) jsonlite::write_json(
 check <- function(case, id, method, code, path, streaming = FALSE,
                   document = NULL) {
   public <- getExportedValue("openbuildinganalytics", method)
+  raw_json <- NULL
   actual <- tryCatch({
-    value <- if (method == "oba_run_screening_json") {
+    raw_json <- if (method == "oba_run_screening_json") {
       public(id, request = if (is.null(document)) poison() else document,
              streaming = streaming)
     } else {
@@ -29,10 +30,11 @@ check <- function(case, id, method, code, path, streaming = FALSE,
              configuration = if (is.null(document)) poison() else document,
              streaming = streaming)
     }
-    list(rawJson = value, value = jsonlite::fromJSON(value, simplifyVector = FALSE))
-  }, error = function(e) list(unexpectedCondition = list(
-    classes = class(e), message = conditionMessage(e)
-  )))
+    list(rawJson = raw_json, value = jsonlite::fromJSON(raw_json, simplifyVector = FALSE))
+  }, error = function(e) list(
+    rawJson = raw_json,
+    unexpectedCondition = list(classes = class(e), message = conditionMessage(e))
+  ))
   filename <- sprintf("%03d.json", length(rows))
   save(actual, filename)
   error <- actual$value$error
