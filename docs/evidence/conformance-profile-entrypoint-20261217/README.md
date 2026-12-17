@@ -25,3 +25,9 @@ The separate primitive archive receipt is saved-only custody evidence for all442
 payloads. It does not admit FCU detectors or close their outstanding global scope.
 This change does not complete the six workplans, remaining catalog breadth,
 performance gates, installed-artifact qualification or publication.
+
+Portal generation now publishes all six literal profile-report mirrors. The initial
+length check rejected four new generated mirrors; its exact allowlist now includes
+only those four destinations alongside the existing two CHW mirrors. All six
+public files are byte-identical to actual producer reports. Full make lint passes,
+including Ruff, types, authored-file length and links. No runtime semantics changed.
