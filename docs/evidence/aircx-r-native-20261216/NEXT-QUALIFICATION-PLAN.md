@@ -162,3 +162,11 @@ validation. The existing AIRCx historical-schema test currently observes the
 family branch directly, so a new explicit R-admission projection helper/negative
 controls may be needed; retain old assertions after the reviewed projection.
 No blanket expected-fixture update or scientific expected rewrite is allowed.
+
+The subsequent delegated CHW mirror-only generation observed 118 actual cards in
+Root's new combined context, not the earlier 117. It preserved all 257 functions
+and changed only the canonical/mirror CHW card hashes. Therefore every earlier
+117 count above is historical to the pre-combined source: the first future
+combined package must derive and assert the reviewed final catalog identities,
+expected now 118, while native IDs remain 62 before private AIRCx activation and
+79 afterward. No count-only acceptance replaces exact ID membership.
