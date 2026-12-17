@@ -1,0 +1,156 @@
+expression(test_that("catalog dispatch preserves exact staged or admitted AIRCx capability batches", 
+    {
+        native <- oba_rules()
+        catalog <- oba_catalog()
+        apar <- sprintf("apar.r%02d", 1:28)
+        vpacc <- paste0("vpacc.", c("airflow", "zone-temperature", 
+            "reheat-differential"))
+        aircx <- c("aircx.air.high-duct-pressure", "aircx.air.high-sat", 
+            "aircx.air.low-duct-pressure", "aircx.air.low-sat", 
+            "aircx.air.no-pressure-target-reset", "aircx.air.no-sat-target-reset", 
+            "aircx.air.unoccupied-fan-operation", "aircx.econ.excess-outdoor-intake", 
+            "aircx.econ.insufficient-economizing", "aircx.econ.insufficient-outdoor-intake", 
+            "aircx.econ.temperature-sensor-inconsistency", "aircx.econ.unnecessary-economizing", 
+            "aircx.hw.high-loop-pressure", "aircx.hw.high-supply-water-temperature", 
+            "aircx.hw.low-water-delta-t", "aircx.hw.no-loop-pressure-target-reset", 
+            "aircx.hw.no-supply-water-target-reset")
+        expect_length(aircx, 17L)
+        cards <- lapply(aircx, oba_describe)
+        statuses <- vapply(cards, function(card) card$implementations$r$status, 
+            "")
+        staged <- identical(statuses, rep("not_implemented", 
+            17L)) && all(vapply(cards, function(card) is.null(card$implementations$r$path), 
+            FALSE))
+        admitted <- identical(statuses, rep("implemented", 17L)) && 
+            all(vapply(cards, function(card) {
+                identical(card$implementations$r$path, "packages/r/R/aircx-api.R")
+            }, FALSE))
+        expect_true(staged || admitted, info = "AIRCx admission must be one exact complete batch")
+        groups <- rep(c("airside", "economizer", "hot-water"), 
+            c(7L, 5L, 5L))
+        for (i in seq_along(aircx)) {
+            expect_identical(cards[[i]]$pipeline$aircx, list(policyId = "oba-aircx-pnnl27338-corrected-v1", 
+                conditionId = aircx[i], groupId = groups[i]))
+            expect_true(cards[[i]]$implementations$r$expressible)
+            expect_null(cards[[i]]$implementations$r$reason)
+        }
+        expect_length(native, if (admitted) 
+            79L
+        else 62L)
+        unavailable_aircx <- if (admitted) 
+            character()
+        else aircx
+        expect_length(catalog, 118L)
+        unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 
+            2:15))
+        screening <- paste0("openfdd.", c("ahu-ducthi", "ahu-satdev", 
+            "ahu-simul", "cmd-1", "dmp-1", "vlv-1"))
+        economizer <- paste0("openfdd.econ-", 1:6)
+        reset_trim <- paste0("openfdd.", c("reset-1", "trim-1"))
+        schedule <- paste0("openfdd.", c("sched-1", "sched-247", 
+            "sched-motor-offhrs", "short-cycle"))
+        expect_setequal(setdiff(catalog, native), c("openfdd.oa-1", 
+            "openfdd.chw-1", unitary, screening, unavailable_aircx, 
+            economizer, reset_trim, schedule))
+        expect_true(all(native %in% catalog))
+        expect_true(all(apar %in% native))
+        expect_true(all(vpacc %in% native))
+        expect_setequal(intersect(native, aircx), if (admitted) 
+            aircx
+        else character())
+        if (admitted) {
+            for (id in aircx) {
+                expect_error(oba_run(id, stop("frame forced"), 
+                  stop("parameters forced")), class = "oba_aircx_batch_only")
+            }
+        }
+        for (id in c(unavailable_aircx, schedule, "openfdd.chw-1")) {
+            card <- oba_describe(id)
+            expect_identical(card$implementations$r$status, "not_implemented")
+            expect_error(oba_run(id, NULL, list(bad = TRUE)), 
+                class = "oba_not_implemented")
+        }
+        for (id in sprintf("openfdd.fc%d", 1:15)) {
+            card <- oba_describe(id)
+            expect_identical(card$pipeline$profile$id, "openfdd-postgres-16b34032-v1")
+            expected <- if (.oba_r_admitted(card)) {
+                "oba_source_error"
+            }
+            else {
+                "oba_not_implemented"
+            }
+            expect_error(oba_run(id, NULL, list(), streaming = TRUE), 
+                class = expected)
+        }
+    }), test_that("APAR0.4 metadata admits only qualified native R batch dispatch", 
+    {
+        for (id in sprintf("apar.r%02d", 1:28)) {
+            card <- oba_describe(id)
+            expect_identical(card$specVersion, "0.4.0")
+            expect_identical(card$pipeline$apar$policyId, "oba-apar-table-v1")
+            expect_identical(card$implementations$r$status, "implemented")
+            expect_identical(card$implementations$r$path, "packages/r/R/apar-api.R")
+            error <- tryCatch(oba_run(id, NULL, list(bad = TRUE)), 
+                oba_apar_error = identity)
+            expect_identical(error$code, "invalid_configuration")
+            expect_identical(error$path, "/parameters/bad")
+            error <- tryCatch(oba_run(id, NULL, streaming = TRUE), 
+                oba_apar_error = identity)
+            expect_identical(error$code, "unsupported_streaming")
+            expect_identical(error$path, "/streaming")
+        }
+    }), test_that("VPACC metadata admits only the dedicated batch API", 
+    {
+        for (id in paste0("vpacc.", c("airflow", "zone-temperature", 
+            "reheat-differential"))) {
+            card <- oba_describe(id)
+            expect_identical(card$pipeline$vpacc$policyId, "oba-vpacc-6964-corrected-60s-v1")
+            expect_identical(card$implementations$r$status, "implemented")
+            expect_identical(card$implementations$r$path, "packages/r/R/vpacc-api.R")
+            expect_error(oba_run(id, stop("frame forced"), stop("params forced")), 
+                class = "oba_vpacc_batch_only")
+            expect_error(oba_run_with_diagnostics(id, stop("frame forced")), 
+                class = "oba_vpacc_batch_only")
+        }
+    }), test_that("unitary metadata refuses before input or conditional binding preprocessing", 
+    {
+        ids <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 
+            2:15))
+        for (id in ids) {
+            card <- oba_describe(id)
+            expect_identical(card$pipeline$unitary$policyId, 
+                "oba-g36-fcu-sz-60s-v1")
+            expect_identical(card$implementations$r$status, "not_implemented")
+            expect_error(oba_run(id, NULL, list(bad = TRUE)), 
+                class = "oba_not_implemented")
+        }
+    }), test_that("separate source screening metadata stays unavailable before input", 
+    {
+        ids <- paste0("openfdd.", c("ahu-ducthi", "ahu-satdev", 
+            "ahu-simul", "cmd-1", "dmp-1", "vlv-1"))
+        for (id in ids) {
+            card <- oba_describe(id)
+            expect_identical(card$specVersion, "0.4.0")
+            expect_identical(card$pipeline$sourceScreening$id, 
+                "openfdd-ahu-screening-postgres-16b34032-v1")
+            expect_identical(card$implementations$r$status, "not_implemented")
+            expect_error(oba_run(id, NULL, list(bad = TRUE)), 
+                class = "oba_not_implemented")
+        }
+    }), test_that("RESET/TRIM metadata refuses before inspecting poisoned input", 
+    {
+        for (id in paste0("openfdd.", c("reset-1", "trim-1"))) {
+            card <- oba_describe(id)
+            expect_identical(card$implementations$r$status, "not_implemented")
+            expect_identical(card$implementations$python$status, 
+                "implemented")
+            expect_identical(card$implementations$rust$status, 
+                "implemented")
+            expect_false(.oba_r_admitted(card))
+            expect_error(oba_run(id, stop("poisoned frame evaluated"), 
+                list(bad = TRUE)), class = "oba_not_implemented")
+        }
+    }))
+/work/r17-admission-catalog-source.R:67:8: style: [indentation_linter] Hanging indent should be 19 spaces but is 8 spaces.
+        class = "oba_aircx_batch_only")
+       ^~~~~~~~~~~~
