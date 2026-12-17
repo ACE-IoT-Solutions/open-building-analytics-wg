@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402 - direct pytest repository bootstrap
 from scripts.build_catalog import synchronize  # noqa: E402 - direct pytest repository bootstrap
+from scripts import catalog_data  # noqa: E402 - direct pytest repository bootstrap
 from scripts.catalog_data import build_catalog  # noqa: E402 - direct pytest repository bootstrap
 
 
@@ -215,3 +216,71 @@ def test_unrelated_git_commit_keeps_catalog_and_card_provenance_stable(catalog_r
     source = dirty["rules"][0]["source"]
     assert source["commit"] is None
     assert source["sha256"] == hashlib.sha256(card.read_bytes()).hexdigest()
+
+
+def test_content_catalog_retains_the_profile_evidence_given_to_matrix_builder(
+    catalog_root, monkeypatch
+):
+    marker = {"scope": "metadata-wiring-fixture-not-science"}
+    path = catalog_root / "conformance/profile-results/owned.json"
+    path.parent.mkdir()
+    path.write_text("{}\n")
+    real_builder = catalog_data.build_matrix
+
+    def read_profiles(paths, root):
+        assert paths == [path] and root == catalog_root
+        return [marker]
+
+    def matrix_with_profiles(reports, root, profile_reports=()):
+        assert profile_reports == [marker], "content generation discarded profile evidence"
+        matrix = real_builder(reports, root=root)
+        matrix["rules"][0]["profiles"] = {"metadata-only-fixture": marker}
+        return matrix
+
+    monkeypatch.setattr(catalog_data, "load_profile_reports", read_profiles)
+    monkeypatch.setattr(catalog_data, "build_matrix", matrix_with_profiles)
+    _, assets, _ = catalog_data.build_catalog(catalog_root)
+    emitted = json.loads(assets["conformance.json"])
+    assert emitted["rules"][0]["profiles"] == {"metadata-only-fixture": marker}
+
+
+def test_profile_downloads_are_exact_current_bytes_and_stale_assets_are_removed(
+    catalog_root, monkeypatch
+):
+    from conformance import profiles
+
+    directory = catalog_root / "conformance/profile-results"
+    directory.mkdir()
+    fresh = directory / "current.json"
+    stale = directory / "stale.json"
+    fresh.write_bytes(b'{ "scope": "copy-mechanics-only", "decimal": "0.00" }\n')
+    stale.write_bytes(b'{"scope":"old-copy-mechanics-only"}\n')
+    schema = catalog_root / "conformance/profile-results.schema.json"
+    shutil.copy2(ROOT / "conformance/profile-results.schema.json", schema)
+    manifest = catalog_root / "spec/evaluation-profiles/_generated/oa1-aggregate-v1.json"
+    manifest.parent.mkdir(parents=True)
+    shutil.copy2(ROOT / manifest.relative_to(catalog_root), manifest)
+    output_schema = catalog_root / "spec/minimum-oa/v1/response.schema.json"
+    output_schema.parent.mkdir(parents=True)
+    shutil.copy2(ROOT / output_schema.relative_to(catalog_root), output_schema)
+
+    def metadata_only_reader(paths, root):
+        assert root == catalog_root
+        return [{"_stale": path == stale} for path in paths]
+
+    monkeypatch.setattr(profiles, "load_profile_reports", metadata_only_reader)
+    monkeypatch.setattr(catalog_data, "load_profile_reports", metadata_only_reader)
+    synchronize(catalog_root)
+    public = catalog_root / "web/public"
+    target = public / "conformance/profile-results/current.json"
+    assert target.read_bytes() == fresh.read_bytes()
+    assert not (public / "conformance/profile-results/stale.json").exists()
+    assert (public / "schemas/profile-results.schema.json").read_bytes() == schema.read_bytes()
+    assert (public / manifest.relative_to(catalog_root)).read_bytes() == manifest.read_bytes()
+    assert (
+        public / output_schema.relative_to(catalog_root)
+    ).read_bytes() == output_schema.read_bytes()
+    # Staleness on a later build cannot leave the previous download published.
+    fresh.unlink()
+    synchronize(catalog_root)
+    assert not target.exists()

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import matrix from "../../public/conformance.json";
+import AggregateProfileEvidence from "./AggregateProfileEvidence.vue";
 </script>
 <template>
   <section>
@@ -88,5 +89,6 @@ import matrix from "../../public/conformance.json";
         >Download the machine-readable matrix</a
       >
     </p>
+    <AggregateProfileEvidence :rules="matrix.rules" />
   </section>
 </template>
