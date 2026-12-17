@@ -65,9 +65,10 @@
 .oba_s6_wire_csv_number <- function(value) {
   points <- .oba_ac_points(value, TRUE)
   whitespace <- c(9:13, 28:32, 133, 160, 5760, 8192:8202, 8232, 8233, 8239, 8287, 12288)
-  while (length(points) && points[1L] %in% whitespace) points <- points[-1L]
-  while (length(points) && tail(points, 1L) %in% whitespace) points <- head(points, -1L)
-  if (!length(points) || any(points == 0L | points > 127L)) return(NULL)
+  content <- which(!points %in% whitespace)
+  if (!length(content)) return(NULL)
+  points <- points[seq.int(content[1L], tail(content, 1L))]
+  if (any(points == 0L | points > 127L)) return(NULL)
   token <- intToUtf8(points)
   pattern <- "\\A[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\\z"
   if (!grepl(pattern, token, perl = TRUE)) return(NULL)
