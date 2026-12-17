@@ -8,7 +8,7 @@ test_that("ECON CSV framing keeps its own independently frozen source dialect", 
     if (is.null(csv)) next
     bytes <- .oba_ac_utf8_bytes(.oba_ac_points(csv, TRUE))
     code <- .oba_ac_character(.oba_ac_get(control, "expectedCode", TRUE), TRUE)
-    actual <- tryCatch(.oba_econ_csv_frame(bytes), oba_economizer_error = identity)
+    actual <- tryCatch(.oba_econ_csv_frame(bytes), oba_economizer_error = base::identity)
     if (!is.null(code)) {
       expect_s3_class(actual, "oba_economizer_error")
       expect_identical(unclass(actual)$code, code)
@@ -52,7 +52,7 @@ test_that("ECON CSV numeric and field-limit controls retain source kinds", {
   actual <- tryCatch(.oba_econ_csv_frame(paste0(
     "timestamp_utc,x\n",
     "2026-01-01T00:00:00Z,", strrep("x", 131073L)
-  )), oba_economizer_error = identity)
+  )), oba_economizer_error = base::identity)
   expect_s3_class(actual, "oba_economizer_error")
   expect_identical(unclass(actual)$code, "invalid_input")
 })
