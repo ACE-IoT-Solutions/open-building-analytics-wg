@@ -127,6 +127,10 @@ def copy_custody_inputs(source, target):
             paths.add(source / name)
     paths.add(source / OVERLAY)
     paths.update(custody_paths(source))
+    from scripts.aircx_r_custody import custody_paths as aircx_r_paths
+
+    paths.update(aircx_r_paths(source))
+    paths.add(source / "scripts/aircx_r_custody.py")
     from scripts.vpacc_r_custody import custody_paths as vpacc_r_paths
 
     paths.update(vpacc_r_paths(source))
