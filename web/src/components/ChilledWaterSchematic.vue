@@ -21,7 +21,7 @@ const stations = [
 ];
 const evidence = [
   {
-    role: "chilled_water_pump_command",
+    role: "chilled_water_screening_pump_command",
     label: "Pump command",
     detail: "Numeric command · not percent",
   },

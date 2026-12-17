@@ -148,11 +148,12 @@ pub fn admit(id: &str, frame: &Value, b: &Value, params: Option<&Value>) -> Resu
     if !frame.is_object() {
         return Err(fail("invalid_shape", "/input"));
     }
-    if frame
-        .as_object()
-        .unwrap()
-        .keys()
-        .any(|k| k != "columns" && k != "rows")
+    if frame.as_object().unwrap().len() != 2
+        || frame
+            .as_object()
+            .unwrap()
+            .keys()
+            .any(|k| k != "columns" && k != "rows")
     {
         return Err(fail("invalid_shape", "/input"));
     }
@@ -169,13 +170,12 @@ pub fn admit(id: &str, frame: &Value, b: &Value, params: Option<&Value>) -> Resu
         }
     }
     columns.insert(b["identityColumn"].as_str().unwrap().to_owned());
-    for col in columns {
-        if !names.contains(&col) {
-            return Err(fail(
-                "missing_column",
-                format!("/input/columns/{}", escape(&col)),
-            ));
-        }
+    if let Some(column) = columns
+        .difference(&names)
+        .map(|column| escape(column))
+        .min()
+    {
+        return Err(fail("missing_column", format!("/input/columns/{column}")));
     }
     let Some(rows) = frame["rows"].as_array() else {
         return Err(fail("invalid_shape", "/input/rows"));

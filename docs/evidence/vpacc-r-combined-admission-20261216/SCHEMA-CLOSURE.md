@@ -33,3 +33,10 @@ package mirror check pass. The prior ten Rust scientific tests also passed.
 The previously qualified R report belongs to corpus `19fed1f4…`; this schema change
 requires a fresh ordinary conformance run. That report is historical until refreshed.
 No numerical R implementation, scientific vector, source witness or native unit changes.
+
+Both fresh ordinary runtime reports now pass all 1,842 cases against corpus
+`079494ce73e5ee95c142c29c8b08085ead61ce3f71c3b1d81779003732868822`.
+Root independently checked exact 62-card vector membership, report schema, runtimes,
+Level 2 and every pass/difference field before promoting the actual current report.
+The previous `19fed1f4…` report is retained as historical evidence. See
+[the fresh report qualification](SCHEMA-CLOSURE-R-REPORTS.md).

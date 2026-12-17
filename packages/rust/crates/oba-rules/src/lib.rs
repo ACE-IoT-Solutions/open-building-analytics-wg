@@ -7,6 +7,8 @@ pub mod aircx;
 pub mod apar;
 pub mod classifier;
 // Preserve the reviewed primitive implementation; production entry points are documented below.
+/// Dedicated explicit-binding CHW-1 aggregate facade; physical profile unavailable by default.
+pub mod chilled_water;
 pub mod core;
 /// Exact explicit-binding economizer batches; no plotting or streaming projection.
 #[allow(missing_docs)]

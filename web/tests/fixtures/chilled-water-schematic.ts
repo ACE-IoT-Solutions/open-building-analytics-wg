@@ -1,6 +1,6 @@
 import { createApp, h } from "vue";
 import ChilledWaterDefinition from "../../src/components/ChilledWaterDefinition.vue";
-import proposal from "../../../docs/evidence/chw1-public-contract-proposal-20261216/roles-proposed.json";
+import proposal from "../../../docs/evidence/chw1-public-facade-development-20261216/roles-amended.json";
 import "../../src/styles/theme.scss";
 import "../../src/styles/layout.scss";
 const query = new URLSearchParams(location.search);
