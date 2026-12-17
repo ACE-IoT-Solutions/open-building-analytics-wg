@@ -4,6 +4,8 @@
 mod aircx;
 mod apar;
 mod apar_output;
+mod chilled_water;
+pub use chilled_water::{preflight_chilled_water, run_chilled_water};
 mod reset_trim;
 pub use reset_trim::{run_reset_trim, ResetTrimBatch};
 mod economizer;
@@ -32,6 +34,11 @@ fn error(value: impl ToString) -> JsValue {
     JsValue::from_str(&value.to_string())
 }
 fn reject_aggregate_route(id: &str) -> Result<(), JsValue> {
+    if id == oba_rules::chilled_water::RULE {
+        return Err(error(
+            "batch_only: use run_chilled_water for the separate exact aggregate profile",
+        ));
+    }
     if id == oba_rules::minimum_oa::RULE {
         return Err(error(
             "batch_only: use run_minimum_oa for the separate exact aggregate profile",
