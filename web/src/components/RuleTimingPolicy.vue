@@ -4,7 +4,17 @@ import SourceScreeningTiming from "./SourceScreeningTiming.vue";
 defineProps<{ rule: Rule }>();
 </script>
 <template>
-  <template v-if="'scheduleRuntime' in rule.pipeline">
+  <template v-if="'chilledWaterLowDelta' in rule.pipeline">
+    <p>
+      Startup counts consecutive physical-proof rows from a fixed 900-second
+      safeguard and the declared cadence. Positive forward holds through one
+      hour contribute coverage; longer gaps hold zero and break confirmation.
+      Confirmation includes the current hold before its threshold test, and the
+      final observation has no forward hold. Aggregate coverage is not a sensor
+      completeness or health verdict.
+    </p>
+  </template>
+  <template v-else-if="'scheduleRuntime' in rule.pipeline">
     <p>
       Original UTC timestamp strings and native held/counting/confirmation
       traces define this completed batch. No browser clock conversion or timing

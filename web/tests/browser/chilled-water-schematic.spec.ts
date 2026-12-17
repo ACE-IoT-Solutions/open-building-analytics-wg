@@ -160,3 +160,52 @@ for (const units of ["source", "canonical"])
         });
       });
     }
+
+for (const [width, theme] of [
+  [1440, "dark"],
+  [390, "light"],
+] as const) {
+  test(`registered card ${width} ${theme}: actual water context and canonical role selection`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    const workers: string[] = [];
+    page.on("worker", (worker) => workers.push(worker.url()));
+    await page.goto(
+      `/tests/fixtures/chilled-water-schematic.html?registered=true&theme=${theme}`,
+    );
+    const context = page.getByRole("region", {
+      name: "Chilled-water measurement context",
+      exact: true,
+    });
+    await expect(context).toBeVisible();
+    await expect(page.locator(".ahu-schematic")).toHaveCount(0);
+    await expect(
+      page.getByText("Proposed contract only:", { exact: false }),
+    ).toHaveCount(0);
+    const buttons = context.locator("button[data-role]");
+    await expect(buttons).toHaveCount(9);
+    for (const role of proposal.roles) {
+      const button = context.locator(
+        `button[data-role="${role.canonicalRole}"]`,
+      );
+      await expect(button.locator("xpath=ancestor::tr/td")).toHaveText(
+        role.canonicalUnit,
+      );
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        context.locator(`[data-point-role="${role.canonicalRole}"]`),
+      ).toHaveClass(/point-highlighted/);
+      await expect(context.getByRole("status")).toContainText(
+        `Highlighted binding: ${role.canonicalRole}`,
+      );
+      await page.keyboard.press("Space");
+      await expect(context.locator(".point-highlighted")).toHaveCount(0);
+    }
+    expect(
+      (await new AxeBuilder({ page }).include("article").analyze()).violations,
+    ).toEqual([]);
+    expect(workers).toEqual([]);
+  });
+}
