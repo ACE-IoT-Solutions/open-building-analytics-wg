@@ -43,3 +43,17 @@ float8 storage and exact UTC microsecond clocks will be checked before each quer
 Original NUMERIC text and SQLSTATE will be retained; rational checks use the known
 PostgreSQL significant-digit division policy, not a native detector or float
 reconstruction. No pandas twin is declared by these three registry records.
+
+The FIRST original probe is complete: all 68 queries agree with the frozen hand
+arithmetic, producing 67 complete aggregate groups and the expected APR22003 error.
+Every stored float8 byte and input clock was checked before evaluation. All fourteen
+source files and the hand packet remain unchanged. The original renderer loaded only
+its three pinned modules; no installed upstream package, OBA candidate or pandas
+evaluator ran. The new owned database was rolled back, closed and dropped.
+
+The [source proof receipt](_generated/original-source-proof/receipt.json), member
+ledger and archive retain the driver, rendered queries, binary/clock checks,
+full raw responses and source/hand snapshots. Exact response copies under
+`_generated/source-observations/` are the independent original oracle for subsequent
+native work. The source SELECT does not specify group order; comparisons retain
+complete keyed groups and every field and decimal string.
