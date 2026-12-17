@@ -1,0 +1,18 @@
+import { chromium } from '/Users/acedrew/aceiot-projects/open-building-analytics-wg/web/node_modules/@playwright/test/index.mjs';
+import { writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+const root = '/tmp/oba-r-lbnl-vignette-first-20261217';
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ offline: true, javaScriptEnabled: false, viewport: { width: 1200, height: 900 } });
+const page = await context.newPage();
+const requests = [];
+page.on('request', request => requests.push(request.url()));
+await page.goto(pathToFileURL(`${root}/current-corrected1-installed/doc/lbnl-command-position.html`).href);
+await page.locator('figure').last().waitFor();
+const images = await page.locator('img').evaluateAll(elements => elements.map(element => ({ complete: element.complete, width: element.naturalWidth, height: element.naturalHeight, alt: element.alt })));
+if (images.length !== 3 || images.some(image => !image.complete || image.width <= 0 || image.height <= 0)) throw new Error('Saved SVG image failed to decode');
+if (requests.some(url => /^https?:/.test(url))) throw new Error('Unexpected network dependency');
+for (let index = 0; index < 3; index++) await page.locator('figure').nth(index).screenshot({ path: `${root}/current-corrected1-figure-${index + 1}.png` });
+await writeFile(`${root}/saved-visual-receipt.json`, JSON.stringify({ scope: 'Offline saved-artifact viewer only; no R/kernel/backend evaluation or timing', chromium: browser.version(), images, requests, javaScriptEnabled: false, offline: true }, null, 2) + '\n', { flag: 'wx' });
+await context.close();
+await browser.close();

@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "podman",
+    "exec",
+    "oba-r-lbnl-vignette-current-20261217",
+    "Rscript",
+    "--vanilla",
+    "-e",
+    "blocks<-jsonlite::fromJSON(\"/work/final-static-chunks.json\",simplifyVector=FALSE);n<-0L;for(i in seq_along(blocks)){parse(text=blocks[[i]],keep.source=FALSE);path<-paste0(\"/tmp/final-vignette-\",i,\".R\");writeLines(strsplit(blocks[[i]],\"\\n\",fixed=TRUE)[[1]],path);z<-lintr::lint(path,linters=lintr::linters_with_defaults(line_length_linter=lintr::line_length_linter(100L),object_usage_linter=NULL));if(length(z)){print(z);n<-n+length(z)}};cat(\"FINAL renderer8chunks parse;LINT\",n,\"\\n\");stopifnot(n==0L)"
+  ],
+  "exit": 0
+}
