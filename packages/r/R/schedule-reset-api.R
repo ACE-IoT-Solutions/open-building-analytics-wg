@@ -1,7 +1,7 @@
 .oba_sr_generic <- function(id, schedule = TRUE) {
   .oba_sr_admission(id, schedule)
   .oba_sr_error("batch_only", if (schedule) "/ruleId" else "/rule_id", schedule,
-    toupper(sub("^openfdd[.]", "", id)))
+    .oba_sr_sources(schedule)[match(id, .oba_sr_ids(schedule))])
 }
 
 .oba_sr_json_result <- function(value) {
@@ -15,7 +15,7 @@
   if (.oba_ac_object(value, TRUE) &&
       .oba_ac_equal(.oba_ac_get(value, "profile", TRUE), .oba_sr_profile())) {
     selected <- .oba_ac_get(value, "ruleId", TRUE)
-    known <- toupper(sub("^openfdd[.]", "", .oba_sr_ids()))
+    known <- .oba_sr_sources()
     if (any(vapply(known, function(id) .oba_ac_equal(selected, id), FALSE)) &&
         !.oba_ac_equal(selected, definition$source)) {
       .oba_sr_error("invalid_configuration", "/ruleId", TRUE, definition$source,

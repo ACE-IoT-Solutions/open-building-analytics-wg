@@ -5,6 +5,12 @@
   } else c("reset-1", "trim-1"))
 }
 
+.oba_sr_sources <- function(schedule = TRUE) {
+  if (schedule) c("SCHED-1", "SCHED-247", "SCHED-MOTOR-OFFHRS", "SHORT-CYCLE") else {
+    c("RESET-1", "TRIM-1")
+  }
+}
+
 .oba_sr_profile <- function(schedule = TRUE) {
   if (schedule) "openfdd-schedule-runtime-pg17.12-source-v1" else {
     "openfdd-reset-trim-pg17.12-fixed-v1"
@@ -64,7 +70,7 @@
       is.na(id) || !id %in% .oba_sr_ids(schedule)) {
     fail(if (schedule) "unknown_rule" else "rule", if (schedule) "/ruleId" else "/rule_id")
   }
-  source <- toupper(sub("^openfdd[.]", "", id))
+  source <- .oba_sr_sources(schedule)[match(id, .oba_sr_ids(schedule))]
   card <- oba_describe(id)
   get <- .oba_econ_metadata_get
   capability <- get(get(card, "implementations"), "r")

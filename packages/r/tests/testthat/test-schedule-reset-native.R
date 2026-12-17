@@ -57,3 +57,9 @@ test_that("six unavailable profiles do not force payload or streaming promises",
       class = "oba_not_implemented")
   }
 })
+
+test_that("canonical source selectors use fixed ASCII IDs without locale case conversion", {
+  expect_identical(.oba_sr_sources(), c("SCHED-1", "SCHED-247", "SCHED-MOTOR-OFFHRS", "SHORT-CYCLE"))
+  expect_identical(.oba_sr_sources(FALSE), c("RESET-1", "TRIM-1"))
+  expect_identical(.oba_sr_sources(FALSE)[match("openfdd.trim-1", .oba_sr_ids(FALSE))], "TRIM-1")
+})

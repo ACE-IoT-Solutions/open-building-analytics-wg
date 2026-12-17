@@ -43,9 +43,9 @@
   get <- function(key) .oba_ac_get(request, key, TRUE)
   if (!.oba_ac_equal(get("profile"), .oba_sr_profile())) fail("profile.unknown", "/profile")
   source <- .oba_ac_character(get("ruleId"), TRUE, ascii = TRUE)
-  sources <- toupper(sub("^openfdd[.]", "", .oba_sr_ids()))
+  sources <- .oba_sr_sources()
   if (is.null(source) || !source %in% sources) fail("rule.unknown", "/ruleId")
-  slug <- tolower(source)
+  slug <- sub("^openfdd[.]", "", .oba_sr_ids()[match(source, sources)])
   registry <- jsonlite::fromJSON(file.path(definition$resources$folder, paste0(slug, ".json")),
     simplifyVector = FALSE)
   equipment <- get("equipment")
