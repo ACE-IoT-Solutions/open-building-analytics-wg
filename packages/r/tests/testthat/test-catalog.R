@@ -81,9 +81,9 @@ test_that("VPACC metadata admits only the dedicated batch API", {
     expect_identical(card$implementations$r$status, "implemented")
     expect_identical(card$implementations$r$path, "packages/r/R/vpacc-api.R")
     expect_error(oba_run(id, stop("frame forced"), stop("params forced")),
-      class = "oba_vpacc_batch_only")
+                 class = "oba_vpacc_batch_only")
     expect_error(oba_run_with_diagnostics(id, stop("frame forced")),
-      class = "oba_vpacc_batch_only")
+                 class = "oba_vpacc_batch_only")
   }
 })
 
