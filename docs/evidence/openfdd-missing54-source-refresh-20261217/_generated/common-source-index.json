@@ -1,0 +1,4939 @@
+{
+  "sql/fdd/render_rule.py": {
+    "path": "sql/fdd/render_rule.py",
+    "sha256": "ba8be6526c06cabc9563419ee27afc4734f701dbd164d79890d6a46c7237c160",
+    "imports": [
+      {
+        "module": null,
+        "names": [
+          "argparse",
+          "importlib.util",
+          "json",
+          "math",
+          "re",
+          "sys"
+        ],
+        "line": 4
+      },
+      {
+        "module": "decimal",
+        "names": [
+          "Decimal",
+          "ROUND_HALF_UP"
+        ],
+        "line": 5
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 6
+      }
+    ],
+    "functions": {
+      "_num": {
+        "start": 31,
+        "end": 33,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "Decimal",
+          "float",
+          "repr"
+        ]
+      },
+      "_sweep_fragments": {
+        "start": 38,
+        "end": 87,
+        "localCalls": [
+          "_num"
+        ],
+        "otherNamedCalls": [
+          "Decimal",
+          "any",
+          "exclude",
+          "repr",
+          "sid_of",
+          "sorted"
+        ]
+      },
+      "sentinel": {
+        "start": 97,
+        "end": 98,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_format_value": {
+        "start": 100,
+        "end": 101,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float",
+          "int",
+          "repr",
+          "str"
+        ]
+      },
+      "render": {
+        "start": 103,
+        "end": 104,
+        "localCalls": [
+          "_render"
+        ],
+        "otherNamedCalls": []
+      },
+      "render_template": {
+        "start": 106,
+        "end": 123,
+        "localCalls": [
+          "_format_value",
+          "_render",
+          "_sweep_fragments"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "set",
+          "sorted"
+        ]
+      },
+      "fill_template": {
+        "start": 125,
+        "end": 133,
+        "localCalls": [
+          "_sweep_fragments",
+          "sentinel"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "set"
+        ]
+      },
+      "_render": {
+        "start": 135,
+        "end": 238,
+        "localCalls": [
+          "_format_value",
+          "_sweep_fragments",
+          "sentinel"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "dict",
+          "isinstance",
+          "list",
+          "max",
+          "next",
+          "print",
+          "round",
+          "set"
+        ]
+      }
+    }
+  },
+  "open_fdd/rules/runner.py": {
+    "path": "open_fdd/rules/runner.py",
+    "sha256": "bf4aa206ab7b4c8c0108bd0247d2208e1ba54d45fea9c69657c6e9750540bd50",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 3
+      },
+      {
+        "module": "functools",
+        "names": [
+          "lru_cache"
+        ],
+        "line": 5
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any"
+        ],
+        "line": 6
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 8
+      },
+      {
+        "module": "open_fdd.rules",
+        "names": [
+          "cookbook_catalog"
+        ],
+        "line": 10
+      },
+      {
+        "module": "open_fdd.rules.base",
+        "names": [
+          "RuleResult",
+          "confirm_fault",
+          "equipment_off",
+          "error_result",
+          "finalize_result",
+          "hours_true",
+          "not_applicable",
+          "params_fingerprint",
+          "skipped",
+          "skipped_no_run_proof"
+        ],
+        "line": 11
+      },
+      {
+        "module": "open_fdd.rules.operational_gate",
+        "names": [
+          "RULE_GATES",
+          "resolve_operational_mask",
+          "should_skip_equipment_off"
+        ],
+        "line": 23
+      },
+      {
+        "module": "open_fdd.run_proof",
+        "names": [
+          "run_proof_gate_on",
+          "run_proof_gated_ids"
+        ],
+        "line": 24
+      },
+      {
+        "module": "open_fdd.analytics.site_model",
+        "names": [
+          "normalize_equipment_type",
+          "resolve_equipment_type"
+        ],
+        "line": 25
+      },
+      {
+        "module": "open_fdd.rules.custom_registry",
+        "names": [
+          "active_rules",
+          "active_rules_by_id"
+        ],
+        "line": 1096
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 73
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 98
+      },
+      {
+        "module": "open_fdd.point_roles",
+        "names": [
+          "roles"
+        ],
+        "line": 127
+      },
+      {
+        "module": "open_fdd.analytics.weather_psychrometrics",
+        "names": [
+          "dewpoint_c_from_db_rh",
+          "enrich_weather_frame",
+          "wetbulb_c_stull"
+        ],
+        "line": 138
+      },
+      {
+        "module": "open_fdd.analytics.weather_resolver",
+        "names": [
+          "apply_effective_oat_columns"
+        ],
+        "line": 139
+      },
+      {
+        "module": "open_fdd.rules.economizer_weather",
+        "names": [
+          "econ3_compute"
+        ],
+        "line": 185
+      },
+      {
+        "module": "open_fdd.analytics.weather_resolver",
+        "names": [
+          "oat_meteo_availability"
+        ],
+        "line": 209
+      },
+      {
+        "module": "open_fdd.role_vocab",
+        "names": [
+          "RAW_PERCENT_KEYS"
+        ],
+        "line": 498
+      },
+      {
+        "module": "open_fdd.role_vocab",
+        "names": [
+          "rename_columns"
+        ],
+        "line": 537
+      },
+      {
+        "module": "open_fdd.analytics.weather_resolver",
+        "names": [
+          "inject_oa_t_for_physics",
+          "weather_source_metrics"
+        ],
+        "line": 559
+      },
+      {
+        "module": "open_fdd.quality",
+        "names": [
+          "assess_frame",
+          "apply_normalized"
+        ],
+        "line": 618
+      },
+      {
+        "module": "open_fdd.rules.operational_gate",
+        "names": [
+          "COMPRESSOR_ROLES",
+          "FAN_CMD_FALLBACK",
+          "FAN_PROOF_ROLES",
+          "PUMP_CMD_FALLBACK",
+          "PUMP_PROOF_ROLES"
+        ],
+        "line": 619
+      },
+      {
+        "module": "open_fdd.analytics.weather_resolver",
+        "names": [
+          "inject_oa_t_for_physics"
+        ],
+        "line": 964
+      },
+      {
+        "module": "open_fdd.analytics.load_satisfaction",
+        "names": [
+          "aggregate_load_satisfaction"
+        ],
+        "line": 1003
+      },
+      {
+        "module": "open_fdd.rules.economizer_weather",
+        "names": [
+          "web_weather_missing_reasons"
+        ],
+        "line": 220
+      },
+      {
+        "module": "open_fdd.rules.economizer_weather",
+        "names": [
+          "mechanical_proof_mask",
+          "web_weather_missing_reasons"
+        ],
+        "line": 229
+      },
+      {
+        "module": "open_fdd.analytics.load_satisfaction",
+        "names": [
+          "AHU_SAT_COL",
+          "ZONE_SAT_COL"
+        ],
+        "line": 256
+      },
+      {
+        "module": "open_fdd.rules.economizer_weather",
+        "names": [
+          "mechanical_proof_mask"
+        ],
+        "line": 257
+      },
+      {
+        "module": "open_fdd.rules.pid_hunting",
+        "names": [
+          "control_outputs_present"
+        ],
+        "line": 294
+      },
+      {
+        "module": "open_fdd.rules.pid_hunting",
+        "names": [
+          "iter_control_output_series"
+        ],
+        "line": 384
+      },
+      {
+        "module": "open_fdd.analytics.role_map",
+        "names": [
+          "apply_role_map"
+        ],
+        "line": 1070
+      },
+      {
+        "module": "open_fdd.rules.economizer_weather",
+        "names": [
+          "HW_PROOF_ROLES"
+        ],
+        "line": 250
+      },
+      {
+        "module": "open_fdd.analytics.zone_band",
+        "names": [
+          "apply_to_params",
+          "resolve_band"
+        ],
+        "line": 472
+      },
+      {
+        "module": "open_fdd.run_proof",
+        "names": [
+          "derive_run_proof",
+          "proof_on"
+        ],
+        "line": 696
+      },
+      {
+        "module": "open_fdd.rules.base",
+        "names": [
+          "not_assessed_no_occupancy"
+        ],
+        "line": 742
+      },
+      {
+        "module": "open_fdd.run_proof",
+        "names": [
+          "derive_run_proof",
+          "proof_on"
+        ],
+        "line": 768
+      },
+      {
+        "module": "open_fdd.rules.operational_gate",
+        "names": [
+          "MODE_HOLD_SECONDS",
+          "control_loop_mode_state"
+        ],
+        "line": 781
+      },
+      {
+        "module": "open_fdd.rules.sensor_rate",
+        "names": [
+          "RATEABLE_ROLES"
+        ],
+        "line": 837
+      },
+      {
+        "module": "open_fdd.analytics.topology_enrich",
+        "names": [
+          "enrich_frames_with_ahu_feeds",
+          "stamp_feed_attrs"
+        ],
+        "line": 1017
+      },
+      {
+        "module": "open_fdd.rules.operational_gate",
+        "names": [
+          "apply_startup_delay"
+        ],
+        "line": 701
+      },
+      {
+        "module": "app.topology_enrich",
+        "names": [
+          "enrich_frames_with_ahu_feeds",
+          "stamp_feed_attrs"
+        ],
+        "line": 1024
+      }
+    ],
+    "functions": {
+      "infer_equipment_kind": {
+        "start": 28,
+        "end": 56,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "resolve_equipment_type",
+          "str"
+        ]
+      },
+      "_utc_ns": {
+        "start": 64,
+        "end": 68,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_weather_asof": {
+        "start": 71,
+        "end": 93,
+        "localCalls": [
+          "_utc_ns"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "isinstance",
+          "len",
+          "round"
+        ]
+      },
+      "_asof_value_age": {
+        "start": 96,
+        "end": 112,
+        "localCalls": [
+          "_utc_ns"
+        ],
+        "otherNamedCalls": [
+          "len"
+        ]
+      },
+      "_weather_role_names": {
+        "start": 125,
+        "end": 129,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "frozenset",
+          "lru_cache",
+          "roles"
+        ]
+      },
+      "merge_weather": {
+        "start": 132,
+        "end": 171,
+        "localCalls": [
+          "_asof_value_age",
+          "_weather_asof",
+          "_weather_role_names"
+        ],
+        "otherNamedCalls": [
+          "apply_effective_oat_columns",
+          "dewpoint_c_from_db_rh",
+          "enrich_weather_frame",
+          "float",
+          "isinstance",
+          "wetbulb_c_stull"
+        ]
+      },
+      "weather_available": {
+        "start": 174,
+        "end": 180,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "econ3_compute": {
+        "start": 183,
+        "end": 187,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "_econ3"
+        ]
+      },
+      "_confirm_seconds": {
+        "start": 190,
+        "end": 193,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_missing_roles": {
+        "start": 196,
+        "end": 205,
+        "localCalls": [
+          "_missing_rule_roles"
+        ],
+        "otherNamedCalls": []
+      },
+      "_missing_rule_roles": {
+        "start": 208,
+        "end": 324,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "any",
+          "bool",
+          "control_outputs_present",
+          "has",
+          "has_col",
+          "mechanical_proof_mask",
+          "oat_meteo_availability",
+          "web_weather_missing_reasons"
+        ]
+      },
+      "_role_is_temp": {
+        "start": 366,
+        "end": 368,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "_role_is_pressure": {
+        "start": 371,
+        "end": 373,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "_plot_series_for_rule": {
+        "start": 376,
+        "end": 417,
+        "localCalls": [
+          "_attach_dewpoint_line",
+          "_attach_motor_status_lane",
+          "_role_is_pressure",
+          "_role_is_temp"
+        ],
+        "otherNamedCalls": [
+          "any",
+          "iter_control_output_series",
+          "list"
+        ]
+      },
+      "_attach_motor_status_lane": {
+        "start": 420,
+        "end": 433,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "_attach_dewpoint_line": {
+        "start": 436,
+        "end": 443,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "_params_for_rule": {
+        "start": 446,
+        "end": 509,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "apply_to_params",
+          "dict",
+          "float",
+          "isinstance",
+          "list",
+          "max",
+          "resolve_band",
+          "run_proof_gated_ids"
+        ]
+      },
+      "_ctx_from_df": {
+        "start": 512,
+        "end": 516,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "run_cookbook_rule": {
+        "start": 519,
+        "end": 949,
+        "localCalls": [
+          "_confirm_seconds",
+          "_ctx_from_df",
+          "_missing_roles",
+          "_params_for_rule",
+          "_plot_series_for_rule",
+          "_weather_asof",
+          "econ3_compute",
+          "merge_weather",
+          "weather_available"
+        ],
+        "otherNamedCalls": [
+          "_any",
+          "_with_mode",
+          "apply_normalized",
+          "apply_startup_delay",
+          "assess_frame",
+          "bool",
+          "control_loop_mode_state",
+          "derive_run_proof",
+          "dict",
+          "equipment_off",
+          "error_result",
+          "finalize_result",
+          "float",
+          "inject_oa_t_for_physics",
+          "int",
+          "isinstance",
+          "len",
+          "list",
+          "min",
+          "normalize_equipment_type",
+          "not_applicable",
+          "not_assessed_no_occupancy",
+          "params_fingerprint",
+          "proof_on",
+          "rename_columns",
+          "resolve_operational_mask",
+          "round",
+          "run_proof_gate_on",
+          "run_proof_gated_ids",
+          "should_skip_equipment_off",
+          "skipped",
+          "skipped_no_run_proof",
+          "str",
+          "weather_source_metrics"
+        ]
+      },
+      "run_all_cookbook_rules": {
+        "start": 952,
+        "end": 989,
+        "localCalls": [
+          "infer_equipment_kind",
+          "merge_weather",
+          "run_cookbook_rule"
+        ],
+        "otherNamedCalls": [
+          "inject_oa_t_for_physics",
+          "resolve_equipment_type"
+        ]
+      },
+      "run_batch": {
+        "start": 992,
+        "end": 1093,
+        "localCalls": [
+          "run_all_cookbook_rules"
+        ],
+        "otherNamedCalls": [
+          "aggregate_load_satisfaction",
+          "apply_role_map",
+          "enrich_frames_with_ahu_feeds",
+          "float",
+          "isinstance",
+          "resolve_equipment_type",
+          "sorted",
+          "stamp_feed_attrs",
+          "str"
+        ]
+      }
+    }
+  },
+  "open_fdd/rules/base.py": {
+    "path": "open_fdd/rules/base.py",
+    "sha256": "10081b94219e494af3fd894d527b7e270370f8200f22cbede5c884d8704e1104",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 3
+      },
+      {
+        "module": null,
+        "names": [
+          "hashlib"
+        ],
+        "line": 5
+      },
+      {
+        "module": null,
+        "names": [
+          "json"
+        ],
+        "line": 6
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass",
+          "field"
+        ],
+        "line": 7
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Literal"
+        ],
+        "line": 8
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 10
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 11
+      },
+      {
+        "module": "open_fdd.analytics.runtime_intervals",
+        "names": [
+          "ELAPSED_MAX_GAP_SECONDS"
+        ],
+        "line": 13
+      },
+      {
+        "module": "open_fdd.rules.evidence",
+        "names": [
+          "json_safe"
+        ],
+        "line": 92
+      },
+      {
+        "module": "open_fdd.rules.evidence",
+        "names": [
+          "json_safe",
+          "series_summary",
+          "sparse_intervals"
+        ],
+        "line": 122
+      }
+    ],
+    "functions": {
+      "_eligible_hold_seconds": {
+        "start": 32,
+        "end": 43,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "isinstance",
+          "len"
+        ]
+      },
+      "confirm_fault": {
+        "start": 46,
+        "end": 73,
+        "localCalls": [
+          "_eligible_hold_seconds"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "int",
+          "max"
+        ]
+      },
+      "hours_true": {
+        "start": 76,
+        "end": 87,
+        "localCalls": [
+          "_eligible_hold_seconds"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "params_fingerprint": {
+        "start": 90,
+        "end": 96,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "bool",
+          "json_safe"
+        ]
+      },
+      "skipped": {
+        "start": 154,
+        "end": 179,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "RuleResult"
+        ]
+      },
+      "skipped_no_run_proof": {
+        "start": 182,
+        "end": 206,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "RuleResult"
+        ]
+      },
+      "not_applicable": {
+        "start": 209,
+        "end": 230,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "RuleResult"
+        ]
+      },
+      "error_result": {
+        "start": 233,
+        "end": 253,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "RuleResult",
+          "type"
+        ]
+      },
+      "equipment_off": {
+        "start": 256,
+        "end": 281,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "RuleResult"
+        ]
+      },
+      "not_assessed_no_occupancy": {
+        "start": 284,
+        "end": 308,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "RuleResult"
+        ]
+      },
+      "finalize_result": {
+        "start": 311,
+        "end": 369,
+        "localCalls": [
+          "confirm_fault",
+          "hours_true"
+        ],
+        "otherNamedCalls": [
+          "RuleResult",
+          "dict",
+          "int",
+          "len",
+          "round"
+        ]
+      }
+    }
+  },
+  "open_fdd/rules/operational_gate.py": {
+    "path": "open_fdd/rules/operational_gate.py",
+    "sha256": "a43a602e2f0c74a23fd4dabd70167559aa8184ce4d6a5d002340a41fc6d71cdc",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 6
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass"
+        ],
+        "line": 8
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Literal"
+        ],
+        "line": 9
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 11
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 12
+      },
+      {
+        "module": "open_fdd.rules.cookbook_catalog",
+        "names": [
+          "FAN_ON_MIN",
+          "as_bool",
+          "norm_cmd"
+        ],
+        "line": 14
+      },
+      {
+        "module": "open_fdd.rules.cookbook_catalog",
+        "names": [
+          "vav1_occupied_mask"
+        ],
+        "line": 269
+      }
+    ],
+    "functions": {
+      "_series_on": {
+        "start": 154,
+        "end": 158,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "as_bool"
+        ]
+      },
+      "control_loop_mode_state": {
+        "start": 161,
+        "end": 187,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float",
+          "isinstance",
+          "len",
+          "max"
+        ]
+      },
+      "_first_present_on": {
+        "start": 190,
+        "end": 199,
+        "localCalls": [
+          "_series_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "resolve_fan_running": {
+        "start": 202,
+        "end": 222,
+        "localCalls": [
+          "_first_present_on"
+        ],
+        "otherNamedCalls": [
+          "norm_cmd"
+        ]
+      },
+      "resolve_hydronic_running": {
+        "start": 225,
+        "end": 234,
+        "localCalls": [
+          "_first_present_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "resolve_compressor_running": {
+        "start": 237,
+        "end": 243,
+        "localCalls": [
+          "_series_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "resolve_equipment_energized": {
+        "start": 246,
+        "end": 257,
+        "localCalls": [
+          "resolve_compressor_running",
+          "resolve_fan_running",
+          "resolve_hydronic_running"
+        ],
+        "otherNamedCalls": []
+      },
+      "resolve_conditional": {
+        "start": 260,
+        "end": 306,
+        "localCalls": [
+          "resolve_equipment_energized",
+          "resolve_fan_running"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "norm_cmd",
+          "vav1_occupied_mask"
+        ]
+      },
+      "apply_startup_delay": {
+        "start": 309,
+        "end": 317,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "int",
+          "max"
+        ]
+      },
+      "resolve_operational_mask": {
+        "start": 320,
+        "end": 395,
+        "localCalls": [
+          "apply_startup_delay",
+          "control_loop_mode_state",
+          "resolve_compressor_running",
+          "resolve_conditional",
+          "resolve_equipment_energized",
+          "resolve_fan_running",
+          "resolve_hydronic_running"
+        ],
+        "otherNamedCalls": [
+          "GateSpec",
+          "bool",
+          "float",
+          "int",
+          "len",
+          "max",
+          "round"
+        ]
+      },
+      "should_skip_equipment_off": {
+        "start": 398,
+        "end": 412,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float",
+          "int"
+        ]
+      }
+    }
+  },
+  "open_fdd/rules/mode_delay.py": {
+    "path": "open_fdd/rules/mode_delay.py",
+    "sha256": "301b134c94f2d46c14ba4baa399b6e7de56e069d84e33adb5b31b492e941066e",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 14
+      },
+      {
+        "module": null,
+        "names": [
+          "math"
+        ],
+        "line": 16
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 18
+      }
+    ],
+    "functions": {
+      "resolve_mode_delay_params": {
+        "start": 25,
+        "end": 32,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "dict"
+        ]
+      },
+      "effective_mode_delay_min": {
+        "start": 35,
+        "end": 45,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "float",
+          "max"
+        ]
+      },
+      "mode_delay_rows": {
+        "start": 48,
+        "end": 54,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "max"
+        ]
+      },
+      "fan_restart_stable": {
+        "start": 57,
+        "end": 60,
+        "localCalls": [],
+        "otherNamedCalls": []
+      }
+    }
+  },
+  "open_fdd/run_proof.py": {
+    "path": "open_fdd/run_proof.py",
+    "sha256": "01b2a08ccb4a879dd94295a7ebdb89beab8c55952a03567f61822019cf3ba949",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 21
+      },
+      {
+        "module": null,
+        "names": [
+          "re"
+        ],
+        "line": 23
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass",
+          "field"
+        ],
+        "line": 24
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Iterable",
+          "Mapping"
+        ],
+        "line": 25
+      },
+      {
+        "module": "open_fdd.binding.model",
+        "names": [
+          "bind_roles",
+          "equip_pool",
+          "id_of",
+          "load_catalog"
+        ],
+        "line": 138
+      },
+      {
+        "module": "open_fdd.binding.model",
+        "names": [
+          "bind_roles",
+          "equip_kinds",
+          "equip_pool",
+          "id_of",
+          "load_catalog"
+        ],
+        "line": 162
+      },
+      {
+        "module": "rdflib",
+        "names": [
+          "RDF",
+          "RDFS",
+          "URIRef"
+        ],
+        "line": 189
+      },
+      {
+        "module": "open_fdd.binding.model",
+        "names": [
+          "load_catalog"
+        ],
+        "line": 191
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 293
+      },
+      {
+        "module": "open_fdd.binding.model",
+        "names": [
+          "column_for"
+        ],
+        "line": 295
+      },
+      {
+        "module": "open_fdd.binding.model",
+        "names": [
+          "load_catalog"
+        ],
+        "line": 319
+      },
+      {
+        "module": "open_fdd.parity.pandas_ref",
+        "names": [
+          "PANDAS_ID"
+        ],
+        "line": 320
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 339
+      },
+      {
+        "module": "open_fdd.binding.model",
+        "names": [
+          "load_catalog"
+        ],
+        "line": 34
+      }
+    ],
+    "functions": {
+      "spec": {
+        "start": 31,
+        "end": 37,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "dict",
+          "load_catalog"
+        ]
+      },
+      "_ref_id": {
+        "start": 77,
+        "end": 78,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "_own": {
+        "start": 81,
+        "end": 86,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "resolve_run_proof": {
+        "start": 89,
+        "end": 122,
+        "localCalls": [
+          "_own",
+          "_ref_id"
+        ],
+        "otherNamedCalls": [
+          "RunProof",
+          "find",
+          "len"
+        ]
+      },
+      "_split": {
+        "start": 126,
+        "end": 129,
+        "localCalls": [
+          "_ref_id"
+        ],
+        "otherNamedCalls": [
+          "isinstance",
+          "str",
+          "tuple"
+        ]
+      },
+      "feeder_proof_points": {
+        "start": 132,
+        "end": 157,
+        "localCalls": [
+          "nodes_from_model",
+          "resolve_run_proof",
+          "spec"
+        ],
+        "otherNamedCalls": [
+          "bind_roles",
+          "equip_pool",
+          "id_of",
+          "load_catalog"
+        ]
+      },
+      "nodes_from_model": {
+        "start": 160,
+        "end": 178,
+        "localCalls": [
+          "_ref_id",
+          "_split",
+          "spec"
+        ],
+        "otherNamedCalls": [
+          "ProofNode",
+          "bind_roles",
+          "equip_kinds",
+          "equip_pool",
+          "frozenset",
+          "id_of",
+          "load_catalog",
+          "tuple"
+        ]
+      },
+      "nodes_from_graph": {
+        "start": 182,
+        "end": 277,
+        "localCalls": [
+          "spec"
+        ],
+        "otherNamedCalls": [
+          "ProofNode",
+          "alias_of",
+          "any",
+          "frozenset",
+          "identities",
+          "iter",
+          "label",
+          "len",
+          "list",
+          "load_catalog",
+          "next",
+          "objs",
+          "ref_target",
+          "roles_of",
+          "set",
+          "site_of",
+          "sorted",
+          "str",
+          "tail",
+          "tuple"
+        ]
+      },
+      "derive_run_proof": {
+        "start": 281,
+        "end": 307,
+        "localCalls": [
+          "spec"
+        ],
+        "otherNamedCalls": [
+          "column_for"
+        ]
+      },
+      "proof_on": {
+        "start": 310,
+        "end": 313,
+        "localCalls": [
+          "spec"
+        ],
+        "otherNamedCalls": []
+      },
+      "run_proof_gated_ids": {
+        "start": 317,
+        "end": 322,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "frozenset",
+          "load_catalog"
+        ]
+      },
+      "run_proof_gate_on": {
+        "start": 325,
+        "end": 333,
+        "localCalls": [
+          "run_proof_gated_ids"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "sweep_gate_mask": {
+        "start": 336,
+        "end": 348,
+        "localCalls": [
+          "derive_run_proof",
+          "proof_on"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      }
+    }
+  },
+  "open_fdd/analytics/site_model.py": {
+    "path": "open_fdd/analytics/site_model.py",
+    "sha256": "c68337356063d26c499b30373980a439f6bbccfc574d16ac9a99e38ceda23426",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 3
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass",
+          "field"
+        ],
+        "line": 5
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any"
+        ],
+        "line": 6
+      }
+    ],
+    "functions": {
+      "sites_to_yaml_dict": {
+        "start": 113,
+        "end": 114,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "normalize_equipment_type": {
+        "start": 170,
+        "end": 183,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "equipment_type_from_id": {
+        "start": 186,
+        "end": 192,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_stamp_candidates": {
+        "start": 195,
+        "end": 236,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "getattr",
+          "isinstance",
+          "str"
+        ]
+      },
+      "stamped_equipment_type": {
+        "start": 239,
+        "end": 260,
+        "localCalls": [
+          "_stamp_candidates",
+          "normalize_equipment_type"
+        ],
+        "otherNamedCalls": []
+      },
+      "resolve_equipment_type": {
+        "start": 263,
+        "end": 288,
+        "localCalls": [
+          "stamped_equipment_type"
+        ],
+        "otherNamedCalls": []
+      },
+      "stamp_equipment_type": {
+        "start": 291,
+        "end": 311,
+        "localCalls": [
+          "resolve_equipment_type"
+        ],
+        "otherNamedCalls": [
+          "hasattr",
+          "isinstance"
+        ]
+      }
+    }
+  },
+  "open_fdd/rules/cookbook_catalog.py": {
+    "path": "open_fdd/rules/cookbook_catalog.py",
+    "sha256": "5a227d0763844f7e403018115102c48bc5bd602a2876b85d00873e2790bc96dc",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 13
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass",
+          "field"
+        ],
+        "line": 15
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Callable"
+        ],
+        "line": 16
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 18
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 19
+      },
+      {
+        "module": "open_fdd.rules.mode_delay",
+        "names": [
+          "PRODUCT_MODE_DELAY_MIN_DEFAULT",
+          "effective_mode_delay_min",
+          "fan_restart_stable",
+          "mode_delay_rows",
+          "resolve_mode_delay_params"
+        ],
+        "line": 21
+      },
+      {
+        "module": "open_fdd.rules.sensor_sweep_catalog",
+        "names": [
+          "ASSESSABLE_ROLES_BY_SWEEP",
+          "limits_for_haystack_role",
+          "quantity_for_haystack_role",
+          "stale_tolerance_for_role",
+          "starter_profile",
+          "sweep_assessable_role"
+        ],
+        "line": 28
+      },
+      {
+        "module": "open_fdd.units.convert",
+        "names": [
+          "norm_command"
+        ],
+        "line": 53
+      },
+      {
+        "module": "open_fdd.rules.sensor_rate",
+        "names": [
+          "sv_rate_compute"
+        ],
+        "line": 72
+      },
+      {
+        "module": "open_fdd.rules.base",
+        "names": [
+          "_eligible_hold_seconds",
+          "hours_true"
+        ],
+        "line": 173
+      },
+      {
+        "module": "open_fdd.rules.base",
+        "names": [
+          "hours_true"
+        ],
+        "line": 317
+      },
+      {
+        "module": "open_fdd.run_proof",
+        "names": [
+          "sweep_gate_mask"
+        ],
+        "line": 502
+      },
+      {
+        "module": "open_fdd.rules.pid_hunting",
+        "names": [
+          "PidHuntingParams",
+          "hunting_fault_mask",
+          "iter_control_output_series"
+        ],
+        "line": 947
+      },
+      {
+        "module": "open_fdd.rules.base",
+        "names": [
+          "_eligible_hold_seconds"
+        ],
+        "line": 1762
+      },
+      {
+        "module": "open_fdd.rules.operational_gate",
+        "names": [
+          "apply_startup_delay"
+        ],
+        "line": 1763
+      },
+      {
+        "module": "open_fdd.rules.short_cycle",
+        "names": [
+          "short_cycle_compute"
+        ],
+        "line": 1877
+      },
+      {
+        "module": "open_fdd.rules.runner",
+        "names": [
+          "WEB_OAT_OWN_COL",
+          "WEB_OAT_SITE_AGE_COL",
+          "WEB_OAT_SITE_COL"
+        ],
+        "line": 2034
+      },
+      {
+        "module": "open_fdd.run_proof",
+        "names": [
+          "derive_run_proof",
+          "proof_on"
+        ],
+        "line": 1141
+      },
+      {
+        "module": "open_fdd.analytics.occupancy",
+        "names": [
+          "OccupancySchedule",
+          "occupied_mask"
+        ],
+        "line": 1463
+      },
+      {
+        "module": "open_fdd.timestamps",
+        "names": [
+          "to_utc_datetime"
+        ],
+        "line": 1132
+      }
+    ],
+    "functions": {
+      "norm_cmd": {
+        "start": 42,
+        "end": 59,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "norm_command"
+        ]
+      },
+      "as_bool": {
+        "start": 62,
+        "end": 68,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_sv_rate_compute": {
+        "start": 71,
+        "end": 74,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "sv_rate_compute"
+        ]
+      },
+      "_pressure_on_mask": {
+        "start": 81,
+        "end": 89,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "_proof_command_on_min": {
+        "start": 101,
+        "end": 102,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_sched247_ranked_proof": {
+        "start": 115,
+        "end": 135,
+        "localCalls": [
+          "_proof_command_on_min",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "sched_motor_offhrs": {
+        "start": 138,
+        "end": 160,
+        "localCalls": [
+          "_f",
+          "_false",
+          "_sched247_ranked_proof"
+        ],
+        "otherNamedCalls": []
+      },
+      "_sched247": {
+        "start": 163,
+        "end": 220,
+        "localCalls": [
+          "_f",
+          "_false",
+          "_pressure_on_mask",
+          "_proof_command_on_min",
+          "_sched247_ranked_proof",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "_eligible_hold_seconds",
+          "float",
+          "hours_true",
+          "len",
+          "max",
+          "round",
+          "sorted"
+        ]
+      },
+      "_f": {
+        "start": 223,
+        "end": 228,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_param_si_abs_temp_to_series": {
+        "start": 231,
+        "end": 233,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_param_si_delta_temp_to_series": {
+        "start": 236,
+        "end": 238,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_param_si_flow_to_series": {
+        "start": 241,
+        "end": 243,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_false": {
+        "start": 246,
+        "end": 247,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "flatline_mask": {
+        "start": 250,
+        "end": 254,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "int",
+          "max"
+        ]
+      },
+      "sensor_type_for_role": {
+        "start": 282,
+        "end": 293,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_role_type_scale": {
+        "start": 296,
+        "end": 306,
+        "localCalls": [
+          "sensor_type_for_role"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_evidence_row": {
+        "start": 309,
+        "end": 344,
+        "localCalls": [
+          "sensor_type_for_role"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "hours_true",
+          "int",
+          "isinstance",
+          "round",
+          "str"
+        ]
+      },
+      "_stash_sweep_evidence": {
+        "start": 347,
+        "end": 365,
+        "localCalls": [
+          "_evidence_row"
+        ],
+        "otherNamedCalls": []
+      },
+      "_observed_end_seconds": {
+        "start": 368,
+        "end": 371,
+        "localCalls": [
+          "_index_epoch_seconds"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "isinstance",
+          "len"
+        ]
+      },
+      "_index_epoch_seconds": {
+        "start": 374,
+        "end": 380,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_valid_series_times": {
+        "start": 383,
+        "end": 392,
+        "localCalls": [
+          "_index_epoch_seconds"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "isinstance",
+          "max"
+        ]
+      },
+      "_elapsed_segments": {
+        "start": 395,
+        "end": 427,
+        "localCalls": [
+          "_observed_end_seconds",
+          "_valid_series_times"
+        ],
+        "otherNamedCalls": [
+          "bool",
+          "enumerate",
+          "float",
+          "isinstance",
+          "len",
+          "max",
+          "min"
+        ]
+      },
+      "_window_flatline_mask": {
+        "start": 430,
+        "end": 474,
+        "localCalls": [
+          "_false",
+          "_valid_series_times"
+        ],
+        "otherNamedCalls": [
+          "bool",
+          "enumerate",
+          "float",
+          "len",
+          "max"
+        ]
+      },
+      "_flatline_energized": {
+        "start": 477,
+        "end": 497,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_sweep_energized": {
+        "start": 500,
+        "end": 504,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "sweep_gate_mask"
+        ]
+      },
+      "_sweep_segments": {
+        "start": 507,
+        "end": 513,
+        "localCalls": [
+          "_elapsed_segments",
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "_publish_elapsed_sweep": {
+        "start": 516,
+        "end": 523,
+        "localCalls": [
+          "_publish_segments",
+          "_sweep_segments"
+        ],
+        "otherNamedCalls": []
+      },
+      "_publish_segments": {
+        "start": 526,
+        "end": 536,
+        "localCalls": [
+          "_false",
+          "_stash_sweep_evidence"
+        ],
+        "otherNamedCalls": []
+      },
+      "confirm_sensor_sweep_segments": {
+        "start": 539,
+        "end": 607,
+        "localCalls": [
+          "_evidence_row",
+          "_false",
+          "_series_id"
+        ],
+        "otherNamedCalls": [
+          "bool",
+          "float",
+          "max",
+          "str"
+        ]
+      },
+      "_sweep_limits": {
+        "start": 759,
+        "end": 762,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "isinstance"
+        ]
+      },
+      "_series_id": {
+        "start": 765,
+        "end": 769,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "isinstance",
+          "str"
+        ]
+      },
+      "_sweep_profile": {
+        "start": 772,
+        "end": 777,
+        "localCalls": [
+          "_series_id"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "starter_profile"
+        ]
+      },
+      "_units_map": {
+        "start": 780,
+        "end": 784,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "isinstance",
+          "str"
+        ]
+      },
+      "_sweep_range": {
+        "start": 787,
+        "end": 814,
+        "localCalls": [
+          "_publish_elapsed_sweep",
+          "_role_type_scale",
+          "_sweep_energized",
+          "_sweep_limits",
+          "_sweep_profile",
+          "_units_map"
+        ],
+        "otherNamedCalls": [
+          "max",
+          "sweep_assessable_role"
+        ]
+      },
+      "_sweep_flatline": {
+        "start": 817,
+        "end": 851,
+        "localCalls": [
+          "_f",
+          "_publish_elapsed_sweep",
+          "_sweep_energized",
+          "_sweep_limits",
+          "_sweep_profile",
+          "_units_map",
+          "_window_flatline_mask"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "sweep_assessable_role"
+        ]
+      },
+      "_sweep_spike": {
+        "start": 854,
+        "end": 893,
+        "localCalls": [
+          "_f",
+          "_false",
+          "_publish_elapsed_sweep",
+          "_role_type_scale",
+          "_sweep_energized",
+          "_sweep_limits",
+          "_sweep_profile",
+          "_units_map"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "float",
+          "isinstance",
+          "len",
+          "sweep_assessable_role"
+        ]
+      },
+      "_sweep_stale": {
+        "start": 896,
+        "end": 942,
+        "localCalls": [
+          "_f",
+          "_false",
+          "_index_epoch_seconds",
+          "_observed_end_seconds",
+          "_publish_segments",
+          "_sweep_limits",
+          "_units_map",
+          "_valid_series_times"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "isinstance",
+          "len",
+          "max",
+          "min",
+          "sweep_assessable_role",
+          "zip"
+        ]
+      },
+      "_pid_hunt_1": {
+        "start": 945,
+        "end": 968,
+        "localCalls": [
+          "_f",
+          "_false"
+        ],
+        "otherNamedCalls": [
+          "PidHuntingParams",
+          "hunting_fault_mask",
+          "int",
+          "iter_control_output_series"
+        ]
+      },
+      "fan_status_on": {
+        "start": 988,
+        "end": 990,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "fan_command_on": {
+        "start": 993,
+        "end": 995,
+        "localCalls": [
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fan_state_bound": {
+        "start": 1009,
+        "end": 1011,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "fan_on_mask": {
+        "start": 1014,
+        "end": 1026,
+        "localCalls": [
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "bool"
+        ]
+      },
+      "_gl36_value": {
+        "start": 1029,
+        "end": 1035,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_gl36_mode_stable": {
+        "start": 1038,
+        "end": 1045,
+        "localCalls": [
+          "_fan"
+        ],
+        "otherNamedCalls": [
+          "effective_mode_delay_min",
+          "fan_restart_stable",
+          "float",
+          "mode_delay_rows",
+          "resolve_mode_delay_params"
+        ]
+      },
+      "_gl36_fault": {
+        "start": 1048,
+        "end": 1049,
+        "localCalls": [
+          "_gl36_mode_stable"
+        ],
+        "otherNamedCalls": []
+      },
+      "_fc1_mode_stable": {
+        "start": 1052,
+        "end": 1054,
+        "localCalls": [
+          "_gl36_mode_stable"
+        ],
+        "otherNamedCalls": []
+      },
+      "_fan": {
+        "start": 1057,
+        "end": 1058,
+        "localCalls": [
+          "fan_on_mask"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc1": {
+        "start": 1061,
+        "end": 1081,
+        "localCalls": [
+          "_false",
+          "_fan",
+          "_fc1_mode_stable",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "fc2": {
+        "start": 1084,
+        "end": 1100,
+        "localCalls": [
+          "_fan",
+          "_gl36_fault",
+          "_gl36_value"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc3": {
+        "start": 1103,
+        "end": 1113,
+        "localCalls": [
+          "_fan",
+          "_gl36_fault",
+          "_gl36_value"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc4": {
+        "start": 1116,
+        "end": 1152,
+        "localCalls": [
+          "_f",
+          "_false",
+          "_fan",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "derive_run_proof",
+          "float",
+          "isinstance",
+          "proof_on",
+          "to_utc_datetime"
+        ]
+      },
+      "fc5": {
+        "start": 1155,
+        "end": 1168,
+        "localCalls": [
+          "_f",
+          "_fan",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc6": {
+        "start": 1171,
+        "end": 1184,
+        "localCalls": [
+          "_f",
+          "_fan",
+          "_gl36_fault",
+          "_gl36_value"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc7": {
+        "start": 1187,
+        "end": 1196,
+        "localCalls": [
+          "_f",
+          "_fan",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc8": {
+        "start": 1199,
+        "end": 1213,
+        "localCalls": [
+          "_f",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "fc9": {
+        "start": 1216,
+        "end": 1229,
+        "localCalls": [
+          "_f",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc10": {
+        "start": 1232,
+        "end": 1242,
+        "localCalls": [
+          "_f",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "fc11": {
+        "start": 1245,
+        "end": 1257,
+        "localCalls": [
+          "_f",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc12": {
+        "start": 1260,
+        "end": 1275,
+        "localCalls": [
+          "_f",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc13": {
+        "start": 1278,
+        "end": 1289,
+        "localCalls": [
+          "_f",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fc14": {
+        "start": 1292,
+        "end": 1310,
+        "localCalls": [
+          "_f",
+          "_fan",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "fc15": {
+        "start": 1313,
+        "end": 1334,
+        "localCalls": [
+          "_f",
+          "_gl36_fault",
+          "_gl36_value",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "ahu_sat_dev": {
+        "start": 1337,
+        "end": 1339,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "ahu_duct_high": {
+        "start": 1342,
+        "end": 1350,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "ahu_simul_heat_cool": {
+        "start": 1353,
+        "end": 1357,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "econ1": {
+        "start": 1365,
+        "end": 1369,
+        "localCalls": [
+          "_f",
+          "_fan",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "econ2": {
+        "start": 1372,
+        "end": 1376,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "oa_min_threshold": {
+        "start": 1379,
+        "end": 1389,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "econ4": {
+        "start": 1392,
+        "end": 1401,
+        "localCalls": [
+          "_f",
+          "_fan",
+          "oa_min_threshold"
+        ],
+        "otherNamedCalls": []
+      },
+      "econ5": {
+        "start": 1404,
+        "end": 1413,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "_vav_air_on": {
+        "start": 1421,
+        "end": 1431,
+        "localCalls": [
+          "_param_si_flow_to_series"
+        ],
+        "otherNamedCalls": []
+      },
+      "_unoccupied_mask": {
+        "start": 1434,
+        "end": 1445,
+        "localCalls": [
+          "_false"
+        ],
+        "otherNamedCalls": [
+          "next"
+        ]
+      },
+      "vav1_occupied_mask": {
+        "start": 1448,
+        "end": 1467,
+        "localCalls": [
+          "_f",
+          "_unoccupied_mask"
+        ],
+        "otherNamedCalls": [
+          "any",
+          "isinstance",
+          "occupied_mask"
+        ]
+      },
+      "_zone_comfort_band": {
+        "start": 1470,
+        "end": 1474,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav1": {
+        "start": 1477,
+        "end": 1483,
+        "localCalls": [
+          "_f",
+          "_param_si_abs_temp_to_series",
+          "vav1_occupied_mask"
+        ],
+        "otherNamedCalls": []
+      },
+      "_num_col": {
+        "start": 1486,
+        "end": 1490,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "zone_co2_hi": {
+        "start": 1493,
+        "end": 1497,
+        "localCalls": [
+          "_f",
+          "_num_col",
+          "vav1_occupied_mask"
+        ],
+        "otherNamedCalls": []
+      },
+      "zone_rh": {
+        "start": 1500,
+        "end": 1511,
+        "localCalls": [
+          "_f",
+          "_num_col",
+          "norm_cmd",
+          "vav1_occupied_mask"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "zone_temp_sp": {
+        "start": 1514,
+        "end": 1525,
+        "localCalls": [
+          "_f",
+          "_num_col",
+          "vav1_occupied_mask"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav2": {
+        "start": 1528,
+        "end": 1532,
+        "localCalls": [
+          "_f",
+          "_param_si_abs_temp_to_series",
+          "_unoccupied_mask"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav3": {
+        "start": 1535,
+        "end": 1540,
+        "localCalls": [
+          "_f",
+          "_param_si_abs_temp_to_series",
+          "_vav_air_on",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav4": {
+        "start": 1543,
+        "end": 1555,
+        "localCalls": [
+          "_f",
+          "_vav_air_on",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "int",
+          "max",
+          "round"
+        ]
+      },
+      "vav5": {
+        "start": 1558,
+        "end": 1561,
+        "localCalls": [
+          "_param_si_flow_to_series",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav6": {
+        "start": 1564,
+        "end": 1573,
+        "localCalls": [
+          "_f",
+          "_param_si_abs_temp_to_series",
+          "as_bool",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav7": {
+        "start": 1576,
+        "end": 1603,
+        "localCalls": [
+          "_f",
+          "_false",
+          "_param_si_flow_to_series",
+          "_vav_air_on"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "int",
+          "max",
+          "round"
+        ]
+      },
+      "vav_reheat_stuck": {
+        "start": 1606,
+        "end": 1624,
+        "localCalls": [
+          "_f",
+          "_param_si_delta_temp_to_series",
+          "_vav_air_on",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav_reheat_leak": {
+        "start": 1627,
+        "end": 1641,
+        "localCalls": [
+          "_f",
+          "_param_si_delta_temp_to_series",
+          "_vav_air_on",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "vav_vs_ahu_leave": {
+        "start": 1644,
+        "end": 1659,
+        "localCalls": [
+          "_f",
+          "_param_si_delta_temp_to_series",
+          "_vav_air_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "_fcu_fan_on": {
+        "start": 1667,
+        "end": 1676,
+        "localCalls": [
+          "_false",
+          "fan_command_on",
+          "fan_status_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "fcu_sensor_null": {
+        "start": 1679,
+        "end": 1686,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "fcu_htg_coil": {
+        "start": 1689,
+        "end": 1697,
+        "localCalls": [
+          "_f",
+          "_fcu_fan_on",
+          "_param_si_delta_temp_to_series",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "coil_perf": {
+        "start": 1700,
+        "end": 1746,
+        "localCalls": [
+          "_f",
+          "fan_on_mask",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "cmd",
+          "col",
+          "ladder"
+        ]
+      },
+      "_rank_pick": {
+        "start": 1749,
+        "end": 1753,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float",
+          "len"
+        ]
+      },
+      "filter_load": {
+        "start": 1756,
+        "end": 1803,
+        "localCalls": [
+          "_f",
+          "_rank_pick",
+          "fan_on_mask"
+        ],
+        "otherNamedCalls": [
+          "_eligible_hold_seconds",
+          "apply_startup_delay",
+          "col",
+          "float",
+          "len",
+          "sorted"
+        ]
+      },
+      "fcu_clg_coil": {
+        "start": 1810,
+        "end": 1816,
+        "localCalls": [
+          "_f",
+          "_fcu_fan_on",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fcu_valve_pass_htg": {
+        "start": 1819,
+        "end": 1828,
+        "localCalls": [
+          "_f",
+          "_fcu_fan_on",
+          "_param_si_delta_temp_to_series",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fcu_valve_pass_clg": {
+        "start": 1831,
+        "end": 1840,
+        "localCalls": [
+          "_f",
+          "_fcu_fan_on",
+          "_param_si_delta_temp_to_series",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fcu_damper_pos": {
+        "start": 1843,
+        "end": 1846,
+        "localCalls": [
+          "_f",
+          "_fcu_fan_on",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fcu_co2_damper": {
+        "start": 1849,
+        "end": 1852,
+        "localCalls": [
+          "_f",
+          "_fcu_fan_on",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "fcu_deadband": {
+        "start": 1855,
+        "end": 1859,
+        "localCalls": [
+          "_f",
+          "_param_si_delta_temp_to_series"
+        ],
+        "otherNamedCalls": []
+      },
+      "fcu_mode_cycle": {
+        "start": 1862,
+        "end": 1872,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "int"
+        ]
+      },
+      "short_cycle": {
+        "start": 1875,
+        "end": 1879,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "short_cycle_compute"
+        ]
+      },
+      "chw1": {
+        "start": 1887,
+        "end": 1894,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "chw2": {
+        "start": 1897,
+        "end": 1904,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "chw3": {
+        "start": 1907,
+        "end": 1913,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "chw4": {
+        "start": 1916,
+        "end": 1920,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "hp1": {
+        "start": 1928,
+        "end": 1935,
+        "localCalls": [
+          "_f",
+          "_fan"
+        ],
+        "otherNamedCalls": []
+      },
+      "wx1": {
+        "start": 1943,
+        "end": 1952,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "isinstance",
+          "len",
+          "max"
+        ]
+      },
+      "wx2": {
+        "start": 1955,
+        "end": 1956,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "cw_opt": {
+        "start": 1959,
+        "end": 1973,
+        "localCalls": [
+          "_f",
+          "_false"
+        ],
+        "otherNamedCalls": []
+      },
+      "_tower_fan_full_mask": {
+        "start": 1976,
+        "end": 1981,
+        "localCalls": [
+          "_false",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "_cw_approach": {
+        "start": 1984,
+        "end": 1988,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "cw_apr": {
+        "start": 1991,
+        "end": 2006,
+        "localCalls": [
+          "_cw_approach",
+          "_f",
+          "_false",
+          "_tower_fan_full_mask"
+        ],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "cw_fan_excess": {
+        "start": 2009,
+        "end": 2025,
+        "localCalls": [
+          "_cw_approach",
+          "_f",
+          "_false",
+          "_tower_fan_full_mask"
+        ],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "oat_vs_meteo": {
+        "start": 2028,
+        "end": 2062,
+        "localCalls": [
+          "_f",
+          "_false"
+        ],
+        "otherNamedCalls": [
+          "isinstance"
+        ]
+      },
+      "trim1": {
+        "start": 2070,
+        "end": 2076,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "trim3": {
+        "start": 2079,
+        "end": 2085,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "trim4": {
+        "start": 2088,
+        "end": 2094,
+        "localCalls": [
+          "_f"
+        ],
+        "otherNamedCalls": []
+      },
+      "reset1": {
+        "start": 2102,
+        "end": 2116,
+        "localCalls": [
+          "_f",
+          "fan_command_on",
+          "fan_status_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "sched1": {
+        "start": 2119,
+        "end": 2143,
+        "localCalls": [
+          "_f",
+          "_false",
+          "fan_status_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "cmd1": {
+        "start": 2146,
+        "end": 2148,
+        "localCalls": [
+          "fan_command_on",
+          "fan_status_on"
+        ],
+        "otherNamedCalls": []
+      },
+      "oa1": {
+        "start": 2151,
+        "end": 2160,
+        "localCalls": [
+          "_f",
+          "_fan",
+          "oa_min_threshold"
+        ],
+        "otherNamedCalls": []
+      },
+      "dmp1": {
+        "start": 2163,
+        "end": 2166,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "vlv1": {
+        "start": 2169,
+        "end": 2185,
+        "localCalls": [
+          "_f",
+          "norm_cmd"
+        ],
+        "otherNamedCalls": []
+      },
+      "_one_sentence_from_equation": {
+        "start": 3086,
+        "end": 3094,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_ensure_rule_summaries": {
+        "start": 3097,
+        "end": 3103,
+        "localCalls": [
+          "_one_sentence_from_equation"
+        ],
+        "otherNamedCalls": []
+      },
+      "_ensure_confirm_param_defaults": {
+        "start": 3106,
+        "end": 3123,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "CONFIRM_PARAM",
+          "float",
+          "round"
+        ]
+      },
+      "rules_for_kind": {
+        "start": 3134,
+        "end": 3135,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "catalog": {
+        "start": 3138,
+        "end": 3139,
+        "localCalls": [],
+        "otherNamedCalls": []
+      }
+    }
+  },
+  "open_fdd/rules/economizer_weather.py": {
+    "path": "open_fdd/rules/economizer_weather.py",
+    "sha256": "f0bc1cffa61f6a1764d3dcbca6e88c8f3100d0c52037980e498e1b5194a95995",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 6
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any"
+        ],
+        "line": 8
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 10
+      },
+      {
+        "module": "open_fdd.rules.cookbook_catalog",
+        "names": [
+          "_f",
+          "_false",
+          "as_bool",
+          "norm_cmd"
+        ],
+        "line": 12
+      },
+      {
+        "module": "open_fdd.analytics.weather_psychrometrics",
+        "names": [
+          "dewpoint_c_from_db_rh"
+        ],
+        "line": 20
+      },
+      {
+        "module": "open_fdd.analytics.core",
+        "names": [
+          "mech_cooling_run_mask"
+        ],
+        "line": 49
+      }
+    ],
+    "functions": {
+      "resolve_web_drybulb_dewpoint": {
+        "start": 15,
+        "end": 32,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "dewpoint_c_from_db_rh"
+        ]
+      },
+      "free_cool_opportunity_mask": {
+        "start": 35,
+        "end": 44,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "mechanical_proof_mask": {
+        "start": 47,
+        "end": 58,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "_false",
+          "mech_cooling_run_mask",
+          "str"
+        ]
+      },
+      "econ3_compute": {
+        "start": 61,
+        "end": 87,
+        "localCalls": [
+          "free_cool_opportunity_mask",
+          "resolve_web_drybulb_dewpoint"
+        ],
+        "otherNamedCalls": [
+          "_f",
+          "_false",
+          "norm_cmd"
+        ]
+      },
+      "econ7_compute": {
+        "start": 90,
+        "end": 129,
+        "localCalls": [
+          "free_cool_opportunity_mask",
+          "mechanical_proof_mask",
+          "resolve_web_drybulb_dewpoint"
+        ],
+        "otherNamedCalls": [
+          "_f",
+          "_false",
+          "norm_cmd"
+        ]
+      },
+      "mech_oat1_compute": {
+        "start": 132,
+        "end": 144,
+        "localCalls": [
+          "mechanical_proof_mask",
+          "resolve_web_drybulb_dewpoint"
+        ],
+        "otherNamedCalls": [
+          "_f",
+          "_false"
+        ]
+      },
+      "hw_oat1_compute": {
+        "start": 150,
+        "end": 168,
+        "localCalls": [
+          "resolve_web_drybulb_dewpoint"
+        ],
+        "otherNamedCalls": [
+          "_f",
+          "_false"
+        ]
+      },
+      "econ6_compute": {
+        "start": 171,
+        "end": 183,
+        "localCalls": [
+          "resolve_web_drybulb_dewpoint"
+        ],
+        "otherNamedCalls": [
+          "_f",
+          "_false",
+          "norm_cmd"
+        ]
+      },
+      "chw_noload1_compute": {
+        "start": 186,
+        "end": 213,
+        "localCalls": [
+          "mechanical_proof_mask"
+        ],
+        "otherNamedCalls": [
+          "_false",
+          "as_bool"
+        ]
+      },
+      "web_weather_missing_reasons": {
+        "start": 216,
+        "end": 224,
+        "localCalls": [],
+        "otherNamedCalls": []
+      }
+    }
+  },
+  "open_fdd/rules/sensor_rate.py": {
+    "path": "open_fdd/rules/sensor_rate.py",
+    "sha256": "4863001541f84e5400ef5653ff27bd141576413f1486ca998899aa3aee71b326",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 6
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Literal"
+        ],
+        "line": 8
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 10
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 11
+      },
+      {
+        "module": "open_fdd.rules.base",
+        "names": [
+          "confirm_fault"
+        ],
+        "line": 13
+      },
+      {
+        "module": "open_fdd.rules.cookbook_catalog",
+        "names": [
+          "FAN_ON_MIN"
+        ],
+        "line": 14
+      },
+      {
+        "module": "open_fdd.rules.sensor_sweep_catalog",
+        "names": [
+          "ASSESSABLE_ROLES_BY_SWEEP"
+        ],
+        "line": 15
+      },
+      {
+        "module": "open_fdd.rules.sensor_rate_profiles",
+        "names": [
+          "SensorRateProfile",
+          "apply_profile_overrides",
+          "resolve_profile"
+        ],
+        "line": 16
+      },
+      {
+        "module": "open_fdd.units.convert",
+        "names": [
+          "norm_command"
+        ],
+        "line": 40
+      },
+      {
+        "module": "open_fdd.run_proof",
+        "names": [
+          "sweep_gate_mask"
+        ],
+        "line": 429
+      },
+      {
+        "module": "open_fdd.timestamps",
+        "names": [
+          "to_utc_datetime"
+        ],
+        "line": 58
+      }
+    ],
+    "functions": {
+      "_norm_cmd": {
+        "start": 38,
+        "end": 42,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "norm_command"
+        ]
+      },
+      "_as_bool": {
+        "start": 45,
+        "end": 47,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_false": {
+        "start": 50,
+        "end": 51,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_ensure_dt_index": {
+        "start": 54,
+        "end": 63,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "isinstance",
+          "to_utc_datetime"
+        ]
+      },
+      "_mark_forward_windows": {
+        "start": 66,
+        "end": 87,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "bool",
+          "getattr",
+          "int",
+          "len"
+        ]
+      },
+      "detect_operating_state": {
+        "start": 90,
+        "end": 163,
+        "localCalls": [
+          "_as_bool",
+          "_mark_forward_windows",
+          "_norm_cmd"
+        ],
+        "otherNamedCalls": [
+          "bool",
+          "int",
+          "isinstance",
+          "len",
+          "max"
+        ]
+      },
+      "_interval_class": {
+        "start": 166,
+        "end": 175,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "compute_rates": {
+        "start": 178,
+        "end": 222,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "float",
+          "int",
+          "isinstance",
+          "len",
+          "max",
+          "round",
+          "window_rate"
+        ]
+      },
+      "_thresholds_for_state": {
+        "start": 225,
+        "end": 233,
+        "localCalls": [
+          "_interval_class"
+        ],
+        "otherNamedCalls": []
+      },
+      "evaluate_point": {
+        "start": 236,
+        "end": 410,
+        "localCalls": [
+          "_false",
+          "_thresholds_for_state",
+          "compute_rates"
+        ],
+        "otherNamedCalls": [
+          "bool",
+          "confirm_fault",
+          "float",
+          "int",
+          "len",
+          "max",
+          "str"
+        ]
+      },
+      "sv_rate_compute": {
+        "start": 413,
+        "end": 499,
+        "localCalls": [
+          "_ensure_dt_index",
+          "_false",
+          "detect_operating_state",
+          "evaluate_point"
+        ],
+        "otherNamedCalls": [
+          "apply_profile_overrides",
+          "float",
+          "int",
+          "isinstance",
+          "len",
+          "resolve_profile",
+          "str",
+          "sweep_gate_mask"
+        ]
+      }
+    }
+  },
+  "open_fdd/rules/sensor_sweep_catalog.py": {
+    "path": "open_fdd/rules/sensor_sweep_catalog.py",
+    "sha256": "a72acb669ad3d33dbef3eb8a7df7d44e48f755e66d0f50e7b37b05cc1af7e7f3",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 3
+      },
+      {
+        "module": null,
+        "names": [
+          "json"
+        ],
+        "line": 5
+      },
+      {
+        "module": null,
+        "names": [
+          "math"
+        ],
+        "line": 6
+      },
+      {
+        "module": null,
+        "names": [
+          "re"
+        ],
+        "line": 7
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 8
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Final"
+        ],
+        "line": 9
+      }
+    ],
+    "functions": {
+      "_finite": {
+        "start": 39,
+        "end": 46,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "float",
+          "isinstance"
+        ]
+      },
+      "validate_role_limits": {
+        "start": 49,
+        "end": 108,
+        "localCalls": [
+          "_finite",
+          "_limit_entry"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "any",
+          "isinstance",
+          "list",
+          "set",
+          "sorted"
+        ]
+      },
+      "_limit_entry": {
+        "start": 111,
+        "end": 126,
+        "localCalls": [
+          "_finite"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "isinstance"
+        ]
+      },
+      "load_role_limits": {
+        "start": 129,
+        "end": 134,
+        "localCalls": [
+          "validate_role_limits"
+        ],
+        "otherNamedCalls": [
+          "Path",
+          "isinstance"
+        ]
+      },
+      "explicit_role_value": {
+        "start": 140,
+        "end": 153,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "quantity_for_haystack_role": {
+        "start": 167,
+        "end": 180,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "limits_for_haystack_role": {
+        "start": 183,
+        "end": 191,
+        "localCalls": [
+          "quantity_for_haystack_role"
+        ],
+        "otherNamedCalls": [
+          "dict"
+        ]
+      },
+      "sensor_override": {
+        "start": 194,
+        "end": 201,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "starter_profile": {
+        "start": 204,
+        "end": 258,
+        "localCalls": [
+          "explicit_role_value",
+          "is_expected_constant_role",
+          "quantity_for_haystack_role",
+          "sensor_override",
+          "unit_declares_quantity"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "_tolerance_for_role": {
+        "start": 261,
+        "end": 272,
+        "localCalls": [
+          "explicit_role_value",
+          "quantity_for_haystack_role"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "float"
+        ]
+      },
+      "flatline_tolerance_for_role": {
+        "start": 275,
+        "end": 278,
+        "localCalls": [
+          "_tolerance_for_role"
+        ],
+        "otherNamedCalls": []
+      },
+      "stale_tolerance_for_role": {
+        "start": 281,
+        "end": 283,
+        "localCalls": [
+          "_tolerance_for_role"
+        ],
+        "otherNamedCalls": []
+      },
+      "is_expected_constant_role": {
+        "start": 286,
+        "end": 292,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "any"
+        ]
+      },
+      "_norm_unit": {
+        "start": 295,
+        "end": 296,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "unit_declares_quantity": {
+        "start": 299,
+        "end": 315,
+        "localCalls": [
+          "_norm_unit"
+        ],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "sweep_assessable_role": {
+        "start": 318,
+        "end": 339,
+        "localCalls": [
+          "is_expected_constant_role",
+          "limits_for_haystack_role",
+          "quantity_for_haystack_role",
+          "unit_declares_quantity"
+        ],
+        "otherNamedCalls": []
+      },
+      "flatline_quantity_allowed": {
+        "start": 342,
+        "end": 343,
+        "localCalls": [],
+        "otherNamedCalls": []
+      }
+    }
+  },
+  "open_fdd/rules/cross_sensor.py": {
+    "path": "open_fdd/rules/cross_sensor.py",
+    "sha256": "fda991010bd24bd6220e39a90fd0c9d6857262997962d62c463a6d21b22550bd",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 6
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 8
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 9
+      },
+      {
+        "module": "open_fdd.rules.cookbook_catalog",
+        "names": [
+          "FAN_ON_MIN",
+          "_f",
+          "norm_cmd"
+        ],
+        "line": 11
+      }
+    ],
+    "functions": {
+      "_col": {
+        "start": 37,
+        "end": 38,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_fan_on": {
+        "start": 41,
+        "end": 51,
+        "localCalls": [
+          "_col"
+        ],
+        "otherNamedCalls": [
+          "norm_cmd"
+        ]
+      },
+      "xs_mix": {
+        "start": 54,
+        "end": 62,
+        "localCalls": [
+          "_col",
+          "_fan_on"
+        ],
+        "otherNamedCalls": [
+          "_f"
+        ]
+      },
+      "xs_copy": {
+        "start": 65,
+        "end": 92,
+        "localCalls": [
+          "_col"
+        ],
+        "otherNamedCalls": [
+          "_f",
+          "bool"
+        ]
+      },
+      "xs_clip": {
+        "start": 95,
+        "end": 118,
+        "localCalls": [
+          "_col",
+          "_fan_on"
+        ],
+        "otherNamedCalls": [
+          "_f",
+          "abs",
+          "bool",
+          "float",
+          "int",
+          "round"
+        ]
+      }
+    }
+  },
+  "open_fdd/analytics/occupancy.py": {
+    "path": "open_fdd/analytics/occupancy.py",
+    "sha256": "78b9288c13877e7bf8d08f0d8a856823e2001cc582ba778b382f9bd3ebc9dd12",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 3
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass",
+          "field"
+        ],
+        "line": 5
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any"
+        ],
+        "line": 6
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 8
+      },
+      {
+        "module": "open_fdd.analytics.zone_band",
+        "names": [
+          "resolve_band"
+        ],
+        "line": 73
+      }
+    ],
+    "functions": {
+      "_parse_hhmm": {
+        "start": 80,
+        "end": 84,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "int",
+          "len",
+          "str"
+        ]
+      },
+      "occupied_mask": {
+        "start": 87,
+        "end": 119,
+        "localCalls": [
+          "_parse_hhmm"
+        ],
+        "otherNamedCalls": [
+          "DaySchedule",
+          "int",
+          "isinstance",
+          "len",
+          "zip"
+        ]
+      },
+      "default_hook_schedule": {
+        "start": 122,
+        "end": 128,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "OccupancySchedule"
+        ]
+      },
+      "occupied_hours_per_week": {
+        "start": 131,
+        "end": 146,
+        "localCalls": [
+          "_parse_hhmm"
+        ],
+        "otherNamedCalls": [
+          "DaySchedule",
+          "float"
+        ]
+      },
+      "apply_schedule_occ_mode": {
+        "start": 149,
+        "end": 158,
+        "localCalls": [
+          "occupied_mask"
+        ],
+        "otherNamedCalls": [
+          "isinstance"
+        ]
+      }
+    }
+  },
+  "open_fdd/analytics/zone_band.py": {
+    "path": "open_fdd/analytics/zone_band.py",
+    "sha256": "21a5adfaebf90c68ba18cedce4e9629a01dfc330032aae810ed9d63ceb51951a",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 14
+      },
+      {
+        "module": null,
+        "names": [
+          "math"
+        ],
+        "line": 16
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Iterable",
+          "Mapping"
+        ],
+        "line": 17
+      }
+    ],
+    "functions": {
+      "_f2c": {
+        "start": 20,
+        "end": 21,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "default_band": {
+        "start": 34,
+        "end": 35,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_num": {
+        "start": 38,
+        "end": 50,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float",
+          "isinstance"
+        ]
+      },
+      "_clamp": {
+        "start": 53,
+        "end": 54,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "max",
+          "min"
+        ]
+      },
+      "enforce_deadband": {
+        "start": 57,
+        "end": 63,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "min"
+        ]
+      },
+      "validate_band": {
+        "start": 66,
+        "end": 78,
+        "localCalls": [
+          "_clamp",
+          "_num",
+          "enforce_deadband"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "isinstance"
+        ]
+      },
+      "resolve_band": {
+        "start": 81,
+        "end": 88,
+        "localCalls": [
+          "default_band",
+          "validate_band"
+        ],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "apply_to_params": {
+        "start": 91,
+        "end": 113,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "dict",
+          "float",
+          "set"
+        ]
+      }
+    }
+  },
+  "open_fdd/analytics/sql_zone_band.py": {
+    "path": "open_fdd/analytics/sql_zone_band.py",
+    "sha256": "4e5c46b769e77f9628832f9fb0fa6e360bb96953f6c6b10eb9933b6ade4836f7",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 13
+      },
+      {
+        "module": null,
+        "names": [
+          "math"
+        ],
+        "line": 15
+      },
+      {
+        "module": "importlib",
+        "names": [
+          "resources"
+        ],
+        "line": 16
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Iterable"
+        ],
+        "line": 17
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 19
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 20
+      },
+      {
+        "module": "open_fdd.analytics.sql_anomaly",
+        "names": [
+          "normalize_engine"
+        ],
+        "line": 22
+      },
+      {
+        "module": null,
+        "names": [
+          "sqlite3"
+        ],
+        "line": 118
+      },
+      {
+        "module": null,
+        "names": [
+          "duckdb"
+        ],
+        "line": 122
+      }
+    ],
+    "functions": {
+      "zone_band_sql_template": {
+        "start": 30,
+        "end": 32,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_check": {
+        "start": 35,
+        "end": 42,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "float",
+          "int",
+          "round"
+        ]
+      },
+      "render_zone_band_sql": {
+        "start": 45,
+        "end": 49,
+        "localCalls": [
+          "_check",
+          "zone_band_sql_template"
+        ],
+        "otherNamedCalls": []
+      },
+      "_clean": {
+        "start": 52,
+        "end": 61,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "isinstance",
+          "list"
+        ]
+      },
+      "_frame": {
+        "start": 64,
+        "end": 70,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float",
+          "isinstance",
+          "list"
+        ]
+      },
+      "zone_band_pandas": {
+        "start": 73,
+        "end": 86,
+        "localCalls": [
+          "_check",
+          "_clean",
+          "_frame"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "int",
+          "len"
+        ]
+      },
+      "load_zone_band_relation": {
+        "start": 89,
+        "end": 97,
+        "localCalls": [
+          "_clean"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "int",
+          "normalize_engine",
+          "str"
+        ]
+      },
+      "run_zone_band_sql": {
+        "start": 100,
+        "end": 110,
+        "localCalls": [
+          "_frame",
+          "render_zone_band_sql"
+        ],
+        "otherNamedCalls": [
+          "normalize_engine",
+          "tuple"
+        ]
+      },
+      "zone_band_sql": {
+        "start": 113,
+        "end": 131,
+        "localCalls": [
+          "load_zone_band_relation",
+          "run_zone_band_sql"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "normalize_engine"
+        ]
+      }
+    }
+  },
+  "open_fdd/analytics/weather_resolver.py": {
+    "path": "open_fdd/analytics/weather_resolver.py",
+    "sha256": "3af52dcf20a0ff182bf7eeb5e7a3bb0bcd4ab4fe415b8e9aea71f57b214d22c6",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 14
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Literal"
+        ],
+        "line": 16
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 18
+      },
+      {
+        "module": "open_fdd.analytics.weather_psychrometrics",
+        "names": [
+          "enrich_weather_frame"
+        ],
+        "line": 20
+      }
+    ],
+    "functions": {
+      "has_web_oat": {
+        "start": 25,
+        "end": 28,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "bool"
+        ]
+      },
+      "has_bas_oat": {
+        "start": 31,
+        "end": 39,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "bool"
+        ]
+      },
+      "resolve_effective_oat": {
+        "start": 42,
+        "end": 62,
+        "localCalls": [
+          "has_web_oat"
+        ],
+        "otherNamedCalls": [
+          "enrich_weather_frame"
+        ]
+      },
+      "apply_effective_oat_columns": {
+        "start": 65,
+        "end": 87,
+        "localCalls": [
+          "has_web_oat"
+        ],
+        "otherNamedCalls": [
+          "bool"
+        ]
+      },
+      "inject_oa_t_for_physics": {
+        "start": 90,
+        "end": 104,
+        "localCalls": [
+          "has_bas_oat"
+        ],
+        "otherNamedCalls": [
+          "bool"
+        ]
+      },
+      "oat_meteo_availability": {
+        "start": 107,
+        "end": 114,
+        "localCalls": [
+          "has_bas_oat",
+          "has_web_oat"
+        ],
+        "otherNamedCalls": [
+          "len"
+        ]
+      },
+      "weather_source_metrics": {
+        "start": 117,
+        "end": 139,
+        "localCalls": [
+          "has_bas_oat",
+          "has_web_oat"
+        ],
+        "otherNamedCalls": [
+          "bool",
+          "float",
+          "len",
+          "round",
+          "str"
+        ]
+      },
+      "default_web_max_age_seconds": {
+        "start": 146,
+        "end": 157,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "float",
+          "len",
+          "max",
+          "median_step"
+        ]
+      },
+      "bas_vs_web_pairs": {
+        "start": 160,
+        "end": 175,
+        "localCalls": [
+          "default_web_max_age_seconds"
+        ],
+        "otherNamedCalls": [
+          "float"
+        ]
+      },
+      "bas_vs_web_oat_stats": {
+        "start": 178,
+        "end": 200,
+        "localCalls": [
+          "bas_vs_web_pairs",
+          "default_web_max_age_seconds"
+        ],
+        "otherNamedCalls": [
+          "float",
+          "int",
+          "len"
+        ]
+      }
+    }
+  },
+  "open_fdd/quality.py": {
+    "path": "open_fdd/quality.py",
+    "sha256": "ebb8071ec81f19ca8cd2133e45991b722dc3a2206e4c3d5a097ee97e1397cc63",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 7
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass",
+          "field"
+        ],
+        "line": 9
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Iterable"
+        ],
+        "line": 10
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 12
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 13
+      }
+    ],
+    "functions": {
+      "_role_family": {
+        "start": 95,
+        "end": 106,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_is_sentinel": {
+        "start": 161,
+        "end": 165,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "_scale_position": {
+        "start": 168,
+        "end": 170,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "normalize_role_series": {
+        "start": 173,
+        "end": 277,
+        "localCalls": [
+          "_finish",
+          "_is_sentinel",
+          "_role_family",
+          "_scale_position"
+        ],
+        "otherNamedCalls": [
+          "any",
+          "isinstance",
+          "str"
+        ]
+      },
+      "_finish": {
+        "start": 280,
+        "end": 308,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "RoleQuality",
+          "float",
+          "int",
+          "isinstance",
+          "len",
+          "max",
+          "min",
+          "round",
+          "str"
+        ]
+      },
+      "assess_frame": {
+        "start": 311,
+        "end": 352,
+        "localCalls": [
+          "normalize_role_series"
+        ],
+        "otherNamedCalls": [
+          "FrameQuality",
+          "float",
+          "isinstance",
+          "list",
+          "max",
+          "min",
+          "round",
+          "str",
+          "sum",
+          "tuple"
+        ]
+      },
+      "apply_normalized": {
+        "start": 355,
+        "end": 377,
+        "localCalls": [],
+        "otherNamedCalls": []
+      }
+    }
+  },
+  "open_fdd/role_vocab.py": {
+    "path": "open_fdd/role_vocab.py",
+    "sha256": "8db3258cb9bae1a698279dd01c663623b5eacc8119af53ecbed77dd271ff4f06",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 7
+      },
+      {
+        "module": null,
+        "names": [
+          "json"
+        ],
+        "line": 9
+      },
+      {
+        "module": null,
+        "names": [
+          "warnings"
+        ],
+        "line": 10
+      },
+      {
+        "module": "functools",
+        "names": [
+          "lru_cache"
+        ],
+        "line": 11
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 12
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Mapping"
+        ],
+        "line": 13
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 128
+      }
+    ],
+    "functions": {
+      "load_roles": {
+        "start": 43,
+        "end": 44,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "lru_cache"
+        ]
+      },
+      "roles_by_name": {
+        "start": 48,
+        "end": 49,
+        "localCalls": [
+          "load_roles"
+        ],
+        "otherNamedCalls": [
+          "lru_cache"
+        ]
+      },
+      "rule_input_names": {
+        "start": 52,
+        "end": 54,
+        "localCalls": [
+          "roles_by_name"
+        ],
+        "otherNamedCalls": [
+          "sorted"
+        ]
+      },
+      "wire_unit": {
+        "start": 57,
+        "end": 62,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "contract_scale": {
+        "start": 65,
+        "end": 72,
+        "localCalls": [
+          "wire_unit"
+        ],
+        "otherNamedCalls": []
+      },
+      "_name_index": {
+        "start": 76,
+        "end": 96,
+        "localCalls": [
+          "load_roles"
+        ],
+        "otherNamedCalls": [
+          "frozenset",
+          "list",
+          "lru_cache"
+        ]
+      },
+      "legacy_to_role": {
+        "start": 99,
+        "end": 100,
+        "localCalls": [
+          "_name_index"
+        ],
+        "otherNamedCalls": [
+          "dict"
+        ]
+      },
+      "ambiguous_legacy_names": {
+        "start": 103,
+        "end": 104,
+        "localCalls": [
+          "_name_index"
+        ],
+        "otherNamedCalls": []
+      },
+      "resolve_role": {
+        "start": 107,
+        "end": 123,
+        "localCalls": [
+          "_name_index",
+          "roles_by_name"
+        ],
+        "otherNamedCalls": []
+      },
+      "rename_columns": {
+        "start": 126,
+        "end": 147,
+        "localCalls": [
+          "_name_index",
+          "roles_by_name"
+        ],
+        "otherNamedCalls": [
+          "TypeError",
+          "isinstance",
+          "sorted",
+          "str"
+        ]
+      },
+      "_scale_parameters": {
+        "start": 150,
+        "end": 171,
+        "localCalls": [
+          "resolve_role"
+        ],
+        "otherNamedCalls": [
+          "isinstance",
+          "str"
+        ]
+      },
+      "percent_roles": {
+        "start": 179,
+        "end": 185,
+        "localCalls": [
+          "roles_by_name",
+          "wire_unit"
+        ],
+        "otherNamedCalls": [
+          "frozenset"
+        ]
+      },
+      "migrate_saved": {
+        "start": 188,
+        "end": 215,
+        "localCalls": [
+          "_scale_parameters",
+          "percent_roles",
+          "resolve_role"
+        ],
+        "otherNamedCalls": [
+          "abs",
+          "isinstance",
+          "str"
+        ]
+      }
+    }
+  },
+  "open_fdd/units/convert.py": {
+    "path": "open_fdd/units/convert.py",
+    "sha256": "34a4ca08fb0d5912ed28a25cec4720598a299a34b005079d189509bba13c4ee7",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 6
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Literal"
+        ],
+        "line": 8
+      },
+      {
+        "module": "open_fdd.binding.units",
+        "names": [
+          "FACTORS"
+        ],
+        "line": 10
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 73
+      },
+      {
+        "module": null,
+        "names": [
+          "numpy"
+        ],
+        "line": 91
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 92
+      }
+    ],
+    "functions": {
+      "normalize_unit_token": {
+        "start": 19,
+        "end": 31,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "celsius_to_fahrenheit": {
+        "start": 34,
+        "end": 35,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "fahrenheit_to_celsius": {
+        "start": 38,
+        "end": 39,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "delta_c_to_delta_f": {
+        "start": 42,
+        "end": 43,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "delta_f_to_delta_c": {
+        "start": 46,
+        "end": 47,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "source_temperature_to_si": {
+        "start": 50,
+        "end": 57,
+        "localCalls": [
+          "fahrenheit_to_celsius",
+          "normalize_unit_token"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "float"
+        ]
+      },
+      "norm_command": {
+        "start": 60,
+        "end": 87,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "ValueError",
+          "float"
+        ]
+      },
+      "series_source_temp_to_c": {
+        "start": 90,
+        "end": 105,
+        "localCalls": [
+          "source_temperature_to_si"
+        ],
+        "otherNamedCalls": [
+          "ValueError",
+          "enumerate",
+          "float",
+          "isinstance",
+          "str",
+          "zip"
+        ]
+      }
+    }
+  },
+  "open_fdd/binding/model.py": {
+    "path": "open_fdd/binding/model.py",
+    "sha256": "652bd91194830da1da925435fc5ee0533b741436043efeb95430f2c04d0e4b1b",
+    "imports": [
+      {
+        "module": "__future__",
+        "names": [
+          "annotations"
+        ],
+        "line": 3
+      },
+      {
+        "module": null,
+        "names": [
+          "json"
+        ],
+        "line": 5
+      },
+      {
+        "module": null,
+        "names": [
+          "re"
+        ],
+        "line": 6
+      },
+      {
+        "module": "dataclasses",
+        "names": [
+          "dataclass",
+          "field"
+        ],
+        "line": 7
+      },
+      {
+        "module": "datetime",
+        "names": [
+          "datetime",
+          "timedelta",
+          "timezone"
+        ],
+        "line": 8
+      },
+      {
+        "module": "functools",
+        "names": [
+          "lru_cache"
+        ],
+        "line": 9
+      },
+      {
+        "module": "pathlib",
+        "names": [
+          "Path"
+        ],
+        "line": 10
+      },
+      {
+        "module": "typing",
+        "names": [
+          "Any",
+          "Callable",
+          "Iterable",
+          "Mapping"
+        ],
+        "line": 11
+      },
+      {
+        "module": "open_fdd.binding.units",
+        "names": [
+          "quantity_of",
+          "si_unit_of",
+          "to_si"
+        ],
+        "line": 13
+      },
+      {
+        "module": "open_fdd.point_roles",
+        "names": [
+          "pandas_column"
+        ],
+        "line": 56
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 329
+      },
+      {
+        "module": "open_fdd.point_roles",
+        "names": [
+          "resolve"
+        ],
+        "line": 388
+      },
+      {
+        "module": null,
+        "names": [
+          "pandas"
+        ],
+        "line": 289
+      },
+      {
+        "module": "open_fdd.binding.units",
+        "names": [
+          "convert_series"
+        ],
+        "line": 305
+      }
+    ],
+    "functions": {
+      "load_catalog": {
+        "start": 31,
+        "end": 33,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "lru_cache"
+        ]
+      },
+      "role_scales": {
+        "start": 37,
+        "end": 39,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "lru_cache"
+        ]
+      },
+      "role_columns": {
+        "start": 43,
+        "end": 45,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "lru_cache"
+        ]
+      },
+      "column_for": {
+        "start": 48,
+        "end": 58,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "pandas_column"
+        ]
+      },
+      "id_of": {
+        "start": 90,
+        "end": 91,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "markers_of": {
+        "start": 94,
+        "end": 95,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "to_point": {
+        "start": 98,
+        "end": 115,
+        "localCalls": [
+          "markers_of"
+        ],
+        "otherNamedCalls": [
+          "Point",
+          "dict"
+        ]
+      },
+      "site_name": {
+        "start": 118,
+        "end": 122,
+        "localCalls": [
+          "id_of"
+        ],
+        "otherNamedCalls": []
+      },
+      "has_kind_marker": {
+        "start": 126,
+        "end": 129,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "all"
+        ]
+      },
+      "equip_kinds": {
+        "start": 132,
+        "end": 135,
+        "localCalls": [
+          "has_kind_marker",
+          "load_catalog",
+          "markers_of"
+        ],
+        "otherNamedCalls": [
+          "any",
+          "set"
+        ]
+      },
+      "_is_web": {
+        "start": 138,
+        "end": 142,
+        "localCalls": [],
+        "otherNamedCalls": []
+      },
+      "role_score": {
+        "start": 145,
+        "end": 155,
+        "localCalls": [
+          "_is_web"
+        ],
+        "otherNamedCalls": [
+          "all",
+          "any"
+        ]
+      },
+      "bind_roles": {
+        "start": 158,
+        "end": 167,
+        "localCalls": [
+          "load_catalog",
+          "role_score"
+        ],
+        "otherNamedCalls": [
+          "sorted"
+        ]
+      },
+      "equip_pool": {
+        "start": 170,
+        "end": 176,
+        "localCalls": [
+          "id_of"
+        ],
+        "otherNamedCalls": []
+      },
+      "roles_for_kinds": {
+        "start": 179,
+        "end": 190,
+        "localCalls": [
+          "load_catalog"
+        ],
+        "otherNamedCalls": [
+          "list",
+          "set"
+        ]
+      },
+      "bind_equipment": {
+        "start": 213,
+        "end": 231,
+        "localCalls": [
+          "bind_roles",
+          "equip_kinds",
+          "equip_pool",
+          "id_of",
+          "load_catalog",
+          "roles_for_kinds",
+          "site_name"
+        ],
+        "otherNamedCalls": [
+          "EquipBinding",
+          "list",
+          "str"
+        ]
+      },
+      "role_quantity": {
+        "start": 235,
+        "end": 246,
+        "localCalls": [
+          "load_catalog"
+        ],
+        "otherNamedCalls": [
+          "str"
+        ]
+      },
+      "si_plan_for": {
+        "start": 257,
+        "end": 309,
+        "localCalls": [
+          "load_catalog",
+          "role_quantity",
+          "role_scales"
+        ],
+        "otherNamedCalls": [
+          "RolePlan",
+          "bool",
+          "convert_series",
+          "float",
+          "hasattr",
+          "skip",
+          "to_si"
+        ]
+      },
+      "frames_from_samples": {
+        "start": 312,
+        "end": 379,
+        "localCalls": [
+          "column_for",
+          "role_scales",
+          "si_plan_for"
+        ],
+        "otherNamedCalls": [
+          "any",
+          "dict",
+          "isinstance"
+        ]
+      },
+      "default_range": {
+        "start": 382,
+        "end": 384,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "timedelta"
+        ]
+      },
+      "_rule_input": {
+        "start": 387,
+        "end": 390,
+        "localCalls": [],
+        "otherNamedCalls": [
+          "resolve"
+        ]
+      },
+      "model_summary": {
+        "start": 393,
+        "end": 404,
+        "localCalls": [
+          "_rule_input",
+          "bind_equipment",
+          "column_for",
+          "role_scales"
+        ],
+        "otherNamedCalls": []
+      }
+    }
+  }
+}
