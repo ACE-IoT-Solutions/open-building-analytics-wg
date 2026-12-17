@@ -92,7 +92,7 @@
         } else {
           "pass"
         }
-        companion$reason <- NULL
+        companion["reason"] <- list(NULL)
         companion$metrics$meanUnoccupiedPressure <- .oba_ac_metric(pressure, "inH2O")
       }
     }
