@@ -31,3 +31,13 @@ transitive copies, unchanged SHA expectations. Five new controls and the origina
 failed historical test await Root source review/GO before their FIRST execution.
 Root owns the actual joint apply, mirror regeneration, qualification and one
 fresh WASM build. No old report restamp or PG/SDK100/primitive replay.
+
+Root-reviewed follow-up: FIRST five CHW fixture controls plus both original
+historical tests passed7/7 unchanged. The recut tests now use an explicit old
+physical context restored from ten pinned raw native/source preimages, old two
+resources, prototypes and preserved NIM metadata. Actual-root checks accept only
+the exact old pair/all933 or future reviewed v2 pair/all933 and six mechanical
+pin postimages. First expanded context12PASS/1FAIL exposed missing preserved NIM
+metadata, fixed by completing that transitive fixture closure. Corrected13PASS,
+types0. Future actual-v2 branch has not run before apply; no source claim says it
+has. Both first outcomes and the host-Python missing-jsonschema setup are retained.

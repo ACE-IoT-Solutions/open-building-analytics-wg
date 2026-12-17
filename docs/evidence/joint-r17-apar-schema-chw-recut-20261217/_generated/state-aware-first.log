@@ -1,0 +1,34 @@
+.........F...                                                            [100%]
+=================================== FAILURES ===================================
+_ test_historical_preparation_keeps_registered_v1_default_until_reviewed_apply _
+
+old_context = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1653/test_historical_preparation_ke0/old-root')
+
+    def test_historical_preparation_keeps_registered_v1_default_until_reviewed_apply(old_context):
+>       _, contract, authority, _, _ = prepare(old_context)
+                                       ^^^^^^^^^^^^^^^^^^^^
+
+conformance/tests/test_joint_schema_custody.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/chilled_water/prepare_resources.py:42: in prepare
+    baseline = unavailable_bytes(root)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/var/folders/pw/ms0yjfhd5ns58xt3d9fk_67r0000gn/T/pytest-of-acedrew/pytest-1653/test_historical_preparation_ke0/old-root')
+
+    def unavailable_bytes(root):
+        """Read preserved originals; old isolated metadata roots may own them directly."""
+        root = Path(root)
+        result = {}
+        for name, expected in UNAVAILABLE.items():
+            preserved = root / PREIMAGES / name
+            body = (preserved if preserved.is_file() else root / name).read_bytes()
+            if hashlib.sha256(body).hexdigest() != expected:
+>               raise ValueError("Historical registered unavailable metadata differs: " + name)
+E               ValueError: Historical registered unavailable metadata differs: rules/openfdd/chw-1/card.yaml
+
+scripts/chilled_water/admission.py:22: ValueError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_joint_schema_custody.py::test_historical_preparation_keeps_registered_v1_default_until_reviewed_apply
+1 failed, 12 passed in 2.49s
