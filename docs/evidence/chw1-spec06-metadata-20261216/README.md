@@ -66,7 +66,8 @@ Historical/schema/card/custody suite: **520 passed**. Final CHW/index mutations:
 **40 passed**. Real unavailable-before-poison/missing-installed-bundle guards:
 **2 passed**, without scientific evaluation. Frontend: **116 passed**, full ESLint,
 actual-declaration typecheck, schema types and domain-boundary checks passed.
-Scoped Ruff/format/Pyrefly, all118cards/vector fixtures, Rust mirror --check,
+Scoped Ruff/format/Pyrefly, all118cards/vector fixtures, all103 pinned ontology/role
+witness checks, Rust mirror --check,
 generated index --check and500-line enforcement passed.
 
 ## Remaining boundaries
