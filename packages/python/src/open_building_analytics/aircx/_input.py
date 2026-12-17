@@ -12,8 +12,6 @@ def admit_input(frame: object, binding: dict, zone) -> list:
         raise Refusal("invalid_shape", "/input/columns")
     if len(set(columns)) != len(columns):
         raise Refusal("invalid_shape", "/input/columns")
-    if not isinstance(rows, list) or len(rows) > 9007199254740991:
-        raise Refusal("invalid_shape", "/input/rows")
     cohorts = [binding["proof"]["cohort"], *binding["cohorts"].values()]
     cohorts.extend(
         c for c in binding.get("optionalTargets", {}).values() if c.get("kind") != "absent"
@@ -23,6 +21,8 @@ def admit_input(frame: object, binding: dict, zone) -> list:
     missing = sorted(pointer(c) for c in required - set(columns))
     if missing:
         raise Refusal("missing_column", f"/input/columns/{missing[0]}")
+    if not isinstance(rows, list) or len(rows) > 9007199254740991:
+        raise Refusal("invalid_shape", "/input/rows")
     shape_errors = []
     for index, row in enumerate(rows):
         here = f"/input/rows/{index}"
