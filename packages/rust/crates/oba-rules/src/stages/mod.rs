@@ -163,11 +163,46 @@ impl<F: Kernel> State<F> {
     }
     /// Append an original observation in `Plan::roles()` order; malformed rows do not mutate state.
     pub fn step(&mut self, timestamp: f64, values: &[Option<f64>]) -> Result<SampleOutput, String> {
+        self.step_typed(timestamp, values)
+            .map_err(|error| error.message().into())
+    }
+    pub(crate) fn reserve_steps(
+        &mut self,
+        count: usize,
+        timeline: usize,
+    ) -> Result<(), std::collections::TryReserveError> {
+        for bank in &mut self.banks {
+            bank.try_reserve_steps(timeline)?;
+        }
+        self.series.raw.try_reserve_exact(count)?;
+        self.series.confirmed.try_reserve_exact(count)?;
+        self.series.timestamps.try_reserve_exact(timeline)?;
+        self.series.timeline_raw.try_reserve_exact(timeline)?;
+        self.series.timeline_confirmed.try_reserve_exact(timeline)?;
+        for series in &mut self.series.means {
+            series.try_reserve_exact(count)?;
+        }
+        for series in [&mut self.series.mode, &mut self.series.test]
+            .into_iter()
+            .flatten()
+        {
+            series.try_reserve_exact(count)?;
+        }
+        for (_, series) in &mut self.series.computed {
+            series.try_reserve_exact(count)?;
+        }
+        Ok(())
+    }
+    pub(crate) fn step_typed(
+        &mut self,
+        timestamp: f64,
+        values: &[Option<f64>],
+    ) -> Result<SampleOutput, crate::prepared::FoldError> {
         if values.len() != self.current.len() {
-            return Err("Unequal stage row width".into());
+            return Err(crate::prepared::FoldError::StageWidth);
         }
         if !timestamp.is_finite() || self.previous.is_some_and(|p| timestamp <= p.timestamp) {
-            return Err("Stage timestamps must be finite and strictly increasing".into());
+            return Err(crate::prepared::FoldError::StageTime);
         }
         if let Some(previous) = self.previous {
             if timestamp - previous.timestamp <= self.plan.config.max_gap_seconds {

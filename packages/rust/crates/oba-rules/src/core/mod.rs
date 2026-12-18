@@ -4,6 +4,7 @@ mod bindings;
 mod events;
 mod output;
 mod settings;
+use crate::prepared::FoldError;
 use bindings::{Bindings, Columns, Role, Row};
 use output::Buffers;
 use settings::{Kind, Settings};
@@ -92,7 +93,19 @@ impl State {
     }
     /// Append one observation; missing scalars remain unknown and invalid times are errors.
     pub fn step(&mut self, sample: Sample) -> Result<SampleOutput, String> {
-        self.step_row(self.bindings.sample(&sample))
+        self.step_ref(&sample)
+            .map_err(|error| error.message().into())
+    }
+    pub(crate) fn step_ref(&mut self, sample: &Sample) -> Result<SampleOutput, FoldError> {
+        self.step_row_typed(self.bindings.sample(sample))
+    }
+    pub(crate) fn reserve_steps(
+        &mut self,
+        count: usize,
+        timeline: usize,
+    ) -> Result<(), std::collections::TryReserveError> {
+        self.history.try_reserve_exact(timeline)?;
+        self.buffers.try_reserve_steps(count, timeline)
     }
     fn mode_suppressed(&self, row: Row) -> Option<bool> {
         match (self.bindings.mode, self.settings.mode_delay) {
@@ -108,14 +121,18 @@ impl State {
         self.running_since = None;
     }
     fn step_row(&mut self, row: Row) -> Result<SampleOutput, String> {
+        self.step_row_typed(row)
+            .map_err(|error| error.message().into())
+    }
+    fn step_row_typed(&mut self, row: Row) -> Result<SampleOutput, FoldError> {
         if !row.timestamp.is_finite() {
-            return Err("Nonfinite timestamp".into());
+            return Err(FoldError::NonFinite);
         }
         let row = self.bindings.normalize(row);
         if let Some(previous) = self.previous {
             let elapsed = row.timestamp - previous.timestamp;
             if elapsed <= 0. {
-                return Err("Timestamps must strictly increase".into());
+                return Err(FoldError::NonIncreasing);
             }
             if elapsed <= self.settings.max_gap {
                 let mode_expiry = self
@@ -137,11 +154,11 @@ impl State {
         }
         self.advance(row, true)
     }
-    fn advance(&mut self, row: Row, record: bool) -> Result<SampleOutput, String> {
+    fn advance(&mut self, row: Row, record: bool) -> Result<SampleOutput, FoldError> {
         if let Some(previous) = self.previous {
             let elapsed = row.timestamp - previous.timestamp;
             if elapsed <= 0. {
-                return Err("Timestamps must strictly increase".into());
+                return Err(FoldError::NonIncreasing);
             }
             if elapsed > self.settings.max_gap {
                 self.reset();

@@ -13,6 +13,13 @@ assert_eq!(card["id"], "g36.mzvav.fc01");
 ```
 
 Canonical batch and streaming APIs use `Inputs`, `Params`, `evaluate` and `RuleState`.
+`PreparedRuleState` additionally provisions an explicit finite observation budget once:
+its borrowed `try_step_ref(&Sample)` avoids heap allocations and deallocations after
+initialization, including typed clock/capacity refusals. The caller retains/reuses its
+input map; no rows, diagnostics or window anchors are dropped. This guarantee covers
+only the16native canonical kernels and the provisioned budget, not unbounded streams
+or arbitrary callbacks. Existing growing/owning APIs are unchanged. Owned `finish`,
+initialization, serialization and caller logging remain outside that hotpath.
 The separate retrospective Source profile uses `source_profile` typed clocks/cells
 and exact decimal evidence. APAR uses `apar::evaluate` with an explicit qualified
 context binding. Source and APAR cannot inherit canonical streaming or context.

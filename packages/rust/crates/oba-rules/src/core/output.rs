@@ -42,6 +42,25 @@ impl Buffers {
             series.reserve(count);
         }
     }
+    pub fn try_reserve_steps(
+        &mut self,
+        count: usize,
+        timeline: usize,
+    ) -> Result<(), std::collections::TryReserveError> {
+        self.raw.try_reserve_exact(count)?;
+        self.confirmed.try_reserve_exact(count)?;
+        self.primary.try_reserve_exact(count)?;
+        self.timeline.timestamps.try_reserve_exact(timeline)?;
+        self.timeline.raw.try_reserve_exact(timeline)?;
+        self.timeline.confirmed.try_reserve_exact(timeline)?;
+        for series in [&mut self.instant, &mut self.mode, &mut self.test]
+            .into_iter()
+            .flatten()
+        {
+            series.try_reserve_exact(count)?;
+        }
+        Ok(())
+    }
     pub fn record(
         &mut self,
         primary: Option<f64>,

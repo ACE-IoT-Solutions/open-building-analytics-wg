@@ -15,6 +15,12 @@ impl Window {
             points: VecDeque::new(),
         }
     }
+    pub fn try_reserve_steps(
+        &mut self,
+        count: usize,
+    ) -> Result<(), std::collections::TryReserveError> {
+        self.points.try_reserve_exact(count)
+    }
     pub fn clear(&mut self) {
         self.points.clear();
     }

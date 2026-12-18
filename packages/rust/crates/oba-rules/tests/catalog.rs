@@ -110,7 +110,7 @@ fn catalog_separates_definitions_from_native_capabilities() {
         assert_eq!(card["status"], "draft");
         assert_eq!(card["specVersion"], "0.4.0");
         for (language, entry) in card["implementations"].as_object().unwrap() {
-            if matches!(language.as_str(), "rust" | "python" | "r" | "axon") {
+            if matches!(language.as_str(), "rust" | "python" | "r" | "axon" | "sql") {
                 assert_eq!(entry["status"], "implemented");
                 assert!(root.join(entry["path"].as_str().unwrap()).is_file());
                 if language == "r" {
@@ -118,6 +118,15 @@ fn catalog_separates_definitions_from_native_capabilities() {
                 }
                 if language == "axon" {
                     assert_eq!(entry["path"], "packages/axon/native/apar/api.axon");
+                }
+                if language == "sql" {
+                    assert_eq!(
+                        entry["path"],
+                        format!(
+                            "packages/sql/apar/rules/{}.sql",
+                            id.strip_prefix("apar.").unwrap()
+                        )
+                    );
                 }
             } else {
                 assert_eq!(entry["status"], "not_implemented");

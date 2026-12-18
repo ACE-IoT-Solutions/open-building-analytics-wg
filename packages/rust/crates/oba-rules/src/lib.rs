@@ -54,6 +54,9 @@ pub use classifier::{classify_operating_state, ClassifierError, StateRow};
 pub use independent::{IndependentState, MixedAirState};
 use serde::{Deserialize, Serialize};
 pub use state::RuleState;
+mod control_events;
+mod prepared;
+pub use prepared::{PreparedRuleState, PreparedStepError};
 use std::{collections::BTreeMap, sync::OnceLock};
 /// Parameter overrides keyed by declared card name.
 pub type Params = BTreeMap<String, f64>;
