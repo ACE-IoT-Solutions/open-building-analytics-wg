@@ -1,0 +1,68 @@
+--- ffbe56/preflight.py
++++ corrected1/preflight.py
+@@ -1,4 +1,4 @@
+-"""UNEXECUTED import/metadata-only installed current-package preflight."""
++"""HELD corrected metadata preflight; literal reused installs, no scientific calls."""
+ 
+ import argparse
+ import hashlib
+@@ -15,9 +15,10 @@
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--go", required=True)
+     args = parser.parse_args()
+-    assert args.go == "ROOT_REVIEWED_CURRENT_ROOT_IMPORT_METADATA_ONLY"
++    assert args.go == "ROOT_REVIEWED_CORRECTED_IMPORT_METADATA_ONLY"
+     plan = json.loads((HERE / "_generated/plan.json").read_bytes())
+     target = Path(plan["target"])
++    runtime = Path(plan["runtimeRoot"])
+     context = target / "context"
+     site = context / ".installed/wheel"
+     out = target / "preflight-first"
+@@ -49,7 +50,7 @@
+         assert os.environ["LC_CTYPE"] == "UTF-8"
+     assert sys.flags.safe_path and sys.flags.no_site and sys.flags.dont_write_bytecode
+     assert sys.flags.hash_randomization == 0
+-    sys.path[:0] = [str(site), str(target / "dependencies"), str(context)]
++    sys.path[:0] = [str(site), str(runtime / "dependencies"), str(context)]
+ 
+     def audit(event, values):
+         if event == "import":
+@@ -91,17 +92,11 @@
+         spec = find_spec(name)
+         actual["optionalDifference"]["proposed"][name] = spec is not None
+         actual["moduleOrigins"][name] = None if spec is None else spec.origin
+-    actual["normalDigest"] = corpus_digest(context, "python")
+-    actual["profileDigests"] = {
+-        key: profile_digest(context, "python", row["profileId"])
+-        for key, row in plan["consumers"].items()
+-        if key != "normal"
+-    }
+     (out / "actual-first.json").write_text(json.dumps(actual, indent=2) + "\n")
+     assert actual["versions"] == {"numpy": "2.5.5", "pandas": "3.1.2", "dateutil": "4.0.0"}
+     assert Path(cards.__file__).is_relative_to(site)
+     assert cards.repository_root() == context
+-    assert actual["zoneinfoTZPATH"] == actual["dateutilTZPATH"] == [str(target / "owned-tzif")]
++    assert actual["zoneinfoTZPATH"] == actual["dateutilTZPATH"] == [str(runtime / "owned-tzif")]
+     assert actual["optionalDifference"]["proposed"] == {
+         "pytz": True,
+         "pyarrow": False,
+@@ -109,9 +104,16 @@
+         "numexpr": False,
+         "numba": False,
+     }
+-    assert actual["normalDigest"] == plan["consumers"]["normal"]["priorDigest"]
+-    for key, digest in actual["profileDigests"].items():
+-        assert digest == plan["consumers"][key]["priorDigest"]
++    digests = out / "digests"
++    digests.mkdir()
++    normal = corpus_digest(context, "python")
++    (digests / "normal.json").write_text(json.dumps({"actual": normal}) + "\n")
++    assert normal == plan["consumers"]["normal"]["priorDigest"]
++    for key, row in plan["consumers"].items():
++        if key != "normal":
++            digest = profile_digest(context, "python", row["profileId"])
++            (digests / (key + ".json")).write_text(json.dumps({"actual": digest}) + "\n")
++            assert digest == row["priorDigest"]
+     assert len(cards.list_rules()) == 121
+     (out / "complete.json").write_text(
+         json.dumps(
