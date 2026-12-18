@@ -1,5 +1,6 @@
 """Handwritten pandas-policy orchestration; no upstream detector dependency."""
 
+from .text import source_text
 import json
 from typing import Any, cast
 
@@ -43,7 +44,7 @@ def evaluate_frame(rule: str, spec: dict, by_rule: dict, context: dict):
     raw_limits = spec["attributes"].get("sweep_limits")
     limits = normalize(raw_limits) if "sweep_limits" in spec["attributes"] else None
     frame = roles.renamed(carrier.frame(spec, limits))
-    kind = spec["equipmentType"] or str(
+    kind = spec["equipmentType"] or source_text(
         frame.attrs.get("equipment_type") or frame.attrs.get("equipType") or ""
     )
     kind = plots.equipment_type(kind) or "UNKNOWN"
@@ -68,7 +69,7 @@ def evaluate_frame(rule: str, spec: dict, by_rule: dict, context: dict):
     explicit = isinstance(frame.attrs.get("sweep_units"), dict)
     raw_units = frame.attrs["sweep_units"] if explicit else frame.attrs.get("role_units")
     units = (
-        {str(key): str(value) for key, value in raw_units.items() if value}
+        {source_text(key): source_text(value) for key, value in raw_units.items() if value}
         if isinstance(raw_units, dict)
         else {}
     )
@@ -77,9 +78,9 @@ def evaluate_frame(rule: str, spec: dict, by_rule: dict, context: dict):
     if isinstance(column_units, dict):
         units.update(
             {
-                str(key): str(value)
+                source_text(key): source_text(value)
                 for key, value in column_units.items()
-                if value and (not explicit or str(key) in frame.attrs["sweep_units"])
+                if value and (not explicit or source_text(key) in frame.attrs["sweep_units"])
             }
         )
     if units or explicit:

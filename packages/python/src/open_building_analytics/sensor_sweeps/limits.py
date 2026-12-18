@@ -1,5 +1,6 @@
 """SI quantity and point-specific parameter resolution, without inference of roles."""
 
+from .text import source_text
 import json
 from pathlib import Path
 
@@ -48,9 +49,9 @@ def type_name(role: str) -> str:
 
 
 def unit_matches(unit: str | None, kind: str) -> bool:
-    if unit is None or not str(unit).strip():
+    if unit is None or not source_text(unit).strip():
         return False
-    raw = str(unit).strip()
+    raw = source_text(unit).strip()
     token = "".join(char for char in raw.lower() if char.isalnum())
     accepted = {
         "absolute_temperature": {"c", "degc", "celsius"},
@@ -122,7 +123,7 @@ def profiles(frame, rule_id: str, tolerance: float) -> dict[str, dict]:
     result = {}
     for role in ALLOWLISTS[rule_id]:
         item = profile(
-            role, table, str(identities[role]) if identities.get(role) else None, tolerance
+            role, table, source_text(identities[role]) if identities.get(role) else None, tolerance
         )
         if item is not None and unit_matches(units.get(role), item["quantity"]):
             result[role] = item

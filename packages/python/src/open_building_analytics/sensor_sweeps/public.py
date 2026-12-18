@@ -47,3 +47,15 @@ def evaluate_sensor_sweep_csv(
         return evaluate_request(selected, request)
     except SweepError as error:
         return failure(profile_id, error)
+
+
+def encode_result_json(result: dict) -> str:
+    """Encode with Source default JSON spelling without a host integer-format cap.
+
+    Object-returning evaluation remains unchanged. This explicit writer accepts
+    only the existing string-keyed JSON result domain; it adds no scientific
+    outcome or alternate refusal mapping.
+    """
+    from .integers import json_text
+
+    return json_text(result)

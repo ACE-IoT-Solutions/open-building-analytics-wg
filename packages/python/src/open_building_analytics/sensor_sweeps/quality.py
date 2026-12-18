@@ -1,5 +1,6 @@
 """Native proof-column quality context. Swept sensor values are restored later."""
 
+from .text import source_text
 from .typing_helpers import numeric, column
 import json
 from typing import Any
@@ -54,7 +55,7 @@ def normalize(series: pd.Series, role: str):
     categorical = kind in {"status", "command"} or kind in STATUS or kind in COMMAND
     if categorical:
         accepted = raw.map(
-            lambda value: str(value).strip().lower()
+            lambda value: source_text(value).strip().lower()
             in {
                 "occupancy_status",
                 "unoccupied",

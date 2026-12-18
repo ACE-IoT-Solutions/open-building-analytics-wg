@@ -6,6 +6,7 @@ process-wide csv.field_size_limit. Its own 131072-character field cap is explici
 
 from copy import deepcopy
 
+from .integers import integer_text
 from .contracts import SweepError, pointer
 from .lexical import loads
 
@@ -119,7 +120,7 @@ def assemble(raw: str | bytes | bytearray, configuration: dict) -> dict:
                             "/rows/" + str(number),
                             "Datetime tick must be an exact integer",
                         )
-                    value = str(value)
+                    value = integer_text(value)
                 index[target].append(value)
             else:
                 frame["columns"][name]["values"].append(value)

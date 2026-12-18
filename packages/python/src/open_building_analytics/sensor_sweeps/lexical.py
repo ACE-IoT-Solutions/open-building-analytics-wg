@@ -4,6 +4,7 @@ import json
 from typing import cast
 
 from .contracts import SweepError
+from .integers import parse_integer
 
 
 class IntegerLexeme(int):
@@ -11,7 +12,7 @@ class IntegerLexeme(int):
     """Preserve the JSON integer spelling until the consuming input phase."""
 
     def __new__(cls, token):
-        item = cast(IntegerLexeme, int.__new__(cls, token))
+        item = cast(IntegerLexeme, int.__new__(cls, parse_integer(token)))
         item.lexeme = token
         return item
 

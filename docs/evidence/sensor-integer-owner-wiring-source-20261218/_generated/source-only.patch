@@ -1,0 +1,537 @@
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/carrier.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/carrier.py
+@@ -7,6 +7,7 @@
+ import pandas as pd
+ 
+ from .contracts import SweepError
++from .integers import parse_integer
+ 
+ INTEGER = re.compile(r"-?(?:0|[1-9][0-9]*)\Z")
+ DECIMAL = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\Z")
+@@ -31,7 +32,7 @@
+     if kind == "integer" and set(value) == {"kind", "decimal"}:
+         token = value["decimal"]
+         if type(token) is str and INTEGER.fullmatch(token):
+-            return int(token)
++            return parse_integer(token)
+     if kind == "decimal" and set(value) == {"kind", "lexeme"}:
+         token = value["lexeme"]
+         if type(token) is str and DECIMAL.fullmatch(token):
+@@ -46,7 +47,7 @@
+             if item is None:
+                 tick = -(1 << 63)
+             elif type(item) is str and INTEGER.fullmatch(item):
+-                tick = int(item)
++                tick = parse_integer(item)
+             else:
+                 raise SweepError(
+                     "invalid_timestamp",
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/csv_codec.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/csv_codec.py
+@@ -6,6 +6,7 @@
+ 
+ from copy import deepcopy
+ 
++from .integers import integer_text
+ from .contracts import SweepError, pointer
+ from .lexical import loads
+ 
+@@ -119,7 +120,7 @@
+                             "/rows/" + str(number),
+                             "Datetime tick must be an exact integer",
+                         )
+-                    value = str(value)
++                    value = integer_text(value)
+                 index[target].append(value)
+             else:
+                 frame["columns"][name]["values"].append(value)
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/engine.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/engine.py
+@@ -1,5 +1,6 @@
+ """Handwritten pandas-policy orchestration; no upstream detector dependency."""
+ 
++from .text import source_text
+ import json
+ from typing import Any, cast
+ 
+@@ -43,7 +44,7 @@
+     raw_limits = spec["attributes"].get("sweep_limits")
+     limits = normalize(raw_limits) if "sweep_limits" in spec["attributes"] else None
+     frame = roles.renamed(carrier.frame(spec, limits))
+-    kind = spec["equipmentType"] or str(
++    kind = spec["equipmentType"] or source_text(
+         frame.attrs.get("equipment_type") or frame.attrs.get("equipType") or ""
+     )
+     kind = plots.equipment_type(kind) or "UNKNOWN"
+@@ -68,7 +69,7 @@
+     explicit = isinstance(frame.attrs.get("sweep_units"), dict)
+     raw_units = frame.attrs["sweep_units"] if explicit else frame.attrs.get("role_units")
+     units = (
+-        {str(key): str(value) for key, value in raw_units.items() if value}
++        {source_text(key): source_text(value) for key, value in raw_units.items() if value}
+         if isinstance(raw_units, dict)
+         else {}
+     )
+@@ -77,9 +78,9 @@
+     if isinstance(column_units, dict):
+         units.update(
+             {
+-                str(key): str(value)
++                source_text(key): source_text(value)
+                 for key, value in column_units.items()
+-                if value and (not explicit or str(key) in frame.attrs["sweep_units"])
++                if value and (not explicit or source_text(key) in frame.attrs["sweep_units"])
+             }
+         )
+     if units or explicit:
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/evidence.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/evidence.py
+@@ -1,5 +1,6 @@
+ """Native result summaries and indexed serialization for the pandas sweep ABI."""
+ 
++from .text import source_text
+ from .typing_helpers import numeric, series as typed_series
+ from .duration import series_seconds
+ import math
+@@ -95,7 +96,7 @@
+     if isinstance(value, pd.Timestamp):
+         return str(value)
+     if isinstance(value, pd.Series):
+-        name = role or str(value.name or "series")
++        name = role or source_text(value.name or "series")
+         boolean = value.dtype == bool or set(pd.unique(value.dropna().astype(str))) <= {
+             "0",
+             "1",
+@@ -109,9 +110,9 @@
+             record["fault_intervals"] = intervals(value.fillna(False).astype(bool), poll)
+         return record
+     if isinstance(value, pd.DataFrame):
+-        return dict(columns=[str(column) for column in value.columns], rows=int(len(value)))
++        return dict(columns=[source_text(column) for column in value.columns], rows=int(len(value)))
+     if isinstance(value, dict):
+-        return {str(key): safe(item, str(key), poll) for key, item in value.items()}
++        return {source_text(key): safe(item, source_text(key), poll) for key, item in value.items()}
+     if isinstance(value, (list, tuple)):
+         return [safe(item, role, poll) for item in value]
+     raise TypeError("Unsupported native evidence carrier " + type(value).__name__)
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/indexed.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/indexed.py
+@@ -1,6 +1,8 @@
+ """Lossless owned label/index evidence for trusted original result objects."""
+ 
+ import struct
++
++from .integers import integer_text
+ 
+ 
+ def scalar_record(value, pd, np):
+@@ -13,7 +15,10 @@
+     if isinstance(value, (bool, np.bool_)):
+         return {"kind": "boolean", "value": bool(value)}
+     if isinstance(value, (int, np.integer)):
+-        return {"kind": "integer", "decimal": str(value)}
++        return {
++            "kind": "integer",
++            "decimal": integer_text(value if isinstance(value, int) else int(value)),
++        }
+     if isinstance(value, (float, np.floating)):
+         return {"kind": "binary64", "bits": struct.pack(">d", float(value)).hex()}
+     if isinstance(value, str):
+@@ -28,7 +33,7 @@
+             unit=index.unit,
+             timezone=str(index.tz) if index.tz else None,
+             dtype=str(index.dtype),
+-            ticks=[str(int(t)) for t in index.asi8],
++            ticks=[integer_text(int(t)) for t in index.asi8],
+             name=scalar_record(index.name, pd, np),
+         )
+     return dict(
+--- /dev/null
++++ packages/python/src/open_building_analytics/sensor_sweeps/integers.py
+@@ -0,0 +1,82 @@
++"""Owned decimal parse/format and JSON layout; never change process limits."""
++
++import json
++import re
++
++DECIMAL = re.compile(r"-?(?:0|[1-9][0-9]*)\Z", re.ASCII)
++BASE = 1_000_000_000
++
++
++def parse_integer(token: str) -> int:
++    """Own arbitrary ASCII decimal parsing without changing process policy."""
++    if type(token) is not str or DECIMAL.fullmatch(token) is None:
++        raise ValueError("Expected an exact JSON integer token")
++    negative = token.startswith("-")
++    digits = token[1:] if negative else token
++    first = len(digits) % 9 or 9
++    value = int(digits[:first])
++    for start in range(first, len(digits), 9):
++        value = value * BASE + int(digits[start : start + 9])
++    return -value if negative else value
++
++
++def integer_text(value: int) -> str:
++    """Format only bounded limbs with host decimal conversion, including zero."""
++    if not isinstance(value, int) or isinstance(value, bool):
++        raise TypeError("Expected an owned integer")
++    # Owned IntegerLexeme subclasses may retain original spelling separately.
++    # Bypass any subclass numeric overrides while operating on its stored value.
++    value = int.__int__(value)
++    negative = value < 0
++    if negative:
++        value = -value
++    limbs = []
++    while value >= BASE:
++        value, remainder = divmod(value, BASE)
++        limbs.append(f"{remainder:09d}")
++    return ("-" if negative else "") + str(value) + "".join(reversed(limbs))
++
++
++def json_text(value, *, sort_keys=False, ensure_ascii=True, allow_nan=True) -> str:
++    """Match default JSON spaces/float spelling while owning integer emission.
++
++    This narrow wire renderer accepts string-keyed objects only, matching the
++    owned JSON request and safe-fingerprint record. It does not add support for
++    arbitrary Python mapping keys, dataframe objects or cyclic host carriers.
++    """
++    if value is None:
++        return "null"
++    if value is True:
++        return "true"
++    if value is False:
++        return "false"
++    if isinstance(value, int):
++        return integer_text(value)
++    if isinstance(value, (float, str)):
++        return json.dumps(value, ensure_ascii=ensure_ascii, allow_nan=allow_nan)
++    if type(value) is list:
++        return (
++            "["
++            + ", ".join(
++                json_text(v, sort_keys=sort_keys, ensure_ascii=ensure_ascii, allow_nan=allow_nan)
++                for v in value
++            )
++            + "]"
++        )
++    if type(value) is dict:
++        if any(type(key) is not str for key in value):
++            raise TypeError("Owned JSON objects require exact string keys")
++        keys = sorted(value) if sort_keys else value
++        return (
++            "{"
++            + ", ".join(
++                json.dumps(key, ensure_ascii=ensure_ascii)
++                + ": "
++                + json_text(
++                    value[key], sort_keys=sort_keys, ensure_ascii=ensure_ascii, allow_nan=allow_nan
++                )
++                for key in keys
++            )
++            + "}"
++        )
++    raise TypeError("Unsupported owned JSON value kind")
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/lexical.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/lexical.py
+@@ -4,6 +4,7 @@
+ from typing import cast
+ 
+ from .contracts import SweepError
++from .integers import parse_integer
+ 
+ 
+ class IntegerLexeme(int):
+@@ -11,7 +12,7 @@
+     """Preserve the JSON integer spelling until the consuming input phase."""
+ 
+     def __new__(cls, token):
+-        item = cast(IntegerLexeme, int.__new__(cls, token))
++        item = cast(IntegerLexeme, int.__new__(cls, parse_integer(token)))
+         item.lexeme = token
+         return item
+ 
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/limit_validation.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/limit_validation.py
+@@ -1,4 +1,6 @@
+ """Ordered source role-limit validation, independent of detector execution."""
++
++from .text import source_repr
+ 
+ import math
+ from typing import cast
+@@ -27,16 +29,16 @@
+     if value is None and nullable:
+         return None
+     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+-        raise ValueError(f"{name} must be a finite number, got {value!r}")
++        raise ValueError(f"{name} must be a finite number, got {source_repr(value)}")
+     if positive and value <= 0:
+-        raise ValueError(f"{name} must be > 0, got {value!r}")
++        raise ValueError(f"{name} must be > 0, got {source_repr(value)}")
+     return float(value)
+ 
+ 
+ def limit(entry: dict, name: str) -> dict:
+     quantity = entry["quantity"]
+     if quantity not in QUANTITIES:
+-        raise ValueError(f"{name}: unknown quantity {quantity!r}")
++        raise ValueError(f"{name}: unknown quantity {source_repr(quantity)}")
+     if not isinstance(entry["source"], str) or not entry["source"].strip():
+         raise ValueError(f"{name}: source is required")
+     low, high = (
+@@ -78,7 +80,7 @@
+         raise LimitShapeError("/quantity_fallback", "Nonempty quantity_fallback must be an object")
+     for quantity, raw in fallback_input.items():
+         if quantity not in QUANTITIES:
+-            raise ValueError(f"quantity_fallback: unknown quantity {quantity!r}")
++            raise ValueError(f"quantity_fallback: unknown quantity {source_repr(quantity)}")
+         if not isinstance(raw, dict):
+             raise LimitShapeError(
+                 "/quantity_fallback/" + escaped(quantity),
+@@ -114,12 +116,12 @@
+             )
+         identifier = entry["series_id"]
+         if not isinstance(identifier, str) or SERIES_ID.fullmatch(identifier) is None:
+-            raise ValueError(f"sensor limits: invalid series id {identifier!r}")
++            raise ValueError(f"sensor limits: invalid series id {source_repr(identifier)}")
+         if identifier in sensors:
+-            raise ValueError(f"sensor limits: duplicate series id {identifier!r}")
++            raise ValueError(f"sensor limits: duplicate series id {source_repr(identifier)}")
+         role = roles.get(entry["role"])
+         if role is None:
+-            raise ValueError(f"sensor {identifier}: unknown role {entry['role']!r}")
++            raise ValueError(f"sensor {identifier}: unknown role {source_repr(entry['role'])}")
+         fields = entry["fields"]
+         if (
+             not isinstance(fields, list)
+@@ -131,7 +133,7 @@
+             )
+         if entry["quantity"] != role["quantity"]:
+             raise ValueError(
+-                f"sensor {identifier}: quantity {entry['quantity']!r} != role quantity {role['quantity']!r}"
++                f"sensor {identifier}: quantity {source_repr(entry['quantity'])} != role quantity {source_repr(role['quantity'])}"
+             )
+         sensors[identifier] = {
+             **limit(entry, "sensor " + identifier),
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/limits.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/limits.py
+@@ -1,5 +1,6 @@
+ """SI quantity and point-specific parameter resolution, without inference of roles."""
+ 
++from .text import source_text
+ import json
+ from pathlib import Path
+ 
+@@ -48,9 +49,9 @@
+ 
+ 
+ def unit_matches(unit: str | None, kind: str) -> bool:
+-    if unit is None or not str(unit).strip():
++    if unit is None or not source_text(unit).strip():
+         return False
+-    raw = str(unit).strip()
++    raw = source_text(unit).strip()
+     token = "".join(char for char in raw.lower() if char.isalnum())
+     accepted = {
+         "absolute_temperature": {"c", "degc", "celsius"},
+@@ -122,7 +123,7 @@
+     result = {}
+     for role in ALLOWLISTS[rule_id]:
+         item = profile(
+-            role, table, str(identities[role]) if identities.get(role) else None, tolerance
++            role, table, source_text(identities[role]) if identities.get(role) else None, tolerance
+         )
+         if item is not None and unit_matches(units.get(role), item["quantity"]):
+             result[role] = item
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/parameters.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/parameters.py
+@@ -1,9 +1,9 @@
+ """Resolved pandas product parameters, including legacy precedence and spelling."""
+ 
+ import hashlib
+-import json
+ 
+ from .evidence import safe
++from .integers import json_text
+ 
+ DEFAULTS = {
+     "SV-RANGE": dict(
+@@ -66,4 +66,4 @@
+ 
+ def fingerprint(rule_id: str, parameters: dict, enabled: bool) -> str:
+     record = dict(rule_id=rule_id, params=safe(parameters), gates=bool(enabled))
+-    return hashlib.sha1(json.dumps(record, sort_keys=True).encode()).hexdigest()[:12]
++    return hashlib.sha1(json_text(record, sort_keys=True).encode()).hexdigest()[:12]
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/plots.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/plots.py
+@@ -1,5 +1,6 @@
+ """Complete source-policy plot series selection; values retain their own index."""
+ 
++from .text import source_text
+ from .typing_helpers import numeric
+ import json
+ from typing import cast
+@@ -12,9 +13,9 @@
+ 
+ 
+ def equipment_type(raw) -> str:
+-    if raw is None or not str(raw).strip():
++    if raw is None or not source_text(raw).strip():
+         return ""
+-    text = str(raw).strip()
++    text = source_text(raw).strip()
+     key = "".join((char for char in text.upper() if char.isalnum()))
+     compact = {
+         "".join((char for char in alias if char.isalnum())): value
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/public.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/public.py
+@@ -47,3 +47,15 @@
+         return evaluate_request(selected, request)
+     except SweepError as error:
+         return failure(profile_id, error)
++
++
++def encode_result_json(result: dict) -> str:
++    """Encode with Source default JSON spelling without a host integer-format cap.
++
++    Object-returning evaluation remains unchanged. This explicit writer accepts
++    only the existing string-keyed JSON result domain; it adds no scientific
++    outcome or alternate refusal mapping.
++    """
++    from .integers import json_text
++
++    return json_text(result)
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/quality.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/quality.py
+@@ -1,5 +1,6 @@
+ """Native proof-column quality context. Swept sensor values are restored later."""
+ 
++from .text import source_text
+ from .typing_helpers import numeric, column
+ import json
+ from typing import Any
+@@ -54,7 +55,7 @@
+     categorical = kind in {"status", "command"} or kind in STATUS or kind in COMMAND
+     if categorical:
+         accepted = raw.map(
+-            lambda value: str(value).strip().lower()
++            lambda value: source_text(value).strip().lower()
+             in {
+                 "occupancy_status",
+                 "unoccupied",
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/result.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/result.py
+@@ -1,5 +1,6 @@
+ """Owned result record; complete source body and actual array clocks stay distinct."""
+ 
++from .text import source_text
+ from .typing_helpers import numeric, series
+ from dataclasses import dataclass, field
+ import numpy as np
+@@ -71,8 +72,9 @@
+         dict(
+             rule_id=rule,
+             equipment_id=spec["equipmentId"],
+-            site_id=spec["siteId"] or str(spec["attributes"].get("site_id", "")),
+-            building_id=spec["buildingId"] or str(spec["attributes"].get("building_id", "")),
++            site_id=spec["siteId"] or source_text(spec["attributes"].get("site_id", "")),
++            building_id=spec["buildingId"]
++            or source_text(spec["attributes"].get("building_id", "")),
+             equipment_type=equipment_type,
+             status="PASS",
+             applicable=False,
+@@ -118,5 +120,5 @@
+     identities = frame.attrs.get("series_ids")
+     identity = identities.get(role) if isinstance(identities, dict) else None
+     if identity:
+-        record["series_id"] = str(identity)
++        record["series_id"] = source_text(identity)
+     return record
+--- /dev/null
++++ packages/python/src/open_building_analytics/sensor_sweeps/text.py
+@@ -0,0 +1,45 @@
++"""Plain metadata str/repr ownership; numerical and timestamp coercions stay separate."""
++
++from typing import Any, cast
++
++from .integers import integer_text
++
++
++def source_repr(value: Any, active: set[int] | None = None) -> str:
++    """Keep Python quoting/order with owned integers inside plain list/dict metadata.
++
++    Wire JSON is acyclic; the ordinary Python recursive-container markers are
++    retained for private callers too. Unsupported host objects keep their own
++    original repr behavior and gain no new public carrier acceptance.
++    """
++    if isinstance(value, int) and not isinstance(value, bool):
++        return integer_text(value)
++    if type(value) in (list, dict):
++        active = set() if active is None else active
++        identity = id(value)
++        if identity in active:
++            return "[...]" if type(value) is list else "{...}"
++        active.add(identity)
++        try:
++            if type(value) is list:
++                return "[" + ", ".join(source_repr(item, active) for item in value) + "]"
++            return (
++                "{"
++                + ", ".join(
++                    source_repr(key, active) + ": " + source_repr(item, active)
++                    for key, item in cast(dict, value).items()
++                )
++                + "}"
++            )
++        finally:
++            active.remove(identity)
++    return repr(value)
++
++
++def source_text(value: Any) -> str:
++    """Use unquoted strings and Python scalar spelling; recurse only plain metadata."""
++    if isinstance(value, int) and not isinstance(value, bool):
++        return integer_text(value)
++    if type(value) in (list, dict):
++        return source_repr(value)
++    return str(value)
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/timeline.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/timeline.py
+@@ -5,6 +5,7 @@
+ """
+ 
+ from .typing_helpers import numeric
++from .text import source_text
+ from dataclasses import dataclass
+ from typing import cast
+ import numpy as np
+@@ -103,8 +104,8 @@
+                 mask.loc[row.label] = True
+                 count += 1
+                 if first is None:
+-                    first = str(row.label)
+-                last = str(row.label)
++                    first = source_text(row.label)
++                last = source_text(row.label)
+             previous = row.fault
+         role_masks[role] = mask
+         total = fault_hours + silence_hours
+--- /Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/sensor-integer-owner-wiring-source-20261218/_generated/before/weather.py
++++ packages/python/src/open_building_analytics/sensor_sweeps/weather.py
+@@ -4,6 +4,7 @@
+ explicit caller-provided context frames, separate from swept-role assessment.
+ """
+ 
++from .text import source_text
+ from .typing_helpers import numeric, series as typed_series, column
+ import numpy as np
+ import pandas as pd
+@@ -197,7 +198,7 @@
+     source = frame.attrs.get("oa_t_effective_source")
+     if source is None and "oa_t_effective_source" in frame:
+         values = frame["oa_t_effective_source"].dropna()
+-        source = str(values.iloc[0]) if len(values) else None
++        source = source_text(values.iloc[0]) if len(values) else None
+     web = bool(frame.attrs.get("has_web_weather", has_web(frame)))
+     bas = has_bas(frame)
+     result = dict(weather_source=source, has_web_weather=web, has_bas_oat=bas, oa_t_source=source)

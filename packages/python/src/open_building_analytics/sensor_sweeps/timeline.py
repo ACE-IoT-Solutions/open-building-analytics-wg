@@ -5,6 +5,7 @@ separate from the output mask's index; no synthetic UTC clock is introduced.
 """
 
 from .typing_helpers import numeric
+from .text import source_text
 from dataclasses import dataclass
 from typing import cast
 import numpy as np
@@ -103,8 +104,8 @@ def confirmed_intervals(
                 mask.loc[row.label] = True
                 count += 1
                 if first is None:
-                    first = str(row.label)
-                last = str(row.label)
+                    first = source_text(row.label)
+                last = source_text(row.label)
             previous = row.fault
         role_masks[role] = mask
         total = fault_hours + silence_hours

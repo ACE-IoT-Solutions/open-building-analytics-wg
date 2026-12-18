@@ -1,9 +1,9 @@
 """Resolved pandas product parameters, including legacy precedence and spelling."""
 
 import hashlib
-import json
 
 from .evidence import safe
+from .integers import json_text
 
 DEFAULTS = {
     "SV-RANGE": dict(
@@ -66,4 +66,4 @@ def delay(rule_id: str, parameters: dict) -> float:
 
 def fingerprint(rule_id: str, parameters: dict, enabled: bool) -> str:
     record = dict(rule_id=rule_id, params=safe(parameters), gates=bool(enabled))
-    return hashlib.sha1(json.dumps(record, sort_keys=True).encode()).hexdigest()[:12]
+    return hashlib.sha1(json_text(record, sort_keys=True).encode()).hexdigest()[:12]

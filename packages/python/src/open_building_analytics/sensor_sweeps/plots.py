@@ -1,5 +1,6 @@
 """Complete source-policy plot series selection; values retain their own index."""
 
+from .text import source_text
 from .typing_helpers import numeric
 import json
 from typing import cast
@@ -12,9 +13,9 @@ TYPE_ALIASES = json.loads((DATA / "equipment-aliases.json").read_text())
 
 
 def equipment_type(raw) -> str:
-    if raw is None or not str(raw).strip():
+    if raw is None or not source_text(raw).strip():
         return ""
-    text = str(raw).strip()
+    text = source_text(raw).strip()
     key = "".join((char for char in text.upper() if char.isalnum()))
     compact = {
         "".join((char for char in alias if char.isalnum())): value

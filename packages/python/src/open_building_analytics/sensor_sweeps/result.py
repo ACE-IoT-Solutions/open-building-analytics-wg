@@ -1,5 +1,6 @@
 """Owned result record; complete source body and actual array clocks stay distinct."""
 
+from .text import source_text
 from .typing_helpers import numeric, series
 from dataclasses import dataclass, field
 import numpy as np
@@ -71,8 +72,9 @@ def empty(rule: str, spec: dict, equipment_type: str, fingerprint: str = "") -> 
         dict(
             rule_id=rule,
             equipment_id=spec["equipmentId"],
-            site_id=spec["siteId"] or str(spec["attributes"].get("site_id", "")),
-            building_id=spec["buildingId"] or str(spec["attributes"].get("building_id", "")),
+            site_id=spec["siteId"] or source_text(spec["attributes"].get("site_id", "")),
+            building_id=spec["buildingId"]
+            or source_text(spec["attributes"].get("building_id", "")),
             equipment_type=equipment_type,
             status="PASS",
             applicable=False,
@@ -118,5 +120,5 @@ def per_role(frame: pd.DataFrame, role: str, mask: pd.Series, statistics: dict) 
     identities = frame.attrs.get("series_ids")
     identity = identities.get(role) if isinstance(identities, dict) else None
     if identity:
-        record["series_id"] = str(identity)
+        record["series_id"] = source_text(identity)
     return record

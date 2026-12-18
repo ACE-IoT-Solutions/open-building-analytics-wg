@@ -1,5 +1,7 @@
 """Ordered source role-limit validation, independent of detector execution."""
 
+from .text import source_repr
+
 import math
 from typing import cast
 import re
@@ -27,16 +29,16 @@ def finite(value, name: str, positive=False, nullable=False):
     if value is None and nullable:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        raise ValueError(f"{name} must be a finite number, got {value!r}")
+        raise ValueError(f"{name} must be a finite number, got {source_repr(value)}")
     if positive and value <= 0:
-        raise ValueError(f"{name} must be > 0, got {value!r}")
+        raise ValueError(f"{name} must be > 0, got {source_repr(value)}")
     return float(value)
 
 
 def limit(entry: dict, name: str) -> dict:
     quantity = entry["quantity"]
     if quantity not in QUANTITIES:
-        raise ValueError(f"{name}: unknown quantity {quantity!r}")
+        raise ValueError(f"{name}: unknown quantity {source_repr(quantity)}")
     if not isinstance(entry["source"], str) or not entry["source"].strip():
         raise ValueError(f"{name}: source is required")
     low, high = (
@@ -78,7 +80,7 @@ def validate(document: dict) -> dict:
         raise LimitShapeError("/quantity_fallback", "Nonempty quantity_fallback must be an object")
     for quantity, raw in fallback_input.items():
         if quantity not in QUANTITIES:
-            raise ValueError(f"quantity_fallback: unknown quantity {quantity!r}")
+            raise ValueError(f"quantity_fallback: unknown quantity {source_repr(quantity)}")
         if not isinstance(raw, dict):
             raise LimitShapeError(
                 "/quantity_fallback/" + escaped(quantity),
@@ -114,12 +116,12 @@ def validate(document: dict) -> dict:
             )
         identifier = entry["series_id"]
         if not isinstance(identifier, str) or SERIES_ID.fullmatch(identifier) is None:
-            raise ValueError(f"sensor limits: invalid series id {identifier!r}")
+            raise ValueError(f"sensor limits: invalid series id {source_repr(identifier)}")
         if identifier in sensors:
-            raise ValueError(f"sensor limits: duplicate series id {identifier!r}")
+            raise ValueError(f"sensor limits: duplicate series id {source_repr(identifier)}")
         role = roles.get(entry["role"])
         if role is None:
-            raise ValueError(f"sensor {identifier}: unknown role {entry['role']!r}")
+            raise ValueError(f"sensor {identifier}: unknown role {source_repr(entry['role'])}")
         fields = entry["fields"]
         if (
             not isinstance(fields, list)
@@ -131,7 +133,7 @@ def validate(document: dict) -> dict:
             )
         if entry["quantity"] != role["quantity"]:
             raise ValueError(
-                f"sensor {identifier}: quantity {entry['quantity']!r} != role quantity {role['quantity']!r}"
+                f"sensor {identifier}: quantity {source_repr(entry['quantity'])} != role quantity {source_repr(role['quantity'])}"
             )
         sensors[identifier] = {
             **limit(entry, "sensor " + identifier),

@@ -2,6 +2,8 @@
 
 import struct
 
+from .integers import integer_text
+
 
 def scalar_record(value, pd, np):
     if value is None:
@@ -13,7 +15,10 @@ def scalar_record(value, pd, np):
     if isinstance(value, (bool, np.bool_)):
         return {"kind": "boolean", "value": bool(value)}
     if isinstance(value, (int, np.integer)):
-        return {"kind": "integer", "decimal": str(value)}
+        return {
+            "kind": "integer",
+            "decimal": integer_text(value if isinstance(value, int) else int(value)),
+        }
     if isinstance(value, (float, np.floating)):
         return {"kind": "binary64", "bits": struct.pack(">d", float(value)).hex()}
     if isinstance(value, str):
@@ -28,7 +33,7 @@ def index_record(index, pd, np):
             unit=index.unit,
             timezone=str(index.tz) if index.tz else None,
             dtype=str(index.dtype),
-            ticks=[str(int(t)) for t in index.asi8],
+            ticks=[integer_text(int(t)) for t in index.asi8],
             name=scalar_record(index.name, pd, np),
         )
     return dict(

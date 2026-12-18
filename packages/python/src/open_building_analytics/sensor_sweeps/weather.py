@@ -4,6 +4,7 @@ No network, equipment discovery or meteorological oracle is called. These are
 explicit caller-provided context frames, separate from swept-role assessment.
 """
 
+from .text import source_text
 from .typing_helpers import numeric, series as typed_series, column
 import numpy as np
 import pandas as pd
@@ -197,7 +198,7 @@ def metrics(frame: pd.DataFrame) -> dict:
     source = frame.attrs.get("oa_t_effective_source")
     if source is None and "oa_t_effective_source" in frame:
         values = frame["oa_t_effective_source"].dropna()
-        source = str(values.iloc[0]) if len(values) else None
+        source = source_text(values.iloc[0]) if len(values) else None
     web = bool(frame.attrs.get("has_web_weather", has_web(frame)))
     bas = has_bas(frame)
     result = dict(weather_source=source, has_web_weather=web, has_bas_oat=bas, oa_t_source=source)

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from .contracts import SweepError
+from .integers import parse_integer
 
 INTEGER = re.compile(r"-?(?:0|[1-9][0-9]*)\Z")
 DECIMAL = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\Z")
@@ -31,7 +32,7 @@ def scalar(value):
     if kind == "integer" and set(value) == {"kind", "decimal"}:
         token = value["decimal"]
         if type(token) is str and INTEGER.fullmatch(token):
-            return int(token)
+            return parse_integer(token)
     if kind == "decimal" and set(value) == {"kind", "lexeme"}:
         token = value["lexeme"]
         if type(token) is str and DECIMAL.fullmatch(token):
@@ -46,7 +47,7 @@ def index(spec: dict) -> pd.Index:
             if item is None:
                 tick = -(1 << 63)
             elif type(item) is str and INTEGER.fullmatch(item):
-                tick = int(item)
+                tick = parse_integer(item)
             else:
                 raise SweepError(
                     "invalid_timestamp",
