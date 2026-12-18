@@ -11,6 +11,18 @@ DEFAULT_KEYS = {"flat_tol_temperature", "stale_tol_temperature", "rate_per_h", "
 SERIES_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}\Z")
 
 
+class LimitShapeError(ValueError):
+    """Owned static container refusal with a relative escaped field pointer."""
+
+    def __init__(self, path: str, message: str):
+        self.path = path
+        super().__init__(message)
+
+
+def escaped(token: str) -> str:
+    return token.replace("~", "~0").replace("/", "~1")
+
+
 def finite(value, name: str, positive=False, nullable=False):
     if value is None and nullable:
         return None
@@ -61,9 +73,17 @@ def validate(document: dict) -> dict:
         ]
     }
     fallback = {}
-    for quantity, raw in (document.get("quantity_fallback") or {}).items():
+    fallback_input = document.get("quantity_fallback") or {}
+    if not isinstance(fallback_input, dict):
+        raise LimitShapeError("/quantity_fallback", "Nonempty quantity_fallback must be an object")
+    for quantity, raw in fallback_input.items():
         if quantity not in QUANTITIES:
             raise ValueError(f"quantity_fallback: unknown quantity {quantity!r}")
+        if not isinstance(raw, dict):
+            raise LimitShapeError(
+                "/quantity_fallback/" + escaped(quantity),
+                "A quantity fallback entry must be an object",
+            )
         low, high = (
             cast(float, finite(raw.get("lo"), quantity + ".lo")),
             cast(float, finite(raw.get("hi"), quantity + ".hi")),

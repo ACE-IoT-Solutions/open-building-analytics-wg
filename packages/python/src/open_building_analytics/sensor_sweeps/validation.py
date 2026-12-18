@@ -56,12 +56,13 @@ def check_frame(spec, path, issues, weather=False):
     if type(spec["attributes"]) is not dict:
         issues.add(pointer(path, "attributes"), "Expected an object")
     elif "sweep_limits" in spec["attributes"]:
-        from .limit_validation import validate
+        from .limit_validation import LimitShapeError, validate
 
         try:
             validate(spec["attributes"]["sweep_limits"])
         except (ValueError, TypeError, KeyError, IndexError, OverflowError) as error:
-            issues.add(pointer(path, "attributes") + "/sweep_limits", str(error))
+            relative = error.path if isinstance(error, LimitShapeError) else ""
+            issues.add(pointer(path, "attributes") + "/sweep_limits" + relative, str(error))
     index = spec["index"]
     index_path = pointer(path, "index")
     if type(index) is not dict:
