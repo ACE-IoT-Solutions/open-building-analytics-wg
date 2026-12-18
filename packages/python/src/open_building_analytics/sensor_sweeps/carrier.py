@@ -41,7 +41,7 @@ def scalar(value):
 
 def index(spec: dict) -> pd.Index:
     if spec["kind"] == "datetime":
-        ticks = []
+        ticks: list[int] = []
         for item in spec["ticks"]:
             if item is None:
                 tick = -(1 << 63)

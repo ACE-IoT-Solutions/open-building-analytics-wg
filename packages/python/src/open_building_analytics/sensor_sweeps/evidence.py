@@ -11,7 +11,7 @@ def holds(index: pd.Index) -> pd.Series | None:
     if not isinstance(index, pd.DatetimeIndex) or not len(index):
         return None
     labels = index.to_series()
-    delta = series_seconds(labels.shift(-1).sub(labels))
+    delta = series_seconds(typed_series(labels.shift(-1).sub(labels)))
     return delta.where((delta > 0.0) & (delta <= 3600.0), 0.0).fillna(0.0)
 
 
@@ -33,7 +33,7 @@ def confirm(mask: pd.Series, poll: float, delay: float) -> pd.Series:
         groups = flags.ne(flags.shift()).cumsum()
         return flags & (flags.groupby(groups).cumcount() + 1 >= required)
     labels = flags.index.to_series()
-    delta = series_seconds(labels.shift(-1).sub(labels))
+    delta = series_seconds(typed_series(labels.shift(-1).sub(labels)))
     previous_gap = (delta > 3600.0).fillna(False).shift(1, fill_value=False).astype(bool)
     groups = (flags.ne(flags.shift()) | previous_gap).cumsum()
     accumulation = elapsed.where(flags, 0.0).groupby(groups).cumsum()
