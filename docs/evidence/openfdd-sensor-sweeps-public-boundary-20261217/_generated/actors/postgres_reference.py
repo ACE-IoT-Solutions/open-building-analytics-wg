@@ -93,8 +93,9 @@ def main():
                         assert data_directory==Path(env['ownedPgData']).resolve()
                         cur.execute('SHOW server_version');version=cur.fetchone()[0]
                         assert version.startswith('17.12')
-                        for key,expected_setting in [('TimeZone','UTC'),('lc_ctype','C'),('lc_collate','C')]:
-                            cur.execute('SHOW '+key);assert cur.fetchone()[0]==expected_setting
+                        cur.execute('SHOW TimeZone');assert cur.fetchone()[0]=='UTC'
+                        cur.execute('SELECT datcollate,datctype FROM pg_database WHERE datname=current_database()')
+                        assert cur.fetchone()==('C','C')
                         cur.execute((source/'sql/fdd/postgres/postgres_helpers.sql').read_text())
                         for table,columns in SCHEMAS.items():
                             cur.execute('CREATE TEMP TABLE '+table+' ('+','.join(name+' '+kind for name,kind in columns)+')')
