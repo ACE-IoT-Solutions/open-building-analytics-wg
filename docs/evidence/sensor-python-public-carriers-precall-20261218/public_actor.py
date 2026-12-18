@@ -153,8 +153,11 @@ def main():
                 record = {"caseId": row["id"], "actual": actual, "carrier": args.carrier}
                 output.write(json.dumps(record, allow_nan=False) + "\n")
                 output.flush()
+                # The opaque return above retains any parser-owned numeric
+                # subclasses. The public contract compares its actual JSON
+                # scalar kinds, without strengthening them to Python classes.
                 issues = compare(
-                    actual,
+                    json.loads(body),
                     json.loads(values["expected"]),
                     hand_hours=row["id"].startswith("original44/"),
                 )

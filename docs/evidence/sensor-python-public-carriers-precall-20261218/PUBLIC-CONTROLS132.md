@@ -54,3 +54,11 @@ wheel/sdist installations. They have two activation/registration byte changes an
 Neither the132 packet nor494 routes establishes huge-integer scientific,
 full-clock/index, complete scalar parser or canonical Level2 admission closure.
 Those requirements remain explicit independent holds.
+
+The source-only observer audit also distinguishes JSON kinds from parser-owned
+Python numeric subclasses. The opaque returned object is preserved first; the
+public494 comparator then reads the actually saved serialized full JSON body.
+Integer versus float, boolean identity, binary64/sign and original comparison
+policies remain unchanged. This avoids inventing a new Python-subclass equality
+requirement for a JSON wire. No input or expected normalization occurs. The first
+unexecuted observer/launch proposal remains in Git/external evidence.
