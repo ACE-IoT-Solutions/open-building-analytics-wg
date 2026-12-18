@@ -23,6 +23,7 @@ def main():
     excluded = {
         "admission.py",
         "_source/admission.json",
+        "_source/registration.json",
         "_source/profile-contracts.json",
         "_source/native-source-index.json",
     }
@@ -77,8 +78,22 @@ def main():
             "activationSha256": sha(activation_bytes),
             "activation": activation,
         }
+    unregistered = {"schemaVersion": "oba-sensor-registration-v1", "ruleIds": []}
+    registered = {"schemaVersion": "oba-sensor-registration-v1", "ruleIds": sorted(profiles)}
+    registration_policy = dict(
+        unregistered=unregistered,
+        registered=registered,
+        unregisteredSha256=sha(canonical(unregistered)),
+        registeredSha256=sha(canonical(registered)),
+        inactiveActivationSha256=sha((NATIVE / "_source/admission.json").read_bytes()),
+        activeActivationSha256=sha(activation_bytes),
+    )
     contracts = canonical(
-        {"schemaVersion": "oba-sensor-profile-contracts-v1", "profiles": profiles}
+        {
+            "schemaVersion": "oba-sensor-profile-contracts-v1",
+            "profiles": profiles,
+            "registrationPolicy": registration_policy,
+        }
     )
     (NATIVE / "_source/native-source-index.json").write_bytes(source_index)
     (NATIVE / "_source/profile-contracts.json").write_bytes(contracts)
@@ -87,9 +102,11 @@ def main():
     start = text.index("CONTRACTS_SHA = ")
     end = text.index("\n", start)
     code.write_text(text[:start] + 'CONTRACTS_SHA = "' + sha(contracts) + '"' + text[end:])
-    out = PROPOSAL / "admission-proposal-corrected2"
+    out = PROPOSAL / "admission-proposal-registration-corrected1"
     out.mkdir(exist_ok=False)
     (out / "positive-activation.json").write_bytes(activation_bytes)
+    (out / "registered.json").write_bytes(canonical(registered))
+    (out / "unregistered.json").write_bytes(canonical(unregistered))
     (out / "profile-contracts.json").write_bytes(contracts)
     (out / "native-source-index.json").write_bytes(source_index)
     result = {

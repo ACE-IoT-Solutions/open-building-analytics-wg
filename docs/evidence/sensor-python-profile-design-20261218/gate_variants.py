@@ -15,6 +15,7 @@ def mutation(package: Path, proposal: Path, rule: str, variant: str):
     owner = package / "sensor_sweeps"
     backups = []
     aliases = []
+    moved = []
 
     def change(path, body):
         backups.append((path, path.read_bytes(), path.stat().st_mode))
@@ -31,6 +32,24 @@ def mutation(package: Path, proposal: Path, rule: str, variant: str):
         aliases.append((path, backup))
 
     try:
+        if variant == "unregistered-default":
+            yield
+            return
+        if variant.startswith("data-owner-"):
+            directory = package / "data"
+            if variant == "data-owner-samebyte-alias":
+                alias(directory)
+            else:
+                backup = directory.with_name(directory.name + ".owned-metadata-owner-backup")
+                assert not backup.exists()
+                directory.rename(backup)
+                moved.append((directory, backup))
+                if variant == "data-owner-not-directory":
+                    directory.write_bytes(b"not a card directory")
+                elif variant != "data-owner-missing":
+                    raise AssertionError(variant)
+            yield
+            return
         body = json.loads(card.read_bytes())
         profiles = body["implementations"]["python"]["profiles"]
         selected = next(iter(profiles))
@@ -45,6 +64,40 @@ def mutation(package: Path, proposal: Path, rule: str, variant: str):
             change(card, source.read_bytes())
         elif variant in {"active-wrong-caller-profile", "unknown-selector"}:
             pass
+        elif variant == "card-file-missing":
+            change(card, None)
+        elif variant == "card-file-samebyte-alias":
+            alias(card)
+        elif variant.startswith("registration-"):
+            path = owner / "_source/registration.json"
+            policy = json.loads((owner / "_source/profile-contracts.json").read_bytes())[
+                "registrationPolicy"
+            ]
+            if variant == "registration-samebyte-alias":
+                alias(path)
+            elif variant == "registration-missing":
+                change(path, None)
+            elif variant == "registration-nonobject":
+                change(path, b"[]")
+            elif variant == "registration-tampered":
+                change(path, path.read_bytes() + b"UNREVIEWED")
+            elif variant == "registration-partial":
+                change(
+                    path,
+                    encoded({"schemaVersion": "oba-sensor-registration-v1", "ruleIds": [rule]}),
+                )
+            elif variant in {
+                "registration-empty-with-active",
+                "registration-and-activation-empty-with-cards",
+            }:
+                data = (
+                    json.dumps(policy["unregistered"], sort_keys=True, separators=(",", ":")) + "\n"
+                ).encode()
+                change(path, data)
+                if variant == "registration-and-activation-empty-with-cards":
+                    change(owner / "_source/admission.json", b"{}\n")
+            else:
+                raise AssertionError(variant)
         elif variant.startswith("card-"):
             raw = card.read_bytes()
             values = {
@@ -165,6 +218,11 @@ def mutation(package: Path, proposal: Path, rule: str, variant: str):
                 raise AssertionError(variant)
         yield
     finally:
+        for path, backup in reversed(moved):
+            if path.exists():
+                assert path.is_file() and not path.is_symlink()
+                path.unlink()
+            backup.rename(path)
         for path, backup in reversed(aliases):
             assert path.is_symlink()
             path.unlink()

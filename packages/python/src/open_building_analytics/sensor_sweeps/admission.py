@@ -14,7 +14,7 @@ from typing import Any
 from .contracts import PATHS, PROFILES, RULES, SweepError, profile, selection
 
 OWNER = Path(__file__).parent
-CONTRACTS_SHA = "f69fbff23c4f4d537781e0570e2c12e991982737672c21affcc8a1ba82c8cc28"
+CONTRACTS_SHA = "113115d0782a7de204abebc54a29125c50bd2d04671f87c1f291cd90f6782a3e"
 MESSAGE = "Native sensor metadata is invalid"
 
 
@@ -97,8 +97,8 @@ def read_object(base: Path, relative: str, expected: str | None = None) -> dict[
     return decoded(raw(base, relative, expected))
 
 
-def card(selected: str) -> dict[str, Any]:
-    """Use own packaged cards, or only the exact canonical source layout."""
+def card_owner() -> Path:
+    """An installed owner must be intact; only exact source layout can use rules."""
     package = OWNER.parent
     cards = package / "data"
     try:
@@ -110,22 +110,58 @@ def card(selected: str) -> dict[str, Any]:
             if package != canonical or not (repository / "spec/VERSION").is_file():
                 raise invalid()
             cards = repository / "rules"
-        relative = "openfdd/" + selected.removeprefix("openfdd.") + "/card.yaml"
-        target = physical(cards, relative)
-        if not target.exists():
-            raise SweepError("not_implemented", "/ruleId", "Native sensor sweep is not admitted")
-        result = read_object(cards, relative)
-        if (
-            result.get("id") != selected
-            or type(result.get("revision")) is not int
-            or result["revision"] < 1
-        ):
+        if cards.is_symlink() or not cards.is_dir():
             raise invalid()
-        return result
+        return cards
     except SweepError:
         raise
     except (OSError, ValueError) as error:
         raise invalid() from error
+
+
+def registration(contracts: dict[str, Any], cards: Path) -> bool:
+    """Two trusted full states, never inferred from caller profile or missing card."""
+    policy = contracts.get("registrationPolicy")
+    if type(policy) is not dict:
+        raise invalid()
+    body = raw(OWNER, "_source/registration.json")
+    digest = hashlib.sha256(body).hexdigest()
+    if digest == policy.get("unregisteredSha256"):
+        expected = policy.get("unregistered")
+        registered = False
+    elif digest == policy.get("registeredSha256"):
+        expected = policy.get("registered")
+        registered = True
+    else:
+        raise invalid()
+    if not same_metadata(decoded(body), expected):
+        raise invalid()
+    activation = raw(OWNER, "_source/admission.json")
+    active_hash = hashlib.sha256(activation).hexdigest()
+    allowed = {policy.get("inactiveActivationSha256"), policy.get("activeActivationSha256")}
+    if active_hash not in allowed or (
+        not registered and active_hash != policy.get("inactiveActivationSha256")
+    ):
+        raise invalid()
+    # An unregistered default has NONE of these cards. A registered artifact has
+    # ALL four, including inactive children. A single missing card cannot mask it.
+    for selected in RULES:
+        relative = "openfdd/" + selected.removeprefix("openfdd.") + "/card.yaml"
+        if physical(cards, relative).exists() != registered:
+            raise invalid()
+    return registered
+
+
+def card(selected: str, cards: Path) -> dict[str, Any]:
+    relative = "openfdd/" + selected.removeprefix("openfdd.") + "/card.yaml"
+    result = read_object(cards, relative)
+    if (
+        result.get("id") != selected
+        or type(result.get("revision")) is not int
+        or result["revision"] < 1
+    ):
+        raise invalid()
+    return result
 
 
 def child(card_body: dict[str, Any], expected_profile: str) -> dict[str, Any]:
@@ -219,9 +255,12 @@ def preflight(rule_id: object, profile_id: object) -> str:
     selected = selection(rule_id)
     # Expected metadata child is selected only from the trusted rule table.
     expected_profile = PROFILES[selected]
-    body = card(selected)
-    capability = child(body, expected_profile)
     contracts = read_object(OWNER, "_source/profile-contracts.json", CONTRACTS_SHA)
+    cards = card_owner()
+    if not registration(contracts, cards):
+        raise SweepError("not_implemented", "/ruleId", "Native sensor sweep is not admitted")
+    body = card(selected, cards)
+    capability = child(body, expected_profile)
     definitions = contracts.get("profiles")
     if type(definitions) is not dict or set(definitions) != set(RULES):
         raise invalid()

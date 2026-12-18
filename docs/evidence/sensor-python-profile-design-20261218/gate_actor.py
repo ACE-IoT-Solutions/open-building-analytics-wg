@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import traceback
 
-CONTROLS_SHA = "0c73291fd66429456e764af31d3ce713a5dd1e7decb3c54602073f1e12f82950"
+CONTROLS_SHA = "9a5d31de83f4fc3c9a1abe2300a97b59aa4e7872ccf0da4be4753ed251c7857f"
 
 
 def ledger(root):
@@ -31,6 +31,9 @@ def main():
     parser.add_argument("--proposal", type=Path, required=True)
     parser.add_argument("--controls", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--fixture", choices=["registered-positive", "unregistered-default"], required=True
+    )
     args = parser.parse_args()
     site = args.site.resolve()
     package = site / "open_building_analytics"
@@ -81,6 +84,8 @@ def main():
     try:
         with (args.out / "actual-first.jsonl").open("x") as output:
             for row in json.loads(args.controls.read_bytes())["cases"]:
+                if row["fixture"] != args.fixture:
+                    continue
                 rule = row.get("ruleId", "openfdd.sv-range")
                 selected = rule
                 if row["variant"] == "unknown-selector":
