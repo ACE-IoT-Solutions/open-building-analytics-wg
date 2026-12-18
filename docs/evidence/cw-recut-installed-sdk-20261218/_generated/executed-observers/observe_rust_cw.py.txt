@@ -1,0 +1,81 @@
+"""Save real CompletedProcess bytes before the unchanged CW producer parses them."""
+
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import traceback
+
+ROOT = Path(sys.argv[1]).resolve()
+EPOCH = Path(__file__).resolve().parent
+OUT = EPOCH / "cw-rust-first"
+OUT.mkdir(exist_ok=False)
+sys.path.insert(0, str(ROOT))
+from conformance import condenser_water as producer
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+binary = EPOCH / "used-oba-cli"
+assert not binary.exists()
+shutil.copy2(ROOT / "target/debug/oba-cli", binary)
+binary_before = sha(binary)
+manifest, _ = producer.membership(ROOT)
+before = producer.profile_digest(ROOT, "rust")
+seen = []
+code = subprocess.run.__code__
+
+
+def observe(frame, event, actual):
+    if event != "return" or frame.f_code is not code or actual is None:
+        return
+    command = actual.args
+    if not isinstance(command, list) or len(command) < 2:
+        return
+    if command[:2] != [str(binary), "condenser-water"]:
+        return
+    position = len(seen)
+    folder = OUT / "raw-first" / f"{position:03}"
+    folder.mkdir(parents=True, exist_ok=False)
+    (folder / "stdout.bin").write_bytes(actual.stdout)
+    (folder / "stderr.bin").write_bytes(actual.stderr)
+    record = {"argv": command, "exit": actual.returncode}
+    (folder / "process.json").write_text(json.dumps(record, indent=2) + "\n")
+    case = manifest["cases"][position]
+    assert command[command.index("--rule") + 1] == case["ruleId"]
+    request = Path(command[command.index("--request") + 1])
+    assert sha(request) == case["request"]["sha256"]
+    seen.append({"ruleId": case["ruleId"], "caseId": case["caseId"]})
+
+
+try:
+    sys.setprofile(observe)
+    try:
+        report, captures = producer.run(ROOT, "rust", rust_cli=binary)
+    finally:
+        sys.setprofile(None)
+    (OUT / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    (OUT / "captures.json").write_text(json.dumps(captures, indent=2) + "\n")
+    assert len(seen) == len(report["results"]) == 21
+    assert all(row["pass"] for row in report["results"])
+    assert producer.profile_digest(ROOT, "rust") == before
+    assert sha(binary) == binary_before
+    (OUT / "complete.json").write_text(
+        json.dumps(
+            {
+                "cases": seen,
+                "binarySha256": binary_before,
+                "rawCapture": "Real subprocess return observation, no runner replacement",
+                "sourceUnchanged": True,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+except BaseException:
+    (OUT / "first-error.txt").write_text(traceback.format_exc())
+    raise

@@ -1,0 +1,174 @@
+"""Observe actual installed API returns before the unchanged normal producer compares."""
+
+import hashlib
+import json
+from pathlib import Path
+import pickle
+import sys
+import traceback
+import zipfile
+
+EPOCH = Path(__file__).resolve().parent
+ROOT = Path(sys.argv[1]).resolve()
+OUT = EPOCH / "cw-python-first"
+OUT.mkdir(exist_ok=False)
+sys.path.insert(0, str(ROOT))
+
+import open_building_analytics.condenser_water as api
+from conformance import condenser_water as producer
+from conformance.condenser_water_protocol import PROFILE, RULES
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def snapshot(base):
+    return {
+        p.relative_to(base).as_posix(): sha(p.read_bytes())
+        for p in sorted(base.rglob("*"))
+        if p.is_file() and "__pycache__" not in p.parts
+    }
+
+
+module = Path(api.__file__).resolve().parent
+package = module.parent
+assert package.is_relative_to(EPOCH / "env") and "site-packages" in package.parts
+wheel = next((EPOCH / "dist").glob("*.whl"))
+with zipfile.ZipFile(wheel) as archive:
+    importables = {
+        name: sha(archive.read(name))
+        for name in archive.namelist()
+        if name.endswith(".py")
+        and "/bundle/" not in name
+        and name.startswith(("open_building_analytics/", "open_building_analytics_wg/"))
+    }
+source = ROOT / "packages/python/src"
+assert importables == {
+    p.relative_to(source).as_posix(): sha(p.read_bytes()) for p in source.rglob("*.py")
+}
+for name, digest in importables.items():
+    assert sha((package.parent / name).read_bytes()) == digest
+contract = json.loads((module / "source/_generated/contract.json").read_bytes())
+index = json.loads((module / "source/_generated/authority-index.json").read_bytes())
+assert len(index["files"]) == 179
+for row in index["files"]:
+    assert sha((module / "bundle" / row["path"]).read_bytes()) == row["sha256"]
+for name in contract["mutableQualificationFiles"]:
+    assert (module / "bundle" / name).read_bytes() == (ROOT / name).read_bytes()
+before = snapshot(package)
+(OUT / "package-before.json").write_text(json.dumps(before, indent=2) + "\n")
+touches = []
+
+
+class Poison:
+    def fail(self, *_):
+        touches.append("caller")
+        raise AssertionError("Caller touched before preflight")
+
+    __str__ = __bytes__ = __iter__ = __getitem__ = fail
+
+
+def refusal(selector, code):
+    try:
+        api.evaluate_exact(selector, Poison())
+    except api.CondenserWaterError as error:
+        actual = error.wire(selector)
+        with (OUT / "guards-first.jsonl").open("a") as handle:
+            handle.write(json.dumps({"selector": selector, "actual": actual}) + "\n")
+            handle.flush()
+        assert actual == {
+            "error": {
+                "profileId": PROFILE,
+                "ruleId": selector if type(selector) is str else "",
+                "code": code,
+                "path": "",
+                "message": "Expected an exact primary CW3 selector."
+                if code == "rule_identity"
+                else "Named primary CW3 profile is unavailable.",
+            }
+        }
+    else:
+        raise AssertionError("Preflight accepted poison")
+    assert not touches
+
+
+try:
+    for selector in ["unknown", None]:
+        refusal(selector, "rule_identity")
+    card = module / "bundle" / contract["qualifiedCards"][0]["path"]
+    original = card.read_bytes()
+    try:
+        card.write_bytes(original + b"\n")
+        for selector in [*RULES, "unknown"]:
+            refusal(selector, "profile_unavailable")
+    finally:
+        card.write_bytes(original)
+    custody = ROOT / "docs/evidence/cw3-qualified-postimages-20261217/_generated"
+    ledger = (custody / "ledger.json").read_bytes()
+    assert sha(ledger) == "ac9f589abc599308afc8a7984718ecbb5411a36cfd05b5827e90826cbeed2808"
+    originals = {}
+    try:
+        for row in json.loads(ledger)["files"]:
+            name = row["path"]
+            body = (custody / "before" / name).read_bytes()
+            assert sha(body) == row["beforeSha256"]
+            target = module / "bundle" / name
+            originals[name] = target.read_bytes()
+            target.write_bytes(body)
+        for selector in [*RULES, "unknown"]:
+            refusal(selector, "profile_unavailable")
+    finally:
+        for name, body in originals.items():
+            (module / "bundle" / name).write_bytes(body)
+    assert snapshot(package) == before
+    manifest, _ = producer.membership(ROOT)
+    seen = []
+    code = producer._python_evaluate.__code__
+
+    def observe(frame, event, actual):
+        if event != "return" or frame.f_code is not code:
+            return
+        position = len(seen)
+        raw = frame.f_locals["raw"]
+        folder = OUT / "raw-first" / f"{position:03}"
+        folder.mkdir(parents=True, exist_ok=False)
+        (folder / "return.pickle").write_bytes(pickle.dumps(actual, protocol=5))
+        (folder / "request.bin").write_bytes(raw)
+        (folder / "actual.json").write_text(json.dumps(actual, allow_nan=False) + "\n")
+        expected_case = manifest["cases"][position]
+        assert frame.f_locals["rule_id"] == expected_case["ruleId"]
+        assert sha(raw) == expected_case["request"]["sha256"]
+        seen.append({"caseId": expected_case["caseId"], "ruleId": expected_case["ruleId"]})
+
+    sys.setprofile(observe)
+    try:
+        report, diagnostics = producer.run(ROOT, "python")
+    finally:
+        sys.setprofile(None)
+    (OUT / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    (OUT / "diagnostics.json").write_text(json.dumps(diagnostics, indent=2, allow_nan=False) + "\n")
+    assert len(seen) == len(report["results"]) == 21 and all(r["pass"] for r in report["results"])
+    (OUT / "complete.json").write_text(
+        json.dumps(
+            {
+                "installedModule": str(module),
+                "importables": len(importables),
+                "authority": 179,
+                "controls": 10,
+                "callerTouches": touches,
+                "actualPublicCases": seen,
+                "rawBeforeComparison": "Profile return observer; no evaluator override",
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+except BaseException:
+    (OUT / "first-error.txt").write_text(traceback.format_exc())
+    raise
+finally:
+    sys.setprofile(None)
+    after = snapshot(package)
+    (OUT / "package-after.json").write_text(json.dumps(after, indent=2) + "\n")
+    assert after == before
