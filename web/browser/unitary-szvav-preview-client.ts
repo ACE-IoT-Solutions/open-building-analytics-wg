@@ -1,5 +1,6 @@
 /** Test-only production protocol client; real observed worker assets, no app hooks. */
 import assert from "node:assert/strict";
+import { freshSZVAVWorkerAssetUrl } from "./unitary-szvav-worker-url";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import type { Page } from "@playwright/test";
@@ -32,7 +33,7 @@ export function observeUnitarySZVAVWorker(page: Page) {
         new URL(worker.url()).pathname,
       )
     )
-      resolve(worker.url());
+      resolve(freshSZVAVWorkerAssetUrl(worker.url()));
   });
 }
 export async function unitarySZVAVTransport<T, A>(
