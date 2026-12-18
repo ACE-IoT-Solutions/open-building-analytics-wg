@@ -94,10 +94,16 @@ fn timestamp_then_capacity_refusals_are_nonallocating_and_atomic() {
         row.timestamp = 0.;
         let mut result = None;
         empty(measure(|| result = Some(zero.try_step_ref(&row))));
-        assert_eq!(result.take().unwrap(), Err(PreparedStepError::CapacityExceeded));
+        assert_eq!(
+            result.take().unwrap(),
+            Err(PreparedStepError::CapacityExceeded)
+        );
         row.timestamp = f64::NAN;
         empty(measure(|| result = Some(zero.try_step_ref(&row))));
-        assert_eq!(result.take().unwrap(), Err(PreparedStepError::NonFiniteTimestamp));
+        assert_eq!(
+            result.take().unwrap(),
+            Err(PreparedStepError::NonFiniteTimestamp)
+        );
         assert_eq!(zero.accepted(), 0);
     }
 }
