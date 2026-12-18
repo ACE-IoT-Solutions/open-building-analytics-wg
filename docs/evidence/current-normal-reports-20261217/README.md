@@ -10,12 +10,16 @@ ordinary obligations. Original report bytes were copied without restamping.
 | PostgreSQL 17.12 | 65 | 1,928 | Installed SQL artifact, including APAR28 |
 | DuckDB 2.0.1 | 44 | 1,356 | Installed SQL artifact, including APAR28 |
 | R 4.6.2 | 97 | 3,405 | Fresh default package; previous-R run pending |
+| Compiled Axon | 59 | 1,769 | Fresh maintained library with strict metadata guards |
 | Generated CDL | 16 | 1,005 | Actual native executor built with Rust 1.99 |
 
-The fresh Axon run remains pending: its rebuilt library exposed a metadata guard
-that did not yet recognize the approved SQL capability overlay. The narrow guard
-repair and metadata controls are committed at `993df327`; its fresh native run
-will be accepted separately. The historical Axon report is not current evidence.
+The fresh Axon run passed after the narrow guard repair at `993df327`.
+Both public and native guards authenticate the approved foreign SQL metadata and
+retain complete remaining-definition equality. Native metadata controls passed
+95 original/current/forgery cases; the parent directly reviewed their complete raw
+bodies. Parent rehashes also checked all 1,547 Axon and 2,016 CDL retained artifact
+files, exact maintained source and original report bytes. See
+[the combined production checkpoint](../axon-cdl-current-production-20261217/README.md).
 
 The parent checked report schemas, unique rule/case identities, empty differences,
 current producer digests, exact declared rule sets, and complete required matrix

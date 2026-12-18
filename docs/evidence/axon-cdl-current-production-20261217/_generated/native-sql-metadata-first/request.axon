@@ -1,0 +1,21 @@
+rows: []
+["apar.r01","apar.r02","apar.r03","apar.r04","apar.r05","apar.r06","apar.r07","apar.r08","apar.r09","apar.r10","apar.r11","apar.r12","apar.r13","apar.r14","apar.r15","apar.r16","apar.r17","apar.r18","apar.r19","apar.r20","apar.r21","apar.r22","apar.r23","apar.r24","apar.r25","apar.r26","apar.r27","apar.r28"].each((identity) => do
+  card: obaAparDeclared(identity)
+  baseline: obaAparBaseline(identity)
+  oldCard: card.set("implementations",card["implementations"].set("sql",baseline["implementations"]["sql"]))
+  rows = rows.add({identity:identity,kind:"current-inverse",actual:obaAparForeignSQLInverse(card,baseline,identity)})
+  rows = rows.add({identity:identity,kind:"original-inverse",actual:obaAparForeignSQLInverse(oldCard,baseline,identity)})
+  rows = rows.add({identity:identity,kind:"current-full-preflight",actual:obaAparPreflight(identity)["card"]})
+end)
+card: obaAparDeclared("apar.r01")
+baseline: obaAparBaseline("apar.r01")
+[{"id":"wrong-path","field":"path","value":"packages/sql/apar/rules/r02.sql"},{"id":"wrong-status","field":"status","value":"verified"},{"id":"wrong-notes","field":"notes","value":"forged"},{"id":"extra-field","field":"extra","value":"unreviewed"},{"id":"wrong-expressible","field":"expressible","value":false},{"id":"wrong-reason","field":"reason","value":"not-qualified"}].each((c) => do
+  changed: card.set("implementations",card["implementations"].set("sql",card["implementations"]["sql"].set(c["field"],c["value"])))
+  error: try do obaAparForeignSQLInverse(changed,baseline,"apar.r01"); {accepted:true} end catch (e) {accepted:false,message:e["dis"]}
+  rows = rows.add({identity:c["id"],kind:"forged-sql",actual:error})
+end)
+["apar.r00","apar.r29","apar.r1",null,true].each((identity) => do
+  error: try do obaAparForeignSQLInverse(card,baseline,identity); {accepted:true} end catch (e) {accepted:false,message:e["dis"]}
+  rows = rows.add({identity:identity,kind:"unknown-id",actual:error})
+end)
+echo("OBA_BEGIN"); echo(obaAparJson(rows)); echo("OBA_END")
