@@ -40,6 +40,7 @@ class TransitionTable:
     offsets: tuple[int, ...]
     unit: str
     has_rule: bool
+    cached: bool = True
 
     @classmethod
     def from_nanoseconds(
@@ -60,8 +61,15 @@ class TransitionTable:
         )
         return cls(converted, tuple(value // divisor for value in offsets), unit, has_rule)
 
+    @classmethod
+    def provider_only(cls, unit: str) -> "TransitionTable":
+        """Explicit Source no-twin route: no invented transition sentinel/table."""
+        return cls((), (), unit, True, False)
+
     @property
     def last_cached_wall(self) -> int:
+        if not self.cached:
+            return NAT
         return self.transitions[-1] - 43200 * PER_SECOND[self.unit]
 
     def offset_at_utc(self, value: int) -> int:
@@ -133,7 +141,7 @@ def localize_default(
     for value in values:
         if value == NAT:
             bounds.append((NAT, NAT))
-        elif table.has_rule and value > table.last_cached_wall:
+        elif not table.cached or (table.has_rule and value > table.last_cached_wall):
             bounds.append(provider_bounds(value, table.unit, offset))
         else:
             bounds.append(cached_bounds(value, table))

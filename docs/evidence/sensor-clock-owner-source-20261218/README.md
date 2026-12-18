@@ -92,3 +92,24 @@ filename remains output data and is never represented as a file read by the
 native runtime. Exact reported-Source .pxd declarations are separately pinned in
 `/tmp/oba-sensor-clock-conversion-pxd-source-first-20261218`; they add no execution
 or binary-rebuild claim.
+
+
+## Exact core packet successor and next proof
+
+The source successor adds `clock_tables_proposed.py`: authenticated-byte stdlib
+pure/C ZoneInfo owners, Source-policy historical/future table assembly with
+verify-and-drop recurrence handling, integral int64 multiplication, and an
+explicit Source cached-key versus no-twin route. Native from_file pickling does
+not decide the original Source route. Caller labels, resource keys and provider
+read provenance remain distinct. No provider constructor or source function has
+run; the module is outside the native package and all existing artifacts.
+
+The next concrete proof must use the existing twelve known and nine discovery
+clock recipes unchanged, plus a frozen small set covering checked boundaries,
+transition sentinel scaling in all four units, cached prehistory versus no-twin
+fallback and actual output-index propagation. Full raw storage, unit, actual
+provider/data/key/label records and refusals must precede comparison. No Source
+or detector replay is proposed. Source and peer review of the completed provider
+callback, logical-index owner, exact controls/actor and closed DATA is required
+before any component call. The remaining accepted-string resolver and scalar
+Timestamp paths cannot be replaced by an ISO-only or canonical-name restriction.
