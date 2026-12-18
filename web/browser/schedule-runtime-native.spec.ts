@@ -32,7 +32,56 @@ for slug in SLUGS for p in sorted((root/'rules/openfdd'/slug/'vectors').glob('*/
   request: string;
   expected: Record<string, unknown>;
 }[];
+const zeroHexControls = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../docs/evidence/schedule-zero-hex-rust-repair-20261218/_generated/browser-controls.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as {
+  cases: {
+    id: string;
+    requestJson: string;
+    expected: Record<string, unknown>;
+  }[];
+};
 test.beforeEach(({ page }) => observeScheduleRuntimeWorker(page));
+for (const row of zeroHexControls.cases)
+  test(`zero-hex ${row.id}: editor to worker to full native export`, async ({
+    page,
+  }, testInfo) => {
+    await page.goto("./#rules/openfdd.sched-1");
+    await page
+      .getByLabel("Complete source request, including parameters")
+      .fill(row.requestJson);
+    await page
+      .getByRole("button", { name: "Evaluate in native WASM", exact: true })
+      .click();
+    const view = page.getByRole("region", {
+      name: "Native schedule runtime result",
+      exact: true,
+    });
+    await expect(view).toBeVisible();
+    const downloads: import("@playwright/test").Download[] = [];
+    page.on("download", (download) => downloads.push(download));
+    await view
+      .getByRole("button", {
+        name: "Export exact full request and native response",
+      })
+      .click();
+    await expect.poll(() => downloads.length).toBe(2);
+    for (const download of downloads) {
+      const path = testInfo.outputPath(download.suggestedFilename());
+      await download.saveAs(path);
+      // Preserve the literal exported result before parsing or comparison.
+      const actual = readFileSync(path, "utf8");
+      if (download.suggestedFilename().includes("requestJson"))
+        expect(actual).toBe(row.requestJson);
+      else expect(JSON.parse(actual)).toEqual(row.expected);
+    }
+  });
 test("525 source outcomes: complete success responses and typed refusal kind/path", async ({
   page,
 }) => {

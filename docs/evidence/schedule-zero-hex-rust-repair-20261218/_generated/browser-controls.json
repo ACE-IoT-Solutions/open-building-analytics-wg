@@ -1,0 +1,100 @@
+{
+  "basis": "Only occupancy strings change. Four Source-observed zeros satisfy <=0.05 as baseline0; six caught-invalid/range values yield false as baseline1. All other inputs are byte-equivalent JSON values, and literal complete baseline expectations are unchanged. No candidate-produced expectations.",
+  "sourceControlsSha256": "81b9876cd433d5884125409ef1729a692a8bedfec2294ad4d4c66a80bae9db1e",
+  "cases": [
+    {
+      "id": "positive-upper-zero",
+      "baseline": "original28-fault",
+      "requestJson": "{\n  \"profile\": \"openfdd-schedule-runtime-pg17.12-source-v1\",\n  \"ruleId\": \"SCHED-1\",\n  \"equipment\": {\n    \"id\": \"fixture-equipment-A\",\n    \"kind\": \"ahu\",\n    \"siteId\": \"fixture-site-A\",\n    \"bindingWitness\": \"authored-source-fixture; no physical binding approval\"\n  },\n  \"timestampsUtc\": [\n    \"2026-01-01T00:00:00.000000Z\",\n    \"2026-01-01T00:10:00.000000Z\",\n    \"2026-01-01T00:20:00.000000Z\",\n    \"2026-01-01T00:30:00.000000Z\"\n  ],\n  \"columns\": {\n    \"occupancy_status\": [\n      \"0x0p2147483648\",\n      \"0x0p2147483648\",\n      \"0x0p2147483648\",\n      \"0x0p2147483648\"\n    ],\n    \"supply_fan_operating_status\": [\n      1,\n      1,\n      1,\n      1\n    ],\n    \"zone_air_temperature\": [\n      22,\n      22,\n      22,\n      22\n    ]\n  },\n  \"params\": {},\n  \"pollSeconds\": 300\n}\n",
+      "expected": {
+        "profile": "openfdd-schedule-runtime-pg17.12-source-v1",
+        "ruleId": "SCHED-1",
+        "equipmentId": "fixture-equipment-A",
+        "summary": {
+          "fault_hours": 0.16666666666666666,
+          "covered_hours": 0.5,
+          "fault_pct": 33.333333333333336
+        },
+        "trace": {
+          "timestampUtc": [
+            "2026-01-01T00:00:00.000000Z",
+            "2026-01-01T00:10:00.000000Z",
+            "2026-01-01T00:20:00.000000Z",
+            "2026-01-01T00:30:00.000000Z"
+          ],
+          "raw": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "confirmed": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "heldSeconds": [
+            600.0,
+            600.0,
+            600.0,
+            0.0
+          ],
+          "countedSeconds": [
+            600.0,
+            600.0,
+            600.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing-exponent",
+      "baseline": "original28-healthy",
+      "requestJson": "{\n  \"profile\": \"openfdd-schedule-runtime-pg17.12-source-v1\",\n  \"ruleId\": \"SCHED-1\",\n  \"equipment\": {\n    \"id\": \"fixture-equipment-A\",\n    \"kind\": \"ahu\",\n    \"siteId\": \"fixture-site-A\",\n    \"bindingWitness\": \"authored-source-fixture; no physical binding approval\"\n  },\n  \"timestampsUtc\": [\n    \"2026-01-01T00:00:00.000000Z\",\n    \"2026-01-01T00:10:00.000000Z\",\n    \"2026-01-01T00:20:00.000000Z\",\n    \"2026-01-01T00:30:00.000000Z\"\n  ],\n  \"columns\": {\n    \"occupancy_status\": [\n      \"0x0p\",\n      \"0x0p\",\n      \"0x0p\",\n      \"0x0p\"\n    ],\n    \"supply_fan_operating_status\": [\n      1,\n      1,\n      1,\n      1\n    ],\n    \"zone_air_temperature\": [\n      22,\n      22,\n      22,\n      22\n    ]\n  },\n  \"params\": {},\n  \"pollSeconds\": 300\n}\n",
+      "expected": {
+        "profile": "openfdd-schedule-runtime-pg17.12-source-v1",
+        "ruleId": "SCHED-1",
+        "equipmentId": "fixture-equipment-A",
+        "summary": {
+          "fault_hours": 0.0,
+          "covered_hours": 0.5,
+          "fault_pct": 0.0
+        },
+        "trace": {
+          "timestampUtc": [
+            "2026-01-01T00:00:00.000000Z",
+            "2026-01-01T00:10:00.000000Z",
+            "2026-01-01T00:20:00.000000Z",
+            "2026-01-01T00:30:00.000000Z"
+          ],
+          "raw": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "confirmed": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "heldSeconds": [
+            600.0,
+            600.0,
+            600.0,
+            0.0
+          ],
+          "countedSeconds": [
+            600.0,
+            600.0,
+            600.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ]
+}
