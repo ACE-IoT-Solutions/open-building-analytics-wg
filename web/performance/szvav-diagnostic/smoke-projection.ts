@@ -55,6 +55,7 @@ export function smokeDisplay(value: unknown): string {
     return (
       "{" +
       Object.entries(value)
+        .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
         .map(([k, v]) => JSON.stringify(k) + ": " + smokeDisplay(v))
         .join(", ") +
       "}"

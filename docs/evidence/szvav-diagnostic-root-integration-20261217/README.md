@@ -65,3 +65,18 @@ coverage. It cannot support attribution. The first source/results are retained i
 [_generated/smoke-first/receipt.json](_generated/smoke-first/receipt.json).
 An actual-script-realm debugger handshake is being prepared before another smoke;
 no retrospective token repair or630campaign is authorized by this checkpoint.
+
+## Actual script-realm amendment
+
+Reviewed source `df903f1c` removes the early default-realm token write. After
+profiler acknowledgement, it arms a before-script breakpoint and checks the
+first paused frame against the actual target script. Token definition/readback
+occurs in that frame, then breakpoint removal and resume are acknowledged.
+Unknown scripts, missing/extra pauses, failures or a missing first-prelude token
+remain HOLD. No historical capture is repaired. Full details and original first
+results remain in the source checkpoint.
+
+Root strict TypeScript, scoped lint/format and all211unit tests pass, including
+62synthetic diagnostic controls. The display helper now follows native-wire key
+ordering without changing values or the production table. The built worker and
+WASM are unchanged; a distinct actual smoke is required for the new inspector.

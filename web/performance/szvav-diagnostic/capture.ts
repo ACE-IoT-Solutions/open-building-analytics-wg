@@ -10,9 +10,11 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { NestedSession } from "./nested";
 import { awaitCleanupThenStop } from "./quiescence";
+import { ScriptRealmHandshake } from "./script-realm";
 import type { Capture as WorkerMetadata } from "./events";
 interface Target {
   session: NestedSession;
+  realm: ScriptRealmHandshake;
   targetId: string;
   waiting: boolean;
   profilerToken: string;
@@ -68,11 +70,14 @@ export class InspectorCapture {
       }
     });
     this.pageSession.on("Target.attachedToTarget", (e) => {
+      const session = new NestedSession(this.pageSession, e.sessionId);
+      const token = randomUUID();
       const target: Target = {
-        session: new NestedSession(this.pageSession, e.sessionId),
+        session,
+        realm: new ScriptRealmHandshake(session, e.targetInfo.url, token),
         targetId: e.targetInfo.targetId,
         waiting: e.waitingForDebugger,
-        profilerToken: randomUUID(),
+        profilerToken: token,
         profilerStarted: false,
         detached: false,
       };
@@ -114,22 +119,13 @@ export class InspectorCapture {
       });
       await target.session.send("Profiler.start");
       target.profilerStarted = true;
-      // This immutable acknowledgement is captured at prelude entry, not read
-      // retrospectively. A late setup cannot repair its null first observation.
-      const response = await target.session.send<{
-        exceptionDetails?: unknown;
-      }>("Runtime.evaluate", {
-        expression: `Object.defineProperty(globalThis,"__obaSzvavProfilerReady",{value:${JSON.stringify(target.profilerToken)},configurable:false,writable:false})`,
-      });
-      if (response.exceptionDetails)
-        throw Error(JSON.stringify(response.exceptionDetails));
       this.protocol.push({
-        stage: "profiler-start-ack-before-resume",
+        stage: "profiler-start-ack",
         targetId: target.targetId,
       });
+      await target.realm.armAndResume(target.profilerStarted);
     } catch (error) {
       this.errors.push(target.targetId + ":" + String(error));
-    } finally {
       await target.session
         .send("Runtime.runIfWaitingForDebugger")
         .catch((e) => this.errors.push(String(e)));
@@ -144,6 +140,11 @@ export class InspectorCapture {
       try {
         if (target.detached)
           throw Error("Target terminated before complete capture");
+        const realm = await target.realm.finish();
+        if (!realm.acknowledged)
+          this.errors.push(
+            target.targetId + ":" + JSON.stringify(realm.errors),
+          );
         target.metadata = await awaitCleanupThenStop(
           async () => {
             const response = await target.session.send<{
@@ -194,18 +195,20 @@ export class InspectorCapture {
       protocol: this.protocol,
       samplingIntervalUs: 1000,
       targets: [...this.targets.values()].map(
-        ({ session: _session, ...target }) => {
+        ({ session: _session, realm, ...target }) => {
           void _session;
           const bodyCovered =
+            realm.snapshot().acknowledged &&
             target.waiting &&
             target.profilerStarted &&
             target.metadata?.profilerTokenAtPrelude === target.profilerToken;
           return {
             ...target,
+            scriptRealm: realm.snapshot(),
             coldCPU: {
               status: bodyCovered ? "original-worker-body-covered" : "HOLD",
               scope:
-                "Profiler/debugger acknowledged before first prelude body and original worker body; browser/bootstrap/import parsing CPU unclaimed",
+                "Actual script-realm call-frame token acknowledged before resume and first prelude body; browser/bootstrap/import parsing CPU unclaimed",
             },
           };
         },

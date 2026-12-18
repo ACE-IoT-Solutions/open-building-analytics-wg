@@ -209,6 +209,20 @@ test("one original healthy empty-UI Evaluate has complete real inspector identit
       ),
     );
   } finally {
-    await capture.finish();
+    try {
+      const main = await page.evaluate(
+        () =>
+          (window as unknown as { __obaSzvavMainDiagnostic: Main })
+            .__obaSzvavMainDiagnostic,
+      );
+      writeFileSync(join(out, "main.json"), JSON.stringify(main, null, 2));
+    } catch (error) {
+      writeFileSync(
+        join(out, "main-read-error.json"),
+        JSON.stringify({ error: String(error) }),
+      );
+    } finally {
+      await capture.finish();
+    }
   }
 });
