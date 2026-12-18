@@ -41,7 +41,8 @@ def test_editorial_draft_without_native_implementation_still_has_a_catalog_link(
     ]
     original = (source / "rules/crosswalk.yaml").read_bytes()
     row = resolve_crosswalk(source, cards)[0]
-    assert row["cardDetails"] == cards[:2]
+    assert row["cards"] == ["first", "second", "external"]
+    assert row["cardDetails"] == cards
     assert row["externalVariants"][0] == {
         "id": "external",
         "cardAvailable": True,

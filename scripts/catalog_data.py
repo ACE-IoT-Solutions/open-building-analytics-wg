@@ -8,6 +8,7 @@ from typing import Any
 
 from conformance.build_matrix import build_matrix, load_reports
 from conformance.profiles import load_profile_reports
+from scripts.crosswalk_data import related_card_ids
 from scripts.vpacc_fixture import input_filename
 from scripts.reset_trim_presentation import catalog_case
 
@@ -136,7 +137,11 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
         }
         entry.update(
             requiredRoles=required,
-            faultIdeas=[idea["faultIdea"] for idea in crosswalk if identifier in idea["cards"]],
+            faultIdeas=[
+                idea["faultIdea"]
+                for idea in crosswalk
+                if identifier in related_card_ids(idea, rows)
+            ],
             verification=row["languages"],
             verifiedLanguages=[
                 lang

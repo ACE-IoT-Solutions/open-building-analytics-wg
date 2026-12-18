@@ -113,6 +113,23 @@ def test_public_definition_is_exact_canonical_bytes_and_inventory_hashes(catalog
         )
 
 
+def test_existing_upstream_variant_is_discoverable_by_its_authored_fault_idea(catalog_root):
+    path = catalog_root / "rules/crosswalk.yaml"
+    path.write_text(
+        json.dumps(
+            [
+                {
+                    "faultIdea": "Duct pressure below target at full fan command",
+                    "cards": [],
+                    "externalVariants": [{"id": "g36.mzvav.fc01", "cardAvailable": False}],
+                }
+            ]
+        )
+    )
+    catalog, _, _ = build_catalog(catalog_root)
+    assert catalog["rules"][0]["faultIdeas"] == ["Duct pressure below target at full fan command"]
+
+
 def test_machine_links_resolve_under_a_nested_site_base(catalog_root):
     catalog = synchronize(catalog_root)
     base = "https://example.test/mounted/rules.json"

@@ -6,6 +6,15 @@ from pathlib import Path
 from scripts.ocl_crosswalk import load_references, resolve_references
 
 
+def related_card_ids(idea: dict, catalog: dict) -> list[str]:
+    """Include authored upstream variants once their cards exist in this catalog."""
+    identifiers = list(idea["cards"])
+    identifiers.extend(
+        variant["id"] for variant in idea["externalVariants"] if variant["id"] in catalog
+    )
+    return list(dict.fromkeys(identifiers))
+
+
 def resolve_crosswalk(root: Path, cards: list[dict]) -> list[dict]:
     path = root / "rules/crosswalk.yaml"
     if not path.exists():
@@ -20,6 +29,7 @@ def resolve_crosswalk(root: Path, cards: list[dict]) -> list[dict]:
         unknown = set(idea["cards"]) - catalog.keys()
         if unknown:
             raise ValueError(f"Crosswalk references unknown catalog cards: {sorted(unknown)}")
+        idea["cards"] = related_card_ids(idea, catalog)
         idea["cardDetails"] = [
             {key: catalog[identifier][key] for key in ("id", "title", "status")}
             for identifier in idea["cards"]
