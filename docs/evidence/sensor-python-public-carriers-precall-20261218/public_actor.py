@@ -1,0 +1,164 @@
+"""Unexecuted installed public-carrier actor; unchanged frozen scientific cases."""
+
+import argparse
+import hashlib
+from importlib import import_module
+import json
+from pathlib import Path
+import pickle
+import sys
+import traceback
+
+INPUT_SHA = "5a847f45fc6ea30effc7183b43b524c84d0a0bc20835fec2cdd3ab18865138a1"
+
+
+def pin(path):
+    body = path.read_bytes()
+    return {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+
+
+def authenticate(entry):
+    path = Path(entry["path"])
+    assert pin(path) == {key: entry[key] for key in ("bytes", "sha256")}, str(path)
+    return path.read_bytes()
+
+
+def ledger(base):
+    result = {}
+    for path in sorted(base.rglob("*")):
+        assert not path.is_symlink(), str(path)
+        if path.is_file():
+            result[path.relative_to(base).as_posix()] = {
+                **pin(path),
+                "mode": path.stat().st_mode & 0o777,
+            }
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--site", type=Path, required=True)
+    parser.add_argument("--dependencies", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--comparison", type=Path, required=True)
+    parser.add_argument("--comparison-sha256", required=True)
+    parser.add_argument("--hand-comparison-sha256", required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--carrier", choices=["json-text", "json-bytes", "csv-text", "csv-bytes"], required=True
+    )
+    args = parser.parse_args()
+    args.out.mkdir(exist_ok=False)
+    assert sys.flags.safe_path and sys.flags.no_site and sys.flags.dont_write_bytecode
+    assert sys.flags.hash_randomization == 0 and not sys.flags.ignore_environment
+    assert hashlib.sha256(args.inputs.read_bytes()).hexdigest() == INPUT_SHA
+    frozen = []
+    for row in json.loads(args.inputs.read_bytes())["cases"]:
+        # Every unchanged request/expected and both CSV inputs authenticate
+        # before any implementation import or public call, not just on demand.
+        values = {key: authenticate(row[key]) for key in ("request", "expected")}
+        if "csv" in row:
+            values.update(
+                {key: authenticate(row["csv"][key]) for key in ("input", "configuration")}
+            )
+        frozen.append((row, values))
+    assert len(frozen) == 124 and sum("csv" in row for row, _ in frozen) == 123
+    assert hashlib.sha256(args.comparison.read_bytes()).hexdigest() == args.comparison_sha256
+    hand = args.comparison.with_name("hand_compare.py")
+    assert hashlib.sha256(hand.read_bytes()).hexdigest() == args.hand_comparison_sha256
+    sys.path.insert(0, str(args.comparison.parent))
+    compare = import_module(args.comparison.stem).compare
+    package = args.site.resolve() / "open_building_analytics"
+    before = ledger(package)
+    deps_before = ledger(args.dependencies)
+    (args.out / "package-before.json").write_text(json.dumps(before, indent=2) + "\n")
+    (args.out / "dependencies-before.json").write_text(json.dumps(deps_before, indent=2) + "\n")
+    sys.path[:0] = [str(args.site.resolve()), str(args.dependencies.resolve())]
+    events = []
+
+    def audit(event, details):
+        if event == "import":
+            name = str(details[0])
+            events.append(name)
+            if name.startswith(("open_fdd", "open_building_analytics.legacy")):
+                raise AssertionError("No upstream or legacy detector import in public campaign")
+        if event.startswith(("socket.", "subprocess.", "os.system")):
+            raise AssertionError("No network or subprocess in public campaign")
+
+    sys.addaudithook(audit)
+    api = import_module("open_building_analytics.sensor_sweeps.public")
+    assert Path(api.__file__).resolve().parent == package / "sensor_sweeps"
+    count = 0
+    with (args.out / "actual-first.jsonl").open("x") as output:
+        for row, values in frozen:
+            if args.carrier.startswith("csv") and "csv" not in row:
+                continue
+            selected = args.out / row["id"]
+            selected.mkdir(parents=True, exist_ok=False)
+            (selected / "request.json").write_bytes(values["request"])
+            (selected / "expected.json").write_bytes(values["expected"])
+            raw = values["request"] if args.carrier.startswith("json") else values["input"]
+            config = values.get("configuration")
+            if args.carrier.endswith("text"):
+                raw = raw.decode("utf-8")
+                config = config.decode("utf-8") if config is not None else None
+            try:
+                if args.carrier.startswith("json"):
+                    actual = api.evaluate_sensor_sweep_json(row["ruleId"], row["profileId"], raw)
+                else:
+                    actual = api.evaluate_sensor_sweep_csv(
+                        row["ruleId"], row["profileId"], raw, config
+                    )
+            except Exception as error:
+                (selected / "unexpected-exception.json").write_text(
+                    json.dumps(
+                        {
+                            "type": type(error).__module__ + "." + type(error).__qualname__,
+                            "message": str(error),
+                            "traceback": traceback.format_exc(),
+                        },
+                        indent=2,
+                    )
+                    + "\n"
+                )
+                raise
+            # Preserve the actual owned return before serialization/projection
+            # or comparisons can fail. These are trusted locally produced files.
+            (selected / "native-return.pickle").write_bytes(pickle.dumps(actual, protocol=5))
+            body = json.dumps(actual, ensure_ascii=True, allow_nan=False).encode("utf-8")
+            (selected / "actual.json").write_bytes(body + b"\n")
+            record = {"caseId": row["id"], "actual": actual, "carrier": args.carrier}
+            output.write(json.dumps(record, allow_nan=False) + "\n")
+            output.flush()
+            issues = compare(
+                actual,
+                json.loads(values["expected"]),
+                hand_hours=row["id"].startswith("original44/"),
+            )
+            (selected / "comparison.json").write_text(json.dumps({"issues": issues}) + "\n")
+            assert not issues, (row["id"], issues)
+            count += 1
+            (args.out / "progress.json").write_text(json.dumps({"passed": count}) + "\n")
+    assert ledger(package) == before
+    assert ledger(args.dependencies) == deps_before
+    (args.out / "complete.json").write_text(
+        json.dumps(
+            {
+                "carrier": args.carrier,
+                "passed": count,
+                "publicCalls": count,
+                "originalExpectedUnchanged": True,
+                "packageMembersZeroDrift": len(before),
+                "dependencyMembersZeroDrift": len(deps_before),
+                "actualIntegerSetting": sys.get_int_max_str_digits(),
+                "imports": events,
+                "timezoneOrHugeIntegerDomainExpansionClaim": False,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+
+
+if __name__ == "__main__":
+    main()
