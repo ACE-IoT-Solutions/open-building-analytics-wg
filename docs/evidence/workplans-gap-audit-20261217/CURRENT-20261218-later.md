@@ -28,3 +28,10 @@ the failed case and the two untouched cases once. This is explicitly 23 old plus
 not one artifact's fresh 26 or public/full sensor-domain qualification. Full portable
 stream and original source-epoch lineage checks passed. The other three sensor pipelines
 and their request/index/domain owners remain in private source development.
+
+The [canonical zone design and weather evidence](../zone-three-canonical-weather-design-20261218/README.md)
+adds 27 independently reviewed SI hand cases and 40 saved independent formula
+observations. Both helper entries completed, but their outer launcher failed on a
+custody-output filename collision. Separate later metadata custody passed without
+helper replay; the original failure remains failed. Canonical source implementation
+is now underway, with no new card or capability credit yet.

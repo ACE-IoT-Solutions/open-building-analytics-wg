@@ -1,0 +1,17 @@
+979: #: The one fan-on threshold (fraction, 0-1), shared by SQL (``FAN_ON_MIN`` of ``sql/fdd/runtime_defaults.json``) and pandas
+980: #: (#1916). A supply fan is on when its status is above it, else when its command is above it; it equals the run-proof
+981: #: threshold (``sql/fdd/run_proof.json``), so a rule's own fan test and the resolved run proof agree. A test pins all three.
+982: FAN_ON_MIN = 0.05
+983: 
+984: #: The one airflow-on default (L/s, 25 cfm) for the VAV and FCU rules; ``sql/fdd/registry.yaml`` flow_on_min must equal it.
+985: FLOW_ON_MIN_DEFAULT = 11.798675
+986: 
+987: 
+988: def fan_status_on(status: pd.Series) -> pd.Series:
+989:     """Fan status above ``FAN_ON_MIN`` (0/1 or a 0-1 fraction); a missing sample is off."""
+990:     return pd.to_numeric(status, errors="coerce").fillna(0) > FAN_ON_MIN
+991: 
+992: 
+993: def fan_command_on(command: pd.Series) -> pd.Series:
+994:     """Fan command above ``FAN_ON_MIN`` (fraction); a missing sample is off."""
+995:     return norm_cmd(command, representation="fraction").fillna(0) > FAN_ON_MIN

@@ -1,0 +1,11 @@
+--- actor-freeze2/actors/launch.py
++++ future-launch.py
+@@ -70,7 +70,7 @@
+                                 ('runtime', lambda: check_runtime(ref))]:
+             try:
+                 result = operation()
+-                save(args.out / (name + '-after.json'), result)
++                save(args.out / ('runtime-files-after.json' if name == 'runtime' else name + '-after.json'), result)
+                 post[name] = {'equal': not result['mismatches']}
+             except BaseException as error:
+                 post[name] = {'equal': False, 'errorClass': type(error).__name__, 'message': str(error)}

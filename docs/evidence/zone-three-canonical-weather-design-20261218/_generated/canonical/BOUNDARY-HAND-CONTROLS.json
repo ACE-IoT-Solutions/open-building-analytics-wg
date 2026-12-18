@@ -1,0 +1,158 @@
+{
+  "scope": "Canonical proposed contract controls, not Source controls; unexecuted",
+  "cases": [
+    {
+      "id": "unknown-before-bad-payload",
+      "input": {
+        "ruleId": "missing",
+        "payload": "not-a-frame"
+      },
+      "expected": {
+        "error": {
+          "code": "unknown_rule",
+          "path": "/ruleId"
+        }
+      }
+    },
+    {
+      "id": "known-unavailable-before-bad-payload",
+      "phase": "default-unavailable",
+      "input": {
+        "ruleId": "openfdd.zone-co2-hi",
+        "payload": "not-a-frame"
+      },
+      "expected": {
+        "error": {
+          "code": "not_implemented",
+          "path": "/ruleId"
+        }
+      }
+    },
+    {
+      "id": "bad-config-before-bad-shape",
+      "input": {
+        "ruleId": "openfdd.zone-co2-hi",
+        "parameters": {
+          "co2_high_ratio": "high"
+        },
+        "frame": "not-a-frame"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/parameters/co2_high_ratio"
+        }
+      }
+    },
+    {
+      "id": "parameter-infinity",
+      "input": {
+        "ruleId": "openfdd.zone-co2-hi",
+        "parameters": {
+          "co2_high_ratio": {
+            "float64Bits": "7ff0000000000000"
+          }
+        }
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/parameters/co2_high_ratio"
+        }
+      }
+    },
+    {
+      "id": "parameter-bool-not-numeric",
+      "input": {
+        "ruleId": "openfdd.zone-co2-hi",
+        "parameters": {
+          "co2_high_ratio": true
+        }
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/parameters/co2_high_ratio"
+        }
+      }
+    },
+    {
+      "id": "numeric-string-observation",
+      "cell": {
+        "role": "zone_air_co2",
+        "kind": "string",
+        "value": "0.002"
+      },
+      "expectedQuality": {
+        "valid": false,
+        "reason": "NON_NUMERIC"
+      },
+      "scope": "cell quality only, not a whole-result golden"
+    },
+    {
+      "id": "numeric-positive-inf-observation",
+      "cell": {
+        "role": "zone_air_co2",
+        "kind": "number",
+        "bits": "7ff0000000000000"
+      },
+      "expectedQuality": {
+        "valid": false,
+        "reason": "NON_FINITE"
+      },
+      "scope": "cell quality only"
+    },
+    {
+      "id": "numeric-null-observation",
+      "cell": {
+        "role": "zone_air_co2",
+        "kind": "missing"
+      },
+      "expectedQuality": {
+        "valid": false,
+        "reason": "NULL"
+      },
+      "scope": "cell quality only"
+    },
+    {
+      "id": "occupancy-kind-preserved",
+      "cells": [
+        {
+          "kind": "number",
+          "bits": "3ff0000000000000"
+        },
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "string",
+          "value": "1"
+        },
+        {
+          "kind": "string",
+          "value": "\u0000\ud800"
+        },
+        {
+          "kind": "missing"
+        }
+      ],
+      "expectedTransport": "same sequence, exact tags/bits/codepoints; no stringification/Boolean normalization"
+    },
+    {
+      "id": "canonical-zero-is-valid",
+      "cell": {
+        "role": "zone_air_co2",
+        "kind": "number",
+        "bits": "8000000000000000"
+      },
+      "expectedQuality": {
+        "valid": true,
+        "reason": null,
+        "retainedBits": "8000000000000000"
+      },
+      "expectedRawComparison": false,
+      "basis": "negativezero equalszero < literal0.001"
+    }
+  ]
+}

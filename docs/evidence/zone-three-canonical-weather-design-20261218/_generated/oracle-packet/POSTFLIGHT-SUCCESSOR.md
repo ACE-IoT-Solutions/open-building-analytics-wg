@@ -1,0 +1,5 @@
+# Source-only postflight successor2
+
+Actor-freeze1 stays immutable/unexecuted. Only runtime.py and worker.py change. Once numpy/pandas and their baseline state exist, preflight publishes them, guard and origins to a caller-owned holder before saving/validating the rest of setup or importing the helper. Worker finally uses that holder even when preflight never returns. It requires no new imports/retry/global setters in finally. Dependency origins are checked alongside existing policy state. Runtime postflight saves actual observations and a distinct verdict before policy/origin assertion. Worker records a distinct postflight-failure exception if observation/checking fails; any earlier worker-failure raw/JSON remains separately retained. If initialization never completed, the explicit uninitialized receipt makes that limitation visible; launcher still performs unconditional full byte/inventory post-custody.
+
+No source helper/input/witness/runtime inventory/conversion recipe/formula method changed. All20inputs and2vector helper entries remain HOLD pending Root review.

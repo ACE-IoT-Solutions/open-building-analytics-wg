@@ -1,0 +1,7 @@
+# Deferred source-only actor packet
+
+Four authored modules, under500lines each. Static AST parse only; no actor imported or executed. The original helper/source/20inputs/runtime manifest/method policy are byte-identical to reviewed proposal freeze1. runtime.py is newly handwritten observer code, not a zone implementation. common.py uses runtime mode of the resolved file plus exact symlink target, matching original runtime manifest semantics; packet files themselves must be regular nonaliases.
+
+Opaque conversion arguments and returned Results/errors/warnings precede projections. Failed serialization is labeled observer-opaque-serialization with no reexecution. Failed typed projection leaves opaque capture and worker-failure evidence. Whole returned Series are projected before shape checks. Only the two fixed Celsius helpers are callable; no original package/runner/zone imports. Positive import-guard controls are refused imports, not Source evaluations. Version/origin checks establish the declared original runtime, no broader provider exclusion. No science setters.
+
+Full7485 dependency paths and inventories rehashed before/after, including cache reads. Actual numpy/pandas options and warning filters compared only before/after this future epoch. Dynamic system libraries remain outside byte-closed portability guarantee. Worker/launcher source errors stop, finally runtime/packet post-custody still executes. First output absent and exclusive; no retry. Root review and explicit call GO still required.

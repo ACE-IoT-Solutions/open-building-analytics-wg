@@ -1,8 +1,9 @@
 # Full zone pipeline source review
 
-This is an unexecuted Source-profile implementation review for ZONE-CO2-HI, ZONE-RH
-and ZONE-TEMP-SP. It advances PY3 and C3; it does not establish canonical SI bindings,
-an installed public capability, complete domain fidelity or a passing scientific run.
+This records the initial Source-profile implementation review and subsequent 61-case
+qualification for ZONE-CO2-HI, ZONE-RH and ZONE-TEMP-SP. It advances PY3 and C3;
+it does not establish canonical SI bindings, an installed public capability or complete
+domain fidelity.
 The separate [raw predicate qualification](../zone-three-raw-qualification-20261218/README.md)
 does not qualify this complete pipeline.
 
