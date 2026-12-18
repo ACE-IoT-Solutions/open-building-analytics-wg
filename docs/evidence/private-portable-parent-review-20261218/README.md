@@ -19,3 +19,7 @@ ordinary conformance have not yet been performed in the retained root checkout.
 Exact archive and manifest hashes are in the two receipts. Custody verification
 alone does not promote cards, establish new scientific coverage, or complete the
 original workplans. All four sensor and seventeen SQL admissions remain pending.
+
+The later [independent saved-body review](../aircx-sql-parent-semantic-review-20261218/README.md)
+compares all 908 SQL scientific bodies to the original 454-case authority on both
+backends. It supplements archive custody without asserting production admission.
