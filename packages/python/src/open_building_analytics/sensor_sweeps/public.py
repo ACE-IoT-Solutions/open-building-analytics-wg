@@ -5,57 +5,8 @@ A positive scientific-card witness must be installed by the later reviewed
 admission step; an implemented label alone cannot enable this draft kernel.
 """
 
-import hashlib
-import json
-from pathlib import Path
-
-from .contracts import PATHS, POLICY, SweepError, profile, selection
-
-ADMISSION = Path(__file__).with_name("_source") / "admission.json"
-
-
-def preflight(rule_id: object, profile_id: object) -> str:
-    selected = selection(rule_id)
-    from ..cards import describe
-
-    try:
-        card = describe(selected)
-    except KeyError as error:
-        raise SweepError(
-            "not_implemented", "/ruleId", "Native sensor sweep is not admitted"
-        ) from error
-    capability = card.get("implementations", {}).get("python", {})
-    if (
-        not isinstance(capability, dict)
-        or type(capability.get("status")) is not str
-        or capability.get("status")
-        not in {
-            "implemented",
-            "verified",
-        }
-    ):
-        raise SweepError("not_implemented", "/ruleId", "Native sensor sweep is not admitted")
-    if capability.get("path") != PATHS[selected]:
-        raise SweepError(
-            "invalid_configuration",
-            "/card/implementations/python/path",
-            "Unexpected native source path",
-        )
-    if ADMISSION.is_symlink():
-        raise SweepError(
-            "invalid_configuration", "/card", "Admission witness aliases are forbidden"
-        )
-    witnesses = json.loads(ADMISSION.read_bytes())
-    protected = {
-        key: value for key, value in card.items() if key not in {"implementations", "revision"}
-    }
-    actual_hash = hashlib.sha256(
-        json.dumps(protected, sort_keys=True, allow_nan=False).encode()
-    ).hexdigest()
-    if witnesses.get(selected) != actual_hash:
-        raise SweepError("invalid_configuration", "/card", "Unqualified sensor scientific metadata")
-    profile(selected, profile_id)
-    return selected
+from .admission import preflight
+from .contracts import POLICY, SweepError
 
 
 def failure(profile_id: object, error: SweepError) -> dict:
