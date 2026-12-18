@@ -1,0 +1,88 @@
+{
+  "scope": "Frozen independent source/hand component proposal; NO observations or runtime bug claim",
+  "controls": [
+    {
+      "id": "positive-upper-zero",
+      "text": "0x0p2147483648",
+      "kind": "grammar-valid exact-zero hand property; Source runtime acceptance/errno hypothesis to observe",
+      "exactMath": "0",
+      "expectedScalarBitsIfAccepted": "0000000000000000",
+      "expectedTryDoubleHypothesis": "accepted signed zero",
+      "expectedOccupancyHypothesis": true
+    },
+    {
+      "id": "negative-upper-zero",
+      "text": "-0x0p2147483648",
+      "kind": "grammar-valid exact-zero hand property; Source runtime acceptance/errno hypothesis to observe",
+      "exactMath": "-0",
+      "expectedScalarBitsIfAccepted": "8000000000000000",
+      "expectedTryDoubleHypothesis": "accepted signed zero",
+      "expectedOccupancyHypothesis": true
+    },
+    {
+      "id": "positive-lower-zero",
+      "text": "+0x0p-2147483649",
+      "kind": "grammar-valid exact-zero hand property; Source runtime acceptance/errno hypothesis to observe",
+      "exactMath": "0",
+      "expectedScalarBitsIfAccepted": "0000000000000000",
+      "expectedTryDoubleHypothesis": "accepted signed zero",
+      "expectedOccupancyHypothesis": true
+    },
+    {
+      "id": "negative-fraction-zero",
+      "text": "-0x.000p-2147483649",
+      "kind": "grammar-valid exact-zero hand property; Source runtime acceptance/errno hypothesis to observe",
+      "exactMath": "-0",
+      "expectedScalarBitsIfAccepted": "8000000000000000",
+      "expectedTryDoubleHypothesis": "accepted signed zero",
+      "expectedOccupancyHypothesis": true
+    },
+    {
+      "id": "missing-exponent",
+      "text": "0x0p",
+      "kind": "malformed full-string syntax guard",
+      "expectedTryDoubleHypothesis": null,
+      "expectedOccupancyHypothesis": false
+    },
+    {
+      "id": "missing-exponent-digits",
+      "text": "0x0p+",
+      "kind": "malformed full-string syntax guard",
+      "expectedTryDoubleHypothesis": null,
+      "expectedOccupancyHypothesis": false
+    },
+    {
+      "id": "double-exponent-sign",
+      "text": "0x0p--2147483648",
+      "kind": "malformed full-string syntax guard",
+      "expectedTryDoubleHypothesis": null,
+      "expectedOccupancyHypothesis": false
+    },
+    {
+      "id": "trailing-junk",
+      "text": "0x0p2147483648x",
+      "kind": "malformed full-string syntax guard",
+      "expectedTryDoubleHypothesis": null,
+      "expectedOccupancyHypothesis": false
+    },
+    {
+      "id": "nonzero-overflow",
+      "text": "0x1p2147483648",
+      "kind": "nonzero range guard",
+      "handReason": "Nonzero result exceeds finite binary64 range.",
+      "expectedTryDoubleHypothesis": null,
+      "expectedOccupancyHypothesis": false
+    },
+    {
+      "id": "nonzero-underflow",
+      "text": "-0x1p-2147483649",
+      "kind": "nonzero range guard",
+      "handReason": "Nonzero result rounds to zero; governing PG catches ERANGE.",
+      "expectedTryDoubleHypothesis": null,
+      "expectedOccupancyHypothesis": false
+    }
+  ],
+  "sourceCalls": 0,
+  "nativeCalls": 0,
+  "fddCalls": 0
+}
