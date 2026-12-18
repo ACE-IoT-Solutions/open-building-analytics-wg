@@ -1,0 +1,258 @@
+{
+  "id": "openfdd.sched-1",
+  "family": "openfdd",
+  "title": "Unoccupied fan runtime inside the comfort band",
+  "revision": 2,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "openfdd-schedule-runtime-16b34032",
+      "locator": "sched1_unoccupied_runtime.sql:10–101; cookbook sched1:2119–2143; fan_status_on:988–990; parameters/sched-1.json; message-policy-v2; number-token-policy-v3; pg17-qualification",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Original handcases/sched-1.json; expanded-freeze/index/sched-1.json; metadata notes",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Upstream16b34032255f76fc4ff527c094c1b63f6f7085bd; hand c36a57b5; additive message f3de099 and number d76b676; original PG138d52c."
+  ],
+  "variants": [
+    "Other schedule/runtime cards share inputs but differ in proof, coverage and confirmation.",
+    "Pandas diagnostic variant differs; notes disclose source routes."
+  ],
+  "licenceNote": "Original MIT Open-FDD and PostgreSQL notices preserved. Original OBA teaching CC BY4.0; validation code MIT; no ASHRAE clause text.",
+  "equipment": [
+    "ahu",
+    "zone_other"
+  ],
+  "category": "schedule",
+  "applicability": {
+    "operatingStates": [
+      "Explicit own proof/occupancy only; no global operational gate or classifier."
+    ],
+    "requiredGates": [
+      "One equipment, site/tenant, cadence and binding witness; strictly increasing UTC microseconds."
+    ],
+    "limitations": "Draft educational source profile with native Python, Rust and R retrospective batch APIs; absent columns materialize typed NULL. Registry equipment kinds govern. No inferred occupancy, feeder proof, weather or automatic zone aggregation. Source errors remain source_execution; zero coverage is not health."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "schedule_runtime_occupancy_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "schedule_runtime_supply_fan_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_zone_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "comfort_high",
+      "label": "Zone comfort high",
+      "description": "Exact registry digits; inclusive range; slider step 0.277778 is display only. Source placeholder ZONE_T_HI; No quantization.",
+      "unit": "°C",
+      "default": 23.888889,
+      "min": 12.777778,
+      "max": 32.222222,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    },
+    {
+      "name": "comfort_low",
+      "label": "Zone comfort low",
+      "description": "Exact registry digits; inclusive range; slider step 0.277778 is display only. Source placeholder ZONE_T_LO; No quantization.",
+      "unit": "°C",
+      "default": 20.5555556,
+      "min": 10.0,
+      "max": 26.666667,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    },
+    {
+      "name": "confirm_seconds",
+      "label": "Confirm time",
+      "description": "Exact registry digits; inclusive range; slider step 300.0 is display only. Source placeholder CONFIRM_SECONDS; seconds/60 resolves renderer confirm_min. No quantization.",
+      "unit": "s",
+      "default": 1800.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "`sched1_unoccupied_runtime.sql:10–101`; pandas cookbook `sched1:2119–2143`; fan helper `fan_status_on:988–990`; renderer `render_rule.py:143–250`. U means occupancy text, trimmed/lowercased, is one of unoccupied, unocc, off, false, night, standby, setback, no; OR its try_double result is <=.05. Unrecognized non-null strings count as occupied. A null occupancy or fan immediately sets raw=false. Otherwise raw = (fan>.05) AND U AND (zone_temperature IS NULL OR low<=zone_temperature<=high). Temperature endpoints are inclusive. No zone column, all-null zone and one null zone row all use the no-zone fallback at those rows. The output covers **all h**, even rows with unknown occupancy/fan. This is time represented by valid samples, not sensor coverage. Fault seconds = sum h where confirmed; covered seconds = sum h; pct=100*fault/covered or null for zero denominator. Default confirm=1800 s, low=20.5555556 °C, high=23.888889 °C. Parameter ranges and default sources are frozen in parameters/sched-1.json."
+    ],
+    "cdlReason": "Portable CDL expressibility for the exact retrospective PostgreSQL profile has not been assessed; metadata only."
+  },
+  "math": {
+    "latex": "R_i=(f_i>0.05)\\land U_i\\land(T_i=\\mathrm{NULL}\\lor L\\le T_i\\le H)",
+    "symbols": [
+      {
+        "symbol": "occupancy_status",
+        "meaning": "Qualified own-equipment occupancy_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_occupancy_status"
+      },
+      {
+        "symbol": "supply_fan_operating_status",
+        "meaning": "Qualified own-equipment supply_fan_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_supply_fan_operating_status"
+      },
+      {
+        "symbol": "zone_air_temperature",
+        "meaning": "Qualified own-equipment zone_air_temperature; source wire adapter in role-bindings.json",
+        "unit": "°C",
+        "role": "schedule_runtime_zone_air_temperature"
+      },
+      {
+        "symbol": "comfort_high",
+        "meaning": "Zone comfort high",
+        "unit": "°C",
+        "parameter": "comfort_high"
+      },
+      {
+        "symbol": "comfort_low",
+        "meaning": "Zone comfort low",
+        "unit": "°C",
+        "parameter": "comfort_low"
+      },
+      {
+        "symbol": "confirm_seconds",
+        "meaning": "Confirm time",
+        "unit": "s",
+        "parameter": "confirm_seconds"
+      }
+    ]
+  },
+  "pipeline": {
+    "scheduleRuntime": {
+      "profileId": "openfdd-schedule-runtime-pg17.12-source-v1",
+      "sourceId": "SCHED-1"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      },
+      {
+        "name": "heldSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "countedSeconds",
+        "unit": "s"
+      }
+    ],
+    "summary": [
+      {
+        "name": "fault_hours",
+        "unit": "h"
+      },
+      {
+        "name": "covered_hours",
+        "unit": "h"
+      },
+      {
+        "name": "fault_pct",
+        "unit": "%"
+      }
+    ]
+  },
+  "summary": "Educational reference screening logic, not commissioned controls. A fan runs while explicit occupancy says unoccupied. A supplied zone temperature must be inside the comfort band; null temperature uses the base screen.",
+  "whyItMatters": "Unneeded fan runtime can waste energy. Review actual ventilation and comfort requirements before changing a schedule.",
+  "likelyCauses": [
+    "Check occupancy binding, optimum-start setup and fan override.",
+    "Compare the zone sensor and band to the served space."
+  ],
+  "falsePositiveNotes": [
+    "Commissioned service and valid overrides can explain operation.",
+    "Missingness is rule-specific; coverage does not establish physical health.",
+    "Source FLOAT8/NUMERIC and inclusive confirmation differ from a generic alarm delay."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.mmd"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.mmd"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.mmd"
+    }
+  ],
+  "workedExample": "original28-fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/schedule_runtime/public.py",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native source-profile API; independently qualified against original PostgreSQL observations and hand refusals. Card remains draft."
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/schedule_runtime/mod.rs",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native source-profile API; independently qualified against original PostgreSQL observations and hand refusals. Card remains draft."
+    },
+    "sql": {
+      "path": "packages/sql/schedule_runtime/rules/sched-1.sql",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native retrospective SQL with source-profile semantics; production conformance evidence is reported separately."
+    },
+    "r": {
+      "path": "packages/r/R/sched-1.R",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Handwritten native R batch screen with a per-rule teaching entry and shared native stages. Installed R 4.6.2 and R 4.5.3 qualification preserves the independent source cases and complete result envelopes; ordinary 97-rule, 3405-case regression passed on both versions. Educational reference screening, not commissioned controls; no streaming implementation."
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Check occupancy binding, optimum-start setup and fan override.",
+    "Compare the zone sensor and band to the served space."
+  ]
+}

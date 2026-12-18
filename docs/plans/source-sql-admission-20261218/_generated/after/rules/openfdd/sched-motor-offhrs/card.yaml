@@ -1,0 +1,331 @@
+{
+  "id": "openfdd.sched-motor-offhrs",
+  "family": "openfdd",
+  "title": "Motor runtime outside occupancy with satisfied zones",
+  "revision": 2,
+  "status": "draft",
+  "specVersion": "0.4.0",
+  "sources": [
+    {
+      "id": "openfdd-schedule-runtime-16b34032",
+      "locator": "sched_motor_offhrs.sql:21–128; cookbook:138–160; ranked helper:113–135; parameters/sched-motor-offhrs.json; message-policy-v2; number-token-policy-v3; pg17-qualification",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Original handcases/sched-motor-offhrs.json; expanded-freeze/index/sched-motor-offhrs.json; metadata notes",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Upstream16b34032255f76fc4ff527c094c1b63f6f7085bd; hand c36a57b5; additive message f3de099 and number d76b676; original PG138d52c."
+  ],
+  "variants": [
+    "Other schedule/runtime cards share inputs but differ in proof, coverage and confirmation.",
+    "Pandas diagnostic variant differs; notes disclose source routes."
+  ],
+  "licenceNote": "Original MIT Open-FDD and PostgreSQL notices preserved. Original OBA teaching CC BY4.0; validation code MIT; no ASHRAE clause text.",
+  "equipment": [
+    "ahu",
+    "chiller"
+  ],
+  "category": "schedule",
+  "applicability": {
+    "operatingStates": [
+      "Explicit own proof/occupancy only; no global operational gate or classifier."
+    ],
+    "requiredGates": [
+      "One equipment, site/tenant, cadence and binding witness; strictly increasing UTC microseconds."
+    ],
+    "limitations": "Draft educational source profile with native Python, Rust and R retrospective batch APIs; absent columns materialize typed NULL. Registry equipment kinds govern. No inferred occupancy, feeder proof, weather or automatic zone aggregation. Source errors remain source_execution; zero coverage is not health."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "schedule_runtime_chilled_water_pump_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      }
+    ],
+    "optional": [
+      {
+        "name": "schedule_runtime_chilled_water_pump_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_chiller_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_compressor_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_condenser_water_pump_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_cooling_tower_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_occupancy_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_pump_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_supply_fan_command",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_supply_fan_operating_status",
+        "quantityKind": "dimensionless",
+        "unit": "1"
+      },
+      {
+        "name": "schedule_runtime_zone_satisfied_fraction",
+        "quantityKind": "dimensionless",
+        "unit": "%"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirm_seconds",
+      "label": "Confirm time",
+      "description": "Exact registry digits; inclusive range; slider step 300.0 is display only. Source placeholder CONFIRM_SECONDS; seconds/60 resolves renderer confirm_min. No quantization.",
+      "unit": "s",
+      "default": 1800.0,
+      "min": 0.0,
+      "max": 3600.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    },
+    {
+      "name": "zone_sat_fraction",
+      "label": "Zones satisfied fraction",
+      "description": "Exact registry digits; inclusive range; slider step 0.05 is display only. Source placeholder ZONE_SAT_FRACTION; No quantization.",
+      "unit": "1",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 1.0,
+      "defaultSource": "openfdd-schedule-runtime-16b34032"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "`sched_motor_offhrs.sql:21–128`; cookbook `138–160`, ranked helper `113–135`. Choose the first non-null proof **per row**, not the first truthy value: fan status, pump status, chilled-water pump status, chiller status, compressor status; then fan command, chilled-water pump command, condenser-water pump command, tower fan command. Statuses and fan command are on >.05; the last three commands are on >.5. A proven OFF higher-priority role wins over a lower-priority ON role. No current/power or feeder proof appears in this rule. No proof gives unknown.",
+      "A_i = proof known AND occupancy non-null AND zone_satisfied_fraction non-null. raw_i = A_i AND proof_on AND U AND (zone_satisfied_fraction >= 100*zone_sat_fraction - 1e-9). U has SCHED-1's label/numeric rule. Unknown strings count occupied and assessed. The 1e-9 guard is percent units, not fractions. Default fraction=.5, confirm=1800 s. Do not silently convert a supplied .5 satisfied share to 50: source input is percent. Streak E uses physical h in the SQL before final masking; an unassessed row has raw=false, so it cannot carry a true streak. Counted seconds=h*A; fault seconds=counted*confirmed. Unknown rows reduce the denominator; all unknown gives fault_hours=0, covered_hours=0, fault_pct=null. Occupied or proven OFF but known rows remain counted healthy time. Derived zone satisfaction must identify band, included zones, missing-zone treatment, AHU feeder relationship (or plant/site scope), timestamps and aggregation custody. The absent commented SQL analytics path cannot supply these facts automatically."
+    ],
+    "cdlReason": "Portable CDL expressibility for the exact retrospective PostgreSQL profile has not been assessed; metadata only."
+  },
+  "math": {
+    "latex": "A_i=[O_i,U_i,z_i\\ne\\mathrm{NULL}],\\quad R_i=A_i\\land O_i\\land U_i\\land(z_i\\ge100q-10^{-9})",
+    "symbols": [
+      {
+        "symbol": "chilled_water_pump_command",
+        "meaning": "Qualified own-equipment chilled_water_pump_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chilled_water_pump_command"
+      },
+      {
+        "symbol": "chilled_water_pump_operating_status",
+        "meaning": "Qualified own-equipment chilled_water_pump_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chilled_water_pump_operating_status"
+      },
+      {
+        "symbol": "chiller_operating_status",
+        "meaning": "Qualified own-equipment chiller_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_chiller_operating_status"
+      },
+      {
+        "symbol": "compressor_operating_status",
+        "meaning": "Qualified own-equipment compressor_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_compressor_operating_status"
+      },
+      {
+        "symbol": "condenser_water_pump_command",
+        "meaning": "Qualified own-equipment condenser_water_pump_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_condenser_water_pump_command"
+      },
+      {
+        "symbol": "cooling_tower_fan_command",
+        "meaning": "Qualified own-equipment cooling_tower_fan_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_cooling_tower_fan_command"
+      },
+      {
+        "symbol": "occupancy_status",
+        "meaning": "Qualified own-equipment occupancy_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_occupancy_status"
+      },
+      {
+        "symbol": "pump_operating_status",
+        "meaning": "Qualified own-equipment pump_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_pump_operating_status"
+      },
+      {
+        "symbol": "supply_fan_command",
+        "meaning": "Qualified own-equipment supply_fan_command; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_supply_fan_command"
+      },
+      {
+        "symbol": "supply_fan_operating_status",
+        "meaning": "Qualified own-equipment supply_fan_operating_status; source wire adapter in role-bindings.json",
+        "unit": "1",
+        "role": "schedule_runtime_supply_fan_operating_status"
+      },
+      {
+        "symbol": "zone_satisfied_fraction",
+        "meaning": "Qualified own-equipment zone_satisfied_fraction; source wire adapter in role-bindings.json",
+        "unit": "%",
+        "role": "schedule_runtime_zone_satisfied_fraction"
+      },
+      {
+        "symbol": "confirm_seconds",
+        "meaning": "Confirm time",
+        "unit": "s",
+        "parameter": "confirm_seconds"
+      },
+      {
+        "symbol": "zone_sat_fraction",
+        "meaning": "Zones satisfied fraction",
+        "unit": "1",
+        "parameter": "zone_sat_fraction"
+      }
+    ]
+  },
+  "pipeline": {
+    "scheduleRuntime": {
+      "profileId": "openfdd-schedule-runtime-pg17.12-source-v1",
+      "sourceId": "SCHED-MOTOR-OFFHRS"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "1"
+      },
+      {
+        "name": "confirmed",
+        "unit": "1"
+      },
+      {
+        "name": "heldSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "countedSeconds",
+        "unit": "s"
+      }
+    ],
+    "summary": [
+      {
+        "name": "fault_hours",
+        "unit": "h"
+      },
+      {
+        "name": "covered_hours",
+        "unit": "h"
+      },
+      {
+        "name": "fault_pct",
+        "unit": "%"
+      }
+    ]
+  },
+  "summary": "Educational reference screening logic, not commissioned controls. An own motor runs while explicit occupancy is unoccupied and the supplied satisfied-zone share reaches its threshold. Unknown proof, occupancy or satisfaction removes that interval from coverage.",
+  "whyItMatters": "The comfort qualifier can guide investigation of schedule opportunities. Incorrect zone aggregation can mislead the screen.",
+  "likelyCauses": [
+    "Inspect motor overrides, occupancy and the actual serving relationship.",
+    "Audit zone satisfaction band, numerator, denominator, missing-zone policy and timestamp alignment."
+  ],
+  "falsePositiveNotes": [
+    "Commissioned service and valid overrides can explain operation.",
+    "Missingness is rule-specific; coverage does not establish physical health.",
+    "Source FLOAT8/NUMERIC and inclusive confirmation differ from a generic alarm delay."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.mmd"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.mmd"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.mmd"
+    }
+  ],
+  "workedExample": "original28-fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/schedule_runtime/public.py",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native source-profile API; independently qualified against original PostgreSQL observations and hand refusals. Card remains draft."
+    },
+    "rust": {
+      "path": "packages/rust/crates/oba-rules/src/schedule_runtime/mod.rs",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native source-profile API; independently qualified against original PostgreSQL observations and hand refusals. Card remains draft."
+    },
+    "sql": {
+      "path": "packages/sql/schedule_runtime/rules/sched-motor-offhrs.sql",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Native retrospective SQL with source-profile semantics; production conformance evidence is reported separately."
+    },
+    "r": {
+      "path": "packages/r/R/sched-motor-offhrs.R",
+      "status": "implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Handwritten native R batch screen with a per-rule teaching entry and shared native stages. Installed R 4.6.2 and R 4.5.3 qualification preserves the independent source cases and complete result envelopes; ordinary 97-rule, 3405-case regression passed on both versions. Educational reference screening, not commissioned controls; no streaming implementation."
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "expressible": true,
+      "reason": null,
+      "notes": "Metadata only; native integration and independent conformance admission are separate."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Inspect motor overrides, occupancy and the actual serving relationship.",
+    "Audit zone satisfaction band, numerator, denominator, missing-zone policy and timestamp alignment."
+  ]
+}
