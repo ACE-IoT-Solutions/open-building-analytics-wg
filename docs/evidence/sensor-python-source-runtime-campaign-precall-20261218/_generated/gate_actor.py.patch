@@ -1,0 +1,24 @@
+--- qualified/gate_actor.py
++++ proposed/gate_actor.py
+@@ -38,8 +38,19 @@
+     site = args.site.resolve()
+     package = site / "open_building_analytics"
+     assert site.is_relative_to(Path("/tmp").resolve())
+-    marker = json.loads((site / "OWNED-DISPOSABLE-METADATA-CLONE.json").read_bytes())
+-    assert marker == {"owner": "sensor-python-gate-metadata-controls", "immutableOriginal": False}
++    if args.fixture == "registered-positive":
++        marker = json.loads((site / "OWNED-DISPOSABLE-METADATA-CLONE.json").read_bytes())
++        assert marker == {
++            "owner": "sensor-python-gate-metadata-controls",
++            "immutableOriginal": False,
++        }
++    else:
++        # Read-only default controls use no physical mutation or clone marker.
++        assert all(
++            row["variant"] == "unregistered-default"
++            for row in json.loads(args.controls.read_bytes())["cases"]
++            if row["fixture"] == args.fixture
++        )
+     assert hashlib.sha256(args.controls.read_bytes()).hexdigest() == CONTROLS_SHA
+     assert sys.flags.safe_path and sys.flags.no_site and sys.flags.dont_write_bytecode
+     assert sys.flags.hash_randomization == 0
