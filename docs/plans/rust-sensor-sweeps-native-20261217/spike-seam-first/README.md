@@ -26,7 +26,7 @@ all7,807 safe unique regular members independently streamed against size/mode/SH
 by the author. Full source4542files and74dependency packages/3036files are
 included once, with exact historical source variants/mappings and actual binary
 copies. Runtime/compiler/SDK/system/protectedCW inventories are referenced,
-not copied as wholeOS or unrelated proofs. Parent whole-archive review is pending.
+not copied as wholeOS or unrelated proofs. Root subsequently verified the full archive, as recorded below.
 
 Full manifest is losslessly compressed here, with archive pins, source observers,
 first saved-check syntax error, exact parent reviewers/receipts and compiler/
@@ -35,3 +35,5 @@ numeric23/preparation8/alignment11/comparison25 proof epochs are not replayed or
 duplicated. No Source evaluator, API124, unrelated native test/listing or report
 refresh was run. Next work must connect the missing nullable arithmetic, role/
 proof/limit owners and complete runner/public boundary before fullsensor claims.
+
+Root independently streamed the complete sealed archive after sealing: all 7,807 safe regular members (7,806 payloads plus the manifest) matched names, lengths, modes and hashes. The [archive review receipt](_generated/parent/plain-archive/receipt.json) records this saved-only verification. No scientific calls or full-pipeline qualification were added.
