@@ -47,3 +47,9 @@ Sources: [pinned API](https://docs.rs/allocation-counter/0.8.1/allocation_counte
 [versioned crate](https://crates.io/crates/allocation-counter/0.8.1). Exact archive/source/license
 pins and external original download are retained in _generated/profiler-audit.json. This is not
 a successful MSRV/count claim until actual first compilation/control results are saved.
+
+Pre-execution closure correction: original inputs.json assumed id→folder for flatline and
+recorded0cases there (source-only preparation defect, before any implementation/native run).
+The active frozen index is inputs-v2.json, using the exact existing CLI mapping
+oba.sensor.flatline→rules/oba/sensor-flatline and requiring >=7cases for EACH16rules. Original
+first index remains unchanged; only exact missing existing card/vector bytes were added.
