@@ -1,0 +1,30 @@
+--- 80dc/consumer_observer.py
++++ origin-fixed/consumer_observer.py
+@@ -16,7 +16,7 @@
+     )
+     parser.add_argument("--go", required=True)
+     args = parser.parse_args()
+-    assert args.go == "ROOT_REVIEWED_CURRENT_CORRECTED_CONSUMER"
++    assert args.go == "ROOT_REVIEWED_NAMESPACE_FIXED_PROFILE"
+     plan = json.loads((HERE / "_generated/plan.json").read_bytes())
+     target = Path(plan["target"])
+     runtime = Path(plan["runtimeRoot"])
+@@ -59,14 +59,12 @@
+         sys.setprofile(None)
+         sys.settrace(None)
+         observer.close()
+-        origins = {
+-            name: str(getattr(module, "__file__", ""))
+-            for name, module in sys.modules.items()
+-            if name.startswith("open_building_analytics")
+-        }
++        from origin_observer import record_origins, validate_origins
++
++        origins = record_origins(sys.modules)
+         (output / "sdk-origins.json").write_text(json.dumps(origins, indent=2) + "\n")
+     assert not observer.pending and observer.count == len(expected["membership"])
+-    assert all(Path(path).is_relative_to(site) for path in origins.values() if path)
++    validate_origins(origins, site)
+     report = json.loads((output / "report.json").read_bytes())
+     assert [
+         {"ruleId": row["ruleId"], "caseId": row["caseId"]} for row in report["results"]
