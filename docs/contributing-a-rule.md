@@ -4,12 +4,16 @@ Start with one card, independent vectors and one native implementation. The othe
 may remain explicitly unimplemented. A green language cell is separate from content review status;
 one implemented language does not qualify a card for overall `verified` status.
 
-The current evaluator supports three handwritten kernels, not arbitrary execution of a card's
-logic tree. This guide describes the actual registration points. It uses a **hypothetical**
+Native kernels and stages are registered explicitly; a card's logic tree does not automatically
+execute a new rule. Source families also have separate batch contracts. This guide describes the
+registration points for a simple canonical Python contribution. It uses a **hypothetical**
 `oba.ahu.pressure-above-limit` Python contribution; that rule is not an existing catalog entry.
 It screens pressure above an author-chosen limit and makes no ASHRAE claim. Use Python 3.13,
 uv, Rust through rustup, and Node.js 22 or later. Complete the [portal setup](../web/README.md#setup)
 for the pinned wasm-pack tool, WASM target, npm dependencies and Chromium before the full web gate.
+The [complete unregistered walkthrough](examples/contributor-rule/README.md) includes the card,
+hand vectors and handwritten predicate. Its helper exports a private project and applies the four
+Python edits below; it never registers the tutorial in this repository's catalog.
 
 ## 1. Propose and establish the witness
 
@@ -188,11 +192,26 @@ The following are the actual integration points, not generated code:
 
 | Language | Required registration and implementation changes |
 |---|---|
-| Rust | Add a handwritten module under [oba-rules/src/rules](../packages/rust/crates/oba-rules/src/rules/mod.rs) and export it. Add the card directory to [build.rs](../packages/rust/crates/oba-rules/build.rs). Add explicit predicate/preprocessing and diagnostic handling in [core/mod.rs](../packages/rust/crates/oba-rules/src/core/mod.rs), including its diagnostic-name initialization. Add the id-to-vector-folder mapping in [oba-cli](../packages/rust/crates/oba-cli/src/main.rs); its current fallback is flatline-specific. Test both batch and `State::step` outputs, then rebuild WASM if browser evaluation is intended. |
+| Rust | Add and export a handwritten module under [oba-rules/src/rules](../packages/rust/crates/oba-rules/src/rules/mod.rs). For a new shared-fold kind, update [settings](../packages/rust/crates/oba-rules/src/core/settings.rs), [core](../packages/rust/crates/oba-rules/src/core/mod.rs) and the [prepared API](../packages/rust/crates/oba-rules/src/prepared/mod.rs) as needed. Independent-window and source families have their own dispatch. Extend the explicit CLI vector-folder mapping in [main.rs](../packages/rust/crates/oba-cli/src/main.rs); an unknown claimed kernel fails. Synchronize the crate-local metadata bundle with `uv run python scripts/sync_rust_package.py`, rather than editing generated bundle files or adding checkout reads to `build.rs`. Test batch, public streaming support and prepared support according to the contract each actually exposes. Rebuild WASM if browser evaluation is intended. |
 | SQL | Add native `.inputs.sql` and `.sql` files under `packages/sql/rules/`, following the [SQL contract](../packages/sql/README.md). Register the id/path in `RULES` in [harness/run.py](../packages/sql/harness/run.py), plus any new transport columns in `ROLES` and `PARAMETERS`. Keep predicate logic in SQL, not the Python harness. Verify the identical SQL on DuckDB and PostgreSQL; the matrix requires both. |
 
-R, Axon and CDL currently have no runnable rule implementation or conformance adapter. Starting
-one of those languages requires its planned harness first; an empty package directory is not support.
+R, Axon and CDL also have working native implementations and maintained conformance producers;
+their coverage differs by family. They are not empty scaffolds. For contributions in those languages:
+
+- [R](../packages/r/README.md): write the native predicate and register its actual API/dispatch
+  under `packages/r/R/`. Synchronize packaged cards with `packages/r/tools/sync-cards.R`, then run
+  native tests, package checks and the conformance producer on the pinned current/previous runtimes.
+- [Axon](../packages/axon/README.md): write numerical functions in `packages/axon/src/`, register
+  the actual harness/family route and regenerate trusted bindings/Xeto metadata. The generator
+  copies authored numerical bodies; it does not invent predicates. Build and run on pinned Haxall.
+- [CDL](../packages/cdl/README.md): extend the typed compiler and explicit admission contract where
+  required. Generated elementary-block graphs execute the numerical rule. Validate generated
+  graphs with the pinned independent CLI and compare complete declared outputs. Mathematical
+  expressibility alone does not admit an unimplemented execution profile.
+
+Do not adapt a retrospective source family by projecting its full response into this tutorial's
+canonical series. Preserve its named profile, input/binding gates, complete output and independent
+source vectors. The language package's README and family contract define that integration path.
 
 ## 5. Publish truthful page capabilities
 
@@ -212,9 +231,10 @@ The published conformance matrix separately reports current verification; deploy
 that evidence before building the portal. Check the new page's static worked example and language
 gaps, and use existing `web/browser/` tests when changing capability handling.
 
-For a Python-only addition, leave Rust's compiled card list and SQL's `RULES` unchanged. Their
-runners continue to test the implementations they actually provide; the new rule's cells remain
-`not implemented`. Rust does not discover arbitrary new cards automatically. The browser native-vector
+For a Python-only addition, leave Rust's kernel/CLI dispatch and SQL's `RULES` unchanged, while
+synchronizing copied catalog metadata. Their runners continue to test the implementations they
+actually provide; the new rule's cells remain `not implemented`. The Rust bundle discovers card
+metadata through its synchronization tool, but that does not create a native kernel. The browser native-vector
 selector uses the same Rust path/status admission rule; it excludes absent implementations, but a
 card claiming Rust is still evaluated and fails if its kernel was not compiled or gives wrong results.
 
@@ -235,8 +255,12 @@ uv run pytest packages/python/tests/core
 uv run ruff format packages/python/src/open_building_analytics/engine.py packages/python/src/open_building_analytics/rules/oba/ahu/pressure_above_limit.py scripts/vectors/mutants.py
 ```
 
-After the rule works, regenerate the **complete** reports. Adding or changing any card or vector
+After the rule works, synchronize the Rust bundle and R card/source mirrors, then regenerate the
+**complete** reports. Adding or changing any card or vector
 invalidates every language's previous corpus digest, even if only one language implements the rule.
+Existing R, Axon and CDL reports also become stale: `make conformance` does not refresh those
+three producers. Use the package setup instructions above and record each actual runtime. A
+passing old report or a narrower smoke check must not be relabeled as a new package qualification.
 Use a disposable PostgreSQL database and set its DSN. If Docker is available, this optional service
 matches CI's PostgreSQL major version without changing an existing database:
 
@@ -252,7 +276,15 @@ service, substitute the role/database/port that actually exist rather than assum
 
 ```sh
 export OBA_POSTGRES_DSN=postgresql://oba:oba@localhost:55432/oba
-make lint test cards conformance
+uv run python scripts/sync_rust_package.py
+Rscript packages/r/tools/sync-cards.R .
+make lint test cards
+OBA_RULE_R_LIB="$(mktemp -d /tmp/oba-rule-r-lib.XXXXXX)"
+R CMD INSTALL --library="$OBA_RULE_R_LIB" packages/r
+R_LIBS="$OBA_RULE_R_LIB${R_LIBS:+:$R_LIBS}" Rscript packages/r/conformance/run.R --root . --rules '*' --out conformance/results/r.json
+make axon
+make cdl OBA_CDL_CLI=/tmp/oba-cdl-cli/bin/cdl
+make conformance
 npm --prefix web run content
 make web
 ```
@@ -260,9 +292,19 @@ make web
 If you started the optional container, stop it afterward with `docker stop oba-rule-postgres`.
 A system PostgreSQL installation is also suitable; use its own disposable database and DSN.
 
-`make conformance` runs Python, native Rust, DuckDB and the PostgreSQL portability check, then builds
+The commands assume the package toolchains and dependencies are installed, including the pinned
+CDL CLI described in its README. The R library is private to this contribution, while existing
+dependency libraries remain searchable. Its ordinary producer does not replace the required
+current/previous-runtime package checks. Retain the current R report under
+`conformance/results/r.json`; its previous-runtime report stays separate. If using an isolated
+container context, verify its synchronized source digest equals the intended repository root
+before promoting the report. Run R metadata synchronization for that root before building it.
+
+`make conformance` runs Python, native Rust, DuckDB and the PostgreSQL portability check, refreshes
+the maintained Python/Rust named-profile reports and then builds
 [conformance.json](../web/public/conformance.json) and [the matrix](../conformance/matrix.md).
-It does not fabricate adapters for missing languages. The matrix artifacts are written before
+It consumes the R, Axon and CDL reports already present. It does not fabricate adapters for
+missing implementations. The matrix artifacts are written before
 failure: any `failing` cell gives a nonzero exit, while honest missing/inexpressible language gaps
 remain successful. The Python runner skips declared `not_implemented` cards but does not skip an
 unknown id that claims an implementation. For targeted package commands, see

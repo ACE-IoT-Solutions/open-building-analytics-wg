@@ -1,0 +1,257 @@
+{
+  "id": "oba.ahu.pressure-above-limit",
+  "family": "oba",
+  "title": "Tutorial: pressure above an authored limit",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "oba-original",
+      "locator": "docs/contributing-a-rule.md sections2-3; hypothetical tutorial and independent hand worksheet",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [],
+  "variants": [],
+  "licenceNote": "Original educational tutorial, MIT code and CC BY4.0 prose/figures. No standard threshold or field diagnosis.",
+  "equipment": [
+    "AHU"
+  ],
+  "category": "sensor",
+  "applicability": {
+    "operatingStates": [
+      "all-known"
+    ],
+    "requiredGates": [
+      "supply_fan_operating_status > 0.05"
+    ],
+    "limitations": "Unregistered tutorial only. The 500Pa limit is an authored arithmetic example, not a commissioned setting, equipment diagnosis or ASHRAE default."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "discharge_air_static_pressure",
+        "quantityKind": "pressure",
+        "unit": "Pa"
+      },
+      {
+        "name": "supply_fan_operating_status",
+        "quantityKind": "status",
+        "unit": "1"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "limit",
+      "label": "Authored pressure limit",
+      "description": "Tutorial comparison threshold; select a justified site-specific limit before any field use.",
+      "unit": "Pa",
+      "default": 500,
+      "min": 0,
+      "max": 5000,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Confirmation duration",
+      "description": "Elapsed continuous true time before confirmation.",
+      "unit": "s",
+      "default": 120,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "holdoffSeconds",
+      "label": "Startup holdoff",
+      "description": "Elapsed proven-running time withheld after startup.",
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "maxGapSeconds",
+      "label": "Maximum held interval",
+      "description": "Longer intervals contribute no held duration and reset the streak.",
+      "unit": "s",
+      "default": 3600,
+      "min": 1,
+      "max": 86400,
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "coverageFloor",
+      "label": "Minimum coverage fraction",
+      "description": "Required assessed share of active time.",
+      "unit": "1",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "defaultSource": "oba-original"
+    }
+  ],
+  "logic": {
+    "kind": "expression",
+    "expression": {
+      "op": "gt",
+      "args": [
+        {
+          "role": "discharge_air_static_pressure"
+        },
+        {
+          "parameter": "limit"
+        }
+      ]
+    }
+  },
+  "math": {
+    "latex": "p_d > p_{lim}",
+    "symbols": [
+      {
+        "symbol": "p_d",
+        "meaning": "Current discharge static pressure",
+        "unit": "Pa",
+        "role": "discharge_air_static_pressure"
+      },
+      {
+        "symbol": "p_{lim}",
+        "meaning": "Authored pressure limit",
+        "unit": "Pa",
+        "parameter": "limit"
+      }
+    ]
+  },
+  "pipeline": {
+    "runProof": {
+      "statusRole": "supply_fan_operating_status",
+      "threshold": 0.05
+    },
+    "holdoff": {
+      "secondsParameter": "holdoffSeconds"
+    },
+    "smoothing": {
+      "roles": [],
+      "secondsParameter": null
+    },
+    "confirmation": {
+      "secondsParameter": "confirmationSeconds"
+    },
+    "coverageFloor": {
+      "fractionParameter": "coverageFloor"
+    },
+    "maxGap": {
+      "secondsParameter": "maxGapSeconds"
+    }
+  },
+  "outputs": {
+    "series": [
+      {
+        "name": "raw",
+        "unit": "boolean-or-null"
+      },
+      {
+        "name": "confirmed",
+        "unit": "boolean-or-null"
+      }
+    ],
+    "summary": [
+      {
+        "name": "status",
+        "unit": "enum"
+      },
+      {
+        "name": "reason",
+        "unit": "code-or-null"
+      },
+      {
+        "name": "faultSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "coveredSeconds",
+        "unit": "s"
+      },
+      {
+        "name": "activeSeconds",
+        "unit": "s"
+      }
+    ]
+  },
+  "summary": "Hypothetical contributor exercise: assess pressure above an authored limit while fan run proof is present.",
+  "whyItMatters": "A small exact example shows registration, boundary evidence and elapsed confirmation without assigning a physical diagnosis.",
+  "likelyCauses": [
+    "This example identifies an exceeded threshold only; sensor, reference and operating context need investigation."
+  ],
+  "falsePositiveNotes": [
+    "The illustrative500Pa threshold is not a site recommendation.",
+    "Missing or unproven-running evidence remains unknown, never healthy."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "vectors/fault/expected.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "path": "packages/python/src/open_building_analytics/rules/oba/ahu/pressure_above_limit.py",
+      "status": "implemented",
+      "notes": "Private tutorial checkout only; this is not a registered OBA rule.",
+      "expressible": true,
+      "reason": null
+    },
+    "rust": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Private tutorial checkout only; this is not a registered OBA rule.",
+      "expressible": true,
+      "reason": null
+    },
+    "sql": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Private tutorial checkout only; this is not a registered OBA rule.",
+      "expressible": true,
+      "reason": null
+    },
+    "r": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Private tutorial checkout only; this is not a registered OBA rule.",
+      "expressible": true,
+      "reason": null
+    },
+    "axon": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Private tutorial checkout only; this is not a registered OBA rule.",
+      "expressible": true,
+      "reason": null
+    },
+    "cdl": {
+      "path": null,
+      "status": "not_implemented",
+      "notes": "Private tutorial checkout only; this is not a registered OBA rule.",
+      "expressible": true,
+      "reason": null
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Verify signal, units, fan proof and the intended site threshold before interpreting any real trend."
+  ]
+}

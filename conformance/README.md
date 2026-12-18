@@ -37,9 +37,11 @@ See the [R](../packages/r/README.md), [Axon](../packages/axon/README.md) and
 metadata must be synchronized, Axon requires its pinned runtime and compiled library, and CDL
 requires its generated execution artifacts. CI imports their actual reports from their package
 jobs; `make conformance` refreshes Python, Rust and both SQL engines, then runs
-`make conformance-profiles` before rebuilding the matrix with all six named-profile reports.
+`make conformance-profiles` before rebuilding the matrix with the maintained named-profile reports.
 The profile target runs Python and Rust for the registered SZVAV, minimum outdoor air and
-chilled water contracts. PostgreSQL must be available through `OBA_POSTGRES_DSN` for the full
+chilled water contracts. It also checks condenser-water public availability and refreshes its
+Python/Rust reports when admitted; those are separate from global source-rule cells. The current
+four profile pairs total eight reports. PostgreSQL must be available through `OBA_POSTGRES_DSN` for the full
 target; the profile target alone does not require a database.
 These seven reports represent six language columns. Native coverage differs by family and engine;
 the [matrix](matrix.md) is authoritative. In particular, Source PostgreSQL profiles do not imply
