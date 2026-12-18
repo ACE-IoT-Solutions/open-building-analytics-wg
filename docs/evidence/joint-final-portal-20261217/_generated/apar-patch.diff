@@ -1,0 +1,46 @@
+--- before/apar-metadata.spec.ts
++++ after/apar-metadata.spec.ts
+@@ -10,7 +10,7 @@
+     JSON.parse(readFileSync(resolve(directory, name, "card.yaml"), "utf8")),
+   );
+ 
+-test("all 28 APAR draft definitions expose native Python/Rust/R/Axon and explicit remaining gaps", async ({
++test("all 28 APAR draft definitions expose native Python/Rust/SQL/R/Axon and explicit remaining gaps", async ({
+   page,
+ }) => {
+   test.setTimeout(120000);
+@@ -29,9 +29,13 @@
+     for (const [language, implementation] of Object.entries(
+       card.implementations,
+     ) as [string, { status: string; path: string | null }][]) {
+-      if (["python", "rust", "r", "axon"].includes(language)) {
++      if (["python", "rust", "sql", "r", "axon"].includes(language)) {
+         expect(implementation.status).toBe("implemented");
+         expect(implementation.path).not.toBeNull();
++        if (language === "sql")
++          expect(implementation.path).toBe(
++            `packages/sql/apar/rules/${card.id.slice("apar.".length)}.sql`,
++          );
+       } else {
+         expect(implementation.status).toBe("not_implemented");
+         expect(implementation.path).toBeNull();
+@@ -106,7 +110,7 @@
+     apar.every(
+       (rule: { verifiedLanguages: string[] }) =>
+         JSON.stringify([...rule.verifiedLanguages].sort()) ===
+-        JSON.stringify(["axon", "python", "r", "rust"]),
++        JSON.stringify(["axon", "python", "r", "rust", "sql"]),
+     ),
+   ).toBe(true);
+   await page.goto("/#rules");
+@@ -116,6 +120,10 @@
+   await page
+     .getByLabel("Vector-verified language", { exact: true })
+     .selectOption("python");
++  await expect(page.locator(".catalog-cards article")).toHaveCount(28);
++  await page
++    .getByLabel("Vector-verified language", { exact: true })
++    .selectOption("sql");
+   await expect(page.locator(".catalog-cards article")).toHaveCount(28);
+   await page
+     .getByLabel("Vector-verified language", { exact: true })

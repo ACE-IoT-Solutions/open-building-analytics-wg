@@ -1,0 +1,651 @@
+{
+  "id": "openfdd.cw-apr-1",
+  "family": "openfdd",
+  "title": "Cooling-water approach with tower-fan evidence",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "Git16b34032255f76fc4ff527c094c1b63f6f7085bd: open_fdd/rules/cookbook_catalog.py primary cw_apr/cw_fan_excess/cw_opt, runner/base/operational_gate/run_proof/weather/quality and official parity adapter; exact file pins in source authority.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Independent first seven-kind hand21; original25/default49/full83 CW36 remain disjoint exact source witnesses.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Pinned original official pandas policy: quality normalization OFF, assessment ON; CHILLER→CHW_PLANT analysis context."
+  ],
+  "variants": [],
+  "licenceNote": "Original Open-FDD witnesses retain MIT. Native handwritten code MIT; original OBA teaching prose and figures CC BY4.0.",
+  "equipment": [
+    "chiller",
+    "cooling-tower",
+    "condenser-water-plant"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Source evidence gates; no caller-supplied operating state or inferred canonical state."
+    ],
+    "requiredGates": [
+      "Explicit commissioned analysis-boundary/point/unit/source-provenance bindings.",
+      "APR/FAN need a known whole-column fan-command alternative; OPT does not require fan evidence.",
+      "Required wet-bulb context may be supplied or derived through the declared DB/RH/weather path."
+    ],
+    "limitations": "Source sample screening, not canonical three-state controls. All implementations remain unavailable. Numeric fan command is not a95percent full-speed assertion."
+  },
+  "roles": {
+    "required": [
+      {
+        "quantityKind": "temperature",
+        "unit": "K",
+        "name": "condenser_water_primary_supply_condenser_water_temperature"
+      },
+      {
+        "quantityKind": "temperature",
+        "unit": "K",
+        "name": "condenser_water_primary_weather_service_air_wet_bulb_temperature"
+      }
+    ],
+    "optional": [
+      {
+        "quantityKind": "temperature",
+        "unit": "K",
+        "name": "condenser_water_primary_weather_service_air_temperature"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_weather_service_air_relative_humidity"
+      },
+      {
+        "quantityKind": "temperature",
+        "unit": "K",
+        "name": "condenser_water_primary_weather_service_air_dew_point_temperature"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_cooling_tower_fan_command"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_supply_fan_command"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_supply_fan_operating_status"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_fan_speed_feedback"
+      },
+      {
+        "quantityKind": "electricCurrent",
+        "unit": "A",
+        "name": "condenser_water_primary_fan_current"
+      },
+      {
+        "quantityKind": "power",
+        "unit": "W",
+        "name": "condenser_water_primary_fan_power"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_pump_operating_status"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_chilled_water_pump_operating_status"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_hw_pump_status"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_chiller_operating_status"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_compressor_operating_status"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_pump_speed_feedback"
+      },
+      {
+        "quantityKind": "electricCurrent",
+        "unit": "A",
+        "name": "condenser_water_primary_pump_current"
+      },
+      {
+        "quantityKind": "electricCurrent",
+        "unit": "A",
+        "name": "condenser_water_primary_chiller_electric_current"
+      },
+      {
+        "quantityKind": "power",
+        "unit": "W",
+        "name": "condenser_water_primary_pump_power"
+      },
+      {
+        "quantityKind": "power",
+        "unit": "W",
+        "name": "condenser_water_primary_chiller_electric_power"
+      },
+      {
+        "quantityKind": "volumeFlowRate",
+        "unit": "m3/s",
+        "name": "condenser_water_primary_chilled_water_volume_flow_rate"
+      },
+      {
+        "quantityKind": "volumeFlowRate",
+        "unit": "m3/s",
+        "name": "condenser_water_primary_water_flow"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_pump_cmd"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_chilled_water_pump_command"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_hw_pump_cmd"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_equipment_enable"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_operating_status"
+      },
+      {
+        "quantityKind": "dimensionless",
+        "unit": "1",
+        "name": "condenser_water_primary_condenser_water_pump_command"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "pollSeconds",
+      "label": "Declared cadence",
+      "unit": "s",
+      "default": 300,
+      "min": 5e-324,
+      "description": "Canonical cadence positive; source adapter retains explicit source max(poll,1) startup branch.",
+      "defaultSource": "openfdd-5.1.0",
+      "max": 1.7976931348623157e+308
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Confirmation",
+      "unit": "s",
+      "default": 900,
+      "min": -1.7976931348623157e+308,
+      "description": "Source current forward hold contributes before comparison. Source minute adapter remains distinct.",
+      "defaultSource": "openfdd-5.1.0",
+      "max": 1.7976931348623157e+308
+    },
+    {
+      "name": "startupSeconds",
+      "label": "Physical-proof startup",
+      "unit": "s",
+      "default": 600,
+      "min": -1.7976931348623157e+308,
+      "description": "Source ceiling rows from declared cadence, including current row; not elapsed holdoff.",
+      "defaultSource": "openfdd-5.1.0",
+      "max": 1.7976931348623157e+308
+    },
+    {
+      "name": "approachMax",
+      "label": "approachMax",
+      "unit": "K",
+      "default": 4.444444,
+      "min": -1.7976931348623157e+308,
+      "max": 1.7976931348623157e+308,
+      "description": "Ordered primary temperature-difference threshold; source and SI differences have the same scale, no absolute offset.",
+      "defaultSource": "openfdd-5.1.0"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Validate named availability and identity before payload; strict numeric/clock/unit/binding transport before science.",
+      "Prepare explicit numeric weather with exact-clock latest-nonmissing<=1500s and own-value precedence; derive WB only from DB/RH.",
+      "Assess source quality without deleting observations. Preserve source role-family and reason order.",
+      "Resolve ordered whole-column physical proof and600s row startup, then independent resolved run proof.",
+      "Apply the exact ordered primary equation with strict fan>0.5 where required; no SQL threshold or addition-order substitution.",
+      "Confirm source forward holds<=3600s, last0; preceding long gap resets the next streak. Preserve divide-before-pairwise-sum hours.",
+      "Return complete raw/confirmed/gate/proof/quality arrays and source summary; tuple precision and rounded display fields remain distinct."
+    ],
+    "cdlReason": "No reviewed handwritten CDL source-profile implementation. These teaching steps do not generate a kernel."
+  },
+  "math": {
+    "latex": "(T_w-T_{wb})>A_{max},\\quad f>0.5",
+    "symbols": [
+      {
+        "symbol": "T_w",
+        "meaning": "Declared condenser-water analysis temperature, not an inferred tower/chiller port. Exact source arithmetic uses Celsius after explicit conversion.",
+        "unit": "°C"
+      },
+      {
+        "symbol": "T_{wb}",
+        "meaning": "Representative external wet-bulb context, measured or declared DB/RH derivation; not an invented tower-mounted station.",
+        "unit": "°C"
+      },
+      {
+        "symbol": "f",
+        "meaning": "Whole-column numeric fan-command evidence with source strict>0.5; not percent full speed.",
+        "unit": "1"
+      },
+      {
+        "symbol": "A_{max}",
+        "meaning": "Explicit selected primary difference threshold, not a SQL variant threshold.",
+        "unit": "K",
+        "parameter": "approachMax"
+      }
+    ]
+  },
+  "pipeline": {
+    "condenserWaterPrimary": {
+      "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+      "outputContractId": "oba-cw3-primary-source-samples-v1",
+      "transportId": "oba-cw3-primary-json-v1",
+      "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "requestSchema": "cw-primary/v1/request.schema.json",
+      "responseSchema": "cw-primary/v1/response.schema.json",
+      "diagnosticSchema": "cw-primary/v1/diagnostic.schema.json",
+      "caseSchema": "cw-primary/v1/case.schema.json",
+      "roleBindingsRef": "cw-primary/v1/role-bindings.json",
+      "bindingSchema": "cw-primary/v1/binding.schema.json",
+      "conformanceLevel": 2
+    }
+  },
+  "outputs": {
+    "kind": "source-screening-samples",
+    "schema": "cw-primary/v1/response.schema.json",
+    "conformanceLevel": 2,
+    "seriesSemantics": "source-screening-booleans"
+  },
+  "summary": "Investigate the selected cooling-water temperature/approach screen using explicitly bound physical and weather evidence.",
+  "whyItMatters": "An approach deviation can focus investigation of heat rejection, operating context and measurement quality; it cannot identify a unique equipment defect.",
+  "likelyCauses": [
+    "Heat-rejection/operating circumstances requiring site investigation.",
+    "Measurement, weather representativeness or binding mismatch."
+  ],
+  "falsePositiveNotes": [
+    "No equipment port, feeder relationship or command units are inferred from a point name.",
+    "Source missing/off behavior is not a healthy-state assurance.",
+    "The linked PostgreSQL aggregate variant has different startup/fan/association/output semantics."
+  ],
+  "figures": [
+    {
+      "kind": "logic",
+      "path": "figures/source-flow.json"
+    }
+  ],
+  "workedExample": "Independent fault example: six samples900s apart, numeric proof1 and a clearly separated fault inequality. Startup needs ceil(600/900)=1 row. Five900s eligible holds total1.25h; all six samples confirm, last hold0. Display hours1.25,100percent. See separate irregular ties-to-even example.",
+  "reviewers": [],
+  "nextChecks": [
+    "Complete source/resource/transport review and actual installed/extracted Python/Rust qualification before selected profile availability.",
+    "Keep all global canonical capabilities and four other profile languages unavailable; no WASM or commissioned-control claim."
+  ],
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Selected source availability is read from explicit profile records; no global canonical state admission.",
+      "profiles": {
+        "openfdd-condenser-water-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+          "outputContractId": "oba-cw3-primary-source-samples-v1",
+          "conformanceLevel": 2,
+          "seriesSemantics": "source-screening-booleans",
+          "status": "implemented",
+          "path": "packages/python/src/open_building_analytics/condenser_water/__init__.py",
+          "authorityId": "oba-cw3-primary-independent-hand-source-20261217",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/cw3-primary-v1.json",
+            "sha256": "fb4b4dfd790f68fed896837e7c5e371d3d6b0fadb9668fb10570535efc4b6fe2"
+          }
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Selected source availability is read from explicit profile records; no global canonical state admission.",
+      "profiles": {
+        "openfdd-condenser-water-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+          "outputContractId": "oba-cw3-primary-source-samples-v1",
+          "conformanceLevel": 2,
+          "seriesSemantics": "source-screening-booleans",
+          "status": "implemented",
+          "path": "packages/rust/crates/oba-rules/src/condenser_water/mod.rs",
+          "authorityId": "oba-cw3-primary-independent-hand-source-20261217",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/cw3-primary-v1.json",
+            "sha256": "fb4b4dfd790f68fed896837e7c5e371d3d6b0fadb9668fb10570535efc4b6fe2"
+          }
+        }
+      }
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Selected source availability is read from explicit profile records; no global canonical state admission.",
+      "profiles": {
+        "openfdd-condenser-water-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+          "outputContractId": "oba-cw3-primary-source-samples-v1",
+          "conformanceLevel": 2,
+          "seriesSemantics": "source-screening-booleans",
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-cw3-primary-independent-hand-source-20261217",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/cw3-primary-v1.json",
+            "sha256": "5f430533eab2a0febe9dbbb890e27a7b3f1171a853e6136d196ac45de70f5e5b"
+          }
+        }
+      }
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Selected source availability is read from explicit profile records; no global canonical state admission.",
+      "profiles": {
+        "openfdd-condenser-water-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+          "outputContractId": "oba-cw3-primary-source-samples-v1",
+          "conformanceLevel": 2,
+          "seriesSemantics": "source-screening-booleans",
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-cw3-primary-independent-hand-source-20261217",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/cw3-primary-v1.json",
+            "sha256": "5f430533eab2a0febe9dbbb890e27a7b3f1171a853e6136d196ac45de70f5e5b"
+          }
+        }
+      }
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Selected source availability is read from explicit profile records; no global canonical state admission.",
+      "profiles": {
+        "openfdd-condenser-water-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+          "outputContractId": "oba-cw3-primary-source-samples-v1",
+          "conformanceLevel": 2,
+          "seriesSemantics": "source-screening-booleans",
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-cw3-primary-independent-hand-source-20261217",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/cw3-primary-v1.json",
+            "sha256": "5f430533eab2a0febe9dbbb890e27a7b3f1171a853e6136d196ac45de70f5e5b"
+          }
+        }
+      }
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Selected source availability is read from explicit profile records; no global canonical state admission.",
+      "profiles": {
+        "openfdd-condenser-water-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+          "outputContractId": "oba-cw3-primary-source-samples-v1",
+          "conformanceLevel": 2,
+          "seriesSemantics": "source-screening-booleans",
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-cw3-primary-independent-hand-source-20261217",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/cw3-primary-v1.json",
+            "sha256": "5f430533eab2a0febe9dbbb890e27a7b3f1171a853e6136d196ac45de70f5e5b"
+          }
+        }
+      }
+    }
+  },
+  "vectors": [],
+  "figureData": {
+    "logic": {
+      "kind": "source-flow",
+      "original": true,
+      "steps": [
+        "Explicit bound numeric history and weather",
+        "Source physical/resolved proof",
+        "Primary ordered inequality",
+        "Forward-hold confirmation",
+        "Complete sample and summary output"
+      ],
+      "disclosure": "Logical evidence flow only; no physical sensor/pipe ports, controls or actuation inferred."
+    }
+  },
+  "code": {},
+  "notes": "# Cooling-water approach with tower-fan evidence\n\nOriginal educational reference screening for the pinned primary pandas semantics. Physical analysis stations, weather representativeness, originating equipment and all source/SI conversions require explicit evidence. The numeric fan channel is not a full-speed statement. Source row startup and false-on-missing behavior do not establish canonical three-state equivalence. All availability is currently closed; a private passing test does not commission equipment or qualify an installed public API.\n",
+  "notesSourcePath": "rules/openfdd/cw-apr-1/notes.md",
+  "condenserWaterPresentation": {
+    "profileId": "openfdd-condenser-water-pandas-16b34032-v1",
+    "examples": [
+      {
+        "id": "cw-apr-1--fault",
+        "kind": "fault",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--fault/case.json",
+            "sha256": "6e591357e32cf43230239e4ca3daa07e6b57e8dcf44fb977f238a03f496b32f6"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--fault/request.json",
+            "sha256": "38ab3f86f1311a227a3883179127d5c878395c6b6d7ec2579a6342067fe687fa"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--fault/expected.json",
+            "sha256": "01c5d7b294770bee39f7452d388f154f7f3315d74203353106746db5297df062"
+          }
+        ]
+      },
+      {
+        "id": "cw-apr-1--healthy",
+        "kind": "healthy",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--healthy/case.json",
+            "sha256": "893f2087114ece4fe47b5c5ec97bd31ae7cee061e51433d2274f63c619cb583a"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--healthy/request.json",
+            "sha256": "29865800b011593ac91155e9ef693e5d3fb17c04f5ec30c8495c81d9c9f22da7"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--healthy/expected.json",
+            "sha256": "ecd433a75667fec8fb7221835e07559af2bebf52140a2e4c10db6cf9dbb4bb90"
+          }
+        ]
+      },
+      {
+        "id": "cw-apr-1--boundary",
+        "kind": "boundary",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--boundary/case.json",
+            "sha256": "f64f9f363c0047f2a20f9e7e9b1c89797fbf3f97b7210f65b0b32124198855c8"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--boundary/request.json",
+            "sha256": "1e56a8f09979e7fd59ac78a09bed774b1ab1434d9c220abd507a69fa27c7ce14"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--boundary/expected.json",
+            "sha256": "ecd433a75667fec8fb7221835e07559af2bebf52140a2e4c10db6cf9dbb4bb90"
+          }
+        ]
+      },
+      {
+        "id": "cw-apr-1--missing",
+        "kind": "missing",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--missing/case.json",
+            "sha256": "c882b5ff75b6187c0281629bc46fc082e7ec1ba8612c1eaadb336a10a76a6397"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--missing/request.json",
+            "sha256": "b0465142d9c559619b0d380c36ab79f51ff99440cd1ed75e9393859de726d03a"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--missing/expected.json",
+            "sha256": "9cd3c00bd8ba6cf06e692d7a21766d3832b1b3e8b07ccb70b04d60750fb04e63"
+          }
+        ]
+      },
+      {
+        "id": "cw-apr-1--gate_off",
+        "kind": "gate_off",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--gate_off/case.json",
+            "sha256": "4176d6a0198abd43ce5349017979b66c96fcdfce12f3cd6835489433b15ba3ae"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--gate_off/request.json",
+            "sha256": "211b41d970c5a4ebe796150f4fbbca24cc856504629dda9dff1e73785a8598d7"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--gate_off/expected.json",
+            "sha256": "a6114d2dd904f80f93adbac37d1161b174c921b68ada24a5d4223eb15028797f"
+          }
+        ]
+      },
+      {
+        "id": "cw-apr-1--gap",
+        "kind": "gap",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--gap/case.json",
+            "sha256": "cea349b2390a1db75a5ee2de25c3166a64cf4f41c9333a16cbacdabb29f12f91"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--gap/request.json",
+            "sha256": "b857164279eb75aa1c4701acabcd1fd1c09d88acda1722cf2b909ce339fbed28"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--gap/expected.json",
+            "sha256": "afc0ffa556a04008fe8e3e882eaa9df019d3dd2754d751a931b42ccbfc92b216"
+          }
+        ]
+      },
+      {
+        "id": "cw-apr-1--irregular",
+        "kind": "irregular",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--irregular/case.json",
+            "sha256": "aaae11d471ddd5718e48dd24a8a31d38827cd6928708c4b756f561ad9a9bbfdb"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--irregular/request.json",
+            "sha256": "ce08ce503949df986d46b72635416af213f9d89eac134d98a821cf3e810e5473"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.cw-apr-1/native/cw-apr-1--irregular/expected.json",
+            "sha256": "f5c9cce547428321d1000369edf1f8ed2b062708a1e1a3024767cc20cc524d0a"
+          }
+        ]
+      }
+    ],
+    "flow": {
+      "kind": "source-flow",
+      "original": true,
+      "steps": [
+        "Explicit bound numeric history and weather",
+        "Source physical/resolved proof",
+        "Primary ordered inequality",
+        "Forward-hold confirmation",
+        "Complete sample and summary output"
+      ],
+      "disclosure": "Logical evidence flow only; no physical sensor/pipe ports, controls or actuation inferred."
+    }
+  },
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><msub><mi>T</mi><mi>w</mi></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>w</mi><mi>b</mi></mrow></msub><mo stretchy=\"false\">)</mo><mo>&gt;</mo><msub><mi>A</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>f</mi><mo>&gt;</mo><mn>0.5</mn></mrow><annotation encoding=\"application/x-tex\">(T_w-T_{wb})&gt;A_{max},\\quad f&gt;0.5</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0269em;\">w</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0269em;\">w</span><span class=\"mord mathnormal mtight\">b</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.8889em;vertical-align:-0.1944em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">A</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span><span class=\"mord mathnormal mtight\">x</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:1em;\"></span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1076em;\">f</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"></span><span class=\"mord\">0.5</span></span></span></span>",
+  "symbolHtml": {
+    "T_w": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mi>w</mi></msub></mrow><annotation encoding=\"application/x-tex\">T_w</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0269em;\">w</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "T_{wb}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mrow><mi>w</mi><mi>b</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">T_{wb}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0269em;\">w</span><span class=\"mord mathnormal mtight\">b</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "f": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>f</mi></mrow><annotation encoding=\"application/x-tex\">f</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8889em;vertical-align:-0.1944em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1076em;\">f</span></span></span></span>",
+    "A_{max}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>A</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">A_{max}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">A</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:0em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">ma</span><span class=\"mord mathnormal mtight\">x</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Cooling-water approach with tower-fan evidence</h1>\n<p>Original educational reference screening for the pinned primary pandas semantics. Physical analysis stations, weather representativeness, originating equipment and all source/SI conversions require explicit evidence. The numeric fan channel is not a full-speed statement. Source row startup and false-on-missing behavior do not establish canonical three-state equivalence. All availability is currently closed; a private passing test does not commission equipment or qualify an installed public API.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "a026da2bea9bd0a178ace6b6fd9e4a6b2a77892a14557893c5953c60f3e2e848"
+}

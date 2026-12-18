@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbuildinganalytics.org/spec/profile-capability-v3.schema.json",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "oba-profile-capability-v3"
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outputContractId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conformanceLevel": {
+      "const": 2
+    },
+    "status": {
+      "enum": [
+        "not_implemented",
+        "implemented",
+        "verified"
+      ]
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "authorityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "membershipManifest": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "seriesSemantics": {
+      "const": "source-screening-booleans"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "outputContractId",
+    "conformanceLevel",
+    "status",
+    "path",
+    "authorityId",
+    "membershipManifest",
+    "seriesSemantics"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "not_implemented"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "path": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

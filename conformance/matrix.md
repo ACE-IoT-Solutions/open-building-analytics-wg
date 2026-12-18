@@ -21,34 +21,34 @@ A language cell verifies vector behavior, not source review or guideline complia
 | aircx.hw.low-water-delta-t | draft | verified | verified | not implemented | verified | not implemented | not expressible |
 | aircx.hw.no-loop-pressure-target-reset | draft | verified | verified | not implemented | verified | not implemented | not expressible |
 | aircx.hw.no-supply-water-target-reset | draft | verified | verified | not implemented | verified | not implemented | not expressible |
-| apar.r01 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r02 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r03 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r04 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r05 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r06 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r07 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r08 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r09 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r10 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r11 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r12 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r13 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r14 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r15 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r16 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r17 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r18 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r19 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r20 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r21 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r22 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r23 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r24 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r25 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r26 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r27 | draft | verified | verified | not implemented | verified | verified | not implemented |
-| apar.r28 | draft | verified | verified | not implemented | verified | verified | not implemented |
+| apar.r01 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r02 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r03 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r04 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r05 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r06 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r07 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r08 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r09 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r10 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r11 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r12 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r13 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r14 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r15 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r16 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r17 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r18 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r19 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r20 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r21 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r22 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r23 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r24 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r25 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r26 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r27 | draft | verified | verified | verified | verified | verified | not implemented |
+| apar.r28 | draft | verified | verified | verified | verified | verified | not implemented |
 | g36.fcu.fc01 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | g36.fcu.fc02 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
 | g36.fcu.fc03 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
@@ -89,13 +89,16 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.ahu-simul | draft | verified | verified | verified | verified | not implemented | not expressible |
 | openfdd.chw-1 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
 | openfdd.cmd-1 | draft | verified | verified | verified | verified | not implemented | not expressible |
+| openfdd.cw-apr-1 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
+| openfdd.cw-fan-1 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
+| openfdd.cw-opt-1 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
 | openfdd.dmp-1 | draft | verified | verified | verified | verified | not implemented | not expressible |
-| openfdd.econ-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| openfdd.econ-2 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| openfdd.econ-3 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| openfdd.econ-4 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| openfdd.econ-5 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| openfdd.econ-6 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.econ-1 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
+| openfdd.econ-2 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
+| openfdd.econ-3 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
+| openfdd.econ-4 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
+| openfdd.econ-5 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
+| openfdd.econ-6 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
 | openfdd.fc1 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc10 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc11 | draft | verified | verified | verified | verified | verified | not expressible |
@@ -112,12 +115,12 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.fc8 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.fc9 | draft | verified | verified | verified | verified | verified | not expressible |
 | openfdd.oa-1 | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not expressible |
-| openfdd.reset-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
-| openfdd.sched-1 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
-| openfdd.sched-247 | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
-| openfdd.sched-motor-offhrs | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
-| openfdd.short-cycle | draft | verified | verified | not implemented | not implemented | not implemented | not implemented |
-| openfdd.trim-1 | draft | verified | verified | not implemented | not implemented | not implemented | not expressible |
+| openfdd.reset-1 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
+| openfdd.sched-1 | draft | verified | verified | not implemented | verified | not implemented | not implemented |
+| openfdd.sched-247 | draft | verified | verified | not implemented | verified | not implemented | not implemented |
+| openfdd.sched-motor-offhrs | draft | verified | verified | not implemented | verified | not implemented | not implemented |
+| openfdd.short-cycle | draft | verified | verified | not implemented | verified | not implemented | not implemented |
+| openfdd.trim-1 | draft | verified | verified | not implemented | verified | not implemented | not expressible |
 | openfdd.vlv-1 | draft | verified | verified | verified | verified | not implemented | not expressible |
 | vpacc.airflow | draft | verified | verified | not implemented | verified | not implemented | not expressible |
 | vpacc.reheat-differential | draft | verified | verified | not implemented | verified | not implemented | not expressible |

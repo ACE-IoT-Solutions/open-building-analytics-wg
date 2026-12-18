@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "specVersion": "0.6.0",
+  "specVersion": "0.7.0",
   "title": "Open Building Analytics",
   "links": {
     "catalog": "./rules.json",
@@ -14,16 +14,16 @@
     "provenance": "./catalog-provenance.json"
   },
   "provenance": {
-    "buildCommit": "cdd1f938517d8f54bc35a07148f205abd86bb0a4",
+    "buildCommit": "4f74ab3199228626955a286160937dd7137623d8",
     "worktreeDirty": true,
-    "corpusDigest": "20ffbbe1dbd85f6d3eedb2f1a0c92604ee321cd7fe757b9803176dbad7602ef1",
+    "corpusDigest": "0033f176fce561c59d5cff3ee243e9ebac775840812624e476956a2a90cdebcc",
     "implementationDigests": {
-      "python": "1c4c16bb759234a6f29e02da2e254e6c3df0ceb02ad91f36da0adf390cb99e91",
-      "rust": "7694848d5df5af0793e23b2ac7030fff7e1602720096a78e878b3d3dc6713f36",
-      "sql": "0c2ba3f58254aa2f22be8ce27240ed6740f147ed26cd9b160d84742e4d3af7ac",
-      "r": "5b4f116374a07d80e7476fae5bcf34df5196ce3f23c6136f2f2cecf5135ea85d",
-      "axon": "5ab0acba1cc5cd6258db657735a6ec0606a9a163ad26eef6b3342d1dc06d2d08",
-      "cdl": "f7f47bb7c76dabc7f4b5b17e16d6a256d3c2367f0d7e8fe79adb2b79a75436b3"
+      "python": "87a227ff1dad66a326b05664fa86d57f8eddae4a5519d58324fe1ec73c9fdd24",
+      "rust": "312c56bbf254350c10422f12d9ea18be3228624d094a750e45b88e025e721799",
+      "sql": "b425a5c7ebb65c37ecb3a873bcfc6378dd52becb19b0563999e3087509c8291c",
+      "r": "d564d5592713c665eef34449bbd9fc622e47c47091a8aaddcf0de5f30990afb4",
+      "axon": "457f2a1c0ac89d2b38ca2cefe6258b5c8682a81e58aeb9b5a600bdb60761378f",
+      "cdl": "30fb0412bc868fa9f1f10921452c01cb1fe3dfa7cb6a21cd8a55dfdd174d60bd"
     },
     "upstream": {
       "repository": "https://github.com/bbartling/open-fdd.git",
@@ -235,6 +235,9 @@
         "openfdd.ahu-simul",
         "openfdd.chw-1",
         "openfdd.cmd-1",
+        "openfdd.cw-apr-1",
+        "openfdd.cw-fan-1",
+        "openfdd.cw-opt-1",
         "openfdd.dmp-1",
         "openfdd.econ-1",
         "openfdd.econ-2",
@@ -389,6 +392,16 @@
       "name": "apar_operating_mode",
       "unit": "1",
       "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_supply_condenser_water_temperature",
+      "unit": "K",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "condenser_water_primary_weather_service_air_wet_bulb_temperature",
+      "unit": "K",
+      "quantityKind": "temperature"
     },
     {
       "name": "cooling_coil_entering_air_temperature_reference",
@@ -2375,11 +2388,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -2410,6 +2426,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -2417,9 +2434,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r01/card.yaml",
-        "sha256": "9ffe84d6c9fa79e33eadcd02e0335c82c0817759be50d52d51d1ff8c18c957b8",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r01/card.yaml"
+        "sha256": "fcca9671ef88af47d365c7cfeeaaa399198358806546d466cd5c38ee5bd6217f",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r01/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r01",
@@ -2469,11 +2486,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 14,
           "casesRequired": 14,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -2504,6 +2524,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -2511,9 +2532,9 @@
       "vectorCount": 14,
       "source": {
         "path": "rules/apar/r02/card.yaml",
-        "sha256": "ff1a2f7393a34905332eb28949eac2b032b632bc06f41512346b630295172c83",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r02/card.yaml"
+        "sha256": "4ad67e387d3ca8f2d63b83df78f61f0c4750eafca3f7e8fff0c9b9e24b27bb28",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r02/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r02",
@@ -2563,11 +2584,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 13,
           "casesRequired": 13,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -2598,6 +2622,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -2605,9 +2630,9 @@
       "vectorCount": 13,
       "source": {
         "path": "rules/apar/r03/card.yaml",
-        "sha256": "571ba7b000c906ea65694bd6c617114b64f76853ba2edf1865c2b538934fb80a",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r03/card.yaml"
+        "sha256": "8f05be8cb9db0a064b590d87ff20399b8d50c3e0b701104d4ef3c2391a950478",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r03/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r03",
@@ -2655,11 +2680,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 11,
           "casesRequired": 11,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -2690,6 +2718,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -2697,9 +2726,9 @@
       "vectorCount": 11,
       "source": {
         "path": "rules/apar/r04/card.yaml",
-        "sha256": "cc7eb80d2d1131217c17b304423ed4365b42b164ec09b41dc73e8eb8f8dc8104",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r04/card.yaml"
+        "sha256": "33e20df73cd2739956be6caf944420d8ea639baf7a3dab2ce157cda79c49b0f9",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r04/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r04",
@@ -2748,11 +2777,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -2783,6 +2815,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -2790,9 +2823,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r05/card.yaml",
-        "sha256": "625c0bc9e02d6968811b900972f7be2fe434f6ea781c1806cb58a61072e1141d",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r05/card.yaml"
+        "sha256": "7cbb88ea29edf642ce54949c220f8b44a2e041528079b4ea4ae2c92e3d01f080",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r05/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r05",
@@ -2841,11 +2874,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -2876,6 +2912,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -2883,9 +2920,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r06/card.yaml",
-        "sha256": "94080c39bcd8c0935d88ccbed0fb42f2e4370402e4fb22cf3f7717253fefae4b",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r06/card.yaml"
+        "sha256": "dd6530ba51334500c2b9172da24eb2d106228f5d2bd20f6cea391e0d6d464290",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r06/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r06",
@@ -2934,11 +2971,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 14,
           "casesRequired": 14,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -2969,6 +3009,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -2976,9 +3017,9 @@
       "vectorCount": 14,
       "source": {
         "path": "rules/apar/r07/card.yaml",
-        "sha256": "3c0fb78ae8fb1cb193ec98313e1ddd0567aa8658aa57fb484e9f4b0d3c01f76c",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r07/card.yaml"
+        "sha256": "4ddcf11d0549b040bc89cf3845941e7afeaa24b9869ef87b68eedbfa67315bf3",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r07/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r07",
@@ -3027,11 +3068,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3062,6 +3106,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3069,9 +3114,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r08/card.yaml",
-        "sha256": "55a72e6cb1fd7d4a95d40aa5dfa8c171e4118598322e3bfc17e46c82c62295aa",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r08/card.yaml"
+        "sha256": "33605b03b32a1e36ff4cd6768ceecbda3e1079a27dd4555db0d83d1be6d373b5",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r08/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r08",
@@ -3120,11 +3165,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3155,6 +3203,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3162,9 +3211,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r09/card.yaml",
-        "sha256": "c076b97cd9a75df358cd51ef74eb6a7f7550725c853fc47c592d3205000392fc",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r09/card.yaml"
+        "sha256": "31286ac8306917567c47149a943b1741f41becc6e0654a505c271b31a0560e25",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r09/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r09",
@@ -3213,11 +3262,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 13,
           "casesRequired": 13,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3248,6 +3300,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3255,9 +3308,9 @@
       "vectorCount": 13,
       "source": {
         "path": "rules/apar/r10/card.yaml",
-        "sha256": "b15fc797f93149b5ad01ce619353b0a562a6fe24c8232da11209b0ab80dc7ed7",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r10/card.yaml"
+        "sha256": "40cabe95feee20e2c025c02c8c7dfc2e785179b910f483cb8e0dad4c439571fa",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r10/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r10",
@@ -3306,11 +3359,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3341,6 +3397,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3348,9 +3405,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r11/card.yaml",
-        "sha256": "0e5bf4c61b82f2b437208176fd264ddce2b9c6827ddc2da6aa74ea8d89bca417",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r11/card.yaml"
+        "sha256": "ee74f1593c393eebbf2c40b644c641a1bafd0705eacc35b9f41b1c4f245e4a4b",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r11/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r11",
@@ -3399,11 +3456,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3434,6 +3494,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3441,9 +3502,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r12/card.yaml",
-        "sha256": "49bc1643536e24f69771d9e78643a86fa15a8dec018f20c284b75907f073d066",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r12/card.yaml"
+        "sha256": "abd003f8a98a5f952086c72fb9c0e1a4bee38cb5d82ecab9dcb6e82949f5b030",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r12/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r12",
@@ -3493,11 +3554,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 13,
           "casesRequired": 13,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3528,6 +3592,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3535,9 +3600,9 @@
       "vectorCount": 13,
       "source": {
         "path": "rules/apar/r13/card.yaml",
-        "sha256": "82e4396ede8ae544723e4caf0a0fd1aaa72d873c45352647acd5b23e9aaf243e",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r13/card.yaml"
+        "sha256": "1a3d5746092d825bef09345996e4d87a72caa387fb1cdec1ada61688ad658311",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r13/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r13",
@@ -3585,11 +3650,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 11,
           "casesRequired": 11,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3620,6 +3688,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3627,9 +3696,9 @@
       "vectorCount": 11,
       "source": {
         "path": "rules/apar/r14/card.yaml",
-        "sha256": "dfed0c53d3f8d00a4d113c2ce1ed8ffc8b3f02423ff83ff6b1b5843f7449569e",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r14/card.yaml"
+        "sha256": "c1eda9a95551ea4dc90e92d616cc9bfdabfcaec403fecf274fa6b1240b716ac6",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r14/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r14",
@@ -3678,11 +3747,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3713,6 +3785,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3720,9 +3793,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r15/card.yaml",
-        "sha256": "3ff8c70ad61f282a7d2d31b65a1303ecddd0f19323fad0e7dc2ffd4acfdd8715",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r15/card.yaml"
+        "sha256": "e83d4d69b5c81ccd984e55ae092668a9914b7c5fe323112840a77c558187e4ca",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r15/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r15",
@@ -3771,11 +3844,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3806,6 +3882,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3813,9 +3890,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r16/card.yaml",
-        "sha256": "3daa99e2a9bb69e6b42742f2ff1665a96f942e258f9356165cf29f9f83fd6be7",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r16/card.yaml"
+        "sha256": "4b9321f9365303efab4aefb5d5f431047b91d4c405a2a3fe4781c8170e35f1d0",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r16/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r16",
@@ -3864,11 +3941,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3899,6 +3979,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -3906,9 +3987,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r17/card.yaml",
-        "sha256": "525d50502ccb70c5bc5cc811c97422173704787e889ad7a0b23a08209d078092",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r17/card.yaml"
+        "sha256": "1e28f120b9a520b86642c440a6495ba8167d1ed9b58c35e60eac084215d83c55",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r17/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r17",
@@ -3958,11 +4039,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 14,
           "casesRequired": 14,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -3993,6 +4077,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4000,9 +4085,9 @@
       "vectorCount": 14,
       "source": {
         "path": "rules/apar/r18/card.yaml",
-        "sha256": "7f275554f13fc29ab40125ad11e945d04837de363eeb84b9663013a79bdf7374",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r18/card.yaml"
+        "sha256": "1ecba29108b7cecd334e710338dab8c841d05a305eb603c946460839de8db199",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r18/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r18",
@@ -4052,11 +4137,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 13,
           "casesRequired": 13,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4087,6 +4175,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4094,9 +4183,9 @@
       "vectorCount": 13,
       "source": {
         "path": "rules/apar/r19/card.yaml",
-        "sha256": "12e6b4cf5e4658e6d4b3c388b09ec7068a991a62babd1be57f81a15997977a45",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r19/card.yaml"
+        "sha256": "986746625683e9ebdf3f3a548fbf961115f26cb1668998bd1c2e45733b51a50d",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r19/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r19",
@@ -4144,11 +4233,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 11,
           "casesRequired": 11,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4179,6 +4271,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4186,9 +4279,9 @@
       "vectorCount": 11,
       "source": {
         "path": "rules/apar/r20/card.yaml",
-        "sha256": "ae840d989a64d1a5f72357caeb787f1db0ad899bcc23f83cff683b1e57a40509",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r20/card.yaml"
+        "sha256": "bba406f55d72f2a23ec018748944a1d4731bab022c582326f8382e68908ed051",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r20/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r20",
@@ -4239,11 +4332,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 17,
           "casesRequired": 17,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4274,6 +4370,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4281,9 +4378,9 @@
       "vectorCount": 17,
       "source": {
         "path": "rules/apar/r21/card.yaml",
-        "sha256": "4f10b7c21af31596df46f99649ae903765ec2a1798ab3c02ddbba748e649623a",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r21/card.yaml"
+        "sha256": "c0aab099d5400077ba79c5fc9dd0ed5c3e95782e87975e6eec952b0cc817bb8b",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r21/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r21",
@@ -4332,11 +4429,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 13,
           "casesRequired": 13,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4367,6 +4467,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4374,9 +4475,9 @@
       "vectorCount": 13,
       "source": {
         "path": "rules/apar/r22/card.yaml",
-        "sha256": "56ba5d30856d2c5607823b60ca7fc23ec01d43e2a1e93458654f6d985ad131fd",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r22/card.yaml"
+        "sha256": "61282b325de14b6eee3c3e38d2fe9e9df256593933da74c963e4c508193028f7",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r22/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r22",
@@ -4426,11 +4527,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 14,
           "casesRequired": 14,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4461,6 +4565,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4468,9 +4573,9 @@
       "vectorCount": 14,
       "source": {
         "path": "rules/apar/r23/card.yaml",
-        "sha256": "ffc18bf41f8a14bb897d360df7e042643d185935eca28d4857e135f43d440320",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r23/card.yaml"
+        "sha256": "790c9f4926717dd134ea62abeeffd1c25467b14b4a0ec0a4a1af97cf359d30f1",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r23/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r23",
@@ -4520,11 +4625,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 15,
           "casesRequired": 15,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4555,6 +4663,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4562,9 +4671,9 @@
       "vectorCount": 15,
       "source": {
         "path": "rules/apar/r24/card.yaml",
-        "sha256": "9010a50339539b9e3ba59dd0033d2ce231be7f0cf6372697a17cdfa9c9b14033",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r24/card.yaml"
+        "sha256": "3ffd2a880bd8c38f07c5d248c0bba225a4af660930813aa2c7c55b5cb7dcc381",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r24/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r24",
@@ -4613,11 +4722,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4648,6 +4760,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4655,9 +4768,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r25/card.yaml",
-        "sha256": "780cdb877444726d56a66076bfd8bd89e2e06a2c986209f11256b57ac2406b04",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r25/card.yaml"
+        "sha256": "8fae1281b3d0f66ed9388afe2a21c4a7dc5b67529edef28090262080ae868960",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r25/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r25",
@@ -4707,11 +4820,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4742,6 +4858,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4749,9 +4866,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r26/card.yaml",
-        "sha256": "61f2d970aef9ae12e2c2201ae80ee9f66a1f99942b750902664b53307798c826",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r26/card.yaml"
+        "sha256": "d027296f48ebd436856d3a0dd5243550e283e8701293f8cdf8a078768b9a211c",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r26/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r26",
@@ -4801,11 +4918,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 12,
           "casesRequired": 12,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4836,6 +4956,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4843,9 +4964,9 @@
       "vectorCount": 12,
       "source": {
         "path": "rules/apar/r27/card.yaml",
-        "sha256": "e6492546cb61353a4194445ab2d9c7ec56623dac498268e6ffb9a08743121a1b",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r27/card.yaml"
+        "sha256": "c9b20e5e5e40dc376ee84d21bf8f9e67ee587fc10c344b9fe7c28f34df89d987",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r27/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r27",
@@ -4892,11 +5013,14 @@
           ]
         },
         "sql": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 9,
           "casesRequired": 9,
-          "reports": []
+          "reports": [
+            "sql-duckdb.json",
+            "sql-postgres.json"
+          ]
         },
         "r": {
           "status": "verified",
@@ -4927,6 +5051,7 @@
       "verifiedLanguages": [
         "python",
         "rust",
+        "sql",
         "r",
         "axon"
       ],
@@ -4934,9 +5059,9 @@
       "vectorCount": 9,
       "source": {
         "path": "rules/apar/r28/card.yaml",
-        "sha256": "2e899b16d9a546e2513e715a0963bace8c3cd759a69ef36eafb42a528f6fb4f3",
-        "commit": "140fb2ce8cf627c36282aa4404be119e1e1e76c4",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/140fb2ce8cf627c36282aa4404be119e1e1e76c4/rules/apar/r28/card.yaml"
+        "sha256": "22a0b10c749fa167a178c6fbee547da4a8b31677fe6645c2ec95914a7d84ce76",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/apar/r28/card.yaml"
       },
       "links": {
         "page": "./#rules/apar.r28",
@@ -8531,6 +8656,240 @@
       }
     },
     {
+      "id": "openfdd.cw-apr-1",
+      "title": "Cooling-water approach with tower-fan evidence",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "chiller",
+        "cooling-tower",
+        "condenser-water-plant"
+      ],
+      "summary": "Investigate the selected cooling-water temperature/approach screen using explicitly bound physical and weather evidence.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "condenser_water_primary_supply_condenser_water_temperature",
+        "condenser_water_primary_weather_service_air_wet_bulb_temperature"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 0,
+      "source": {
+        "path": "rules/openfdd/cw-apr-1/card.yaml",
+        "sha256": "5d4298da21336bf7e64152f0362aca436e080c87bddee4a103d01976993a5338",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/cw-apr-1/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.cw-apr-1",
+        "definition": "./rules/openfdd.cw-apr-1.json",
+        "vectors": "./rule-vectors/openfdd.cw-apr-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.cw-fan-1",
+      "title": "Cooling-water excess approach with tower-fan evidence",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "chiller",
+        "cooling-tower",
+        "condenser-water-plant"
+      ],
+      "summary": "Investigate the selected cooling-water temperature/approach screen using explicitly bound physical and weather evidence.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "condenser_water_primary_supply_condenser_water_temperature",
+        "condenser_water_primary_weather_service_air_wet_bulb_temperature"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 0,
+      "source": {
+        "path": "rules/openfdd/cw-fan-1/card.yaml",
+        "sha256": "58d08b1152c2ecfa3473ed44eeebb13f32b1ebec3766bb08e13b3bc6fe605380",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/cw-fan-1/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.cw-fan-1",
+        "definition": "./rules/openfdd.cw-fan-1.json",
+        "vectors": "./rule-vectors/openfdd.cw-fan-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.cw-opt-1",
+      "title": "Cooling-water temperature below the selected approach",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "chiller",
+        "cooling-tower",
+        "condenser-water-plant"
+      ],
+      "summary": "Investigate the selected cooling-water temperature/approach screen using explicitly bound physical and weather evidence.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "condenser_water_primary_supply_condenser_water_temperature",
+        "condenser_water_primary_weather_service_air_wet_bulb_temperature"
+      ],
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 0,
+      "source": {
+        "path": "rules/openfdd/cw-opt-1/card.yaml",
+        "sha256": "b031447b9f6dd636e9e13f84328b73dcfde43996127d1425e3734492fcc3093f",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/cw-opt-1/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.cw-opt-1",
+        "definition": "./rules/openfdd.cw-opt-1.json",
+        "vectors": "./rule-vectors/openfdd.cw-opt-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
       "id": "openfdd.dmp-1",
       "title": "Open-FDD SQL screen: Closed outdoor damper temperature screen",
       "family": "openfdd",
@@ -8629,7 +8988,7 @@
         "air-handling-unit"
       ],
       "summary": "Damper <5 and BAS OAT >12.777778, after proof and own-fan row startup. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "supply_fan_command",
@@ -8664,11 +9023,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 49,
           "casesRequired": 49,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -8687,15 +9048,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 49,
       "source": {
         "path": "rules/openfdd/econ-1/card.yaml",
-        "sha256": "24ca0a70da632023e30281e8dcc99a23b1a33d4dad970b975f04e3626834a463",
-        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-1/card.yaml"
+        "sha256": "7b4526f5de139fe79a58bdd0f883357285836d6d7047db989732ba9f8d3f2394",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/econ-1/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.econ-1",
@@ -8713,7 +9075,7 @@
         "air-handling-unit"
       ],
       "summary": "BAS OAT >17.222222 and damper >42 percent, after resolved proof only. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "outdoor_air_intake_temperature",
@@ -8747,11 +9109,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 47,
           "casesRequired": 47,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -8770,15 +9134,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 47,
       "source": {
         "path": "rules/openfdd/econ-2/card.yaml",
-        "sha256": "942d18b11dc4e7a7d2b0c1caf53ca1abe3502c155109a1a50ff15f219e1d42e0",
-        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-2/card.yaml"
+        "sha256": "c4fad8af23aff0d1b39fd3860b810cc0eeccfd80c32945d4c1a55c2bc7f8f29b",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/econ-2/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.econ-2",
@@ -8796,7 +9161,7 @@
         "air-handling-unit"
       ],
       "summary": "15.555556 <= web DB <22.222222, web DP <15.555556, cooling >1 and damper <90. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "outdoor_air_intake_damper_position_command",
@@ -8830,11 +9195,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 75,
           "casesRequired": 75,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -8853,15 +9220,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 75,
       "source": {
         "path": "rules/openfdd/econ-3/card.yaml",
-        "sha256": "472ae13c7729dd54c763fe1a52b1a4005c91987dc72e42e9d727ac2e991f1845",
-        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-3/card.yaml"
+        "sha256": "42ccb408648f112e56cc7e656b0bed2f552f5cd51f6c06195179a95965b5079d",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/econ-3/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.econ-3",
@@ -8879,7 +9247,7 @@
         "air-handling-unit"
       ],
       "summary": "ABS(RAT-OAT)>1.222222 and ((MAT-RAT)/(OAT-RAT))*100 < row threshold. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "mixed_air_temperature",
@@ -8914,11 +9282,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 64,
           "casesRequired": 64,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -8937,15 +9307,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 64,
       "source": {
         "path": "rules/openfdd/econ-4/card.yaml",
-        "sha256": "6ef7f9c8e0d241eb54a4ae55b52aef1fecba21ef70f891857c97ff3d9b99c4c3",
-        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-4/card.yaml"
+        "sha256": "861ddb53f94924efac68d46513f1a136a91e567ac03f5c818dbd2d5a38f08db8",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/econ-4/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.econ-4",
@@ -8963,7 +9334,7 @@
         "air-handling-unit"
       ],
       "summary": "Heating >1 and the selected preheat rise >1.222222: subtract OAT when OAT>target, or target when OAT<target. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "preheat_heating_coil_outlet_air_temperature",
@@ -8999,11 +9370,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 58,
           "casesRequired": 58,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -9022,15 +9395,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 58,
       "source": {
         "path": "rules/openfdd/econ-5/card.yaml",
-        "sha256": "b09ed972cac6f4a9f02cfab51ff7f215b909a38059ac860e0edc516c11ad1fbf",
-        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-5/card.yaml"
+        "sha256": "47a26095c53860e5d2643c3d838212793098bd72eacc638e863d916ff30f2be3",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/econ-5/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.econ-5",
@@ -9048,7 +9422,7 @@
         "air-handling-unit"
       ],
       "summary": "Web DB <-3.888889 and damper >25, after proof and own-fan row startup. Educational reference screening logic; not commissioned controls or a healthy-equipment verdict.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "outdoor_air_intake_damper_position_command"
@@ -9081,11 +9455,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 62,
           "casesRequired": 62,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -9104,15 +9480,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 62,
       "source": {
         "path": "rules/openfdd/econ-6/card.yaml",
-        "sha256": "6a1043e901ca17f8914dad925b03ff9f7466191debd9bcc0b191026e04153b3c",
-        "commit": "c7747171e52c3774d61996a066e34d4bd8a38205",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/c7747171e52c3774d61996a066e34d4bd8a38205/rules/openfdd/econ-6/card.yaml"
+        "sha256": "0b145e017084023bb4a04e823c5e7270f44a9aace850eb40e172ef225300ad17",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/econ-6/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.econ-6",
@@ -10615,7 +10992,7 @@
         "air-handling-unit"
       ],
       "summary": "Educational reference screening logic, not commissioned controls. Supply temperature setpoint departs from intake reset curve.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "discharge_air_temperature_setpoint",
@@ -10649,11 +11026,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 43,
           "casesRequired": 43,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -10672,15 +11051,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 43,
       "source": {
         "path": "rules/openfdd/reset-1/card.yaml",
-        "sha256": "c6447cc0ce719612db3798845819e03590c1fca4c30795799f402de3f8fbc915",
-        "commit": "5d33924a1f02aa6ba05c28d1a7dd29150760af79",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/5d33924a1f02aa6ba05c28d1a7dd29150760af79/rules/openfdd/reset-1/card.yaml"
+        "sha256": "83735126af21442c5427baa96911b0e901bbe025a31d97da4e67b8e7f3a766c0",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/reset-1/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.reset-1",
@@ -10699,7 +11079,7 @@
         "zone_other"
       ],
       "summary": "Educational reference screening logic, not commissioned controls. A fan runs while explicit occupancy says unoccupied. A supplied zone temperature must be inside the comfort band; null temperature uses the base screen.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "schedule_runtime_occupancy_status"
@@ -10732,11 +11112,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 109,
           "casesRequired": 109,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -10755,15 +11137,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": false,
       "vectorCount": 0,
       "source": {
         "path": "rules/openfdd/sched-1/card.yaml",
-        "sha256": "cc4dee50416354bbbf3eb8b026bc6b45a64917a4f51e762a01bd192c0a2bd6d9",
-        "commit": "2950b07610cdbe4f80447050350c259edbfd1c60",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/2950b07610cdbe4f80447050350c259edbfd1c60/rules/openfdd/sched-1/card.yaml"
+        "sha256": "139206457254cca837db22af9aebb9848372c54d7b08ce206b9fd00c6b1b9682",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/sched-1/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.sched-1",
@@ -10786,7 +11169,7 @@
         "heatpump"
       ],
       "summary": "Educational reference screening logic, not commissioned controls. Equipment stays proven on for a high share of known runtime. Missing proof remains unknown and must pass a completeness check before assessment.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "schedule_runtime_chilled_water_pump_command"
@@ -10819,11 +11202,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 118,
           "casesRequired": 118,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -10842,15 +11227,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": false,
       "vectorCount": 0,
       "source": {
         "path": "rules/openfdd/sched-247/card.yaml",
-        "sha256": "aaf66d810532df20546a515519b1c2abcff2bd114f6f39e24a4db7d144b42712",
-        "commit": "2950b07610cdbe4f80447050350c259edbfd1c60",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/2950b07610cdbe4f80447050350c259edbfd1c60/rules/openfdd/sched-247/card.yaml"
+        "sha256": "d8826f36f3aa5bc68e57a5e97fe7bbfbe17613d83392185f9766b9ef8e19e29e",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/sched-247/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.sched-247",
@@ -10869,7 +11255,7 @@
         "chiller"
       ],
       "summary": "Educational reference screening logic, not commissioned controls. An own motor runs while explicit occupancy is unoccupied and the supplied satisfied-zone share reaches its threshold. Unknown proof, occupancy or satisfaction removes that interval from coverage.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "schedule_runtime_chilled_water_pump_command"
@@ -10902,11 +11288,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 147,
           "casesRequired": 147,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -10925,15 +11313,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": false,
       "vectorCount": 0,
       "source": {
         "path": "rules/openfdd/sched-motor-offhrs/card.yaml",
-        "sha256": "eae96bbe2d5858ed09f54ecc5f92bc16e059a908627421d5dafb3e23d99561bc",
-        "commit": "2950b07610cdbe4f80447050350c259edbfd1c60",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/2950b07610cdbe4f80447050350c259edbfd1c60/rules/openfdd/sched-motor-offhrs/card.yaml"
+        "sha256": "d97129239f24f16a8a2d45c6ee1f0a034c909f65220313c3bd78e4e11e432e2d",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/sched-motor-offhrs/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.sched-motor-offhrs",
@@ -10954,7 +11343,7 @@
         "ahu"
       ],
       "summary": "Educational reference screening logic, not commissioned controls. A proven boiler, compressor or chiller shows frequent starts or repeated completed cycles with little duty-weighted on-time. A quiet coarse trend is unknown because observed counts are only lower bounds.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "schedule_runtime_boiler_operating_status"
@@ -10987,11 +11376,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 151,
           "casesRequired": 151,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -11010,15 +11401,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": false,
       "vectorCount": 0,
       "source": {
         "path": "rules/openfdd/short-cycle/card.yaml",
-        "sha256": "c644dd1aafd428ada5fc562796adfbe1fe134d1319f4dd035b96eac1d58f81f1",
-        "commit": "2950b07610cdbe4f80447050350c259edbfd1c60",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/2950b07610cdbe4f80447050350c259edbfd1c60/rules/openfdd/short-cycle/card.yaml"
+        "sha256": "6ca5b75f253b6b6b4e1961896b5b56b1adc739d33f537900e44cec0d4a2895af",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/short-cycle/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.short-cycle",
@@ -11036,7 +11428,7 @@
         "air-handling-unit"
       ],
       "summary": "Educational reference screening logic, not commissioned controls. Measured duct static is high with low reset requests.",
-      "revision": 1,
+      "revision": 2,
       "status": "draft",
       "requiredRoles": [
         "discharge_air_static_pressure",
@@ -11070,11 +11462,13 @@
           "reports": []
         },
         "r": {
-          "status": "not implemented",
-          "reason": "No native implementation evidence.",
-          "casesPassed": 0,
+          "status": "verified",
+          "reason": "Every independent vector passes Level 2.",
+          "casesPassed": 27,
           "casesRequired": 27,
-          "reports": []
+          "reports": [
+            "r.json"
+          ]
         },
         "axon": {
           "status": "not implemented",
@@ -11093,15 +11487,16 @@
       },
       "verifiedLanguages": [
         "python",
-        "rust"
+        "rust",
+        "r"
       ],
       "browserExampleDeclared": true,
       "vectorCount": 27,
       "source": {
         "path": "rules/openfdd/trim-1/card.yaml",
-        "sha256": "8921b158a8403114493f174acb487c627117707034fa3619e1c7be74d1c68fbd",
-        "commit": "5d33924a1f02aa6ba05c28d1a7dd29150760af79",
-        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/5d33924a1f02aa6ba05c28d1a7dd29150760af79/rules/openfdd/trim-1/card.yaml"
+        "sha256": "11c18316c47f9f392bda3c2bdd677f29640a3e2b8df708f76d08101e1949a352",
+        "commit": "ce519a6cce405499822e2f6dde43e6acf3057578",
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/ce519a6cce405499822e2f6dde43e6acf3057578/rules/openfdd/trim-1/card.yaml"
       },
       "links": {
         "page": "./#rules/openfdd.trim-1",
