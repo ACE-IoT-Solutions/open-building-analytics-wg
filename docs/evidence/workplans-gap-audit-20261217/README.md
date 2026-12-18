@@ -2,6 +2,9 @@
 
 Exact source: `0975494e28a29cfecef99f95ec4f44fc474479b8`. This is read-only Git metadata and saved-proof inspection. No numerical evaluation, parser-under-test, backend, build, remote workflow or publication was run. Original checkboxes and historical ledgers remain unchanged.
 
+Later scoped progress and current report freshness are recorded separately in
+[CURRENT-CF7B67E8.md](CURRENT-CF7B67E8.md); the dated observations below are preserved.
+
 **All257 original checkbox features are enumerated** with exact plan path/line/text and dated historical status in features257.json (41/41/43/48/41/43). A feature without a new gap reference retains its historical scoped evidence; that is not a new acceptance or automatic tick. The29 gap groups below combine repeated original requirements into actionable batches.
 
 The goal remains incomplete. Current121 cards include38 of89 pinned Open-FDD identities, leaving51 missing after exact FC13-SAT-HIGH alias mapping. Global declarations are Python97/Rust97/R85/PG37/Axon59/CDL16; DuckDB normal report covers16.105 cards remain draft and16 reviewed. Global, derived and aggregate profile capabilities are separate. All13 saved reports have passing rows at their recorded digests; freshness was intentionally not recomputed or claimed while joint integration is active.
