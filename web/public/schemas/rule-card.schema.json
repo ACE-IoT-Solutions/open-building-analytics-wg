@@ -7227,14 +7227,55 @@
                 ]
               },
               "sql": {
-                "properties": {
-                  "path": {
-                    "type": "null"
+                "oneOf": [
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "not_implemented"
+                      },
+                      "path": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "path"
+                    ]
                   },
-                  "status": {
-                    "const": "not_implemented"
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "implemented"
+                      },
+                      "path": {
+                        "enum": [
+                          "packages/sql/economizer/rules/econ-1.sql",
+                          "packages/sql/economizer/rules/econ-2.sql",
+                          "packages/sql/economizer/rules/econ-3.sql",
+                          "packages/sql/economizer/rules/econ-4.sql",
+                          "packages/sql/economizer/rules/econ-5.sql",
+                          "packages/sql/economizer/rules/econ-6.sql"
+                        ]
+                      },
+                      "expressible": {
+                        "const": true
+                      },
+                      "reason": {
+                        "type": "null"
+                      },
+                      "notes": {
+                        "const": "Native retrospective SQL with source-profile semantics; production conformance evidence is reported separately."
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "path",
+                      "expressible",
+                      "reason",
+                      "notes"
+                    ]
                   }
-                }
+                ]
               },
               "r": {
                 "oneOf": [
@@ -7292,7 +7333,219 @@
               }
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-1.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-2"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-2.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-3"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-3.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-4"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-4.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-5"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-5.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-6"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-6.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       "else": {
         "properties": {
@@ -7391,14 +7644,51 @@
                 ]
               },
               "sql": {
-                "properties": {
-                  "status": {
-                    "const": "not_implemented"
+                "oneOf": [
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "not_implemented"
+                      },
+                      "path": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "path"
+                    ]
                   },
-                  "path": {
-                    "type": "null"
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "implemented"
+                      },
+                      "path": {
+                        "enum": [
+                          "packages/sql/reset_trim/rules/reset-1.sql",
+                          "packages/sql/reset_trim/rules/trim-1.sql"
+                        ]
+                      },
+                      "expressible": {
+                        "const": true
+                      },
+                      "reason": {
+                        "type": "null"
+                      },
+                      "notes": {
+                        "const": "Native retrospective SQL with source-profile semantics; production conformance evidence is reported separately."
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "path",
+                      "expressible",
+                      "reason",
+                      "notes"
+                    ]
                   }
-                }
+                ]
               },
               "r": {
                 "oneOf": [
@@ -7483,6 +7773,78 @@
                     "properties": {
                       "sourceId": {
                         "const": "TRIM-1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.reset-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "resetTrim"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/reset_trim/rules/reset-1.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.trim-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "resetTrim"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/reset_trim/rules/trim-1.sql"
+                          ]
+                        }
                       }
                     }
                   }
@@ -7616,14 +7978,53 @@
                 ]
               },
               "sql": {
-                "properties": {
-                  "status": {
-                    "const": "not_implemented"
+                "oneOf": [
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "not_implemented"
+                      },
+                      "path": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "path"
+                    ]
                   },
-                  "path": {
-                    "type": "null"
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "implemented"
+                      },
+                      "path": {
+                        "enum": [
+                          "packages/sql/schedule_runtime/rules/sched-1.sql",
+                          "packages/sql/schedule_runtime/rules/sched-247.sql",
+                          "packages/sql/schedule_runtime/rules/sched-motor-offhrs.sql",
+                          "packages/sql/schedule_runtime/rules/short-cycle.sql"
+                        ]
+                      },
+                      "expressible": {
+                        "const": true
+                      },
+                      "reason": {
+                        "type": "null"
+                      },
+                      "notes": {
+                        "const": "Native retrospective SQL with source-profile semantics; production conformance evidence is reported separately."
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "path",
+                      "expressible",
+                      "reason",
+                      "notes"
+                    ]
                   }
-                }
+                ]
               },
               "r": {
                 "oneOf": [
@@ -7746,6 +8147,148 @@
                     "properties": {
                       "sourceId": {
                         "const": "SHORT-CYCLE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.sched-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/sched-1.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.sched-247"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/sched-247.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.sched-motor-offhrs"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/sched-motor-offhrs.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.short-cycle"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/short-cycle.sql"
+                          ]
+                        }
                       }
                     }
                   }
@@ -13662,6 +14205,483 @@
                           "enum": [
                             null,
                             "packages/sql/aircx/rules/hw.no-supply-water-target-reset.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "implementations": {
+            "properties": {
+              "sql": {
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "pattern": "^packages/sql/(economizer|reset_trim|schedule_runtime)/rules/"
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            },
+            "required": [
+              "sql"
+            ]
+          }
+        },
+        "required": [
+          "implementations"
+        ]
+      },
+      "then": {
+        "properties": {
+          "id": {
+            "enum": [
+              "openfdd.econ-1",
+              "openfdd.econ-2",
+              "openfdd.econ-3",
+              "openfdd.econ-4",
+              "openfdd.econ-5",
+              "openfdd.econ-6",
+              "openfdd.reset-1",
+              "openfdd.sched-1",
+              "openfdd.sched-247",
+              "openfdd.sched-motor-offhrs",
+              "openfdd.short-cycle",
+              "openfdd.trim-1"
+            ]
+          },
+          "family": {
+            "const": "openfdd"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "pipeline"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-1.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-2"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-2.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-3"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-3.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-4"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-4.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-5"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-5.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.econ-6"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "economizerScreening"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/economizer/rules/econ-6.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.reset-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "resetTrim"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/reset_trim/rules/reset-1.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.trim-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "resetTrim"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/reset_trim/rules/trim-1.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.sched-1"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/sched-1.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.sched-247"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/sched-247.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.sched-motor-offhrs"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/sched-motor-offhrs.sql"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "openfdd.short-cycle"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "pipeline": {
+                  "required": [
+                    "scheduleRuntime"
+                  ]
+                },
+                "implementations": {
+                  "properties": {
+                    "sql": {
+                      "properties": {
+                        "path": {
+                          "enum": [
+                            null,
+                            "packages/sql/schedule_runtime/rules/short-cycle.sql"
                           ]
                         }
                       }
