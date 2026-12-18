@@ -152,7 +152,9 @@ def main():
                 if errors:raise AssertionError('FIRST genuine native/source mismatch: '+row['id']+' '+errors[0])
                 completed+=1
         (args.out/'complete.json').write_text(json.dumps(dict(requests=completed,allComparisonsPassed=True,
-            defaultNIMGuards=4,installedOrAdmissionClaim=False,upstreamCalls=0),indent=2)+'\n')
+            defaultNIMGuardsNewlyExecuted=0 if args.reuse_guards else 4,
+            defaultNIMGuardsInherited=4 if args.reuse_guards else 0,
+            installedOrAdmissionClaim=False,upstreamCalls=0),indent=2)+'\n')
     except BaseException:
         (args.out/'first-error.txt').write_text(traceback.format_exc());raise
     finally:
