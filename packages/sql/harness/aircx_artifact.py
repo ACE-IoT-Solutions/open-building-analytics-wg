@@ -11,7 +11,7 @@ from packaging.requirements import Requirement
 from packaging.version import Version
 
 from packages.sql.harness.apar_artifact import environment
-from scripts.aircx_sql_custody import IDS, custody_paths, inventory
+from scripts.aircx_sql_custody import IDS, PLAN, custody_paths, inventory
 
 PROBE = r"""
 import hashlib,json,sys,importlib.metadata
@@ -54,7 +54,11 @@ def source_members(root):
 
 
 def metadata_members(root):
-    paths = [root / "scripts/aircx_sql_custody.py", *custody_paths(root)]
+    paths = [
+        root / "scripts/aircx_sql_custody.py",
+        root / PLAN / "source-control-pins.json",
+        *custody_paths(root),
+    ]
     return {p.relative_to(root).as_posix(): sha(p) for p in paths}
 
 
@@ -99,22 +103,12 @@ def inspect(root, python) -> dict[str, Any]:
         if r["path"].startswith(PREFIX)
     }
     authority = prov["authorityMembers"]
-    # Exact original source/control inventory fixes all calendar/spec/primitive membership.
-    from packages.sql.tools.prepare_aircx_artifact import names, raw
-
-    paths = (
-        names(root, AUTHORITY, "spec/aircx")
-        + names(root, AUTHORITY, "packages/r/inst/aircx")
-        + names(root, AUTHORITY, "packages/sql/unitary_fcu/primitives")
-    )
-    if len(authority) != len(paths) or {r["path"] for r in authority} != set(paths):
+    if authority != authority_members(root):
         raise ValueError("AIRCx authority membership differs")
     for row in authority:
         path = row["path"]
-        body = raw(root, AUTHORITY, path)
-        if row != dict(path=path, sha256=hashlib.sha256(body).hexdigest(), bytes=len(body)):
-            raise ValueError("AIRCx authority pin differs")
-        if (root / path).read_bytes() != body:
+        body = (root / path).read_bytes()
+        if len(body) != row["bytes"] or hashlib.sha256(body).hexdigest() != row["sha256"]:
             raise ValueError("Current AIRCx authority differs from qualified input")
         if path.startswith("spec/"):
             destination = "_data/" + path
@@ -156,3 +150,26 @@ def validate_dependencies(root, evidence):
         if requirement.name == "psycopg" and "binary" in requirement.extras:
             if actual["psycopg-binary"] != actual["psycopg"]:
                 raise ValueError("Installed psycopg binary distribution version differs")
+
+
+def authority_members(root):
+    """Closed original authority without requiring Git in an ordinary-source archive."""
+    body = (root / PLAN / "source-control-pins.json").read_bytes()
+    if hashlib.sha256(body).hexdigest() != (
+        "0c2357774de11fee2a9e4ff43f4cba8ad55de30018eb03ae44df9880d44f3cf3"
+    ):
+        raise ValueError("Original AIRCx source/control inventory differs")
+    value = json.loads(body)
+    rows = value["members"]
+    if value["source"] != AUTHORITY or len(rows) != 695 or len({r["path"] for r in rows}) != 695:
+        raise ValueError("Original AIRCx source/control membership differs")
+    prefixes = ("spec/aircx/", "packages/r/inst/aircx/", "packages/sql/unitary_fcu/primitives/")
+    result = [
+        row
+        for prefix in prefixes
+        for row in sorted(rows, key=lambda r: r["path"])
+        if row["path"].startswith(prefix)
+    ]
+    if len(result) != 682:
+        raise ValueError("Original AIRCx runtime authority membership differs")
+    return result
