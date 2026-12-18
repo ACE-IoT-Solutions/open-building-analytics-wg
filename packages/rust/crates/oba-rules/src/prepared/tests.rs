@@ -86,7 +86,7 @@ fn timestamp_then_capacity_refusals_are_nonallocating_and_atomic() {
             row.timestamp = time;
             let mut result = None;
             empty(measure(|| result = Some(state.try_step_ref(&row))));
-            assert_eq!(result.unwrap(), Err(expected));
+            assert_eq!(result.take().unwrap(), Err(expected));
             assert_eq!(state.accepted(), 1);
             assert_eq!(state.finish(), snapshot);
         }
@@ -94,10 +94,10 @@ fn timestamp_then_capacity_refusals_are_nonallocating_and_atomic() {
         row.timestamp = 0.;
         let mut result = None;
         empty(measure(|| result = Some(zero.try_step_ref(&row))));
-        assert_eq!(result.unwrap(), Err(PreparedStepError::CapacityExceeded));
+        assert_eq!(result.take().unwrap(), Err(PreparedStepError::CapacityExceeded));
         row.timestamp = f64::NAN;
         empty(measure(|| result = Some(zero.try_step_ref(&row))));
-        assert_eq!(result.unwrap(), Err(PreparedStepError::NonFiniteTimestamp));
+        assert_eq!(result.take().unwrap(), Err(PreparedStepError::NonFiniteTimestamp));
         assert_eq!(zero.accepted(), 0);
     }
 }
@@ -117,11 +117,11 @@ fn all_three_real_interior_cuts_fit_initial_capacity_and_keep_snapshot_ownership
         .insert("zone_group_mode_last_changed_at".into(), Some(-60.));
     let mut result = None;
     empty(measure(|| result = Some(state.try_step_ref(&row))));
-    assert!(result.unwrap().is_ok());
+    assert!(result.take().unwrap().is_ok());
     let first = state.finish();
     row.timestamp = 300.;
     empty(measure(|| result = Some(state.try_step_ref(&row))));
-    assert!(result.unwrap().is_ok());
+    assert!(result.take().unwrap().is_ok());
     let final_output = state.finish();
     assert_eq!(first.timeline.timestamps, [0.]);
     assert_eq!(
