@@ -45,6 +45,23 @@ def main():
     keep(acq / "projection-complete.json")
     keep(acq / "post-custody.json")
     tools = Path("/tmp/oba-sensor-duration-default-artifact-corrected1-20261218")
+    original_tools = tools / "tool-MANIFEST.json"
+    keep(original_tools)
+    flat_tools = {}
+    for distribution, record in load(original_tools).items():
+        for name, expected in record["files"].items():
+            path = tools / "tools" / name
+            assert path.is_file() and not path.is_symlink(), str(path)
+            assert pin(path) == expected, str(path)
+            assert name not in flat_tools
+            flat_tools[name] = {
+                **expected,
+                "mode": path.stat().st_mode & 0o777,
+                "distribution": distribution,
+                "version": record["version"],
+            }
+    flat_path = HERE / "_generated/tools-flat.json"
+    flat_path.write_text(json.dumps(flat_tools, indent=2) + "\n")
     for name in [
         "source-files.json",
         "optional-presence.json",
@@ -104,7 +121,8 @@ def main():
         "wheels": wheels,
         "runtimeFiles": keep(BASE / "runtime-files.json"),
         "tools": str(tools / "tools"),
-        "toolsManifest": keep(tools / "tool-MANIFEST.json"),
+        "toolsManifest": keep(flat_path),
+        "originalToolsManifest": str(original_tools),
         "data": "/tmp/oba-sensor-native-source-runtime-prototype-first-20261218/owned-tzif",
         "dataManifest": keep(
             Path(

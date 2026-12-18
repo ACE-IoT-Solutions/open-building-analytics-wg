@@ -84,6 +84,7 @@ def main():
     for name, row in load(Path(plan["toolsManifest"])).items():
         source = Path(plan["tools"]) / name
         exact(source, row)
+        assert source.stat().st_mode & 0o777 == row["mode"], str(source)
         path = target / "tools" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, path)
