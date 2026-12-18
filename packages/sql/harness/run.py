@@ -200,7 +200,7 @@ def describe(rule_id):
     return catalog.describe(ROOT, rule_id)
 
 
-def main() -> int:
+def argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rules", default="*")
     parser.add_argument("--out", type=Path)
@@ -213,8 +213,17 @@ def main() -> int:
     parser.add_argument("--vpacc-python", default=os.environ.get("OBA_VPACC_SQL_PYTHON"))
     parser.add_argument("--aircx-python", default=os.environ.get("OBA_AIRCX_SQL_PYTHON"))
     parser.add_argument("--source-python", default=os.environ.get("OBA_SOURCE_SQL_PYTHON"))
-    parser.add_argument("--source-projection", type=Path)
-    parser.add_argument("--source-projection-sha256")
+    parser.add_argument(
+        "--source-projection", type=Path, default=os.environ.get("OBA_SOURCE_SQL_PROJECTION")
+    )
+    parser.add_argument(
+        "--source-projection-sha256", default=os.environ.get("OBA_SOURCE_SQL_PROJECTION_SHA256")
+    )
+    return parser
+
+
+def main() -> int:
+    parser = argument_parser()
     args = parser.parse_args()
     if args.list or args.describe:
         print(
