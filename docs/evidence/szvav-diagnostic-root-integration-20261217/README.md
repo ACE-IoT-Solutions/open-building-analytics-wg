@@ -31,3 +31,37 @@ fixed endpoint but can overflow during100k/all-window functional tests; those
 runs establish output behavior and receive no complete-capture credit.
 Historical SZVAV budget failures remain failed, and private Rust-stage hooks are
 still a proposal. These are educational screening rules, not commissioned controls.
+
+## Actual instrumented functional checkpoint
+
+At `2505ed58`, the explicit diagnostic site built successfully and served the
+unchanged production WASM. All60checks in the six retained suites passed:253
+original native cases, diagnostics, RPC/owner/lifecycle guards, all36large cases
+with complete exports/all windows, the100kUI flow and assets. Parent post-checks
+confirmed all11package,641fixture and14,095built-site files stayed exact.
+Original independent expected bodies and byte witnesses were retained; the
+unchanged native package was not redundantly replayed through direct consumers.
+
+The full JSON reports and scope are in
+[_generated/functional/post.json](_generated/functional/post.json). Passing
+assertions establish functional comparison scope; this is not a new saved raw
+stream for every case. Large-window recorder overflow receives no capture credit.
+A real non-timing Inspector startup/quiescence smoke and later separate quiet630
+campaign remain pending. No timing or private Rust attribution is claimed.
+
+## First real Inspector smoke: HOLD
+
+The one-case non-timing smoke ran and failed its new presentation assertion: the
+independent snapshot matched, but the helper expected object insertion order
+while native wire/UI values use a different key order. This is a test projection
+issue; no scientific value or expectation was changed. The finally block preserved
+raw CPU profiles, trace, V8 snapshot and metadata.
+
+Saved peer review confirms complete worker-local stage/cleanup metadata and full
+snapshot fields. Full main bounds were not saved before that assertion failed.
+More significantly, the first-prelude profiler token is null despite the earlier
+setup acknowledgement, so the capture correctly reports HOLD for body-start CPU
+coverage. It cannot support attribution. The first source/results are retained in
+[_generated/smoke-first/receipt.json](_generated/smoke-first/receipt.json).
+An actual-script-realm debugger handshake is being prepared before another smoke;
+no retrospective token repair or630campaign is authorized by this checkpoint.

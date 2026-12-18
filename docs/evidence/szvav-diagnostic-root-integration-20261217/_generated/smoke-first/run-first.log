@@ -1,0 +1,56 @@
+
+Running 1 test using 1 worker
+
+(node:83259) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 performance/unitary-szvav-inspector-smoke.spec.ts:34:1 › one original healthy empty-UI Evaluate has complete real inspector identity and cleanup (5.8s)
+
+
+  1) performance/unitary-szvav-inspector-smoke.spec.ts:34:1 › one original healthy empty-UI Evaluate has complete real inspector identity and cleanup 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('region', { name: 'Complete native SZVAV result', exact: true }).getByRole('region', { name: 'Native observation rows', exact: true }).locator('tbody tr').first().locator('td')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+        "0",
+        "\"1970-01-01T00:00:00Z\"",
+    -   "{\"state\": 1, \"reason\": null}",
+    +   "{\"reason\": null, \"state\": 1}",
+        "null",
+        "null",
+        "false",
+        "60",
+        "false",
+        "false",
+        "false",
+    -   "{\"value\": 20, \"ready\": true, \"reason\": null}",
+    -   "{\"value\": 10, \"ready\": true, \"reason\": null}",
+    -   "{\"value\": 20, \"ready\": true, \"reason\": null}",
+    +   "{\"ready\": true, \"reason\": null, \"value\": 20}",
+    +   "{\"ready\": true, \"reason\": null, \"value\": 10}",
+    +   "{\"ready\": true, \"reason\": null, \"value\": 20}",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: 'Complete native SZVAV result', exact: true }).getByRole('region', { name: 'Native observation rows', exact: true }).locator('tbody tr').first().locator('td') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Complete native SZVAV result', exact: true }).getByRole('region', { name: 'Native observation rows', exact: true }).locator('tbody tr').first().locator('td')
+        14 × locator resolved to 13 elements
+
+
+      146 |         await expect(
+      147 |           section.locator("tbody tr").nth(i).locator("td"),
+    > 148 |         ).toHaveText([
+          |           ^
+      149 |           String(i),
+      150 |           ...fields.map((k) => smokeDisplay(rows[i][k])),
+      151 |         ]);
+        at /private/tmp/oba-native-profiles-sql-portal-integration-20261216/web/performance/unitary-szvav-inspector-smoke.spec.ts:148:11
+
+    Error Context: ../../../../tmp/oba-szdiag-inspector-smoke-FIRST-20261217-playwright/unitary-szvav-inspector-sm-2d96c-pector-identity-and-cleanup/error-context.md
+
+  1 failed
+    performance/unitary-szvav-inspector-smoke.spec.ts:34:1 › one original healthy empty-UI Evaluate has complete real inspector identity and cleanup 
