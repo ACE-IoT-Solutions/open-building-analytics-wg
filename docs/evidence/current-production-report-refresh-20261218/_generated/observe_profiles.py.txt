@@ -1,0 +1,146 @@
+"""Observe unchanged public profile producers; never replace an evaluator."""
+
+import hashlib
+import json
+import pickle
+from pathlib import Path
+import subprocess
+import sys
+import traceback
+
+ROOT = Path(sys.argv[1]).resolve()
+EPOCH = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from conformance import profile_runner as runner, minimum_oa, chilled_water
+from conformance.profiles import SZVAV, MINIMUM_OA, CHILLED_WATER, membership, profile_digest
+from open_building_analytics.unitary_szvav.public import evaluate_request
+
+profiles = [("szvav", SZVAV, 253), ("oa1", MINIMUM_OA, 101), ("chw1", CHILLED_WATER, 66)]
+cli = ROOT / "target/debug/oba-cli"
+owners = {runner.run.__code__, minimum_oa.run.__code__, chilled_water.run.__code__}
+returns = {
+    minimum_oa._python_evaluate.__code__,
+    chilled_water._python_evaluate.__code__,
+    evaluate_request.__code__,
+}
+subrun = subprocess.run.__code__
+current = None
+raw_count = 0
+comparisons = 0
+pending = set()
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+freeze = {"observerSha256": sha(Path(__file__)), "binarySha256": sha(cli), "runs": []}
+for slug, profile, count in profiles:
+    manifest, ref = membership(ROOT, profile)
+    assert len(manifest["cases"]) == count
+    for language in ("python", "rust"):
+        freeze["runs"].append(
+            {
+                "slug": slug,
+                "profile": profile,
+                "language": language,
+                "digest": profile_digest(ROOT, language, profile),
+                "membership": ref,
+                "cases": [(x["ruleId"], x["caseId"]) for x in manifest["cases"]],
+            }
+        )
+(EPOCH / "profiles-before.json").write_text(json.dumps(freeze, indent=2) + "\n")
+
+
+def observe(frame, event, result):
+    global raw_count, comparisons
+    if current is None:
+        return
+    parent = frame.f_back
+    if parent is None or parent.f_code not in owners:
+        return
+    is_python = event == "return" and frame.f_code in returns
+    is_rust = (
+        event == "return"
+        and frame.f_code is subrun
+        and result is not None
+        and isinstance(result.args, list)
+        and len(result.args) > 1
+        and result.args[1] in {"unitary-szvav", "minimum-oa", "chilled-water"}
+    )
+    if is_python or is_rust:
+        folder = current / "raw-first" / f"{raw_count:03}"
+        folder.mkdir(parents=True, exist_ok=False)
+        (folder / "return.pickle").write_bytes(pickle.dumps(result, protocol=5))
+        if is_rust:
+            for name, value in [("stdout", result.stdout), ("stderr", result.stderr)]:
+                (folder / (name + ".bin")).write_bytes(
+                    value.encode("utf8") if isinstance(value, str) else value
+                )
+            (folder / "process.json").write_text(
+                json.dumps({"argv": result.args, "exit": result.returncode}) + "\n"
+            )
+        else:
+            (folder / "actual.json").write_text(json.dumps(result, allow_nan=False) + "\n")
+        raw_count += 1
+    if frame.f_code.co_name == "compare":
+        if event == "call":
+            pending.add(id(frame))
+        elif event == "return" and id(frame) in pending:
+            pending.remove(id(frame))
+            comparisons += 1
+            if result:
+                (current / "first-comparison-failure.json").write_text(json.dumps(result) + "\n")
+                raise RuntimeError("First profile comparison failure; continuation untouched")
+
+
+try:
+    for slug, profile, count in profiles:
+        for language in ("python", "rust"):
+            current = EPOCH / f"{slug}-{language}-first"
+            current.mkdir(exist_ok=False)
+            raw_count = 0
+            comparisons = 0
+            sys.setprofile(observe)
+            try:
+                report, diagnostics = runner.run(
+                    ROOT, profile, language, rust_cli=cli if language == "rust" else None
+                )
+            finally:
+                sys.setprofile(None)
+            (current / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+            (current / "diagnostics.json").write_text(json.dumps(diagnostics, indent=2) + "\n")
+            assert raw_count == comparisons == len(report["results"]) == count, (
+                raw_count,
+                comparisons,
+                count,
+            )
+            assert all(x["pass"] for x in report["results"])
+            original = next(
+                x for x in freeze["runs"] if x["slug"] == slug and x["language"] == language
+            )
+            assert (
+                profile_digest(ROOT, language, profile)
+                == report["corpusDigest"]
+                == original["digest"]
+            )
+            assert {(x["ruleId"], x["caseId"]) for x in report["results"]} == set(
+                map(tuple, original["cases"])
+            )
+            (current / "complete.json").write_text(
+                json.dumps(
+                    {
+                        "rawBeforeCompare": raw_count,
+                        "comparisons": comparisons,
+                        "sourceUnchanged": True,
+                    }
+                )
+                + "\n"
+            )
+            print(slug, language, count, "PASS", flush=True)
+    assert sha(cli) == freeze["binarySha256"]
+except BaseException:
+    (EPOCH / "profiles-first-error.txt").write_text(traceback.format_exc())
+    raise
+finally:
+    sys.setprofile(None)

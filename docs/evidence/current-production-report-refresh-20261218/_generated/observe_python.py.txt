@@ -1,0 +1,111 @@
+"""Capture real normal-producer comparison inputs before the unchanged comparator runs."""
+
+import hashlib
+import json
+import pickle
+import struct
+import sys
+import traceback
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]).resolve()
+EPOCH = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import open_building_analytics.conformance as producer
+from conformance.provenance import corpus_digest
+
+assert Path(producer.__file__).resolve().is_relative_to(ROOT / "packages/python/src")
+before = corpus_digest(ROOT, "python")
+(EPOCH / "python-digest-before.json").write_text(
+    json.dumps({"digest": before, "module": producer.__file__}) + "\n"
+)
+maincode = producer.main.__code__
+count = 0
+active = set()
+raw = (EPOCH / "python-actual-before-comparison.pickle-stream").open("xb")
+ledger = (EPOCH / "python-actual-ledger.jsonl").open("x")
+
+
+def observe(frame, event, result):
+    global count
+    if frame.f_back is None or frame.f_back.f_code is not maincode:
+        return
+    if frame.f_code.co_name not in {"compare", "compare_five_fields", "differences"}:
+        return
+    if event == "call":
+        assert "actual" in frame.f_locals
+        context = frame.f_back.f_locals
+        card = context["card"]
+        pipeline = card["pipeline"]
+        if card["id"].startswith("g36.fcu.") or "scheduleRuntime" in pipeline:
+            identifier = context["literal"]["id"]
+        elif "resetTrim" in pipeline:
+            identifier = context["literal"]["case_id"]
+        else:
+            identifier = context["case"]["id"]
+        payload = pickle.dumps(
+            {
+                "actual": frame.f_locals["actual"],
+                "expected": frame.f_locals.get("expected"),
+                "case": frame.f_locals.get("case"),
+            },
+            protocol=5,
+        )
+        offset = raw.tell()
+        raw.write(struct.pack(">Q", len(payload)))
+        raw.write(payload)
+        raw.flush()
+        row = {
+            "ordinal": count,
+            "ruleId": context["card"]["id"],
+            "caseId": identifier,
+            "offset": offset,
+            "bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
+        ledger.write(json.dumps(row) + "\n")
+        ledger.flush()
+        active.add(id(frame))
+        count += 1
+    elif event == "return" and id(frame) in active:
+        active.remove(id(frame))
+        if result:
+            (EPOCH / "python-first-mismatch.json").write_text(
+                json.dumps({"ordinal": count - 1, "differences": result}, default=str) + "\n"
+            )
+            raise RuntimeError(
+                "First normal-producer comparison mismatch; remaining cases untouched"
+            )
+
+
+try:
+    sys.argv = [
+        "conformance",
+        "--rules",
+        "*",
+        "--out",
+        str(EPOCH / "python.json"),
+        "--diagnostics-out",
+        str(EPOCH / "python-diagnostics.json"),
+    ]
+    sys.setprofile(observe)
+    try:
+        producer.main()
+    except SystemExit as e:
+        assert e.code == 0, e.code
+    finally:
+        sys.setprofile(None)
+    assert count == 3405, count
+    after = corpus_digest(ROOT, "python")
+    assert after == before
+    (EPOCH / "python-complete.json").write_text(
+        json.dumps({"actualBeforeComparisons": count, "digest": after, "zeroSourceDrift": True})
+        + "\n"
+    )
+except BaseException:
+    (EPOCH / "python-first-error.txt").write_text(traceback.format_exc())
+    raise
+finally:
+    sys.setprofile(None)
+    raw.close()
+    ledger.close()

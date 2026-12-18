@@ -17,7 +17,7 @@ test("C6 runtime statements agree with all seventeen cards and catalog evidence"
     assert.equal(card.status, "draft");
     const rule = catalog.rules.find((rule) => rule.id === card.id)!;
     assert.ok(rule);
-    for (const language of ["python", "rust", "r"]) {
+    for (const language of ["python", "rust", "r", "sql"]) {
       assert.equal(card.implementations[language].status, "implemented");
       // Implementation availability does not make a saved report current. The
       // display must retain the catalog's stale/failing evidence as well.
@@ -31,7 +31,11 @@ test("C6 runtime statements agree with all seventeen cards and catalog evidence"
         ),
       );
     }
-    for (const language of ["sql", "axon", "cdl"])
+    assert.equal(
+      card.implementations.sql.path,
+      `packages/sql/aircx/rules/${card.id.slice("aircx.".length)}.sql`,
+    );
+    for (const language of ["axon", "cdl"])
       assert.equal(card.implementations[language].status, "not_implemented");
   }
   assert.match(mapping.scope, /definitions remain draft/);
@@ -45,7 +49,7 @@ test("five category links retain screening limits, intake-only source and damper
     for (const id of category.relatedRules) {
       const rule = catalog.rules.find((rule) => rule.id === id);
       assert.ok(rule, id);
-      for (const language of ["python", "rust", "r"])
+      for (const language of ["python", "rust", "r", "sql"])
         assert.ok(
           runtimeEvidence(rule).includes(
             `${language}: ${rule.verification[language].status.replaceAll("_", " ")}`,
