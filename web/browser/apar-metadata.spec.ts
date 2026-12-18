@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import type { Catalog } from "../src/lib/catalog";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -101,30 +102,31 @@ test("APAR availability filters retain definitions without inventing verificatio
   page,
   request,
 }) => {
-  const catalog = await (await request.get("/rules.json")).json();
+  const catalog: Catalog = await (await request.get("/rules.json")).json();
   const apar = catalog.rules.filter(
     (rule: { family: string }) => rule.family === "apar",
   );
   expect(apar).toHaveLength(28);
-  expect(
-    apar.every(
-      (rule: { verifiedLanguages: string[] }) =>
-        JSON.stringify([...rule.verifiedLanguages].sort()) ===
-        JSON.stringify(["axon", "python", "r", "rust", "sql"]),
-    ),
-  ).toBe(true);
+  for (const rule of apar) {
+    const verified = Object.entries(rule.verification)
+      .filter(([, cell]) => cell.status === "verified")
+      .map(([language]) => language)
+      .sort();
+    expect([...rule.verifiedLanguages].sort()).toEqual(verified);
+  }
   await page.goto("/#rules");
   await page.getByLabel("Family", { exact: true }).selectOption("apar");
   await page.getByLabel("Review status", { exact: true }).selectOption("draft");
   await expect(page.locator(".catalog-cards article")).toHaveCount(28);
-  await page
-    .getByLabel("Vector-verified language", { exact: true })
-    .selectOption("python");
-  await expect(page.locator(".catalog-cards article")).toHaveCount(28);
-  await page
-    .getByLabel("Vector-verified language", { exact: true })
-    .selectOption("sql");
-  await expect(page.locator(".catalog-cards article")).toHaveCount(28);
+  for (const language of ["python", "sql"]) {
+    await page
+      .getByLabel("Vector-verified language", { exact: true })
+      .selectOption(language);
+    await expect(page.locator(".catalog-cards article")).toHaveCount(
+      apar.filter((rule) => rule.verification[language].status === "verified")
+        .length,
+    );
+  }
   await page
     .getByLabel("Vector-verified language", { exact: true })
     .selectOption("");

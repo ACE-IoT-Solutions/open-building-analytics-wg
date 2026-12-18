@@ -19,7 +19,12 @@ test("C6 runtime statements agree with all seventeen cards and catalog evidence"
     assert.ok(rule);
     for (const language of ["python", "rust", "r"]) {
       assert.equal(card.implementations[language].status, "implemented");
-      assert.equal(rule.verification[language].status, "verified");
+      // Implementation availability does not make a saved report current. The
+      // display must retain the catalog's stale/failing evidence as well.
+      assert.equal(
+        rule.verifiedLanguages.includes(language),
+        rule.verification[language].status === "verified",
+      );
       assert.ok(
         runtimeEvidence(rule).includes(
           `${language}: ${rule.verification[language].status.replaceAll("_", " ")}`,

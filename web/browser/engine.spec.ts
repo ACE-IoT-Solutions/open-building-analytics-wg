@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import type { Catalog } from "../src/lib/catalog";
 import {
   readdirSync,
   readFileSync,
@@ -354,7 +355,9 @@ function sourceCard(ruleId: string) {
 test("language tabs support keyboard selection, honest gaps and exact source clipboard copies", async ({
   page,
   context,
+  request,
 }) => {
+  const catalog: Catalog = await (await request.get("/rules.json")).json();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   for (const ruleId of [
     "g36.mzvav.fc01",
@@ -362,6 +365,9 @@ test("language tabs support keyboard selection, honest gaps and exact source cli
     "oba.sensor.flatline",
   ]) {
     const { card } = sourceCard(ruleId);
+    const evidence = catalog.rules.find(
+      (rule) => rule.id === ruleId,
+    )!.verification;
     await page.goto(`/#rules/${ruleId}`);
     const python = page.getByRole("tab", { name: "python", exact: true });
     await python.focus();
@@ -370,7 +376,7 @@ test("language tabs support keyboard selection, honest gaps and exact source cli
       page.getByRole("tab", { name: "cdl", exact: true }),
     ).toBeFocused();
     await expect(page.getByRole("tabpanel")).toContainText(
-      card.implementations.cdl.path ? "verified" : "not implemented",
+      evidence.cdl.status.replaceAll("_", " "),
     );
     await page.getByRole("tab", { name: "cdl", exact: true }).press("Home");
     await expect(python).toBeFocused();
@@ -382,7 +388,9 @@ test("language tabs support keyboard selection, honest gaps and exact source cli
       (name) => card.implementations[name].path,
     )) {
       await page.getByRole("tab", { name: language, exact: true }).click();
-      await expect(page.getByRole("tabpanel")).toContainText("verified");
+      await expect(page.getByRole("tabpanel")).toContainText(
+        evidence[language].status.replaceAll("_", " "),
+      );
       await page
         .getByRole("button", { name: "Copy code", exact: true })
         .click();

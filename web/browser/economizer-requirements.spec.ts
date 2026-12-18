@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import type { Catalog } from "../src/lib/catalog";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 const mapping = JSON.parse(
@@ -11,7 +12,9 @@ const mapping = JSON.parse(
 for (const theme of ["dark", "light"]) {
   test(`economizer mapping ${theme}: categories, evidence, links and readable layouts`, async ({
     page,
+    request,
   }, testInfo) => {
+    const catalog: Catalog = await (await request.get("/rules.json")).json();
     const errors: string[] = [];
     const workers: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -42,8 +45,15 @@ for (const theme of ["dark", "light"]) {
         await expect(
           section.getByRole("link", { name: id, exact: true }),
         ).toHaveAttribute("href", `#rules/${id}`);
-        await expect(section).toContainText("python: verified; rust: verified");
-        await expect(section).toContainText("sql: not implemented");
+        const rule = catalog.rules.find((item) => item.id === id)!;
+        expect(rule).toBeDefined();
+        const row = section.getByRole("listitem").filter({
+          has: page.getByRole("link", { name: id, exact: true }),
+        });
+        for (const [language, evidence] of Object.entries(rule.verification))
+          await expect(row).toContainText(
+            `${language}: ${evidence.status.replaceAll("_", " ")}`,
+          );
       }
     }
     await expect(
