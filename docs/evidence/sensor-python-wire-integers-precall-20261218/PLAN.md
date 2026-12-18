@@ -48,3 +48,12 @@ leading-zero tag. No arbitrary-integer parse/format operation generated them.
 Rust's original5bdf packet had a40-character full hash mislabeled First12; it is
 preserved. Corrected1 has full and12-character prefix fields, with unchanged
 number/layout bytes. This source-only finding is not a scientific mismatch.
+
+Unexecuted primitive source is now available as `primitives_proposed.py`, outside
+all native package imports. It provides chunk parse/format and a string-keyed,
+default-layout JSON renderer. This source has only been parsed/formatted/linted;
+none of its functions has been called, and no original detector, native kernel,
+lexical loader or fingerprint path has been rewired. Root review precedes the
+first transport-only control calls. For the six long decimal cases, independent
+arithmetic `10**(digits-1)+7` (with sign) can check the parsed integer without
+host large-decimal parsing; manual literal bytes separately check formatting.
