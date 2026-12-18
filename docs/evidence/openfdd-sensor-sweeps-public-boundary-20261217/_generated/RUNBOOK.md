@@ -27,9 +27,9 @@ Exact invocation sequence from the owned proof directory (PY is the pinned
 actual Python3.13 executable, selected from the retained source dependency base):
 
 ```
-TZ=UTC LC_ALL=C PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PY" -I -S actors/preflight_imports.py --go ORIGINAL_REFERENCE_SOURCE_ONLY --environment environment.json --out import-first
-TZ=UTC LC_ALL=C PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PY" -I -S actors/pandas_reference.py --go ORIGINAL_REFERENCE_SOURCE_ONLY --environment environment.json --manifest inputs/combined-hand-MANIFEST.json --out pandas-first
-TZ=UTC LC_ALL=C PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PY" -I -S actors/postgres_reference.py --go ORIGINAL_REFERENCE_SOURCE_ONLY --environment environment.json --manifest inputs/combined-hand-MANIFEST.json --dsn "$OWNED_DSN" --out postgres-first
+env -i PATH=/usr/bin:/bin TZ=UTC LC_ALL=C PYTHONHASHSEED=0 PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PY" -P -S -B actors/preflight_imports.py --go ORIGINAL_REFERENCE_SOURCE_ONLY --environment environment.json --manifest inputs/combined-hand-MANIFEST.json --out import-first
+env -i PATH=/usr/bin:/bin TZ=UTC LC_ALL=C PYTHONHASHSEED=0 PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PY" -P -S -B actors/pandas_reference.py --go ORIGINAL_REFERENCE_SOURCE_ONLY --environment environment.json --manifest inputs/combined-hand-MANIFEST.json --out pandas-first
+env -i PATH=/usr/bin:/bin TZ=UTC LC_ALL=C PYTHONHASHSEED=0 PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PY" -P -S -B actors/postgres_reference.py --go ORIGINAL_REFERENCE_SOURCE_ONLY --environment environment.json --manifest inputs/combined-hand-MANIFEST.json --dsn "$OWNED_DSN" --out postgres-first
 ```
 
 OWNED_DSN must name only a newly owned no-locale17.12 cluster; retain exact
@@ -51,3 +51,10 @@ After both terminal phases: source/dependency zero-drift, actual loaded-module/
 file/library custody, owned stop and safe full member ledger/archive. Preserve
 all first failures. Only then Root reviews original-source results and authorizes
 handwritten idiomatic native ports under the complete reviewed contract.
+
+Observer-only correction: -I implies -E and would ignore the seed/no-bytecode
+environment assertions. Corrected commands use an empty explicit environment
+and actual -P -S -B flags. Preflight verifies safe_path, no_site,
+dont_write_bytecode, hash_randomization==0, ignore_environment==0 and actual
+sys.path/module closure, with a captured hash witness. The first -I command
+proposal is preserved unexecuted; no source/oracle/science inputs changed.

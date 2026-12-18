@@ -35,6 +35,7 @@ def main():
     ap.add_argument('--go',required=True,choices=['ORIGINAL_REFERENCE_SOURCE_ONLY'])
     ap.add_argument('--environment',type=Path,required=True)
     ap.add_argument('--out',type=Path,required=True)
+    ap.add_argument('--manifest',type=Path,required=True)
     args=ap.parse_args();args.out.mkdir(exist_ok=False)
     env=json.loads(args.environment.read_bytes())
     source=Path(env['sourceRoot']).resolve();deps=Path(env['dependencyRoot']).resolve()
@@ -42,9 +43,13 @@ def main():
     before_deps=verify(deps,Path(env['dependencyManifest']))
     assert os.environ.get('TZ')=='UTC' and os.environ.get('LC_ALL')=='C'
     assert os.environ.get('PYTHONHASHSEED')=='0'
-    assert sys.flags.isolated and sys.flags.no_site
+    assert sys.flags.safe_path and sys.flags.no_site and sys.flags.dont_write_bytecode
+    assert sys.flags.hash_randomization==0 and not sys.flags.ignore_environment
+    assert 'PYTHONPATH' not in os.environ and 'PYTHONHOME' not in os.environ
     actor=Path(__file__).resolve().parent
     sys.path[:0]=[str(actor),str(source),str(deps)]
+    from frozen_inputs import authenticate
+    authenticated,frozen_hand=authenticate(args.manifest)
     records=[]
     def audit(event,details):
         if event=='import':
@@ -73,8 +78,14 @@ def main():
         assert verify(deps,Path(env['dependencyManifest']))==before_deps
         (args.out/'complete.json').write_text(json.dumps(dict(
             scope='original imports only; zero FDD/SQL/evaluator calls',python=sys.version,
-            executable=sys.executable,loaded=loaded,sourceFiles=len(before_source),
-            dependencyFiles=len(before_deps)),indent=2)+'\n')
+            executable=sys.executable,loaded=loaded,sysPath=list(sys.path),
+            interpreterFlags=dict(safe_path=sys.flags.safe_path,no_site=sys.flags.no_site,
+                dont_write_bytecode=sys.flags.dont_write_bytecode,
+                hash_randomization=sys.flags.hash_randomization,
+                ignore_environment=sys.flags.ignore_environment),
+            hashWitness=hash('openfdd-reference16b'),sourceFiles=len(before_source),
+            dependencyFiles=len(before_deps),authenticatedHandFiles=len(frozen_hand),
+            authenticatedHandPairs=44),indent=2)+'\n')
     except BaseException:
         (args.out/'first-error.txt').write_text(traceback.format_exc());raise
     finally:

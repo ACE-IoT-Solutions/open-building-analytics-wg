@@ -112,9 +112,9 @@ After source/hand/adapter/closure review and a separate Root GO ONLY, proposed
 explicit commands (drivers and every dependency closure require final committed hash review):
 
 ```
-<owned-python> -I -S <owned-actor>/preflight_imports.py --source <closed-source> --out <exclusive-import-proof>
-<owned-python> -I -S <owned-actor>/pandas_reference.py --manifest <frozen-full-hand-ledger> --out <exclusive-first-pandas>
-<owned-python> -I -S <owned-actor>/postgres_reference.py --manifest <frozen-full-hand-ledger> --dsn <owned17.12> --out <exclusive-first-pg>
+<owned-python> -P -S -B <owned-actor>/preflight_imports.py --source <closed-source> --out <exclusive-import-proof>
+<owned-python> -P -S -B <owned-actor>/pandas_reference.py --manifest <frozen-full-hand-ledger> --out <exclusive-first-pandas>
+<owned-python> -P -S -B <owned-actor>/postgres_reference.py --manifest <frozen-full-hand-ledger> --dsn <owned17.12> --out <exclusive-first-pg>
 ```
 
 Driver argv/source hashes, preflight actor source and one

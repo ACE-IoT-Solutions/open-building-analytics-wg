@@ -6,6 +6,8 @@ import argparse
 import hashlib
 import importlib
 import json
+import math
+import pickle
 from pathlib import Path
 import struct
 import sys
@@ -66,7 +68,8 @@ def main():
     deps_before=verify(Path(env['dependencyRoot']).resolve(),Path(env['dependencyManifest']))
     preflight=Path(env['preflightReceipt'])
     assert hashlib.sha256(preflight.read_bytes()).hexdigest()==env['preflightSha256']
-    manifest=json.loads(args.manifest.read_bytes())
+    from frozen_inputs import authenticate
+    manifest,frozen=authenticate(args.manifest)
     originals=args.manifest.parent
     rows=[r for r in manifest['files'] if r['path'].endswith('/pandas-request.json')]
     with (args.out/'actual-first.jsonl').open('x') as ledger:
@@ -85,12 +88,15 @@ def main():
             origin=Path(runner.__file__).resolve()
             assert origin.is_relative_to(roots[0].resolve())
             for entry in rows:
-                raw=(originals/entry['path']).read_bytes()
+                raw=frozen[entry['path']]
                 assert len(raw)==entry['bytes'] and hashlib.sha256(raw).hexdigest()==entry['sha256']
                 request=json.loads(raw)
                 selected=IDS[request['ruleId']]
+                case=args.out/Path(entry['path']).parent
+                case.mkdir(parents=True)
+                (case/'request.json').write_bytes(raw)
                 result=[]
-                for spec in request['frames']:
+                for frame_index,spec in enumerate(request['frames']):
                     d=frame(pd,np,spec,limits)
                     weather=frame(pd,np,spec['weather'],limits) if spec['weather'] is not None else None
                     # The ONLY original rule invocation in this adapter.
@@ -99,8 +105,26 @@ def main():
                         equipment_type=spec['equipmentType'],site_id=spec['siteId'],
                         building_id=spec['buildingId'],poll_seconds=scalar(spec['pollSeconds']),
                         params_by_rule=request['paramsByRule'],weather=weather,**request['context'])
+                    # Trusted local original object, saved BEFORE any projection,
+                    # debug assertion, dtype assertion or to_dict serialization.
+                    # Never load an untrusted pickle.
+                    with (case/('frame-'+str(frame_index).zfill(5)+'-RuleResult.pickle')).open('xb') as snapshot:
+                        pickle.dump(actual,snapshot,protocol=5)
+                        snapshot.flush()
                     body=actual.to_dict()
-                    def booleans(s):return None if s is None else s.fillna(False).astype(bool).tolist()
+                    def booleans(s):
+                        if s is None:return None
+                        values=[]
+                        for value in s.tolist():
+                            if value is None or value is pd.NA or value is pd.NaT:
+                                values.append(None)
+                            elif isinstance(value,(bool,np.bool_)):
+                                values.append(bool(value))
+                            elif isinstance(value,(float,np.floating)) and math.isnan(float(value)):
+                                values.append(None)
+                            else:
+                                raise TypeError('Original mask nonmissing cell is not Boolean')
+                        return values
                     plots={k:[evidence.json_safe(v) for v in s.tolist()] for k,s in actual.plot_series.items()}
                     if actual.debug is not None:
                         raise RuntimeError('Unexpected original debug frame; preserve, do not drop')
@@ -108,17 +132,14 @@ def main():
                         confirmed=booleans(actual.confirmed_fault),plotSeries=plots,debug=None))
                 envelope=dict(profileId=request['profileId'],policyId='openfdd-sensor-sweeps-16b34032-pandas-product-v1',results=result)
                 output=(json.dumps(envelope,ensure_ascii=True,allow_nan=False)+'\n').encode()
-                case=args.out/Path(entry['path']).parent
-                case.mkdir(parents=True)
-                (case/'request.json').write_bytes(raw)
                 (case/'actual.json').write_bytes(output)
                 ledger.write(json.dumps(dict(caseId=case.name,inputSha256=entry['sha256'],actualHex=output.hex()))+'\n')
                 ledger.flush()
                 # Separate saved-only comparator owns independent complete expected
                 # verification. This actor must stop on its first mismatch before
                 # further cases; a reviewed comparator hook is required before GO.
-                expected_path=originals/Path(entry['path']).parent/'pandas-expected.json'
-                expected=json.loads(expected_path.read_bytes())
+                expected_key=(Path(entry['path']).parent/'pandas-expected.json').as_posix()
+                expected=json.loads(frozen[expected_key])
                 compare=importlib.import_module('saved_compare')
                 errors=compare.compare(envelope,expected)
                 (case/'comparison.json').write_text(json.dumps(errors,indent=2)+'\n')

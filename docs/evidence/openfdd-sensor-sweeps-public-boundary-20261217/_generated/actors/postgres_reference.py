@@ -56,10 +56,11 @@ def main():
     deps_before=verify(Path(env['dependencyRoot']).resolve(),Path(env['dependencyManifest']))
     preflight=Path(env['preflightReceipt'])
     assert hashlib.sha256(preflight.read_bytes()).hexdigest()==env['preflightSha256']
+    from frozen_inputs import authenticate,WIRE_ONLY_SQL
+    manifest,frozen=authenticate(args.manifest)
     import psycopg
     from psycopg.types.numeric import FloatBinaryDumper
     from saved_compare import compare
-    manifest=json.loads(args.manifest.read_bytes())
     entries=[r for r in manifest['files'] if r['path'].endswith('/sql-request.json')]
     with (args.out/'actual-first.jsonl').open('x') as ledger:
         try:
@@ -67,14 +68,15 @@ def main():
             spec=importlib.util.spec_from_file_location('original_render_rule',source/'sql/fdd/render_rule.py')
             renderer=importlib.util.module_from_spec(spec);spec.loader.exec_module(renderer)
             for entry in entries:
-                raw=(args.manifest.parent/entry['path']).read_bytes()
+                raw=frozen[entry['path']]
                 assert len(raw)==entry['bytes'] and hashlib.sha256(raw).hexdigest()==entry['sha256']
                 request=json.loads(raw);selected=IDS[request['ruleId']]
-                expected_path=args.manifest.parent/Path(entry['path']).parent/'sql-expected.json'
-                expected=json.loads(expected_path.read_bytes())
+                expected_key=(Path(entry['path']).parent/'sql-expected.json').as_posix()
+                expected=json.loads(frozen[expected_key])
                 folder=args.out/Path(entry['path']).parent;folder.mkdir(parents=True)
                 (folder/'request.json').write_bytes(raw)
-                if 'error' in expected:
+                if Path(entry['path']).parent.as_posix() in WIRE_ONLY_SQL:
+                    assert 'error' in expected
                     # Prospective wire guard cannot be credited as native upstream
                     # scientific evaluation; no fabricated actual is produced.
                     row=dict(caseId=folder.name,scope='wire-contract-only, not executed by source oracle')
@@ -129,7 +131,14 @@ def main():
                 errors=compare(envelope,expected)
                 (folder/'comparison.json').write_text(json.dumps(errors,indent=2)+'\n')
                 if errors:raise AssertionError('Original/hand mismatch; native first body retained')
-        except BaseException:
+        except BaseException as error:
+            diag=getattr(error,'diag',None)
+            details={key:getattr(diag,key,None) if diag is not None else None for key in [
+                'severity','message_primary','message_detail','message_hint','context',
+                'schema_name','table_name','column_name','datatype_name','constraint_name']}
+            native_error=dict(exceptionClass=type(error).__module__+'.'+type(error).__name__,
+                message=str(error),sqlstate=getattr(error,'sqlstate',None),diagnostic=details)
+            (args.out/'first-native-error.json').write_text(json.dumps(native_error,indent=2)+'\n')
             (args.out/'first-error.txt').write_text(traceback.format_exc());raise
         finally:
             assert verify(Path(env['sourceRoot']).resolve(),Path(env['sourceManifest']))==source_before
