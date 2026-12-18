@@ -277,7 +277,7 @@ def main() -> int:
         print("not_implemented: unknown AIRCx selector", file=sys.stderr)
         return 2
     apar_cards = [card for card in selected if apar.matches(card)]
-    apar_installed = None
+    apar_installed, family = None, "VPACC"
     if apar_cards:
         try:
             phase = apar.validate_batch(ROOT)
@@ -293,9 +293,10 @@ def main() -> int:
             return 2
     try:
         vpacc_installed = vpacc.prepare(ROOT, selected, args)
+        family = "AIRCx"
         aircx_installed = aircx.prepare(ROOT, selected, args)
     except (OSError, ValueError, KeyError, TypeError, NotImplementedError) as error:
-        print(f"not_implemented: Installed native/source gate refused: {error}", file=sys.stderr)
+        print(f"not_implemented: {family} installed/source gate refused: {error}", file=sys.stderr)
         return 2
     if apar_installed is None and vpacc_installed is None and aircx_installed is None:
         args.out.unlink(missing_ok=True)
@@ -308,7 +309,6 @@ def main() -> int:
             print(f"{error.code}: {error}", file=sys.stderr)
             return 2
     else:
-        # Mixed selections check fixed-six metadata before opening a DSN.
         for card in screening:
             cap = card.get("implementations", {}).get("sql", {})
             if type(cap.get("status")) is str and cap["status"] in {"implemented", "verified"}:
