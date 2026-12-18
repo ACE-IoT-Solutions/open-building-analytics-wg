@@ -1,0 +1,250 @@
+"""Render vetted numeric tuning into a PostgreSQL rule; no DB connection required.
+
+All tuning values are SI (degC, delta-degC, Pa, L/s, ...); the rules read SI inputs."""
+import argparse, importlib.util, json, math, re, sys
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parents[1]
+SWEEP_ROLE_SOURCE = REPO_ROOT / "open_fdd" / "data" / "sensor_sweep_roles.json"
+ROLE_MAP_SOURCE = ROOT / "role_map.json"
+
+# The sweep limits are validated by the same module the pandas sweeps use (one SI source of truth:
+# open_fdd/data/sensor_sweep_limits.json). Loaded by path so this renderer does not import the pandas package.
+_spec = importlib.util.spec_from_file_location("_sensor_sweep_catalog", REPO_ROOT / "open_fdd" / "rules" / "sensor_sweep_catalog.py")
+sweep_catalog = importlib.util.module_from_spec(_spec)
+sys.modules.setdefault("_sensor_sweep_catalog", sweep_catalog)
+_spec.loader.exec_module(sweep_catalog)
+
+# The occupied zone temperature range (5.0.22): validated by the same module the pandas runner and the analytics use
+# (open_fdd/analytics/zone_band.py; JS twin shared/zone-band.js). Loaded by path for the same reason as above.
+_zspec = importlib.util.spec_from_file_location("_zone_band", REPO_ROOT / "open_fdd" / "analytics" / "zone_band.py")
+zone_band_lib = importlib.util.module_from_spec(_zspec)
+sys.modules.setdefault("_zone_band", zone_band_lib)
+_zspec.loader.exec_module(zone_band_lib)
+
+_RANGE_SCALE = {"absolute_temperature": "{{RANGE_SCALE_TEMPERATURE}}", "relative_humidity": "{{RANGE_SCALE_HUMIDITY}}",
+                "air_pressure": "{{RANGE_SCALE_PRESSURE}}"}
+_SPIKE_SCALE = {"absolute_temperature": "{{SPIKE_SCALE_TEMPERATURE}}", "relative_humidity": "{{SPIKE_SCALE_HUMIDITY}}",
+                "air_pressure": "{{SPIKE_SCALE_PRESSURE}}"}
+
+def _num(value):
+    """Six-decimal SI literal (half-up), e.g. 1.666667, 20.0, 870.94."""
+    return repr(float(Decimal(repr(float(value))).quantize(Decimal('0.000001'), rounding=ROUND_HALF_UP)))
+
+_SENSOR_RULE_FIELDS = {'SV-RANGE': ('lo', 'hi'), 'SV-SPIKE': ('spike_delta',), 'SV-FLATLINE': ('flat_tol',),
+                       'SV-RATE': ('rate_per_h',)}
+
+def _sweep_fragments(rule, role_limits, sql_by_name, names):
+    """SQL fragments for the per-role limits of one sweep rule, in role-limit file order. #1763: a sensor with its own
+    value for this rule gets its own arm (series_id = '<id>'), first, and its role's arm leaves it out."""
+    entries = [role_limits['roles'][n] for n in role_limits['roles'] if n in names]
+    frag = {}
+    rid = rule['rule_id']
+    own = [s for _, s in sorted((role_limits.get('sensors') or {}).items())
+           if s['role'] in names and any(f in s['fields'] for f in _SENSOR_RULE_FIELDS.get(rid, ()))]
+    def sid_of(s):   # the id is validated (sweep_catalog.SERIES_ID_RE): safe as a SQL literal
+        return f"series_id = '{s['series_id']}'"
+    def exclude(role):
+        ids = ["'" + s['series_id'] + "'" for s in own if s['role'] == role]
+        return f" AND series_id NOT IN ({','.join(ids)})" if ids else ''
+    heads = [(s, f"{sid_of(s)} AND sensor_role = '{sql_by_name[s['role']]}'") for s in own] + \
+            [(e, f"sensor_role = '{sql_by_name[e['role']]}'{exclude(e['role'])}") for e in entries]
+    if rid == 'SV-RANGE':
+        terms = []
+        for e, head in heads:
+            c = _num((Decimal(repr(e['lo'])) + Decimal(repr(e['hi']))) / 2)
+            h = _num((Decimal(repr(e['hi'])) - Decimal(repr(e['lo']))) / 2)
+            scale = _RANGE_SCALE.get(e['quantity'])
+            hs = h + (' * ' + scale if scale else '')
+            terms.append(f"({head} AND (value < ({c} - {hs}) OR value > ({c} + {hs})))")
+        frag['SV_RANGE_BANDS'] = ' OR '.join(terms)
+    elif rid == 'SV-SPIKE':
+        terms = []
+        for e, head in heads:
+            scale = _SPIKE_SCALE.get(e['quantity'])
+            lim = _num(e['spike_delta']) + (' * ' + scale if scale else '')
+            terms.append(f"({head} AND previous_value IS NOT NULL AND epoch_seconds - previous_epoch <= {{{{MAX_SILENCE_SECONDS}}}} AND ABS(value - previous_value) > {lim})")
+        frag['SV_SPIKE_BANDS'] = ' OR '.join(terms)
+    elif rid == 'SV-FLATLINE':   # SV-STALE (#1673) is a missing-data rule: no per-role value tolerance
+        field, tuner = 'flat_tol', '{{FLATLINE_TOL}}'
+        groups = {}
+        for e in entries:
+            v = sweep_catalog.explicit_role_value(e, field, role_limits)
+            if v is not None:
+                groups.setdefault(_num(v), []).append(sql_by_name[e['role']])
+        whens = ''.join(f" WHEN {sid_of(s)} THEN {_num(s[field])}" for s in own)
+        whens += ''.join(" WHEN sensor_role IN (" + ','.join("'" + r + "'" for r in roles) + ") THEN " + v for v, roles in groups.items())
+        frag['SV_FLATLINE_TOL'] = f'CASE{whens} ELSE {tuner} END' if whens else tuner
+    elif rid == 'SV-RATE':
+        base = '({{STEADY_FAULT_PER_HOUR}} * {{SENSOR_SPAN}} / 100.0)'
+        whens = ''.join(f" WHEN {sid_of(s)} THEN ({_num(s['rate_per_h'])} * {{{{SENSOR_SPAN}}}} / 100.0)" for s in own)
+        for e in entries:
+            v = sweep_catalog.explicit_role_value(e, 'rate_per_h', role_limits)
+            if v is not None:
+                whens += f" WHEN sensor_role = '{sql_by_name[e['role']]}' THEN ({_num(v)} * {{{{SENSOR_SPAN}}}} / 100.0)"
+        frag['SV_RATE_THRESHOLD'] = f'(CASE{whens} ELSE {base} END)' if whens else base
+    return frag
+
+# Sweep rules with persisted role-limit overrides (#1589) are re-rendered at run time from a template: the SQL with every
+# per-role limit fragment left as a sentinel, plus the numbers those fragments reference. fill_template() below and the
+# NF hook (nf-app/hooks/lib/role-limits.js) fill it the same way; with the shipped limits the result is byte-identical
+# to render() (scripts/nf/build_sql_pack.py checks it, nf-app/tests/role-limits.test.mjs checks the JS twin).
+FRAGMENT_KEYS = {'SV-RANGE': 'SV_RANGE_BANDS', 'SV-SPIKE': 'SV_SPIKE_BANDS', 'SV-FLATLINE': 'SV_FLATLINE_TOL',
+                 'SV-RATE': 'SV_RATE_THRESHOLD'}
+_PLACEHOLDER = re.compile(r'\{\{([A-Z_0-9]+)\}\}')
+
+def sentinel(key):
+    return f'__OFDD_{key}__'
+
+def _format_value(value):
+    return str(int(value)) if float(value).is_integer() else repr(float(value))
+
+def render(rule_id, poll_seconds=300, overrides=None, parameter_controls=None, role_limits=None, zone_band=None):
+    return _render(rule_id, poll_seconds, overrides, parameter_controls, role_limits, zone_band=zone_band)[0]
+
+def render_template(rule_id, poll_seconds=300, overrides=None, parameter_controls=None):
+    """{sql, fragment, sql_roles, values} for a sweep rule: sql has the role-limit fragment as sentinel(fragment);
+    values are the formatted numbers the fragment's own placeholders take; sql_roles maps canonical role -> SQL role."""
+    key = FRAGMENT_KEYS.get(rule_id)
+    if key is None:
+        raise ValueError(f'{rule_id} has no role-limit fragment')
+    sql, values, inverse = _render(rule_id, poll_seconds, overrides, parameter_controls, None, sentinels=True)
+    names = json.loads(SWEEP_ROLE_SOURCE.read_text(encoding='utf-8'))[rule_id]
+    used = {}
+    probe = _sweep_fragments({'rule_id': rule_id}, sweep_catalog.load_role_limits(), inverse, set(names))[key]
+    # every placeholder a fragment can reference, whatever the limits (CASE arms appear only with explicit values)
+    probe += ' {{MAX_SILENCE_SECONDS}} {{SENSOR_SPAN}} ' + ' '.join(_RANGE_SCALE.values()) + ' ' + ' '.join(_SPIKE_SCALE.values())
+    probe += ' {{FLATLINE_TOL}}' if rule_id == 'SV-FLATLINE' else ''
+    probe += ' {{STEADY_FAULT_PER_HOUR}}' if rule_id == 'SV-RATE' else ''
+    for k in sorted(set(_PLACEHOLDER.findall(probe))):
+        if k in values:
+            used[k] = _format_value(values[k])
+    return {'sql': sql, 'fragment': key, 'sql_roles': {name: inverse[name] for name in names}, 'values': used}
+
+def fill_template(template_sql, rule_id, values, sql_roles, role_limits):
+    """The rule SQL (or its timeline) for these role limits: the fragment rendered, its placeholders resolved, the sentinel replaced."""
+    key = FRAGMENT_KEYS[rule_id]
+    text = _sweep_fragments({'rule_id': rule_id}, role_limits, sql_roles, set(sql_roles))[key]
+    def replace(match):
+        if match[1] not in values:
+            raise ValueError(f'Unresolved placeholder {match[1]} in the {rule_id} fragment')
+        return values[match[1]]
+    return template_sql.replace(sentinel(key), _PLACEHOLDER.sub(replace, text))
+
+def _render(rule_id, poll_seconds=300, overrides=None, parameter_controls=None, role_limits=None, sentinels=False, zone_band=None):
+    rules = json.loads((ROOT / 'tuning_catalog.json').read_text())['rules']
+    rule = next((r for r in rules if r['rule_id'] == rule_id or rule_id in r.get('aliases',[])), None)
+    if rule is None:
+        raise ValueError(f'Unknown rule: {rule_id}')
+    if not math.isfinite(poll_seconds) or poll_seconds < 1:
+        raise ValueError('poll_seconds must be finite and >= 1')
+    values = json.loads((ROOT / 'runtime_defaults.json').read_text())
+    # #1671: fixed per-rule safeguards that are no longer user tuners (the shipped defaults; see tuning_catalog.json)
+    values.update(rule.get('internal_constants') or {})
+    controls = parameter_controls if parameter_controls is not None else rule['parameters']
+    chosen = {k: d['default'] for k,d in controls.items()}
+    overrides = dict(overrides or {})
+    # #1608: require_operational_gate is the old name of require_run_proof (kept as an alias; the new name wins)
+    if 'require_operational_gate' in overrides and 'require_operational_gate' not in controls and 'require_run_proof' in controls:
+        legacy = overrides.pop('require_operational_gate')
+        overrides.setdefault('require_run_proof', legacy)
+    # #1673: keys a rule renamed (aliases) or retired; the new name wins over its alias, a retired key is refused
+    legacy = rule.get('legacy_parameters') or {}
+    for old, new in legacy.get('aliases', {}).items():
+        if old in overrides and old not in controls and new in controls:
+            value = overrides.pop(old)
+            overrides.setdefault(new, value)
+    for old in legacy.get('retired', []):
+        if old in overrides and old not in controls:
+            raise ValueError(f'{rule_id}.{old} was retired: {legacy.get("note", "")}')
+    for key,value in overrides.items():
+        if key not in controls:
+            raise ValueError(f'Unknown tuner {key} for {rule_id}; use catalog keys (confirm_min is minutes)')
+        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value):
+            raise ValueError(f'{key} must be a finite number')
+        d = controls[key]
+        if not d['min'] <= value <= d['max']:
+            raise ValueError(f'{key} outside [{d["min"]}, {d["max"]}]')
+        chosen[key] = value
+        if not d['effect_in_sql']:
+            print(f'WARNING: {rule_id}.{key} has no effect in this SQL; see catalog.',file=sys.stderr)
+    # 5.0.22: the site's occupied zone temperature range ({lo_c, hi_c} degC) feeds the comfort pairs (VAV-1 zone_t_lo/hi,
+    # SCHED-1 comfort_low/high) under any explicit override. An unusable band is ignored (the shipped default stays).
+    if zone_band is not None:
+        band = zone_band_lib.resolve_band(zone_band)
+        if band['source'] == 'saved':
+            chosen = zone_band_lib.apply_to_params(chosen, band, explicit=overrides.keys())
+    for key,d in controls.items():
+        if key != 'confirm_min':
+            values[d['sql_placeholder']] = chosen[key]
+    # Apply legacy masters only when explicitly overridden; preserve explicit per-sensor choices.
+    if 'mix_tol' in overrides:
+        for key in ('eps_mat','eps_oat','eps_rat','eps_sat','eps_ccet','eps_cclt','eps_hcet','eps_hclt'):
+            if key not in overrides:
+                values[key.upper()] = chosen['mix_tol']
+    # supply_tol is the legacy SAT master: it sets EPS_SAT only when eps_sat itself was not saved (#1725), as the JS twin
+    # (shared/rule-tuning.js) and the pandas runner do. A saved eps_sat always wins.
+    if 'supply_tol' in overrides and 'eps_sat' not in overrides:
+        values['EPS_SAT'] = chosen['supply_tol']
+    values['MODE_DELAY_MIN'] = max(values.get('MODE_DELAY_MIN',0), values.get('STARTUP_DELAY_MIN',0))
+    values['POLL_SECONDS'] = poll_seconds
+    # a rule with no confirm control (SV-STALE, #1673) keeps the runtime default, like the JS twin (rule-tuning.js)
+    values['CONFIRM_SECONDS'] = chosen['confirm_min'] * 60 if 'confirm_min' in chosen else values.get('CONFIRM_SECONDS', 600)
+    values['CONFIRM_ROWS'] = max(1,math.ceil(values['CONFIRM_SECONDS']/poll_seconds))
+    for key,value in list(values.items()):
+        if key.endswith('_HOURS') and value > 0:
+            prefix = key[:-6]
+            values[prefix+'_SECONDS'] = round(value * 3600)
+            rows = max(6 if prefix == 'FIXED_FLOW' else 1,math.ceil(value*3600/poll_seconds))
+            values[prefix+'_ROWS'] = rows
+            values[prefix+'_ROWS_PRECEDING'] = rows-1
+            values[prefix+'_MIN_PERIODS'] = max(3,rows//2)
+    for prefix in ('MODE_DELAY','STARTUP_DELAY'):
+        rows = max(1,math.ceil(values.get(prefix+'_MIN',0)*60/poll_seconds))
+        values[prefix+'_ROWS'] = rows
+        values[prefix+'_ROWS_PRECEDING'] = rows-1
+    # OAT-METEO joins web weather as-of: bound = web cadence + margin (same as central's renderer).
+    if 'WEB_CADENCE_SECONDS' in values and 'WEB_ASOF_MARGIN_SECONDS' in values:
+        values['WEB_ASOF_BOUND_SECONDS'] = round(values['WEB_CADENCE_SECONDS'] + values['WEB_ASOF_MARGIN_SECONDS'])
+    folder = ROOT / 'postgres' / 'rules'
+    sql = (folder / rule['sql_file']).read_text(encoding='utf-8')
+    if '{{ASSESSABLE_ROLES}}' in sql:
+        sweep_roles = json.loads(SWEEP_ROLE_SOURCE.read_text(encoding='utf-8'))
+        role_map = json.loads(ROLE_MAP_SOURCE.read_text(encoding='utf-8'))
+        inverse = {name: role for role, name in role_map.items()}
+        names = sweep_roles.get(rule['rule_id'])
+        if not names:
+            raise ValueError(f'No canonical assessable roles for {rule_id}')
+        missing = [name for name in names if name not in inverse]
+        if missing:
+            raise ValueError(f'Canonical sweep roles missing SQL mappings for {rule_id}: {missing}')
+        sql_roles = [inverse[name] for name in names]
+        allowed = ', '.join("'" + role.replace("'", "''") + "'" for role in sql_roles)
+        sql = sql.replace('{{ASSESSABLE_ROLES}}', allowed)
+        # Per-role SI limits (range bands, spike deltas, flatline/stale tolerances, rate thresholds).
+        # role_limits: a sweep_catalog.load_role_limits() result; default = open_fdd/data/sensor_sweep_limits.json.
+        limits = role_limits if role_limits is not None else sweep_catalog.load_role_limits()
+        for key, text in _sweep_fragments(rule, limits, inverse, set(names)).items():
+            sql = sql.replace('{{' + key + '}}', sentinel(key) if sentinels else text)
+    else:
+        inverse = {}
+    # Substitution is numeric only; data scope/identifiers belong in bound application queries.
+    def replace(match):
+        key = match[1]
+        if key not in values:
+            raise ValueError(f'Unresolved placeholder {key} in {rule_id}')
+        return _format_value(values[key])
+    return _PLACEHOLDER.sub(replace, sql), values, inverse
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('rule_id')
+    p.add_argument('--poll-seconds',type=float,default=300)
+    p.add_argument('--params',default='{}',help='JSON tuner overrides')
+    p.add_argument('--zone-band',default=None,help='JSON {"lo_c":..,"hi_c":..} occupied zone temperature range (degC)')
+    args = p.parse_args()
+    try:
+        print(render(args.rule_id,args.poll_seconds,json.loads(args.params),zone_band=json.loads(args.zone_band) if args.zone_band else None))
+    except (ValueError,TypeError) as exc:
+        p.error(str(exc))
