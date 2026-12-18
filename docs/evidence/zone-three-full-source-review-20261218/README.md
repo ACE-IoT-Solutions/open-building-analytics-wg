@@ -30,13 +30,23 @@ notes, parameter fingerprints, ordinary all-valid quality records and typed side
 It writes no new expectations and imports neither the candidate nor upstream evaluator.
 Early-return ordering and metadata operations are supported by separate source review.
 
-The next qualification comprises 36 saved original parity returns and these 25 hands.
-It must preserve full returned objects before projection and compare all nineteen logical
-result fields. Original parity uses pandas 3.1.1 and explicit parity settings; hand cases
-use product quality and default confirmation. Historical option and warning states were
-not recorded and cannot be reconstructed as matching evidence. The final execution
-packet remains pending review. No evaluator, Source oracle or database was called for
-this source/hand review.
+The subsequent once-only qualification completed all 61 entries: 36 saved original parity
+returns and these 25 hands. All inputs were attested before engine entry. Full returned
+objects were saved before projection; independent parent review compared all nineteen
+logical result fields and tuple metrics/status to the original bodies or literal hands.
+It also checked hand dtype/index/name sidecars, 183 opaque protocol-5 case records,
+zero observed case warnings, all 7,485 runtime files, 103 packet members and 52 authority
+references against actual before/after/current bytes. Runtime policies and closed file
+membership remained unchanged. Exit status was zero. Parent review initially expected
+lexical `/tmp` packet paths; the launcher records canonical `/private/tmp` paths. Correcting
+that checker assumption changed no saved scientific output and required no replay.
+
+Original parity uses pandas 3.1.1 and explicit parity settings; hand cases use product
+quality and default confirmation. Historical option and warning states were not recorded
+and cannot be reconstructed as matching evidence. There were no Source-oracle, public
+API or database calls. This verifies the bounded full-pipeline cohort; canonical SI
+bindings, catalog admission, arbitrary input domains and other languages remain open.
+The [full61 receipts](_generated/full61) preserve the frozen command and independent checks.
 
 Receipts, exact diffs, bounded before/proposed source, immutable hand bodies and Source
 line witnesses are retained in [_generated](_generated). Rules remain educational
